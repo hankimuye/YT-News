@@ -306,11 +306,8 @@ final class Foundation
         }
     }
 
-    public function create_list(string $title, string $description, string $request_key)
+    private function list_text(string $title,string $description)
     {
-        if (!$this->can_manage()) {
-            return $this->error('not_ready', __('Audience storage not ready or permission denied.', 'yt-news'));
-        }
         // A form textarea can arrive with CRLF on one browser and LF on another.
         // Normalize only whitespace at the boundaries and the newline convention;
         // validate text directly rather than compare against filterable sanitizers.
@@ -327,6 +324,55 @@ final class Foundation
             strpbrk($title . $description, '<>') !== false) {
             return $this->error('invalid_text', __('Use valid plain text without markup or control characters.', 'yt-news'));
         }
+        return [$title,$description];
+    }
+
+    /** Snapshot identifier for edits; not an authorization credential. */
+    public static function list_revision(array $row): string
+    {
+        return hash('sha256',serialize([(string)$row['id'],$row['title'],$row['description'],$row['status'],(string)$row['purpose_version'],$row['updated_at']]));
+    }
+
+    public function list_detail(int $id)
+    {
+        if(!$this->can_manage()||$id<1){return $this->error('not_ready',__('Audience storage not ready or permission denied.','yt-news'));}
+        $p=$this->db->suppress_errors(true);
+        try{
+            $row=$this->db->get_row($this->db->prepare('SELECT id,title,description,status,purpose_version,updated_at FROM `'.$this->table.'` WHERE id=%d',$id),ARRAY_A);
+            return is_array($row)&&$this->db->last_error===''?$row:$this->error('list_missing',__('Mailing list unavailable.','yt-news'));
+        }finally{$this->db->suppress_errors($p);}
+    }
+
+    /** Administrative labels only. Consent-purpose changes remain a separate versioned operation. */
+    public function edit_list(int $id,string $title,string $description,string $revision,bool $ack)
+    {
+        if(!$this->can_manage()||$id<1){return $this->error('not_ready',__('Audience storage not ready or permission denied.','yt-news'));}
+        if(!$ack||!preg_match('/^[a-f0-9]{64}$/D',$revision)){return $this->error('list_edit_confirm',__('Confirm the edit is administrative only and reload the form if necessary.','yt-news'));}
+        $text=$this->list_text($title,$description);
+        if(is_wp_error($text)){return $text;}
+        [$title,$description]=$text;
+        $p=$this->db->suppress_errors(true);$started=false;$done=false;
+        try{
+            if($this->db->query('START TRANSACTION')===false){return $this->error('list_edit_failed',__('List edit failed.','yt-news'));}$started=true;
+            $row=$this->db->get_row($this->db->prepare('SELECT id,title,description,status,purpose_version,updated_at FROM `'.$this->table.'` WHERE id=%d FOR UPDATE',$id),ARRAY_A);
+            if(!is_array($row)||$this->db->last_error!==''||$row['status']!=='active'){return $this->error('list_missing',__('Active mailing list unavailable.','yt-news'));}
+            if(!hash_equals(self::list_revision($row),$revision)){return $this->error('list_edit_stale',__('The list changed after you opened the editor. Review its current values.','yt-news'));}
+            if($row['title']!==$title||$row['description']!==$description){
+                if($this->db->update($this->table,['title'=>$title,'description'=>$description,'updated_at'=>gmdate('Y-m-d H:i:s')],['id'=>$id,'status'=>'active'],['%s','%s','%s'],['%d','%s'])!==1){return $this->error('list_edit_failed',__('List edit failed.','yt-news'));}
+            }
+            $done=$this->db->query('COMMIT')!==false;
+            return $done?true:$this->error('list_edit_uncertain',__('Result uncertain. Review the current list before retrying.','yt-news'));
+        }finally{if($started&&!$done){$this->db->query('ROLLBACK');}$this->db->suppress_errors($p);}
+    }
+
+    public function create_list(string $title, string $description, string $request_key)
+    {
+        if (!$this->can_manage()) {
+            return $this->error('not_ready', __('Audience storage not ready or permission denied.', 'yt-news'));
+        }
+        $text=$this->list_text($title,$description);
+        if(is_wp_error($text)){return $text;}
+        [$title,$description]=$text;
         $request_key = strtolower($request_key);
         if (!preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/D', $request_key)) {
             return $this->error('invalid_request', __('Request identifier is missing or invalid; reload the form.', 'yt-news'));
