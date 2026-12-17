@@ -55,6 +55,7 @@ final class SubscriberAdmin
         $id=$this->field('yt_news_subscriber');
         if (!Subscribers::valid_id($id)) { wp_die(esc_html__('Invalid subscriber.','yt-news'),'', ['response'=>400]); }
         $this->require_post(Access::PRIVACY,'yt_news_export_'.$id);
+        if(!Access::can(Access::SETUP)){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
         $data=$this->service->privacy_export($id);
         if (is_wp_error($data)) { $this->redirect($data,'',$id,'privacy'); }
         $json=wp_json_encode($data,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
@@ -71,6 +72,7 @@ final class SubscriberAdmin
         $id=$this->field('yt_news_subscriber');
         if(!Subscribers::valid_id($id)){wp_die(esc_html__('Invalid subscriber.','yt-news'),'', ['response'=>400]);}
         $this->require_post(Access::PRIVACY,'yt_news_marker_init_'.$id);
+        if(!Access::can(Access::SETUP)){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
         if($this->field('confirm_private')!=='yes'){wp_die(esc_html__('Confirm private host storage first.','yt-news'),'', ['response'=>400]);}
         $this->redirect($this->service->initialize_markers(),'marker_ready',$id,'privacy');
     }
@@ -313,7 +315,9 @@ final class SubscriberAdmin
             echo '<div class="ytn-good">'.esc_html__('Address and list associations removed. A matching fingerprint remains to prevent re-import; it is not anonymous data.','yt-news').'</div>';
         } elseif ($row['status']==='suppressed' && $synthetic) {
             $marker=$this->service->marker_status();
-            if ($marker==='uninitialized') {
+            if ($marker==='uninitialized'&&!Access::can(Access::SETUP)) {
+                echo '<p>'.esc_html__('Ask your site administrator to enable protected suppression before erasure.','yt-news').'</p>';
+            } elseif ($marker==='uninitialized') {
                 echo '<p>'.esc_html__('First enable re-import protection. This is a one-time site setup and does not erase any subscriber.','yt-news').'</p><p>'.esc_html__('The host must allow a private storage directory outside the web root. Back up the key separately.','yt-news').'</p>';
                 $this->form('yt_news_marker_init'); wp_nonce_field('yt_news_marker_init_'.$id);
                 echo '<input type="hidden" name="yt_news_subscriber" value="'.esc_attr($id).'"><label><input type="checkbox" name="confirm_private" value="yes" required> '.esc_html__('I confirm this staging host permits private storage outside its public web root.','yt-news').'</label>';
@@ -322,14 +326,18 @@ final class SubscriberAdmin
                 echo '<p>'.esc_html__('Re-import protection is unavailable. Removal is blocked. Do not reset or replace the key.','yt-news').'</p>';
             } else {
                 echo '<div class="ytn-good"><strong>'.esc_html__('Re-import protection is ready.','yt-news').'</strong> '.esc_html__('A verified test erasure request can now be processed.','yt-news').'</div>';
-                echo '<p>'.esc_html__('Permanently remove this test address, its original timestamps and all list associations. A matching fingerprint, record ID and removal timestamp remain to prevent re-import. This cannot be undone. Before removal, back up the private key separately (see Backup details). Do not downgrade.','yt-news').'</p>';
+                echo '<p>'.esc_html__('Permanently remove this test address, its original timestamps and all list associations. A matching fingerprint, record ID and removal timestamp remain to prevent re-import. This cannot be undone. Before removal, ensure the site administrator has separately backed up the private key. Do not downgrade.','yt-news').'</p>';
                 echo '<p><a class="button button-primary" href="'.esc_url(add_query_arg(['page'=>'yt-news-privacy','subscriber'=>$id],admin_url('admin.php'))).'">'.esc_html__('Open erasure requests','yt-news').'</a></p>';
+                if (Access::can(Access::SETUP)) {
                 echo '<details><summary>'.esc_html__('Backup details (advanced)','yt-news').'</summary><p>'.esc_html__('Back up the private key separately. Do not downgrade the plugin after erasure. Key file in the parent of the public web root:','yt-news').' <code>'.esc_html($this->service->marker_backup_location()).'</code></p></details>';
+                }
             }
         } else {
             echo '<p>'.esc_html__('Only blocked test subscribers can be erased.','yt-news').' <a href="'.esc_url($this->detail_url($id)).'">'.esc_html__('Return to overview','yt-news').'</a></p>';
         }
-        echo '</section><section class="ytn-card"><details style="margin-top:0"><summary>'.esc_html__('Development tools','yt-news').'</summary><p>'.esc_html__('Download the current test record and list associations. Keep the file private.','yt-news').'</p>';
+        echo '</section>';
+        if(!Access::can(Access::SETUP)){return;}
+        echo '<section class="ytn-card"><details style="margin-top:0"><summary>'.esc_html__('Development tools','yt-news').'</summary><p>'.esc_html__('Download the current test record and list associations. Keep the file private.','yt-news').'</p>';
         $this->form('yt_news_sub_export'); wp_nonce_field('yt_news_export_'.$id);
         echo '<input type="hidden" name="yt_news_subscriber" value="'.esc_attr($id).'">';
         submit_button(__('Download subscriber data (JSON)','yt-news'),'secondary'); echo '</form></details></section>';
