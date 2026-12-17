@@ -114,8 +114,8 @@ final class Admin
         }
         echo '<div class="wrap"><h1>YT News</h1>';
         $this->notice();
-        echo '<p>' . esc_html__('Development build 0.1.0-alpha.2 — M01a', 'yt-news') . '</p>';
-        echo '<div class="notice notice-info inline"><p>' . esc_html__('All email delivery is disabled. This build has no mailer, queue, subscriber enrollment or public subscription endpoint.', 'yt-news') . '</p></div>';
+        echo '<p>' . esc_html__('Development build 0.1.0-alpha.3 — M01b', 'yt-news') . '</p>';
+        echo '<div class="notice notice-info inline"><p>' . esc_html__('All email delivery is disabled. This build has no mailer, queue, subscriber verification or public subscription endpoint.', 'yt-news') . '</p></div>';
         echo '<h2>' . esc_html__('Platform readiness', 'yt-news') . '</h2><table class="widefat striped"><thead><tr>';
         foreach ([__('Component', 'yt-news'), __('Detected', 'yt-news'), __('Status', 'yt-news')] as $column) {
             echo '<th scope="col">' . esc_html($column) . '</th>';
@@ -155,7 +155,7 @@ final class Admin
             echo '<p>' . esc_html($rows->get_error_message()) . '</p></div>';
             return;
         }
-        echo '<p>' . esc_html__('Manage up to the latest 100 lists in this development build. Consent purposes and subscriber membership are not yet enabled.', 'yt-news') . '</p>';
+        echo '<p>' . esc_html__('Manage up to the latest 100 lists in this development build. Consent purposes are not yet enabled. Pending associations are managed under Subscribers.', 'yt-news') . '</p>';
         echo '<h2>' . esc_html__('Create mailing list', 'yt-news') . '</h2><form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         echo '<input type="hidden" name="action" value="yt_news_create_list"><input type="hidden" name="yt_news_request_key" value="' . esc_attr(wp_generate_uuid4()) . '">';
         wp_nonce_field('yt_news_create_list');
