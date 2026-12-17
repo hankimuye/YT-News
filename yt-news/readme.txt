@@ -1,5 +1,5 @@
 === YT News ===
-Version: 0.1.0-alpha.1
+Version: 0.1.0-alpha.2
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
@@ -17,3 +17,5 @@ MySQL-compatible 8.0.46-37 is an owner-approved additional staging qualification
 
 M01a only: no subscriber data, purpose notices, CSV, confirmation, unsubscribe, privacy workflows or campaign work. List archive preserves ID; no purge or deletion in this increment. Default deactivation/uninstallation retains data and permissions. Administration uses WordPress capabilities and nonces. English translatable strings; Dutch translation and complete capability delegation flow remain later M01 work. The current administrator menu requires manage_options; the list commands additionally require the plugin capability. Do not use in production.
 
+
+Alpha.2: scoped form field names, normalized boundary whitespace and line endings, direct plain-text validation, and safe classified list-operation notices. No schema change or reset. Actual original failure still unconfirmed.
