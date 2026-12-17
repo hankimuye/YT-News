@@ -226,12 +226,21 @@ final class Subscribers
             $members=$this->db->get_results($this->db->prepare('SELECT m.list_id,m.status AS association,m.created_at,m.updated_at,l.title AS list_title,l.status AS list_status FROM `'.$this->members.'` m LEFT JOIN `'.$this->lists.'` l ON l.id=m.list_id WHERE m.subscriber_id=%s ORDER BY m.list_id LIMIT 1001',$id),ARRAY_A);
             if (!is_array($members) || $this->db->last_error!=='') { return $this->error('privacy_read'); }
             if (count($members)>1000) { return $this->error('privacy_limit'); }
+            $test_table=ConsentTest::privacy_table($this->db);
+            if ($test_table===false) { return $this->error('privacy_read'); }
+            $tests=[];
+            if (is_string($test_table)) {
+                $tests=$this->db->get_results($this->db->prepare('SELECT list_id,version,status,issued_at,expires_at,confirmed_at FROM `'.$test_table.'` WHERE subscriber_id=%s ORDER BY issued_at LIMIT 1001',$id),ARRAY_A);
+                if (!is_array($tests)||$this->db->last_error!=='') { return $this->error('privacy_read'); }
+                if (count($tests)>1000) { return $this->error('privacy_limit'); }
+            }
+
             $done=$this->db->query('COMMIT')!==false;
             if (!$done) { return $this->error('privacy_read'); }
             if ($row['status']==='erased') { $row['email']=null; $row['created_at']=null; }
             return [
                 'format'=>'yt-news-local-subscriber-v1','timestamps'=>'UTC','subscriber'=>$row,
-                'list_associations'=>$members,'consent_evidence'=>[],
+                'list_associations'=>$members,'consent_evidence'=>[],'simulated_consent_tests'=>$tests,
                 'delivery_eligible'=>false,'suppression_fingerprint_retained'=>in_array($row['status'],['suppressed','erased'],true),
                 'scope'=>'Local M01 records only. Internal matching digests are not included. No consent or delivery evidence exists in this build.'
             ];
@@ -250,7 +259,10 @@ final class Subscribers
             $started=true;
             $row=$this->db->get_row($this->db->prepare('SELECT email,status,folded_key FROM `'.$this->people.'` WHERE id=%s FOR UPDATE',$id),ARRAY_A);
             if (!is_array($row) || $this->db->last_error!=='') { return $this->error('privacy_write'); }
+            $test_table=ConsentTest::privacy_table($this->db);
+            if ($test_table===false) { return $this->error('privacy_write'); }
             if ($row['status']==='erased') {
+                if (is_string($test_table) && ((string)$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$test_table.'` WHERE subscriber_id=%s',$id))!=='0'||$this->db->last_error!=='')) { return $this->error('privacy_write'); }
                 $count=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$this->members.'` WHERE subscriber_id=%s',$id));
                 if ($row['email']!=='' || (string)$count!=='0' || $this->db->last_error!=='') { return $this->error('privacy_write'); }
                 $done=$this->db->query('COMMIT')!==false;
@@ -265,6 +277,8 @@ final class Subscribers
                 'email'=>'','canonical_key'=>hash('sha256','ytnews-erased:'.$id),'status'=>'erased','created_at'=>$now,'updated_at'=>$now
             ],['id'=>$id,'status'=>'suppressed'],['%s','%s','%s','%s','%s'],['%s','%s']);
             if ($changed!==1 || $this->db->delete($this->members,['subscriber_id'=>$id],['%s'])===false) { return $this->error('privacy_write'); }
+            if (is_string($test_table) && ($this->db->delete($test_table,['subscriber_id'=>$id],['%s'])===false || (string)$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$test_table.'` WHERE subscriber_id=%s',$id))!=='0' || $this->db->last_error!=='')) { return $this->error('privacy_write'); }
+
             $count=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$this->members.'` WHERE subscriber_id=%s',$id));
             if ((string)$count!=='0' || $this->db->last_error!=='') { return $this->error('privacy_write'); }
             $done=$this->db->query('COMMIT')!==false;
