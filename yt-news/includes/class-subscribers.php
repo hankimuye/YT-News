@@ -241,12 +241,12 @@ final class Subscribers
         return Access::can(Access::PRIVACY) && $this->allowed();
     }
     public function marker_status(): string {return $this->privacy_allowed()?(new SuppressionKeys($this->db))->status():'blocked';}
-    public function marker_backup_location(): string {return $this->privacy_allowed()?(new SuppressionKeys($this->db))->backup_location():'';}
+    public function marker_backup_location(): string {return Access::can(Access::SETUP)&&$this->privacy_allowed()?(new SuppressionKeys($this->db))->backup_location():'';}
     public function initialize_markers(){return $this->privacy_allowed()?(new SuppressionKeys($this->db))->initialize():$this->error('not_ready');}
 
     /** Administrator-only consistent, bounded snapshot; no hashes, secrets or other subscribers. */
     public function privacy_export(string $id,?string $expected_key=null) {
-        if (!$this->privacy_allowed() || !self::valid_id($id)) { return $this->error('not_ready'); }
+        if (!$this->privacy_allowed() || !self::valid_id($id) || ($expected_key===null&&!Access::can(Access::SETUP))) { return $this->error('not_ready'); }
         $previous=$this->db->suppress_errors(true); $started=false; $done=false;
         try {
             if ($this->db->query('START TRANSACTION')===false) { return $this->error('privacy_read'); }
