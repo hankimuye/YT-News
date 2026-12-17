@@ -26,9 +26,14 @@ final class PrivacyAdmin {
             $r=$this->requests->close_expired();
             $this->redirect('',is_wp_error($r)?$r->get_error_code():($r===0?'cleanup_empty':'cleanup_done'));
         }
-        if(!Subscribers::valid_id($subject)||!in_array($op,['init','create','verify','cancel','consume'],true)||(in_array($op,['init','create'],true)?$request!=='':!Subscribers::valid_id($request))){wp_die(esc_html__('Invalid request.','yt-news'),'', ['response'=>400]);}
+        if(!Subscribers::valid_id($subject)||!in_array($op,['init','create','verify','cancel','consume','create_rectify','verify_rectify','cancel_rectify','apply_rectify'],true)||(in_array($op,['init','create','create_rectify'],true)?$request!=='':!Subscribers::valid_id($request))){wp_die(esc_html__('Invalid request.','yt-news'),'', ['response'=>400]);}
         check_admin_referer('yt_news_privacy_'.$op.'_'.$subject.'_'.$request);
         if($op==='init'){$r=$this->requests->initialize();$this->redirect($subject,is_wp_error($r)?$r->get_error_code():'request_ready');}
+        if($op==='apply_rectify'){
+            $r=$this->requests->rectify($subject,$request,$this->field('corrected_email',$_POST),$this->field('ack',$_POST)==='yes');
+            if(is_wp_error($r)){$this->redirect($subject,$r->get_error_code());}
+            wp_safe_redirect(add_query_arg(['page'=>'yt-news-subscribers','subscriber'=>$r['id'],'yt_news_result'=>'rectified'],admin_url('admin.php')));exit;
+        }
         if($op==='consume'&&headers_sent()){wp_die(esc_html__('Export cannot be downloaded securely.','yt-news'),'', ['response'=>500]);}
         $r=$this->requests->action($op,$subject,$request,$this->field('ack',$_POST)==='yes');
         if(is_wp_error($r)){$this->redirect($subject,$r->get_error_code());}
@@ -42,6 +47,12 @@ final class PrivacyAdmin {
         if($code===''){return;}$m=[
             'cleanup_empty'=>__('No expired requests needed cleanup.','yt-news'),
             'cleanup_done'=>__('Expired requests closed and temporary identity references cleared. The remaining count is shown below.','yt-news'),
+            'rectify_created'=>__('Correction request created. Verify the test identity to continue.','yt-news'),
+            'rectify_verified'=>__('Test identity reviewed. Enter the corrected address below.','yt-news'),
+            'rectify_blocked'=>__('Only unverified test subscribers can be corrected; blocked or review-required addresses cannot be reactivated.','yt-news'),
+            'rectify_address'=>__('Enter a valid test email ending in .invalid.','yt-news'),
+            'rectify_conflict'=>__('That address is already recorded or blocked. Use a different test address. Nothing was changed.','yt-news'),
+            'rectify_retry'=>__('Correction could not be completed. Check the original subscriber before retrying.','yt-news'),
             'request_ready'=>__('Privacy request storage enabled.','yt-news'),
             'request_created'=>__('Export request recorded. Verify the test identity to enable download.','yt-news'),
             'request_verified'=>__('Test identity review recorded. One private download is available for 24 hours.','yt-news'),
@@ -53,7 +64,7 @@ final class PrivacyAdmin {
             'request_export_failed'=>__('Export unavailable; one-time access was consumed. Create a new request only if needed.','yt-news'),
             'request_uncertain'=>__('Write outcome uncertain. Inspect requests before retrying.','yt-news'),
             'request_limit'=>__('This test subscriber has reached the stored request limit.','yt-news')];
-        printf('<div class="notice %s"><p>%s</p></div>',in_array($code,['request_ready','request_created','request_verified','request_cancelled','cleanup_empty','cleanup_done'],true)?'notice-success':'notice-warning',esc_html($m[$code]??__('Privacy request could not be completed.','yt-news')));
+        printf('<div class="notice %s"><p>%s</p></div>',in_array($code,['request_ready','request_created','request_verified','request_cancelled','cleanup_empty','cleanup_done','rectify_created','rectify_verified'],true)?'notice-success':'notice-warning',esc_html($m[$code]??__('Privacy request could not be completed.','yt-news')));
     }
     public function page(): void {
         if(!$this->allowed()){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
@@ -68,14 +79,29 @@ final class PrivacyAdmin {
             if($d['storage']==='uninitialized'){$this->form('init',$subject);submit_button(__('Enable privacy requests','yt-news'));echo '</form>';}else{$this->message('request_storage');}echo '</div>';return;
         }
         $this->form('create',$subject);submit_button(__('Create data export request','yt-news'));echo '</form>';
+        if($d['status']==='unverified'){
+            echo '<section style="max-width:900px;background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:16px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Correct email address','yt-news').'</h2><p>'.esc_html__('Create a new unverified test subscriber with the corrected address. The old address is blocked, and no mailing lists or consent are transferred.','yt-news').'</p>';
+            $this->form('create_rectify',$subject);submit_button(__('Create correction request','yt-news'),'secondary','submit',false);echo '</form></section>';
+        }
         if(!$d['rows']){echo '<p>'.esc_html__('No privacy requests yet.','yt-news').'</p></div>';return;}
-        echo '<h3>'.esc_html__('Export requests','yt-news').'</h3><table class="widefat striped"><thead><tr><th>'.esc_html__('Created (UTC)','yt-news').'</th><th>'.esc_html__('Status','yt-news').'</th><th>'.esc_html__('Expires (UTC)','yt-news').'</th><th>'.esc_html__('Action','yt-news').'</th></tr></thead><tbody>';
+        echo '<h3>'.esc_html__('Privacy request history','yt-news').'</h3><table class="widefat striped"><thead><tr><th>'.esc_html__('Request','yt-news').'</th><th>'.esc_html__('Created (UTC)','yt-news').'</th><th>'.esc_html__('Status','yt-news').'</th><th>'.esc_html__('Expires (UTC)','yt-news').'</th><th>'.esc_html__('Action','yt-news').'</th></tr></thead><tbody>';
         $labels=['pending'=>__('Awaiting test identity review','yt-news'),'verified'=>__('Ready to download','yt-news'),'cancelled'=>__('Cancelled','yt-news'),'consumed'=>__('Download authorization consumed','yt-news'),'expired'=>__('Expired','yt-news')];$now=gmdate('Y-m-d H:i:s');
-        foreach($d['rows'] as $r){$state=in_array($r['status'],['pending','verified'],true)&&$r['expires_at']<=$now?'expired':$r['status'];printf('<tr><td>%s</td><td>%s</td><td>%s</td><td>',esc_html($r['created_at']),esc_html($labels[$state]??__('Unavailable','yt-news')),esc_html($r['expires_at']));
-            if((int)$r['owner_id']===get_current_user_id()&&in_array($state,['pending','verified'],true)){
-                if($state==='pending'){$this->form('verify',$subject,$r['id']);echo '<label><input type="checkbox" name="ack" value="yes" required> '.esc_html__('I confirm simulated verification of this test identity.','yt-news').'</label>';submit_button(__('Verify test request','yt-news'),'secondary','submit',false);echo '</form>';}
-                else{$this->form('consume',$subject,$r['id']);submit_button(__('Download private JSON (once)','yt-news'),'primary','submit',false);echo '</form>';}
-                $this->form('cancel',$subject,$r['id']);submit_button(__('Cancel request','yt-news'),'secondary small','submit',false);echo '</form>';
+        foreach($d['rows'] as $r){
+            $state=in_array($r['status'],['pending','verified'],true)&&$r['expires_at']<=$now?'expired':$r['status'];
+            $rectify=$r['kind']==='rectify';$known=$rectify||$r['kind']==='export';$suffix=$rectify?'_rectify':'';
+            $label=$rectify&&$state==='verified'?__('Ready to correct','yt-news'):($rectify&&$state==='consumed'?__('Correction completed','yt-news'):($labels[$state]??__('Unavailable','yt-news')));
+            printf('<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>',esc_html($rectify?__('Email correction','yt-news'):($known?__('Data export','yt-news'):__('Unknown','yt-news'))),esc_html($r['created_at']),esc_html($label),esc_html($r['expires_at']));
+            if($known&&(int)$r['owner_id']===get_current_user_id()&&in_array($state,['pending','verified'],true)){
+                if(!$rectify||$d['status']==='unverified'){
+                    if($state==='pending'){
+                        $this->form('verify'.$suffix,$subject,$r['id']);echo '<label><input type="checkbox" name="ack" value="yes" required> '.esc_html__('I confirm simulated verification of this test identity.','yt-news').'</label>';submit_button(__('Verify test request','yt-news'),'secondary','submit',false);echo '</form>';
+                    }elseif($rectify){
+                        $this->form('apply_rectify',$subject,$r['id']);echo '<p><label>'.esc_html__('Corrected test email','yt-news').' <input type="email" name="corrected_email" required maxlength="254" placeholder="corrected@example.invalid"></label></p><p><label><input type="checkbox" name="ack" value="yes" required> '.esc_html__('Block the old address and create a new unverified subscriber.','yt-news').'</label></p>';submit_button(__('Apply correction','yt-news'),'primary','submit',false);echo '</form>';
+                    }else{
+                        $this->form('consume',$subject,$r['id']);submit_button(__('Download private JSON (once)','yt-news'),'primary','submit',false);echo '</form>';
+                    }
+                }
+                $this->form('cancel'.$suffix,$subject,$r['id']);submit_button(__('Cancel request','yt-news'),'secondary small','submit',false);echo '</form>';
             }else{echo '—';}echo '</td></tr>';
         }echo '</tbody></table></div>';
     }
