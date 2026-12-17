@@ -39,7 +39,7 @@ final class LocalConsent {
         try{$s=get_option(self::STATE,[]);if($s===[]){$m=self::meta($db,$t);return $m===null&&$db->last_error===''?null:false;}return is_array($s)&&($s['phase']??'')==='ready'&&($s['version']??0)===1&&self::schema_ok($db,$t)?$t:false;}
         finally{$db->suppress_errors($p);}
     }
-    private function admin(): bool {return current_user_can('manage_options')&&current_user_can(Foundation::CAP);}
+    private function admin(): bool {return Access::can(Access::CONSENT);}
     public function readiness(): array {
         if(!$this->purpose->readiness()['ready']){return ['ready'=>false,'reason'=>'purpose_not_ready'];}
         $t=self::privacy_table($this->db);return ['ready'=>is_string($t),'reason'=>is_string($t)?'':($t===null?'uninitialized':'local_schema')];
