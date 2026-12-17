@@ -1,0 +1,92 @@
+<?php
+namespace YTNews;
+if (!defined('ABSPATH')) { exit; }
+
+/** Administrator-only synthetic privacy request workflow; never verifies an actual person's identity. */
+final class PrivacyRequests {
+    const STATE='yt_news_privacy_request_schema';
+    const WINDOW=86400;
+    private string $table;private string $people;
+    public function __construct(private $db,private Subscribers $sub){$this->table=$db->prefix.'yt_news_privacy_requests';$this->people=$db->prefix.'yt_news_subscribers';}
+    private function error(string $code): \WP_Error {return new \WP_Error($code,__('Privacy request operation not completed.','yt-news'));}
+    private static function name_ok(string $name): bool {return strlen($name)<=64&&preg_match('/^[A-Za-z0-9_]+$/D',$name)===1;}
+    private static function meta($db,string $t){return $db->get_row($db->prepare('SELECT ENGINE,TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=%s',$t),ARRAY_A);}
+    private static function schema_ok($db,string $t): bool {
+        $m=self::meta($db,$t);if(!is_array($m)||strcasecmp((string)$m['ENGINE'],'InnoDB')!==0||$m['TABLE_COLLATION']!=='utf8mb4_bin'){return false;}
+        $big='/^bigint(?:\(\d+\))? unsigned$/';$expected=['id'=>'/^char\(36\)$/','subscriber_id'=>'/^char\(36\)$/','subject_key'=>'/^char\(64\)$/','kind'=>'/^varchar\(16\)$/','status'=>'/^varchar\(16\)$/','owner_id'=>$big,'created_at'=>'/^datetime$/','verified_at'=>'/^datetime$/','expires_at'=>'/^datetime$/','closed_at'=>'/^datetime$/'];
+        $cols=$db->get_results('SHOW COLUMNS FROM `'.$t.'`',ARRAY_A);if(!is_array($cols)||count($cols)!==count($expected)){return false;}
+        foreach($cols as $c){$f=$c['Field'];if(!isset($expected[$f])||!preg_match($expected[$f],$c['Type'])||$c['Null']!==(in_array($f,['verified_at','closed_at'],true)?'YES':'NO')){return false;}}
+        $idx=$db->get_results('SHOW INDEX FROM `'.$t.'`',ARRAY_A);$keys=[];if(!is_array($idx)||$db->last_error!==''){return false;}
+        foreach($idx as $i){if($i['Sub_part']===null){$keys[$i['Key_name']][(int)$i['Seq_in_index']]=[$i['Column_name'],(int)$i['Non_unique']];}}foreach($keys as &$key){ksort($key);$key=array_values($key);}unset($key);
+        return ($keys['PRIMARY']??[])===[['id',0]]&&($keys['subject_time']??[])===[['subscriber_id',1],['created_at',1]];
+    }
+    public static function privacy_table($db){
+        $t=$db->prefix.'yt_news_privacy_requests';if(!self::name_ok($t)){return false;}$p=$db->suppress_errors(true);
+        try{$s=get_option(self::STATE,[]);if($s===[]){return self::meta($db,$t)===null&&$db->last_error===''?null:false;}
+            return is_array($s)&&($s['phase']??'')==='ready'&&($s['version']??0)===1&&self::schema_ok($db,$t)?$t:false;
+        }finally{$db->suppress_errors($p);}
+    }
+    private function allowed(): bool {return current_user_can('manage_options')&&current_user_can(Foundation::CAP)&&$this->sub->readiness()['ready'];}
+    public function status(): string {if(!$this->allowed()){return 'blocked';}$t=self::privacy_table($this->db);return is_string($t)?'ready':($t===null?'uninitialized':'blocked');}
+    private function save(string $phase): bool {$s=['phase'=>$phase,'version'=>$phase==='ready'?1:0];update_option(self::STATE,$s,false);return get_option(self::STATE,[])===$s;}
+    public function initialize(){
+        if(!$this->allowed()||!self::name_ok($this->table)){return $this->error('request_storage');}
+        $p=$this->db->suppress_errors(true);$lock='ytnews_privacy_'.substr(hash('sha256',DB_NAME.':'.$this->table),0,44);$locked=false;
+        try{$locked=(string)$this->db->get_var($this->db->prepare('SELECT GET_LOCK(%s,0)',$lock))==='1';if(!$locked){return $this->error('request_storage');}
+            $s=self::privacy_table($this->db);if(is_string($s)){return true;}if($s!==null||!$this->save('initializing')){return $this->error('request_storage');}
+            $sql='CREATE TABLE `'.$this->table.'` (id char(36) NOT NULL,subscriber_id char(36) NOT NULL,subject_key char(64) NOT NULL,kind varchar(16) NOT NULL,status varchar(16) NOT NULL,owner_id bigint unsigned NOT NULL,created_at datetime NOT NULL,verified_at datetime NULL,expires_at datetime NOT NULL,closed_at datetime NULL,PRIMARY KEY(id),KEY subject_time(subscriber_id,created_at)) ENGINE=InnoDB DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_bin';
+            if($this->db->query($sql)===false||!self::schema_ok($this->db,$this->table)||$this->db->query('START TRANSACTION')===false){$this->save('blocked');return $this->error('request_storage');}
+            try{$ok=$this->insert(wp_generate_uuid4(),wp_generate_uuid4(),str_repeat('0',64),gmdate('Y-m-d H:i:s'));}finally{$rolled=$this->db->query('ROLLBACK')!==false;}
+            if(!$ok||!$rolled||(string)$this->db->get_var('SELECT COUNT(*) FROM `'.$this->table.'`')!=='0'||$this->db->last_error!==''){$this->save('blocked');return $this->error('request_storage');}
+            return $this->save('ready')?true:$this->error('request_storage');
+        }finally{if($locked){$this->db->get_var($this->db->prepare('SELECT RELEASE_LOCK(%s)',$lock));}$this->db->suppress_errors($p);}
+    }
+    private function insert(string $id,string $subject,string $key,string $now): bool {
+        return $this->db->insert($this->table,['id'=>$id,'subscriber_id'=>$subject,'subject_key'=>$key,'kind'=>'export','status'=>'pending','owner_id'=>get_current_user_id(),'created_at'=>$now,'verified_at'=>null,'expires_at'=>gmdate('Y-m-d H:i:s',time()+self::WINDOW),'closed_at'=>null],['%s','%s','%s','%s','%s','%d','%s','%s','%s','%s'])===1;
+    }
+    private function subject(string $id,bool $lock){
+        return $this->db->get_row($this->db->prepare('SELECT email,status,canonical_key FROM `'.$this->people.'` WHERE id=%s'.($lock?' FOR UPDATE':''),$id),ARRAY_A);
+    }
+    private function valid_subject($r): bool {return is_array($r)&&in_array($r['status'],['unverified','review','suppressed'],true)&&str_ends_with(strtolower($r['email']),'.invalid')&&Subscribers::canonical($r['email'])===$r['email']&&hash_equals(hash('sha256',$r['email']),$r['canonical_key']);}
+    public function inspect(string $id){
+        if(!$this->allowed()||!Subscribers::valid_id($id)){return $this->error('request_storage');}$p=$this->db->suppress_errors(true);
+        try{$r=$this->subject($id,false);if(!$this->valid_subject($r)||$this->db->last_error!==''){return $this->error('request_subject');}
+            $s=$this->status();$rows=[];if($s==='ready'){$rows=$this->db->get_results($this->db->prepare('SELECT id,status,owner_id,created_at,verified_at,expires_at,closed_at FROM `'.$this->table.'` WHERE subscriber_id=%s ORDER BY created_at DESC,id DESC LIMIT 100',$id),ARRAY_A);if(!is_array($rows)||$this->db->last_error!==''){return $this->error('request_storage');}}
+            return ['email'=>$r['email'],'storage'=>$s,'rows'=>$rows];
+        }finally{$this->db->suppress_errors($p);}
+    }
+    /** Lock subscriber first consistently with erasure/export. A request can only be used by its creating administrator. */
+    public function action(string $op,string $subject,string $request='',bool $ack=false){
+        if($this->status()!=='ready'||!Subscribers::valid_id($subject)||!in_array($op,['create','verify','cancel','consume'],true)||($op!=='create'&&!Subscribers::valid_id($request))){return $this->error('request_storage');}
+        if($op==='verify'&&!$ack){return $this->error('request_verify');}
+        $p=$this->db->suppress_errors(true);$started=false;$done=false;
+        try{if($this->db->query('START TRANSACTION')===false){return $this->error('request_storage');}$started=true;
+            $r=$this->subject($subject,true);if(!$this->valid_subject($r)||$this->db->last_error!==''){return $this->error('request_subject');}
+            $now=gmdate('Y-m-d H:i:s');$uid=get_current_user_id();
+            if($op==='create'){
+                $old=$this->db->get_row($this->db->prepare('SELECT id FROM `'.$this->table.'` WHERE subscriber_id=%s AND owner_id=%d AND kind=%s AND status IN (%s,%s) AND expires_at>%s ORDER BY created_at DESC LIMIT 1',$subject,$uid,'export','pending','verified',$now),ARRAY_A);
+                if($this->db->last_error!==''){return $this->error('request_storage');}
+                if($old===null){
+                    $count=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$this->table.'` WHERE subscriber_id=%s',$subject));
+                    if($count===null||$this->db->last_error!==''||(int)$count>=100){return $this->error('request_limit');}
+                    if(!$this->insert(wp_generate_uuid4(),$subject,$r['canonical_key'],$now)){return $this->error('request_storage');}
+                }
+                $result=['state'=>'request_created'];
+            }else{
+                $row=$this->db->get_row($this->db->prepare('SELECT * FROM `'.$this->table.'` WHERE id=%s AND subscriber_id=%s AND owner_id=%d AND kind=%s FOR UPDATE',$request,$subject,$uid,'export'),ARRAY_A);
+                if(!is_array($row)||$this->db->last_error!==''||!hash_equals($r['canonical_key'],$row['subject_key'])||!in_array($row['status'],['pending','verified'],true)||$row['expires_at']<=$now){return $this->error('request_unavailable');}
+                if($op==='verify'){
+                    if($row['status']==='pending'&&$this->db->update($this->table,['status'=>'verified','verified_at'=>$now,'expires_at'=>gmdate('Y-m-d H:i:s',time()+self::WINDOW)],['id'=>$request,'status'=>'pending'],['%s','%s','%s'],['%s','%s'])!==1){return $this->error('request_storage');}
+                    $result=['state'=>'request_verified'];
+                }elseif($op==='cancel'){
+                    if($this->db->update($this->table,['status'=>'cancelled','closed_at'=>$now,'subject_key'=>''],['id'=>$request,'status'=>$row['status']],['%s','%s','%s'],['%s','%s'])!==1){return $this->error('request_storage');}$result=['state'=>'request_cancelled'];
+                }else{
+                    if($row['status']!=='verified'||$row['verified_at']===null){return $this->error('request_verify');}
+                    if($this->db->update($this->table,['status'=>'consumed','closed_at'=>$now,'subject_key'=>''],['id'=>$request,'status'=>'verified'],['%s','%s','%s'],['%s','%s'])!==1){return $this->error('request_storage');}
+                    $result=['state'=>'request_consumed','key'=>$r['canonical_key']];
+                }
+            }
+            $done=$this->db->query('COMMIT')!==false;return $done?$result:$this->error('request_uncertain');
+        }finally{if($started&&!$done){$this->db->query('ROLLBACK');}$this->db->suppress_errors($p);}
+    }
+}
