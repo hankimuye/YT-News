@@ -9,6 +9,9 @@ final class AuditTrail
     const STATE='yt_news_privacy_audit_schema';
     const ACTIONS=['test_erasure','test_correction','unused_cleanup'];
     const LIMIT=10000;
+    const RETENTION_DAYS=90;
+    const CLEANUP_LIMIT=100;
+    const RETENTION_ACTION='journal_cleanup';
     private static function name($db): string {return $db->prefix.'yt_news_privacy_audit';}
     private static function valid_name(string $t): bool {return strlen($t)<=64&&preg_match('/^[A-Za-z0-9_]+$/D',$t)===1;}
     private static function meta($db,string $t) {return $db->get_row($db->prepare('SELECT ENGINE,TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=%s',$t),ARRAY_A);}
@@ -73,6 +76,54 @@ final class AuditTrail
         $n=$db->get_var('SELECT COUNT(*) FROM `'.$t.'`');
         if($db->last_error!==''||$n===null||!preg_match('/^[0-9]+$/D',(string)$n)||(int)$n>=self::LIMIT){return false;}
         return self::insert($db,$t,$action,$count);
+    }
+    private static function retention_allowed(): bool {
+        return Access::can(Access::SETUP)&&Access::can(Access::ACTIVITY)&&Access::can(Access::PRIVACY);
+    }
+    private static function cutoff(): string {
+        return (new \DateTimeImmutable('now',new \DateTimeZone('UTC')))->modify('-'.self::RETENTION_DAYS.' days')->format('Y-m-d H:i:s');
+    }
+    /** Fixed action whitelist; never prune unknown records or non-journal stores. */
+    private static function eligible($db,string $cutoff): string {
+        return $db->prepare('recorded_at BETWEEN %s AND %s AND actor_id>0 AND ((action IN (%s,%s) AND record_count=1) OR (action=%s AND record_count BETWEEN 1 AND 25) OR (action=%s AND record_count BETWEEN 1 AND %d))','1970-01-01 00:00:00',$cutoff,'test_erasure','test_correction','unused_cleanup',self::RETENTION_ACTION,self::CLEANUP_LIMIT);
+    }
+    /** Administrator-only counts. No actor, event or subscriber identifiers leave the service. */
+    public static function retention_summary($db) {
+        if(!self::retention_allowed()){return false;}
+        $t=self::table($db);if(!is_string($t)){return false;}
+        $p=$db->suppress_errors(true);
+        try{
+            $row=$db->get_row('SELECT COUNT(*) AS total,COALESCE(SUM(CASE WHEN '.self::eligible($db,self::cutoff()).' THEN 1 ELSE 0 END),0) AS eligible FROM `'.$t.'`',ARRAY_A);
+            if(!is_array($row)||$db->last_error!==''||!preg_match('/^[0-9]+$/D',(string)$row['total'])||!preg_match('/^[0-9]+$/D',(string)$row['eligible'])){return false;}
+            return ['total'=>(int)$row['total'],'eligible'=>(int)$row['eligible']];
+        }finally{$db->suppress_errors($p);}
+    }
+    /** Explicit staging-only cleanup. The caller confirms that no hold requires preservation.
+     * Same marker lock as privacy mutations. Append a summary in the same transaction.
+     */
+    public static function cleanup($db,bool $confirmed) {
+        if(!$confirmed||!self::retention_allowed()){return new \WP_Error('journal_confirmation');}
+        $p=$db->suppress_errors(true);$markers=new SuppressionKeys($db);$started=false;$done=false;
+        try{
+            if(!$markers->acquire()){return new \WP_Error('journal_busy');}
+            $t=self::table($db);if(!is_string($t)){return new \WP_Error('journal_storage');}
+            if($db->query('START TRANSACTION')===false){return new \WP_Error('journal_storage');}$started=true;
+            $where=self::eligible($db,self::cutoff());
+            $rows=$db->get_col('SELECT id FROM `'.$t.'` WHERE '.$where.' ORDER BY recorded_at,id LIMIT '.self::CLEANUP_LIMIT.' FOR UPDATE');
+            if(!is_array($rows)||$db->last_error!==''||count($rows)>self::CLEANUP_LIMIT){return new \WP_Error('journal_storage');}
+            foreach($rows as $id){if(!preg_match('/^[1-9][0-9]*$/D',(string)$id)){return new \WP_Error('journal_storage');}}
+            if($rows){
+                // Delete only the locked rows, and recheck the age and allowed action.
+                // IDs come from the database and are validated decimal literals.
+                $n=$db->query('DELETE FROM `'.$t.'` WHERE id IN ('.implode(',',$rows).') AND '.$where);
+                if($n!==count($rows)||$db->last_error!==''||!self::insert($db,$t,self::RETENTION_ACTION,$n)){return new \WP_Error('journal_storage');}
+            }
+            $done=$db->query('COMMIT')!==false;
+            return $done?count($rows):new \WP_Error('journal_uncertain');
+        }finally{
+            if($started&&!$done){$db->query('ROLLBACK');}
+            $markers->release();$db->suppress_errors($p);
+        }
     }
     /** Only the redacted projection is selected for presentation. */
     public static function recent($db) {
