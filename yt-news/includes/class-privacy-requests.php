@@ -114,7 +114,7 @@ final class PrivacyRequests {
     }
     private function save(string $phase): bool {$s=['phase'=>$phase,'version'=>$phase==='ready'?1:0];update_option(self::STATE,$s,false);return get_option(self::STATE,[])===$s;}
     public function initialize(){
-        if(!$this->allowed()||!self::name_ok($this->table)){return $this->error('request_storage');}
+        if(!Access::can(Access::SETUP)||!$this->allowed()||!self::name_ok($this->table)){return $this->error('request_storage');}
         $p=$this->db->suppress_errors(true);$lock='ytnews_privacy_'.substr(hash('sha256',DB_NAME.':'.$this->table),0,44);$locked=false;
         try{$locked=(string)$this->db->get_var($this->db->prepare('SELECT GET_LOCK(%s,0)',$lock))==='1';if(!$locked){return $this->error('request_storage');}
             $s=self::privacy_table($this->db);if(is_string($s)){return true;}if($s!==null||!$this->save('initializing')){return $this->error('request_storage');}
