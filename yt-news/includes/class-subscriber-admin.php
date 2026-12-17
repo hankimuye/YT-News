@@ -90,7 +90,7 @@ final class SubscriberAdmin
             'privacy_limit'=>__('Export exceeds the test limit; nothing downloaded.','yt-news'),
             'privacy_write'=>__('Removal not confirmed. Inspect current state before retrying.','yt-news'),
             'privacy_uncertain'=>__('Removal outcome uncertain. Inspect current state before retrying.','yt-news'),
-            'privacy_test_only'=>__('Removal is available only for already suppressed synthetic .invalid addresses.','yt-news'),
+            'privacy_test_only'=>__('Development privacy actions are limited to synthetic .invalid records; removal also requires suppression.','yt-news'),
             'subscriber_blocked'=>__('Subscriber suppressed across all lists. Historic associations retained.','yt-news'),
             'subscriber_suppressed'=>__('This mailbox is globally suppressed; no new record or association was created.','yt-news'),
             'suppression_uncertain'=>__('Suppression write uncertain. Inspect subscriber status before retrying.','yt-news'),
@@ -192,9 +192,15 @@ final class SubscriberAdmin
         }
         if (current_user_can('manage_options')) {
             echo '<h3>'.esc_html__('Local privacy tools','yt-news').'</h3><p>'.esc_html__('Download the current local subscriber record and all list associations. Keep the downloaded file private.','yt-news').'</p>';
-            $this->form('yt_news_sub_export'); wp_nonce_field('yt_news_export_'.$id);
-            echo '<input type="hidden" name="yt_news_subscriber" value="'.esc_attr($id).'">';
-            submit_button(__('Download subscriber data (JSON)','yt-news'),'secondary'); echo '</form>';
+            if(in_array($row['status'],['unverified','review','suppressed'],true)&&str_ends_with(strtolower($row['email']),'.invalid')){
+                echo '<p><a class="button button-primary" href="'.esc_url(add_query_arg(['page'=>'yt-news-privacy','subscriber'=>$id],admin_url('admin.php'))).'">'.esc_html__('Open privacy requests','yt-news').'</a></p>';
+            }
+            if($row['status']==='erased'||str_ends_with(strtolower($row['email']),'.invalid')){
+                echo '<details><summary>'.esc_html__('Development snapshot (test only)','yt-news').'</summary>';
+                $this->form('yt_news_sub_export'); wp_nonce_field('yt_news_export_'.$id);
+                echo '<input type="hidden" name="yt_news_subscriber" value="'.esc_attr($id).'">';
+                submit_button(__('Download subscriber data (JSON)','yt-news'),'secondary'); echo '</form></details>';
+            }
             if ($row['status']==='suppressed' && str_ends_with(strtolower($row['email']),'.invalid')) {
                 echo '<p>'.esc_html__('Test only: irreversibly remove this synthetic address, its original timestamps and all list associations. A matching digest, record ID and removal timestamp remain to prevent re-import. This is not a full data-erasure workflow.','yt-news').'</p>';
                 $this->form('yt_news_sub_erase'); wp_nonce_field('yt_news_erase_'.$id);
