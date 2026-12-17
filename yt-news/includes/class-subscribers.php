@@ -1,0 +1,222 @@
+<?php
+namespace YTNews;
+
+if (!defined('ABSPATH')) { exit; }
+
+/** Local, deliberately unverified audience records. No delivery authority. */
+final class Subscribers
+{
+    const STATE = 'yt_news_subscriber_schema';
+    const SCHEMA = 1;
+    private $db;
+    private $foundation;
+    private $people;
+    private $members;
+    private $lists;
+
+    public function __construct($db, Foundation $foundation)
+    {
+        $this->db = $db;
+        $this->foundation = $foundation;
+        $this->people = $db->prefix . 'yt_news_subscribers';
+        $this->members = $db->prefix . 'yt_news_memberships';
+        $this->lists = $db->prefix . 'yt_news_lists';
+    }
+
+    private function error(string $code): \WP_Error { return new \WP_Error($code, __('Subscriber action not completed.', 'yt-news')); }
+    private function names_valid(): bool
+    {
+        foreach ([$this->people, $this->members, $this->lists] as $name) {
+            if (strlen($name) > 64 || !preg_match('/^[A-Za-z0-9_]+$/D', $name)) { return false; }
+        }
+        return true;
+    }
+
+    private function state(): array {
+        $state = get_option(self::STATE, []);
+        return is_array($state) ? $state : [];
+    }
+    private function save(string $phase, string $reason = ''): bool {
+        $value = ['version' => $phase === 'ready' ? self::SCHEMA : 0, 'phase' => $phase, 'reason' => $reason];
+        update_option(self::STATE, $value, false);
+        return $this->state() === $value;
+    }
+    private function meta(string $table) {
+        return $this->db->get_row($this->db->prepare('SELECT ENGINE,TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=%s', $table), ARRAY_A);
+    }
+
+    private function verify(string $table, array $columns, array $required): bool {
+        $meta = $this->meta($table);
+        if (!is_array($meta) || strcasecmp((string) $meta['ENGINE'], 'InnoDB') !== 0 || $meta['TABLE_COLLATION'] !== 'utf8mb4_bin') { return false; }
+        $actual = $this->db->get_results('SHOW COLUMNS FROM `' . $table . '`', ARRAY_A);
+        if (!is_array($actual) || count($actual) !== count($columns)) { return false; }
+        foreach ($actual as $col) {
+            $name = $col['Field'] ?? '';
+            if (!isset($columns[$name]) || !preg_match($columns[$name], (string) $col['Type']) || $col['Null'] !== 'NO') { return false; }
+        }
+        $indexes = $this->db->get_results('SHOW INDEX FROM `' . $table . '`', ARRAY_A);
+        if (!is_array($indexes)) { return false; }
+        $keys = [];
+        foreach ($indexes as $ix) {
+            if ((int) $ix['Non_unique'] === 0 && $ix['Sub_part'] === null) { $keys[$ix['Key_name']][(int) $ix['Seq_in_index']] = $ix['Column_name']; }
+        }
+        foreach ($required as $name => $fields) {
+            if (!isset($keys[$name])) { return false; }
+            ksort($keys[$name]); if (array_values($keys[$name]) !== $fields) { return false; }
+        }
+        return true;
+    }
+
+    private function schema_ok(): bool {
+        return $this->verify($this->people, [
+            'id'=>'/^char\\(36\\)$/','email'=>'/^varchar\\(254\\)$/','canonical_key'=>'/^char\\(64\\)$/','folded_key'=>'/^char\\(64\\)$/',
+            'status'=>'/^varchar\\(16\\)$/','created_at'=>'/^datetime$/','updated_at'=>'/^datetime$/'
+        ], ['PRIMARY'=>['id'],'canonical_key'=>['canonical_key'],'folded_key'=>['folded_key']]) &&
+        $this->verify($this->members, [
+            'subscriber_id'=>'/^char\\(36\\)$/','list_id'=>'/^bigint(?:\\(\\d+\\))? unsigned$/','status'=>'/^varchar\\(16\\)$/','created_at'=>'/^datetime$/','updated_at'=>'/^datetime$/'
+        ], ['PRIMARY'=>['subscriber_id','list_id']]);
+    }
+
+    public function readiness(): array {
+        $state = $this->state();
+        if (!$this->foundation->readiness()['ready'] || !$this->names_valid()) { return ['ready'=>false,'reason'=>'foundation_not_ready']; }
+        if (($state['phase'] ?? '') !== 'ready' || ($state['version'] ?? 0) !== self::SCHEMA) { return ['ready'=>false,'reason'=>($state['reason'] ?? '') ?: ($state['phase'] ?? 'uninitialized')]; }
+        $previous=$this->db->suppress_errors(true);
+        try { $ok=$this->schema_ok(); } finally { $this->db->suppress_errors($previous); }
+        return ['ready'=>$ok,'reason'=>$ok?'':'subscriber_schema'];
+    }
+
+    public function initialize() {
+        if (!current_user_can('manage_options') || !$this->foundation->readiness()['ready'] || !$this->names_valid()) { return $this->error('not_ready'); }
+        $previous=$this->db->suppress_errors(true);
+        $lock='ytnews_sub_' . substr(hash('sha256', DB_NAME . ':' . $this->people),0,44);
+        $locked=false;
+        try {
+            $locked=(string)$this->db->get_var($this->db->prepare('SELECT GET_LOCK(%s,0)',$lock))==='1';
+            if (!$locked) { return $this->error('subscriber_lock'); }
+            $state=$this->state();
+            if (($state['phase']??'')==='ready') { return $this->readiness()['ready'] ? true : $this->error('subscriber_schema'); }
+            // No silent resume/adoption of pre-existing tables or interrupted migrations.
+            if ($state || $this->meta($this->people)!==null || $this->db->last_error!=='' || $this->meta($this->members)!==null || $this->db->last_error!=='') { return $this->error('subscriber_recovery'); }
+            if (!$this->save('initializing')) { return $this->error('subscriber_state'); }
+            $sql='CREATE TABLE `' . $this->people . '` (
+                id char(36) NOT NULL, email varchar(254) NOT NULL, canonical_key char(64) NOT NULL, folded_key char(64) NOT NULL,
+                status varchar(16) NOT NULL, created_at datetime NOT NULL, updated_at datetime NOT NULL,
+                PRIMARY KEY (id), UNIQUE KEY canonical_key (canonical_key), UNIQUE KEY folded_key (folded_key)
+                ) ENGINE=InnoDB DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_bin';
+            $sql2='CREATE TABLE `' . $this->members . '` (
+                subscriber_id char(36) NOT NULL, list_id bigint unsigned NOT NULL, status varchar(16) NOT NULL,
+                created_at datetime NOT NULL, updated_at datetime NOT NULL, PRIMARY KEY (subscriber_id,list_id), KEY list_id (list_id)
+                ) ENGINE=InnoDB DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_bin';
+            if ($this->db->query($sql)===false || $this->db->query($sql2)===false || !$this->schema_ok()) { $this->save('blocked','subscriber_schema'); return $this->error('subscriber_schema'); }
+            $id=wp_generate_uuid4(); $now=gmdate('Y-m-d H:i:s'); $mail=$id.'@example.invalid';
+            if ($this->db->query('START TRANSACTION')===false) { $this->save('blocked','subscriber_transaction'); return $this->error('subscriber_transaction'); }
+            $a=false; $b=false; $rolled=false;
+            try {
+                $a=$this->db->insert($this->people,['id'=>$id,'email'=>$mail,'canonical_key'=>hash('sha256',$mail),'folded_key'=>hash('sha256',strtolower($mail)),'status'=>'probe','created_at'=>$now,'updated_at'=>$now],['%s','%s','%s','%s','%s','%s','%s']);
+                // ID zero is reserved solely for this rollback probe; never a valid membership.
+                if ($a===1) { $b=$this->db->insert($this->members,['subscriber_id'=>$id,'list_id'=>0,'status'=>'probe','created_at'=>$now,'updated_at'=>$now],['%s','%d','%s','%s','%s']); }
+            } finally { $rolled=$this->db->query('ROLLBACK')!==false; }
+            $left1=$this->db->get_var('SELECT COUNT(*) FROM `'.$this->people.'`');
+            $left2=$this->db->get_var('SELECT COUNT(*) FROM `'.$this->members.'`');
+            if ($a!==1 || $b!==1 || !$rolled || (string)$left1!=='0' || (string)$left2!=='0') { $this->save('blocked','subscriber_transaction'); return $this->error('subscriber_transaction'); }
+            if (!$this->save('ready')) { return $this->error('subscriber_state'); }
+            return true;
+        } finally {
+            if ($locked) { $this->db->get_var($this->db->prepare('SELECT RELEASE_LOCK(%s)',$lock)); }
+            $this->db->suppress_errors($previous);
+        }
+    }
+
+    private function allowed(): bool { return current_user_can(Foundation::CAP) && $this->readiness()['ready']; }
+    public static function valid_id(string $id): bool { return preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/D',$id)===1; }
+
+    /** Keep local-part spelling; normalize domain only. ASCII A-labels accepted; Unicode IDNs deliberately unqualified. */
+    public static function canonical(string $input) {
+        if (preg_match('/[\x00-\x1f\x7f]/',$input)) { return false; }
+        $input=trim($input,' ');
+        if (strlen($input)>254 || substr_count($input,'@')!==1) { return false; }
+        [$local,$domain]=explode('@',$input,2);
+        if (strlen($local)<1 || strlen($local)>64 || !preg_match("/^[A-Za-z0-9!#$%&'*+\\/=?^_`{|}~.-]+$/D",$local) || $local[0]==='.' || substr($local,-1)==='.' || str_contains($local,'..')) { return false; }
+        $domain=strtolower($domain);
+        if (strlen($domain)>253 || !str_contains($domain,'.')) { return false; }
+        foreach (explode('.',$domain) as $label) { if (!preg_match('/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/D',$label)) { return false; } }
+        return $local.'@'.$domain;
+    }
+
+    public function create(string $input) {
+        if (!$this->allowed()) { return $this->error('not_ready'); }
+        $email=self::canonical($input);
+        if ($email===false) { return $this->error('invalid_email'); }
+        $exact=hash('sha256',$email); $fold=hash('sha256',strtolower($email)); $now=gmdate('Y-m-d H:i:s');
+        $previous=$this->db->suppress_errors(true);
+        try {
+            $result=$this->db->insert($this->people,['id'=>wp_generate_uuid4(),'email'=>$email,'canonical_key'=>$exact,'folded_key'=>$fold,'status'=>'unverified','created_at'=>$now,'updated_at'=>$now],['%s','%s','%s','%s','%s','%s','%s']);
+            if ($result===1) { return true; }
+            $row=$this->db->get_row($this->db->prepare('SELECT id,email,canonical_key,status FROM `'.$this->people.'` WHERE folded_key=%s',$fold),ARRAY_A);
+            if (is_array($row) && $row['email']===$email && $row['canonical_key']===$exact) { return $this->error('subscriber_exists'); }
+            if (is_array($row) && strtolower($row['email'])===strtolower($email)) {
+                // Never merge case variants or mark them verified. Persist the ambiguity before reporting it.
+                $changed=$this->db->update($this->people,['status'=>'review','updated_at'=>$now],['id'=>$row['id'],'status'=>'unverified'],['%s','%s'],['%s','%s']);
+                if ($changed===1 || ($changed===0 && $row['status']==='review')) { return $this->error('case_collision'); }
+                return $this->error('subscriber_write');
+            }
+            return $this->error('subscriber_write');
+        } finally { $this->db->suppress_errors($previous); }
+    }
+
+    public function search(string $query='') {
+        if (!$this->allowed()) { return $this->error('not_ready'); }
+        $query=trim($query);
+        if (strlen($query)>254 || preg_match('/[\x00-\x1f\x7f]/',$query) || preg_match('//u',$query)!==1) { return $this->error('invalid_search'); }
+        $previous=$this->db->suppress_errors(true);
+        try {
+            $sql='SELECT id,email,status,created_at FROM `'.$this->people.'`';
+            if ($query!=='') { $sql=$this->db->prepare($sql.' WHERE email LIKE %s','%'.$this->db->esc_like($query).'%'); }
+            $rows=$this->db->get_results($sql.' ORDER BY created_at DESC,id DESC LIMIT 100',ARRAY_A);
+            return is_array($rows) && $this->db->last_error==='' ? $rows : $this->error('subscriber_read');
+        } finally { $this->db->suppress_errors($previous); }
+    }
+
+    public function detail(string $id) {
+        if (!$this->allowed() || !self::valid_id($id)) { return $this->error('not_ready'); }
+        $previous=$this->db->suppress_errors(true);
+        try {
+            $row=$this->db->get_row($this->db->prepare('SELECT id,email,status FROM `'.$this->people.'` WHERE id=%s',$id),ARRAY_A);
+            if (!is_array($row)) { return $this->error('subscriber_read'); }
+            $members=$this->db->get_results($this->db->prepare('SELECT m.list_id,m.status AS membership,l.title,l.status AS list_status FROM `'.$this->members.'` m LEFT JOIN `'.$this->lists.'` l ON l.id=m.list_id WHERE m.subscriber_id=%s ORDER BY m.list_id LIMIT 100',$id),ARRAY_A);
+            if (!is_array($members) || $this->db->last_error!=='') { return $this->error('subscriber_read'); }
+            $lists=$this->db->get_results('SELECT id,title FROM `'.$this->lists.'` WHERE status=\'active\' ORDER BY id DESC LIMIT 100',ARRAY_A);
+            if (!is_array($members) || !is_array($lists) || $this->db->last_error!=='') { return $this->error('subscriber_read'); }
+            return ['row'=>$row,'members'=>$members,'lists'=>$lists];
+        } finally { $this->db->suppress_errors($previous); }
+    }
+
+    public function membership(string $id,int $list_id,bool $remove) {
+        if (!$this->allowed() || !self::valid_id($id) || $list_id<1) { return $this->error('not_ready'); }
+        $previous=$this->db->suppress_errors(true); $started=false; $committed=false;
+        try {
+            if ($this->db->query('START TRANSACTION')===false) { return $this->error('subscriber_transaction'); }
+            $started=true;
+            $person=$this->db->get_row($this->db->prepare('SELECT status FROM `'.$this->people.'` WHERE id=%s FOR UPDATE',$id),ARRAY_A);
+            $list=$this->db->get_row($this->db->prepare('SELECT status FROM `'.$this->lists.'` WHERE id=%d FOR UPDATE',$list_id),ARRAY_A);
+            if (!is_array($person) || (!$remove && ($person['status']!=='unverified' || !is_array($list) || $list['status']!=='active'))) { return $this->error('membership_blocked'); }
+            $exists=$this->db->get_row($this->db->prepare('SELECT status FROM `'.$this->members.'` WHERE subscriber_id=%s AND list_id=%d FOR UPDATE',$id,$list_id),ARRAY_A);
+            if ($this->db->last_error!=='') { return $this->error('membership_write'); }
+            $now=gmdate('Y-m-d H:i:s');
+            if ($remove) {
+                if (is_array($exists) && $exists['status']!=='removed' && $this->db->update($this->members,['status'=>'removed','updated_at'=>$now],['subscriber_id'=>$id,'list_id'=>$list_id],['%s','%s'],['%s','%d'])!==1) { return $this->error('membership_write'); }
+            } elseif (!is_array($exists)) {
+                if ($this->db->insert($this->members,['subscriber_id'=>$id,'list_id'=>$list_id,'status'=>'pending','created_at'=>$now,'updated_at'=>$now],['%s','%d','%s','%s','%s'])!==1) { return $this->error('membership_write'); }
+            } elseif ($exists['status']==='removed') {
+                // Do not reactivate a removed membership; future consent workflow owns re-subscription.
+                return $this->error('membership_removed');
+            } elseif ($exists['status']!=='pending') { return $this->error('membership_blocked'); }
+            $committed=$this->db->query('COMMIT')!==false;
+            return $committed ? true : $this->error('membership_uncertain');
+        } finally {
+            if ($started && !$committed) { $this->db->query('ROLLBACK'); }
+            $this->db->suppress_errors($previous);
+        }
+    }
+}
