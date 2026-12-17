@@ -1,0 +1,137 @@
+<?php
+namespace YTNews;
+
+if (!defined('ABSPATH')) { exit; }
+
+final class SubscriberAdmin
+{
+    private $service;
+    public function __construct(Subscribers $service) { $this->service=$service; }
+
+    public function register(): void {
+        add_action('admin_menu',[$this,'menu'],20);
+        add_action('admin_post_yt_news_sub_init',[$this,'initialize']);
+        add_action('admin_post_yt_news_sub_create',[$this,'create']);
+        add_action('admin_post_yt_news_sub_membership',[$this,'membership']);
+    }
+    public function menu(): void {
+        add_submenu_page('yt-news',__('Subscribers','yt-news'),__('Subscribers','yt-news'),Foundation::CAP,'yt-news-subscribers',[$this,'page']);
+    }
+    private function field(string $name): string { return isset($_POST[$name]) && is_string($_POST[$name]) ? wp_unslash($_POST[$name]) : ''; }
+    private function require_post(string $cap,string $nonce): void {
+        if (($_SERVER['REQUEST_METHOD']??'')!=='POST' || !current_user_can($cap)) { wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]); }
+        check_admin_referer($nonce);
+    }
+    private function redirect($result,string $success,string $id=''): void {
+        $code=is_wp_error($result)?$result->get_error_code():$success;
+        $url=['page'=>'yt-news-subscribers','yt_news_result'=>$code];
+        if (Subscribers::valid_id($id)) { $url['subscriber']=$id; }
+        wp_safe_redirect(add_query_arg($url,admin_url('admin.php'))); exit;
+    }
+    public function initialize(): void {
+        $this->require_post('manage_options','yt_news_sub_init'); $this->redirect($this->service->initialize(),'sub_ready');
+    }
+    public function create(): void {
+        $this->require_post(Foundation::CAP,'yt_news_sub_create'); $this->redirect($this->service->create($this->field('yt_news_email')),'sub_created');
+    }
+    public function membership(): void {
+        $id=$this->field('yt_news_subscriber'); $raw=$this->field('yt_news_list'); $action=$this->field('yt_news_member_action');
+        if (!Subscribers::valid_id($id) || !preg_match('/^[1-9][0-9]{0,18}$/D',$raw) || (string)(int)$raw!==$raw || !in_array($action,['add','remove'],true)) { wp_die(esc_html__('Invalid action.','yt-news'),'', ['response'=>400]); }
+        $this->require_post(Foundation::CAP,'yt_news_member_'.$id.'_'.$action);
+        $this->redirect($this->service->membership($id,(int)$raw,$action==='remove'),$action==='remove'?'member_removed':'member_pending',$id);
+    }
+    private function notice(): void {
+        $code=isset($_GET['yt_news_result']) && is_string($_GET['yt_news_result'])?sanitize_key(wp_unslash($_GET['yt_news_result'])):'';
+        $messages=[
+            'sub_ready'=>__('Subscriber tables initialized and rollback verified.','yt-news'),
+            'sub_created'=>__('Subscriber recorded as unverified. No consent or email was created.','yt-news'),
+            'subscriber_exists'=>__('This exact mailbox is already recorded; no duplicate was created.','yt-news'),
+            'invalid_email'=>__('Enter a conventional single mailbox address, using an ASCII domain (or its A-label).','yt-news'),
+            'case_collision'=>__('A local-part case variant conflicts with an existing mailbox. Existing record marked for review; no duplicate created.','yt-news'),
+            'member_pending'=>__('Pending list association recorded. It grants no consent.','yt-news'),
+            'member_removed'=>__('Association removed; historical record retained.','yt-news'),
+            'membership_removed'=>__('A removed association cannot be reactivated here. A future verified consent workflow is required.','yt-news'),
+            'membership_blocked'=>__('The subscriber is in review or the list is unavailable/archived.','yt-news'),
+            'not_ready'=>__('Subscriber storage is not ready or permission is denied.','yt-news'),
+            'subscriber_lock'=>__('Initialization lock unavailable. No automatic retry.','yt-news'),
+            'subscriber_recovery'=>__('Existing or interrupted subscriber initialization requires recovery review.','yt-news'),
+            'subscriber_schema'=>__('Subscriber schema verification failed. Actions remain disabled.','yt-news'),
+            'subscriber_state'=>__('Subscriber readiness could not be saved.','yt-news'),
+            'subscriber_transaction'=>__('Transaction verification failed. No automatic retry.','yt-news'),
+            'subscriber_write'=>__('Subscriber write was not confirmed. No automatic retry.','yt-news'),
+            'subscriber_read'=>__('Subscriber data could not be read.','yt-news'),
+            'membership_write'=>__('Association write was not confirmed.','yt-news'),
+            'membership_uncertain'=>__('Association outcome is uncertain; inspect current state before retrying.','yt-news'),
+            'invalid_search'=>__('Invalid search.','yt-news'),
+        ];
+        if (isset($messages[$code])) {
+            $success=in_array($code,['sub_ready','sub_created','member_pending','member_removed'],true);
+            printf('<div class="notice %s is-dismissible"><p>%s%s</p></div>',$success?'notice-success':'notice-warning',esc_html($messages[$code]),$success?'':' ('.esc_html($code).')');
+        }
+    }
+    private function form(string $action): void {
+        echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="'.esc_attr($action).'">';
+    }
+    public function page(): void {
+        if (!current_user_can(Foundation::CAP)) { wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]); }
+        echo '<div class="wrap"><h1>'.esc_html__('Subscribers','yt-news').'</h1>';
+        $this->notice();
+        echo '<div class="notice notice-info inline"><p>'.esc_html__('Development only. Enter synthetic addresses. All records are unverified and ineligible for delivery; no email is sent.','yt-news').'</p></div>';
+        $ready=$this->service->readiness();
+        if (!$ready['ready']) {
+            echo '<p>'.esc_html__('Subscriber storage not ready.','yt-news').' <code>'.esc_html($ready['reason']).'</code></p>';
+            if ($ready['reason']==='uninitialized' && current_user_can('manage_options')) {
+                $this->form('yt_news_sub_init'); wp_nonce_field('yt_news_sub_init'); submit_button(__('Initialize subscriber storage','yt-news')); echo '</form>';
+            } else { echo '<p>'.esc_html__('Check Overview or report the diagnostic; do not reset existing tables.','yt-news').'</p>'; }
+            echo '</div>'; return;
+        }
+        $id=isset($_GET['subscriber'])&&is_string($_GET['subscriber'])?wp_unslash($_GET['subscriber']):'';
+        if ($id!=='') { $this->detail($id); echo '</div>';return; }
+        echo '<h2>'.esc_html__('Add subscriber','yt-news').'</h2>';
+        $this->form('yt_news_sub_create'); wp_nonce_field('yt_news_sub_create');
+        echo '<p><label for="yt-news-email">'.esc_html__('Email address','yt-news').'</label> <input type="email" class="regular-text" id="yt-news-email" name="yt_news_email" required maxlength="254" placeholder="test@example.invalid"></p>';
+        submit_button(__('Add unverified subscriber','yt-news')); echo '</form>';
+        $query='';
+        if (($_SERVER['REQUEST_METHOD']??'')==='POST' && isset($_POST['yt_news_search'])) { check_admin_referer('yt_news_sub_search'); $query=$this->field('yt_news_search'); }
+        echo '<h2>'.esc_html__('Subscriber records','yt-news').'</h2><form method="post" action="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'">';
+        wp_nonce_field('yt_news_sub_search');
+        echo '<label for="yt-news-search">'.esc_html__('Search email','yt-news').'</label> <input id="yt-news-search" class="regular-text" name="yt_news_search" type="search" value="'.esc_attr($query).'" maxlength="254"> ';
+        submit_button(__('Search','yt-news'),'secondary','submit',false);
+        echo ' <a href="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'">'.esc_html__('Clear','yt-news').'</a></form><p>'.esc_html__('Up to 100 latest matching records. No addresses appear in search URLs.','yt-news').'</p>';
+        $rows=$this->service->search($query);
+        if (is_wp_error($rows)) { echo '<p>'.esc_html($rows->get_error_code()).'</p></div>';return; }
+        if (!$rows) { echo '<p>'.esc_html__('No matching subscriber records.','yt-news').'</p></div>';return; }
+        echo '<table class="widefat striped"><thead><tr><th>'.esc_html__('Email','yt-news').'</th><th>'.esc_html__('Status','yt-news').'</th><th>'.esc_html__('Action','yt-news').'</th></tr></thead><tbody>';
+        foreach ($rows as $row) {
+            $url=add_query_arg(['page'=>'yt-news-subscribers','subscriber'=>$row['id']],admin_url('admin.php'));
+            printf('<tr><td>%s</td><td>%s</td><td><a href="%s">%s</a></td></tr>',esc_html($row['email']),esc_html($row['status']==='review'?__('Review required','yt-news'):__('Unverified — not eligible','yt-news')),esc_url($url),esc_html__('Manage lists','yt-news'));
+        }
+        echo '</tbody></table></div>';
+    }
+    private function detail(string $id): void {
+        echo '<p><a href="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'">'.esc_html__('Back to subscribers','yt-news').'</a></p>';
+        $data=$this->service->detail($id);
+        if (is_wp_error($data)) { echo '<p>'.esc_html($data->get_error_code()).'</p>';return; }
+        $row=$data['row'];
+        echo '<h2>'.esc_html($row['email']).'</h2><p>'.esc_html($row['status']==='unverified'?__('Unverified — not eligible','yt-news'):__('Review required — not eligible','yt-news')).'</p>';
+        if ($row['status']==='unverified' && $data['lists']) {
+            echo '<h3>'.esc_html__('Associate with active list','yt-news').'</h3>';
+            $this->form('yt_news_sub_membership'); wp_nonce_field('yt_news_member_'.$id.'_add');
+            echo '<input type="hidden" name="yt_news_subscriber" value="'.esc_attr($id).'"><input type="hidden" name="yt_news_member_action" value="add"><label for="yt-news-list">'.esc_html__('List','yt-news').'</label> <select id="yt-news-list" name="yt_news_list">';
+            foreach ($data['lists'] as $list) { printf('<option value="%s">%s (#%s)</option>',esc_attr((string)$list['id']),esc_html($list['title']),esc_html((string)$list['id'])); }
+            echo '</select>'; submit_button(__('Add pending association','yt-news')); echo '</form>';
+        }
+        echo '<h3>'.esc_html__('List associations','yt-news').'</h3>';
+        if (!$data['members']) { echo '<p>'.esc_html__('No associations.','yt-news').'</p>';return; }
+        echo '<table class="widefat striped"><thead><tr><th>'.esc_html__('List','yt-news').'</th><th>'.esc_html__('Association','yt-news').'</th><th>'.esc_html__('List status','yt-news').'</th><th>'.esc_html__('Action','yt-news').'</th></tr></thead><tbody>';
+        foreach ($data['members'] as $member) {
+            printf('<tr><td>%s (#%s)</td><td>%s</td><td>%s</td><td>',esc_html($member['title']??__('Missing list','yt-news')),esc_html((string)$member['list_id']),esc_html($member['membership']),esc_html($member['list_status']??'missing'));
+            if ($member['membership']==='pending') {
+                $this->form('yt_news_sub_membership'); wp_nonce_field('yt_news_member_'.$id.'_remove');
+                echo '<input type="hidden" name="yt_news_subscriber" value="'.esc_attr($id).'"><input type="hidden" name="yt_news_list" value="'.esc_attr((string)$member['list_id']).'"><input type="hidden" name="yt_news_member_action" value="remove">'; submit_button(__('Remove','yt-news'),'secondary small','submit',false);echo '</form>';
+            }
+            echo '</td></tr>';
+        }
+        echo '</tbody></table>';
+    }
+}
