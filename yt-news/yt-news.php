@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: YT News
- * Description: Newsletter administration for WordPress and YOOtheme. M01i7 unused test profile retention build; sending disabled.
- * Version: 0.1.0-alpha.27
+ * Description: Newsletter administration for WordPress and YOOtheme. M01i8 privacy operation journal build; sending disabled.
+ * Version: 0.1.0-alpha.28
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -18,6 +18,7 @@ require_once __DIR__ . '/includes/class-foundation.php';
 require_once __DIR__ . '/includes/class-access.php';
 require_once __DIR__ . '/includes/class-admin.php';
 require_once __DIR__ . '/includes/class-suppression-keys.php';
+require_once __DIR__ . '/includes/class-audit-trail.php';
 require_once __DIR__ . '/includes/class-subscribers.php';
 require_once __DIR__ . '/includes/class-subscriber-admin.php';
 require_once __DIR__ . '/includes/class-purpose-import.php';
