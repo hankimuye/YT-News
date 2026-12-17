@@ -27,9 +27,14 @@ final class PrivacyAdmin {
             $success=match($op){'cleanup'=>'cleanup_done','cleanup_consent'=>'cleanup_consent_done','cleanup_risk'=>'cleanup_risk_done'};
             $this->redirect('',is_wp_error($r)?$r->get_error_code():($r===0?'cleanup_empty':$success));
         }
-        if(!Subscribers::valid_id($subject)||!in_array($op,['init','create','verify','cancel','consume','create_rectify','verify_rectify','cancel_rectify','apply_rectify'],true)||(in_array($op,['init','create','create_rectify'],true)?$request!=='':!Subscribers::valid_id($request))){wp_die(esc_html__('Invalid request.','yt-news'),'', ['response'=>400]);}
+        if(!Subscribers::valid_id($subject)||!in_array($op,['init','create','verify','cancel','consume','create_rectify','verify_rectify','cancel_rectify','apply_rectify','create_erase','verify_erase','cancel_erase','apply_erase'],true)||(in_array($op,['init','create','create_rectify','create_erase'],true)?$request!=='':!Subscribers::valid_id($request))){wp_die(esc_html__('Invalid request.','yt-news'),'', ['response'=>400]);}
         check_admin_referer('yt_news_privacy_'.$op.'_'.$subject.'_'.$request);
         if($op==='init'){$r=$this->requests->initialize();$this->redirect($subject,is_wp_error($r)?$r->get_error_code():'request_ready');}
+        if($op==='apply_erase'){
+            $r=$this->sub->erase_synthetic($subject,$request,$this->field('ack',$_POST)==='yes');
+            if(is_wp_error($r)){$this->redirect($subject,$r->get_error_code());}
+            wp_safe_redirect(add_query_arg(['page'=>'yt-news-subscribers','subscriber'=>$subject,'view'=>'privacy','yt_news_result'=>'subscriber_erased'],admin_url('admin.php')));exit;
+        }
         if($op==='apply_rectify'){
             $r=$this->requests->rectify($subject,$request,$this->field('corrected_email',$_POST),$this->field('ack',$_POST)==='yes');
             if(is_wp_error($r)){$this->redirect($subject,$r->get_error_code());}
@@ -53,6 +58,15 @@ final class PrivacyAdmin {
             'cleanup_empty'=>__('No expired requests needed cleanup.','yt-news'),
             'cleanup_consent_done'=>__('Expired consent requests closed and their temporary token references cleared. Consent history is unchanged.','yt-news'),
             'cleanup_done'=>__('Expired requests closed and temporary identity references cleared. The remaining count is shown below.','yt-news'),
+            'erase_created'=>__('Erasure request created. Verify the test identity to continue.','yt-news'),
+            'erase_verified'=>__('Test identity reviewed. You may now review and confirm permanent removal.','yt-news'),
+            'erase_blocked'=>__('Only blocked synthetic subscribers can be erased. Block this test address first.','yt-news'),
+            'privacy_test_only'=>__('Removal is limited to blocked synthetic addresses ending in .invalid.','yt-news'),
+            'privacy_write'=>__('Removal was not confirmed. Inspect the subscriber and request before retrying.','yt-news'),
+            'privacy_uncertain'=>__('Removal outcome uncertain. Return to the subscriber and review its status before retrying.','yt-news'),
+            'marker_storage'=>__('Protected suppression key unavailable. Removal is blocked. Do not reset the key.','yt-news'),
+            'marker_busy'=>__('Another protection operation is running. Review the current subscriber before trying again.','yt-news'),
+            'not_ready'=>__('Removal unavailable or explicit confirmation missing. Review the current subscriber and request.','yt-news'),
             'rectify_created'=>__('Correction request created. Verify the test identity to continue.','yt-news'),
             'rectify_verified'=>__('Test identity reviewed. Enter the corrected address below.','yt-news'),
             'rectify_blocked'=>__('Only unverified test subscribers can be corrected; blocked or review-required addresses cannot be reactivated.','yt-news'),
@@ -70,7 +84,7 @@ final class PrivacyAdmin {
             'request_export_failed'=>__('Export unavailable; one-time access was consumed. Create a new request only if needed.','yt-news'),
             'request_uncertain'=>__('Write outcome uncertain. Inspect requests before retrying.','yt-news'),
             'request_limit'=>__('This test subscriber has reached the stored request limit.','yt-news')];
-        printf('<div class="notice %s"><p>%s</p></div>',in_array($code,['request_ready','request_created','request_verified','request_cancelled','cleanup_empty','cleanup_done','cleanup_consent_done','cleanup_risk_done','rectify_created','rectify_verified'],true)?'notice-success':'notice-warning',esc_html($m[$code]??__('Privacy request could not be completed.','yt-news')));
+        printf('<div class="notice %s"><p>%s</p></div>',in_array($code,['request_ready','request_created','request_verified','request_cancelled','cleanup_empty','cleanup_done','cleanup_consent_done','cleanup_risk_done','rectify_created','rectify_verified','erase_created','erase_verified'],true)?'notice-success':'notice-warning',esc_html($m[$code]??__('Privacy request could not be completed.','yt-news')));
     }
     public function page(): void {
         if(!$this->allowed()){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
@@ -89,20 +103,41 @@ final class PrivacyAdmin {
             echo '<section style="max-width:900px;background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:16px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Correct email address','yt-news').'</h2><p>'.esc_html__('Create a new unverified test subscriber with the corrected address. The old address is blocked, and no mailing lists or consent are transferred.','yt-news').'</p>';
             $this->form('create_rectify',$subject);submit_button(__('Create correction request','yt-news'),'secondary','submit',false);echo '</form></section>';
         }
+        $marker=$d['status']==='suppressed'?$this->sub->marker_status():'blocked';
+        if($d['status']==='suppressed'){
+            echo '<section style="max-width:900px;background:#fff;border:1px solid #dcdcde;border-left:4px solid #b32d2e;border-radius:6px;padding:16px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Erase test subscriber','yt-news').'</h2><p>'.esc_html__('Create an erasure request, review the simulated identity, then explicitly confirm permanent removal. The matching suppression marker and minimal privacy request history remain.','yt-news').'</p>';
+            if($marker!=='ready'){
+                echo '<p>'.esc_html__('Protected suppression key is not ready. Removal remains blocked.','yt-news').' <a href="'.esc_url(add_query_arg(['page'=>'yt-news-subscribers','subscriber'=>$subject,'view'=>'privacy'],admin_url('admin.php'))).'">'.esc_html__('Review re-import protection','yt-news').'</a></p>';
+            }
+            $this->form('create_erase',$subject);submit_button(__('Create erasure request','yt-news'),'secondary','submit',false);echo '</form></section>';
+        }
         if(!$d['rows']){echo '<p>'.esc_html__('No privacy requests yet.','yt-news').'</p></div>';return;}
         echo '<h3>'.esc_html__('Privacy request history','yt-news').'</h3><table class="widefat striped"><thead><tr><th>'.esc_html__('Request','yt-news').'</th><th>'.esc_html__('Created (UTC)','yt-news').'</th><th>'.esc_html__('Status','yt-news').'</th><th>'.esc_html__('Expires (UTC)','yt-news').'</th><th>'.esc_html__('Action','yt-news').'</th></tr></thead><tbody>';
         $labels=['pending'=>__('Awaiting test identity review','yt-news'),'verified'=>__('Ready to download','yt-news'),'cancelled'=>__('Cancelled','yt-news'),'consumed'=>__('Download authorization consumed','yt-news'),'expired'=>__('Expired','yt-news')];$now=gmdate('Y-m-d H:i:s');
         foreach($d['rows'] as $r){
             $state=in_array($r['status'],['pending','verified'],true)&&$r['expires_at']<=$now?'expired':$r['status'];
-            $rectify=$r['kind']==='rectify';$known=$rectify||$r['kind']==='export';$suffix=$rectify?'_rectify':'';
-            $label=$rectify&&$state==='verified'?__('Ready to correct','yt-news'):($rectify&&$state==='consumed'?__('Correction completed','yt-news'):($labels[$state]??__('Unavailable','yt-news')));
-            printf('<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>',esc_html($rectify?__('Email correction','yt-news'):($known?__('Data export','yt-news'):__('Unknown','yt-news'))),esc_html($r['created_at']),esc_html($label),esc_html($r['expires_at']));
+            $rectify=$r['kind']==='rectify';$erase=$r['kind']==='erase';$known=$rectify||$erase||$r['kind']==='export';$suffix=$rectify?'_rectify':($erase?'_erase':'');
+            $label=match(true){
+                $rectify&&$state==='verified'=>__('Ready to correct','yt-news'),
+                $rectify&&$state==='consumed'=>__('Correction completed','yt-news'),
+                $erase&&$state==='verified'=>__('Ready to erase','yt-news'),
+                $erase&&$state==='consumed'=>__('Erasure completed','yt-news'),
+                default=>$labels[$state]??__('Unavailable','yt-news')
+            };
+            $kind_label=match($r['kind']){'rectify'=>__('Email correction','yt-news'),'erase'=>__('Test erasure','yt-news'),'export'=>__('Data export','yt-news'),default=>__('Unknown','yt-news')};
+            printf('<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>',esc_html($kind_label),esc_html($r['created_at']),esc_html($label),esc_html($r['expires_at']));
             if($known&&(int)$r['owner_id']===get_current_user_id()&&in_array($state,['pending','verified'],true)){
-                if(!$rectify||$d['status']==='unverified'){
+                if((!$rectify||$d['status']==='unverified')&&(!$erase||$d['status']==='suppressed')){
                     if($state==='pending'){
                         $this->form('verify'.$suffix,$subject,$r['id']);echo '<label><input type="checkbox" name="ack" value="yes" required> '.esc_html__('I confirm simulated verification of this test identity.','yt-news').'</label>';submit_button(__('Verify test request','yt-news'),'secondary','submit',false);echo '</form>';
                     }elseif($rectify){
                         $this->form('apply_rectify',$subject,$r['id']);echo '<p><label>'.esc_html__('Corrected test email','yt-news').' <input type="email" name="corrected_email" required maxlength="254" placeholder="corrected@example.invalid"></label></p><p><label><input type="checkbox" name="ack" value="yes" required> '.esc_html__('Block the old address and create a new unverified subscriber.','yt-news').'</label></p>';submit_button(__('Apply correction','yt-news'),'primary','submit',false);echo '</form>';
+                    }elseif($erase){
+                        if($marker==='ready'){
+                            $this->form('apply_erase',$subject,$r['id']);
+                            echo '<p>'.esc_html__('This permanently removes the test address, original timestamps, associations and test consent history. A keyed suppression marker and minimal request history remain. Keep the private key separately backed up; do not downgrade.','yt-news').'</p><p><label><input type="checkbox" name="ack" value="yes" required> '.esc_html__('I confirm permanent removal of this blocked test subscriber.','yt-news').'</label></p>';
+                            submit_button(__('Permanently erase test data','yt-news'),'secondary','submit',false);echo '</form>';
+                        }else{echo '<p>'.esc_html__('Removal blocked until protected suppression is ready.','yt-news').'</p>';}
                     }else{
                         $this->form('consume',$subject,$r['id']);submit_button(__('Download private JSON (once)','yt-news'),'primary','submit',false);echo '</form>';
                     }
