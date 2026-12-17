@@ -13,6 +13,7 @@ final class SubscriberAdmin
         add_action('admin_post_yt_news_sub_init',[$this,'initialize']);
         add_action('admin_post_yt_news_sub_create',[$this,'create']);
         add_action('admin_post_yt_news_sub_membership',[$this,'membership']);
+        add_action('admin_post_yt_news_sub_suppress',[$this,'suppress']);
     }
     public function menu(): void {
         add_submenu_page('yt-news',__('Subscribers','yt-news'),__('Subscribers','yt-news'),Foundation::CAP,'yt-news-subscribers',[$this,'page']);
@@ -40,9 +41,28 @@ final class SubscriberAdmin
         $this->require_post(Foundation::CAP,'yt_news_member_'.$id.'_'.$action);
         $this->redirect($this->service->membership($id,(int)$raw,$action==='remove'),$action==='remove'?'member_removed':'member_pending',$id);
     }
+    public function suppress(): void {
+        $id=$this->field('yt_news_subscriber');
+        if (!Subscribers::valid_id($id)) { wp_die(esc_html__('Invalid subscriber.','yt-news'),'', ['response'=>400]); }
+        $this->require_post(Foundation::CAP,'yt_news_suppress_'.$id);
+        if ($this->field('confirm_suppress')!=='yes') { wp_die(esc_html__('Confirm the global block first.','yt-news'),'', ['response'=>400]); }
+        $this->redirect($this->service->suppress($id),'subscriber_blocked',$id);
+    }
+    private function status(string $status): string {
+        return match($status) {
+            'suppressed'=>__('Suppressed — blocked from all lists','yt-news'),
+            'review'=>__('Review required — not eligible','yt-news'),
+            'unverified'=>__('Unverified — not eligible','yt-news'),
+            default=>__('Unknown status — not eligible','yt-news'),
+        };
+    }
     private function notice(): void {
         $code=isset($_GET['yt_news_result']) && is_string($_GET['yt_news_result'])?sanitize_key(wp_unslash($_GET['yt_news_result'])):'';
         $messages=[
+            'subscriber_blocked'=>__('Subscriber suppressed across all lists. Historic associations retained.','yt-news'),
+            'subscriber_suppressed'=>__('This mailbox is globally suppressed; no new record or association was created.','yt-news'),
+            'suppression_uncertain'=>__('Suppression write uncertain. Inspect subscriber status before retrying.','yt-news'),
+            'suppression_blocked'=>__('Subscriber unavailable or status not supported.','yt-news'),
             'sub_ready'=>__('Subscriber tables initialized and rollback verified.','yt-news'),
             'sub_created'=>__('Subscriber recorded as unverified. No consent or email was created.','yt-news'),
             'subscriber_exists'=>__('This exact mailbox is already recorded; no duplicate was created.','yt-news'),
@@ -51,7 +71,7 @@ final class SubscriberAdmin
             'member_pending'=>__('Pending list association recorded. It grants no consent.','yt-news'),
             'member_removed'=>__('Association removed; historical record retained.','yt-news'),
             'membership_removed'=>__('A removed association cannot be reactivated here. A future verified consent workflow is required.','yt-news'),
-            'membership_blocked'=>__('The subscriber is in review or the list is unavailable/archived.','yt-news'),
+            'membership_blocked'=>__('The subscriber is suppressed or in review, or the list is unavailable/archived.','yt-news'),
             'not_ready'=>__('Subscriber storage is not ready or permission is denied.','yt-news'),
             'subscriber_lock'=>__('Initialization lock unavailable. No automatic retry.','yt-news'),
             'subscriber_recovery'=>__('Existing or interrupted subscriber initialization requires recovery review.','yt-news'),
@@ -65,7 +85,7 @@ final class SubscriberAdmin
             'invalid_search'=>__('Invalid search.','yt-news'),
         ];
         if (isset($messages[$code])) {
-            $success=in_array($code,['sub_ready','sub_created','member_pending','member_removed'],true);
+            $success=in_array($code,['sub_ready','sub_created','member_pending','member_removed','subscriber_blocked'],true);
             printf('<div class="notice %s is-dismissible"><p>%s%s</p></div>',$success?'notice-success':'notice-warning',esc_html($messages[$code]),$success?'':' ('.esc_html($code).')');
         }
     }
@@ -76,7 +96,7 @@ final class SubscriberAdmin
         if (!current_user_can(Foundation::CAP)) { wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]); }
         echo '<div class="wrap"><h1>'.esc_html__('Subscribers','yt-news').'</h1>';
         $this->notice();
-        echo '<div class="notice notice-info inline"><p>'.esc_html__('Development only. Enter synthetic addresses. All records are unverified and ineligible for delivery; no email is sent.','yt-news').'</p></div>';
+        echo '<div class="notice notice-info inline"><p>'.esc_html__('Development only. Enter synthetic addresses. All records are ineligible for delivery; no email is sent.','yt-news').'</p></div>';
         $ready=$this->service->readiness();
         if (!$ready['ready']) {
             echo '<p>'.esc_html__('Subscriber storage not ready.','yt-news').' <code>'.esc_html($ready['reason']).'</code></p>';
@@ -104,7 +124,7 @@ final class SubscriberAdmin
         echo '<table class="widefat striped"><thead><tr><th>'.esc_html__('Email','yt-news').'</th><th>'.esc_html__('Status','yt-news').'</th><th>'.esc_html__('Action','yt-news').'</th></tr></thead><tbody>';
         foreach ($rows as $row) {
             $url=add_query_arg(['page'=>'yt-news-subscribers','subscriber'=>$row['id']],admin_url('admin.php'));
-            printf('<tr><td>%s</td><td>%s</td><td><a href="%s">%s</a></td></tr>',esc_html($row['email']),esc_html($row['status']==='review'?__('Review required','yt-news'):__('Unverified — not eligible','yt-news')),esc_url($url),esc_html__('Manage lists','yt-news'));
+            printf('<tr><td>%s</td><td>%s</td><td><a href="%s">%s</a></td></tr>',esc_html($row['email']),esc_html($this->status($row['status'])),esc_url($url),esc_html__('Manage subscriber','yt-news'));
         }
         echo '</tbody></table></div>';
     }
@@ -113,7 +133,7 @@ final class SubscriberAdmin
         $data=$this->service->detail($id);
         if (is_wp_error($data)) { echo '<p>'.esc_html($data->get_error_code()).'</p>';return; }
         $row=$data['row'];
-        echo '<h2>'.esc_html($row['email']).'</h2><p>'.esc_html($row['status']==='unverified'?__('Unverified — not eligible','yt-news'):__('Review required — not eligible','yt-news')).'</p>';
+        echo '<h2>'.esc_html($row['email']).'</h2><p>'.esc_html($this->status($row['status'])).'</p>';
         if ($row['status']==='unverified' && $data['lists']) {
             echo '<h3>'.esc_html__('Associate with active list','yt-news').'</h3>';
             $this->form('yt_news_sub_membership'); wp_nonce_field('yt_news_member_'.$id.'_add');
@@ -123,11 +143,19 @@ final class SubscriberAdmin
         } elseif ($row['status']==='unverified') {
             echo '<p>'.esc_html__('No active mailing lists available. Create an active list first.','yt-news').' <a href="'.esc_url(admin_url('admin.php?page=yt-news-lists')).'">'.esc_html__('Mailing Lists','yt-news').'</a></p>';
         }
+        if (in_array($row['status'],['unverified','review'],true)) {
+            echo '<h3>'.esc_html__('Suppress subscriber','yt-news').'</h3><p>'.esc_html__('Block this address across all lists. Existing associations are retained as history. This development build cannot undo suppression.','yt-news').'</p>';
+            $this->form('yt_news_sub_suppress'); wp_nonce_field('yt_news_suppress_'.$id);
+            echo '<input type="hidden" name="yt_news_subscriber" value="'.esc_attr($id).'"><label><input type="checkbox" name="confirm_suppress" value="yes" required> '.esc_html__('I confirm the global block.','yt-news').'</label>';
+            submit_button(__('Suppress subscriber','yt-news'),'secondary'); echo '</form>';
+        } elseif ($row['status']==='suppressed') {
+            echo '<p>'.esc_html__('Suppressed since (UTC):','yt-news').' '.esc_html($row['updated_at']).'. '.esc_html__('No reactivation is available. All retained associations are blocked.','yt-news').'</p>';
+        }
         echo '<h3>'.esc_html__('List associations','yt-news').'</h3>';
         if (!$data['members']) { echo '<p>'.esc_html__('No associations.','yt-news').'</p>';return; }
         echo '<table class="widefat striped"><thead><tr><th>'.esc_html__('List','yt-news').'</th><th>'.esc_html__('Association','yt-news').'</th><th>'.esc_html__('List status','yt-news').'</th><th>'.esc_html__('Action','yt-news').'</th></tr></thead><tbody>';
         foreach ($data['members'] as $member) {
-            printf('<tr><td>%s (#%s)</td><td>%s</td><td>%s</td><td>',esc_html($member['title']??__('Missing list','yt-news')),esc_html((string)$member['list_id']),esc_html($member['membership']),esc_html($member['list_status']??'missing'));
+            printf('<tr><td>%s (#%s)</td><td>%s</td><td>%s</td><td>',esc_html($member['title']??__('Missing list','yt-news')),esc_html((string)$member['list_id']),esc_html($member['membership'].($row['status']==='suppressed'&&$member['membership']==='pending'?' — '.__('blocked','yt-news'):'')),esc_html($member['list_status']??'missing'));
             if ($member['membership']==='pending') {
                 $this->form('yt_news_sub_membership'); wp_nonce_field('yt_news_member_'.$id.'_remove');
                 echo '<input type="hidden" name="yt_news_subscriber" value="'.esc_attr($id).'"><input type="hidden" name="yt_news_list" value="'.esc_attr((string)$member['list_id']).'"><input type="hidden" name="yt_news_member_action" value="remove">'; submit_button(__('Remove','yt-news'),'secondary small','submit',false);echo '</form>';
