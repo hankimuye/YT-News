@@ -17,7 +17,7 @@ final class RequestBudget {
         $this->lock='ytnews_budget_'.substr(hash('sha256',DB_NAME.':'.$this->table),0,44);
     }
     private function error(string $code): \WP_Error {return new \WP_Error($code,__('Request protection could not admit this operation.','yt-news'));}
-    private function authorized(): bool {return current_user_can('manage_options')&&current_user_can(Foundation::CAP);}
+    private function authorized(): bool {return Access::can(Access::CONSENT);}
     private function name_ok(): bool {return strlen($this->table)<=64&&preg_match('/^[A-Za-z0-9_]+$/D',$this->table)===1;}
     private function meta(){return $this->db->get_row($this->db->prepare('SELECT ENGINE,TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=%s',$this->table),ARRAY_A);}
     private function schema_ok(): bool {
