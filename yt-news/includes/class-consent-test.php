@@ -46,7 +46,7 @@ final class ConsentTest {
         $table=self::privacy_table($this->db);
         return ['ready'=>is_string($table),'reason'=>is_string($table)?'':($table===null?'uninitialized':'test_schema')];
     }
-    private function admin(): bool {return current_user_can('manage_options')&&current_user_can(Foundation::CAP);}
+    private function admin(): bool {return Access::can(Access::CONSENT);}
     private function allowed(): bool {return $this->admin()&&$this->readiness()['ready'];}
     private function save(string $phase): bool {$s=['phase'=>$phase,'version'=>$phase==='ready'?1:0];update_option(self::STATE,$s,false);return get_option(self::STATE,[])===$s;}
     public function initialize() {
