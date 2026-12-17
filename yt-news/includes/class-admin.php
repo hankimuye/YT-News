@@ -148,8 +148,27 @@ final class Admin
         }
         echo '<div class="wrap"><h1>YT News</h1>';
         $this->notice();
-        echo '<p>' . esc_html__('Development build 0.1.0-alpha.22 — M01i2 installation diagnostics', 'yt-news') . '</p>';
+        echo '<p>' . esc_html__('Development build 0.1.0-alpha.23 — M01i3 administration dashboard', 'yt-news') . '</p>';
         echo '<div class="notice notice-info inline"><p>' . esc_html__('All email delivery is disabled. This build has no mailer, queue, subscriber verification or public subscription endpoint.', 'yt-news') . '</p></div>';
+        echo '<div style="max-width:1100px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:20px 0">';
+        $areas=[
+            [Access::AUDIENCE,'yt-news-lists',__('Mailing lists','yt-news'),__('Create, rename and archive your lists.','yt-news'),__('Manage lists','yt-news')],
+            [Access::AUDIENCE,'yt-news-subscribers',__('Subscribers','yt-news'),__('Add test subscribers, search addresses and manage list memberships.','yt-news'),__('Manage subscribers','yt-news')],
+            [Access::AUDIENCE,'yt-news-consent',__('Consent & Import','yt-news'),__('Manage consent notices and import a CSV of test addresses.','yt-news'),__('Open consent & import','yt-news')],
+            [Access::PRIVACY,'yt-news-privacy',__('Privacy','yt-news'),__('Review data requests and expired test records.','yt-news'),__('Open privacy tools','yt-news')],
+            [Access::ACTIVITY,'yt-news-activity',__('Activity','yt-news'),__('Review recent consent and privacy test activity.','yt-news'),__('View activity','yt-news')],
+            [Access::ACTIVITY,'yt-news-diagnostics',__('Diagnostics','yt-news'),__('Check installation health and review stored data counts.','yt-news'),__('View diagnostics','yt-news')]
+        ];
+        foreach($areas as [$cap,$slug,$title,$description,$button]){
+            if(!Access::can($cap)){continue;}
+            echo '<section style="background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:18px;display:flex;flex-direction:column;align-items:flex-start"><h2 style="margin:0">'.esc_html($title).'</h2><p style="flex:1">'.esc_html($description).'</p>';
+            echo '<a class="button" href="'.esc_url(admin_url('admin.php?page='.$slug)).'">'.esc_html($button).'</a></section>';
+        }
+        echo '</div>';
+        if(!$readiness['ready']){
+            echo '<div class="notice notice-warning inline"><p>'.esc_html__('Mailing-list storage is not ready. Open Installation details below to review the setup.','yt-news').'</p></div>';
+        }
+        echo '<details'.(!$readiness['ready']?' open':'').' style="max-width:1100px;margin:20px 0"><summary style="cursor:pointer;font-size:15px;font-weight:600">'.esc_html__('Installation details','yt-news').'</summary>';
         echo '<h2>' . esc_html__('Platform readiness', 'yt-news') . '</h2><table class="widefat striped"><thead><tr>';
         foreach ([__('Component', 'yt-news'), __('Detected', 'yt-news'), __('Status', 'yt-news')] as $column) {
             echo '<th scope="col">' . esc_html($column) . '</th>';
@@ -185,7 +204,7 @@ final class Admin
             printf('<tr><th scope="row">%s</th><td>%s</td></tr>',esc_html($label),esc_html(Access::can($cap)?__('Allowed','yt-news'):__('Not allowed','yt-news')));
         }
         echo '</tbody></table><p class="description">'.esc_html__('These permissions reflect your current account. This update does not assign new roles or permissions.','yt-news').'</p>';
-        echo '</div>';
+        echo '</details></div>';
     }
 
     public function list_page(): void
