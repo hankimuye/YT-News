@@ -56,7 +56,7 @@ final class PurposeImportAdmin {
         printf('<input type="hidden" name="%s" value="%s">',esc_attr($name),esc_attr($value));
     }
     private function rows(array $rows): void {
-        $labels=['new'=>__('Ready to import','yt-news'),'imported'=>__('Imported — unverified','yt-news'),'existing'=>__('Already exists — unchanged','yt-news'),'duplicate'=>__('Duplicate in file','yt-news'),'invalid'=>__('Invalid address or row','yt-news'),'ambiguous'=>__('Case conflict — skipped','yt-news'),'suppressed'=>__('Globally suppressed — unchanged','yt-news'),'blocked'=>__('Blocked — unchanged','yt-news'),'failed'=>__('Write/read failed','yt-news'),'uncertain'=>__('Outcome uncertain — inspect records','yt-news'),'not_processed'=>__('Not processed after a blocked or uncertain write','yt-news')];
+        $labels=['new'=>__('Ready to import','yt-news'),'imported'=>__('Imported — unverified','yt-news'),'existing'=>__('Already exists — unchanged','yt-news'),'duplicate'=>__('Duplicate in file','yt-news'),'invalid'=>__('Invalid address or row','yt-news'),'test_only'=>__('Skipped — staging accepts .invalid addresses only','yt-news'),'ambiguous'=>__('Case conflict — skipped','yt-news'),'suppressed'=>__('Globally suppressed — unchanged','yt-news'),'blocked'=>__('Blocked — unchanged','yt-news'),'failed'=>__('Write/read failed','yt-news'),'uncertain'=>__('Outcome uncertain — inspect records','yt-news'),'not_processed'=>__('Not processed after a blocked or uncertain write','yt-news')];
         $counts=array_count_values(array_column($rows,'state'));
         echo '<ul>';
         foreach($counts as $state=>$count){printf('<li>%s: %d</li>',esc_html($labels[$state]??$state),$count);}
