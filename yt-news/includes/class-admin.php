@@ -1,0 +1,176 @@
+<?php
+namespace YTNews;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+final class Admin
+{
+    private $foundation;
+
+    public function __construct(Foundation $foundation)
+    {
+        $this->foundation = $foundation;
+    }
+
+    public function register(): void
+    {
+        add_action('admin_menu', [$this, 'menu']);
+        add_action('admin_post_yt_news_initialize', [$this, 'initialize']);
+        add_action('admin_post_yt_news_create_list', [$this, 'create_list']);
+        add_action('admin_post_yt_news_archive_list', [$this, 'archive_list']);
+    }
+
+    public function menu(): void
+    {
+        add_menu_page(__('YT News', 'yt-news'), __('YT News', 'yt-news'), 'manage_options', 'yt-news', [$this, 'overview'], 'dashicons-email-alt');
+        add_submenu_page('yt-news', __('Overview', 'yt-news'), __('Overview', 'yt-news'), 'manage_options', 'yt-news', [$this, 'overview']);
+        add_submenu_page('yt-news', __('Mailing Lists', 'yt-news'), __('Mailing Lists', 'yt-news'), Foundation::CAP, 'yt-news-lists', [$this, 'list_page']);
+    }
+
+    private function field(string $name): string
+    {
+        return isset($_POST[$name]) && is_string($_POST[$name]) ? wp_unslash($_POST[$name]) : '';
+    }
+
+    private function require_post(string $capability, string $nonce): void
+    {
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !current_user_can($capability)) {
+            wp_die(esc_html__('Permission denied.', 'yt-news'), '', ['response' => 403]);
+        }
+        check_admin_referer($nonce);
+    }
+
+    private function redirect(string $page, string $result): void
+    {
+        wp_safe_redirect(add_query_arg(['page' => $page, 'yt_news_result' => $result], admin_url('admin.php')));
+        exit;
+    }
+
+    public function initialize(): void
+    {
+        $this->require_post('manage_options', 'yt_news_initialize');
+        $result = $this->foundation->initialize();
+        $this->redirect('yt-news', is_wp_error($result) ? 'failed' : 'initialized');
+    }
+
+    public function create_list(): void
+    {
+        $this->require_post(Foundation::CAP, 'yt_news_create_list');
+        $result = $this->foundation->create_list($this->field('title'), $this->field('description'), $this->field('request_key'));
+        $this->redirect('yt-news-lists', is_wp_error($result) ? 'failed' : 'created');
+    }
+
+    public function archive_list(): void
+    {
+        $raw = $this->field('list_id');
+        if (!preg_match('/^[1-9][0-9]{0,18}$/D', $raw) || (string) ((int) $raw) !== $raw) {
+            wp_die(esc_html__('Invalid list.', 'yt-news'), '', ['response' => 400]);
+        }
+        $id = (int) $raw;
+        $this->require_post(Foundation::CAP, 'yt_news_archive_list_' . $id);
+        $result = $this->foundation->archive_list($id);
+        $this->redirect('yt-news-lists', is_wp_error($result) ? 'failed' : 'archived');
+    }
+
+    private function notice(): void
+    {
+        $code = isset($_GET['yt_news_result']) && is_string($_GET['yt_news_result']) ? sanitize_key(wp_unslash($_GET['yt_news_result'])) : '';
+        $messages = [
+            'initialized' => __('Database initialized and transaction rollback verified.', 'yt-news'),
+            'created' => __('List created or already recorded.', 'yt-news'),
+            'archived' => __('List archived.', 'yt-news'),
+            'failed' => __('The action was not completed. Check readiness and the entered values; no automatic retry.', 'yt-news'),
+        ];
+        if (isset($messages[$code])) {
+            printf('<div class="notice %s is-dismissible"><p>%s</p></div>', $code === 'failed' ? 'notice-error' : 'notice-success', esc_html($messages[$code]));
+        }
+    }
+
+    public function overview(): void
+    {
+        if (!current_user_can('manage_options')) {
+            wp_die(esc_html__('Permission denied.', 'yt-news'), '', ['response' => 403]);
+        }
+        $checks = $this->foundation->platform();
+        $readiness = $this->foundation->readiness();
+        $theme = wp_get_theme();
+        if ($theme->parent()) {
+            $theme = $theme->parent();
+        }
+        echo '<div class="wrap"><h1>YT News</h1>';
+        $this->notice();
+        echo '<p>' . esc_html__('Development build 0.1.0-alpha.1 — M01a', 'yt-news') . '</p>';
+        echo '<div class="notice notice-info inline"><p>' . esc_html__('All email delivery is disabled. This build has no mailer, queue, subscriber enrollment or public subscription endpoint.', 'yt-news') . '</p></div>';
+        echo '<h2>' . esc_html__('Platform readiness', 'yt-news') . '</h2><table class="widefat striped"><thead><tr>';
+        foreach ([__('Component', 'yt-news'), __('Detected', 'yt-news'), __('Status', 'yt-news')] as $column) {
+            echo '<th scope="col">' . esc_html($column) . '</th>';
+        }
+        echo '</tr></thead><tbody>';
+        foreach ($checks as [$label, $value, $passed]) {
+            printf('<tr><th scope="row">%s</th><td>%s</td><td>%s</td></tr>', esc_html($label), esc_html($value), esc_html($passed ? __('Pass', 'yt-news') : __('Blocked', 'yt-news')));
+        }
+        printf('<tr><th scope="row">%s</th><td>%s</td><td>%s</td></tr>', esc_html__('Active parent theme', 'yt-news'), esc_html($theme->get('Name') . ' ' . $theme->get('Version')), esc_html__('Informational — editor not yet implemented', 'yt-news'));
+        echo '</tbody></table><h2>' . esc_html__('Audience storage', 'yt-news') . '</h2>';
+        printf('<p><strong>%s:</strong> %s — %s %d</p>', esc_html__('Readiness', 'yt-news'), esc_html($readiness['ready'] ? __('Ready', 'yt-news') : __('Not ready', 'yt-news')), esc_html__('Schema', 'yt-news'), $readiness['schema']);
+        if (!$readiness['ready']) {
+            printf('<p>%s: <code>%s</code></p>', esc_html__('Diagnostic', 'yt-news'), esc_html($readiness['reason'] ?: $readiness['phase']));
+            echo '<p>' . esc_html__('Initialize only on the approved isolated staging site. This creates one plugin-owned InnoDB table and verifies a write followed by rollback.', 'yt-news') . '</p>';
+            echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="yt_news_initialize">';
+            wp_nonce_field('yt_news_initialize');
+            submit_button(__('Initialize and verify database', 'yt-news'));
+            echo '</form>';
+        } else {
+            echo '<p>' . esc_html__('InnoDB schema verified and rollback test recorded. Mailing lists are available; no list authorizes newsletter delivery.', 'yt-news') . '</p>';
+            if (current_user_can(Foundation::CAP)) {
+                echo '<p><a class="button button-primary" href="' . esc_url(admin_url('admin.php?page=yt-news-lists')) . '">' . esc_html__('Manage mailing lists', 'yt-news') . '</a></p>';
+            }
+        }
+        echo '</div>';
+    }
+
+    public function list_page(): void
+    {
+        if (!current_user_can(Foundation::CAP)) {
+            wp_die(esc_html__('Permission denied.', 'yt-news'), '', ['response' => 403]);
+        }
+        echo '<div class="wrap"><h1>' . esc_html__('Mailing Lists', 'yt-news') . '</h1>';
+        $this->notice();
+        $rows = $this->foundation->lists();
+        if (is_wp_error($rows)) {
+            echo '<p>' . esc_html($rows->get_error_message()) . '</p></div>';
+            return;
+        }
+        echo '<p>' . esc_html__('Manage up to the latest 100 lists in this development build. Consent purposes and subscriber membership are not yet enabled.', 'yt-news') . '</p>';
+        echo '<h2>' . esc_html__('Create mailing list', 'yt-news') . '</h2><form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+        echo '<input type="hidden" name="action" value="yt_news_create_list"><input type="hidden" name="request_key" value="' . esc_attr(wp_generate_uuid4()) . '">';
+        wp_nonce_field('yt_news_create_list');
+        echo '<table class="form-table"><tr><th scope="row"><label for="yt-news-title">' . esc_html__('Title', 'yt-news') . '</label></th><td><input class="regular-text" id="yt-news-title" name="title" type="text" required maxlength="191"></td></tr>';
+        echo '<tr><th scope="row"><label for="yt-news-description">' . esc_html__('Description', 'yt-news') . '</label></th><td><textarea class="large-text" id="yt-news-description" name="description" rows="3" maxlength="2000"></textarea></td></tr></table>';
+        submit_button(__('Create list', 'yt-news'));
+        echo '</form><h2>' . esc_html__('Your lists', 'yt-news') . '</h2>';
+        if (!$rows) {
+            echo '<p>' . esc_html__('No mailing lists yet.', 'yt-news') . '</p></div>';
+            return;
+        }
+        echo '<table class="widefat striped"><thead><tr>';
+        foreach ([__('ID', 'yt-news'), __('Title', 'yt-news'), __('Description', 'yt-news'), __('Status', 'yt-news'), __('Action', 'yt-news')] as $head) {
+            echo '<th scope="col">' . esc_html($head) . '</th>';
+        }
+        echo '</tr></thead><tbody>';
+        foreach ($rows as $row) {
+            $id = (int) $row['id'];
+            printf('<tr><td>%d</td><td>%s</td><td>%s</td><td>%s</td><td>', $id, esc_html($row['title']), esc_html($row['description']), esc_html($row['status'] === 'archived' ? __('Archived', 'yt-news') : __('Active — no consent purpose', 'yt-news')));
+            if ($row['status'] === 'active') {
+                echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="yt_news_archive_list"><input type="hidden" name="list_id" value="' . esc_attr((string) $id) . '">';
+                wp_nonce_field('yt_news_archive_list_' . $id);
+                submit_button(__('Archive', 'yt-news'), 'secondary small', 'submit', false);
+                echo '</form>';
+            }
+            echo '</td></tr>';
+        }
+        echo '</tbody></table></div>';
+    }
+}
+
