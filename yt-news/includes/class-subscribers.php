@@ -364,6 +364,7 @@ final class Subscribers
                 $n=$this->db->query($this->db->prepare('DELETE FROM `'.$this->people.'` WHERE id=%s AND status=%s AND canonical_key=%s AND folded_key=%s AND created_at=%s AND updated_at=%s',$row['id'],'unverified',$row['canonical_key'],$row['folded_key'],$row['created_at'],$row['updated_at']));
                 if($n!==1||$this->db->last_error!==''){return $this->error('unused_storage');}
             }
+            if(count($rows)>0&&!AuditTrail::record($this->db,'unused_cleanup',count($rows))){return $this->error('audit_unavailable');}
             $done=$this->db->query('COMMIT')!==false;
             return $done?count($rows):$this->error('unused_uncertain');
         }finally{if($started&&!$done){$this->db->query('ROLLBACK');}$markers->release();$this->db->suppress_errors($p);}
@@ -416,6 +417,7 @@ final class Subscribers
             if ((string)$count!=='0' || $this->db->last_error!=='') { return $this->error('privacy_write'); }
             $after=$this->db->get_row($this->db->prepare('SELECT email,canonical_key,folded_key,status FROM `'.$this->people.'` WHERE id=%s',$id),ARRAY_A);
             if(!is_array($after)||$this->db->last_error!==''||$after['email']!==''||$after['status']!=='erased'||!hash_equals(SuppressionKeys::sentinel($id),$after['canonical_key'])||!hash_equals($marker,$after['folded_key'])){return $this->error('privacy_write');}
+            if(!AuditTrail::record($this->db,'test_erasure',1)){return $this->error('audit_unavailable');}
             $done=$this->db->query('COMMIT')!==false;
             return $done?true:$this->error('privacy_uncertain');
         } finally {
