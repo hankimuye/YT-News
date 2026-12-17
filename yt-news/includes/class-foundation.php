@@ -311,10 +311,25 @@ final class Foundation
         if (!$this->can_manage()) {
             return $this->error('not_ready', __('Audience storage not ready or permission denied.', 'yt-news'));
         }
-        if (trim($title) === '' || strlen($title) > 191 || strlen($description) > 2000 ||
-            sanitize_text_field($title) !== $title || sanitize_textarea_field($description) !== $description ||
-            !preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/D', $request_key)) {
-            return $this->error('invalid', __('Enter a plain-text title (maximum 191 bytes) and description (maximum 2000 bytes).', 'yt-news'));
+        // A form textarea can arrive with CRLF on one browser and LF on another.
+        // Normalize only whitespace at the boundaries and the newline convention;
+        // validate text directly rather than compare against filterable sanitizers.
+        $title = trim($title, " \t\r\n");
+        $description = trim(str_replace(["\r\n", "\r"], "\n", $description), " \t\n");
+        if ($title === '') {
+            return $this->error('title_required', __('Enter a mailing-list title.', 'yt-news'));
+        }
+        if (strlen($title) > 191 || strlen($description) > 2000) {
+            return $this->error('text_length', __('Title or description exceeds the byte limit.', 'yt-news'));
+        }
+        if (preg_match('//u', $title) !== 1 || preg_match('//u', $description) !== 1 ||
+            preg_match('/[\x00-\x1f\x7f]/', $title) || preg_match('/[\x00-\x08\x0b-\x1f\x7f]/', $description) ||
+            strpbrk($title . $description, '<>') !== false) {
+            return $this->error('invalid_text', __('Use valid plain text without markup or control characters.', 'yt-news'));
+        }
+        $request_key = strtolower($request_key);
+        if (!preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/D', $request_key)) {
+            return $this->error('invalid_request', __('Request identifier is missing or invalid; reload the form.', 'yt-news'));
         }
         $now = gmdate('Y-m-d H:i:s');
         $previous = $this->db->suppress_errors(true);
@@ -327,6 +342,9 @@ final class Foundation
             if ($result === 1) {
                 return true;
             }
+            // Capture the failure category before the replay lookup replaces last_error.
+            // Never disclose raw SQL, database errors, field values or credentials.
+            $write_error = (string) $this->db->last_error;
             // Unique request key means a replay cannot create another list.
             $existing = $this->db->get_row($this->db->prepare(
                 'SELECT title,description FROM `' . $this->table . '` WHERE request_key = %s', $request_key
@@ -334,7 +352,20 @@ final class Foundation
             if (is_array($existing) && $existing['title'] === $title && $existing['description'] === $description) {
                 return true;
             }
-            return $this->error('write', __('List could not be created; nothing was retried.', 'yt-news'));
+            if (is_array($existing)) {
+                return $this->error('request_conflict', __('This request was already used with different values; reload the form.', 'yt-news'));
+            }
+            $kind = 'write';
+            if (preg_match('/denied|not allowed|permission/i', $write_error)) {
+                $kind = 'write_permission';
+            } elseif (preg_match('/unknown column|doesn.t exist|no such table/i', $write_error)) {
+                $kind = 'write_schema';
+            } elseif (preg_match('/character|collation|incorrect string|data too long/i', $write_error)) {
+                $kind = 'write_encoding';
+            } elseif (preg_match('/duplicate|constraint/i', $write_error)) {
+                $kind = 'write_constraint';
+            }
+            return $this->error($kind, __('List could not be created; nothing was retried.', 'yt-news'));
         } finally {
             $this->db->suppress_errors($previous);
         }
