@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: YT News
- * Description: Newsletter administration for WordPress and YOOtheme. M01g1 development build; sending disabled.
- * Version: 0.1.0-alpha.8
+ * Description: Newsletter administration for WordPress and YOOtheme. M01g2a development build; sending disabled.
+ * Version: 0.1.0-alpha.9
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
