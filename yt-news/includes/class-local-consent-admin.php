@@ -31,6 +31,9 @@ final class LocalConsentAdmin {
           'fixture_granted'=>__('Fixture grant recorded for this list and notice version only. No real consent or delivery eligibility.','yt-news'),
           'already_granted'=>__('This fixture scope is already granted. No new intent created.','yt-news'),
           'withdrawn'=>__('Fixture withdrawal recorded. Earlier intents and grants are no longer valid for this scope.','yt-news'),
+          'fixture_held'=>__('Protective fixture block recorded. All lists are blocked, pending tokens revoked and earlier grants invalidated. No automatic release.','yt-news'),
+          'local_hold_reason'=>__('Choose a protective block reason and explicitly confirm.','yt-news'),
+          'local_hold_conflict'=>__('A different or unclassified block already exists. No reason was changed and no block was cleared.','yt-news'),
           'local_ineligible'=>__('Choose a synthetic .invalid subscriber.','yt-news'),
           'local_scope'=>__('Subscriber is blocked, list unavailable, association removed or notice version changed.','yt-news'),
           'local_agree'=>__('Explicit agreement to the simulated notice and selected scope is required.','yt-news'),
@@ -39,7 +42,7 @@ final class LocalConsentAdmin {
           'local_expired'=>__('Token expired. Request a new one when allowed.','yt-news'),
           'local_uncertain'=>__('Write outcome uncertain. Inspect history before retrying.','yt-news'),
         ];
-        printf('<div class="notice %s"><p>%s</p></div>',in_array($code,['local_ready','pending','fixture_granted','already_granted','withdrawn'],true)?'notice-success':'notice-warning',esc_html($messages[$code]??__('Local consent operation not completed.','yt-news').' ('.$code.')'));
+        printf('<div class="notice %s"><p>%s</p></div>',in_array($code,['local_ready','pending','fixture_granted','already_granted','withdrawn','fixture_held'],true)?'notice-success':'notice-warning',esc_html($messages[$code]??__('Local consent operation not completed.','yt-news').' ('.$code.')'));
     }
     private function form(string $id,int $list,int $version,string $op): void {
         echo '<form method="post" action="'.esc_url($this->url($id)).'">';
@@ -63,10 +66,10 @@ final class LocalConsentAdmin {
         $issued=null;$issued_list=0;$issued_version=0;
         if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             $op=$this->field('op',$_POST);$list=$this->number($this->field('list_id',$_POST));$version=$this->number($this->field('version',$_POST));
-            if(!in_array($op,['request','confirm','withdraw','withdraw_all'],true)||$list<0||$version<0){wp_die(esc_html__('Invalid action.','yt-news'),'', ['response'=>400]);}
+            if(!in_array($op,['request','confirm','withdraw','withdraw_all','hold'],true)||$list<0||$version<0){wp_die(esc_html__('Invalid action.','yt-news'),'', ['response'=>400]);}
             $this->post('yt_news_local_'.$op.'_'.$id.'_'.$list.'_'.$version);
             if(in_array($op,['withdraw','withdraw_all'],true)&&$this->field('ack',$_POST)!=='yes'){wp_die(esc_html__('Confirm the scoped withdrawal first.','yt-news'),'', ['response'=>400]);}
-            $r=$this->service->action($op,$id,$list,$version,$this->field('ack',$_POST)==='yes',trim($this->field('token',$_POST)),$this->number($this->field('intent',$_POST)));
+            $r=$this->service->action($op,$id,$list,$version,$this->field('ack',$_POST)==='yes',trim($this->field('token',$_POST)),$this->number($this->field('intent',$_POST)),$this->field('hold_reason',$_POST));
             if(is_wp_error($r)){$this->message($r->get_error_code());}else{$this->message($r['state']);if(isset($r['token'])){$issued=$r;$issued_list=$list;$issued_version=$version;}}
         }
         echo '<p><a href="'.esc_url(add_query_arg(['page'=>'yt-news-subscribers','subscriber'=>$id],admin_url('admin.php'))).'">'.esc_html__('Back to subscriber','yt-news').'</a></p>';
@@ -78,7 +81,28 @@ final class LocalConsentAdmin {
             printf('<p>%s #%d / v%d — %s #%d — %s %s</p>',esc_html__('List','yt-news'),$issued_list,$issued_version,esc_html__('Intent','yt-news'),(int)$issued['intent'],esc_html__('Expires UTC','yt-news'),esc_html($issued['expires']));
             echo '<p><label for="yt-local-token-capture">'.esc_html__('Token','yt-news').'</label><br><input id="yt-local-token-capture" class="large-text code" type="text" readonly autocomplete="off" value="'.esc_attr($issued['token']).'"></p></div>';
         }
-        if($data['global']>0){echo '<p>'.esc_html__('Site-wide fixture withdrawal recorded. Only a fresh explicit request and confirmation may grant a newly selected scope.','yt-news').'</p>';}
+        if($data['global']>0){
+            echo '<p>'.esc_html($data['hold']===null&&$data['status']==='unverified'?__('Site-wide fixture withdrawal recorded. Only a fresh explicit request and confirmation may grant a newly selected scope.','yt-news'):__('Site-wide fixture withdrawal recorded. This subscriber is blocked from requesting any new consent.','yt-news')).'</p>';
+        }
+        $reasons=[
+            'objection'=>__('Confirmed objection (simulated)','yt-news'),
+            'complaint'=>__('Complaint (simulated)','yt-news'),
+            'provider_hold'=>__('Provider restriction (simulated)','yt-news'),
+            'uncertain'=>__('Unresolved status (simulated)','yt-news')
+        ];
+        echo '<hr><h3>'.esc_html__('Protective fixture block','yt-news').'</h3>';
+        if($data['hold']!==null){
+            echo '<p><strong>'.esc_html($reasons[$data['hold']['state']]).'</strong> — '.esc_html__('All scopes blocked. Controlled review is required; release is unavailable in this build.','yt-news').'</p>';
+        }elseif(in_array($data['status'],['unverified','review'],true)){
+            echo '<p>'.esc_html__('Simulate a hard block on this test mailbox. Unlike ordinary withdrawal, a fresh request cannot restore consent. This changes the synthetic subscriber to suppressed; no release is available here.','yt-news').'</p>';
+            $this->form($id,0,0,'hold');
+            echo '<label for="yt-hold-reason">'.esc_html__('Reason','yt-news').'</label> <select id="yt-hold-reason" name="hold_reason" required><option value="">'.esc_html__('Choose a reason','yt-news').'</option>';
+            foreach($reasons as $key=>$label){printf('<option value="%s">%s</option>',esc_attr($key),esc_html($label));}
+            echo '</select><p><label><input type="checkbox" name="ack" value="yes" required> '.esc_html__('I confirm the site-wide protective block of this synthetic subscriber.','yt-news').'</label></p>';
+            submit_button(__('Record protective block','yt-news'),'secondary');echo '</form>';
+        }else{
+            echo '<p>'.esc_html__('Existing suppression has no classified fixture reason. It remains blocked.','yt-news').'</p>';
+        }
         if(!$data['choices']){echo '<p>'.esc_html__('First associate one or more active test lists with published notices.','yt-news').'</p>';}
         foreach($data['choices'] as $l){
             $list=(int)$l['id'];$version=(int)$l['purpose_version'];
