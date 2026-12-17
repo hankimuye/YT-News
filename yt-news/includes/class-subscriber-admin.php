@@ -16,6 +16,7 @@ final class SubscriberAdmin
         add_action('admin_post_yt_news_sub_suppress',[$this,'suppress']);
         add_action('admin_post_yt_news_sub_export',[$this,'export']);
         add_action('admin_post_yt_news_sub_erase',[$this,'erase']);
+        add_action('admin_post_yt_news_marker_init',[$this,'initialize_markers']);
     }
     public function menu(): void {
         add_submenu_page('yt-news',__('Subscribers','yt-news'),__('Subscribers','yt-news'),Foundation::CAP,'yt-news-subscribers',[$this,'page']);
@@ -73,6 +74,13 @@ final class SubscriberAdmin
         if ($this->field('confirm_erase')!=='yes') { wp_die(esc_html__('Explicitly confirm removal of the test subscriber data.','yt-news'),'', ['response'=>400]); }
         $this->redirect($this->service->erase_synthetic($id),'subscriber_erased',$id);
     }
+    public function initialize_markers(): void {
+        $id=$this->field('yt_news_subscriber');
+        if(!Subscribers::valid_id($id)){wp_die(esc_html__('Invalid subscriber.','yt-news'),'', ['response'=>400]);}
+        $this->require_post('manage_options','yt_news_marker_init_'.$id);
+        if($this->field('confirm_private')!=='yes'){wp_die(esc_html__('Confirm private host storage first.','yt-news'),'', ['response'=>400]);}
+        $this->redirect($this->service->initialize_markers(),'marker_ready',$id);
+    }
     private function status(string $status): string {
         return match($status) {
             'erased'=>__('Address removed — re-import blocked','yt-news'),
@@ -91,6 +99,10 @@ final class SubscriberAdmin
             'privacy_write'=>__('Removal not confirmed. Inspect current state before retrying.','yt-news'),
             'privacy_uncertain'=>__('Removal outcome uncertain. Inspect current state before retrying.','yt-news'),
             'privacy_test_only'=>__('Development privacy actions are limited to synthetic .invalid records; removal also requires suppression.','yt-news'),
+            'marker_ready'=>__('Protected suppression key initialized. No subscriber data was changed.','yt-news'),
+            'marker_path'=>__('Private key directory is unavailable. The host must allow a private directory outside the web root. No key was placed in the web root.','yt-news'),
+            'marker_storage'=>__('Suppression key unavailable or inconsistent. Creating/importing records or removing addresses may be blocked. Do not reset or replace the key.','yt-news'),
+            'marker_busy'=>__('Another subscriber protection operation is running. Inspect the result before retrying.','yt-news'),
             'subscriber_blocked'=>__('Subscriber suppressed across all lists. Historic associations retained.','yt-news'),
             'subscriber_suppressed'=>__('This mailbox is globally suppressed; no new record or association was created.','yt-news'),
             'suppression_uncertain'=>__('Suppression write uncertain. Inspect subscriber status before retrying.','yt-news'),
@@ -118,7 +130,7 @@ final class SubscriberAdmin
             'invalid_search'=>__('Invalid search.','yt-news'),
         ];
         if (isset($messages[$code])) {
-            $success=in_array($code,['sub_ready','sub_created','member_pending','member_removed','subscriber_blocked','subscriber_erased'],true);
+            $success=in_array($code,['sub_ready','sub_created','member_pending','member_removed','subscriber_blocked','subscriber_erased','marker_ready'],true);
             printf('<div class="notice %s is-dismissible"><p>%s%s</p></div>',$success?'notice-success':'notice-warning',esc_html($messages[$code]),$success?'':' ('.esc_html($code).')');
         }
     }
@@ -202,10 +214,18 @@ final class SubscriberAdmin
                 submit_button(__('Download subscriber data (JSON)','yt-news'),'secondary'); echo '</form></details>';
             }
             if ($row['status']==='suppressed' && str_ends_with(strtolower($row['email']),'.invalid')) {
-                echo '<p>'.esc_html__('Test only: irreversibly remove this synthetic address, its original timestamps and all list associations. A matching digest, record ID and removal timestamp remain to prevent re-import. This is not a full data-erasure workflow.','yt-news').'</p>';
-                $this->form('yt_news_sub_erase'); wp_nonce_field('yt_news_erase_'.$id);
-                echo '<input type="hidden" name="yt_news_subscriber" value="'.esc_attr($id).'"><label><input type="checkbox" name="confirm_erase" value="yes" required> '.esc_html__('I confirm removal of this synthetic record data.','yt-news').'</label>';
-                submit_button(__('Remove synthetic subscriber data','yt-news'),'secondary'); echo '</form>';
+                $marker=$this->service->marker_status();
+                if($marker==='uninitialized'){
+                    echo '<h4>'.esc_html__('Protected suppression key','yt-news').'</h4><p>'.esc_html__('Set up a dedicated key in a private host directory outside the reported web root. Keep the key separately backed up; do not downgrade this plugin after keyed erasure.','yt-news').'</p>';
+                    $this->form('yt_news_marker_init');wp_nonce_field('yt_news_marker_init_'.$id);echo '<input type="hidden" name="yt_news_subscriber" value="'.esc_attr($id).'"><label><input type="checkbox" name="confirm_private" value="yes" required> '.esc_html__('I confirm this staging host permits private storage outside its public web root.','yt-news').'</label>';submit_button(__('Enable protected suppression','yt-news'),'secondary');echo '</form>';
+                }elseif($marker!=='ready'){echo '<p>'.esc_html__('Suppression key unavailable. Removal blocked; do not reset storage.','yt-news').'</p>';}
+                else{
+                    echo '<p>'.esc_html__('Private key file in the parent of the public web root (back up separately):','yt-news').' <code>'.esc_html($this->service->marker_backup_location()).'</code></p>';
+                    echo '<p>'.esc_html__('Test only: irreversibly remove this synthetic address, its original timestamps and all list associations. A keyed suppression marker, record ID and removal timestamp remain to prevent re-import. Do not downgrade.','yt-news').'</p>';
+                    $this->form('yt_news_sub_erase'); wp_nonce_field('yt_news_erase_'.$id);
+                    echo '<input type="hidden" name="yt_news_subscriber" value="'.esc_attr($id).'"><label><input type="checkbox" name="confirm_erase" value="yes" required> '.esc_html__('I confirm removal of this synthetic record data.','yt-news').'</label>';
+                    submit_button(__('Remove synthetic subscriber data','yt-news'),'secondary'); echo '</form>';
+                }
             } elseif ($row['status']==='erased') {
                 echo '<p>'.esc_html__('Address and associations removed. A matching digest remains; it is not anonymous data.','yt-news').'</p>';
             }
