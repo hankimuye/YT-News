@@ -58,6 +58,7 @@ final class PrivacyAdmin {
     private function message(string $code): void {
         if($code===''){return;}$m=[
             'unused_done'=>__('Reviewed unused test records removed. No associations, consent evidence, privacy requests or suppression records were removed.','yt-news'),
+            'audit_unavailable'=>__('Privacy operation not completed: the privacy journal must be enabled and available. Open YT News → Activity. If the journal is already enabled, contact the site administrator before retrying.','yt-news'),
             'unused_changed'=>__('The cleanup candidates changed. Preview the current batch before trying again.','yt-news'),
             'unused_storage'=>__('Unused-record cleanup unavailable or storage inconsistent. No cleanup was confirmed.','yt-news'),
             'unused_uncertain'=>__('Cleanup outcome uncertain. Review the current batch before trying again.','yt-news'),
@@ -100,6 +101,13 @@ final class PrivacyAdmin {
         if(!$this->allowed()){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
         $subject=$this->field('subscriber',$_GET);echo '<div class="wrap"><h1>'.esc_html__('Privacy requests','yt-news').'</h1><p>'.esc_html__('Development only. Test identity review does not verify a real person. No public links or email.','yt-news').'</p>';
         $this->message(sanitize_key($this->field('yt_news_result',$_GET)));
+        global $wpdb;
+        if(AuditTrail::status($wpdb)!=='ready'){
+            echo '<div class="notice notice-info"><p>'.esc_html__('Email correction, test erasure and unused-profile removal require the privacy journal.','yt-news').' ';
+            if(Access::can(Access::ACTIVITY)){echo '<a href="'.esc_url(admin_url('admin.php?page=yt-news-activity')).'">'.esc_html__('Open Activity','yt-news').'</a>';}
+            else{echo esc_html__('Ask the site administrator to enable it.','yt-news');}
+            echo '</p></div>';
+        }
         if($subject===''){$this->overview();echo '</div>';return;}
         if(!Subscribers::valid_id($subject)){$this->message('request_subject');echo '</div>';return;}
         echo '<p><a href="'.esc_url(add_query_arg(['page'=>'yt-news-subscribers','subscriber'=>$subject,'view'=>'privacy'],admin_url('admin.php'))).'">'.esc_html__('Back to subscriber','yt-news').'</a></p>';
