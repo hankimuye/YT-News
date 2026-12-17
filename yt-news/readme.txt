@@ -1,15 +1,15 @@
 === YT News ===
-Version: 0.1.0-alpha.11
+Version: 0.1.0-alpha.12
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-DEVELOPMENT ONLY — M01g2c: bounded request protection for synthetic subscriber scopes.
+DEVELOPMENT ONLY — M01h1: restricted, expiring privacy export requests for synthetic subscribers.
 Install only on owner-confirmed isolated staging with recovery snapshot; no real addresses; email disabled. New subscriber entries and imports restricted to .invalid; existing records preserved.
 No mailer, queue, public enrollment, actual consent, Forms4YT modification or YOOtheme code.
 Existing list and subscriber records are preserved; never reset their storage.
 
-1. Replace alpha.10 via WordPress ZIP upload. Confirm original lists/subscribers remain.
+1. Replace alpha.11 via WordPress ZIP upload. Confirm original lists/subscribers remain.
 2. YT News > Consent & Import > Initialize consent-purpose storage only if uninitialized. If not ready, report the diagnostic; no automatic recovery.
 3. Select an active list. The notice field is prefilled for new lists; edit as required, then save a synthetic plain-text notice, controller name and language.
 4. Save the same notice again: version unchanged. Change the notice: version increases. Read-only history shows the original version.
@@ -32,3 +32,5 @@ Alpha.9: Open Local Consent on a fresh synthetic subscriber. Select a reason und
 Alpha.10: On a fresh synthetic subscriber with a pending list association and published notice, open Local Consent. Enable legacy evidence review once. Under the list expand Review existing consent (test); choose a source, enter a TEST- reference and past UTC verification date/time; affirm that this fictional evidence is a verified opt-in for the selected notice. Record reviewed evidence. The list shows a fixture grant only. Prior withdrawal, hard blocks, notice/version changes and existing unrelated grants prevent admission. Historical evidence is retained separately in legacy_fixture_evidence and removed during synthetic erasure. Actual consent remains empty; no actual delivery. Do not downgrade.
 
 Alpha.11: Open Local Consent on an unverified synthetic subscriber with a pending active list. Click Enable request protection once, which initializes an independent bounded table and preserves recent site admission history. New capture requests and confirmations require the protection. Site limits 30 admitted requests/minute and 300/hour; existing mailbox limits remain; keyed direct-peer risk slot limit 10 attempts/10 minutes. No forwarded IP headers trusted; no raw IP or full peer hash stored. Shared proxy addresses/slot collisions can throttle conservatively. Expired risk rows removed in bounded batches on subsequent attempts; idle physical cleanup and real public/host risk qualification remain work. Withdrawal and protective blocks are independent. No live enrollment or mail. Legacy test reference field now describes and validates TEST- format.
+
+Alpha.12: In Subscribers, manage a synthetic test subscriber and select Open privacy requests. Enable privacy requests once. Create a data export request, explicitly verify the simulated identity, then Download private JSON (once). Requests are bound to their creating administrator and the subscriber identity, expire after 24 hours, and are consumed before generating the scoped download. No file is kept on the server and no email is sent. Cancel an open request when needed. Development snapshot remains available separately for synthetic/erased fixtures only. Synthetic erasure cancels open requests and removes the matching identity key; minimal restricted pseudonymous request history remains for review. Actual identity verification, dedicated key custody, rectification and retention/cleanup, full lifecycle and role qualification remain open. No real data.
