@@ -4,10 +4,10 @@ if (!defined('ABSPATH')) { exit; }
 
 final class PrivacyAdmin {
     public function __construct(private PrivacyRequests $requests,private Subscribers $sub){}
-    private function allowed(): bool {return current_user_can('manage_options')&&current_user_can(Foundation::CAP);}
+    private function allowed(): bool {return Access::can(Access::PRIVACY);}
     public function register(): void {add_action('admin_menu',[$this,'menu'],50);add_action('admin_post_yt_news_privacy_request',[$this,'post']);}
     public function menu(): void {
-        if(!$this->allowed()){return;}$hook=add_submenu_page('yt-news',__('Privacy','yt-news'),__('Privacy','yt-news'),Foundation::CAP,'yt-news-privacy',[$this,'page']);
+        if(!$this->allowed()){return;}$hook=add_submenu_page('yt-news',__('Privacy','yt-news'),__('Privacy','yt-news'),Access::PRIVACY,'yt-news-privacy',[$this,'page']);
         if(is_string($hook)){add_action('load-'.$hook,static function(): void {nocache_headers();header('Cache-Control: no-store, private, max-age=0');});}
     }
     private function field(string $name,array $src): string {return isset($src[$name])&&is_string($src[$name])?wp_unslash($src[$name]):'';}
