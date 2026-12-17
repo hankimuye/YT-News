@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: YT News
- * Description: Newsletter administration for WordPress and YOOtheme. M01i1 access boundaries build; sending disabled.
- * Version: 0.1.0-alpha.21
+ * Description: Newsletter administration for WordPress and YOOtheme. M01i2 installation diagnostics build; sending disabled.
+ * Version: 0.1.0-alpha.22
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -31,6 +31,7 @@ require_once __DIR__ . '/includes/class-local-consent-admin.php';
 require_once __DIR__ . '/includes/class-privacy-requests.php';
 require_once __DIR__ . '/includes/class-privacy-admin.php';
 require_once __DIR__ . '/includes/class-activity-admin.php';
+require_once __DIR__ . '/includes/class-diagnostics-admin.php';
 
 Access::register();
 
@@ -48,6 +49,7 @@ add_action('plugins_loaded', static function (): void {
         (new ActivityAdmin($wpdb,$subscribers))->register();
         (new PrivacyAdmin(new PrivacyRequests($wpdb, $subscribers), $subscribers))->register();
         $purpose = new PurposeImport($wpdb, $subscribers);
+        (new DiagnosticsAdmin($wpdb,$foundation,$subscribers,$purpose))->register();
         (new PurposeImportAdmin($purpose))->register();
         (new ConsentTestAdmin(new ConsentTest($wpdb, $subscribers, $purpose)))->register();
         (new LocalConsentAdmin(new LocalConsent($wpdb, $subscribers, $purpose)))->register();
