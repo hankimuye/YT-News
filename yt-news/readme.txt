@@ -1,5 +1,5 @@
 === YT News ===
-Version: 0.1.0-alpha.21
+Version: 0.1.0-alpha.22
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
@@ -9,7 +9,7 @@ Install only on owner-confirmed isolated staging with recovery snapshot; no real
 No mailer, queue, public enrollment, actual consent, Forms4YT modification or YOOtheme code.
 Existing list and subscriber records are preserved; never reset their storage.
 
-1. Replace alpha.20 via WordPress ZIP upload. Confirm original lists/subscribers remain.
+1. Replace alpha.21 via WordPress ZIP upload. Confirm original lists/subscribers remain.
 2. YT News > Consent & Import > Initialize consent-purpose storage only if uninitialized. If not ready, report the diagnostic; no automatic recovery.
 3. Select an active list. The notice field is prefilled for new lists; edit as required, then save a synthetic plain-text notice, controller name and language.
 4. Save the same notice again: version unchanged. Change the notice: version increases. Read-only history shows the original version.
@@ -52,3 +52,5 @@ Alpha.19: Subscriber directory now supports combined email, status and mailing-l
 Alpha.20: New administrator-only Activity screen with redacted recent synthetic consent lifecycle events, privacy requests and double opt-in test records. Up to 50 records per source; only allowlisted labels, UTC timestamps and current status displayed. No email, subscriber/list/admin identifiers, tokens or evidence references selected or exposed. Read-only view of mutable existing history (not a complete or immutable audit log). No new schema, outbound calls or data mutation. Runtime and formal audit qualification remain open.
 
 Alpha.21: Named permission boundaries for site setup, audience, consent review, privacy and activity. Sensitive boundaries map to the existing administrator and audience capabilities; setup stays administrator-only. No new roles or user grants, and multisite is denied for new mapped boundaries. Overview shows current account permissions. No delegation UI, schema change or emails. Role/nonce/runtime qualification remains open.
+
+Alpha.22: YT News > Diagnostics provides a read-only administrator installation report: storage readiness, re-import key status, dispatch inhibit flag, orphan links, erased address/association checks, status allowlist, .invalid test-address suffix check and current notice links. Copyable report contains check IDs/statuses and UTC timestamp only. No raw subscriber data, secrets, database names or paths. No schema change or automatic repair. Not a complete runtime or recovery suite; scans may be expensive on large installations.
