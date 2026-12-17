@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: YT News
- * Description: Newsletter administration for WordPress and YOOtheme. M01h8 activity overview build; sending disabled.
- * Version: 0.1.0-alpha.20
+ * Description: Newsletter administration for WordPress and YOOtheme. M01i1 access boundaries build; sending disabled.
+ * Version: 0.1.0-alpha.21
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -15,6 +15,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 require_once __DIR__ . '/includes/class-foundation.php';
+require_once __DIR__ . '/includes/class-access.php';
 require_once __DIR__ . '/includes/class-admin.php';
 require_once __DIR__ . '/includes/class-suppression-keys.php';
 require_once __DIR__ . '/includes/class-subscribers.php';
@@ -30,6 +31,8 @@ require_once __DIR__ . '/includes/class-local-consent-admin.php';
 require_once __DIR__ . '/includes/class-privacy-requests.php';
 require_once __DIR__ . '/includes/class-privacy-admin.php';
 require_once __DIR__ . '/includes/class-activity-admin.php';
+
+Access::register();
 
 register_activation_hook(__FILE__, [Foundation::class, 'activate']);
 register_deactivation_hook(__FILE__, [Foundation::class, 'deactivate']);
