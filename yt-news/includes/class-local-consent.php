@@ -1,0 +1,169 @@
+<?php
+namespace YTNews;
+if (!defined('ABSPATH')) { exit; }
+
+/** Local consent domain exercised only with explicitly synthetic records; no delivery authority. */
+final class LocalConsent {
+    const STATE='yt_news_local_consent_schema';
+    const TTL=172800;
+    const COOLDOWN=900;
+    const DAILY=3;
+    private $db; private Subscribers $sub; private PurposeImport $purpose;
+    private string $table; private string $people; private string $members; private string $lists; private string $purposes;
+    public function __construct($db, Subscribers $sub, PurposeImport $purpose) {
+        $this->db=$db;$this->sub=$sub;$this->purpose=$purpose;
+        $this->table=$db->prefix.'yt_news_local_consent';$this->people=$db->prefix.'yt_news_subscribers';
+        $this->members=$db->prefix.'yt_news_memberships';$this->lists=$db->prefix.'yt_news_lists';$this->purposes=$db->prefix.'yt_news_purposes';
+    }
+    private function error(string $code): \WP_Error {return new \WP_Error($code,__('Local consent operation not completed.','yt-news'));}
+    private static function name_ok(string $name): bool {return strlen($name)<=64&&preg_match('/^[A-Za-z0-9_]+$/D',$name)===1;}
+    private static function meta($db,string $t) {return $db->get_row($db->prepare('SELECT ENGINE,TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=%s',$t),ARRAY_A);}
+    private static function schema_ok($db,string $t): bool {
+        if(!self::name_ok($t)){return false;}$m=self::meta($db,$t);
+        if(!is_array($m)||strcasecmp((string)$m['ENGINE'],'InnoDB')!==0||$m['TABLE_COLLATION']!=='utf8mb4_bin'){return false;}
+        $cols=$db->get_results('SHOW COLUMNS FROM `'.$t.'`',ARRAY_A);
+        $big='/^bigint(?:\(\d+\))? unsigned$/';$integer='/^int(?:\(\d+\))? unsigned$/';
+        $expected=['id'=>$big,'subscriber_id'=>'/^char\(36\)$/','list_id'=>$big,'version'=>$integer,'kind'=>'/^varchar\(16\)$/','state'=>'/^varchar\(16\)$/','source'=>'/^varchar\(16\)$/','generation'=>$big,'ref_id'=>$big,'actor_id'=>$big,'digest'=>'/^char\(64\)$/','created_at'=>'/^datetime$/','expires_at'=>'/^datetime$/'];
+        if(!is_array($cols)||count($cols)!==count($expected)){return false;}
+        foreach($cols as $c){$f=$c['Field'];if(!isset($expected[$f])||!preg_match($expected[$f],(string)$c['Type'])||$c['Null']!==($f==='expires_at'?'YES':'NO')||($f==='id'&&stripos((string)$c['Extra'],'auto_increment')===false)){return false;}}
+        $idx=$db->get_results('SHOW INDEX FROM `'.$t.'`',ARRAY_A);$keys=[];
+        if(!is_array($idx)){return false;}
+        foreach($idx as $i){if($i['Sub_part']===null){$keys[$i['Key_name']][(int)$i['Seq_in_index']]=[$i['Column_name'],(int)$i['Non_unique']];}}
+        foreach($keys as &$key){ksort($key);$key=array_values($key);}unset($key);
+        return ($keys['PRIMARY']??[])===[['id',0]]&&($keys['subscriber_scope']??[])===[['subscriber_id',1],['list_id',1],['id',1]]&&($keys['subscriber_time']??[])===[['subscriber_id',1],['created_at',1]];
+    }
+    /** null: never initialized; false: unexpected storage, privacy fails closed. */
+    public static function privacy_table($db) {
+        $t=$db->prefix.'yt_news_local_consent';if(!self::name_ok($t)){return false;}$p=$db->suppress_errors(true);
+        try{$s=get_option(self::STATE,[]);if($s===[]){$m=self::meta($db,$t);return $m===null&&$db->last_error===''?null:false;}return is_array($s)&&($s['phase']??'')==='ready'&&($s['version']??0)===1&&self::schema_ok($db,$t)?$t:false;}
+        finally{$db->suppress_errors($p);}
+    }
+    private function admin(): bool {return current_user_can('manage_options')&&current_user_can(Foundation::CAP);}
+    public function readiness(): array {
+        if(!$this->purpose->readiness()['ready']){return ['ready'=>false,'reason'=>'purpose_not_ready'];}
+        $t=self::privacy_table($this->db);return ['ready'=>is_string($t),'reason'=>is_string($t)?'':($t===null?'uninitialized':'local_schema')];
+    }
+    private function allowed(): bool {return $this->admin()&&$this->readiness()['ready'];}
+    private function save(string $phase): bool {$s=['phase'=>$phase,'version'=>$phase==='ready'?1:0];update_option(self::STATE,$s,false);return get_option(self::STATE,[])===$s;}
+    public function initialize() {
+        if(!$this->admin()||!$this->purpose->readiness()['ready']||!self::name_ok($this->table)){return $this->error('not_ready');}
+        $p=$this->db->suppress_errors(true);$lock='ytnews_local_'.substr(hash('sha256',DB_NAME.':'.$this->table),0,44);$locked=false;
+        try{
+            $locked=(string)$this->db->get_var($this->db->prepare('SELECT GET_LOCK(%s,0)',$lock))==='1';if(!$locked){return $this->error('local_lock');}
+            $state=self::privacy_table($this->db);if(is_string($state)){return true;}
+            if($state!==null||!$this->save('initializing')){return $this->error('local_schema');}
+            $sql='CREATE TABLE `'.$this->table.'` (id bigint unsigned NOT NULL AUTO_INCREMENT,subscriber_id char(36) NOT NULL,list_id bigint unsigned NOT NULL,version int unsigned NOT NULL,kind varchar(16) NOT NULL,state varchar(16) NOT NULL,source varchar(16) NOT NULL,generation bigint unsigned NOT NULL,ref_id bigint unsigned NOT NULL,actor_id bigint unsigned NOT NULL,digest char(64) NOT NULL,created_at datetime NOT NULL,expires_at datetime NULL,PRIMARY KEY(id),KEY subscriber_scope(subscriber_id,list_id,id),KEY subscriber_time(subscriber_id,created_at)) ENGINE=InnoDB DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_bin';
+            if($this->db->query($sql)===false||!self::schema_ok($this->db,$this->table)||$this->db->query('START TRANSACTION')===false){$this->save('blocked');return $this->error('local_schema');}
+            try{$w=$this->append(wp_generate_uuid4(),0,0,'probe','recorded',0,0,'',gmdate('Y-m-d H:i:s'),null);}
+            finally{$rolled=$this->db->query('ROLLBACK')!==false;}
+            if($w<1||!$rolled||(string)$this->db->get_var('SELECT COUNT(*) FROM `'.$this->table.'`')!=='0'||$this->db->last_error!==''){$this->save('blocked');return $this->error('local_schema');}
+            return $this->save('ready')?true:$this->error('local_schema');
+        }finally{if($locked){$this->db->get_var($this->db->prepare('SELECT RELEASE_LOCK(%s)',$lock));}$this->db->suppress_errors($p);}
+    }
+    private function synthetic($r): bool {return is_array($r)&&str_ends_with(strtolower($r['email']),'.invalid')&&Subscribers::canonical($r['email'])===$r['email'];}
+    private function append(string $id,int $list,int $version,string $kind,string $state,int $generation,int $ref,string $digest,string $at,?string $expires): int {
+        $r=$this->db->insert($this->table,['subscriber_id'=>$id,'list_id'=>$list,'version'=>$version,'kind'=>$kind,'state'=>$state,'source'=>'fixture','generation'=>$generation,'ref_id'=>$ref,'actor_id'=>get_current_user_id(),'digest'=>$digest,'created_at'=>$at,'expires_at'=>$expires],['%s','%d','%d','%s','%s','%s','%d','%d','%d','%s','%s','%s']);
+        return $r===1?(int)$this->db->insert_id:0;
+    }
+    private function max_event(string $id,int $list,string $kind): ?int {
+        $r=$this->db->get_var($this->db->prepare('SELECT COALESCE(MAX(id),0) FROM `'.$this->table.'` WHERE subscriber_id=%s AND list_id=%d AND kind=%s AND source=%s',$id,$list,$kind,'fixture'));
+        return $r===null||$this->db->last_error!==''?null:(int)$r;
+    }
+    private function generation(string $id,int $list): ?int {
+        $a=$this->max_event($id,0,'withdraw_all');$b=$this->max_event($id,$list,'withdraw');
+        return $a===null||$b===null?null:max($a,$b);
+    }
+    private function scope(string $id,int $list,int $version): bool {
+        $l=$this->db->get_row($this->db->prepare('SELECT status,purpose_version FROM `'.$this->lists.'` WHERE id=%d FOR UPDATE',$list),ARRAY_A);
+        if(!is_array($l)||$l['status']!=='active'||(int)$l['purpose_version']!==$version||$this->db->last_error!==''){return false;}
+        $m=$this->db->get_row($this->db->prepare('SELECT status FROM `'.$this->members.'` WHERE subscriber_id=%s AND list_id=%d FOR UPDATE',$id,$list),ARRAY_A);
+        if(!is_array($m)||$m['status']!=='pending'||$this->db->last_error!==''){return false;}
+        return (string)$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$this->purposes.'` WHERE list_id=%d AND version=%d',$list,$version))==='1'&&$this->db->last_error==='';
+    }
+    private function grant(string $id,int $list,int $version,int $generation): ?bool {
+        $n=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$this->table.'` WHERE subscriber_id=%s AND list_id=%d AND version=%d AND kind=%s AND state=%s AND generation=%d AND source=%s',$id,$list,$version,'grant','recorded',$generation,'fixture'));
+        return $n===null||$this->db->last_error!==''?null:(int)$n>0;
+    }
+    public function inspect(string $id) {
+        if(!$this->allowed()||!Subscribers::valid_id($id)){return $this->error('not_ready');}
+        $p=$this->db->suppress_errors(true);
+        try{
+            $person=$this->db->get_row($this->db->prepare('SELECT email,status FROM `'.$this->people.'` WHERE id=%s',$id),ARRAY_A);
+            if(!$this->synthetic($person)||$this->db->last_error!==''){return $this->error('local_ineligible');}
+            $options=$this->db->get_results($this->db->prepare('SELECT l.id,l.title,l.purpose_version,p.notice,l.status AS list_status,m.status AS association FROM `'.$this->members.'` m JOIN `'.$this->lists.'` l ON l.id=m.list_id LEFT JOIN `'.$this->purposes.'` p ON p.list_id=l.id AND p.version=l.purpose_version WHERE m.subscriber_id=%s ORDER BY l.id DESC LIMIT 100',$id),ARRAY_A);
+            if(!is_array($options)||$this->db->last_error!==''){return $this->error('local_read');}
+            $global=$this->max_event($id,0,'withdraw_all');if($global===null){return $this->error('local_read');}
+            foreach($options as &$l){
+                $g=$this->generation($id,(int)$l['id']);if($g===null){return $this->error('local_read');}
+                $grant=$this->grant($id,(int)$l['id'],(int)$l['purpose_version'],$g);if($grant===null){return $this->error('local_read');}
+                $l['generation']=$g;$l['available']=$person['status']==='unverified'&&$l['list_status']==='active'&&$l['association']==='pending'&&$l['notice']!==null&&(int)$l['purpose_version']>0;
+                $l['fixture_granted']=$grant&&$l['available'];
+            }unset($l);
+            $history=$this->db->get_results($this->db->prepare('SELECT id,list_id,version,kind,state,source,generation,ref_id,created_at,expires_at FROM `'.$this->table.'` WHERE subscriber_id=%s ORDER BY id DESC LIMIT 100',$id),ARRAY_A);
+            if(!is_array($history)||$this->db->last_error!==''){return $this->error('local_read');}
+            return ['email'=>$person['email'],'status'=>$person['status'],'choices'=>$options,'history'=>$history,'global'=>$global];
+        }finally{$this->db->suppress_errors($p);}
+    }
+    private function revoke(string $id,int $list): bool {
+        $sql='UPDATE `'.$this->table.'` SET state=%s,digest=%s WHERE subscriber_id=%s AND kind=%s AND state=%s AND source=%s';
+        $args=['revoked','',$id,'intent','pending','fixture'];
+        if($list>0){$sql.=' AND list_id=%d';$args[]=$list;}
+        return $this->db->query($this->db->prepare($sql,...$args))!==false;
+    }
+    public function action(string $op,string $id,int $list,int $version,bool $ack=false,string $token='',int $intent=0) {
+        if(!$this->allowed()||!Subscribers::valid_id($id)||!in_array($op,['request','confirm','withdraw','withdraw_all'],true)||($op==='withdraw_all'?$list!==0:$list<1)){return $this->error('not_ready');}
+        $p=$this->db->suppress_errors(true);$started=false;$done=false;
+        try{
+            if($this->db->query('START TRANSACTION')===false){return $this->error('local_write');}$started=true;
+            // All local events and membership commands serialize on the same subscriber row.
+            $person=$this->db->get_row($this->db->prepare('SELECT email,status FROM `'.$this->people.'` WHERE id=%s FOR UPDATE',$id),ARRAY_A);
+            if(!$this->synthetic($person)||$this->db->last_error!==''){return $this->error('local_ineligible');}
+            $now=gmdate('Y-m-d H:i:s');
+            $g=$this->generation($id,$list);if($g===null){return $this->error('local_read');}
+            if($op==='withdraw'||$op==='withdraw_all'){
+                if($list>0){
+                    $m=$this->db->get_row($this->db->prepare('SELECT status FROM `'.$this->members.'` WHERE subscriber_id=%s AND list_id=%d FOR UPDATE',$id,$list),ARRAY_A);
+                    if(!is_array($m)||$this->db->last_error!==''){return $this->error('local_scope');}
+                }
+                // A repeat with no newer intent/grant is idempotent.
+                $last=$this->max_event($id,$list,$op);if($last===null){return $this->error('local_read');}
+                $q='SELECT COUNT(*) FROM `'.$this->table.'` WHERE subscriber_id=%s AND id>%d AND kind IN (%s,%s) AND source=%s';
+                $a=[$id,$last,'intent','grant','fixture'];if($list>0){$q.=' AND list_id=%d';$a[]=$list;}
+                $n=$this->db->get_var($this->db->prepare($q,...$a));if($n===null||$this->db->last_error!==''){return $this->error('local_read');}
+                if($last===0||(int)$n>0){if($this->append($id,$list,0,$op,'recorded',$g,0,'',$now,null)<1||!$this->revoke($id,$list)){return $this->error('local_write');}}
+                $result=['state'=>'withdrawn'];
+            }else{
+                if($person['status']!=='unverified'||$version<1||!$this->scope($id,$list,$version)){return $this->error('local_scope');}
+                $granted=$this->grant($id,$list,$version,$g);if($granted===null){return $this->error('local_read');}
+                if($op==='request'){
+                    if($granted){$result=['state'=>'already_granted'];}
+                    else{
+                        if(!$ack){return $this->error('local_agree');}
+                        $global=$this->max_event($id,0,'withdraw_all');if($global===null){return $this->error('local_read');}
+                        $cut=gmdate('Y-m-d H:i:s',time()-self::COOLDOWN);$day=gmdate('Y-m-d H:i:s',time()-86400);
+                        $recent=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$this->table.'` WHERE subscriber_id=%s AND list_id=%d AND kind=%s AND source=%s AND created_at>%s',$id,$list,'intent','fixture',$cut));
+                        if($recent===null||$this->db->last_error!==''){return $this->error('local_read');}
+                        $daily=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$this->table.'` WHERE subscriber_id=%s AND kind=%s AND source=%s AND created_at>%s',$id,'intent','fixture',$day));
+                        if($daily===null||$this->db->last_error!==''){return $this->error('local_read');}
+                        if((int)$recent>0||(int)$daily>=self::DAILY){return $this->error('local_rate');}
+                        try{$raw=bin2hex(random_bytes(32));}catch(\Exception $e){return $this->error('local_write');}
+                        $assert=$this->append($id,$list,$version,'assert','recorded',$g,0,'',$now,null);
+                        if($assert<1||!$this->revoke($id,$list)){return $this->error('local_write');}
+                        $expires=gmdate('Y-m-d H:i:s',time()+self::TTL);
+                        $digest=hash('sha256',$id.':'.$list.':'.$version.':'.$g.':'.$raw);
+                        $iid=$this->append($id,$list,$version,'intent','pending',$g,$assert,$digest,$now,$expires);
+                        if($iid<1){return $this->error('local_write');}
+                        $result=['state'=>'pending','token'=>$raw,'intent'=>$iid,'expires'=>$expires];
+                    }
+                }else{
+                    $row=$this->db->get_row($this->db->prepare('SELECT * FROM `'.$this->table.'` WHERE id=%d AND subscriber_id=%s AND list_id=%d AND version=%d AND kind=%s AND source=%s FOR UPDATE',$intent,$id,$list,$version,'intent','fixture'),ARRAY_A);
+                    if(!is_array($row)||$this->db->last_error!==''||$row['state']!=='pending'||(int)$row['actor_id']!==get_current_user_id()||(int)$row['generation']!==$g||$granted||!preg_match('/^[a-f0-9]{64}$/D',$token)||!hash_equals($row['digest'],hash('sha256',$id.':'.$list.':'.$version.':'.$g.':'.$token))){return $this->error('local_token');}
+                    if($row['expires_at']===null||$row['expires_at']<=$now){return $this->error('local_expired');}
+                    if($this->db->update($this->table,['state'=>'consumed','digest'=>''],['id'=>$intent,'state'=>'pending'],['%s','%s'],['%d','%s'])!==1||$this->append($id,$list,$version,'grant','recorded',$g,$intent,'',$now,null)<1){return $this->error('local_write');}
+                    $result=['state'=>'fixture_granted'];
+                }
+            }
+            $done=$this->db->query('COMMIT')!==false;return $done?$result:$this->error('local_uncertain');
+        }finally{if($started&&!$done){$this->db->query('ROLLBACK');}$this->db->suppress_errors($p);}
+    }
+}
