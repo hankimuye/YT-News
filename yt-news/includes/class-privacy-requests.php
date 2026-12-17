@@ -26,7 +26,7 @@ final class PrivacyRequests {
             return is_array($s)&&($s['phase']??'')==='ready'&&($s['version']??0)===1&&self::schema_ok($db,$t)?$t:false;
         }finally{$db->suppress_errors($p);}
     }
-    private function allowed(): bool {return current_user_can('manage_options')&&current_user_can(Foundation::CAP)&&$this->sub->readiness()['ready'];}
+    private function allowed(): bool {return Access::can(Access::PRIVACY)&&$this->sub->readiness()['ready'];}
     public function status(): string {if(!$this->allowed()){return 'blocked';}$t=self::privacy_table($this->db);return is_string($t)?'ready':($t===null?'uninitialized':'blocked');}
     /** Count only expired, still-open requests. Never expose subscriber identifiers. */
     public function expired_count() {
