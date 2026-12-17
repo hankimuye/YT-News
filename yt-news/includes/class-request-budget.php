@@ -37,6 +37,39 @@ final class RequestBudget {
             return is_array($s)&&($s['phase']??'')==='ready'&&($s['version']??0)===1&&$this->schema_ok()?'ready':'blocked';
         }finally{$this->db->suppress_errors($p);}
     }
+    /** Privacy maintenance never touches the site admission bucket or live risk attempts. */
+    public function expired_risk_count() {
+        if(!Access::can(Access::PRIVACY)||!$this->authorized()){return $this->error('budget_storage');}
+        $status=$this->status();if($status==='uninitialized'){return 0;}if($status!=='ready'){return $this->error('budget_storage');}
+        $p=$this->db->suppress_errors(true);
+        try{
+            $n=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$this->table.'` WHERE bucket BETWEEN 1 AND %d AND expires_at<=%s',self::SLOTS,gmdate('Y-m-d H:i:s')));
+            return $n!==null&&$this->db->last_error===''?(int)$n:$this->error('budget_storage');
+        }finally{$this->db->suppress_errors($p);}
+    }
+    public function cleanup_expired_risk() {
+        if(!Access::can(Access::PRIVACY)||!$this->authorized()){return $this->error('budget_storage');}
+        $p=$this->db->suppress_errors(true);$started=false;$done=false;
+        try{
+            if(!$this->acquire()){return $this->error('budget_busy');}
+            $status=$this->status();if($status==='uninitialized'){return 0;}if($status!=='ready'){return $this->error('budget_storage');}
+            if($this->db->query('START TRANSACTION')===false){return $this->error('budget_storage');}$started=true;
+            $now=time();$cutoff=gmdate('Y-m-d H:i:s',$now);
+            $rows=$this->db->get_col($this->db->prepare('SELECT bucket FROM `'.$this->table.'` WHERE bucket BETWEEN 1 AND %d AND expires_at<=%s ORDER BY bucket LIMIT 64 FOR UPDATE',self::SLOTS,$cutoff));
+            if(!is_array($rows)||$this->db->last_error!==''){return $this->error('budget_storage');}
+            foreach($rows as $raw){
+                $bucket=(int)$raw;
+                if($bucket<1||$bucket>self::SLOTS||$this->read($bucket,$now,600)!==[]){return $this->error('budget_storage');}
+            }
+            $deleted=0;
+            foreach($rows as $raw){
+                $n=$this->db->query($this->db->prepare('DELETE FROM `'.$this->table.'` WHERE bucket=%d AND expires_at<=%s',(int)$raw,$cutoff));
+                if($n!==1||$this->db->last_error!==''){return $this->error('budget_storage');}$deleted++;
+            }
+            $done=$this->db->query('COMMIT')!==false;
+            return $done?$deleted:$this->error('budget_uncertain');
+        }finally{if($started&&!$done){$this->db->query('ROLLBACK');}$this->release();$this->db->suppress_errors($p);}
+    }
     private function save(string $phase): bool {$s=['phase'=>$phase,'version'=>$phase==='ready'?1:0];update_option(self::STATE,$s,false);return get_option(self::STATE,[])===$s;}
     private function acquire(): bool {
         $this->locked=(string)$this->db->get_var($this->db->prepare('SELECT GET_LOCK(%s,0)',$this->lock))==='1';return $this->locked;
