@@ -1,15 +1,15 @@
 === YT News ===
-Version: 0.1.0-alpha.8
+Version: 0.1.0-alpha.9
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-DEVELOPMENT ONLY — M01g1: local consent lifecycle event ledger exercised on synthetic fixtures only.
+DEVELOPMENT ONLY — M01g2a: reason-specific protective blocks on the existing synthetic local consent lifecycle.
 Install only on owner-confirmed isolated staging with recovery snapshot; no real addresses; email disabled. New subscriber entries and imports restricted to .invalid; existing records preserved.
 No mailer, queue, public enrollment, actual consent, Forms4YT modification or YOOtheme code.
 Existing list and subscriber records are preserved; never reset their storage.
 
-1. Replace alpha.7 via WordPress ZIP upload. Confirm original lists/subscribers remain.
+1. Replace alpha.8 via WordPress ZIP upload. Confirm original lists/subscribers remain.
 2. YT News > Consent & Import > Initialize consent-purpose storage only if uninitialized. If not ready, report the diagnostic; no automatic recovery.
 3. Select an active list. The notice field is prefilled for new lists; edit as required, then save a synthetic plain-text notice, controller name and language.
 4. Save the same notice again: version unchanged. Change the notice: version increases. Read-only history shows the original version.
@@ -24,5 +24,7 @@ Existing list and subscriber records are preserved; never reset their storage.
 13. Check JSON export: local_fixture_events separate from simulated_consent_tests and empty real consent_evidence. Synthetic removal deletes both event stores.
 14. No subscriber is eligible for delivery. Actual consent evidence, verification, complete privacy/consent workflow and delivery are not implemented. No public or production use. Local suppression and test removal use existing subscriber fields. No complete audit ledger, production erasure, external backup/file cleanup, or standalone suppression store. Do not downgrade to older builds.
 
-The purpose, consent-test and new local consent ledger tables are independently versioned; existing list and subscriber schemas are unchanged. Fixture events separate from actual evidence. No public endpoint, actual delivery eligibility, actual legacy consent admission, site-wide/IP-risk request limits, complete reason-specific holds or retention jobs in this increment. There is no public token endpoint or actual consent verification; only administrator-controlled synthetic test exercises.
+The purpose, consent-test and new local consent ledger tables are independently versioned; existing list and subscriber schemas are unchanged. Fixture events separate from actual evidence. No public endpoint, actual delivery eligibility, actual legacy consent admission, site-wide/IP-risk request limits, controlled protective-hold release, actual provider reconciliation or retention jobs in this increment. There is no public token endpoint or actual consent verification; only administrator-controlled synthetic test exercises.
 CSV preview expires after 30 minutes and is bound to the current user, site, list and notice version. Raw uploads are not retained by the plugin. Preview payload contains new addresses and must be treated as sensitive. No automatic import retry. PHP lint/runtime tests require a compatible environment; owner staging verification is required. Data preserved on deactivate/uninstall by default.
+
+Alpha.9: Open Local Consent on a fresh synthetic subscriber. Select a reason under Protective fixture block, explicitly acknowledge and record. The subscriber becomes suppressed, pending fixture tokens are revoked, old grants fenced, reason is retained in local_fixture_events (kind hold; state is the selected reason). Existing unclassified blocks remain unchanged. No automatic release or provider contact. Review and real evidence remain later work within M01.
