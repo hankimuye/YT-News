@@ -1,5 +1,5 @@
 === YT News ===
-Version: 0.1.0-alpha.15
+Version: 0.1.0-alpha.16
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
@@ -9,7 +9,7 @@ Install only on owner-confirmed isolated staging with recovery snapshot; no real
 No mailer, queue, public enrollment, actual consent, Forms4YT modification or YOOtheme code.
 Existing list and subscriber records are preserved; never reset their storage.
 
-1. Replace alpha.14 via WordPress ZIP upload. Confirm original lists/subscribers remain.
+1. Replace alpha.15 via WordPress ZIP upload. Confirm original lists/subscribers remain.
 2. YT News > Consent & Import > Initialize consent-purpose storage only if uninitialized. If not ready, report the diagnostic; no automatic recovery.
 3. Select an active list. The notice field is prefilled for new lists; edit as required, then save a synthetic plain-text notice, controller name and language.
 4. Save the same notice again: version unchanged. Change the notice: version increases. Read-only history shows the original version.
@@ -40,3 +40,5 @@ Alpha.13: On a suppressed synthetic subscriber, enable protected suppression onc
 Alpha.14: Subscriber detail UI refinement only. Overview presents mailing lists and email block; Consent opens the existing lifecycle screen; Privacy separates export, protected erasure and advanced development tools. Existing actions, nonces, capabilities, data, and service logic are unchanged. Protection setup and erasure return to Privacy. No new milestone or delivery behavior.
 
 Alpha.15: YT News > Privacy now has a site overview with an expired request count and a manual cleanup button. It atomically closes up to 100 expired pending/verified synthetic privacy requests and clears temporary identity references, preserving request history, audience and suppression records. No schema change, no scheduled job, no subscriber removal. Full retention, expiry concurrency and recovery qualification remain open.
+
+Alpha.16: Subscriber > Privacy > Open privacy requests now supports test email correction for unverified .invalid subscribers. Create correction request, verify simulated identity, enter a different .invalid address, confirm and apply. The verified request is single-use, owner/subject/kind bound, and expires. A new unverified record is created and old address globally blocked in one transaction, without copying lists or consent. Existing, case-variant and suppressed addresses rejected. Old data retained under existing privacy controls. No real identity verification or email, no schema change. Formal runtime, retention and recovery tests remain open.
