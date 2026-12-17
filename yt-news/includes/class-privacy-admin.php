@@ -20,6 +20,12 @@ final class PrivacyAdmin {
     public function post(): void {
         if(!$this->allowed()||($_SERVER['REQUEST_METHOD']??'')!=='POST'){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
         $op=$this->field('op',$_POST);$subject=$this->field('subscriber',$_POST);$request=$this->field('request',$_POST);
+        if($op==='cleanup'){
+            if($subject!==''||$request!==''){wp_die(esc_html__('Invalid request.','yt-news'),'', ['response'=>400]);}
+            check_admin_referer('yt_news_privacy_cleanup__');
+            $r=$this->requests->close_expired();
+            $this->redirect('',is_wp_error($r)?$r->get_error_code():($r===0?'cleanup_empty':'cleanup_done'));
+        }
         if(!Subscribers::valid_id($subject)||!in_array($op,['init','create','verify','cancel','consume'],true)||(in_array($op,['init','create'],true)?$request!=='':!Subscribers::valid_id($request))){wp_die(esc_html__('Invalid request.','yt-news'),'', ['response'=>400]);}
         check_admin_referer('yt_news_privacy_'.$op.'_'.$subject.'_'.$request);
         if($op==='init'){$r=$this->requests->initialize();$this->redirect($subject,is_wp_error($r)?$r->get_error_code():'request_ready');}
@@ -34,6 +40,8 @@ final class PrivacyAdmin {
     }
     private function message(string $code): void {
         if($code===''){return;}$m=[
+            'cleanup_empty'=>__('No expired requests needed cleanup.','yt-news'),
+            'cleanup_done'=>__('Expired requests closed and temporary identity references cleared. The remaining count is shown below.','yt-news'),
             'request_ready'=>__('Privacy request storage enabled.','yt-news'),
             'request_created'=>__('Export request recorded. Verify the test identity to enable download.','yt-news'),
             'request_verified'=>__('Test identity review recorded. One private download is available for 24 hours.','yt-news'),
@@ -45,14 +53,15 @@ final class PrivacyAdmin {
             'request_export_failed'=>__('Export unavailable; one-time access was consumed. Create a new request only if needed.','yt-news'),
             'request_uncertain'=>__('Write outcome uncertain. Inspect requests before retrying.','yt-news'),
             'request_limit'=>__('This test subscriber has reached the stored request limit.','yt-news')];
-        printf('<div class="notice %s"><p>%s</p></div>',in_array($code,['request_ready','request_created','request_verified','request_cancelled'],true)?'notice-success':'notice-warning',esc_html($m[$code]??__('Privacy request could not be completed.','yt-news')));
+        printf('<div class="notice %s"><p>%s</p></div>',in_array($code,['request_ready','request_created','request_verified','request_cancelled','cleanup_empty','cleanup_done'],true)?'notice-success':'notice-warning',esc_html($m[$code]??__('Privacy request could not be completed.','yt-news')));
     }
     public function page(): void {
         if(!$this->allowed()){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
         $subject=$this->field('subscriber',$_GET);echo '<div class="wrap"><h1>'.esc_html__('Privacy requests','yt-news').'</h1><p>'.esc_html__('Development only. Test identity review does not verify a real person. No public links or email.','yt-news').'</p>';
         $this->message(sanitize_key($this->field('yt_news_result',$_GET)));
-        if(!Subscribers::valid_id($subject)){echo '<p><a href="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'">'.esc_html__('Choose a subscriber','yt-news').'</a></p></div>';return;}
-        echo '<p><a href="'.esc_url(add_query_arg(['page'=>'yt-news-subscribers','subscriber'=>$subject],admin_url('admin.php'))).'">'.esc_html__('Back to subscriber','yt-news').'</a></p>';
+        if($subject===''){$this->overview();echo '</div>';return;}
+        if(!Subscribers::valid_id($subject)){$this->message('request_subject');echo '</div>';return;}
+        echo '<p><a href="'.esc_url(add_query_arg(['page'=>'yt-news-subscribers','subscriber'=>$subject,'view'=>'privacy'],admin_url('admin.php'))).'">'.esc_html__('Back to subscriber','yt-news').'</a></p>';
         $d=$this->requests->inspect($subject);if(is_wp_error($d)){$this->message($d->get_error_code());echo '</div>';return;}
         echo '<h2>'.esc_html($d['email']).'</h2>';
         if($d['storage']!=='ready'){
@@ -70,4 +79,22 @@ final class PrivacyAdmin {
             }else{echo '—';}echo '</td></tr>';
         }echo '</tbody></table></div>';
     }
+    private function overview(): void {
+        echo '<div style="max-width:900px"><section style="background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Subscriber privacy','yt-news').'</h2><p>'.esc_html__('Choose a subscriber to export their data or manage removal.','yt-news').'</p><a class="button button-primary" href="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'">'.esc_html__('Choose a subscriber','yt-news').'</a></section>';
+        echo '<section style="background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Expired privacy requests','yt-news').'</h2><p>'.esc_html__('Close requests that are past their deadline and clear their temporary identity references. Request history, subscribers, mailing lists and suppression protection are kept.','yt-news').'</p>';
+        $status=$this->requests->status();
+        if($status==='uninitialized'){echo '<p>'.esc_html__('No privacy request storage has been initialized yet.','yt-news').'</p>';}
+        elseif($status!=='ready'){$this->message('request_storage');}
+        else{
+            $count=$this->requests->expired_count();
+            if(is_wp_error($count)){$this->message($count->get_error_code());}
+            else{
+                printf('<p><strong>%s</strong></p>',esc_html(sprintf(_n('%s expired request waiting for cleanup','%s expired requests waiting for cleanup',$count,'yt-news'),number_format_i18n($count))));
+                if($count>0){$this->form('cleanup','');submit_button(__('Clean up expired requests','yt-news'),'secondary','submit',false);echo '</form><p class="description">'.esc_html__('Up to 100 requests per operation.','yt-news').'</p>';}
+                else{echo '<p>'.esc_html__('Nothing to clean up.','yt-news').'</p>';}
+            }
+        }
+        echo '</section></div>';
+    }
+
 }
