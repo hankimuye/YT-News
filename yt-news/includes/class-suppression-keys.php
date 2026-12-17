@@ -44,7 +44,7 @@ final class SuppressionKeys {
     public function status(): string {$p=$this->db->suppress_errors(true);try{return $this->get_state_key()[0];}finally{$this->db->suppress_errors($p);}}
     public function backup_location(): string {$p=$this->paths();return $p!==null?basename($p[0]).'/suppression-v1.key':'';}
     public function initialize(){
-        if(!Access::can(Access::PRIVACY)||!$this->name_ok()){return new \WP_Error('marker_storage');}
+        if(!Access::can(Access::SETUP)||!Access::can(Access::PRIVACY)||!$this->name_ok()){return new \WP_Error('marker_storage');}
         $p=$this->db->suppress_errors(true);try{
             if(!$this->acquire()){return new \WP_Error('marker_busy');}$s=$this->get_state_key()[0];if($s==='ready'){return true;}if($s!=='uninitialized'){return new \WP_Error('marker_storage');}
             $paths=$this->paths();if($paths===null){return new \WP_Error('marker_path');}[$dir,$file]=$paths;
