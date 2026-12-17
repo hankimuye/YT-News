@@ -66,6 +66,43 @@ final class DiagnosticsAdmin
         $add('purpose_links',__('Current consent notice versions exist','yt-news'),$safe&&$p['ready']?$this->check('SELECT 1 FROM `'.$lists.'` l LEFT JOIN `'.$notices.'` n ON n.list_id=l.id AND n.version=l.purpose_version WHERE l.purpose_version>0 AND n.list_id IS NULL LIMIT 1'):'not_checked');
         return ['checks'=>$checks,'labels'=>$labels];
     }
+    /** Count only known tables whose existing readiness checks passed. Never infer zero on failure. */
+    private function inventory(array $checks): void {
+        if(!Access::can(Access::PRIVACY)){return;}
+        $tables=[
+            ['foundation','yt_news_lists',__('Mailing lists','yt-news')],
+            ['subscribers','yt_news_subscribers',__('Subscriber records (including blocks and removed-address markers)','yt-news')],
+            ['subscribers','yt_news_memberships',__('List associations','yt-news')],
+            ['notices','yt_news_purposes',__('Consent notice versions','yt-news')],
+            ['consent_test','yt_news_consent_test',__('Double opt-in test records','yt-news')],
+            ['local_consent','yt_news_local_consent',__('Local consent test events','yt-news')],
+            ['legacy_evidence','yt_news_legacy_fixture',__('Reviewed consent test records','yt-news')],
+            ['request_budget','yt_news_request_budget',__('Request protection buckets','yt-news')],
+            ['privacy_requests','yt_news_privacy_requests',__('Privacy request records','yt-news')],
+        ];
+        echo '<details open style="max-width:1000px;margin-top:20px"><summary style="cursor:pointer;font-size:15px;font-weight:600">'.esc_html__('Stored data inventory','yt-news').'</summary>';
+        echo '<p>'.esc_html__('Counts of records in known YT News tables, for planning backup and removal. Not a backup or a deletion command. Counts are taken individually and can change.','yt-news').'</p>';
+        echo '<table class="widefat striped"><thead><tr><th scope="col">'.esc_html__('Data','yt-news').'</th><th scope="col">'.esc_html__('Records','yt-news').'</th></tr></thead><tbody>';
+        $previous=$this->db->suppress_errors(true);
+        try{
+            foreach($tables as [$check,$suffix,$label]){
+                $table=$this->db->prefix.$suffix;
+                $display=__('Not checked','yt-news');
+                if(($checks[$check]??'')==='ready'&&$this->valid_names([$table])){
+                    // Only a fixed plugin-owned identifier; no user input or row payload.
+                    $n=$this->db->get_var('SELECT COUNT(*) FROM `'.$table.'`');
+                    if($this->db->last_error===''&&(is_string($n)||is_int($n))&&preg_match('/^[0-9]+$/D',(string)$n)){
+                        $display=(string)$n;
+                    }
+                }
+                printf('<tr><th scope="row">%s</th><td>%s</td></tr>',esc_html($label),esc_html($display));
+            }
+        }finally{$this->db->suppress_errors($previous);}
+        echo '</tbody></table><h3>'.esc_html__('Other data to preserve','yt-news').'</h3>';
+        echo '<ul style="list-style:disc;padding-left:22px"><li>'.esc_html__('YT News configuration and schema readiness options.','yt-news').'</li><li>'.esc_html__('The private suppression key, if configured, stored separately from the database.','yt-news').'</li><li>'.esc_html__('Temporary import previews, backups and any exported files, where present.','yt-news').'</li></ul>';
+        echo '<p>'.esc_html__('Deactivating or removing the plugin does not erase stored records. Never remove the suppression key or restore an older database without reconciling blocked and removed subscribers. A complete site-data purge requires a separate authorized operation; none is performed here.','yt-news').'</p></details>';
+    }
+
     public function page(): void {
         if(!$this->allowed()){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
         $r=$this->report();$checks=$r['checks'];
@@ -77,6 +114,13 @@ final class DiagnosticsAdmin
         foreach($checks as $id=>$status){printf('<tr><th scope="row">%s</th><td><strong style="color:%s">%s</strong></td></tr>',esc_html($r['labels'][$id]),esc_attr($colors[$status]),esc_html($labels[$status]));}
         echo '</tbody></table><p>'.esc_html__('Not initialized means a feature has not been set up yet. A warning does not automatically repair or delete anything.','yt-news').'</p>';
         echo '<p><a class="button" href="'.esc_url(admin_url('admin.php?page=yt-news-diagnostics')).'">'.esc_html__('Refresh checks','yt-news').'</a></p></div>';
+        if(Access::can(Access::PRIVACY)){
+            if(isset($_GET['inventory'])&&$_GET['inventory']==='1'){
+                $this->inventory($checks);
+            }else{
+                echo '<p><a class="button" href="'.esc_url(admin_url('admin.php?page=yt-news-diagnostics&inventory=1')).'">'.esc_html__('Review stored data inventory','yt-news').'</a></p>';
+            }
+        }
         $json=wp_json_encode(['format'=>'yt-news-diagnostics-v1','recorded_utc'=>gmdate('Y-m-d H:i:s'),'checks'=>$checks],JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES);
         if(is_string($json)){
             echo '<details style="max-width:1000px;margin-top:16px"><summary>'.esc_html__('Copy diagnostic report','yt-news').'</summary><p>'.esc_html__('Contains check codes and statuses only; no addresses, passwords, database names, paths or secret keys.','yt-news').'</p><textarea readonly class="large-text code" rows="19" aria-label="'.esc_attr__('Diagnostic report','yt-news').'">'.esc_textarea($json).'</textarea></details>';
