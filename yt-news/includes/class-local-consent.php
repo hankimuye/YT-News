@@ -89,7 +89,44 @@ final class LocalConsent {
     }
     private function grant(string $id,int $list,int $version,int $generation): ?bool {
         $n=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$this->table.'` WHERE subscriber_id=%s AND list_id=%d AND version=%d AND kind=%s AND state=%s AND generation=%d AND source=%s',$id,$list,$version,'grant','recorded',$generation,'fixture'));
-        return $n===null||$this->db->last_error!==''?null:(int)$n>0;
+        if($n===null||$this->db->last_error!==''){return null;}
+        if((int)$n>0){return true;}
+        $legacy=$this->db->get_row($this->db->prepare('SELECT ref_id FROM `'.$this->table.'` WHERE subscriber_id=%s AND list_id=%d AND version=%d AND kind=%s AND state=%s AND generation=%d AND source=%s ORDER BY id DESC LIMIT 1',$id,$list,$version,'legacy_grant','reviewed',$generation,'fixture'),ARRAY_A);
+        if($this->db->last_error!==''){return null;}if($legacy===null){return false;}
+        $t=LegacyEvidence::privacy_table($this->db);if(!is_string($t)){return null;}
+        $n=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$t.'` WHERE id=%d AND subscriber_id=%s AND list_id=%d AND version=%d',(int)$legacy['ref_id'],$id,$list,$version));
+        return $n===null||$this->db->last_error!==''||(int)$n!==1?null:true;
+    }
+    public function initialize_legacy() {
+        return $this->allowed()?LegacyEvidence::initialize($this->db):$this->error('not_ready');
+    }
+    /** Reviewed historical verification fixture; an import may NEVER lift a withdrawal. */
+    public function admit_legacy(string $id,int $list,int $version,string $source,string $ref,string $verified,bool $attested) {
+        if(!$this->allowed()||!Subscribers::valid_id($id)||$list<1||$version<1){return $this->error('not_ready');}
+        if(!$attested||!LegacyEvidence::valid($source,$ref,$verified)){return $this->error('legacy_invalid');}
+        $t=LegacyEvidence::privacy_table($this->db);if(!is_string($t)){return $this->error('legacy_storage');}
+        $p=$this->db->suppress_errors(true);$started=false;$done=false;
+        try{
+            if($this->db->query('START TRANSACTION')===false){return $this->error('local_write');}$started=true;
+            $person=$this->db->get_row($this->db->prepare('SELECT email,status FROM `'.$this->people.'` WHERE id=%s FOR UPDATE',$id),ARRAY_A);
+            if(!$this->synthetic($person)||$this->db->last_error!==''||$person['status']!=='unverified'||!$this->scope($id,$list,$version)){return $this->error('local_scope');}
+            $g=$this->generation($id,$list);if($g===null){return $this->error('local_read');}
+            if($g!==0){return $this->error('legacy_withdrawn');}
+            $existing=$this->db->get_row($this->db->prepare('SELECT id,source,evidence_ref,verified_at FROM `'.$t.'` WHERE subscriber_id=%s AND list_id=%d AND version=%d FOR UPDATE',$id,$list,$version),ARRAY_A);
+            if($this->db->last_error!==''){return $this->error('local_read');}
+            if(is_array($existing)){
+                if($existing['source']!==$source||$existing['evidence_ref']!==$ref||$existing['verified_at']!==$verified){return $this->error('legacy_conflict');}
+                $n=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$this->table.'` WHERE subscriber_id=%s AND list_id=%d AND version=%d AND kind=%s AND state=%s AND source=%s AND generation=0 AND ref_id=%d',$id,$list,$version,'legacy_grant','reviewed','fixture',(int)$existing['id']));
+                if((string)$n!=='1'||$this->db->last_error!==''){return $this->error('local_read');}
+            }else{
+                $granted=$this->grant($id,$list,$version,0);if($granted===null){return $this->error('local_read');}if($granted){return $this->error('legacy_conflict');}
+                $now=gmdate('Y-m-d H:i:s');
+                if($this->db->insert($t,['subscriber_id'=>$id,'list_id'=>$list,'version'=>$version,'source'=>$source,'evidence_ref'=>$ref,'verified_at'=>$verified,'reviewed_at'=>$now,'reviewer_id'=>get_current_user_id()],['%s','%d','%d','%s','%s','%s','%s','%d'])!==1){return $this->error('local_write');}
+                $ref_id=(int)$this->db->insert_id;
+                if($ref_id<1||$this->append($id,$list,$version,'legacy_grant','reviewed',0,$ref_id,'',$now,null)<1||!$this->revoke($id,$list)){return $this->error('local_write');}
+            }
+            $done=$this->db->query('COMMIT')!==false;return $done?['state'=>'legacy_reviewed']:$this->error('local_uncertain');
+        }finally{if($started&&!$done){$this->db->query('ROLLBACK');}$this->db->suppress_errors($p);}
     }
     public function inspect(string $id) {
         if(!$this->allowed()||!Subscribers::valid_id($id)){return $this->error('not_ready');}
@@ -109,7 +146,12 @@ final class LocalConsent {
             }unset($l);
             $history=$this->db->get_results($this->db->prepare('SELECT id,list_id,version,kind,state,source,generation,ref_id,created_at,expires_at FROM `'.$this->table.'` WHERE subscriber_id=%s ORDER BY id DESC LIMIT 100',$id),ARRAY_A);
             if(!is_array($history)||$this->db->last_error!==''){return $this->error('local_read');}
-            return ['email'=>$person['email'],'status'=>$person['status'],'choices'=>$options,'history'=>$history,'global'=>$global,'hold'=>$hold];
+            $legacy_table=LegacyEvidence::privacy_table($this->db);$legacy_records=[];
+            if(is_string($legacy_table)){
+                $legacy_records=$this->db->get_results($this->db->prepare('SELECT list_id,version,source,evidence_ref,verified_at,reviewed_at FROM `'.$legacy_table.'` WHERE subscriber_id=%s ORDER BY id DESC LIMIT 100',$id),ARRAY_A);
+                if(!is_array($legacy_records)||$this->db->last_error!==''){return $this->error('local_read');}
+            }
+            return ['email'=>$person['email'],'status'=>$person['status'],'choices'=>$options,'history'=>$history,'global'=>$global,'hold'=>$hold,'legacy_ready'=>is_string($legacy_table)?'ready':($legacy_table===null?'uninitialized':'blocked'),'legacy_records'=>$legacy_records];
         }finally{$this->db->suppress_errors($p);}
     }
     private function revoke(string $id,int $list): bool {
@@ -151,8 +193,8 @@ final class LocalConsent {
                 }
                 // A repeat with no newer intent/grant is idempotent.
                 $last=$this->max_event($id,$list,$op);if($last===null){return $this->error('local_read');}
-                $q='SELECT COUNT(*) FROM `'.$this->table.'` WHERE subscriber_id=%s AND id>%d AND kind IN (%s,%s) AND source=%s';
-                $a=[$id,$last,'intent','grant','fixture'];if($list>0){$q.=' AND list_id=%d';$a[]=$list;}
+                $q='SELECT COUNT(*) FROM `'.$this->table.'` WHERE subscriber_id=%s AND id>%d AND kind IN (%s,%s,%s) AND source=%s';
+                $a=[$id,$last,'intent','grant','legacy_grant','fixture'];if($list>0){$q.=' AND list_id=%d';$a[]=$list;}
                 $n=$this->db->get_var($this->db->prepare($q,...$a));if($n===null||$this->db->last_error!==''){return $this->error('local_read');}
                 if($last===0||(int)$n>0){if($this->append($id,$list,0,$op,'recorded',$g,0,'',$now,null)<1||!$this->revoke($id,$list)){return $this->error('local_write');}}
                 $result=['state'=>'withdrawn'];
