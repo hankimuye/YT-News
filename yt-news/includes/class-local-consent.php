@@ -231,6 +231,7 @@ final class LocalConsent {
                     }
                 }else{
                     $row=$this->db->get_row($this->db->prepare('SELECT * FROM `'.$this->table.'` WHERE id=%d AND subscriber_id=%s AND list_id=%d AND version=%d AND kind=%s AND source=%s FOR UPDATE',$intent,$id,$list,$version,'intent','fixture'),ARRAY_A);
+                    if(is_array($row)&&$this->db->last_error===''&&$row['state']==='expired'&&(int)$row['actor_id']===get_current_user_id()&&(int)$row['generation']===$g){return $this->error('local_expired');}
                     if(!is_array($row)||$this->db->last_error!==''||$row['state']!=='pending'||(int)$row['actor_id']!==get_current_user_id()||(int)$row['generation']!==$g||$granted||!preg_match('/^[a-f0-9]{64}$/D',$token)||!hash_equals($row['digest'],hash('sha256',$id.':'.$list.':'.$version.':'.$g.':'.$token))){return $this->error('local_token');}
                     if($row['expires_at']===null||$row['expires_at']<=$now){return $this->error('local_expired');}
                     if($this->db->update($this->table,['state'=>'consumed','digest'=>''],['id'=>$intent,'state'=>'pending'],['%s','%s'],['%d','%s'])!==1||$this->append($id,$list,$version,'grant','recorded',$g,$intent,'',$now,null)<1){return $this->error('local_write');}
