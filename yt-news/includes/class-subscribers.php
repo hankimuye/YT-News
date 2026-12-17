@@ -169,17 +169,41 @@ final class Subscribers
         } finally { $markers->release();$this->db->suppress_errors($previous); }
     }
 
-    public function search(string $query='') {
+    /** Bounded directory query; list membership is administrative, never delivery eligibility. */
+    public function search(string $query='',string $status='',int $list=0,int $page=1) {
         if (!$this->allowed()) { return $this->error('not_ready'); }
         $query=trim($query);
-        if (strlen($query)>254 || preg_match('/[\x00-\x1f\x7f]/',$query) || preg_match('//u',$query)!==1) { return $this->error('invalid_search'); }
+        if (strlen($query)>254 || preg_match('/[\x00-\x1f\x7f]/',$query) || preg_match('//u',$query)!==1 ||
+            !in_array($status,['','unverified','review','suppressed','erased'],true)||$list<0||$page<1||$page>2000) { return $this->error('invalid_search'); }
         $previous=$this->db->suppress_errors(true);
         try {
-            $sql='SELECT id,email,status,created_at FROM `'.$this->people.'`';
-            if ($query!=='') { $sql=$this->db->prepare($sql.' WHERE email LIKE %s','%'.$this->db->esc_like($query).'%'); }
-            $rows=$this->db->get_results($sql.' ORDER BY created_at DESC,id DESC LIMIT 100',ARRAY_A);
-            return is_array($rows) && $this->db->last_error==='' ? $rows : $this->error('subscriber_read');
+            $sql='SELECT p.id,p.email,p.status,p.created_at FROM `'.$this->people.'` p';
+            $where=[];$args=[];
+            if($query!==''){$where[]='p.email LIKE %s';$args[]='%'.$this->db->esc_like($query).'%';}
+            if($status!==''){$where[]='p.status=%s';$args[]=$status;}
+            if($list>0){$where[]='EXISTS (SELECT 1 FROM `'.$this->members.'` m WHERE m.subscriber_id=p.id AND m.list_id=%d AND m.status=%s)';$args[]=$list;$args[]='pending';}
+            if($where){$sql.=' WHERE '.implode(' AND ',$where);}
+            $sql.=' ORDER BY p.created_at DESC,p.id DESC LIMIT 51 OFFSET %d';$args[]=($page-1)*50;
+            $rows=$this->db->get_results($this->db->prepare($sql,...$args),ARRAY_A);
+            if(!is_array($rows)||$this->db->last_error!==''){return $this->error('subscriber_read');}
+            return ['rows'=>array_slice($rows,0,50),'more'=>count($rows)>50,'page'=>$page];
         } finally { $this->db->suppress_errors($previous); }
+    }
+
+    /** Latest list choices, plus a selected older list if supplied. */
+    public function filter_lists(int $selected=0) {
+        if(!$this->allowed()||$selected<0){return $this->error('not_ready');}
+        $p=$this->db->suppress_errors(true);
+        try{
+            $rows=$this->db->get_results('SELECT id,title,status FROM `'.$this->lists.'` WHERE status IN (\'active\',\'archived\') ORDER BY id DESC LIMIT 100',ARRAY_A);
+            if(!is_array($rows)||$this->db->last_error!==''){return $this->error('subscriber_read');}
+            if($selected>0&&!in_array($selected,array_map(static fn($r)=>(int)$r['id'],$rows),true)){
+                $r=$this->db->get_row($this->db->prepare('SELECT id,title,status FROM `'.$this->lists.'` WHERE id=%d AND status IN (%s,%s)',$selected,'active','archived'),ARRAY_A);
+                if(!is_array($r)||$this->db->last_error!==''){return $this->error('invalid_search');}
+                $rows[]=$r;
+            }
+            return $rows;
+        }finally{$this->db->suppress_errors($p);}
     }
 
     public function detail(string $id) {
