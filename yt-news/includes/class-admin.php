@@ -148,7 +148,7 @@ final class Admin
         }
         echo '<div class="wrap"><h1>YT News</h1>';
         $this->notice();
-        echo '<p>' . esc_html__('Development build 0.1.0-alpha.18 — M01h6 mailing list editor', 'yt-news') . '</p>';
+        echo '<p>' . esc_html__('Development build 0.1.0-alpha.19 — M01h7 subscriber directory', 'yt-news') . '</p>';
         echo '<div class="notice notice-info inline"><p>' . esc_html__('All email delivery is disabled. This build has no mailer, queue, subscriber verification or public subscription endpoint.', 'yt-news') . '</p></div>';
         echo '<h2>' . esc_html__('Platform readiness', 'yt-news') . '</h2><table class="widefat striped"><thead><tr>';
         foreach ([__('Component', 'yt-news'), __('Detected', 'yt-news'), __('Status', 'yt-news')] as $column) {
@@ -215,6 +215,7 @@ final class Admin
         foreach ($rows as $row) {
             $id = (int) $row['id'];
             printf('<tr><td>%d</td><td>%s</td><td>%s</td><td>%s</td><td>', $id, esc_html($row['title']), esc_html($row['description']), esc_html($row['status'] === 'archived' ? __('Archived', 'yt-news') : ((int)$row['purpose_version']>0 ? sprintf(__('Active — notice v%d', 'yt-news'), (int)$row['purpose_version']) : __('Active — no consent purpose', 'yt-news'))));
+            echo '<a class="button button-secondary button-small" href="'.esc_url(add_query_arg(['page'=>'yt-news-subscribers','list'=>$id],admin_url('admin.php'))).'">'.esc_html__('View subscribers','yt-news').'</a> ';
             if ($row['status'] === 'active') {
                 echo '<a class="button button-secondary button-small" href="'.esc_url(add_query_arg(['page'=>'yt-news-lists','edit_list'=>$id],admin_url('admin.php'))).'">'.esc_html__('Edit','yt-news').'</a>';
                 echo '<form style="display:inline-block;margin-left:6px" method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="yt_news_archive_list"><input type="hidden" name="list_id" value="' . esc_attr((string) $id) . '">';
