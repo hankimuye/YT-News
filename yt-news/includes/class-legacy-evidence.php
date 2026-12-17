@@ -32,7 +32,7 @@ final class LegacyEvidence {
     }
     private static function save(string $phase): bool {$s=['phase'=>$phase,'version'=>$phase==='ready'?1:0];update_option(self::STATE,$s,false);return get_option(self::STATE,[])===$s;}
     public static function initialize($db) {
-        if(!Access::can(Access::CONSENT)||!is_string(LocalConsent::privacy_table($db))||!self::name_ok(self::name($db))){return self::error();}
+        if(!Access::can(Access::SETUP)||!Access::can(Access::CONSENT)||!is_string(LocalConsent::privacy_table($db))||!self::name_ok(self::name($db))){return self::error();}
         $t=self::name($db);$p=$db->suppress_errors(true);$lock='ytnews_legacy_'.substr(hash('sha256',DB_NAME.':'.$t),0,44);$locked=false;
         try{
             $locked=(string)$db->get_var($db->prepare('SELECT GET_LOCK(%s,0)',$lock))==='1';if(!$locked){return self::error();}
