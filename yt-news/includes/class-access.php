@@ -3,7 +3,7 @@ namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
 
-/** Named access boundaries. This increment preserves the existing effective grants. */
+/** Site-local WordPress capabilities. No automatic delegation or role management. */
 final class Access
 {
     const SETUP='yt_news_setup_site';
@@ -11,20 +11,35 @@ final class Access
     const PRIVACY='yt_news_manage_privacy';
     const ACTIVITY='yt_news_view_activity';
     const AUDIENCE=Foundation::CAP;
+    const OVERVIEW='yt_news_dashboard';
+    const STATUS='yt_news_read_status';
 
     public static function register(): void {
         add_filter('map_meta_cap',[self::class,'map'],10,4);
     }
 
-    /** Map each sensitive group to existing WordPress primitives; no new roles or user grants. */
+    /** Return primitive requirements. WordPress checks the returned capabilities. */
     public static function map(array $caps,string $cap,int $user_id,array $args): array {
-        if(!in_array($cap,[self::SETUP,self::CONSENT,self::PRIVACY,self::ACTIVITY],true)){return $caps;}
+        if(!in_array($cap,[self::SETUP,self::CONSENT,self::PRIVACY,self::ACTIVITY,self::AUDIENCE,self::OVERVIEW,self::STATUS],true)){return $caps;}
         if($user_id<1||is_multisite()){return ['do_not_allow'];}
         if($cap===self::SETUP){return ['manage_options'];}
-        return ['manage_options',Foundation::CAP];
+        if($cap===self::AUDIENCE){return ['read',self::AUDIENCE];}
+        if($cap===self::STATUS){return ['read',self::STATUS];}
+        $admin=user_can($user_id,'manage_options');
+        // Status-only and activity-only users need not receive audience access.
+        if($cap===self::OVERVIEW){
+            if($admin){return ['manage_options'];}
+            if(user_can($user_id,self::AUDIENCE)||user_can($user_id,self::ACTIVITY)||user_can($user_id,self::STATUS)){return ['read'];}
+            return ['do_not_allow'];
+        }
+        // Keep existing administrators' access without requiring a new stored grant.
+        if($admin&&user_can($user_id,self::AUDIENCE)){return ['manage_options',self::AUDIENCE];}
+        if($cap===self::ACTIVITY){return ['read',self::ACTIVITY];}
+        // Consent and privacy use existing audience services, so also require audience access.
+        return ['read',self::AUDIENCE,$cap];
     }
 
     public static function can(string $cap): bool {
-        return in_array($cap,[self::SETUP,self::CONSENT,self::PRIVACY,self::ACTIVITY,self::AUDIENCE],true)&&current_user_can($cap);
+        return in_array($cap,[self::SETUP,self::CONSENT,self::PRIVACY,self::ACTIVITY,self::AUDIENCE,self::OVERVIEW,self::STATUS],true)&&current_user_can($cap);
     }
 }
