@@ -36,7 +36,7 @@ final class PurposeImport
     }
     private function allowed(): bool { return current_user_can(Foundation::CAP)&&$this->readiness()['ready']; }
     public function initialize(){
-        if(!current_user_can('manage_options')||!$this->names_valid()||!$this->sub->readiness()['ready']){return $this->error('not_ready');}
+        if(!Access::can(Access::SETUP)||!$this->names_valid()||!$this->sub->readiness()['ready']){return $this->error('not_ready');}
         $p=$this->db->suppress_errors(true);$lock='ytnews_purpose_'.substr(hash('sha256',DB_NAME.':'.$this->purposes),0,44);$locked=false;
         try{
             $locked=(string)$this->db->get_var($this->db->prepare('SELECT GET_LOCK(%s,0)',$lock))==='1';if(!$locked){return $this->error('purpose_lock');}
