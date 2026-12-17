@@ -82,7 +82,7 @@ final class RequestBudget {
     }
     public function initialize() {
         $local=LocalConsent::privacy_table($this->db);
-        if(!$this->authorized()||!is_string($local)||!$this->name_ok()){return $this->error('budget_storage');}
+        if(!Access::can(Access::SETUP)||!$this->authorized()||!is_string($local)||!$this->name_ok()){return $this->error('budget_storage');}
         $p=$this->db->suppress_errors(true);
         try{
             if(!$this->acquire()){return $this->error('budget_busy');}$s=$this->status();if($s==='ready'){return true;}
