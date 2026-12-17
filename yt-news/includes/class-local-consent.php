@@ -47,7 +47,7 @@ final class LocalConsent {
     private function allowed(): bool {return $this->admin()&&$this->readiness()['ready'];}
     private function save(string $phase): bool {$s=['phase'=>$phase,'version'=>$phase==='ready'?1:0];update_option(self::STATE,$s,false);return get_option(self::STATE,[])===$s;}
     public function initialize() {
-        if(!$this->admin()||!$this->purpose->readiness()['ready']||!self::name_ok($this->table)){return $this->error('not_ready');}
+        if(!Access::can(Access::SETUP)||!$this->admin()||!$this->purpose->readiness()['ready']||!self::name_ok($this->table)){return $this->error('not_ready');}
         $p=$this->db->suppress_errors(true);$lock='ytnews_local_'.substr(hash('sha256',DB_NAME.':'.$this->table),0,44);$locked=false;
         try{
             $locked=(string)$this->db->get_var($this->db->prepare('SELECT GET_LOCK(%s,0)',$lock))==='1';if(!$locked){return $this->error('local_lock');}
