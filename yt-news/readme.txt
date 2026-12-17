@@ -1,5 +1,5 @@
 === YT News ===
-Version: 0.1.0-alpha.23
+Version: 0.1.0-alpha.24
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
@@ -9,7 +9,7 @@ Install only on owner-confirmed isolated staging with recovery snapshot; no real
 No mailer, queue, public enrollment, actual consent, Forms4YT modification or YOOtheme code.
 Existing list and subscriber records are preserved; never reset their storage.
 
-1. Replace alpha.22 via WordPress ZIP upload. Confirm original lists/subscribers remain.
+1. Replace alpha.23 via WordPress ZIP upload. Confirm original lists/subscribers remain.
 2. YT News > Consent & Import > Initialize consent-purpose storage only if uninitialized. If not ready, report the diagnostic; no automatic recovery.
 3. Select an active list. The notice field is prefilled for new lists; edit as required, then save a synthetic plain-text notice, controller name and language.
 4. Save the same notice again: version unchanged. Change the notice: version increases. Read-only history shows the original version.
@@ -56,3 +56,5 @@ Alpha.21: Named permission boundaries for site setup, audience, consent review, 
 Alpha.22: YT News > Diagnostics provides a read-only administrator installation report: storage readiness, re-import key status, dispatch inhibit flag, orphan links, erased address/association checks, status allowlist, .invalid test-address suffix check and current notice links. Copyable report contains check IDs/statuses and UTC timestamp only. No raw subscriber data, secrets, database names or paths. No schema change or automatic repair. Not a complete runtime or recovery suite; scans may be expensive on large installations.
 
 Alpha.23: Overview presents the six main workflows as navigation cards and collapses technical installation details when ready. Diagnostics adds an explicit read-only stored data inventory action, restricted to setup, activity and privacy permissions. It counts only nine known tables with verified readiness; count failures are Not checked, not zero. Counts are sequential and may be expensive or change; no snapshot, backup, export, purge or repair occurs. Configuration, private key and external files are noted but not enumerated or exposed.
+
+Alpha.24: Privacy overview adds review counts for synthetic unverified addresses not updated for 30 days, suppressed/erased records not updated for a year, and closed privacy requests older than a year. These age proxies are not evidence of necessity, annual review or permission to delete. Adds explicit bounded cleanup of up to 64 expired risk slots, under the existing budget lock and transaction, after payload validation confirms no live attempts. Site admission bucket 0 remains untouched; no subscriber or consent mutation, no automatic cleanup, no schema change and no email. Full retention, hold, recovery and runtime checks remain outstanding.
