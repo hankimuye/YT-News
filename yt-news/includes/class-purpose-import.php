@@ -55,6 +55,17 @@ final class PurposeImport
         if(!$this->allowed()){return $this->error('not_ready');}
         $p=$this->db->suppress_errors(true);try{$r=$this->db->get_results('SELECT l.id,l.title,l.purpose_version,p.notice,p.controller,p.locale FROM `'.$this->lists.'` l LEFT JOIN `'.$this->purposes.'` p ON p.list_id=l.id AND p.version=l.purpose_version WHERE l.status=\'active\' ORDER BY l.id DESC LIMIT 100',ARRAY_A);return is_array($r)&&$this->db->last_error===''?$r:$this->error('purpose_read');}finally{$this->db->suppress_errors($p);}
     }
+    /** Read-only history: published notice versions, never consent evidence. */
+    public function history(int $id) {
+        if (!$this->allowed() || $id<1) { return $this->error('not_ready'); }
+        $p=$this->db->suppress_errors(true);
+        try {
+            $r=$this->db->get_results($this->db->prepare(
+                'SELECT version,notice,controller,locale,created_at FROM `'.$this->purposes.'` WHERE list_id=%d ORDER BY version DESC LIMIT 100',$id
+            ),ARRAY_A);
+            return is_array($r)&&$this->db->last_error===''?$r:$this->error('purpose_read');
+        } finally { $this->db->suppress_errors($p); }
+    }
     private function text_ok(string $value,int $max,bool $multiline): bool{return $value!==''&&strlen($value)<=$max&&preg_match('//u',$value)===1&&!preg_match($multiline?'/[\x00-\x08\x0b-\x1f\x7f]/':'/[\x00-\x1f\x7f]/',$value)&&strpbrk($value,'<>')===false;}
     public function publish(int $id,int $expected,string $notice,string $controller,string $locale){
         if(!$this->allowed()||$id<1){return $this->error('not_ready');}
@@ -81,7 +92,7 @@ final class PurposeImport
     private function classify(string $email): string {
         $fold=hash('sha256',strtolower($email));$r=$this->db->get_row($this->db->prepare('SELECT email,status FROM `'.$this->people.'` WHERE folded_key=%s',$fold),ARRAY_A);
         if($this->db->last_error!==''){return 'failed';} if(!is_array($r)){return 'new';}
-        if($r['status']!=='unverified'){return 'blocked';}return $r['email']===$email?'existing':'ambiguous';
+        if($r['status']==='suppressed'){return 'suppressed';}if($r['status']!=='unverified'){return 'blocked';}return $r['email']===$email?'existing':'ambiguous';
     }
     /** No raw upload retained by the plugin. Only signed canonical preview is returned to the authorized browser. */
     public function preview(string $tmp,int $id,int $version){
