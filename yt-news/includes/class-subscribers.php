@@ -150,8 +150,10 @@ final class Subscribers
         if ($email===false) { return $this->error('invalid_email'); }
         if (!str_ends_with(strtolower($email),'.invalid')) { return $this->error('synthetic_only'); }
         $exact=hash('sha256',$email); $fold=hash('sha256',strtolower($email)); $now=gmdate('Y-m-d H:i:s');
-        $previous=$this->db->suppress_errors(true);
+        $previous=$this->db->suppress_errors(true);$markers=new SuppressionKeys($this->db);
         try {
+            if(!$markers->acquire()){return $this->error('marker_busy');}
+            $blocked=$markers->match($email);if($blocked===null){return $this->error('marker_storage');}if($blocked){return $this->error('subscriber_suppressed');}
             $result=$this->db->insert($this->people,['id'=>wp_generate_uuid4(),'email'=>$email,'canonical_key'=>$exact,'folded_key'=>$fold,'status'=>'unverified','created_at'=>$now,'updated_at'=>$now],['%s','%s','%s','%s','%s','%s','%s']);
             if ($result===1) { return true; }
             $row=$this->db->get_row($this->db->prepare('SELECT id,email,canonical_key,status FROM `'.$this->people.'` WHERE folded_key=%s',$fold),ARRAY_A);
@@ -164,7 +166,7 @@ final class Subscribers
                 return $this->error('subscriber_write');
             }
             return $this->error('subscriber_write');
-        } finally { $this->db->suppress_errors($previous); }
+        } finally { $markers->release();$this->db->suppress_errors($previous); }
     }
 
     public function search(string $query='') {
@@ -214,6 +216,9 @@ final class Subscribers
     private function privacy_allowed(): bool {
         return current_user_can('manage_options') && $this->allowed();
     }
+    public function marker_status(): string {return $this->privacy_allowed()?(new SuppressionKeys($this->db))->status():'blocked';}
+    public function marker_backup_location(): string {return $this->privacy_allowed()?(new SuppressionKeys($this->db))->backup_location():'';}
+    public function initialize_markers(){return $this->privacy_allowed()?(new SuppressionKeys($this->db))->initialize():$this->error('not_ready');}
 
     /** Administrator-only consistent, bounded snapshot; no hashes, secrets or other subscribers. */
     public function privacy_export(string $id,?string $expected_key=null) {
@@ -222,7 +227,7 @@ final class Subscribers
         try {
             if ($this->db->query('START TRANSACTION')===false) { return $this->error('privacy_read'); }
             $started=true;
-            $row=$this->db->get_row($this->db->prepare('SELECT id,email,status,created_at,updated_at FROM `'.$this->people.'` WHERE id=%s FOR UPDATE',$id),ARRAY_A);
+            $row=$this->db->get_row($this->db->prepare('SELECT id,email,status,created_at,updated_at,canonical_key FROM `'.$this->people.'` WHERE id=%s FOR UPDATE',$id),ARRAY_A);
             if (!is_array($row) || $this->db->last_error!=='') { return $this->error('privacy_read'); }
             if($row['status']!=='erased'&&(!str_ends_with(strtolower($row['email']),'.invalid')||self::canonical($row['email'])!==$row['email'])){return $this->error('privacy_test_only');}
             if($expected_key!==null&&($row['status']==='erased'||!hash_equals($expected_key,hash('sha256',$row['email'])))){return $this->error('privacy_read');}
@@ -258,11 +263,12 @@ final class Subscribers
             }
             $done=$this->db->query('COMMIT')!==false;
             if (!$done) { return $this->error('privacy_read'); }
+            $marker_kind=$row['status']==='erased'?(hash_equals(SuppressionKeys::sentinel($id),$row['canonical_key'])?'keyed_v1':'legacy_folded_digest'):null;unset($row['canonical_key']);
             if ($row['status']==='erased') { $row['email']=null; $row['created_at']=null; }
             return [
                 'format'=>'yt-news-local-subscriber-v1','timestamps'=>'UTC','subscriber'=>$row,
                 'list_associations'=>$members,'consent_evidence'=>[],'simulated_consent_tests'=>$tests,'local_fixture_events'=>$local_events,'legacy_fixture_evidence'=>$legacy_records,'privacy_fixture_requests'=>$requests,
-                'delivery_eligible'=>false,'suppression_fingerprint_retained'=>in_array($row['status'],['suppressed','erased'],true),
+                'delivery_eligible'=>false,'suppression_fingerprint_retained'=>in_array($row['status'],['suppressed','erased'],true),'suppression_marker_kind'=>$marker_kind,
                 'scope'=>'Local M01 records only. Internal matching digests are not included. No consent or delivery evidence exists in this build.'
             ];
         } finally {
@@ -271,11 +277,12 @@ final class Subscribers
         }
     }
 
-    /** Test-only minimization: preserve unique folded digest, not a plaintext address or membership. */
+    /** Test-only minimization: replace both address-derived keys with keyed suppression and opaque sentinel. */
     public function erase_synthetic(string $id) {
         if (!$this->privacy_allowed() || !self::valid_id($id)) { return $this->error('not_ready'); }
-        $previous=$this->db->suppress_errors(true); $started=false; $done=false;
+        $previous=$this->db->suppress_errors(true); $started=false; $done=false;$markers=new SuppressionKeys($this->db);
         try {
+            if(!$markers->acquire()){return $this->error('marker_busy');}
             if ($this->db->query('START TRANSACTION')===false) { return $this->error('privacy_write'); }
             $started=true;
             $row=$this->db->get_row($this->db->prepare('SELECT email,status,folded_key FROM `'.$this->people.'` WHERE id=%s FOR UPDATE',$id),ARRAY_A);
@@ -302,10 +309,11 @@ final class Subscribers
             if ($row['status']!=='suppressed' || !str_ends_with(strtolower($row['email']),'.invalid') || self::canonical($row['email'])!==$row['email']) { return $this->error('privacy_test_only'); }
             if (!hash_equals(hash('sha256',strtolower($row['email'])),$row['folded_key'])) { return $this->error('privacy_write'); }
             $now=gmdate('Y-m-d H:i:s');
-            // Keep the folded unique key unchanged: existing inserts cannot bypass the local block.
+            $marker=$markers->marker($row['email']);if($marker===null){return $this->error('marker_storage');}
+            // All create/import/erase paths serialize via the marker lock.
             $changed=$this->db->update($this->people,[
-                'email'=>'','canonical_key'=>hash('sha256','ytnews-erased:'.$id),'status'=>'erased','created_at'=>$now,'updated_at'=>$now
-            ],['id'=>$id,'status'=>'suppressed'],['%s','%s','%s','%s','%s'],['%s','%s']);
+                'email'=>'','canonical_key'=>SuppressionKeys::sentinel($id),'folded_key'=>$marker,'status'=>'erased','created_at'=>$now,'updated_at'=>$now
+            ],['id'=>$id,'status'=>'suppressed'],['%s','%s','%s','%s','%s','%s'],['%s','%s']);
             if ($changed!==1 || $this->db->delete($this->members,['subscriber_id'=>$id],['%s'])===false) { return $this->error('privacy_write'); }
             if (is_string($test_table) && ($this->db->delete($test_table,['subscriber_id'=>$id],['%s'])===false || (string)$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$test_table.'` WHERE subscriber_id=%s',$id))!=='0' || $this->db->last_error!=='')) { return $this->error('privacy_write'); }
 
@@ -321,6 +329,7 @@ final class Subscribers
             return $done?true:$this->error('privacy_uncertain');
         } finally {
             if ($started && !$done) { $this->db->query('ROLLBACK'); }
+            $markers->release();
             $this->db->suppress_errors($previous);
         }
     }
