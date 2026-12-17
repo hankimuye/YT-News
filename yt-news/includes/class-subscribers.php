@@ -302,14 +302,14 @@ final class Subscribers
     }
 
     /** Test-only minimization: replace both address-derived keys with keyed suppression and opaque sentinel. */
-    public function erase_synthetic(string $id) {
-        if (!$this->privacy_allowed() || !self::valid_id($id)) { return $this->error('not_ready'); }
+    public function erase_synthetic(string $id,string $request,bool $ack) {
+        if (!$this->privacy_allowed() || !self::valid_id($id) || !self::valid_id($request) || !$ack) { return $this->error('not_ready'); }
         $previous=$this->db->suppress_errors(true); $started=false; $done=false;$markers=new SuppressionKeys($this->db);
         try {
             if(!$markers->acquire()){return $this->error('marker_busy');}
             if ($this->db->query('START TRANSACTION')===false) { return $this->error('privacy_write'); }
             $started=true;
-            $row=$this->db->get_row($this->db->prepare('SELECT email,status,folded_key FROM `'.$this->people.'` WHERE id=%s FOR UPDATE',$id),ARRAY_A);
+            $row=$this->db->get_row($this->db->prepare('SELECT email,status,canonical_key,folded_key FROM `'.$this->people.'` WHERE id=%s FOR UPDATE',$id),ARRAY_A);
             if (!is_array($row) || $this->db->last_error!=='') { return $this->error('privacy_write'); }
             $test_table=ConsentTest::privacy_table($this->db);
             if ($test_table===false) { return $this->error('privacy_write'); }
@@ -318,21 +318,16 @@ final class Subscribers
             $legacy_table=LegacyEvidence::privacy_table($this->db);
             if($legacy_table===false){return $this->error('privacy_write');}
             $request_table=PrivacyRequests::privacy_table($this->db);
-            if($request_table===false){return $this->error('privacy_write');}
-            if ($row['status']==='erased') {
-                if(is_string($request_table)&&((string)$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$request_table.'` WHERE subscriber_id=%s AND (subject_key<>%s OR status IN (%s,%s))',$id,'','pending','verified'))!=='0'||$this->db->last_error!=='')){return $this->error('privacy_write');}
-                if(is_string($legacy_table)&&((string)$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$legacy_table.'` WHERE subscriber_id=%s',$id))!=='0'||$this->db->last_error!=='')){return $this->error('privacy_write');}
-                if (is_string($local_table) && ((string)$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$local_table.'` WHERE subscriber_id=%s',$id))!=='0'||$this->db->last_error!=='')) { return $this->error('privacy_write'); }
-                if (is_string($test_table) && ((string)$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$test_table.'` WHERE subscriber_id=%s',$id))!=='0'||$this->db->last_error!=='')) { return $this->error('privacy_write'); }
-                $count=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$this->members.'` WHERE subscriber_id=%s',$id));
-                if ($row['email']!=='' || (string)$count!=='0' || $this->db->last_error!=='') { return $this->error('privacy_write'); }
-                $done=$this->db->query('COMMIT')!==false;
-                return $done?true:$this->error('privacy_uncertain');
-            }
+            if(!is_string($request_table)){return $this->error('request_storage');}
+            if($row['status']==='erased'){return $this->error('request_unavailable');}
             // Never allow destructive use on an actual mailbox during staging qualification.
             if ($row['status']!=='suppressed' || !str_ends_with(strtolower($row['email']),'.invalid') || self::canonical($row['email'])!==$row['email']) { return $this->error('privacy_test_only'); }
-            if (!hash_equals(hash('sha256',strtolower($row['email'])),$row['folded_key'])) { return $this->error('privacy_write'); }
+            if (!hash_equals(hash('sha256',strtolower($row['email'])),$row['folded_key']) || !hash_equals(hash('sha256',$row['email']),$row['canonical_key'])) { return $this->error('privacy_write'); }
             $now=gmdate('Y-m-d H:i:s');
+            // Authorization is checked on the same connection/transaction as minimization.
+            $verified=$this->db->get_row($this->db->prepare('SELECT status,subject_key,verified_at,expires_at FROM `'.$request_table.'` WHERE id=%s AND subscriber_id=%s AND owner_id=%d AND kind=%s FOR UPDATE',$request,$id,get_current_user_id(),'erase'),ARRAY_A);
+            if(!is_array($verified)||$this->db->last_error!==''||$verified['status']!=='verified'||$verified['verified_at']===null||$verified['verified_at']>$now||$verified['expires_at']<=$now||!hash_equals($row['canonical_key'],$verified['subject_key'])){return $this->error('request_unavailable');}
+
             $marker=$markers->marker($row['email']);if($marker===null){return $this->error('marker_storage');}
             // All create/import/erase paths serialize via the marker lock.
             $changed=$this->db->update($this->people,[
@@ -343,12 +338,16 @@ final class Subscribers
 
             if (is_string($local_table) && ($this->db->delete($local_table,['subscriber_id'=>$id],['%s'])===false || (string)$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$local_table.'` WHERE subscriber_id=%s',$id))!=='0' || $this->db->last_error!=='')) { return $this->error('privacy_write'); }
             if(is_string($legacy_table)&&($this->db->delete($legacy_table,['subscriber_id'=>$id],['%s'])===false||(string)$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$legacy_table.'` WHERE subscriber_id=%s',$id))!=='0'||$this->db->last_error!=='')){return $this->error('privacy_write');}
-            if(is_string($request_table)){
-                if($this->db->query($this->db->prepare('UPDATE `'.$request_table.'` SET status=%s,closed_at=%s,subject_key=%s WHERE subscriber_id=%s AND status IN (%s,%s)','cancelled',$now,'',$id,'pending','verified'))===false
-                    ||$this->db->query($this->db->prepare('UPDATE `'.$request_table.'` SET subject_key=%s WHERE subscriber_id=%s','',$id))===false){return $this->error('privacy_write');}
-            }
+            // Consume exactly the verified erasure request before cancelling all other open requests.
+            if($this->db->update($request_table,['status'=>'consumed','closed_at'=>$now,'subject_key'=>''],['id'=>$request,'status'=>'verified'],['%s','%s','%s'],['%s','%s'])!==1
+                ||$this->db->query($this->db->prepare('UPDATE `'.$request_table.'` SET status=%s,closed_at=%s,subject_key=%s WHERE subscriber_id=%s AND status IN (%s,%s)','cancelled',$now,'',$id,'pending','verified'))===false
+                ||$this->db->query($this->db->prepare('UPDATE `'.$request_table.'` SET subject_key=%s WHERE subscriber_id=%s','',$id))===false){return $this->error('privacy_write');}
+            $open=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$request_table.'` WHERE subscriber_id=%s AND (subject_key<>%s OR status IN (%s,%s))',$id,'','pending','verified'));
+            if((string)$open!=='0'||$this->db->last_error!==''){return $this->error('privacy_write');}
             $count=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$this->members.'` WHERE subscriber_id=%s',$id));
             if ((string)$count!=='0' || $this->db->last_error!=='') { return $this->error('privacy_write'); }
+            $after=$this->db->get_row($this->db->prepare('SELECT email,canonical_key,folded_key,status FROM `'.$this->people.'` WHERE id=%s',$id),ARRAY_A);
+            if(!is_array($after)||$this->db->last_error!==''||$after['email']!==''||$after['status']!=='erased'||!hash_equals(SuppressionKeys::sentinel($id),$after['canonical_key'])||!hash_equals($marker,$after['folded_key'])){return $this->error('privacy_write');}
             $done=$this->db->query('COMMIT')!==false;
             return $done?true:$this->error('privacy_uncertain');
         } finally {
