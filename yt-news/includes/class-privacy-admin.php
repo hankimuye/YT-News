@@ -20,6 +20,12 @@ final class PrivacyAdmin {
     public function post(): void {
         if(!$this->allowed()||($_SERVER['REQUEST_METHOD']??'')!=='POST'){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
         $op=$this->field('op',$_POST);$subject=$this->field('subscriber',$_POST);$request=$this->field('request',$_POST);
+        if($op==='cleanup_unused'){
+            if($subject!==''||$request!==''||!Access::can(Access::SETUP)){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
+            check_admin_referer('yt_news_privacy_cleanup_unused__');
+            $r=$this->sub->cleanup_unused($this->field('revision',$_POST),$this->field('ack',$_POST)==='yes');
+            $this->redirect('',is_wp_error($r)?$r->get_error_code():($r===0?'cleanup_empty':'unused_done'));
+        }
         if(in_array($op,['cleanup','cleanup_consent','cleanup_risk'],true)){
             if($subject!==''||$request!==''){wp_die(esc_html__('Invalid request.','yt-news'),'', ['response'=>400]);}
             check_admin_referer('yt_news_privacy_'.$op.'__');
@@ -51,6 +57,10 @@ final class PrivacyAdmin {
     }
     private function message(string $code): void {
         if($code===''){return;}$m=[
+            'unused_done'=>__('Reviewed unused test records removed. No associations, consent evidence, privacy requests or suppression records were removed.','yt-news'),
+            'unused_changed'=>__('The cleanup candidates changed. Preview the current batch before trying again.','yt-news'),
+            'unused_storage'=>__('Unused-record cleanup unavailable or storage inconsistent. No cleanup was confirmed.','yt-news'),
+            'unused_uncertain'=>__('Cleanup outcome uncertain. Review the current batch before trying again.','yt-news'),
             'cleanup_risk_done'=>__('Expired request-protection slots removed. Active limits and site admission history are unchanged.','yt-news'),
             'budget_storage'=>__('Request-protection storage unavailable or inconsistent. No cleanup was confirmed.','yt-news'),
             'budget_busy'=>__('Request protection is busy. Review the current count before trying again.','yt-news'),
@@ -84,7 +94,7 @@ final class PrivacyAdmin {
             'request_export_failed'=>__('Export unavailable; one-time access was consumed. Create a new request only if needed.','yt-news'),
             'request_uncertain'=>__('Write outcome uncertain. Inspect requests before retrying.','yt-news'),
             'request_limit'=>__('This test subscriber has reached the stored request limit.','yt-news')];
-        printf('<div class="notice %s"><p>%s</p></div>',in_array($code,['request_ready','request_created','request_verified','request_cancelled','cleanup_empty','cleanup_done','cleanup_consent_done','cleanup_risk_done','rectify_created','rectify_verified','erase_created','erase_verified'],true)?'notice-success':'notice-warning',esc_html($m[$code]??__('Privacy request could not be completed.','yt-news')));
+        printf('<div class="notice %s"><p>%s</p></div>',in_array($code,['request_ready','request_created','request_verified','request_cancelled','cleanup_empty','cleanup_done','cleanup_consent_done','cleanup_risk_done','unused_done','rectify_created','rectify_verified','erase_created','erase_verified'],true)?'notice-success':'notice-warning',esc_html($m[$code]??__('Privacy request could not be completed.','yt-news')));
     }
     public function page(): void {
         if(!$this->allowed()){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
@@ -192,7 +202,28 @@ final class PrivacyAdmin {
             }
             echo '</tbody></table><p class="description">'.esc_html__('These timestamps are not a record of an annual review or a determination that retention is unnecessary. No records are altered.','yt-news').'</p>';
         }
-        echo '<p><a class="button" href="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'">'.esc_html__('Review subscribers','yt-news').'</a></p></section></div>';
+        echo '<p><a class="button" href="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'">'.esc_html__('Review subscribers','yt-news').'</a></p></section>';
+        if(Access::can(Access::SETUP)){
+            echo '<section style="background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Unused test addresses','yt-news').'</h2><p>'.esc_html__('Review a batch of up to 25 unverified .invalid addresses unchanged for at least 30 days, with no list associations, consent or privacy request history. Blocked, removed and review-required addresses are excluded.','yt-news').'</p>';
+            if($this->field('unused',$_GET)==='1'){
+                $preview=$this->sub->unused_preview();
+                if(is_wp_error($preview)){$this->message($preview->get_error_code());}
+                else{
+                    printf('<p><strong>%s</strong></p>',esc_html(sprintf(_n('%s unused test record in this batch','%s unused test records in this batch',$preview['count'],'yt-news'),number_format_i18n($preview['count']))));
+                    if($preview['count']>0){
+                        echo '<table class="widefat striped"><thead><tr><th scope="col">'.esc_html__('Test address','yt-news').'</th><th scope="col">'.esc_html__('Last updated (UTC)','yt-news').'</th></tr></thead><tbody>';
+                        foreach($preview['records'] as $record){printf('<tr><td>%s</td><td>%s</td></tr>',esc_html($record['email']),esc_html($record['updated_at']));}
+                        echo '</tbody></table>';
+                        echo '<p>'.esc_html__('This permanently removes the selected unused profiles, without creating suppression markers. A later explicit add can create a fresh unverified record. Nothing else is deleted.','yt-news').'</p>';
+                        $this->form('cleanup_unused','');$this->hidden('revision',$preview['revision']);
+                        echo '<label><input type="checkbox" name="ack" value="yes" required> '.esc_html__('I confirm these unused synthetic records are no longer needed and may be removed.','yt-news').'</label>';
+                        submit_button(__('Remove reviewed unused test records','yt-news'),'secondary','submit',true);echo '</form>';
+                    }
+                }
+            }
+            echo '<p><a class="button" href="'.esc_url(admin_url('admin.php?page=yt-news-privacy&unused=1')).'">'.esc_html__('Preview unused test records','yt-news').'</a></p></section>';
+        }
+        echo '</div>';
     }
 
 }
