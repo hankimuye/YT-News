@@ -57,7 +57,7 @@ final class ConsentTestAdmin {
         $ready=$this->service->readiness();
         if(!$ready['ready']){
             echo '<p>'.esc_html__('Consent test storage not ready.','yt-news').' <code>'.esc_html($ready['reason']).'</code></p>';
-            if($ready['reason']==='uninitialized'){
+            if($ready['reason']==='uninitialized'&&Access::can(Access::SETUP)){
                 echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'">';$this->hidden('action','yt_news_test_init');$this->hidden('subscriber',$id);wp_nonce_field('yt_news_test_init');submit_button(__('Initialize consent test storage','yt-news'));echo '</form>';
             }else{echo '<p>'.esc_html__('Check Consent & Import readiness or report the diagnostic.','yt-news').'</p>';}
             echo '</div>';return;
