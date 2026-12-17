@@ -87,7 +87,7 @@ final class Subscribers
     }
 
     public function initialize() {
-        if (!current_user_can('manage_options') || !$this->foundation->readiness()['ready'] || !$this->names_valid()) { return $this->error('not_ready'); }
+        if (!Access::can(Access::SETUP) || !$this->foundation->readiness()['ready'] || !$this->names_valid()) { return $this->error('not_ready'); }
         $previous=$this->db->suppress_errors(true);
         $lock='ytnews_sub_' . substr(hash('sha256', DB_NAME . ':' . $this->people),0,44);
         $locked=false;
@@ -238,7 +238,7 @@ final class Subscribers
     }
 
     private function privacy_allowed(): bool {
-        return current_user_can('manage_options') && $this->allowed();
+        return Access::can(Access::PRIVACY) && $this->allowed();
     }
     public function marker_status(): string {return $this->privacy_allowed()?(new SuppressionKeys($this->db))->status():'blocked';}
     public function marker_backup_location(): string {return $this->privacy_allowed()?(new SuppressionKeys($this->db))->backup_location():'';}
