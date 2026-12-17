@@ -68,7 +68,7 @@ final class LocalConsentAdmin {
         $ready=$this->service->readiness();
         if(!$ready['ready']){
             echo '<p>'.esc_html__('Local consent storage not ready.','yt-news').' <code>'.esc_html($ready['reason']).'</code></p>';
-            if($ready['reason']==='uninitialized'){
+            if($ready['reason']==='uninitialized'&&Access::can(Access::SETUP)){
                 echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'">';$this->hidden('action','yt_news_local_init');$this->hidden('subscriber',$id);wp_nonce_field('yt_news_local_init');submit_button(__('Initialize local consent storage','yt-news'));echo '</form>';
             }else{echo '<p>'.esc_html__('Check prior storage readiness or report the diagnostic; do not reset existing tables.','yt-news').'</p>';}
             echo '</div>';return;
@@ -129,13 +129,13 @@ final class LocalConsentAdmin {
         if(!$data['choices']){echo '<p>'.esc_html__('First associate one or more active test lists with published notices.','yt-news').'</p>';}
         if($data['status']==='unverified'&&$data['choices']&&$data['budget_status']!=='ready'){
             echo '<h3>'.esc_html__('Consent request protection','yt-news').'</h3>';
-            if($data['budget_status']==='uninitialized'){
+            if($data['budget_status']==='uninitialized'&&Access::can(Access::SETUP)){
                 $this->form($id,0,0,'budget_init');submit_button(__('Enable request protection','yt-news'),'secondary');echo '</form>';
             }else{echo '<p>'.esc_html__('Request protection is blocked. New requests and confirmations are unavailable; withdrawal remains available.','yt-news').'</p>';}
         }
         if($data['legacy_ready']!=='ready'&&$data['status']==='unverified'&&$data['choices']){
             echo '<h3>'.esc_html__('Review existing consent','yt-news').'</h3>';
-            if($data['legacy_ready']==='uninitialized'){
+            if($data['legacy_ready']==='uninitialized'&&Access::can(Access::SETUP)){
                 $this->form($id,0,0,'legacy_init');submit_button(__('Enable legacy evidence review','yt-news'),'secondary');echo '</form>';
             }else{echo '<p>'.esc_html__('Legacy evidence storage not ready.','yt-news').'</p>';}
         }
