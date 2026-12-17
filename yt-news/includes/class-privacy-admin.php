@@ -20,11 +20,11 @@ final class PrivacyAdmin {
     public function post(): void {
         if(!$this->allowed()||($_SERVER['REQUEST_METHOD']??'')!=='POST'){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
         $op=$this->field('op',$_POST);$subject=$this->field('subscriber',$_POST);$request=$this->field('request',$_POST);
-        if($op==='cleanup'){
+        if(in_array($op,['cleanup','cleanup_consent'],true)){
             if($subject!==''||$request!==''){wp_die(esc_html__('Invalid request.','yt-news'),'', ['response'=>400]);}
-            check_admin_referer('yt_news_privacy_cleanup__');
-            $r=$this->requests->close_expired();
-            $this->redirect('',is_wp_error($r)?$r->get_error_code():($r===0?'cleanup_empty':'cleanup_done'));
+            check_admin_referer('yt_news_privacy_'.$op.'__');
+            $r=$op==='cleanup'?$this->requests->close_expired():$this->requests->close_expired_consent();
+            $this->redirect('',is_wp_error($r)?$r->get_error_code():($r===0?'cleanup_empty':($op==='cleanup'?'cleanup_done':'cleanup_consent_done')));
         }
         if(!Subscribers::valid_id($subject)||!in_array($op,['init','create','verify','cancel','consume','create_rectify','verify_rectify','cancel_rectify','apply_rectify'],true)||(in_array($op,['init','create','create_rectify'],true)?$request!=='':!Subscribers::valid_id($request))){wp_die(esc_html__('Invalid request.','yt-news'),'', ['response'=>400]);}
         check_admin_referer('yt_news_privacy_'.$op.'_'.$subject.'_'.$request);
@@ -46,6 +46,7 @@ final class PrivacyAdmin {
     private function message(string $code): void {
         if($code===''){return;}$m=[
             'cleanup_empty'=>__('No expired requests needed cleanup.','yt-news'),
+            'cleanup_consent_done'=>__('Expired consent requests closed and their temporary token references cleared. Consent history is unchanged.','yt-news'),
             'cleanup_done'=>__('Expired requests closed and temporary identity references cleared. The remaining count is shown below.','yt-news'),
             'rectify_created'=>__('Correction request created. Verify the test identity to continue.','yt-news'),
             'rectify_verified'=>__('Test identity reviewed. Enter the corrected address below.','yt-news'),
@@ -64,7 +65,7 @@ final class PrivacyAdmin {
             'request_export_failed'=>__('Export unavailable; one-time access was consumed. Create a new request only if needed.','yt-news'),
             'request_uncertain'=>__('Write outcome uncertain. Inspect requests before retrying.','yt-news'),
             'request_limit'=>__('This test subscriber has reached the stored request limit.','yt-news')];
-        printf('<div class="notice %s"><p>%s</p></div>',in_array($code,['request_ready','request_created','request_verified','request_cancelled','cleanup_empty','cleanup_done','rectify_created','rectify_verified'],true)?'notice-success':'notice-warning',esc_html($m[$code]??__('Privacy request could not be completed.','yt-news')));
+        printf('<div class="notice %s"><p>%s</p></div>',in_array($code,['request_ready','request_created','request_verified','request_cancelled','cleanup_empty','cleanup_done','cleanup_consent_done','rectify_created','rectify_verified'],true)?'notice-success':'notice-warning',esc_html($m[$code]??__('Privacy request could not be completed.','yt-news')));
     }
     public function page(): void {
         if(!$this->allowed()){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
@@ -119,6 +120,14 @@ final class PrivacyAdmin {
                 if($count>0){$this->form('cleanup','');submit_button(__('Clean up expired requests','yt-news'),'secondary','submit',false);echo '</form><p class="description">'.esc_html__('Up to 100 requests per operation.','yt-news').'</p>';}
                 else{echo '<p>'.esc_html__('Nothing to clean up.','yt-news').'</p>';}
             }
+        }
+        echo '</section><section style="background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Expired consent requests','yt-news').'</h2><p>'.esc_html__('Clear expired test confirmation tokens. Existing consent history and request limits remain unchanged.','yt-news').'</p>';
+        $count=$this->requests->expired_consent_count();
+        if(is_wp_error($count)){$this->message($count->get_error_code());}
+        else{
+            printf('<p><strong>%s</strong></p>',esc_html(sprintf(_n('%s expired consent request waiting for cleanup','%s expired consent requests waiting for cleanup',$count,'yt-news'),number_format_i18n($count))));
+            if($count>0){$this->form('cleanup_consent','');submit_button(__('Clean up expired consent requests','yt-news'),'secondary','submit',false);echo '</form><p class="description">'.esc_html__('Up to 100 requests per consent store per operation.','yt-news').'</p>';}
+            else{echo '<p>'.esc_html__('Nothing to clean up.','yt-news').'</p>';}
         }
         echo '</section></div>';
     }
