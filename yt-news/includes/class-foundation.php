@@ -189,7 +189,7 @@ final class Foundation
     /** Explicit administrator command, protected by a connection-scoped migration lock. */
     public function initialize()
     {
-        if (!current_user_can('manage_options')) {
+        if (!Access::can(Access::SETUP)) {
             return $this->error('permission', __('Permission denied.', 'yt-news'));
         }
         if (!$this->platform_ok()) {
