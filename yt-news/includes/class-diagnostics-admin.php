@@ -51,6 +51,7 @@ final class DiagnosticsAdmin
         $add('legacy_evidence',__('Previous consent review storage','yt-news'),$this->table_state(LegacyEvidence::privacy_table($this->db)));
         $add('request_budget',__('Request protection storage','yt-news'),$this->named_state((new RequestBudget($this->db))->status()));
         $add('privacy_requests',__('Privacy request storage','yt-news'),$this->table_state(PrivacyRequests::privacy_table($this->db)));
+        $add('privacy_audit',__('Privacy journal storage','yt-news'),$this->named_state(AuditTrail::status($this->db)));
         $add('suppression_protection',__('Re-import protection key','yt-news'),$s['ready']?$this->named_state($this->sub->marker_status()):'not_checked');
         $state=get_option(Foundation::STATE,[]);
         $add('dispatch_inhibited',__('Delivery locked','yt-news'),is_array($state)&&($state['dispatch_inhibited']??false)===true?'ready':'attention');
@@ -79,6 +80,7 @@ final class DiagnosticsAdmin
             ['legacy_evidence','yt_news_legacy_fixture',__('Reviewed consent test records','yt-news')],
             ['request_budget','yt_news_request_budget',__('Request protection buckets','yt-news')],
             ['privacy_requests','yt_news_privacy_requests',__('Privacy request records','yt-news')],
+            ['privacy_audit','yt_news_privacy_audit',__('Privacy journal entries','yt-news')],
         ];
         echo '<details open style="max-width:1000px;margin-top:20px"><summary style="cursor:pointer;font-size:15px;font-weight:600">'.esc_html__('Stored data inventory','yt-news').'</summary>';
         echo '<p>'.esc_html__('Counts of records in known YT News tables, for planning backup and removal. Not a backup or a deletion command. Counts are taken individually and can change.','yt-news').'</p>';
