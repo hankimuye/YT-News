@@ -34,7 +34,7 @@ final class SubscriberAdmin
         wp_safe_redirect(add_query_arg($url,admin_url('admin.php'))); exit;
     }
     public function initialize(): void {
-        $this->require_post('manage_options','yt_news_sub_init'); $this->redirect($this->service->initialize(),'sub_ready');
+        $this->require_post(Access::SETUP,'yt_news_sub_init'); $this->redirect($this->service->initialize(),'sub_ready');
     }
     public function create(): void {
         $this->require_post(Foundation::CAP,'yt_news_sub_create'); $this->redirect($this->service->create($this->field('yt_news_email')),'sub_created');
@@ -55,7 +55,7 @@ final class SubscriberAdmin
     public function export(): void {
         $id=$this->field('yt_news_subscriber');
         if (!Subscribers::valid_id($id)) { wp_die(esc_html__('Invalid subscriber.','yt-news'),'', ['response'=>400]); }
-        $this->require_post('manage_options','yt_news_export_'.$id);
+        $this->require_post(Access::PRIVACY,'yt_news_export_'.$id);
         $data=$this->service->privacy_export($id);
         if (is_wp_error($data)) { $this->redirect($data,'',$id,'privacy'); }
         $json=wp_json_encode($data,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
@@ -71,14 +71,14 @@ final class SubscriberAdmin
     public function erase(): void {
         $id=$this->field('yt_news_subscriber');
         if (!Subscribers::valid_id($id)) { wp_die(esc_html__('Invalid subscriber.','yt-news'),'', ['response'=>400]); }
-        $this->require_post('manage_options','yt_news_erase_'.$id);
+        $this->require_post(Access::PRIVACY,'yt_news_erase_'.$id);
         if ($this->field('confirm_erase')!=='yes') { wp_die(esc_html__('Explicitly confirm removal of the test subscriber data.','yt-news'),'', ['response'=>400]); }
         $this->redirect($this->service->erase_synthetic($id),'subscriber_erased',$id,'privacy');
     }
     public function initialize_markers(): void {
         $id=$this->field('yt_news_subscriber');
         if(!Subscribers::valid_id($id)){wp_die(esc_html__('Invalid subscriber.','yt-news'),'', ['response'=>400]);}
-        $this->require_post('manage_options','yt_news_marker_init_'.$id);
+        $this->require_post(Access::PRIVACY,'yt_news_marker_init_'.$id);
         if($this->field('confirm_private')!=='yes'){wp_die(esc_html__('Confirm private host storage first.','yt-news'),'', ['response'=>400]);}
         $this->redirect($this->service->initialize_markers(),'marker_ready',$id,'privacy');
     }
@@ -147,7 +147,7 @@ final class SubscriberAdmin
         $ready=$this->service->readiness();
         if (!$ready['ready']) {
             echo '<p>'.esc_html__('Subscriber storage not ready.','yt-news').' <code>'.esc_html($ready['reason']).'</code></p>';
-            if ($ready['reason']==='uninitialized' && current_user_can('manage_options')) {
+            if ($ready['reason']==='uninitialized' && Access::can(Access::SETUP)) {
                 $this->form('yt_news_sub_init'); wp_nonce_field('yt_news_sub_init'); submit_button(__('Initialize subscriber storage','yt-news')); echo '</form>';
             } else { echo '<p>'.esc_html__('Check Overview or report the diagnostic; do not reset existing tables.','yt-news').'</p>'; }
             echo '</div>'; return;
@@ -214,10 +214,11 @@ final class SubscriberAdmin
         $data=$this->service->detail($id);
         if (is_wp_error($data)) { echo '<p>'.esc_html($data->get_error_code()).'</p>';return; }
         $row=$data['row'];
-        $admin=current_user_can('manage_options');
+        $consent_admin=Access::can(Access::CONSENT);
+        $privacy_admin=Access::can(Access::PRIVACY);
         $synthetic=$row['status']!=='erased' && is_string($row['email']) && str_ends_with(strtolower($row['email']),'.invalid');
-        $consent=$admin && $synthetic && in_array($row['status'],['unverified','review','suppressed'],true);
-        $privacy=$admin && ($synthetic || $row['status']==='erased');
+        $consent=$consent_admin && $synthetic && in_array($row['status'],['unverified','review','suppressed'],true);
+        $privacy=$privacy_admin && ($synthetic || $row['status']==='erased');
         $view=isset($_GET['view'])&&is_string($_GET['view'])?sanitize_key(wp_unslash($_GET['view'])):'';
         $result=isset($_GET['yt_news_result'])&&is_string($_GET['yt_news_result'])?sanitize_key(wp_unslash($_GET['yt_news_result'])):'';
         if ($view==='' && in_array($result,['marker_ready','subscriber_erased'],true)) { $view='privacy'; }
@@ -309,7 +310,7 @@ final class SubscriberAdmin
 
     }
     private function privacy_detail(string $id,array $row): void {
-        if (!current_user_can('manage_options')) { return; }
+        if (!Access::can(Access::PRIVACY)) { return; }
         $synthetic=$row['status']!=='erased' && is_string($row['email']) && str_ends_with(strtolower($row['email']),'.invalid');
         if (!$synthetic && $row['status']!=='erased') { return; }
         if ($synthetic && in_array($row['status'],['unverified','review','suppressed'],true)) {
