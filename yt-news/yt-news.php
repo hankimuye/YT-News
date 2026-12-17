@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: YT News
- * Description: Newsletter administration for WordPress and YOOtheme. M01g2a development build; sending disabled.
- * Version: 0.1.0-alpha.9
+ * Description: Newsletter administration for WordPress and YOOtheme. M01g2b development build; sending disabled.
+ * Version: 0.1.0-alpha.10
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -22,6 +22,7 @@ require_once __DIR__ . '/includes/class-purpose-import.php';
 require_once __DIR__ . '/includes/class-purpose-import-admin.php';
 require_once __DIR__ . '/includes/class-consent-test.php';
 require_once __DIR__ . '/includes/class-consent-test-admin.php';
+require_once __DIR__ . '/includes/class-legacy-evidence.php';
 require_once __DIR__ . '/includes/class-local-consent.php';
 require_once __DIR__ . '/includes/class-local-consent-admin.php';
 
