@@ -206,6 +206,7 @@ final class PrivacyRequests {
                 ||$this->db->update($this->table,['status'=>'consumed','closed_at'=>$now,'subject_key'=>''],['id'=>$request,'status'=>'verified'],['%s','%s','%s'],['%s','%s'])!==1){return $this->error('rectify_retry');}
             // Cancel other open correction requests on the old identity; export requests remain scoped to old data.
             if($this->db->query($this->db->prepare('UPDATE `'.$this->table.'` SET status=%s,closed_at=%s,subject_key=%s WHERE subscriber_id=%s AND kind=%s AND status IN (%s,%s)','cancelled',$now,'',$subject,'rectify','pending','verified'))===false){return $this->error('rectify_retry');}
+            if(!AuditTrail::record($this->db,'test_correction',1)){return $this->error('audit_unavailable');}
             $done=$this->db->query('COMMIT')!==false;
             return $done?['id'=>$id]:$this->error('request_uncertain');
         }finally{if($started&&!$done){$this->db->query('ROLLBACK');}$markers->release();$this->db->suppress_errors($p);}
