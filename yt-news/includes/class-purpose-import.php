@@ -90,6 +90,8 @@ final class PurposeImport
         return (string)$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$this->purposes.'` WHERE list_id=%d AND version=%d',$id,$version))==='1';
     }
     private function classify(string $email): string {
+        $blocked=(new SuppressionKeys($this->db))->match($email);
+        if($blocked===null){return 'blocked';}if($blocked){return 'suppressed';}
         $fold=hash('sha256',strtolower($email));$r=$this->db->get_row($this->db->prepare('SELECT email,status FROM `'.$this->people.'` WHERE folded_key=%s',$fold),ARRAY_A);
         if($this->db->last_error!==''){return 'failed';} if(!is_array($r)){return 'new';}
         if(in_array($r['status'],['suppressed','erased'],true)){return 'suppressed';}if($r['status']!=='unverified'){return 'blocked';}return $r['email']===$email?'existing':'ambiguous';
@@ -135,13 +137,15 @@ final class PurposeImport
         }finally{$this->db->suppress_errors($p);}
     }
     private function import_row(string $email,int $list,int $version): string {
-        if($this->db->query('START TRANSACTION')===false){return 'failed';}$done=false;
+        $markers=new SuppressionKeys($this->db);$started=false;$done=false;
         try{
+            if(!$markers->acquire()){return 'blocked';}
+            if($this->db->query('START TRANSACTION')===false){return 'failed';}$started=true;
             if(!$this->scope($list,$version,true)){return 'blocked';}$state=$this->classify($email);if($state!=='new'){return $state;}
             $id=wp_generate_uuid4();$now=gmdate('Y-m-d H:i:s');
             if($this->db->insert($this->people,['id'=>$id,'email'=>$email,'canonical_key'=>hash('sha256',$email),'folded_key'=>hash('sha256',strtolower($email)),'status'=>'unverified','created_at'=>$now,'updated_at'=>$now],['%s','%s','%s','%s','%s','%s','%s'])!==1){return 'failed';}
             if($this->db->insert($this->members,['subscriber_id'=>$id,'list_id'=>$list,'status'=>'pending','created_at'=>$now,'updated_at'=>$now],['%s','%d','%s','%s','%s'])!==1){return 'failed';}
             $done=$this->db->query('COMMIT')!==false;return $done?'imported':'uncertain';
-        }finally{if(!$done){$this->db->query('ROLLBACK');}}
+        }finally{if($started&&!$done){$this->db->query('ROLLBACK');}$markers->release();}
     }
 }
