@@ -15,7 +15,6 @@ final class SubscriberAdmin
         add_action('admin_post_yt_news_sub_membership',[$this,'membership']);
         add_action('admin_post_yt_news_sub_suppress',[$this,'suppress']);
         add_action('admin_post_yt_news_sub_export',[$this,'export']);
-        add_action('admin_post_yt_news_sub_erase',[$this,'erase']);
         add_action('admin_post_yt_news_marker_init',[$this,'initialize_markers']);
     }
     public function menu(): void {
@@ -68,13 +67,6 @@ final class SubscriberAdmin
         header('X-Content-Type-Options: nosniff');
         echo $json; exit;
     }
-    public function erase(): void {
-        $id=$this->field('yt_news_subscriber');
-        if (!Subscribers::valid_id($id)) { wp_die(esc_html__('Invalid subscriber.','yt-news'),'', ['response'=>400]); }
-        $this->require_post(Access::PRIVACY,'yt_news_erase_'.$id);
-        if ($this->field('confirm_erase')!=='yes') { wp_die(esc_html__('Explicitly confirm removal of the test subscriber data.','yt-news'),'', ['response'=>400]); }
-        $this->redirect($this->service->erase_synthetic($id),'subscriber_erased',$id,'privacy');
-    }
     public function initialize_markers(): void {
         $id=$this->field('yt_news_subscriber');
         if(!Subscribers::valid_id($id)){wp_die(esc_html__('Invalid subscriber.','yt-news'),'', ['response'=>400]);}
@@ -95,7 +87,7 @@ final class SubscriberAdmin
         $code=isset($_GET['yt_news_result']) && is_string($_GET['yt_news_result'])?sanitize_key(wp_unslash($_GET['yt_news_result'])):'';
         $messages=[
             'rectified'=>__('Corrected test subscriber created. The old address is blocked. No lists or consent were transferred.','yt-news'),
-            'subscriber_erased'=>__('Test address and list associations removed. A matching fingerprint remains to prevent re-import.','yt-news'),
+            'subscriber_erased'=>__('Verified test erasure completed. Address, list associations and test consent history removed. A matching fingerprint remains to prevent re-import.','yt-news'),
             'privacy_read'=>__('Privacy export unavailable. No data downloaded.','yt-news'),
             'privacy_limit'=>__('Export exceeds the test limit; nothing downloaded.','yt-news'),
             'privacy_write'=>__('Removal not confirmed. Inspect current state before retrying.','yt-news'),
@@ -314,7 +306,7 @@ final class SubscriberAdmin
         $synthetic=$row['status']!=='erased' && is_string($row['email']) && str_ends_with(strtolower($row['email']),'.invalid');
         if (!$synthetic && $row['status']!=='erased') { return; }
         if ($synthetic && in_array($row['status'],['unverified','review','suppressed'],true)) {
-            echo '<section class="ytn-card"><h2>'.esc_html__('Privacy requests','yt-news').'</h2><p>'.esc_html__('Export subscriber data or request an email correction for an unverified test address.','yt-news').'</p><a class="button button-primary" href="'.esc_url(add_query_arg(['page'=>'yt-news-privacy','subscriber'=>$id],admin_url('admin.php'))).'">'.esc_html__('Open privacy requests','yt-news').'</a></section>';
+            echo '<section class="ytn-card"><h2>'.esc_html__('Privacy requests','yt-news').'</h2><p>'.esc_html__('Export subscriber data, request an email correction or manage verified test removal.','yt-news').'</p><a class="button button-primary" href="'.esc_url(add_query_arg(['page'=>'yt-news-privacy','subscriber'=>$id],admin_url('admin.php'))).'">'.esc_html__('Open privacy requests','yt-news').'</a></section>';
         }
         echo '<section class="ytn-card ytn-danger"><h2>'.esc_html__('Erase subscriber data','yt-news').'</h2>';
         if ($row['status']==='erased') {
@@ -329,11 +321,9 @@ final class SubscriberAdmin
             } elseif ($marker!=='ready') {
                 echo '<p>'.esc_html__('Re-import protection is unavailable. Removal is blocked. Do not reset or replace the key.','yt-news').'</p>';
             } else {
-                echo '<div class="ytn-good"><strong>'.esc_html__('Re-import protection is ready.','yt-news').'</strong> '.esc_html__('This test address can now be erased without allowing it to be imported again.','yt-news').'</div>';
+                echo '<div class="ytn-good"><strong>'.esc_html__('Re-import protection is ready.','yt-news').'</strong> '.esc_html__('A verified test erasure request can now be processed.','yt-news').'</div>';
                 echo '<p>'.esc_html__('Permanently remove this test address, its original timestamps and all list associations. A matching fingerprint, record ID and removal timestamp remain to prevent re-import. This cannot be undone. Before removal, back up the private key separately (see Backup details). Do not downgrade.','yt-news').'</p>';
-                $this->form('yt_news_sub_erase'); wp_nonce_field('yt_news_erase_'.$id);
-                echo '<input type="hidden" name="yt_news_subscriber" value="'.esc_attr($id).'"><label><input type="checkbox" name="confirm_erase" value="yes" required> '.esc_html__('I confirm permanent removal of this test subscriber data.','yt-news').'</label>';
-                submit_button(__('Remove synthetic subscriber data','yt-news'),'secondary ytn-danger-button'); echo '</form>';
+                echo '<p><a class="button button-primary" href="'.esc_url(add_query_arg(['page'=>'yt-news-privacy','subscriber'=>$id],admin_url('admin.php'))).'">'.esc_html__('Open erasure requests','yt-news').'</a></p>';
                 echo '<details><summary>'.esc_html__('Backup details (advanced)','yt-news').'</summary><p>'.esc_html__('Back up the private key separately. Do not downgrade the plugin after erasure. Key file in the parent of the public web root:','yt-news').' <code>'.esc_html($this->service->marker_backup_location()).'</code></p></details>';
             }
         } else {
