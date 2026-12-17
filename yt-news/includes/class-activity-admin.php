@@ -8,11 +8,11 @@ final class ActivityAdmin
 {
     const LIMIT=50;
     public function __construct(private $db,private Subscribers $sub){}
-    private function allowed(): bool { return current_user_can('manage_options')&&current_user_can(Foundation::CAP); }
+    private function allowed(): bool { return Access::can(Access::ACTIVITY); }
     public function register(): void {add_action('admin_menu',[$this,'menu'],60);}
     public function menu(): void {
         if(!$this->allowed()){return;}
-        $hook=add_submenu_page('yt-news',__('Activity','yt-news'),__('Activity','yt-news'),'manage_options','yt-news-activity',[$this,'page']);
+        $hook=add_submenu_page('yt-news',__('Activity','yt-news'),__('Activity','yt-news'),Access::ACTIVITY,'yt-news-activity',[$this,'page']);
         if(is_string($hook)){
             add_action('load-'.$hook,static function(): void {if(!headers_sent()){nocache_headers();header('Cache-Control: no-store, private, max-age=0');}});
         }
