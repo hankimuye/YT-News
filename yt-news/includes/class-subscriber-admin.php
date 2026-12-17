@@ -158,22 +158,53 @@ final class SubscriberAdmin
         $this->form('yt_news_sub_create'); wp_nonce_field('yt_news_sub_create');
         echo '<p><label for="yt-news-email">'.esc_html__('Email address','yt-news').'</label> <input type="email" class="regular-text" id="yt-news-email" name="yt_news_email" required maxlength="254" placeholder="test@example.invalid"></p>';
         submit_button(__('Add unverified subscriber','yt-news')); echo '</form>';
-        $query='';
-        if (($_SERVER['REQUEST_METHOD']??'')==='POST' && isset($_POST['yt_news_search'])) { check_admin_referer('yt_news_sub_search'); $query=$this->field('yt_news_search'); }
-        echo '<h2>'.esc_html__('Subscriber records','yt-news').'</h2><form method="post" action="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'">';
+        $query='';$status='';$list=0;$page=1;
+        if(($_SERVER['REQUEST_METHOD']??'')==='POST' && isset($_POST['yt_news_search'])){
+            check_admin_referer('yt_news_sub_search');
+            $query=$this->field('yt_news_search');$status=$this->field('yt_news_status');
+            $raw=$this->field('yt_news_filter_list');
+            $rawPage=$this->field('yt_news_page');
+            if($raw!==''&&(!preg_match('/^(0|[1-9][0-9]{0,18})$/D',$raw)||(string)(int)$raw!==$raw)){$this->search_error();return;}
+            if($rawPage!==''&&(!preg_match('/^[1-9][0-9]{0,3}$/D',$rawPage)||(int)$rawPage>2000)){$this->search_error();return;}
+            $list=(int)$raw;$page=$rawPage===''?1:(int)$rawPage;
+        }elseif(isset($_GET['list'])){
+            $raw=is_string($_GET['list'])?wp_unslash($_GET['list']):'';
+            if(!preg_match('/^[1-9][0-9]{0,18}$/D',$raw)||(string)(int)$raw!==$raw){$this->search_error();return;}
+            $list=(int)$raw;
+        }
+        $lists=$this->service->filter_lists($list);$result=$this->service->search($query,$status,$list,$page);
+        if(is_wp_error($lists)||is_wp_error($result)){$this->search_error();return;}
+        $rows=$result['rows'];
+        echo '<h2>'.esc_html__('Subscriber records','yt-news').'</h2><form method="post" action="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'" style="display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:12px 0">';
         wp_nonce_field('yt_news_sub_search');
-        echo '<label for="yt-news-search">'.esc_html__('Search email','yt-news').'</label> <input id="yt-news-search" class="regular-text" name="yt_news_search" type="search" value="'.esc_attr($query).'" maxlength="254"> ';
-        submit_button(__('Search','yt-news'),'secondary','submit',false);
-        echo ' <a href="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'">'.esc_html__('Clear','yt-news').'</a></form><p>'.esc_html__('Up to 100 latest matching records. No addresses appear in search URLs.','yt-news').'</p>';
-        $rows=$this->service->search($query);
-        if (is_wp_error($rows)) { echo '<p>'.esc_html($rows->get_error_code()).'</p></div>';return; }
-        if (!$rows) { echo '<p>'.esc_html__('No matching subscriber records.','yt-news').'</p></div>';return; }
+        echo '<div><label for="yt-news-search">'.esc_html__('Email address','yt-news').'</label><br><input id="yt-news-search" class="regular-text" name="yt_news_search" type="search" value="'.esc_attr($query).'" maxlength="254"></div>';
+        echo '<div><label for="yt-news-status">'.esc_html__('Status','yt-news').'</label><br><select id="yt-news-status" name="yt_news_status">';
+        foreach([''=>__('All statuses','yt-news'),'unverified'=>__('Unverified','yt-news'),'review'=>__('Review required','yt-news'),'suppressed'=>__('Blocked','yt-news'),'erased'=>__('Address removed','yt-news')] as $value=>$label){echo '<option value="'.esc_attr($value).'"'.selected($status,$value,false).'>'.esc_html($label).'</option>';}
+        echo '</select></div><div><label for="yt-news-filter-list">'.esc_html__('Mailing list','yt-news').'</label><br><select id="yt-news-filter-list" name="yt_news_filter_list"><option value="0">'.esc_html__('All mailing lists','yt-news').'</option>';
+        foreach($lists as $option){echo '<option value="'.esc_attr((string)$option['id']).'"'.selected($list,(int)$option['id'],false).'>'.esc_html($option['title'].($option['status']==='archived'?' — '.__('Archived','yt-news'):'')).'</option>';}
+        echo '</select></div><button name="yt_news_page" value="1" class="button button-primary" type="submit">'.esc_html__('Filter','yt-news').'</button><a class="button" href="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'">'.esc_html__('Clear','yt-news').'</a></form>';
+        echo '<p>'.esc_html__('50 records per page. Mailing-list filters show pending associations, including blocked records; no consent or delivery eligibility is implied.','yt-news').'</p>';
+        if(!$rows){echo '<p>'.esc_html__('No matching subscriber records on this page.','yt-news').'</p>'; $this->pagination($query,$status,$list,$page,false);echo '</div>';return;}
         echo '<table class="widefat striped"><thead><tr><th>'.esc_html__('Email','yt-news').'</th><th>'.esc_html__('Status','yt-news').'</th><th>'.esc_html__('Action','yt-news').'</th></tr></thead><tbody>';
         foreach ($rows as $row) {
             $url=add_query_arg(['page'=>'yt-news-subscribers','subscriber'=>$row['id']],admin_url('admin.php'));
             printf('<tr><td>%s</td><td>%s</td><td><a href="%s">%s</a></td></tr>',esc_html($row['status']==='erased'?__('(address removed)','yt-news'):$row['email']),esc_html($this->status($row['status'])),esc_url($url),esc_html__('Manage subscriber','yt-news'));
         }
-        echo '</tbody></table></div>';
+        echo '</tbody></table>';
+        $this->pagination($query,$status,$list,$page,$result['more']);echo '</div>';
+    }
+    private function search_error(): void {
+        echo '<p>'.esc_html__('Subscriber search could not be completed. Clear the filters and try again.','yt-news').' <a href="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'">'.esc_html__('Clear filters','yt-news').'</a></p></div>';
+    }
+    private function pagination(string $query,string $status,int $list,int $page,bool $more): void {
+        echo '<form method="post" action="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'" style="display:flex;align-items:center;gap:10px;margin-top:16px">';
+        wp_nonce_field('yt_news_sub_search');
+        foreach(['yt_news_search'=>$query,'yt_news_status'=>$status,'yt_news_filter_list'=>(string)$list] as $name=>$value){echo '<input type="hidden" name="'.esc_attr($name).'" value="'.esc_attr($value).'">';}
+        if($page>1){echo '<button type="submit" class="button" name="yt_news_page" value="'.esc_attr((string)($page-1)).'">'.esc_html__('Previous','yt-news').'</button>';}
+        echo '<span>'.esc_html(sprintf(__('Page %d','yt-news'),$page)).'</span>';
+        if($more&&$page<2000){echo '<button type="submit" class="button" name="yt_news_page" value="'.esc_attr((string)($page+1)).'">'.esc_html__('Next','yt-news').'</button>';}
+        elseif($more){echo '<span>'.esc_html__('Refine your filters to view more results.','yt-news').'</span>';}
+        echo '</form>';
     }
     private function detail_url(string $id,string $view='overview'): string {
         return add_query_arg(['page'=>'yt-news-subscribers','subscriber'=>$id,'view'=>$view],admin_url('admin.php'));
