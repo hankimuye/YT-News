@@ -20,6 +20,7 @@ final class Admin
         add_action('admin_post_yt_news_initialize', [$this, 'initialize']);
         add_action('admin_post_yt_news_create_list', [$this, 'create_list']);
         add_action('admin_post_yt_news_archive_list', [$this, 'archive_list']);
+        add_action('admin_post_yt_news_edit_list', [$this, 'edit_list']);
     }
 
     public function menu(): void
@@ -74,11 +75,44 @@ final class Admin
         $this->redirect('yt-news-lists', is_wp_error($result) ? $result->get_error_code() : 'archived');
     }
 
+    public function edit_list(): void
+    {
+        $raw=$this->field('list_id');
+        if(!preg_match('/^[1-9][0-9]{0,18}$/D',$raw)||(string)(int)$raw!==$raw){wp_die(esc_html__('Invalid list.','yt-news'),'', ['response'=>400]);}
+        $id=(int)$raw;
+        $this->require_post(Foundation::CAP,'yt_news_edit_list_'.$id);
+        $r=$this->foundation->edit_list($id,$this->field('yt_news_title'),$this->field('yt_news_description'),$this->field('yt_news_revision'),$this->field('confirm_label')==='yes');
+        if(is_wp_error($r)){
+            wp_safe_redirect(add_query_arg(['page'=>'yt-news-lists','edit_list'=>$id,'yt_news_result'=>$r->get_error_code()],admin_url('admin.php')));exit;
+        }
+        $this->redirect('yt-news-lists','list_edited');
+    }
+
+    private function edit_page(int $id): void
+    {
+        echo '<p><a href="'.esc_url(admin_url('admin.php?page=yt-news-lists')).'">'.esc_html__('Back to mailing lists','yt-news').'</a></p>';
+        $row=$this->foundation->list_detail($id);
+        if(is_wp_error($row)||$row['status']!=='active'){echo '<p>'.esc_html__('Active mailing list unavailable.','yt-news').'</p>';return;}
+        echo '<section style="max-width:900px;background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin-top:16px"><h2 style="margin-top:0">'.esc_html__('Edit mailing list','yt-news').'</h2>';
+        echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="yt_news_edit_list"><input type="hidden" name="list_id" value="'.esc_attr((string)$id).'"><input type="hidden" name="yt_news_revision" value="'.esc_attr(Foundation::list_revision($row)).'">';
+        wp_nonce_field('yt_news_edit_list_'.$id);
+        echo '<table class="form-table"><tr><th scope="row"><label for="yt-news-title">'.esc_html__('Title','yt-news').'</label></th><td><input class="regular-text" id="yt-news-title" name="yt_news_title" type="text" required maxlength="191" value="'.esc_attr($row['title']).'"></td></tr>';
+        echo '<tr><th scope="row"><label for="yt-news-description">'.esc_html__('Description','yt-news').'</label></th><td><textarea class="large-text" id="yt-news-description" name="yt_news_description" rows="3" maxlength="2000">'.esc_textarea($row['description']).'</textarea></td></tr></table>';
+        echo '<p>'.esc_html__('Existing subscriber associations and consent notice versions are preserved. To change the subscription purpose, update the consent notice separately.','yt-news').'</p><p><label><input type="checkbox" name="confirm_label" value="yes" required> '.esc_html__('This edit does not change the subscription purpose.','yt-news').'</label></p>';
+        submit_button(__('Save changes','yt-news'));echo '</form></section>';
+    }
+
     private function notice(): void
     {
         $code = isset($_GET['yt_news_result']) && is_string($_GET['yt_news_result']) ? sanitize_key(wp_unslash($_GET['yt_news_result'])) : '';
         $messages = [
             'initialized' => __('Database initialized and transaction rollback verified.', 'yt-news'),
+            'list_edited' => __('Mailing list saved. Subscriber associations and consent notice are unchanged.', 'yt-news'),
+            'list_edit_confirm' => __('Confirm this is an administrative edit before saving.', 'yt-news'),
+            'list_edit_stale' => __('The list changed since the editor was opened. Review the current values before saving.', 'yt-news'),
+            'list_edit_failed' => __('List edit could not be completed. Review the current values before retrying.', 'yt-news'),
+            'list_edit_uncertain' => __('List edit outcome uncertain. Review the current values before retrying.', 'yt-news'),
+            'list_missing' => __('Active mailing list unavailable.', 'yt-news'),
             'created' => __('List created or already recorded.', 'yt-news'),
             'archived' => __('List archived.', 'yt-news'),
             'failed' => __('The action was not completed. Check readiness and the entered values; no automatic retry.', 'yt-news'),
@@ -96,7 +130,7 @@ final class Admin
             'archive' => __('The list could not be archived.', 'yt-news'),
         ];
         if (isset($messages[$code])) {
-            $success = in_array($code, ['initialized', 'created', 'archived'], true);
+            $success = in_array($code, ['initialized', 'created', 'archived', 'list_edited'], true);
             printf('<div class="notice %s is-dismissible"><p>%s%s</p></div>', $success ? 'notice-success' : 'notice-error', esc_html($messages[$code]), $success ? '' : ' (' . esc_html($code) . ')');
         }
     }
@@ -114,7 +148,7 @@ final class Admin
         }
         echo '<div class="wrap"><h1>YT News</h1>';
         $this->notice();
-        echo '<p>' . esc_html__('Development build 0.1.0-alpha.17 — M01h5 consent token cleanup', 'yt-news') . '</p>';
+        echo '<p>' . esc_html__('Development build 0.1.0-alpha.18 — M01h6 mailing list editor', 'yt-news') . '</p>';
         echo '<div class="notice notice-info inline"><p>' . esc_html__('All email delivery is disabled. This build has no mailer, queue, subscriber verification or public subscription endpoint.', 'yt-news') . '</p></div>';
         echo '<h2>' . esc_html__('Platform readiness', 'yt-news') . '</h2><table class="widefat striped"><thead><tr>';
         foreach ([__('Component', 'yt-news'), __('Detected', 'yt-news'), __('Status', 'yt-news')] as $column) {
@@ -150,6 +184,12 @@ final class Admin
         }
         echo '<div class="wrap"><h1>' . esc_html__('Mailing Lists', 'yt-news') . '</h1>';
         $this->notice();
+        if(isset($_GET['edit_list'])){
+            $raw=is_string($_GET['edit_list'])?wp_unslash($_GET['edit_list']):'';
+            if(preg_match('/^[1-9][0-9]{0,18}$/D',$raw)&&(string)(int)$raw===$raw){$this->edit_page((int)$raw);}
+            else{echo '<p>'.esc_html__('Invalid list.','yt-news').'</p>';}
+            echo '</div>';return;
+        }
         $rows = $this->foundation->lists();
         if (is_wp_error($rows)) {
             echo '<p>' . esc_html($rows->get_error_message()) . '</p></div>';
@@ -176,7 +216,8 @@ final class Admin
             $id = (int) $row['id'];
             printf('<tr><td>%d</td><td>%s</td><td>%s</td><td>%s</td><td>', $id, esc_html($row['title']), esc_html($row['description']), esc_html($row['status'] === 'archived' ? __('Archived', 'yt-news') : ((int)$row['purpose_version']>0 ? sprintf(__('Active — notice v%d', 'yt-news'), (int)$row['purpose_version']) : __('Active — no consent purpose', 'yt-news'))));
             if ($row['status'] === 'active') {
-                echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="yt_news_archive_list"><input type="hidden" name="list_id" value="' . esc_attr((string) $id) . '">';
+                echo '<a class="button button-secondary button-small" href="'.esc_url(add_query_arg(['page'=>'yt-news-lists','edit_list'=>$id],admin_url('admin.php'))).'">'.esc_html__('Edit','yt-news').'</a>';
+                echo '<form style="display:inline-block;margin-left:6px" method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="yt_news_archive_list"><input type="hidden" name="list_id" value="' . esc_attr((string) $id) . '">';
                 wp_nonce_field('yt_news_archive_list_' . $id);
                 submit_button(__('Archive', 'yt-news'), 'secondary small', 'submit', false);
                 echo '</form>';
