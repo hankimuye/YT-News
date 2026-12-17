@@ -1,5 +1,5 @@
 === YT News ===
-Version: 0.1.0-alpha.14
+Version: 0.1.0-alpha.15
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
@@ -9,7 +9,7 @@ Install only on owner-confirmed isolated staging with recovery snapshot; no real
 No mailer, queue, public enrollment, actual consent, Forms4YT modification or YOOtheme code.
 Existing list and subscriber records are preserved; never reset their storage.
 
-1. Replace alpha.13 via WordPress ZIP upload. Confirm original lists/subscribers remain.
+1. Replace alpha.14 via WordPress ZIP upload. Confirm original lists/subscribers remain.
 2. YT News > Consent & Import > Initialize consent-purpose storage only if uninitialized. If not ready, report the diagnostic; no automatic recovery.
 3. Select an active list. The notice field is prefilled for new lists; edit as required, then save a synthetic plain-text notice, controller name and language.
 4. Save the same notice again: version unchanged. Change the notice: version increases. Read-only history shows the original version.
@@ -38,3 +38,5 @@ Alpha.12: In Subscribers, manage a synthetic test subscriber and select Open pri
 Alpha.13: On a suppressed synthetic subscriber, enable protected suppression once after confirming outside-web-root private host storage. A dedicated random 256-bit key is stored in a 0700 private sibling directory and a 0600 key file, not in the DB or package; the DB stores only version and key fingerprint. Keep this key separately backed up and protected, verify actual host exposure, and never downgrade or restore without reconciling suppression. New synthetic erasure replaces the old folded address hash with a site-wide HMAC over case-folded canonical address and the canonical hash with a record-ID sentinel. Manual add and CSV preview/commit check both old unkeyed tombstones and new keyed markers; mutations serialize on the same lock. Existing legacy tombstones remain protected unchanged because original addresses are unavailable; there is no silent migration/release. Missing/mismatched key or detected partial restore blocks admission. New erasure is blocked if key storage unavailable; no web-root fallback. Export reports marker format but never actual digest/key. Real scope-specific markers, rotation, protected restore/reconciliation, verified rights and retention qualification remain open.
 
 Alpha.14: Subscriber detail UI refinement only. Overview presents mailing lists and email block; Consent opens the existing lifecycle screen; Privacy separates export, protected erasure and advanced development tools. Existing actions, nonces, capabilities, data, and service logic are unchanged. Protection setup and erasure return to Privacy. No new milestone or delivery behavior.
+
+Alpha.15: YT News > Privacy now has a site overview with an expired request count and a manual cleanup button. It atomically closes up to 100 expired pending/verified synthetic privacy requests and clears temporary identity references, preserving request history, audience and suppression records. No schema change, no scheduled job, no subscriber removal. Full retention, expiry concurrency and recovery qualification remain open.
