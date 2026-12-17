@@ -12,6 +12,7 @@ final class ActivityAdmin
     public function register(): void {
         add_action('admin_menu',[$this,'menu'],60);
         add_action('admin_post_yt_news_audit_init',[$this,'initialize']);
+        add_action('admin_post_yt_news_audit_cleanup',[$this,'cleanup']);
     }
     public function initialize(): void {
         if(!$this->allowed()||!Access::can(Access::SETUP)||!Access::can(Access::PRIVACY)){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
@@ -20,11 +21,43 @@ final class ActivityAdmin
         $ok=$this->sub->readiness()['ready']&&AuditTrail::initialize($this->db);
         wp_safe_redirect(add_query_arg(['page'=>'yt-news-activity','journal'=>$ok?'ready':'blocked'],admin_url('admin.php')));exit;
     }
+    public function cleanup(): void {
+        if(!$this->allowed()||!Access::can(Access::SETUP)||!Access::can(Access::PRIVACY)){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
+        if(($_SERVER['REQUEST_METHOD']??'')!=='POST'){wp_die(esc_html__('Invalid request.','yt-news'),'', ['response'=>405]);}
+        check_admin_referer('yt_news_audit_cleanup');
+        $r=$this->sub->readiness()['ready']?AuditTrail::cleanup($this->db,isset($_POST['ack'])&&$_POST['ack']==='yes'):new \WP_Error('journal_storage');
+        $result=is_wp_error($r)?$r->get_error_code():($r===0?'journal_empty':'journal_cleaned');
+        wp_safe_redirect(add_query_arg(['page'=>'yt-news-activity','journal'=>$result],admin_url('admin.php')));exit;
+    }
+    private function retention(): void {
+        if(!Access::can(Access::SETUP)||!Access::can(Access::PRIVACY)){return;}
+        $summary=AuditTrail::retention_summary($this->db);
+        if($summary===false){echo '<p>'.esc_html__('Journal retention counts unavailable.','yt-news').'</p>';return;}
+        echo '<h3>'.esc_html__('Journal retention','yt-news').'</h3>';
+        printf('<p>%s</p>',esc_html(sprintf(__('%1$s of %2$s journal entries are at least 90 days old.','yt-news'),number_format_i18n($summary['eligible']),number_format_i18n($summary['total']))));
+        if($summary['total']>=AuditTrail::LIMIT){echo '<p><strong>'.esc_html__('Journal full. Privacy changes are blocked until space is available.','yt-news').'</strong></p>';}
+        if(!$summary['eligible']){echo '<p>'.esc_html__('No old entries to remove.','yt-news').'</p>';return;}
+        echo '<p>'.esc_html__('Remove up to 100 old test journal entries. Subscriber records, consent history, privacy requests and suppression protection are not changed. This does not remove copies in backups.','yt-news').'</p>';
+        echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="yt_news_audit_cleanup">';
+        wp_nonce_field('yt_news_audit_cleanup');
+        echo '<p><label><input type="checkbox" name="ack" value="yes" required> '.esc_html__('I confirm no investigation or retention hold requires keeping these old entries.','yt-news').'</label></p>';
+        submit_button(__('Remove old journal entries','yt-news'),'secondary','submit',false);echo '</form>';
+    }
     private function journal(): void {
         $state=AuditTrail::status($this->db);
         echo '<section style="background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Privacy journal','yt-news').'</h2>';
         echo '<p>'.esc_html__('Records completed test erasures, email corrections and batches of unused test profiles removed. No subscriber addresses or tokens are recorded here.','yt-news').'</p>';
-        if(isset($_GET['journal'])&&$_GET['journal']==='blocked'){echo '<p style="color:#b32d2e">'.esc_html__('The journal could not be enabled. Check storage readiness before retrying.','yt-news').'</p>';}
+        $notices=[
+            'blocked'=>__('The journal could not be enabled. Check storage readiness before retrying.','yt-news'),
+            'journal_cleaned'=>__('Old journal entries removed. A cleanup summary was recorded.','yt-news'),
+            'journal_empty'=>__('No old journal entries needed removal.','yt-news'),
+            'journal_confirmation'=>__('Confirm that no retention hold applies before removing old entries.','yt-news'),
+            'journal_busy'=>__('Another privacy operation is in progress. Try again later.','yt-news'),
+            'journal_storage'=>__('Journal cleanup could not be completed. Check storage readiness.','yt-news'),
+            'journal_uncertain'=>__('Cleanup outcome uncertain. Review the current counts before trying again.','yt-news')
+        ];
+        $result=isset($_GET['journal'])&&is_string($_GET['journal'])?sanitize_key(wp_unslash($_GET['journal'])):'';
+        if(isset($notices[$result])){echo '<div class="notice '.(in_array($result,['journal_cleaned','journal_empty'],true)?'notice-success':'notice-warning').' inline"><p>'.esc_html($notices[$result]).'</p></div>';}
         if($state==='uninitialized'){
             echo '<p><strong>'.esc_html__('Not enabled','yt-news').'</strong> — '.esc_html__('Enable once before performing these three privacy operations.','yt-news').'</p>';
             if(Access::can(Access::SETUP)&&Access::can(Access::PRIVACY)){
@@ -39,11 +72,12 @@ final class ActivityAdmin
             if($rows===false){echo '<p>'.esc_html__('Journal entries unavailable.','yt-news').'</p>';}
             elseif(!$rows){echo '<p>'.esc_html__('No completed operations recorded yet.','yt-news').'</p>';}
             else{
-                $labels=['test_erasure'=>__('Test data erased','yt-news'),'test_correction'=>__('Test email corrected','yt-news'),'unused_cleanup'=>__('Unused test profiles removed','yt-news')];
-                echo '<table class="widefat striped"><thead><tr><th>'.esc_html__('Completed operation','yt-news').'</th><th>'.esc_html__('Recorded (UTC)','yt-news').'</th><th>'.esc_html__('Records','yt-news').'</th></tr></thead><tbody>';
+                $labels=['test_erasure'=>__('Test data erased','yt-news'),'test_correction'=>__('Test email corrected','yt-news'),'unused_cleanup'=>__('Unused test profiles removed','yt-news'),'journal_cleanup'=>__('Old journal entries removed','yt-news')];
+                echo '<table class="widefat striped"><thead><tr><th>'.esc_html__('Completed operation','yt-news').'</th><th>'.esc_html__('Recorded (UTC)','yt-news').'</th><th>'.esc_html__('Count','yt-news').'</th></tr></thead><tbody>';
                 foreach($rows as $row){printf('<tr><td>%s</td><td>%s</td><td>%s</td></tr>',esc_html($labels[$row['action']]??__('Unrecognized operation','yt-news')),esc_html($this->date_label($row['recorded_at'])),esc_html(number_format_i18n((int)$row['record_count'])));}
                 echo '</tbody></table>';
             }
+            $this->retention();
         }
         echo '</section>';
     }
