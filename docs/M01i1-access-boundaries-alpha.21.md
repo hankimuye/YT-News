@@ -1,0 +1,7 @@
+# M01i1 — access boundaries (alpha.21)
+
+Owner requested continued implementation without intermediate test sequences. Prior alpha.15–20 runtime and keyed erasure checks remain open, not accepted or waived.
+
+S02 partial foundation: named WordPress meta-capability map for site setup, consent review, privacy and activity; existing primitive audience capability preserved. Setup maps to manage_options, consent/privacy/activity map to BOTH manage_options and yt_news_manage_audience on single-site; anonymous and multisite denied. Applied at UI and domain guards, existing action nonces remain; no new roles, grants, assignment interfaces or permission escalation. Administrator Overview shows current account's permissions (not storage readiness). Existing WordPress menu remains administrator top-level; no change to roles. Exact approved role-delegation matrix was not recovered in this workspace; independent delegated capability grants must not be inferred or implemented by guessing. S02 and role/nonce/revocation/concurrency tests remain open. No schema change, audience writes, mail, external calls or new milestone. Main/Forms4YT unchanged, M02 locked.
+
+Source ced126ac0ef386ee0d06dd48c22368379fcadb47, ZIP SHA256 83bf49f63c2d30362a06ff0e8669c0280dbf8acc0cf46441ee4d4be986057ac0; 20 entries CRC/exact bytes, remote blobs matching 20/20. Static outbound-call scan only, PHP/WordPress/DB not available locally. Install on staging; no additional manual test requested at this time.
