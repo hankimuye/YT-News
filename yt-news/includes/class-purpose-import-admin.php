@@ -24,7 +24,7 @@ final class PurposeImportAdmin {
         wp_safe_redirect(add_query_arg('yt_news_result',is_wp_error($result)?$result->get_error_code():$success,$this->url($id)));exit;
     }
     public function initialize(): void {
-        $this->post('manage_options','yt_news_purpose_init');$this->redirect($this->service->initialize(),'purpose_ready');
+        $this->post(Access::SETUP,'yt_news_purpose_init');$this->redirect($this->service->initialize(),'purpose_ready');
     }
     public function publish(): void {
         $id=$this->integer($this->field('list_id',$_POST));$version=$this->integer($this->field('version',$_POST));
@@ -72,7 +72,7 @@ final class PurposeImportAdmin {
         $ready=$this->service->readiness();
         if(!$ready['ready']){
             echo '<p>'.esc_html__('Consent-purpose storage is not ready.','yt-news').' <code>'.esc_html($ready['reason']).'</code></p>';
-            if($ready['reason']==='uninitialized'&&current_user_can('manage_options')){$this->action_form('yt_news_purpose_init');wp_nonce_field('yt_news_purpose_init');submit_button(__('Initialize consent-purpose storage','yt-news'));echo '</form>';}
+            if($ready['reason']==='uninitialized'&&Access::can(Access::SETUP)){$this->action_form('yt_news_purpose_init');wp_nonce_field('yt_news_purpose_init');submit_button(__('Initialize consent-purpose storage','yt-news'));echo '</form>';}
             else{echo '<p>'.esc_html__('Check Subscriber and Overview readiness; report the diagnostic. Do not reset storage.','yt-news').'</p>';}
             echo '</div>';return;
         }
