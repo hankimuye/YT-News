@@ -148,6 +148,7 @@ final class Subscribers
         if (!$this->allowed()) { return $this->error('not_ready'); }
         $email=self::canonical($input);
         if ($email===false) { return $this->error('invalid_email'); }
+        if (!str_ends_with(strtolower($email),'.invalid')) { return $this->error('synthetic_only'); }
         $exact=hash('sha256',$email); $fold=hash('sha256',strtolower($email)); $now=gmdate('Y-m-d H:i:s');
         $previous=$this->db->suppress_errors(true);
         try {
@@ -235,12 +236,18 @@ final class Subscribers
                 if (count($tests)>1000) { return $this->error('privacy_limit'); }
             }
 
+            $local_table=LocalConsent::privacy_table($this->db);$local_events=[];
+            if ($local_table===false) { return $this->error('privacy_read'); }
+            if (is_string($local_table)) {
+                $local_events=$this->db->get_results($this->db->prepare('SELECT id,list_id,version,kind,state,source,generation,ref_id,created_at,expires_at FROM `'.$local_table.'` WHERE subscriber_id=%s ORDER BY id LIMIT 1001',$id),ARRAY_A);
+                if (!is_array($local_events)||$this->db->last_error!==''||count($local_events)>1000) { return $this->error('privacy_read'); }
+            }
             $done=$this->db->query('COMMIT')!==false;
             if (!$done) { return $this->error('privacy_read'); }
             if ($row['status']==='erased') { $row['email']=null; $row['created_at']=null; }
             return [
                 'format'=>'yt-news-local-subscriber-v1','timestamps'=>'UTC','subscriber'=>$row,
-                'list_associations'=>$members,'consent_evidence'=>[],'simulated_consent_tests'=>$tests,
+                'list_associations'=>$members,'consent_evidence'=>[],'simulated_consent_tests'=>$tests,'local_fixture_events'=>$local_events,
                 'delivery_eligible'=>false,'suppression_fingerprint_retained'=>in_array($row['status'],['suppressed','erased'],true),
                 'scope'=>'Local M01 records only. Internal matching digests are not included. No consent or delivery evidence exists in this build.'
             ];
@@ -261,7 +268,10 @@ final class Subscribers
             if (!is_array($row) || $this->db->last_error!=='') { return $this->error('privacy_write'); }
             $test_table=ConsentTest::privacy_table($this->db);
             if ($test_table===false) { return $this->error('privacy_write'); }
+            $local_table=LocalConsent::privacy_table($this->db);
+            if ($local_table===false) { return $this->error('privacy_write'); }
             if ($row['status']==='erased') {
+                if (is_string($local_table) && ((string)$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$local_table.'` WHERE subscriber_id=%s',$id))!=='0'||$this->db->last_error!=='')) { return $this->error('privacy_write'); }
                 if (is_string($test_table) && ((string)$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$test_table.'` WHERE subscriber_id=%s',$id))!=='0'||$this->db->last_error!=='')) { return $this->error('privacy_write'); }
                 $count=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$this->members.'` WHERE subscriber_id=%s',$id));
                 if ($row['email']!=='' || (string)$count!=='0' || $this->db->last_error!=='') { return $this->error('privacy_write'); }
@@ -279,6 +289,7 @@ final class Subscribers
             if ($changed!==1 || $this->db->delete($this->members,['subscriber_id'=>$id],['%s'])===false) { return $this->error('privacy_write'); }
             if (is_string($test_table) && ($this->db->delete($test_table,['subscriber_id'=>$id],['%s'])===false || (string)$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$test_table.'` WHERE subscriber_id=%s',$id))!=='0' || $this->db->last_error!=='')) { return $this->error('privacy_write'); }
 
+            if (is_string($local_table) && ($this->db->delete($local_table,['subscriber_id'=>$id],['%s'])===false || (string)$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$local_table.'` WHERE subscriber_id=%s',$id))!=='0' || $this->db->last_error!=='')) { return $this->error('privacy_write'); }
             $count=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$this->members.'` WHERE subscriber_id=%s',$id));
             if ((string)$count!=='0' || $this->db->last_error!=='') { return $this->error('privacy_write'); }
             $done=$this->db->query('COMMIT')!==false;
