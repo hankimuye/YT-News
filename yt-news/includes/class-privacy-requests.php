@@ -28,6 +28,31 @@ final class PrivacyRequests {
     }
     private function allowed(): bool {return Access::can(Access::PRIVACY)&&$this->sub->readiness()['ready'];}
     public function status(): string {if(!$this->allowed()){return 'blocked';}$t=self::privacy_table($this->db);return is_string($t)?'ready':($t===null?'uninitialized':'blocked');}
+    public function expired_risk_count(){return $this->allowed()?(new RequestBudget($this->db))->expired_risk_count():$this->error('request_storage');}
+    public function cleanup_expired_risk(){return $this->allowed()?(new RequestBudget($this->db))->cleanup_expired_risk():$this->error('request_storage');}
+    /** Age-based review candidates only; age is not a deletion decision or evidence of necessity. */
+    public function retention_review() {
+        if(!$this->allowed()){return $this->error('request_storage');}
+        $p=$this->db->suppress_errors(true);
+        try{
+            $now=new \DateTimeImmutable('now',new \DateTimeZone('UTC'));
+            $cut30=$now->modify('-30 days')->format('Y-m-d H:i:s');
+            $cutYear=$now->modify('-1 year')->format('Y-m-d H:i:s');
+            $out=[];
+            $queries=[
+                'unverified'=>['SELECT COUNT(*) FROM `'.$this->people.'` WHERE status=%s AND LOWER(email) LIKE %s AND created_at<=%s AND updated_at<=%s','unverified','%.invalid',$cut30,$cut30],
+                'blocks'=>['SELECT COUNT(*) FROM `'.$this->people.'` WHERE status IN (%s,%s) AND updated_at<=%s','suppressed','erased',$cutYear]
+            ];
+            $t=self::privacy_table($this->db);
+            if(is_string($t)){$queries['requests']=['SELECT COUNT(*) FROM `'.$t.'` WHERE status IN (%s,%s,%s) AND closed_at<=%s','expired','cancelled','consumed',$cutYear];}
+            else{$out['requests']=$t===null?0:null;}
+            foreach($queries as $name=>$query){
+                $sql=array_shift($query);$n=$this->db->get_var($this->db->prepare($sql,...$query));
+                $out[$name]=$n!==null&&$this->db->last_error===''?(int)$n:null;
+            }
+            return $out;
+        }finally{$this->db->suppress_errors($p);}
+    }
     /** Count only expired, still-open requests. Never expose subscriber identifiers. */
     public function expired_count() {
         if($this->status()!=='ready'){return $this->error('request_storage');}
