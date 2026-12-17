@@ -9,12 +9,12 @@ final class ConsentTestAdmin {
         add_action('admin_post_yt_news_test_init',[$this,'initialize']);
     }
     public function menu(): void {
-        if(current_user_can('manage_options')){
-            $hook=add_submenu_page('yt-news',__('Consent Test','yt-news'),__('Consent Test','yt-news'),Foundation::CAP,'yt-news-consent-test',[$this,'page']);
+        if(Access::can(Access::CONSENT)){
+            $hook=add_submenu_page('yt-news',__('Consent Test','yt-news'),__('Consent Test','yt-news'),Access::CONSENT,'yt-news-consent-test',[$this,'page']);
             if(is_string($hook)){add_action('load-'.$hook,static function(): void {nocache_headers();header('Cache-Control: no-store, private, max-age=0');});}
         }
     }
-    private function allowed(): bool {return current_user_can('manage_options')&&current_user_can(Foundation::CAP);}
+    private function allowed(): bool {return Access::can(Access::CONSENT);}
     private function field(string $name,array $src): string {return isset($src[$name])&&is_string($src[$name])?wp_unslash($src[$name]):'';}
     private function number(string $raw): int {return preg_match('/^[1-9][0-9]{0,18}$/D',$raw)&&(string)(int)$raw===$raw?(int)$raw:0;}
     private function url(string $id=''): string {return add_query_arg(['page'=>'yt-news-consent-test','subscriber'=>$id],admin_url('admin.php'));}
