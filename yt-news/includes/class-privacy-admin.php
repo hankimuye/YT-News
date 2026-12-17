@@ -96,7 +96,7 @@ final class PrivacyAdmin {
         $d=$this->requests->inspect($subject);if(is_wp_error($d)){$this->message($d->get_error_code());echo '</div>';return;}
         echo '<h2>'.esc_html($d['email']).'</h2>';
         if($d['storage']!=='ready'){
-            if($d['storage']==='uninitialized'){$this->form('init',$subject);submit_button(__('Enable privacy requests','yt-news'));echo '</form>';}else{$this->message('request_storage');}echo '</div>';return;
+            if($d['storage']==='uninitialized'&&Access::can(Access::SETUP)){$this->form('init',$subject);submit_button(__('Enable privacy requests','yt-news'));echo '</form>';}else{$this->message('request_storage');}echo '</div>';return;
         }
         $this->form('create',$subject);submit_button(__('Create data export request','yt-news'));echo '</form>';
         if($d['status']==='unverified'){
