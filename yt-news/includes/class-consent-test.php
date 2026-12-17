@@ -102,7 +102,8 @@ final class ConsentTest {
             $row=$this->db->get_row($this->db->prepare('SELECT user_id,token_digest,status,expires_at FROM `'.$this->table.'` WHERE subscriber_id=%s AND list_id=%d AND version=%d FOR UPDATE',$id,$list,$version),ARRAY_A);
             if($this->db->last_error!==''){return $this->error('test_read');}
             if(is_array($row)&&$row['status']==='confirmed'){return $this->error('test_used');}
-            if(is_array($row)&&$row['status']!=='pending'){return $this->error('test_write');}
+            if(is_array($row)&&$row['status']==='expired'&&$token!==null){return $this->error('test_expired');}
+            if(is_array($row)&&!in_array($row['status'],['pending','expired'],true)){return $this->error('test_write');}
             $now=gmdate('Y-m-d H:i:s');$uid=get_current_user_id();
             if($token===null){
                 try {$raw=bin2hex(random_bytes(32));} catch (\Exception $e) {return $this->error('test_write');}
