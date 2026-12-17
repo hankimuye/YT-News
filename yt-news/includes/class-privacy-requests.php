@@ -28,6 +28,25 @@ final class PrivacyRequests {
     }
     private function allowed(): bool {return current_user_can('manage_options')&&current_user_can(Foundation::CAP)&&$this->sub->readiness()['ready'];}
     public function status(): string {if(!$this->allowed()){return 'blocked';}$t=self::privacy_table($this->db);return is_string($t)?'ready':($t===null?'uninitialized':'blocked');}
+    /** Count only expired, still-open requests. Never expose subscriber identifiers. */
+    public function expired_count() {
+        if($this->status()!=='ready'){return $this->error('request_storage');}
+        $p=$this->db->suppress_errors(true);
+        try{
+            $count=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$this->table.'` WHERE status IN (%s,%s) AND expires_at<=%s','pending','verified',gmdate('Y-m-d H:i:s')));
+            return $count!==null&&$this->db->last_error===''?(int)$count:$this->error('request_storage');
+        }finally{$this->db->suppress_errors($p);}
+    }
+    /** Bounded atomic update: expire authorization and clear identity reference; preserve request history. */
+    public function close_expired() {
+        if($this->status()!=='ready'){return $this->error('request_storage');}
+        $p=$this->db->suppress_errors(true);
+        try{
+            $now=gmdate('Y-m-d H:i:s');
+            $changed=$this->db->query($this->db->prepare('UPDATE `'.$this->table.'` SET status=%s,closed_at=%s,subject_key=%s WHERE status IN (%s,%s) AND expires_at<=%s ORDER BY expires_at,id LIMIT 100','expired',$now,'','pending','verified',$now));
+            return $changed!==false&&$this->db->last_error===''?(int)$changed:$this->error('request_uncertain');
+        }finally{$this->db->suppress_errors($p);}
+    }
     private function save(string $phase): bool {$s=['phase'=>$phase,'version'=>$phase==='ready'?1:0];update_option(self::STATE,$s,false);return get_option(self::STATE,[])===$s;}
     public function initialize(){
         if(!$this->allowed()||!self::name_ok($this->table)){return $this->error('request_storage');}
