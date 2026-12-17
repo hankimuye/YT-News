@@ -154,7 +154,7 @@ final class Subscribers
             $result=$this->db->insert($this->people,['id'=>wp_generate_uuid4(),'email'=>$email,'canonical_key'=>$exact,'folded_key'=>$fold,'status'=>'unverified','created_at'=>$now,'updated_at'=>$now],['%s','%s','%s','%s','%s','%s','%s']);
             if ($result===1) { return true; }
             $row=$this->db->get_row($this->db->prepare('SELECT id,email,canonical_key,status FROM `'.$this->people.'` WHERE folded_key=%s',$fold),ARRAY_A);
-            if (is_array($row) && $row['status']==='suppressed') { return $this->error('subscriber_suppressed'); }
+            if (is_array($row) && in_array($row['status'],['suppressed','erased'],true)) { return $this->error('subscriber_suppressed'); }
             if (is_array($row) && $row['email']===$email && $row['canonical_key']===$exact) { return $this->error('subscriber_exists'); }
             if (is_array($row) && strtolower($row['email'])===strtolower($email)) {
                 // Never merge case variants or mark them verified. Persist the ambiguity before reporting it.
@@ -210,6 +210,71 @@ final class Subscribers
         } finally { $this->db->suppress_errors($previous); }
     }
 
+    private function privacy_allowed(): bool {
+        return current_user_can('manage_options') && $this->allowed();
+    }
+
+    /** Administrator-only consistent, bounded snapshot; no hashes, secrets or other subscribers. */
+    public function privacy_export(string $id) {
+        if (!$this->privacy_allowed() || !self::valid_id($id)) { return $this->error('not_ready'); }
+        $previous=$this->db->suppress_errors(true); $started=false; $done=false;
+        try {
+            if ($this->db->query('START TRANSACTION')===false) { return $this->error('privacy_read'); }
+            $started=true;
+            $row=$this->db->get_row($this->db->prepare('SELECT id,email,status,created_at,updated_at FROM `'.$this->people.'` WHERE id=%s FOR UPDATE',$id),ARRAY_A);
+            if (!is_array($row) || $this->db->last_error!=='') { return $this->error('privacy_read'); }
+            $members=$this->db->get_results($this->db->prepare('SELECT m.list_id,m.status AS association,m.created_at,m.updated_at,l.title AS list_title,l.status AS list_status FROM `'.$this->members.'` m LEFT JOIN `'.$this->lists.'` l ON l.id=m.list_id WHERE m.subscriber_id=%s ORDER BY m.list_id LIMIT 1001',$id),ARRAY_A);
+            if (!is_array($members) || $this->db->last_error!=='') { return $this->error('privacy_read'); }
+            if (count($members)>1000) { return $this->error('privacy_limit'); }
+            $done=$this->db->query('COMMIT')!==false;
+            if (!$done) { return $this->error('privacy_read'); }
+            if ($row['status']==='erased') { $row['email']=null; $row['created_at']=null; }
+            return [
+                'format'=>'yt-news-local-subscriber-v1','timestamps'=>'UTC','subscriber'=>$row,
+                'list_associations'=>$members,'consent_evidence'=>[],
+                'delivery_eligible'=>false,'suppression_fingerprint_retained'=>in_array($row['status'],['suppressed','erased'],true),
+                'scope'=>'Local M01 records only. Internal matching digests are not included. No consent or delivery evidence exists in this build.'
+            ];
+        } finally {
+            if ($started && !$done) { $this->db->query('ROLLBACK'); }
+            $this->db->suppress_errors($previous);
+        }
+    }
+
+    /** Test-only minimization: preserve unique folded digest, not a plaintext address or membership. */
+    public function erase_synthetic(string $id) {
+        if (!$this->privacy_allowed() || !self::valid_id($id)) { return $this->error('not_ready'); }
+        $previous=$this->db->suppress_errors(true); $started=false; $done=false;
+        try {
+            if ($this->db->query('START TRANSACTION')===false) { return $this->error('privacy_write'); }
+            $started=true;
+            $row=$this->db->get_row($this->db->prepare('SELECT email,status,folded_key FROM `'.$this->people.'` WHERE id=%s FOR UPDATE',$id),ARRAY_A);
+            if (!is_array($row) || $this->db->last_error!=='') { return $this->error('privacy_write'); }
+            if ($row['status']==='erased') {
+                $count=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$this->members.'` WHERE subscriber_id=%s',$id));
+                if ($row['email']!=='' || (string)$count!=='0' || $this->db->last_error!=='') { return $this->error('privacy_write'); }
+                $done=$this->db->query('COMMIT')!==false;
+                return $done?true:$this->error('privacy_uncertain');
+            }
+            // Never allow destructive use on an actual mailbox during staging qualification.
+            if ($row['status']!=='suppressed' || !str_ends_with(strtolower($row['email']),'.invalid') || self::canonical($row['email'])!==$row['email']) { return $this->error('privacy_test_only'); }
+            if (!hash_equals(hash('sha256',strtolower($row['email'])),$row['folded_key'])) { return $this->error('privacy_write'); }
+            $now=gmdate('Y-m-d H:i:s');
+            // Keep the folded unique key unchanged: existing inserts cannot bypass the local block.
+            $changed=$this->db->update($this->people,[
+                'email'=>'','canonical_key'=>hash('sha256','ytnews-erased:'.$id),'status'=>'erased','created_at'=>$now,'updated_at'=>$now
+            ],['id'=>$id,'status'=>'suppressed'],['%s','%s','%s','%s','%s'],['%s','%s']);
+            if ($changed!==1 || $this->db->delete($this->members,['subscriber_id'=>$id],['%s'])===false) { return $this->error('privacy_write'); }
+            $count=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$this->members.'` WHERE subscriber_id=%s',$id));
+            if ((string)$count!=='0' || $this->db->last_error!=='') { return $this->error('privacy_write'); }
+            $done=$this->db->query('COMMIT')!==false;
+            return $done?true:$this->error('privacy_uncertain');
+        } finally {
+            if ($started && !$done) { $this->db->query('ROLLBACK'); }
+            $this->db->suppress_errors($previous);
+        }
+    }
+
     public function membership(string $id,int $list_id,bool $remove) {
         if (!$this->allowed() || !self::valid_id($id) || $list_id<1) { return $this->error('not_ready'); }
         $previous=$this->db->suppress_errors(true); $started=false; $committed=false;
@@ -218,7 +283,7 @@ final class Subscribers
             $started=true;
             $person=$this->db->get_row($this->db->prepare('SELECT status FROM `'.$this->people.'` WHERE id=%s FOR UPDATE',$id),ARRAY_A);
             $list=$this->db->get_row($this->db->prepare('SELECT status FROM `'.$this->lists.'` WHERE id=%d FOR UPDATE',$list_id),ARRAY_A);
-            if (!is_array($person) || (!$remove && ($person['status']!=='unverified' || !is_array($list) || $list['status']!=='active'))) { return $this->error('membership_blocked'); }
+            if (!is_array($person) || $person['status']==='erased' || (!$remove && ($person['status']!=='unverified' || !is_array($list) || $list['status']!=='active'))) { return $this->error('membership_blocked'); }
             $exists=$this->db->get_row($this->db->prepare('SELECT status FROM `'.$this->members.'` WHERE subscriber_id=%s AND list_id=%d FOR UPDATE',$id,$list_id),ARRAY_A);
             if ($this->db->last_error!=='') { return $this->error('membership_write'); }
             $now=gmdate('Y-m-d H:i:s');
