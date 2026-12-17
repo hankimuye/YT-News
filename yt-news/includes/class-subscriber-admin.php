@@ -120,6 +120,8 @@ final class SubscriberAdmin
             echo '<input type="hidden" name="yt_news_subscriber" value="'.esc_attr($id).'"><input type="hidden" name="yt_news_member_action" value="add"><label for="yt-news-list">'.esc_html__('List','yt-news').'</label> <select id="yt-news-list" name="yt_news_list">';
             foreach ($data['lists'] as $list) { printf('<option value="%s">%s (#%s)</option>',esc_attr((string)$list['id']),esc_html($list['title']),esc_html((string)$list['id'])); }
             echo '</select>'; submit_button(__('Add pending association','yt-news')); echo '</form>';
+        } elseif ($row['status']==='unverified') {
+            echo '<p>'.esc_html__('No active mailing lists available. Create an active list first.','yt-news').' <a href="'.esc_url(admin_url('admin.php?page=yt-news-lists')).'">'.esc_html__('Mailing Lists','yt-news').'</a></p>';
         }
         echo '<h3>'.esc_html__('List associations','yt-news').'</h3>';
         if (!$data['members']) { echo '<p>'.esc_html__('No associations.','yt-news').'</p>';return; }
