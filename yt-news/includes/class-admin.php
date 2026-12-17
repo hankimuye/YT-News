@@ -25,8 +25,8 @@ final class Admin
 
     public function menu(): void
     {
-        add_menu_page(__('YT News', 'yt-news'), __('YT News', 'yt-news'), 'manage_options', 'yt-news', [$this, 'overview'], 'dashicons-email-alt');
-        add_submenu_page('yt-news', __('Overview', 'yt-news'), __('Overview', 'yt-news'), 'manage_options', 'yt-news', [$this, 'overview']);
+        add_menu_page(__('YT News', 'yt-news'), __('YT News', 'yt-news'), Access::OVERVIEW, 'yt-news', [$this, 'overview'], 'dashicons-email-alt');
+        add_submenu_page('yt-news', __('Overview', 'yt-news'), __('Overview', 'yt-news'), Access::OVERVIEW, 'yt-news', [$this, 'overview']);
         add_submenu_page('yt-news', __('Mailing Lists', 'yt-news'), __('Mailing Lists', 'yt-news'), Foundation::CAP, 'yt-news-lists', [$this, 'list_page']);
     }
 
@@ -137,18 +137,14 @@ final class Admin
 
     public function overview(): void
     {
-        if (!Access::can(Access::SETUP)) {
+        if (!Access::can(Access::OVERVIEW)) {
             wp_die(esc_html__('Permission denied.', 'yt-news'), '', ['response' => 403]);
         }
-        $checks = $this->foundation->platform();
+        $setup=Access::can(Access::SETUP);
         $readiness = $this->foundation->readiness();
-        $theme = wp_get_theme();
-        if ($theme->parent()) {
-            $theme = $theme->parent();
-        }
         echo '<div class="wrap"><h1>YT News</h1>';
         $this->notice();
-        echo '<p>' . esc_html__('Development build 0.1.0-alpha.25 — M01i5 verified test erasure', 'yt-news') . '</p>';
+        echo '<p>' . esc_html__('Development build 0.1.0-alpha.26 — M01i6 delegated access', 'yt-news') . '</p>';
         echo '<div class="notice notice-info inline"><p>' . esc_html__('All email delivery is disabled. This build has no mailer, queue, subscriber verification or public subscription endpoint.', 'yt-news') . '</p></div>';
         echo '<div style="max-width:1100px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:20px 0">';
         $areas=[
@@ -160,14 +156,19 @@ final class Admin
             [Access::ACTIVITY,'yt-news-diagnostics',__('Diagnostics','yt-news'),__('Check installation health and review stored data counts.','yt-news'),__('View diagnostics','yt-news')]
         ];
         foreach($areas as [$cap,$slug,$title,$description,$button]){
-            if(!Access::can($cap)){continue;}
+            if(!Access::can($cap)||($slug==='yt-news-diagnostics'&&!$setup)){continue;}
             echo '<section style="background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:18px;display:flex;flex-direction:column;align-items:flex-start"><h2 style="margin:0">'.esc_html($title).'</h2><p style="flex:1">'.esc_html($description).'</p>';
             echo '<a class="button" href="'.esc_url(admin_url('admin.php?page='.$slug)).'">'.esc_html($button).'</a></section>';
         }
         echo '</div>';
         if(!$readiness['ready']){
-            echo '<div class="notice notice-warning inline"><p>'.esc_html__('Mailing-list storage is not ready. Open Installation details below to review the setup.','yt-news').'</p></div>';
+            echo '<div class="notice notice-warning inline"><p>'.esc_html($setup?__('Mailing-list storage is not ready. Open Installation details below to review the setup.','yt-news'):__('Mailing-list storage is not ready. Contact your site administrator.','yt-news')).'</p></div>';
+        }elseif(!$setup){
+            echo '<p>'.esc_html__('Mailing-list storage is ready. Email delivery remains disabled.','yt-news').'</p>';
         }
+        if($setup){
+        $checks=$this->foundation->platform();
+        $theme=wp_get_theme();if($theme->parent()){$theme=$theme->parent();}
         echo '<details'.(!$readiness['ready']?' open':'').' style="max-width:1100px;margin:20px 0"><summary style="cursor:pointer;font-size:15px;font-weight:600">'.esc_html__('Installation details','yt-news').'</summary>';
         echo '<h2>' . esc_html__('Platform readiness', 'yt-news') . '</h2><table class="widefat striped"><thead><tr>';
         foreach ([__('Component', 'yt-news'), __('Detected', 'yt-news'), __('Status', 'yt-news')] as $column) {
@@ -193,8 +194,11 @@ final class Admin
                 echo '<p><a class="button button-primary" href="' . esc_url(admin_url('admin.php?page=yt-news-lists')) . '">' . esc_html__('Manage mailing lists', 'yt-news') . '</a></p>';
             }
         }
+        echo '</details>';
+        }
         echo '<h2>'.esc_html__('Your YT News access','yt-news').'</h2><table class="widefat striped" style="max-width:760px"><thead><tr><th scope="col">'.esc_html__('Area','yt-news').'</th><th scope="col">'.esc_html__('Permission','yt-news').'</th></tr></thead><tbody>';
         foreach([
+            Access::OVERVIEW=>__('Dashboard','yt-news'),
             Access::AUDIENCE=>__('Mailing lists and subscribers','yt-news'),
             Access::CONSENT=>__('Consent review','yt-news'),
             Access::PRIVACY=>__('Privacy requests and removal','yt-news'),
@@ -204,7 +208,18 @@ final class Admin
             printf('<tr><th scope="row">%s</th><td>%s</td></tr>',esc_html($label),esc_html(Access::can($cap)?__('Allowed','yt-news'):__('Not allowed','yt-news')));
         }
         echo '</tbody></table><p class="description">'.esc_html__('These permissions reflect your current account. This update does not assign new roles or permissions.','yt-news').'</p>';
-        echo '</details></div>';
+        if($setup){
+            echo '<details style="max-width:760px;margin-top:12px"><summary>'.esc_html__('Delegating access (advanced)','yt-news').'</summary><p>'.esc_html__('Use your existing WordPress capability management to assign only the permissions needed. All delegated accounts require the ordinary read capability. YT News does not assign roles or provide a role editor.','yt-news').'</p><table class="widefat striped"><thead><tr><th scope="col">'.esc_html__('Capability','yt-news').'</th><th scope="col">'.esc_html__('Access','yt-news').'</th></tr></thead><tbody>';
+            foreach([
+                Access::STATUS=>__('Minimal dashboard','yt-news'),
+                Access::AUDIENCE=>__('Mailing lists, subscribers and import','yt-news'),
+                Access::CONSENT=>__('Consent review (also requires audience)','yt-news'),
+                Access::PRIVACY=>__('Privacy requests (also requires audience)','yt-news'),
+                Access::ACTIVITY=>__('Redacted activity','yt-news')
+            ] as $cap=>$description){printf('<tr><th scope="row"><code>%s</code></th><td>%s</td></tr>',esc_html($cap),esc_html($description));}
+            echo '</tbody></table><p>'.esc_html__('Site setup, installation diagnostics and private key setup remain restricted to authorized site administrators.','yt-news').'</p></details>';
+        }
+        echo '</div>';
     }
 
     public function list_page(): void
