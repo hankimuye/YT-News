@@ -47,6 +47,46 @@ final class PrivacyRequests {
             return $changed!==false&&$this->db->last_error===''?(int)$changed:$this->error('request_uncertain');
         }finally{$this->db->suppress_errors($p);}
     }
+    /** Expired synthetic consent authorizations, independent of privacy-request initialization. */
+    public function expired_consent_count() {
+        if(!$this->allowed()){return $this->error('request_storage');}
+        $p=$this->db->suppress_errors(true);
+        try{
+            $test=ConsentTest::privacy_table($this->db);$local=LocalConsent::privacy_table($this->db);
+            if($test===false||$local===false){return $this->error('request_storage');}
+            $now=gmdate('Y-m-d H:i:s');$total=0;
+            if(is_string($test)){
+                $n=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$test.'` WHERE status=%s AND expires_at<=%s','pending',$now));
+                if($n===null||$this->db->last_error!==''){return $this->error('request_storage');}$total+=(int)$n;
+            }
+            if(is_string($local)){
+                $n=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$local.'` WHERE kind=%s AND source=%s AND state=%s AND expires_at<=%s','intent','fixture','pending',$now));
+                if($n===null||$this->db->last_error!==''){return $this->error('request_storage');}$total+=(int)$n;
+            }
+            return $total;
+        }finally{$this->db->suppress_errors($p);}
+    }
+    /** Invalidate expired token digests, retaining timestamps, history and rate-limit accounting. */
+    public function close_expired_consent() {
+        if(!$this->allowed()){return $this->error('request_storage');}
+        $p=$this->db->suppress_errors(true);$started=false;$done=false;
+        try{
+            $test=ConsentTest::privacy_table($this->db);$local=LocalConsent::privacy_table($this->db);
+            if($test===false||$local===false){return $this->error('request_storage');}
+            if($this->db->query('START TRANSACTION')===false){return $this->error('request_storage');}$started=true;
+            $now=gmdate('Y-m-d H:i:s');$total=0;
+            if(is_string($test)){
+                $n=$this->db->query($this->db->prepare('UPDATE `'.$test.'` SET status=%s,token_digest=%s WHERE status=%s AND expires_at<=%s ORDER BY expires_at,subscriber_id,list_id,version LIMIT 100','expired',str_repeat('0',64),'pending',$now));
+                if($n===false||$this->db->last_error!==''){return $this->error('request_uncertain');}$total+=(int)$n;
+            }
+            if(is_string($local)){
+                $n=$this->db->query($this->db->prepare('UPDATE `'.$local.'` SET state=%s,digest=%s WHERE kind=%s AND source=%s AND state=%s AND expires_at<=%s ORDER BY expires_at,id LIMIT 100','expired','','intent','fixture','pending',$now));
+                if($n===false||$this->db->last_error!==''){return $this->error('request_uncertain');}$total+=(int)$n;
+            }
+            $done=$this->db->query('COMMIT')!==false;
+            return $done?$total:$this->error('request_uncertain');
+        }finally{if($started&&!$done){$this->db->query('ROLLBACK');}$this->db->suppress_errors($p);}
+    }
     private function save(string $phase): bool {$s=['phase'=>$phase,'version'=>$phase==='ready'?1:0];update_option(self::STATE,$s,false);return get_option(self::STATE,[])===$s;}
     public function initialize(){
         if(!$this->allowed()||!self::name_ok($this->table)){return $this->error('request_storage');}
