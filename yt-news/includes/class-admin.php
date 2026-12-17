@@ -58,8 +58,8 @@ final class Admin
     public function create_list(): void
     {
         $this->require_post(Foundation::CAP, 'yt_news_create_list');
-        $result = $this->foundation->create_list($this->field('title'), $this->field('description'), $this->field('request_key'));
-        $this->redirect('yt-news-lists', is_wp_error($result) ? 'failed' : 'created');
+        $result = $this->foundation->create_list($this->field('yt_news_title'), $this->field('yt_news_description'), $this->field('yt_news_request_key'));
+        $this->redirect('yt-news-lists', is_wp_error($result) ? $result->get_error_code() : 'created');
     }
 
     public function archive_list(): void
@@ -71,7 +71,7 @@ final class Admin
         $id = (int) $raw;
         $this->require_post(Foundation::CAP, 'yt_news_archive_list_' . $id);
         $result = $this->foundation->archive_list($id);
-        $this->redirect('yt-news-lists', is_wp_error($result) ? 'failed' : 'archived');
+        $this->redirect('yt-news-lists', is_wp_error($result) ? $result->get_error_code() : 'archived');
     }
 
     private function notice(): void
@@ -82,9 +82,22 @@ final class Admin
             'created' => __('List created or already recorded.', 'yt-news'),
             'archived' => __('List archived.', 'yt-news'),
             'failed' => __('The action was not completed. Check readiness and the entered values; no automatic retry.', 'yt-news'),
+            'not_ready' => __('Audience storage is not ready or permission is denied. Check Overview.', 'yt-news'),
+            'title_required' => __('Please enter a mailing-list title.', 'yt-news'),
+            'text_length' => __('Title or description exceeds the allowed length in bytes.', 'yt-news'),
+            'invalid_text' => __('Enter valid plain text without markup or control characters.', 'yt-news'),
+            'invalid_request' => __('The request identifier is invalid. Reload this page and try again.', 'yt-news'),
+            'request_conflict' => __('This request identifier was used with different values. Reload this page.', 'yt-news'),
+            'write' => __('The database write was not confirmed. No automatic retry.', 'yt-news'),
+            'write_permission' => __('The database rejected the write due to permissions.', 'yt-news'),
+            'write_schema' => __('The database rejected the write due to a schema mismatch.', 'yt-news'),
+            'write_encoding' => __('The database rejected the text or data encoding.', 'yt-news'),
+            'write_constraint' => __('The database rejected a uniqueness or other constraint.', 'yt-news'),
+            'archive' => __('The list could not be archived.', 'yt-news'),
         ];
         if (isset($messages[$code])) {
-            printf('<div class="notice %s is-dismissible"><p>%s</p></div>', $code === 'failed' ? 'notice-error' : 'notice-success', esc_html($messages[$code]));
+            $success = in_array($code, ['initialized', 'created', 'archived'], true);
+            printf('<div class="notice %s is-dismissible"><p>%s%s</p></div>', $success ? 'notice-success' : 'notice-error', esc_html($messages[$code]), $success ? '' : ' (' . esc_html($code) . ')');
         }
     }
 
@@ -101,7 +114,7 @@ final class Admin
         }
         echo '<div class="wrap"><h1>YT News</h1>';
         $this->notice();
-        echo '<p>' . esc_html__('Development build 0.1.0-alpha.1 — M01a', 'yt-news') . '</p>';
+        echo '<p>' . esc_html__('Development build 0.1.0-alpha.2 — M01a', 'yt-news') . '</p>';
         echo '<div class="notice notice-info inline"><p>' . esc_html__('All email delivery is disabled. This build has no mailer, queue, subscriber enrollment or public subscription endpoint.', 'yt-news') . '</p></div>';
         echo '<h2>' . esc_html__('Platform readiness', 'yt-news') . '</h2><table class="widefat striped"><thead><tr>';
         foreach ([__('Component', 'yt-news'), __('Detected', 'yt-news'), __('Status', 'yt-news')] as $column) {
@@ -144,10 +157,10 @@ final class Admin
         }
         echo '<p>' . esc_html__('Manage up to the latest 100 lists in this development build. Consent purposes and subscriber membership are not yet enabled.', 'yt-news') . '</p>';
         echo '<h2>' . esc_html__('Create mailing list', 'yt-news') . '</h2><form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
-        echo '<input type="hidden" name="action" value="yt_news_create_list"><input type="hidden" name="request_key" value="' . esc_attr(wp_generate_uuid4()) . '">';
+        echo '<input type="hidden" name="action" value="yt_news_create_list"><input type="hidden" name="yt_news_request_key" value="' . esc_attr(wp_generate_uuid4()) . '">';
         wp_nonce_field('yt_news_create_list');
-        echo '<table class="form-table"><tr><th scope="row"><label for="yt-news-title">' . esc_html__('Title', 'yt-news') . '</label></th><td><input class="regular-text" id="yt-news-title" name="title" type="text" required maxlength="191"></td></tr>';
-        echo '<tr><th scope="row"><label for="yt-news-description">' . esc_html__('Description', 'yt-news') . '</label></th><td><textarea class="large-text" id="yt-news-description" name="description" rows="3" maxlength="2000"></textarea></td></tr></table>';
+        echo '<table class="form-table"><tr><th scope="row"><label for="yt-news-title">' . esc_html__('Title', 'yt-news') . '</label></th><td><input class="regular-text" id="yt-news-title" name="yt_news_title" type="text" required maxlength="191"></td></tr>';
+        echo '<tr><th scope="row"><label for="yt-news-description">' . esc_html__('Description', 'yt-news') . '</label></th><td><textarea class="large-text" id="yt-news-description" name="yt_news_description" rows="3" maxlength="2000"></textarea></td></tr></table>';
         submit_button(__('Create list', 'yt-news'));
         echo '</form><h2>' . esc_html__('Your lists', 'yt-news') . '</h2>';
         if (!$rows) {
