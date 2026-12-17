@@ -108,6 +108,7 @@ final class PurposeImport
                 $raw=count($row)===1&&is_string($row[0])?$row[0]:'';
                 $email=($raw!==''&&!preg_match('/^[=+\-@]/',ltrim($raw)))?Subscribers::canonical($raw):false;
                 if($email===false){$rows[]=['row'=>$n+1,'state'=>'invalid','email'=>''];continue;}
+                if(!str_ends_with(strtolower($email),'.invalid')){$rows[]=['row'=>$n+1,'state'=>'test_only','email'=>''];continue;}
                 $key=strtolower($email);
                 if(isset($seen[$key])){
                     if($seen[$key]!==$email){foreach($rows as &$prior){if($prior['email']!==''&&strtolower($prior['email'])===$key&&$prior['state']==='new'){$prior['state']='ambiguous';}}unset($prior);$rows[]=['row'=>$n+1,'state'=>'ambiguous','email'=>''];}
@@ -129,7 +130,7 @@ final class PurposeImport
         $p=$this->db->suppress_errors(true);$out=[];$stop=false;
         try{
             if(!$this->scope($x['list'],$x['version'])){return $this->error('list_unavailable');}
-            foreach($x['rows'] as $r){$state=$r['state'];if($state==='new'){if($stop){$state='not_processed';}else{$email=Subscribers::canonical($r['email']);$state=$email!==false&&$email===$r['email']?$this->import_row($email,$x['list'],$x['version']):'invalid';if(in_array($state,['failed','uncertain','blocked'],true)){$stop=true;}}}$out[]=['row'=>$r['row'],'state'=>$state];}
+            foreach($x['rows'] as $r){$state=$r['state'];if($state==='new'){if($stop){$state='not_processed';}else{$email=Subscribers::canonical($r['email']);$state=$email!==false&&$email===$r['email']&&str_ends_with(strtolower($email),'.invalid')?$this->import_row($email,$x['list'],$x['version']):'invalid';if(in_array($state,['failed','uncertain','blocked'],true)){$stop=true;}}}$out[]=['row'=>$r['row'],'state'=>$state];}
             return $out;
         }finally{$this->db->suppress_errors($p);}
     }
