@@ -1,5 +1,5 @@
 === YT News ===
-Version: 0.1.0-alpha.22
+Version: 0.1.0-alpha.23
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
@@ -9,7 +9,7 @@ Install only on owner-confirmed isolated staging with recovery snapshot; no real
 No mailer, queue, public enrollment, actual consent, Forms4YT modification or YOOtheme code.
 Existing list and subscriber records are preserved; never reset their storage.
 
-1. Replace alpha.21 via WordPress ZIP upload. Confirm original lists/subscribers remain.
+1. Replace alpha.22 via WordPress ZIP upload. Confirm original lists/subscribers remain.
 2. YT News > Consent & Import > Initialize consent-purpose storage only if uninitialized. If not ready, report the diagnostic; no automatic recovery.
 3. Select an active list. The notice field is prefilled for new lists; edit as required, then save a synthetic plain-text notice, controller name and language.
 4. Save the same notice again: version unchanged. Change the notice: version increases. Read-only history shows the original version.
@@ -54,3 +54,5 @@ Alpha.20: New administrator-only Activity screen with redacted recent synthetic 
 Alpha.21: Named permission boundaries for site setup, audience, consent review, privacy and activity. Sensitive boundaries map to the existing administrator and audience capabilities; setup stays administrator-only. No new roles or user grants, and multisite is denied for new mapped boundaries. Overview shows current account permissions. No delegation UI, schema change or emails. Role/nonce/runtime qualification remains open.
 
 Alpha.22: YT News > Diagnostics provides a read-only administrator installation report: storage readiness, re-import key status, dispatch inhibit flag, orphan links, erased address/association checks, status allowlist, .invalid test-address suffix check and current notice links. Copyable report contains check IDs/statuses and UTC timestamp only. No raw subscriber data, secrets, database names or paths. No schema change or automatic repair. Not a complete runtime or recovery suite; scans may be expensive on large installations.
+
+Alpha.23: Overview presents the six main workflows as navigation cards and collapses technical installation details when ready. Diagnostics adds an explicit read-only stored data inventory action, restricted to setup, activity and privacy permissions. It counts only nine known tables with verified readiness; count failures are Not checked, not zero. Counts are sequential and may be expensive or change; no snapshot, backup, export, purge or repair occurs. Configuration, private key and external files are noted but not enumerated or exposed.
