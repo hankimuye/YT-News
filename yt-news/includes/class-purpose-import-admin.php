@@ -56,7 +56,7 @@ final class PurposeImportAdmin {
         printf('<input type="hidden" name="%s" value="%s">',esc_attr($name),esc_attr($value));
     }
     private function rows(array $rows): void {
-        $labels=['new'=>__('Ready to import','yt-news'),'imported'=>__('Imported — unverified','yt-news'),'existing'=>__('Already exists — unchanged','yt-news'),'duplicate'=>__('Duplicate in file','yt-news'),'invalid'=>__('Invalid address or row','yt-news'),'ambiguous'=>__('Case conflict — skipped','yt-news'),'blocked'=>__('Blocked — unchanged','yt-news'),'failed'=>__('Write/read failed','yt-news'),'uncertain'=>__('Outcome uncertain — inspect records','yt-news'),'not_processed'=>__('Not processed after a blocked or uncertain write','yt-news')];
+        $labels=['new'=>__('Ready to import','yt-news'),'imported'=>__('Imported — unverified','yt-news'),'existing'=>__('Already exists — unchanged','yt-news'),'duplicate'=>__('Duplicate in file','yt-news'),'invalid'=>__('Invalid address or row','yt-news'),'ambiguous'=>__('Case conflict — skipped','yt-news'),'suppressed'=>__('Globally suppressed — unchanged','yt-news'),'blocked'=>__('Blocked — unchanged','yt-news'),'failed'=>__('Write/read failed','yt-news'),'uncertain'=>__('Outcome uncertain — inspect records','yt-news'),'not_processed'=>__('Not processed after a blocked or uncertain write','yt-news')];
         $counts=array_count_values(array_column($rows,'state'));
         echo '<ul>';
         foreach($counts as $state=>$count){printf('<li>%s: %d</li>',esc_html($labels[$state]??$state),$count);}
@@ -108,11 +108,26 @@ final class PurposeImportAdmin {
         if(!$list){echo '<p>'.esc_html__('Select an available active list.','yt-news').'</p></div>';return;}
         $version=(int)$list['purpose_version'];
         echo '<h2>'.esc_html__('Consent purpose notice','yt-news').'</h2><p>'.esc_html($version?__('Current version:','yt-news'):__('No notice yet.','yt-news')).($version?' '.esc_html((string)$version):'').'</p>';
+        $site=trim(wp_strip_all_tags(html_entity_decode((string)get_bloginfo('name'),ENT_QUOTES,'UTF-8')));
+        $site=preg_replace('/^the\s+/i','',$site)??$site;
+        $default_notice=$site!==''?sprintf(__('I agree to receive the %s newsletter by email. I can unsubscribe at any time using the link included in each newsletter.','yt-news'),$site):__('I agree to receive the newsletter by email. I can unsubscribe at any time using the link included in each newsletter.','yt-news');
+        if($version===0){echo '<p>'.esc_html__('Suggested starting text; adapt it to this list before saving.','yt-news').'</p>';}
         $this->action_form('yt_news_publish_purpose');wp_nonce_field('yt_news_publish_purpose_'.$id);$this->hidden('list_id',(string)$id);$this->hidden('version',(string)$version);
         echo '<p><label for="yt-controller">'.esc_html__('Controller name','yt-news').'</label><br><input class="regular-text" id="yt-controller" name="controller" required maxlength="191" value="'.esc_attr($list['controller']??'').'"></p>';
-        echo '<p><label for="yt-notice">'.esc_html__('Purpose and consent notice (plain text)','yt-news').'</label><br><textarea id="yt-notice" class="large-text" name="notice" rows="5" maxlength="4000" required>'.esc_textarea($list['notice']??'').'</textarea></p>';
+        echo '<p><label for="yt-notice">'.esc_html__('Purpose and consent notice (plain text)','yt-news').'</label><br><textarea id="yt-notice" class="large-text" name="notice" rows="5" maxlength="4000" required>'.esc_textarea($version===0?$default_notice:($list['notice']??'')).'</textarea></p>';
         echo '<p><label for="yt-locale">'.esc_html__('Language','yt-news').'</label> <select id="yt-locale" name="locale"><option value="en" '.selected($list['locale']??'en','en',false).'>English</option><option value="nl" '.selected($list['locale']??'en','nl',false).'>Nederlands</option></select></p>';
-        submit_button(__('Save notice version','yt-news'));echo '</form><hr><h2>'.esc_html__('Import subscribers from CSV','yt-news').'</h2>';
+        submit_button(__('Save notice version','yt-news'));echo '</form>';
+        if($version>0){
+            echo '<h3>'.esc_html__('Published notice history','yt-news').'</h3><p>'.esc_html__('Read-only, latest 100 versions. These are notice texts, not proof of subscriber consent.','yt-news').'</p>';
+            $history=$this->service->history($id);
+            if(is_wp_error($history)){$this->message($history->get_error_code());}
+            else{
+                echo '<table class="widefat striped"><thead><tr><th>'.esc_html__('Version','yt-news').'</th><th>'.esc_html__('Notice','yt-news').'</th><th>'.esc_html__('Controller / language','yt-news').'</th><th>'.esc_html__('Saved (UTC)','yt-news').'</th></tr></thead><tbody>';
+                foreach($history as $h){printf('<tr><td>%d</td><td>%s</td><td>%s / %s</td><td>%s</td></tr>',(int)$h['version'],nl2br(esc_html($h['notice'])),esc_html($h['controller']),esc_html($h['locale']),esc_html($h['created_at']));}
+                echo '</tbody></table>';
+            }
+        }
+        echo '<hr><h2>'.esc_html__('Import subscribers from CSV','yt-news').'</h2>';
         if($version<1||$list['notice']===null){echo '<p>'.esc_html__('Save a notice before importing to this list.','yt-news').'</p></div>';return;}
         echo '<p>'.esc_html__('One column named email; up to 100 data rows and 64 KiB. Only new unverified records are created; existing addresses are skipped.','yt-news').'</p>';
         echo '<form method="post" enctype="multipart/form-data" action="'.esc_url($this->url($id)).'">';wp_nonce_field('yt_news_import_preview');$this->hidden('yt_news_operation','preview');$this->hidden('list_id',(string)$id);$this->hidden('version',(string)$version);
