@@ -92,7 +92,7 @@ final class PurposeImport
     private function classify(string $email): string {
         $fold=hash('sha256',strtolower($email));$r=$this->db->get_row($this->db->prepare('SELECT email,status FROM `'.$this->people.'` WHERE folded_key=%s',$fold),ARRAY_A);
         if($this->db->last_error!==''){return 'failed';} if(!is_array($r)){return 'new';}
-        if($r['status']==='suppressed'){return 'suppressed';}if($r['status']!=='unverified'){return 'blocked';}return $r['email']===$email?'existing':'ambiguous';
+        if(in_array($r['status'],['suppressed','erased'],true)){return 'suppressed';}if($r['status']!=='unverified'){return 'blocked';}return $r['email']===$email?'existing':'ambiguous';
     }
     /** No raw upload retained by the plugin. Only signed canonical preview is returned to the authorized browser. */
     public function preview(string $tmp,int $id,int $version){
