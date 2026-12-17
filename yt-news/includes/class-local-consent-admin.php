@@ -4,11 +4,11 @@ if (!defined('ABSPATH')) { exit; }
 
 final class LocalConsentAdmin {
     public function __construct(private LocalConsent $service) {}
-    private function allowed(): bool {return current_user_can('manage_options')&&current_user_can(Foundation::CAP);}
+    private function allowed(): bool {return Access::can(Access::CONSENT);}
     public function register(): void {add_action('admin_menu',[$this,'menu'],45);add_action('admin_post_yt_news_local_init',[$this,'initialize']);}
     public function menu(): void {
-        if(current_user_can('manage_options')){
-            $hook=add_submenu_page('yt-news',__('Local Consent','yt-news'),__('Local Consent','yt-news'),Foundation::CAP,'yt-news-local-consent',[$this,'page']);
+        if(Access::can(Access::CONSENT)){
+            $hook=add_submenu_page('yt-news',__('Local Consent','yt-news'),__('Local Consent','yt-news'),Access::CONSENT,'yt-news-local-consent',[$this,'page']);
             if(is_string($hook)){add_action('load-'.$hook,static function(): void {nocache_headers();header('Cache-Control: no-store, private, max-age=0');});}
         }
     }
