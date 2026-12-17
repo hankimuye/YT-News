@@ -1,5 +1,5 @@
 === YT News ===
-Version: 0.1.0-alpha.24
+Version: 0.1.0-alpha.25
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
@@ -9,7 +9,7 @@ Install only on owner-confirmed isolated staging with recovery snapshot; no real
 No mailer, queue, public enrollment, actual consent, Forms4YT modification or YOOtheme code.
 Existing list and subscriber records are preserved; never reset their storage.
 
-1. Replace alpha.23 via WordPress ZIP upload. Confirm original lists/subscribers remain.
+1. Replace alpha.24 via WordPress ZIP upload. Confirm original lists/subscribers remain.
 2. YT News > Consent & Import > Initialize consent-purpose storage only if uninitialized. If not ready, report the diagnostic; no automatic recovery.
 3. Select an active list. The notice field is prefilled for new lists; edit as required, then save a synthetic plain-text notice, controller name and language.
 4. Save the same notice again: version unchanged. Change the notice: version increases. Read-only history shows the original version.
@@ -17,7 +17,7 @@ Existing list and subscriber records are preserved; never reset their storage.
 6. Confirm import. New records have unverified status and pending association to the selected list. Repeat preview; imported addresses are existing. Do not use real addresses.
 7. In Subscribers > Manage subscriber, confirm suppression of a synthetic mailbox. Existing associations remain visible as blocked. Re-adding and re-importing the address cannot reactivate it. There is no undo in this build.
 8. As an administrator, open Manage subscriber > Privacy > Development tools. Download the JSON before removal and verify the selected record, timestamps and list associations. No other subscribers, internal matching digests or credentials should be present.
-9. On an already suppressed .invalid address only, explicitly confirm removal. The mailbox and memberships disappear; re-adding the same address or a case variant must stay blocked. Export again: no mailbox, no memberships. In alpha.13 new removals use a keyed marker; old erased rows retain their original folded digest. A UUID, status and removal timestamp remain. Do not treat this as anonymous data or a full erasure process.
+9. On an already suppressed .invalid address only, use Privacy requests: create an erasure request, verify the simulated identity and explicitly confirm permanent removal. The mailbox and memberships disappear; re-adding the same address or a case variant must stay blocked. Export again: no mailbox, no memberships. In alpha.13 new removals use a keyed marker; old erased rows retain their original folded digest. A UUID, status and removal timestamp remain. Do not treat this as anonymous data or a full erasure process.
 10. Create a fresh synthetic .invalid address, give it a pending association to an active list with a published consent notice. Open Manage subscriber > Overview > Development tools > Open consent test. Initialize consent test storage when prompted. Check the simulated agreement; generate a token, try an invalid token first, then paste the generated token and simulate confirmation. Token expires in 15 minutes; a replacement invalidates the previous one; consumed tokens cannot be used again. The subscriber and membership remain unverified and pending.
 11. Download subscriber JSON to see simulated_consent_tests separate from empty consent_evidence. After suppression and synthetic removal, test history is removed transactionally with memberships.
 12. Create a fresh .invalid subscriber, associate two active lists with current published notices. Open Manage subscriber > Consent, initialize new local storage. Request one scope and copy the inert token; confirm it. Fixture grant appears for that list only. Repeat for the other list; withdraw only first list, observe second still granted; withdraw all, observe both grants blocked. After the approved 15-minute per-list cooldown, request one explicitly selected list again; fresh token confirmation grants only that fixture scope. At most three requests per mailbox in rolling 24h. Tokens expire after 48h.
@@ -58,3 +58,5 @@ Alpha.22: YT News > Diagnostics provides a read-only administrator installation 
 Alpha.23: Overview presents the six main workflows as navigation cards and collapses technical installation details when ready. Diagnostics adds an explicit read-only stored data inventory action, restricted to setup, activity and privacy permissions. It counts only nine known tables with verified readiness; count failures are Not checked, not zero. Counts are sequential and may be expensive or change; no snapshot, backup, export, purge or repair occurs. Configuration, private key and external files are noted but not enumerated or exposed.
 
 Alpha.24: Privacy overview adds review counts for synthetic unverified addresses not updated for 30 days, suppressed/erased records not updated for a year, and closed privacy requests older than a year. These age proxies are not evidence of necessity, annual review or permission to delete. Adds explicit bounded cleanup of up to 64 expired risk slots, under the existing budget lock and transaction, after payload validation confirms no live attempts. Site admission bucket 0 remains untouched; no subscriber or consent mutation, no automatic cleanup, no schema change and no email. Full retention, hold, recovery and runtime checks remain outstanding.
+
+Alpha.25: Verified synthetic erasure request replaces the old direct erasure endpoint. For a blocked .invalid record, create and review an erasure request in Privacy, then explicitly confirm removal with the protected suppression key ready. Request is owner/subject/kind bound, single use and expires after 24 hours; authorization checked under the marker lock and same transaction as erasure. Only successful removal consumes that request; other open requests cancelled, identity references cleared, keyed suppression marker preserved. Activity shows erasure status. No schema change, actual identity verification, automatic removal or mail. Runtime, recovery and legal hold qualification remain open.
