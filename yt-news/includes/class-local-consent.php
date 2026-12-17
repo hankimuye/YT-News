@@ -100,6 +100,9 @@ final class LocalConsent {
     public function initialize_legacy() {
         return $this->allowed()?LegacyEvidence::initialize($this->db):$this->error('not_ready');
     }
+    public function initialize_budget() {
+        return $this->allowed()?(new RequestBudget($this->db))->initialize():$this->error('not_ready');
+    }
     /** Reviewed historical verification fixture; an import may NEVER lift a withdrawal. */
     public function admit_legacy(string $id,int $list,int $version,string $source,string $ref,string $verified,bool $attested) {
         if(!$this->allowed()||!Subscribers::valid_id($id)||$list<1||$version<1){return $this->error('not_ready');}
@@ -151,7 +154,7 @@ final class LocalConsent {
                 $legacy_records=$this->db->get_results($this->db->prepare('SELECT list_id,version,source,evidence_ref,verified_at,reviewed_at FROM `'.$legacy_table.'` WHERE subscriber_id=%s ORDER BY id DESC LIMIT 100',$id),ARRAY_A);
                 if(!is_array($legacy_records)||$this->db->last_error!==''){return $this->error('local_read');}
             }
-            return ['email'=>$person['email'],'status'=>$person['status'],'choices'=>$options,'history'=>$history,'global'=>$global,'hold'=>$hold,'legacy_ready'=>is_string($legacy_table)?'ready':($legacy_table===null?'uninitialized':'blocked'),'legacy_records'=>$legacy_records];
+            return ['email'=>$person['email'],'status'=>$person['status'],'choices'=>$options,'history'=>$history,'global'=>$global,'hold'=>$hold,'legacy_ready'=>is_string($legacy_table)?'ready':($legacy_table===null?'uninitialized':'blocked'),'legacy_records'=>$legacy_records,'budget_status'=>(new RequestBudget($this->db))->status()];
         }finally{$this->db->suppress_errors($p);}
     }
     private function revoke(string $id,int $list): bool {
@@ -163,8 +166,12 @@ final class LocalConsent {
     public function action(string $op,string $id,int $list,int $version,bool $ack=false,string $token='',int $intent=0,string $reason='') {
         if(!$this->allowed()||!Subscribers::valid_id($id)||!in_array($op,['request','confirm','withdraw','withdraw_all','hold'],true)||(in_array($op,['withdraw_all','hold'],true)?$list!==0||$version!==0:$list<1)){return $this->error('not_ready');}
         if($op==='hold'&&(!$ack||!in_array($reason,self::HOLD_REASONS,true))){return $this->error('local_hold_reason');}
-        $p=$this->db->suppress_errors(true);$started=false;$done=false;
+        $p=$this->db->suppress_errors(true);$started=false;$done=false;$budget=null;
         try{
+            if(in_array($op,['request','confirm'],true)){
+                $budget=new RequestBudget($this->db);$admission=$budget->begin();
+                if(is_wp_error($admission)){return $admission;}
+            }
             if($this->db->query('START TRANSACTION')===false){return $this->error('local_write');}$started=true;
             // All local events and membership commands serialize on the same subscriber row.
             $person=$this->db->get_row($this->db->prepare('SELECT email,status FROM `'.$this->people.'` WHERE id=%s FOR UPDATE',$id),ARRAY_A);
@@ -212,6 +219,7 @@ final class LocalConsent {
                         $daily=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$this->table.'` WHERE subscriber_id=%s AND kind=%s AND source=%s AND created_at>%s',$id,'intent','fixture',$day));
                         if($daily===null||$this->db->last_error!==''){return $this->error('local_read');}
                         if((int)$recent>0||(int)$daily>=self::DAILY){return $this->error('local_rate');}
+                        $reservation=$budget->reserve();if(is_wp_error($reservation)){return $reservation;}
                         try{$raw=bin2hex(random_bytes(32));}catch(\Exception $e){return $this->error('local_write');}
                         $assert=$this->append($id,$list,$version,'assert','recorded',$g,0,'',$now,null);
                         if($assert<1||!$this->revoke($id,$list)){return $this->error('local_write');}
@@ -230,6 +238,6 @@ final class LocalConsent {
                 }
             }
             $done=$this->db->query('COMMIT')!==false;return $done?$result:$this->error('local_uncertain');
-        }finally{if($started&&!$done){$this->db->query('ROLLBACK');}$this->db->suppress_errors($p);}
+        }finally{if($started&&!$done){$this->db->query('ROLLBACK');}if($budget!==null){$budget->release();}$this->db->suppress_errors($p);}
     }
 }
