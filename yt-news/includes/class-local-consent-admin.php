@@ -40,6 +40,11 @@ final class LocalConsentAdmin {
           'legacy_storage'=>__('Legacy evidence storage is unavailable. Do not reset storage.','yt-news'),
           'legacy_withdrawn'=>__('Earlier withdrawal blocks imported consent. Only a fresh explicit confirmation can reopen this scope.','yt-news'),
           'legacy_conflict'=>__('A grant or different review already exists. No historical evidence was overwritten.','yt-news'),
+          'budget_ready'=>__('Consent request protection enabled.','yt-news'),
+          'budget_storage'=>__('Request protection is not ready. Existing consent and withdrawals are unaffected.','yt-news'),
+          'budget_busy'=>__('Another request is being processed. Try again shortly.','yt-news'),
+          'budget_site'=>__('Site confirmation request limit reached. Try again later.','yt-news'),
+          'budget_risk'=>__('Too many recent attempts. Wait before requesting or confirming again. Withdrawal remains available.','yt-news'),
           'local_ineligible'=>__('Choose a synthetic .invalid subscriber.','yt-news'),
           'local_scope'=>__('Subscriber is blocked, list unavailable, association removed or notice version changed.','yt-news'),
           'local_agree'=>__('Explicit agreement to the simulated notice and selected scope is required.','yt-news'),
@@ -48,7 +53,7 @@ final class LocalConsentAdmin {
           'local_expired'=>__('Token expired. Request a new one when allowed.','yt-news'),
           'local_uncertain'=>__('Write outcome uncertain. Inspect history before retrying.','yt-news'),
         ];
-        printf('<div class="notice %s"><p>%s</p></div>',in_array($code,['local_ready','pending','fixture_granted','already_granted','withdrawn','fixture_held','legacy_ready','legacy_reviewed'],true)?'notice-success':'notice-warning',esc_html($messages[$code]??__('Local consent operation not completed.','yt-news').' ('.$code.')'));
+        printf('<div class="notice %s"><p>%s</p></div>',in_array($code,['local_ready','pending','fixture_granted','already_granted','withdrawn','fixture_held','legacy_ready','legacy_reviewed','budget_ready'],true)?'notice-success':'notice-warning',esc_html($messages[$code]??__('Local consent operation not completed.','yt-news').' ('.$code.')'));
     }
     private function form(string $id,int $list,int $version,string $op): void {
         echo '<form method="post" action="'.esc_url($this->url($id)).'">';
@@ -72,10 +77,13 @@ final class LocalConsentAdmin {
         $issued=null;$issued_list=0;$issued_version=0;
         if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             $op=$this->field('op',$_POST);$list=$this->number($this->field('list_id',$_POST));$version=$this->number($this->field('version',$_POST));
-            if(!in_array($op,['request','confirm','withdraw','withdraw_all','hold','legacy_init','legacy_review'],true)||$list<0||$version<0){wp_die(esc_html__('Invalid action.','yt-news'),'', ['response'=>400]);}
+            if(!in_array($op,['request','confirm','withdraw','withdraw_all','hold','legacy_init','legacy_review','budget_init'],true)||$list<0||$version<0){wp_die(esc_html__('Invalid action.','yt-news'),'', ['response'=>400]);}
             $this->post('yt_news_local_'.$op.'_'.$id.'_'.$list.'_'.$version);
             if(in_array($op,['withdraw','withdraw_all'],true)&&$this->field('ack',$_POST)!=='yes'){wp_die(esc_html__('Confirm the scoped withdrawal first.','yt-news'),'', ['response'=>400]);}
-            if($op==='legacy_init'){
+            if($op==='budget_init'){
+                $r=$list===0&&$version===0?$this->service->initialize_budget():new \WP_Error('budget_storage');
+                if($r===true){$r=['state'=>'budget_ready'];}
+            }elseif($op==='legacy_init'){
                 $r=$list===0&&$version===0?$this->service->initialize_legacy():new \WP_Error('legacy_invalid');
                 if($r===true){$r=['state'=>'legacy_ready'];}
             }elseif($op==='legacy_review'){
@@ -119,6 +127,12 @@ final class LocalConsentAdmin {
             echo '<p>'.esc_html__('Existing suppression has no classified fixture reason. It remains blocked.','yt-news').'</p>';
         }
         if(!$data['choices']){echo '<p>'.esc_html__('First associate one or more active test lists with published notices.','yt-news').'</p>';}
+        if($data['status']==='unverified'&&$data['choices']&&$data['budget_status']!=='ready'){
+            echo '<h3>'.esc_html__('Consent request protection','yt-news').'</h3>';
+            if($data['budget_status']==='uninitialized'){
+                $this->form($id,0,0,'budget_init');submit_button(__('Enable request protection','yt-news'),'secondary');echo '</form>';
+            }else{echo '<p>'.esc_html__('Request protection is blocked. New requests and confirmations are unavailable; withdrawal remains available.','yt-news').'</p>';}
+        }
         if($data['legacy_ready']!=='ready'&&$data['status']==='unverified'&&$data['choices']){
             echo '<h3>'.esc_html__('Review existing consent','yt-news').'</h3>';
             if($data['legacy_ready']==='uninitialized'){
@@ -131,6 +145,7 @@ final class LocalConsentAdmin {
             if($l['available']){
                 echo '<p>'.nl2br(esc_html($l['notice'])).'</p>';
                 if(!$l['fixture_granted']){
+                    if($data['budget_status']==='ready'){
                     $this->form($id,$list,$version,'request');
                     echo '<label><input type="checkbox" name="ack" value="yes" required> '.esc_html__('Simulate agreeing to this notice and explicitly requesting or resuming only this selected list.','yt-news').'</label>';
                     submit_button(__('Request (inert capture)','yt-news'),'secondary');echo '</form>';
@@ -139,12 +154,13 @@ final class LocalConsentAdmin {
                         printf('<label for="yt-local-confirm-%d">%s #%d</label><br><input id="yt-local-confirm-%d" name="token" class="regular-text code" type="text" maxlength="64" required autocomplete="off">',(int)$h['id'],esc_html__('Paste token for intent','yt-news'),(int)$h['id'],(int)$h['id']);
                         submit_button(__('Confirm fixture scope','yt-news'));echo '</form>';
                     }
+                    }
                     if($data['legacy_ready']==='ready'&&(int)$l['generation']===0){
                         echo '<details><summary>'.esc_html__('Review existing consent (test)','yt-news').'</summary>';
                         $this->form($id,$list,$version,'legacy_review');
                         echo '<p>'.esc_html__('For a previously verified opt-in matching this exact notice. Use fictional evidence only. A plain import is not consent.','yt-news').'</p>';
                         printf('<p><label for="yt-legacy-source-%1$d">%2$s</label> <select id="yt-legacy-source-%1$d" name="legacy_source" required><option value="">%3$s</option><option value="newsletter_export">%4$s</option><option value="controller_record">%5$s</option></select></p>',$list,esc_html__('Evidence source','yt-news'),esc_html__('Choose source','yt-news'),esc_html__('Previous newsletter system','yt-news'),esc_html__('Controller record','yt-news'));
-                        printf('<p><label for="yt-legacy-ref-%1$d">%2$s</label> <input id="yt-legacy-ref-%1$d" name="legacy_ref" class="regular-text" maxlength="64" required placeholder="TEST-001"></p>',$list,esc_html__('Synthetic evidence reference','yt-news'));
+                        printf('<p><label for="yt-legacy-ref-%1$d">%2$s</label> <input id="yt-legacy-ref-%1$d" name="legacy_ref" class="regular-text" maxlength="64" required pattern="TEST-[A-Z0-9_\-]{1,59}" aria-describedby="yt-legacy-ref-help-%1$d" placeholder="TEST-001"><br><span id="yt-legacy-ref-help-%1$d" class="description">%3$s</span></p>',$list,esc_html__('Synthetic evidence reference','yt-news'),esc_html__('Start with TEST- followed by uppercase letters, digits, hyphens or underscores, e.g. TEST-001.','yt-news'));
                         printf('<p><label for="yt-legacy-date-%1$d">%2$s</label> <input id="yt-legacy-date-%1$d" name="legacy_verified" type="datetime-local" required max="%3$s"></p>',$list,esc_html__('Original verified opt-in (UTC)','yt-news'),esc_attr(gmdate('Y-m-d\TH:i')));
                         echo '<p><label><input type="checkbox" name="ack" value="yes" required> '.esc_html__('I confirm this simulated evidence documents a verified opt-in for this exact list and notice version.','yt-news').'</label></p>';
                         submit_button(__('Record reviewed evidence','yt-news'),'secondary');echo '</form></details>';
