@@ -143,12 +143,14 @@ final class PrivacyRequests {
     public function action(string $op,string $subject,string $request='',bool $ack=false){
         $kind='export';
         if(in_array($op,['create_rectify','verify_rectify','cancel_rectify'],true)){$kind='rectify';$op=substr($op,0,-8);}
+        elseif(in_array($op,['create_erase','verify_erase','cancel_erase'],true)){$kind='erase';$op=substr($op,0,-6);}
         if($this->status()!=='ready'||!Subscribers::valid_id($subject)||!in_array($op,['create','verify','cancel','consume'],true)||($op!=='create'&&!Subscribers::valid_id($request))){return $this->error('request_storage');}
         if($op==='verify'&&!$ack){return $this->error('request_verify');}
         $p=$this->db->suppress_errors(true);$started=false;$done=false;
         try{if($this->db->query('START TRANSACTION')===false){return $this->error('request_storage');}$started=true;
             $r=$this->subject($subject,true);if(!$this->valid_subject($r)||$this->db->last_error!==''){return $this->error('request_subject');}
             if($kind==='rectify'&&$op!=='cancel'&&$r['status']!=='unverified'){return $this->error('rectify_blocked');}
+            if($kind==='erase'&&$op!=='cancel'&&$r['status']!=='suppressed'){return $this->error('erase_blocked');}
             $now=gmdate('Y-m-d H:i:s');$uid=get_current_user_id();
             if($op==='create'){
                 $old=$this->db->get_row($this->db->prepare('SELECT id FROM `'.$this->table.'` WHERE subscriber_id=%s AND owner_id=%d AND kind=%s AND status IN (%s,%s) AND expires_at>%s ORDER BY created_at DESC LIMIT 1',$subject,$uid,$kind,'pending','verified',$now),ARRAY_A);
@@ -158,17 +160,17 @@ final class PrivacyRequests {
                     if($count===null||$this->db->last_error!==''||(int)$count>=100){return $this->error('request_limit');}
                     if(!$this->insert(wp_generate_uuid4(),$subject,$r['canonical_key'],$now,$kind)){return $this->error('request_storage');}
                 }
-                $result=['state'=>$kind==='rectify'?'rectify_created':'request_created'];
+                $result=['state'=>match($kind){'rectify'=>'rectify_created','erase'=>'erase_created',default=>'request_created'}];
             }else{
                 $row=$this->db->get_row($this->db->prepare('SELECT * FROM `'.$this->table.'` WHERE id=%s AND subscriber_id=%s AND owner_id=%d AND kind=%s FOR UPDATE',$request,$subject,$uid,$kind),ARRAY_A);
                 if(!is_array($row)||$this->db->last_error!==''||!hash_equals($r['canonical_key'],$row['subject_key'])||!in_array($row['status'],['pending','verified'],true)||$row['expires_at']<=$now){return $this->error('request_unavailable');}
                 if($op==='verify'){
                     if($row['status']==='pending'&&$this->db->update($this->table,['status'=>'verified','verified_at'=>$now,'expires_at'=>gmdate('Y-m-d H:i:s',time()+self::WINDOW)],['id'=>$request,'status'=>'pending'],['%s','%s','%s'],['%s','%s'])!==1){return $this->error('request_storage');}
-                    $result=['state'=>$kind==='rectify'?'rectify_verified':'request_verified'];
+                    $result=['state'=>match($kind){'rectify'=>'rectify_verified','erase'=>'erase_verified',default=>'request_verified'}];
                 }elseif($op==='cancel'){
                     if($this->db->update($this->table,['status'=>'cancelled','closed_at'=>$now,'subject_key'=>''],['id'=>$request,'status'=>$row['status']],['%s','%s','%s'],['%s','%s'])!==1){return $this->error('request_storage');}$result=['state'=>'request_cancelled'];
                 }else{
-                    if($row['status']!=='verified'||$row['verified_at']===null){return $this->error('request_verify');}
+                    if($kind!=='export'||$row['status']!=='verified'||$row['verified_at']===null){return $this->error('request_verify');}
                     if($this->db->update($this->table,['status'=>'consumed','closed_at'=>$now,'subject_key'=>''],['id'=>$request,'status'=>'verified'],['%s','%s','%s'],['%s','%s'])!==1){return $this->error('request_storage');}
                     $result=['state'=>'request_consumed','key'=>$r['canonical_key']];
                 }
