@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: YT News
- * Description: Newsletter administration for WordPress and YOOtheme. M01e development build; sending disabled.
- * Version: 0.1.0-alpha.6
+ * Description: Newsletter administration for WordPress and YOOtheme. M01f development build; sending disabled.
+ * Version: 0.1.0-alpha.7
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -20,6 +20,8 @@ require_once __DIR__ . '/includes/class-subscribers.php';
 require_once __DIR__ . '/includes/class-subscriber-admin.php';
 require_once __DIR__ . '/includes/class-purpose-import.php';
 require_once __DIR__ . '/includes/class-purpose-import-admin.php';
+require_once __DIR__ . '/includes/class-consent-test.php';
+require_once __DIR__ . '/includes/class-consent-test-admin.php';
 
 register_activation_hook(__FILE__, [Foundation::class, 'activate']);
 register_deactivation_hook(__FILE__, [Foundation::class, 'deactivate']);
@@ -32,7 +34,9 @@ add_action('plugins_loaded', static function (): void {
         (new Admin($foundation))->register();
         $subscribers = new Subscribers($wpdb, $foundation);
         (new SubscriberAdmin($subscribers))->register();
-        (new PurposeImportAdmin(new PurposeImport($wpdb, $subscribers)))->register();
+        $purpose = new PurposeImport($wpdb, $subscribers);
+        (new PurposeImportAdmin($purpose))->register();
+        (new ConsentTestAdmin(new ConsentTest($wpdb, $subscribers, $purpose)))->register();
     }
 });
 
