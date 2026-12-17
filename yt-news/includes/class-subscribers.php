@@ -154,6 +154,7 @@ final class Subscribers
             $result=$this->db->insert($this->people,['id'=>wp_generate_uuid4(),'email'=>$email,'canonical_key'=>$exact,'folded_key'=>$fold,'status'=>'unverified','created_at'=>$now,'updated_at'=>$now],['%s','%s','%s','%s','%s','%s','%s']);
             if ($result===1) { return true; }
             $row=$this->db->get_row($this->db->prepare('SELECT id,email,canonical_key,status FROM `'.$this->people.'` WHERE folded_key=%s',$fold),ARRAY_A);
+            if (is_array($row) && $row['status']==='suppressed') { return $this->error('subscriber_suppressed'); }
             if (is_array($row) && $row['email']===$email && $row['canonical_key']===$exact) { return $this->error('subscriber_exists'); }
             if (is_array($row) && strtolower($row['email'])===strtolower($email)) {
                 // Never merge case variants or mark them verified. Persist the ambiguity before reporting it.
@@ -182,13 +183,30 @@ final class Subscribers
         if (!$this->allowed() || !self::valid_id($id)) { return $this->error('not_ready'); }
         $previous=$this->db->suppress_errors(true);
         try {
-            $row=$this->db->get_row($this->db->prepare('SELECT id,email,status FROM `'.$this->people.'` WHERE id=%s',$id),ARRAY_A);
+            $row=$this->db->get_row($this->db->prepare('SELECT id,email,status,updated_at FROM `'.$this->people.'` WHERE id=%s',$id),ARRAY_A);
             if (!is_array($row)) { return $this->error('subscriber_read'); }
             $members=$this->db->get_results($this->db->prepare('SELECT m.list_id,m.status AS membership,l.title,l.status AS list_status FROM `'.$this->members.'` m LEFT JOIN `'.$this->lists.'` l ON l.id=m.list_id WHERE m.subscriber_id=%s ORDER BY m.list_id LIMIT 100',$id),ARRAY_A);
             if (!is_array($members) || $this->db->last_error!=='') { return $this->error('subscriber_read'); }
             $lists=$this->db->get_results('SELECT id,title FROM `'.$this->lists.'` WHERE status=\'active\' ORDER BY id DESC LIMIT 100',ARRAY_A);
             if (!is_array($members) || !is_array($lists) || $this->db->last_error!=='') { return $this->error('subscriber_read'); }
             return ['row'=>$row,'members'=>$members,'lists'=>$lists];
+        } finally { $this->db->suppress_errors($previous); }
+    }
+
+    /** Permanent local block for an existing record; never implies consent or sends email. */
+    public function suppress(string $id) {
+        if (!$this->allowed() || !self::valid_id($id)) { return $this->error('not_ready'); }
+        $previous=$this->db->suppress_errors(true);
+        try {
+            // A conditional atomic update cannot overwrite a suppression or unknown future state.
+            $changed=$this->db->query($this->db->prepare(
+                'UPDATE `'.$this->people.'` SET status=%s, updated_at=%s WHERE id=%s AND status IN (%s,%s)',
+                'suppressed',gmdate('Y-m-d H:i:s'),$id,'unverified','review'
+            ));
+            if ($changed===1) { return true; }
+            if ($changed===false || $this->db->last_error!=='') { return $this->error('suppression_uncertain'); }
+            $row=$this->db->get_row($this->db->prepare('SELECT status FROM `'.$this->people.'` WHERE id=%s',$id),ARRAY_A);
+            return is_array($row)&&$row['status']==='suppressed'&&$this->db->last_error==='' ? true : $this->error('suppression_blocked');
         } finally { $this->db->suppress_errors($previous); }
     }
 
