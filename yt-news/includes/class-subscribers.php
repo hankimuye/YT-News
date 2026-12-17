@@ -301,6 +301,74 @@ final class Subscribers
         }
     }
 
+    /** Conservative retention cleanup: only unused synthetic profiles, never consent or suppression history. */
+    private function unused_tables() {
+        $tables=[$this->members];
+        foreach([ConsentTest::privacy_table($this->db),LocalConsent::privacy_table($this->db),LegacyEvidence::privacy_table($this->db),PrivacyRequests::privacy_table($this->db)] as $table){
+            if($table===false){return false;}
+            if(is_string($table)){$tables[]=$table;}
+        }
+        foreach($tables as $table){if(strlen($table)>64||!preg_match('/^[A-Za-z0-9_]+$/D',$table)){return false;}}
+        return $tables;
+    }
+    private function unused_rows(array $tables,bool $lock) {
+        $cutoff=gmdate('Y-m-d H:i:s',time()-30*86400);
+        $sql='SELECT p.id,p.email,p.canonical_key,p.folded_key,p.created_at,p.updated_at FROM `'.$this->people.'` p WHERE p.status=%s AND LOWER(p.email) LIKE %s AND p.created_at<=%s AND p.updated_at<=%s';
+        foreach($tables as $table){$sql.=' AND NOT EXISTS (SELECT 1 FROM `'.$table.'` r WHERE r.subscriber_id=p.id)';}
+        $sql.=' ORDER BY p.created_at,p.id LIMIT 25'.($lock?' FOR UPDATE':'');
+        $rows=$this->db->get_results($this->db->prepare($sql,'unverified','%.invalid',$cutoff,$cutoff),ARRAY_A);
+        if(!is_array($rows)||$this->db->last_error!==''){return false;}
+        foreach($rows as $row){
+            if(!self::valid_id($row['id'])||!str_ends_with(strtolower($row['email']),'.invalid')||self::canonical($row['email'])!==$row['email']
+                ||!hash_equals(hash('sha256',$row['email']),$row['canonical_key'])||!hash_equals(hash('sha256',strtolower($row['email'])),$row['folded_key'])){return false;}
+        }
+        return $rows;
+    }
+    private function unused_revision(array $rows): string {
+        // Bind the reviewed batch to this administrator/site without including row data in the token.
+        return hash_hmac('sha256',serialize(['unused-v1',get_current_blog_id(),get_current_user_id(),$rows]),wp_salt('nonce'));
+    }
+    public function unused_preview() {
+        if(!Access::can(Access::SETUP)||!$this->privacy_allowed()){return $this->error('not_ready');}
+        $p=$this->db->suppress_errors(true);
+        try{
+            $tables=$this->unused_tables();
+            if($tables===false){return $this->error('unused_storage');}
+            $rows=$this->unused_rows($tables,false);
+            if($rows===false){return $this->error('unused_storage');}
+            return ['count'=>count($rows),'revision'=>$this->unused_revision($rows),'records'=>array_map(static fn(array $r):array=>['email'=>$r['email'],'updated_at'=>$r['updated_at']],$rows)];
+        }finally{$this->db->suppress_errors($p);}
+    }
+    public function cleanup_unused(string $revision,bool $ack) {
+        if(!Access::can(Access::SETUP)||!$this->privacy_allowed()||!$ack||!preg_match('/^[0-9a-f]{64}$/D',$revision)){return $this->error('not_ready');}
+        $p=$this->db->suppress_errors(true);$markers=new SuppressionKeys($this->db);$started=false;$done=false;
+        try{
+            if(!$markers->acquire()){return $this->error('marker_busy');}
+            if($markers->status()==='blocked'){return $this->error('marker_storage');}
+            $tables=$this->unused_tables();if($tables===false){return $this->error('unused_storage');}
+            if($this->db->query('START TRANSACTION')===false){return $this->error('unused_storage');}$started=true;
+            $rows=$this->unused_rows($tables,true);
+            if($rows===false){return $this->error('unused_storage');}
+            if(!hash_equals($this->unused_revision($rows),$revision)){return $this->error('unused_changed');}
+            // Owning services lock the parent before creating associations or evidence.
+            // Recheck every known store with current locking reads after parent locks are held.
+            $tables=$this->unused_tables();if($tables===false){return $this->error('unused_storage');}
+            foreach($rows as $row){
+                if($markers->match($row['email'])!==false){return $this->error('marker_storage');}
+                foreach($tables as $table){
+                    $found=$this->db->get_var($this->db->prepare('SELECT 1 FROM `'.$table.'` WHERE subscriber_id=%s LIMIT 1 FOR UPDATE',$row['id']));
+                    if($this->db->last_error!==''||$found!==null){return $this->error('unused_changed');}
+                }
+            }
+            foreach($rows as $row){
+                $n=$this->db->query($this->db->prepare('DELETE FROM `'.$this->people.'` WHERE id=%s AND status=%s AND canonical_key=%s AND folded_key=%s AND created_at=%s AND updated_at=%s',$row['id'],'unverified',$row['canonical_key'],$row['folded_key'],$row['created_at'],$row['updated_at']));
+                if($n!==1||$this->db->last_error!==''){return $this->error('unused_storage');}
+            }
+            $done=$this->db->query('COMMIT')!==false;
+            return $done?count($rows):$this->error('unused_uncertain');
+        }finally{if($started&&!$done){$this->db->query('ROLLBACK');}$markers->release();$this->db->suppress_errors($p);}
+    }
+
     /** Test-only minimization: replace both address-derived keys with keyed suppression and opaque sentinel. */
     public function erase_synthetic(string $id,string $request,bool $ack) {
         if (!$this->privacy_allowed() || !self::valid_id($id) || !self::valid_id($request) || !$ack) { return $this->error('not_ready'); }
