@@ -94,6 +94,7 @@ final class SubscriberAdmin
     private function notice(): void {
         $code=isset($_GET['yt_news_result']) && is_string($_GET['yt_news_result'])?sanitize_key(wp_unslash($_GET['yt_news_result'])):'';
         $messages=[
+            'rectified'=>__('Corrected test subscriber created. The old address is blocked. No lists or consent were transferred.','yt-news'),
             'subscriber_erased'=>__('Test address and list associations removed. A matching fingerprint remains to prevent re-import.','yt-news'),
             'privacy_read'=>__('Privacy export unavailable. No data downloaded.','yt-news'),
             'privacy_limit'=>__('Export exceeds the test limit; nothing downloaded.','yt-news'),
@@ -131,7 +132,7 @@ final class SubscriberAdmin
             'invalid_search'=>__('Invalid search.','yt-news'),
         ];
         if (isset($messages[$code])) {
-            $success=in_array($code,['sub_ready','sub_created','member_pending','member_removed','subscriber_blocked','subscriber_erased','marker_ready'],true);
+            $success=in_array($code,['sub_ready','sub_created','member_pending','member_removed','subscriber_blocked','subscriber_erased','marker_ready','rectified'],true);
             printf('<div class="notice %s is-dismissible"><p>%s%s</p></div>',$success?'notice-success':'notice-warning',esc_html($messages[$code]),$success?'':' ('.esc_html($code).')');
         }
     }
@@ -281,7 +282,7 @@ final class SubscriberAdmin
         $synthetic=$row['status']!=='erased' && is_string($row['email']) && str_ends_with(strtolower($row['email']),'.invalid');
         if (!$synthetic && $row['status']!=='erased') { return; }
         if ($synthetic && in_array($row['status'],['unverified','review','suppressed'],true)) {
-            echo '<section class="ytn-card"><h2>'.esc_html__('Export subscriber data','yt-news').'</h2><p>'.esc_html__('Create a test privacy request to download this subscriber’s data.','yt-news').'</p><a class="button button-primary" href="'.esc_url(add_query_arg(['page'=>'yt-news-privacy','subscriber'=>$id],admin_url('admin.php'))).'">'.esc_html__('Open privacy requests','yt-news').'</a></section>';
+            echo '<section class="ytn-card"><h2>'.esc_html__('Privacy requests','yt-news').'</h2><p>'.esc_html__('Export subscriber data or request an email correction for an unverified test address.','yt-news').'</p><a class="button button-primary" href="'.esc_url(add_query_arg(['page'=>'yt-news-privacy','subscriber'=>$id],admin_url('admin.php'))).'">'.esc_html__('Open privacy requests','yt-news').'</a></section>';
         }
         echo '<section class="ytn-card ytn-danger"><h2>'.esc_html__('Erase subscriber data','yt-news').'</h2>';
         if ($row['status']==='erased') {
