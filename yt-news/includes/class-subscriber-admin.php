@@ -14,6 +14,8 @@ final class SubscriberAdmin
         add_action('admin_post_yt_news_sub_create',[$this,'create']);
         add_action('admin_post_yt_news_sub_membership',[$this,'membership']);
         add_action('admin_post_yt_news_sub_suppress',[$this,'suppress']);
+        add_action('admin_post_yt_news_sub_export',[$this,'export']);
+        add_action('admin_post_yt_news_sub_erase',[$this,'erase']);
     }
     public function menu(): void {
         add_submenu_page('yt-news',__('Subscribers','yt-news'),__('Subscribers','yt-news'),Foundation::CAP,'yt-news-subscribers',[$this,'page']);
@@ -48,8 +50,32 @@ final class SubscriberAdmin
         if ($this->field('confirm_suppress')!=='yes') { wp_die(esc_html__('Confirm the global block first.','yt-news'),'', ['response'=>400]); }
         $this->redirect($this->service->suppress($id),'subscriber_blocked',$id);
     }
+    public function export(): void {
+        $id=$this->field('yt_news_subscriber');
+        if (!Subscribers::valid_id($id)) { wp_die(esc_html__('Invalid subscriber.','yt-news'),'', ['response'=>400]); }
+        $this->require_post('manage_options','yt_news_export_'.$id);
+        $data=$this->service->privacy_export($id);
+        if (is_wp_error($data)) { $this->redirect($data,'',$id); }
+        $json=wp_json_encode($data,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
+        if (!is_string($json)) { $this->redirect(new \WP_Error('privacy_read'),'',$id); }
+        if (headers_sent()) { wp_die(esc_html__('Export cannot be downloaded securely.','yt-news'),'', ['response'=>500]); }
+        nocache_headers();
+        header('Cache-Control: no-store, private, max-age=0');
+        header('Content-Type: application/json; charset=utf-8');
+        header('Content-Disposition: attachment; filename="yt-news-subscriber.json"');
+        header('X-Content-Type-Options: nosniff');
+        echo $json; exit;
+    }
+    public function erase(): void {
+        $id=$this->field('yt_news_subscriber');
+        if (!Subscribers::valid_id($id)) { wp_die(esc_html__('Invalid subscriber.','yt-news'),'', ['response'=>400]); }
+        $this->require_post('manage_options','yt_news_erase_'.$id);
+        if ($this->field('confirm_erase')!=='yes') { wp_die(esc_html__('Explicitly confirm removal of the test subscriber data.','yt-news'),'', ['response'=>400]); }
+        $this->redirect($this->service->erase_synthetic($id),'subscriber_erased',$id);
+    }
     private function status(string $status): string {
         return match($status) {
+            'erased'=>__('Address removed — re-import blocked','yt-news'),
             'suppressed'=>__('Suppressed — blocked from all lists','yt-news'),
             'review'=>__('Review required — not eligible','yt-news'),
             'unverified'=>__('Unverified — not eligible','yt-news'),
@@ -59,6 +85,12 @@ final class SubscriberAdmin
     private function notice(): void {
         $code=isset($_GET['yt_news_result']) && is_string($_GET['yt_news_result'])?sanitize_key(wp_unslash($_GET['yt_news_result'])):'';
         $messages=[
+            'subscriber_erased'=>__('Test address and list associations removed. A matching fingerprint remains to prevent re-import.','yt-news'),
+            'privacy_read'=>__('Privacy export unavailable. No data downloaded.','yt-news'),
+            'privacy_limit'=>__('Export exceeds the test limit; nothing downloaded.','yt-news'),
+            'privacy_write'=>__('Removal not confirmed. Inspect current state before retrying.','yt-news'),
+            'privacy_uncertain'=>__('Removal outcome uncertain. Inspect current state before retrying.','yt-news'),
+            'privacy_test_only'=>__('Removal is available only for already suppressed synthetic .invalid addresses.','yt-news'),
             'subscriber_blocked'=>__('Subscriber suppressed across all lists. Historic associations retained.','yt-news'),
             'subscriber_suppressed'=>__('This mailbox is globally suppressed; no new record or association was created.','yt-news'),
             'suppression_uncertain'=>__('Suppression write uncertain. Inspect subscriber status before retrying.','yt-news'),
@@ -85,7 +117,7 @@ final class SubscriberAdmin
             'invalid_search'=>__('Invalid search.','yt-news'),
         ];
         if (isset($messages[$code])) {
-            $success=in_array($code,['sub_ready','sub_created','member_pending','member_removed','subscriber_blocked'],true);
+            $success=in_array($code,['sub_ready','sub_created','member_pending','member_removed','subscriber_blocked','subscriber_erased'],true);
             printf('<div class="notice %s is-dismissible"><p>%s%s</p></div>',$success?'notice-success':'notice-warning',esc_html($messages[$code]),$success?'':' ('.esc_html($code).')');
         }
     }
@@ -124,7 +156,7 @@ final class SubscriberAdmin
         echo '<table class="widefat striped"><thead><tr><th>'.esc_html__('Email','yt-news').'</th><th>'.esc_html__('Status','yt-news').'</th><th>'.esc_html__('Action','yt-news').'</th></tr></thead><tbody>';
         foreach ($rows as $row) {
             $url=add_query_arg(['page'=>'yt-news-subscribers','subscriber'=>$row['id']],admin_url('admin.php'));
-            printf('<tr><td>%s</td><td>%s</td><td><a href="%s">%s</a></td></tr>',esc_html($row['email']),esc_html($this->status($row['status'])),esc_url($url),esc_html__('Manage subscriber','yt-news'));
+            printf('<tr><td>%s</td><td>%s</td><td><a href="%s">%s</a></td></tr>',esc_html($row['status']==='erased'?__('(address removed)','yt-news'):$row['email']),esc_html($this->status($row['status'])),esc_url($url),esc_html__('Manage subscriber','yt-news'));
         }
         echo '</tbody></table></div>';
     }
@@ -133,7 +165,7 @@ final class SubscriberAdmin
         $data=$this->service->detail($id);
         if (is_wp_error($data)) { echo '<p>'.esc_html($data->get_error_code()).'</p>';return; }
         $row=$data['row'];
-        echo '<h2>'.esc_html($row['email']).'</h2><p>'.esc_html($this->status($row['status'])).'</p>';
+        echo '<h2>'.esc_html($row['status']==='erased'?__('Address removed','yt-news'):$row['email']).'</h2><p>'.esc_html($this->status($row['status'])).'</p>';
         if ($row['status']==='unverified' && $data['lists']) {
             echo '<h3>'.esc_html__('Associate with active list','yt-news').'</h3>';
             $this->form('yt_news_sub_membership'); wp_nonce_field('yt_news_member_'.$id.'_add');
@@ -150,6 +182,20 @@ final class SubscriberAdmin
             submit_button(__('Suppress subscriber','yt-news'),'secondary'); echo '</form>';
         } elseif ($row['status']==='suppressed') {
             echo '<p>'.esc_html__('Suppressed since (UTC):','yt-news').' '.esc_html($row['updated_at']).'. '.esc_html__('No reactivation is available. All retained associations are blocked.','yt-news').'</p>';
+        }
+        if (current_user_can('manage_options')) {
+            echo '<h3>'.esc_html__('Local privacy tools','yt-news').'</h3><p>'.esc_html__('Download the current local subscriber record and all list associations. Keep the downloaded file private.','yt-news').'</p>';
+            $this->form('yt_news_sub_export'); wp_nonce_field('yt_news_export_'.$id);
+            echo '<input type="hidden" name="yt_news_subscriber" value="'.esc_attr($id).'">';
+            submit_button(__('Download subscriber data (JSON)','yt-news'),'secondary'); echo '</form>';
+            if ($row['status']==='suppressed' && str_ends_with(strtolower($row['email']),'.invalid')) {
+                echo '<p>'.esc_html__('Test only: irreversibly remove this synthetic address, its original timestamps and all list associations. A matching digest, record ID and removal timestamp remain to prevent re-import. This is not a full data-erasure workflow.','yt-news').'</p>';
+                $this->form('yt_news_sub_erase'); wp_nonce_field('yt_news_erase_'.$id);
+                echo '<input type="hidden" name="yt_news_subscriber" value="'.esc_attr($id).'"><label><input type="checkbox" name="confirm_erase" value="yes" required> '.esc_html__('I confirm removal of this synthetic record data.','yt-news').'</label>';
+                submit_button(__('Remove synthetic subscriber data','yt-news'),'secondary'); echo '</form>';
+            } elseif ($row['status']==='erased') {
+                echo '<p>'.esc_html__('Address and associations removed. A matching digest remains; it is not anonymous data.','yt-news').'</p>';
+            }
         }
         echo '<h3>'.esc_html__('List associations','yt-news').'</h3>';
         if (!$data['members']) { echo '<p>'.esc_html__('No associations.','yt-news').'</p>';return; }
