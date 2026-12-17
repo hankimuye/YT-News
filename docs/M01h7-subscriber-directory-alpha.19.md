@@ -1,0 +1,7 @@
+# M01h7 — subscriber directory (alpha.19)
+
+Owner requested continued implementation without intermediate test sequences. Prior alpha.15–18 runtime and keyed erasure checks remain open, not accepted or waived.
+
+Read-only audience directory: combined escaped email substring filter, allowlisted actual record status, numeric list filter via EXISTS on pending administrative associations, deterministic descending created_at/id order, 50 rows plus one lookahead and bounded OFFSET, 2,000 pages max. Pending associations may belong to blocked subscribers, removed associations excluded; no delivery or consent inference. Direct View subscribers links in Mailing Lists screen with numeric ID only. Search email and filters in nonce-checked POST, including page navigation; no e-mail in URLs. Capability and readiness checked in UI/service. List choices limited to latest 100 plus explicitly selected older list. Offset queries may shift during concurrent changes; scale, PHP runtime, malicious input and role/permission checks open. No schema change, audience writes, mail, external calls or new milestone. Main/Forms4YT unchanged, M02 locked.
+
+Source 59e863b15ecb374e16650739fe1851b8a8ba9b7c, ZIP SHA256 2bf5400bd313186a7d79c1f177f5156a106f58980527f10bc7095504beb3094e; 18 entries CRC/exact bytes, remote blobs matching 18/18. Static outbound-call scan only, PHP/WordPress/DB not available locally. Install on staging; no additional manual test requested at this time.
