@@ -51,7 +51,7 @@ final class Admin
 
     public function initialize(): void
     {
-        $this->require_post('manage_options', 'yt_news_initialize');
+        $this->require_post(Access::SETUP, 'yt_news_initialize');
         $result = $this->foundation->initialize();
         $this->redirect('yt-news', is_wp_error($result) ? 'failed' : 'initialized');
     }
@@ -137,7 +137,7 @@ final class Admin
 
     public function overview(): void
     {
-        if (!current_user_can('manage_options')) {
+        if (!Access::can(Access::SETUP)) {
             wp_die(esc_html__('Permission denied.', 'yt-news'), '', ['response' => 403]);
         }
         $checks = $this->foundation->platform();
@@ -148,7 +148,7 @@ final class Admin
         }
         echo '<div class="wrap"><h1>YT News</h1>';
         $this->notice();
-        echo '<p>' . esc_html__('Development build 0.1.0-alpha.20 — M01h8 activity overview', 'yt-news') . '</p>';
+        echo '<p>' . esc_html__('Development build 0.1.0-alpha.21 — M01i1 access boundaries', 'yt-news') . '</p>';
         echo '<div class="notice notice-info inline"><p>' . esc_html__('All email delivery is disabled. This build has no mailer, queue, subscriber verification or public subscription endpoint.', 'yt-news') . '</p></div>';
         echo '<h2>' . esc_html__('Platform readiness', 'yt-news') . '</h2><table class="widefat striped"><thead><tr>';
         foreach ([__('Component', 'yt-news'), __('Detected', 'yt-news'), __('Status', 'yt-news')] as $column) {
@@ -174,6 +174,17 @@ final class Admin
                 echo '<p><a class="button button-primary" href="' . esc_url(admin_url('admin.php?page=yt-news-lists')) . '">' . esc_html__('Manage mailing lists', 'yt-news') . '</a></p>';
             }
         }
+        echo '<h2>'.esc_html__('Your YT News access','yt-news').'</h2><table class="widefat striped" style="max-width:760px"><thead><tr><th scope="col">'.esc_html__('Area','yt-news').'</th><th scope="col">'.esc_html__('Permission','yt-news').'</th></tr></thead><tbody>';
+        foreach([
+            Access::AUDIENCE=>__('Mailing lists and subscribers','yt-news'),
+            Access::CONSENT=>__('Consent review','yt-news'),
+            Access::PRIVACY=>__('Privacy requests and removal','yt-news'),
+            Access::ACTIVITY=>__('Activity overview','yt-news'),
+            Access::SETUP=>__('Site setup','yt-news')
+        ] as $cap=>$label){
+            printf('<tr><th scope="row">%s</th><td>%s</td></tr>',esc_html($label),esc_html(Access::can($cap)?__('Allowed','yt-news'):__('Not allowed','yt-news')));
+        }
+        echo '</tbody></table><p class="description">'.esc_html__('These permissions reflect your current account. This update does not assign new roles or permissions.','yt-news').'</p>';
         echo '</div>';
     }
 
