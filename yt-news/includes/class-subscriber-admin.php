@@ -183,6 +183,9 @@ final class SubscriberAdmin
         } elseif ($row['status']==='suppressed') {
             echo '<p>'.esc_html__('Suppressed since (UTC):','yt-news').' '.esc_html($row['updated_at']).'. '.esc_html__('No reactivation is available. All retained associations are blocked.','yt-news').'</p>';
         }
+        if (current_user_can('manage_options') && $row['status']==='unverified' && str_ends_with(strtolower($row['email']),'.invalid')) {
+            echo '<h3>'.esc_html__('Test double opt-in','yt-news').'</h3><p><a class="button button-secondary" href="'.esc_url(add_query_arg(['page'=>'yt-news-consent-test','subscriber'=>$id],admin_url('admin.php'))).'">'.esc_html__('Open consent test','yt-news').'</a></p>';
+        }
         if (current_user_can('manage_options')) {
             echo '<h3>'.esc_html__('Local privacy tools','yt-news').'</h3><p>'.esc_html__('Download the current local subscriber record and all list associations. Keep the downloaded file private.','yt-news').'</p>';
             $this->form('yt_news_sub_export'); wp_nonce_field('yt_news_export_'.$id);
