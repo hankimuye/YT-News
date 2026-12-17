@@ -1,5 +1,5 @@
 === YT News ===
-Version: 0.1.0-alpha.26
+Version: 0.1.0-alpha.27
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
@@ -9,7 +9,7 @@ Install only on owner-confirmed isolated staging with recovery snapshot; no real
 No mailer, queue, public enrollment, actual consent, Forms4YT modification or YOOtheme code.
 Existing list and subscriber records are preserved; never reset their storage.
 
-1. Replace alpha.25 via WordPress ZIP upload. Confirm original lists/subscribers remain.
+1. Replace alpha.26 via WordPress ZIP upload. Confirm original lists/subscribers remain.
 2. YT News > Consent & Import > Initialize consent-purpose storage only if uninitialized. If not ready, report the diagnostic; no automatic recovery.
 3. Select an active list. The notice field is prefilled for new lists; edit as required, then save a synthetic plain-text notice, controller name and language.
 4. Save the same notice again: version unchanged. Change the notice: version increases. Read-only history shows the original version.
@@ -62,3 +62,5 @@ Alpha.24: Privacy overview adds review counts for synthetic unverified addresses
 Alpha.25: Verified synthetic erasure request replaces the old direct erasure endpoint. For a blocked .invalid record, create and review an erasure request in Privacy, then explicitly confirm removal with the protected suppression key ready. Request is owner/subject/kind bound, single use and expires after 24 hours; authorization checked under the marker lock and same transaction as erasure. Only successful removal consumes that request; other open requests cancelled, identity references cleared, keyed suppression marker preserved. Activity shows erasure status. No schema change, actual identity verification, automatic removal or mail. Runtime, recovery and legal hold qualification remain open.
 
 Alpha.26: WordPress-native delegated access. Existing administrator access preserved (manage_options plus audience for restricted areas). No roles/users automatically changed; optional capabilities may be deliberately assigned using existing WP capability management. yt_news_read_status grants minimal dashboard; yt_news_view_activity grants redacted activity independently; yt_news_manage_audience grants lists/subscribers/import; yt_news_review_consent and yt_news_manage_privacy each also require audience. Delegates need read. Dashboard navigation respects capability and hides setup information for delegates. Site setup, diagnostics, private key creation/location and direct development export remain administrator-only (plus relevant existing capability). Delegated privacy export must use the scoped verified test request. Multisite and anonymous access denied for News mapped capabilities. No role assignment UI, real mail or schema change; role/nonce/revocation runtime tests pending.
+
+Alpha.27: Administrator-only preview and explicit bounded cleanup of unused unverified synthetic .invalid profiles at least 30 days old and unchanged. Up to 25, no list association (including removed), consent/test/legacy history or privacy request history in any known store. Private preview shows only the selected synthetic addresses and last update; no identifiers or address data in the submitted revision; user/site-bound signed revision, nonce and explicit acknowledgement. Existing marker lock, parent row locks and current reference rechecks protect against concurrent mutations; changed candidates reject the batch. No suppression marker is created for unused profiles, and a later deliberate add can create a fresh unverified record. Existing blocks/erased records/review-required records never targeted, key state inconsistency blocks cleanup. No automatic cleanup, mail or schema change. Full retention, holds, backup, concurrency and runtime testing pending.
