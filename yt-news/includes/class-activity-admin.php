@@ -41,6 +41,7 @@ final class ActivityAdmin
         return match($kind){
             'export'=>__('Data export request','yt-news'),
             'rectify'=>__('Email correction request','yt-news'),
+            'erase'=>__('Test erasure request','yt-news'),
             default=>__('Unrecognized request','yt-news')
         };
     }
@@ -86,7 +87,7 @@ final class ActivityAdmin
                 'privacy'=>$this->privacy_label((string)$row['kind']),
                 default=>__('Double opt-in test','yt-news')
             };
-            printf('<tr><td>%s</td><td>%s</td><td>%s</td></tr>',esc_html($label),esc_html($this->date_label($row['recorded_at'])),esc_html($type==='privacy'&&$state==='consumed'&&$row['kind']==='rectify'?__('Correction completed','yt-news'):$this->status_label($state)));
+            printf('<tr><td>%s</td><td>%s</td><td>%s</td></tr>',esc_html($label),esc_html($this->date_label($row['recorded_at'])),esc_html($type==='privacy'&&$state==='consumed'&&$row['kind']==='rectify'?__('Correction completed','yt-news'):($type==='privacy'&&$state==='consumed'&&$row['kind']==='erase'?__('Erasure completed','yt-news'):$this->status_label($state))));
         }
         echo '</tbody></table></section>';
     }
