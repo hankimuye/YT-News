@@ -1,0 +1,73 @@
+<?php
+namespace YTNews;
+if (!defined('ABSPATH')) { exit; }
+
+final class PrivacyAdmin {
+    public function __construct(private PrivacyRequests $requests,private Subscribers $sub){}
+    private function allowed(): bool {return current_user_can('manage_options')&&current_user_can(Foundation::CAP);}
+    public function register(): void {add_action('admin_menu',[$this,'menu'],50);add_action('admin_post_yt_news_privacy_request',[$this,'post']);}
+    public function menu(): void {
+        if(!$this->allowed()){return;}$hook=add_submenu_page('yt-news',__('Privacy','yt-news'),__('Privacy','yt-news'),Foundation::CAP,'yt-news-privacy',[$this,'page']);
+        if(is_string($hook)){add_action('load-'.$hook,static function(): void {nocache_headers();header('Cache-Control: no-store, private, max-age=0');});}
+    }
+    private function field(string $name,array $src): string {return isset($src[$name])&&is_string($src[$name])?wp_unslash($src[$name]):'';}
+    private function url(string $subject): string {return add_query_arg(['page'=>'yt-news-privacy','subscriber'=>$subject],admin_url('admin.php'));}
+    private function redirect(string $subject,string $code): void {wp_safe_redirect(add_query_arg('yt_news_result',$code,$this->url($subject)));exit;}
+    private function hidden(string $name,string $v): void {printf('<input type="hidden" name="%s" value="%s">',esc_attr($name),esc_attr($v));}
+    private function form(string $op,string $subject,string $request=''): void {
+        echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'">';$this->hidden('action','yt_news_privacy_request');$this->hidden('op',$op);$this->hidden('subscriber',$subject);$this->hidden('request',$request);wp_nonce_field('yt_news_privacy_'.$op.'_'.$subject.'_'.$request);
+    }
+    public function post(): void {
+        if(!$this->allowed()||($_SERVER['REQUEST_METHOD']??'')!=='POST'){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
+        $op=$this->field('op',$_POST);$subject=$this->field('subscriber',$_POST);$request=$this->field('request',$_POST);
+        if(!Subscribers::valid_id($subject)||!in_array($op,['init','create','verify','cancel','consume'],true)||(in_array($op,['init','create'],true)?$request!=='':!Subscribers::valid_id($request))){wp_die(esc_html__('Invalid request.','yt-news'),'', ['response'=>400]);}
+        check_admin_referer('yt_news_privacy_'.$op.'_'.$subject.'_'.$request);
+        if($op==='init'){$r=$this->requests->initialize();$this->redirect($subject,is_wp_error($r)?$r->get_error_code():'request_ready');}
+        if($op==='consume'&&headers_sent()){wp_die(esc_html__('Export cannot be downloaded securely.','yt-news'),'', ['response'=>500]);}
+        $r=$this->requests->action($op,$subject,$request,$this->field('ack',$_POST)==='yes');
+        if(is_wp_error($r)){$this->redirect($subject,$r->get_error_code());}
+        if($op!=='consume'){$this->redirect($subject,$r['state']);}
+        // One-time authorization is committed before the scoped snapshot. A failed transfer cannot be replayed.
+        $data=$this->sub->privacy_export($subject,$r['key']);if(is_wp_error($data)){$this->redirect($subject,'request_export_failed');}
+        $json=wp_json_encode($data,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);if(!is_string($json)||headers_sent()){wp_die(esc_html__('Export could not be generated. Create another request if needed.','yt-news'),'', ['response'=>500]);}
+        nocache_headers();header('Cache-Control: no-store, private, max-age=0');header('Content-Type: application/json; charset=utf-8');header('Content-Disposition: attachment; filename="yt-news-verified-test-export.json"');header('X-Content-Type-Options: nosniff');echo $json;exit;
+    }
+    private function message(string $code): void {
+        if($code===''){return;}$m=[
+            'request_ready'=>__('Privacy request storage enabled.','yt-news'),
+            'request_created'=>__('Export request recorded. Verify the test identity to enable download.','yt-news'),
+            'request_verified'=>__('Test identity review recorded. One private download is available for 24 hours.','yt-news'),
+            'request_cancelled'=>__('Request cancelled.','yt-news'),
+            'request_storage'=>__('Privacy request storage unavailable. Do not reset existing tables.','yt-news'),
+            'request_subject'=>__('Select a synthetic subscriber that has not been erased.','yt-news'),
+            'request_verify'=>__('Explicit test identity verification is required.','yt-news'),
+            'request_unavailable'=>__('Request expired, used, cancelled, changed or belongs to another administrator.','yt-news'),
+            'request_export_failed'=>__('Export unavailable; one-time access was consumed. Create a new request only if needed.','yt-news'),
+            'request_uncertain'=>__('Write outcome uncertain. Inspect requests before retrying.','yt-news'),
+            'request_limit'=>__('This test subscriber has reached the stored request limit.','yt-news')];
+        printf('<div class="notice %s"><p>%s</p></div>',in_array($code,['request_ready','request_created','request_verified','request_cancelled'],true)?'notice-success':'notice-warning',esc_html($m[$code]??__('Privacy request could not be completed.','yt-news')));
+    }
+    public function page(): void {
+        if(!$this->allowed()){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
+        $subject=$this->field('subscriber',$_GET);echo '<div class="wrap"><h1>'.esc_html__('Privacy requests','yt-news').'</h1><p>'.esc_html__('Development only. Test identity review does not verify a real person. No public links or email.','yt-news').'</p>';
+        $this->message(sanitize_key($this->field('yt_news_result',$_GET)));
+        if(!Subscribers::valid_id($subject)){echo '<p><a href="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'">'.esc_html__('Choose a subscriber','yt-news').'</a></p></div>';return;}
+        echo '<p><a href="'.esc_url(add_query_arg(['page'=>'yt-news-subscribers','subscriber'=>$subject],admin_url('admin.php'))).'">'.esc_html__('Back to subscriber','yt-news').'</a></p>';
+        $d=$this->requests->inspect($subject);if(is_wp_error($d)){$this->message($d->get_error_code());echo '</div>';return;}
+        echo '<h2>'.esc_html($d['email']).'</h2>';
+        if($d['storage']!=='ready'){
+            if($d['storage']==='uninitialized'){$this->form('init',$subject);submit_button(__('Enable privacy requests','yt-news'));echo '</form>';}else{$this->message('request_storage');}echo '</div>';return;
+        }
+        $this->form('create',$subject);submit_button(__('Create data export request','yt-news'));echo '</form>';
+        if(!$d['rows']){echo '<p>'.esc_html__('No privacy requests yet.','yt-news').'</p></div>';return;}
+        echo '<h3>'.esc_html__('Export requests','yt-news').'</h3><table class="widefat striped"><thead><tr><th>'.esc_html__('Created (UTC)','yt-news').'</th><th>'.esc_html__('Status','yt-news').'</th><th>'.esc_html__('Expires (UTC)','yt-news').'</th><th>'.esc_html__('Action','yt-news').'</th></tr></thead><tbody>';
+        $labels=['pending'=>__('Awaiting test identity review','yt-news'),'verified'=>__('Ready to download','yt-news'),'cancelled'=>__('Cancelled','yt-news'),'consumed'=>__('Download authorization consumed','yt-news'),'expired'=>__('Expired','yt-news')];$now=gmdate('Y-m-d H:i:s');
+        foreach($d['rows'] as $r){$state=in_array($r['status'],['pending','verified'],true)&&$r['expires_at']<=$now?'expired':$r['status'];printf('<tr><td>%s</td><td>%s</td><td>%s</td><td>',esc_html($r['created_at']),esc_html($labels[$state]??__('Unavailable','yt-news')),esc_html($r['expires_at']));
+            if((int)$r['owner_id']===get_current_user_id()&&in_array($state,['pending','verified'],true)){
+                if($state==='pending'){$this->form('verify',$subject,$r['id']);echo '<label><input type="checkbox" name="ack" value="yes" required> '.esc_html__('I confirm simulated verification of this test identity.','yt-news').'</label>';submit_button(__('Verify test request','yt-news'),'secondary','submit',false);echo '</form>';}
+                else{$this->form('consume',$subject,$r['id']);submit_button(__('Download private JSON (once)','yt-news'),'primary','submit',false);echo '</form>';}
+                $this->form('cancel',$subject,$r['id']);submit_button(__('Cancel request','yt-news'),'secondary small','submit',false);echo '</form>';
+            }else{echo '—';}echo '</td></tr>';
+        }echo '</tbody></table></div>';
+    }
+}
