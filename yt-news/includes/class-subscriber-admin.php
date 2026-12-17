@@ -98,6 +98,7 @@ final class SubscriberAdmin
             'sub_ready'=>__('Subscriber tables initialized and rollback verified.','yt-news'),
             'sub_created'=>__('Subscriber recorded as unverified. No consent or email was created.','yt-news'),
             'subscriber_exists'=>__('This exact mailbox is already recorded; no duplicate was created.','yt-news'),
+            'synthetic_only'=>__('Development only: enter a synthetic address ending in .invalid.','yt-news'),
             'invalid_email'=>__('Enter a conventional single mailbox address, using an ASCII domain (or its A-label).','yt-news'),
             'case_collision'=>__('A local-part case variant conflicts with an existing mailbox. Existing record marked for review; no duplicate created.','yt-news'),
             'member_pending'=>__('Pending list association recorded. It grants no consent.','yt-news'),
@@ -182,6 +183,9 @@ final class SubscriberAdmin
             submit_button(__('Suppress subscriber','yt-news'),'secondary'); echo '</form>';
         } elseif ($row['status']==='suppressed') {
             echo '<p>'.esc_html__('Suppressed since (UTC):','yt-news').' '.esc_html($row['updated_at']).'. '.esc_html__('No reactivation is available. All retained associations are blocked.','yt-news').'</p>';
+        }
+        if (current_user_can('manage_options') && in_array($row['status'],['unverified','review','suppressed'],true) && str_ends_with(strtolower($row['email']),'.invalid')) {
+            echo '<h3>'.esc_html__('Local consent lifecycle','yt-news').'</h3><p><a class="button button-secondary" href="'.esc_url(add_query_arg(['page'=>'yt-news-local-consent','subscriber'=>$id],admin_url('admin.php'))).'">'.esc_html__('Open local consent','yt-news').'</a></p>';
         }
         if (current_user_can('manage_options') && $row['status']==='unverified' && str_ends_with(strtolower($row['email']),'.invalid')) {
             echo '<h3>'.esc_html__('Test double opt-in','yt-news').'</h3><p><a class="button button-secondary" href="'.esc_url(add_query_arg(['page'=>'yt-news-consent-test','subscriber'=>$id],admin_url('admin.php'))).'">'.esc_html__('Open consent test','yt-news').'</a></p>';
