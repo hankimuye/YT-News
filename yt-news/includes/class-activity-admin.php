@@ -3,13 +3,50 @@ namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
 
-/** Read-only, redacted view of existing synthetic workflow records, not an immutable audit log. */
+/** Redacted workflow history and restricted privacy journal setup. */
 final class ActivityAdmin
 {
     const LIMIT=50;
     public function __construct(private $db,private Subscribers $sub){}
     private function allowed(): bool { return Access::can(Access::ACTIVITY); }
-    public function register(): void {add_action('admin_menu',[$this,'menu'],60);}
+    public function register(): void {
+        add_action('admin_menu',[$this,'menu'],60);
+        add_action('admin_post_yt_news_audit_init',[$this,'initialize']);
+    }
+    public function initialize(): void {
+        if(!$this->allowed()||!Access::can(Access::SETUP)||!Access::can(Access::PRIVACY)){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
+        if(($_SERVER['REQUEST_METHOD']??'')!=='POST'){wp_die(esc_html__('Invalid request.','yt-news'),'', ['response'=>405]);}
+        check_admin_referer('yt_news_audit_init');
+        $ok=$this->sub->readiness()['ready']&&AuditTrail::initialize($this->db);
+        wp_safe_redirect(add_query_arg(['page'=>'yt-news-activity','journal'=>$ok?'ready':'blocked'],admin_url('admin.php')));exit;
+    }
+    private function journal(): void {
+        $state=AuditTrail::status($this->db);
+        echo '<section style="background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Privacy journal','yt-news').'</h2>';
+        echo '<p>'.esc_html__('Records completed test erasures, email corrections and batches of unused test profiles removed. No subscriber addresses or tokens are recorded here.','yt-news').'</p>';
+        if(isset($_GET['journal'])&&$_GET['journal']==='blocked'){echo '<p style="color:#b32d2e">'.esc_html__('The journal could not be enabled. Check storage readiness before retrying.','yt-news').'</p>';}
+        if($state==='uninitialized'){
+            echo '<p><strong>'.esc_html__('Not enabled','yt-news').'</strong> — '.esc_html__('Enable once before performing these three privacy operations.','yt-news').'</p>';
+            if(Access::can(Access::SETUP)&&Access::can(Access::PRIVACY)){
+                echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="yt_news_audit_init">';
+                wp_nonce_field('yt_news_audit_init');submit_button(__('Enable privacy journal','yt-news'),'primary','submit',false);echo '</form>';
+            }
+        }elseif($state==='blocked'){
+            echo '<p><strong>'.esc_html__('Journal unavailable.','yt-news').'</strong> '.esc_html__('Do not reset existing storage. Contact the site administrator.','yt-news').'</p>';
+        }else{
+            echo '<p><strong>'.esc_html__('Enabled','yt-news').'</strong></p>';
+            $rows=AuditTrail::recent($this->db);
+            if($rows===false){echo '<p>'.esc_html__('Journal entries unavailable.','yt-news').'</p>';}
+            elseif(!$rows){echo '<p>'.esc_html__('No completed operations recorded yet.','yt-news').'</p>';}
+            else{
+                $labels=['test_erasure'=>__('Test data erased','yt-news'),'test_correction'=>__('Test email corrected','yt-news'),'unused_cleanup'=>__('Unused test profiles removed','yt-news')];
+                echo '<table class="widefat striped"><thead><tr><th>'.esc_html__('Completed operation','yt-news').'</th><th>'.esc_html__('Recorded (UTC)','yt-news').'</th><th>'.esc_html__('Records','yt-news').'</th></tr></thead><tbody>';
+                foreach($rows as $row){printf('<tr><td>%s</td><td>%s</td><td>%s</td></tr>',esc_html($labels[$row['action']]??__('Unrecognized operation','yt-news')),esc_html($this->date_label($row['recorded_at'])),esc_html(number_format_i18n((int)$row['record_count'])));}
+                echo '</tbody></table>';
+            }
+        }
+        echo '</section>';
+    }
     public function menu(): void {
         if(!$this->allowed()){return;}
         $hook=add_submenu_page('yt-news',__('Activity','yt-news'),__('Activity','yt-news'),Access::ACTIVITY,'yt-news-activity',[$this,'page']);
@@ -93,11 +130,12 @@ final class ActivityAdmin
     }
     public function page(): void {
         if(!$this->allowed()){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
-        echo '<div class="wrap"><h1>'.esc_html__('Activity','yt-news').'</h1><p>'.esc_html__('Recent test activity, without subscriber identities. This is a view of existing records, not a complete audit trail.','yt-news').'</p>';
+        echo '<div class="wrap"><h1>'.esc_html__('Activity','yt-news').'</h1><p>'.esc_html__('Recent test activity and completed privacy operations, without subscriber identities.','yt-news').'</p>';
         if(!$this->sub->readiness()['ready']){
             echo '<p>'.esc_html__('Subscriber storage is not ready.','yt-news').' <a href="'.esc_url(admin_url('admin.php?page=yt-news')).'">'.esc_html__('Overview','yt-news').'</a></p></div>';return;
         }
         echo '<div style="max-width:1100px">';
+        $this->journal();
         $this->section('local',__('Consent lifecycle','yt-news'),__('Latest 50 fixture events by creation order; statuses can change after the recorded time.','yt-news'));
         $this->section('privacy',__('Privacy requests','yt-news'),__('Latest 50 test requests by their most recent recorded lifecycle timestamp.','yt-news'));
         $this->section('test',__('Consent tests','yt-news'),__('Latest 50 test records by issue or confirmation time.','yt-news'));
