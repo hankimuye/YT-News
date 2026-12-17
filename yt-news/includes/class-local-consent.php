@@ -8,6 +8,7 @@ final class LocalConsent {
     const TTL=172800;
     const COOLDOWN=900;
     const DAILY=3;
+    const HOLD_REASONS=['objection','complaint','provider_hold','uncertain'];
     private $db; private Subscribers $sub; private PurposeImport $purpose;
     private string $table; private string $people; private string $members; private string $lists; private string $purposes;
     public function __construct($db, Subscribers $sub, PurposeImport $purpose) {
@@ -70,8 +71,14 @@ final class LocalConsent {
         return $r===null||$this->db->last_error!==''?null:(int)$r;
     }
     private function generation(string $id,int $list): ?int {
-        $a=$this->max_event($id,0,'withdraw_all');$b=$this->max_event($id,$list,'withdraw');
-        return $a===null||$b===null?null:max($a,$b);
+        $a=$this->max_event($id,0,'withdraw_all');$b=$this->max_event($id,$list,'withdraw');$h=$this->max_event($id,0,'hold');
+        return $a===null||$b===null||$h===null?null:max($a,$b,$h);
+    }
+    /** A hard fixture hold is permanent in this increment, even if a stale scope has a grant. */
+    private function hold_record(string $id) {
+        $r=$this->db->get_row($this->db->prepare('SELECT id,state FROM `'.$this->table.'` WHERE subscriber_id=%s AND list_id=0 AND kind=%s AND source=%s ORDER BY id DESC LIMIT 1',$id,'hold','fixture'),ARRAY_A);
+        if($this->db->last_error!==''||($r!==null&&(!is_array($r)||!in_array($r['state'],self::HOLD_REASONS,true)))){return $this->error('local_read');}
+        return $r;
     }
     private function scope(string $id,int $list,int $version): bool {
         $l=$this->db->get_row($this->db->prepare('SELECT status,purpose_version FROM `'.$this->lists.'` WHERE id=%d FOR UPDATE',$list),ARRAY_A);
@@ -93,15 +100,16 @@ final class LocalConsent {
             $options=$this->db->get_results($this->db->prepare('SELECT l.id,l.title,l.purpose_version,p.notice,l.status AS list_status,m.status AS association FROM `'.$this->members.'` m JOIN `'.$this->lists.'` l ON l.id=m.list_id LEFT JOIN `'.$this->purposes.'` p ON p.list_id=l.id AND p.version=l.purpose_version WHERE m.subscriber_id=%s ORDER BY l.id DESC LIMIT 100',$id),ARRAY_A);
             if(!is_array($options)||$this->db->last_error!==''){return $this->error('local_read');}
             $global=$this->max_event($id,0,'withdraw_all');if($global===null){return $this->error('local_read');}
+            $hold=$this->hold_record($id);if(is_wp_error($hold)){return $hold;}
             foreach($options as &$l){
                 $g=$this->generation($id,(int)$l['id']);if($g===null){return $this->error('local_read');}
                 $grant=$this->grant($id,(int)$l['id'],(int)$l['purpose_version'],$g);if($grant===null){return $this->error('local_read');}
-                $l['generation']=$g;$l['available']=$person['status']==='unverified'&&$l['list_status']==='active'&&$l['association']==='pending'&&$l['notice']!==null&&(int)$l['purpose_version']>0;
+                $l['generation']=$g;$l['available']=$hold===null&&$person['status']==='unverified'&&$l['list_status']==='active'&&$l['association']==='pending'&&$l['notice']!==null&&(int)$l['purpose_version']>0;
                 $l['fixture_granted']=$grant&&$l['available'];
             }unset($l);
             $history=$this->db->get_results($this->db->prepare('SELECT id,list_id,version,kind,state,source,generation,ref_id,created_at,expires_at FROM `'.$this->table.'` WHERE subscriber_id=%s ORDER BY id DESC LIMIT 100',$id),ARRAY_A);
             if(!is_array($history)||$this->db->last_error!==''){return $this->error('local_read');}
-            return ['email'=>$person['email'],'status'=>$person['status'],'choices'=>$options,'history'=>$history,'global'=>$global];
+            return ['email'=>$person['email'],'status'=>$person['status'],'choices'=>$options,'history'=>$history,'global'=>$global,'hold'=>$hold];
         }finally{$this->db->suppress_errors($p);}
     }
     private function revoke(string $id,int $list): bool {
@@ -110,8 +118,9 @@ final class LocalConsent {
         if($list>0){$sql.=' AND list_id=%d';$args[]=$list;}
         return $this->db->query($this->db->prepare($sql,...$args))!==false;
     }
-    public function action(string $op,string $id,int $list,int $version,bool $ack=false,string $token='',int $intent=0) {
-        if(!$this->allowed()||!Subscribers::valid_id($id)||!in_array($op,['request','confirm','withdraw','withdraw_all'],true)||($op==='withdraw_all'?$list!==0:$list<1)){return $this->error('not_ready');}
+    public function action(string $op,string $id,int $list,int $version,bool $ack=false,string $token='',int $intent=0,string $reason='') {
+        if(!$this->allowed()||!Subscribers::valid_id($id)||!in_array($op,['request','confirm','withdraw','withdraw_all','hold'],true)||(in_array($op,['withdraw_all','hold'],true)?$list!==0||$version!==0:$list<1)){return $this->error('not_ready');}
+        if($op==='hold'&&(!$ack||!in_array($reason,self::HOLD_REASONS,true))){return $this->error('local_hold_reason');}
         $p=$this->db->suppress_errors(true);$started=false;$done=false;
         try{
             if($this->db->query('START TRANSACTION')===false){return $this->error('local_write');}$started=true;
@@ -120,7 +129,22 @@ final class LocalConsent {
             if(!$this->synthetic($person)||$this->db->last_error!==''){return $this->error('local_ineligible');}
             $now=gmdate('Y-m-d H:i:s');
             $g=$this->generation($id,$list);if($g===null){return $this->error('local_read');}
-            if($op==='withdraw'||$op==='withdraw_all'){
+            $hold=$this->hold_record($id);if(is_wp_error($hold)){return $hold;}
+            if($op==='hold'){
+                if($hold!==null){
+                    // Repeated identical commands are safe; never silently replace the recorded reason.
+                    if($hold['state']!==$reason||$person['status']!=='suppressed'){return $this->error('local_hold_conflict');}
+                }else{
+                    // Do not retrospectively assign a reason to a pre-existing, unclassified block.
+                    if(!in_array($person['status'],['unverified','review'],true)){return $this->error('local_hold_conflict');}
+                    $test=ConsentTest::privacy_table($this->db);
+                    if($test===false){return $this->error('local_write');}
+                    if($this->db->update($this->people,['status'=>'suppressed','updated_at'=>$now],['id'=>$id,'status'=>$person['status']],['%s','%s'],['%s','%s'])!==1
+                        ||$this->append($id,0,0,'hold',$reason,$g,0,'',$now,null)<1||!$this->revoke($id,0)){return $this->error('local_write');}
+                    if(is_string($test)&&$this->db->query($this->db->prepare('UPDATE `'.$test.'` SET status=%s,token_digest=%s WHERE subscriber_id=%s AND status=%s','revoked',str_repeat('0',64),$id,'pending'))===false){return $this->error('local_write');}
+                }
+                $result=['state'=>'fixture_held'];
+            }elseif($op==='withdraw'||$op==='withdraw_all'){
                 if($list>0){
                     $m=$this->db->get_row($this->db->prepare('SELECT status FROM `'.$this->members.'` WHERE subscriber_id=%s AND list_id=%d FOR UPDATE',$id,$list),ARRAY_A);
                     if(!is_array($m)||$this->db->last_error!==''){return $this->error('local_scope');}
@@ -133,7 +157,7 @@ final class LocalConsent {
                 if($last===0||(int)$n>0){if($this->append($id,$list,0,$op,'recorded',$g,0,'',$now,null)<1||!$this->revoke($id,$list)){return $this->error('local_write');}}
                 $result=['state'=>'withdrawn'];
             }else{
-                if($person['status']!=='unverified'||$version<1||!$this->scope($id,$list,$version)){return $this->error('local_scope');}
+                if($hold!==null||$person['status']!=='unverified'||$version<1||!$this->scope($id,$list,$version)){return $this->error('local_scope');}
                 $granted=$this->grant($id,$list,$version,$g);if($granted===null){return $this->error('local_read');}
                 if($op==='request'){
                     if($granted){$result=['state'=>'already_granted'];}
