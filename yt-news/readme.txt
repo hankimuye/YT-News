@@ -1,15 +1,15 @@
 === YT News ===
-Version: 0.1.0-alpha.9
+Version: 0.1.0-alpha.10
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-DEVELOPMENT ONLY — M01g2a: reason-specific protective blocks on the existing synthetic local consent lifecycle.
+DEVELOPMENT ONLY — M01g2b: reviewed historical consent evidence for synthetic subscriber scopes.
 Install only on owner-confirmed isolated staging with recovery snapshot; no real addresses; email disabled. New subscriber entries and imports restricted to .invalid; existing records preserved.
 No mailer, queue, public enrollment, actual consent, Forms4YT modification or YOOtheme code.
 Existing list and subscriber records are preserved; never reset their storage.
 
-1. Replace alpha.8 via WordPress ZIP upload. Confirm original lists/subscribers remain.
+1. Replace alpha.9 via WordPress ZIP upload. Confirm original lists/subscribers remain.
 2. YT News > Consent & Import > Initialize consent-purpose storage only if uninitialized. If not ready, report the diagnostic; no automatic recovery.
 3. Select an active list. The notice field is prefilled for new lists; edit as required, then save a synthetic plain-text notice, controller name and language.
 4. Save the same notice again: version unchanged. Change the notice: version increases. Read-only history shows the original version.
@@ -28,3 +28,5 @@ The purpose, consent-test and new local consent ledger tables are independently 
 CSV preview expires after 30 minutes and is bound to the current user, site, list and notice version. Raw uploads are not retained by the plugin. Preview payload contains new addresses and must be treated as sensitive. No automatic import retry. PHP lint/runtime tests require a compatible environment; owner staging verification is required. Data preserved on deactivate/uninstall by default.
 
 Alpha.9: Open Local Consent on a fresh synthetic subscriber. Select a reason under Protective fixture block, explicitly acknowledge and record. The subscriber becomes suppressed, pending fixture tokens are revoked, old grants fenced, reason is retained in local_fixture_events (kind hold; state is the selected reason). Existing unclassified blocks remain unchanged. No automatic release or provider contact. Review and real evidence remain later work within M01.
+
+Alpha.10: On a fresh synthetic subscriber with a pending list association and published notice, open Local Consent. Enable legacy evidence review once. Under the list expand Review existing consent (test); choose a source, enter a TEST- reference and past UTC verification date/time; affirm that this fictional evidence is a verified opt-in for the selected notice. Record reviewed evidence. The list shows a fixture grant only. Prior withdrawal, hard blocks, notice/version changes and existing unrelated grants prevent admission. Historical evidence is retained separately in legacy_fixture_evidence and removed during synthetic erasure. Actual consent remains empty; no actual delivery. Do not downgrade.
