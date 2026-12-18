@@ -115,6 +115,12 @@ final class DiagnosticsAdmin
         echo '<table class="widefat striped"><thead><tr><th scope="col">'.esc_html__('Check','yt-news').'</th><th scope="col">'.esc_html__('Result','yt-news').'</th></tr></thead><tbody>';
         foreach($checks as $id=>$status){printf('<tr><th scope="row">%s</th><td><strong style="color:%s">%s</strong></td></tr>',esc_html($r['labels'][$id]),esc_attr($colors[$status]),esc_html($labels[$status]));}
         echo '</tbody></table><p>'.esc_html__('Not initialized means a feature has not been set up yet. A warning does not automatically repair or delete anything.','yt-news').'</p>';
+        if($checks['privacy_audit']==='not_initialized'&&Access::can(Access::ACTIVITY)){
+            echo '<p>'.esc_html__('Privacy journal is not enabled. Open Activity and select Enable privacy journal.','yt-news').' <a href="'.esc_url(admin_url('admin.php?page=yt-news-activity')).'">'.esc_html__('Open Activity','yt-news').'</a></p>';
+        }
+        if($checks['test_addresses_only']==='attention'){
+            echo '<p>'.esc_html__('At least one stored address does not end in .invalid. Keep existing records untouched and use only synthetic addresses for further testing.','yt-news').'</p>';
+        }
         echo '<p><a class="button" href="'.esc_url(admin_url('admin.php?page=yt-news-diagnostics')).'">'.esc_html__('Refresh checks','yt-news').'</a></p></div>';
         if(Access::can(Access::PRIVACY)){
             if(isset($_GET['inventory'])&&$_GET['inventory']==='1'){
