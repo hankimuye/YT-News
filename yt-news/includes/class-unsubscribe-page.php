@@ -35,9 +35,9 @@ final class UnsubscribePage {
         else {
             if($result===false){echo '<p role="alert">'.esc_html__('This test request could not be completed. Check the link or contact the website owner.','yt-news').'</p>';}
             echo '<p>'.esc_html__('Choose whether to unsubscribe from the associated test list or all test lists.','yt-news').'</p>';
-            echo '<form method="post" action="'.esc_url(admin_url('admin-post.php?action=yt_news_fixture_unsubscribe')).'"><label for="token">'.esc_html__('Unsubscribe code','yt-news').'</label><input id="token" name="token" type="text" required maxlength="256" autocomplete="off" spellcheck="false"><button name="scope" value="list">'.esc_html__('Unsubscribe from this list','yt-news').'</button><button name="scope" value="all">'.esc_html__('Unsubscribe from all lists','yt-news').'</button></form>';
+            echo '<form method="post" action="'.esc_url(admin_url('admin-post.php?action=yt_news_fixture_unsubscribe')).'"><div id="code-entry"><label for="token">'.esc_html__('Unsubscribe code','yt-news').'</label><input id="token" name="token" type="text" required maxlength="256" autocomplete="off" spellcheck="false"></div><button name="scope" value="list">'.esc_html__('Unsubscribe from this list','yt-news').'</button><button name="scope" value="all">'.esc_html__('Unsubscribe from all lists','yt-news').'</button></form>';
             // The token travels in the URL fragment (not a server query); manually paste it if scripting is unavailable.
-            echo '<script>(()=>{const t=location.hash.slice(1);if(/^[A-Za-z0-9_-]{80,256}$/.test(t)){document.getElementById("token").value=t;history.replaceState(null,"",location.pathname+location.search);}})();</script>';
+            echo '<script>(()=>{const t=location.hash.slice(1);if(/^[A-Za-z0-9_-]{80,256}$/.test(t)){document.getElementById("token").value=t;document.getElementById("code-entry").hidden=true;history.replaceState(null,"",location.pathname+location.search);}})();</script>';
         }
         $privacy=get_privacy_policy_url();
         echo '<p class="note">'.esc_html__('If the link no longer works, contact the website owner using the website’s contact information.','yt-news').'</p>';
