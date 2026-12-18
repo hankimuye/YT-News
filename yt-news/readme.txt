@@ -1,5 +1,5 @@
 === YT News ===
-Version: 0.1.0-alpha.35
+Version: 0.1.0-alpha.36
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
@@ -82,3 +82,6 @@ Alpha.34: Internationalized mailbox domain input uses PHP intl, UTS #46 nontrans
 
 
 Alpha.35: Local Consent on an associated synthetic subscriber now offers Create test unsubscribe link. The administrator-only issuance creates a private opaque encrypted link, with the bearer code in the URL fragment, not the query. A visitor can open a standalone login-free test page; GET is read-only and an intentional POST records list-only or global fixture withdrawal using the existing serialized local ledger. Other scopes stay unchanged for list-only withdrawal; global is independent of the originating association. Repeated links respect existing idempotent withdrawal rules and can withdraw a later fixture grant again. No email, real consent, WordPress account, delivery eligibility or schema change. Requires HTTPS and PHP sodium, and uses a site-specific key derived from WordPress auth salts; changing salts/site identity invalidates links. Visitor is given controller contact guidance and privacy-policy link if configured; a verified alternate request process and production key lifecycle remain unqualified. Only synthetic .invalid subjects; no actual unsubscribe mail headers. Do not publish test links or use in production.
+
+
+Alpha.36: Local Consent on an unverified synthetic subscriber with a pending list and published notice now lets the administrator select explicit simulated agreement and Create test confirmation link. The existing cooldown and site/risk budget, 48-hour expiry, generation and scope fences apply. Separate encrypted bearer purpose and digest domain prevent exchanging manual administrator and visitor tokens or unsubscribe links. Raw token is not stored; encrypted link is captured once; no email is sent. HTTPS and PHP sodium required. Public GET is read-only and intentional POST consumes the intent and appends a fixture grant with visitor actor zero; expired/used/revoked/obsolete tokens cannot grant. Confirmation does not verify a real mailbox, activate real consent or enable delivery. Links invalidated by salts/site identity changes. The test unsubscribe and confirmation visitor pages hide an automatically captured code while retaining the manual entry fallback. No schema change. Public enrollment, real identity and consent, production key lifecycle and full WordPress/SQL verification remain open.
