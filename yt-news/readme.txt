@@ -1,12 +1,26 @@
 === YT News ===
-Version: 0.1.0-alpha.46
+Version: 0.1.0-alpha.47
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M02 · Private newsletter previews
-Install over alpha.45 on the isolated single-site installation. Keep outbound
+M03 · Private campaign preparation
+Install over alpha.46 on the isolated single-site installation. Keep outbound
 email disabled. Leave the existing plugin and database in place.
+
+== Prepare a campaign ==
+Open YT News > Campaigns. A site administrator initializes campaign storage
+once (additive private table). Choose a saved newsletter, review its HTML and
+plain text, select the intended direct route and click Create private campaign
+draft. Stored templates retain the exact reviewed HTML/text and source revision,
+subject, sender, settings and image fingerprints. Later newsletter edits do not
+rewrite them. Loaded images are disabled in frozen reviews; original public
+image bytes can change. No recipient selection, approval, queue, scheduling or
+delivery exists yet. The M01-only recovery checkpoint/reset/retirement
+commands refuse the new table pending a complete M03 recovery contract.
+Keep a full WordPress database backup, including the private campaign table,
+protected draft metadata and key material. No new sample campaign is created
+automatically.
 
 == Preview a saved draft ==
 Open YT News > Newsletters. Choose Preview email next to an existing draft.
@@ -56,7 +70,7 @@ to edit newsletters and WordPress theme options, and an active installation of
 YOOtheme Pro 5.0.59 or later. YOOtheme is supplied by the site owner. Its source
 is not part of this package. The editor uses same-origin assets and navigation.
 The plugin does not add a website page. The canvas is an editing aid only.
-There is no campaign, mail transport or connection to Forms4YT.
+Campaign preparation is private only. There is no mail transport or connection to Forms4YT.
 
 The 20 latest drafts are shown. Each private record is a WordPress post with
 an empty body and a protected revision history. Limits are 250 layout items,

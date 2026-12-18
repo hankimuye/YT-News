@@ -144,10 +144,11 @@ final class Admin
         $readiness = $this->foundation->readiness();
         echo '<div class="wrap"><h1>YT News</h1>';
         $this->notice();
-        echo '<p>' . esc_html__('Development build 0.1.0-alpha.46 — M02 private newsletter editor', 'yt-news') . '</p>';
+        echo '<p>' . esc_html__('Development build 0.1.0-alpha.47 — M03 campaign preparation', 'yt-news') . '</p>';
         echo '<div class="notice notice-info inline"><p>' . esc_html__('All email delivery is disabled. This build has no mailer, queue, subscriber verification or public subscription endpoint.', 'yt-news') . '</p></div>';
         echo '<div style="max-width:1100px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:20px 0">';
         $areas=[
+            [Access::PREPARE,'yt-news-campaigns',__('Campaigns','yt-news'),__('Review saved newsletters and prepare private campaign drafts.','yt-news'),__('Open campaigns','yt-news')],
             [Access::NEWSLETTERS,'yt-news-newsletters',__('Newsletters','yt-news'),__('Edit private newsletter drafts in YOOtheme.','yt-news'),__('Open newsletters','yt-news')],
             [Access::AUDIENCE,'yt-news-lists',__('Mailing lists','yt-news'),__('Create, rename and archive your lists.','yt-news'),__('Manage lists','yt-news')],
             [Access::AUDIENCE,'yt-news-subscribers',__('Subscribers','yt-news'),__('Add test subscribers, search addresses and manage list memberships.','yt-news'),__('Manage subscribers','yt-news')],

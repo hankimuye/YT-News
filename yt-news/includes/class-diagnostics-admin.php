@@ -115,7 +115,7 @@ final class DiagnosticsAdmin
         $labels=['ready'=>__('OK','yt-news'),'not_initialized'=>__('Not initialized','yt-news'),'attention'=>__('Needs attention','yt-news'),'not_checked'=>__('Not checked','yt-news')];
         $colors=['ready'=>'#008a20','not_initialized'=>'#646970','attention'=>'#b32d2e','not_checked'=>'#996800'];
         echo '<div class="wrap"><h1>'.esc_html__('Diagnostics','yt-news').'</h1><p>'.esc_html__('Read-only checks of this installation. No data is changed and no email is sent.','yt-news').'</p>';
-        $json=wp_json_encode(['format'=>'yt-news-diagnostics-v1','build'=>'0.1.0-alpha.46','recorded_utc'=>gmdate('Y-m-d H:i:s'),'checks'=>$checks],JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES);
+        $json=wp_json_encode(['format'=>'yt-news-diagnostics-v1','build'=>'0.1.0-alpha.47','recorded_utc'=>gmdate('Y-m-d H:i:s'),'checks'=>$checks],JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES);
         if(is_string($json)){
             echo '<section style="max-width:1000px;margin:16px 0"><button hidden class="button button-primary" type="button" id="yt-news-copy">'.esc_html__('Copy diagnostic report','yt-news').'</button> ';
             echo '<span id="yt-news-copied" role="status" aria-live="polite" data-ok="'.esc_attr__('Report copied. You can paste it into the chat.','yt-news').'" data-manual="'.esc_attr__('Select and copy the report below.','yt-news').'"></span>';
@@ -162,7 +162,9 @@ HTML;
         }
         if(Access::can(Access::PRIVACY)){
             echo '<section style="max-width:1000px;background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin-top:16px"><h2 style="margin-top:0">'.esc_html__('Recovery checkpoint','yt-news').'</h2><p>'.esc_html__('Disable automatic expiry housekeeping in Settings before backing up, then generate and save a private checkpoint. After restoring to isolated staging with the same site identity and salts, generate it again and compare. A matching checkpoint is not a backup or proof of recovery completeness. Keep the database, private key and configuration backed up separately.','yt-news').'</p>';
-            if(isset($_GET['checkpoint'])&&$_GET['checkpoint']==='1'){
+            if(get_option(Campaigns::STATE,false)!==false){
+                echo '<p>'.esc_html__('Campaign storage has been initialized or partially initialized. The earlier recovery checkpoint and retirement tools intentionally stop until campaign recovery is supported. Preserve a full database backup.','yt-news').'</p>';
+            }elseif(isset($_GET['checkpoint'])&&$_GET['checkpoint']==='1'){
                 $r=(new Recovery($this->db,$this->foundation,$this->sub,$this->purpose))->checkpoint();
                 if(is_wp_error($r)){echo '<p>'.esc_html($r->get_error_code()==='recovery_maintenance'?__('Disable expiry housekeeping in YT News → Settings before generating a checkpoint.','yt-news'):__('Checkpoint unavailable. Check storage, protection key and hold status; a table may exceed the development limit.','yt-news')).'</p>';}
                 else{

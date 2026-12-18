@@ -59,13 +59,14 @@ final class NewsletterDrafts
         return $value;
     }
 
-    private static function allowed(): bool
+    private static function allowed(bool $campaign = false): bool
     {
         $type = self::$registered;
         return $type && $type === get_post_type_object(self::TYPE)
             && !$type->public && !$type->publicly_queryable && !$type->show_ui
             && !$type->show_in_rest && $type->exclude_from_search && !$type->can_export
-            && !is_multisite() && get_current_user_id() > 0 && NewsletterEditor::allowed();
+            && !is_multisite() && get_current_user_id() > 0
+            && ($campaign ? Campaigns::canPrepare() : NewsletterEditor::allowed());
     }
 
     private static function error(string $code): \WP_Error
@@ -153,9 +154,9 @@ final class NewsletterDrafts
     }
 
     /** Reject missing, duplicate, malformed and oversized histories rather than overwriting them. */
-    private static function read(int $id): ?array
+    private static function read(int $id, bool $campaign = false): ?array
     {
-        if ($id < 1 || !self::allowed()) { return null; }
+        if ($id < 1 || !self::allowed($campaign)) { return null; }
         global $wpdb;
         $old = $wpdb->suppress_errors(true);
         try {
@@ -202,7 +203,7 @@ final class NewsletterDrafts
         // Earlier drafts get stable values without changing a single byte of their original log.
         $item->profile = $profileStored ? (array) $item->profile : NewsletterProfile::defaults($title);
         $item->profile_version = NewsletterProfile::VERSION;
-        return ['record' => (array) $item, 'meta' => (int) $row->meta_id, 'history' => $row->history];
+        return ['record' => (array) $item, 'meta' => (int) $row->meta_id, 'history' => $row->history, 'key'=>self::META];
     }
 
     public static function find(int $id): ?array
@@ -210,10 +211,26 @@ final class NewsletterDrafts
         return self::read($id)['record'] ?? null;
     }
 
+    /** Internal read-only bridge; includes a storage fence, never return this in an HTTP response. */
+    public static function campaignSource(int $id): ?array
+    {
+        return self::read($id, true);
+    }
+
     /** Latest 20 private draft handles, newest creation first. */
     public static function recent(): array
     {
-        if (!self::allowed()) { return []; }
+        return self::listRecords(false);
+    }
+
+    public static function campaignRecent(): array
+    {
+        return self::listRecords(true);
+    }
+
+    private static function listRecords(bool $campaign): array
+    {
+        if (!self::allowed($campaign)) { return []; }
         global $wpdb;
         $old = $wpdb->suppress_errors(true);
         try {
@@ -229,7 +246,7 @@ final class NewsletterDrafts
         }
         $records = [];
         foreach ($ids as $id) {
-            $record = self::find((int) $id);
+            $record = self::read((int) $id, $campaign)['record'] ?? null;
             if ($record) { $records[] = $record; }
         }
         return $records;

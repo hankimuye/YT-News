@@ -25,8 +25,9 @@ Use trusted plugin archives. Python assertions must be enabled. The seven PHP te
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.46.zip
-LATEST_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.45.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.47.zip
+LATEST_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.46.zip
+LEGACY_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.45.zip
 PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.44.zip
 EARLIER=/absolute/path/to/YT_News_0.1.0-alpha.43.zip
 "$YT_NEWS_PHP" tests/editor/content.php
@@ -39,12 +40,13 @@ EARLIER=/absolute/path/to/YT_News_0.1.0-alpha.43.zip
 python3 tests/editor/storage.py "$ZIP"
 python3 tests/editor/roundtrip.py "$ZIP" 59 "$EARLIER"
 python3 tests/editor/email.py "$ZIP" 59 "$PRIOR"
-python3 tests/editor/theme-upgrade.py "$ZIP" "$LATEST_PRIOR"
+python3 tests/editor/theme-upgrade.py "$ZIP" "$LEGACY_PRIOR"
+python3 tests/editor/campaigns.py "$ZIP" "$LATEST_PRIOR"
 ```
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 86 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.46 first and alpha.45 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.47 first and alpha.46 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
 
 ## Interpretation
 
@@ -53,3 +55,5 @@ Each request starts a fresh PHP CLI process. The harness injects the user, HTTPS
 Browser JavaScript, the login and upload screens, web server configuration and actual editor controls require separate observation on the owner's installation. See the [original editor check](../../docs/M02-alpha.43-private-editor.md) and [expanded layout check](../../docs/M02-alpha.44-newsletter-layouts.md).
 
 The browser viewport and email-client matrix remains unqualified. The generated markup has responsive and hybrid fallback structure; actual layout and client-specific support must be observed separately. No actual test mail is permitted in M02.
+
+The M03a campaign test upgrades an alpha.46 newsletter, explicitly initializes new storage, exercises private review and capture, separate preparation permission, exact stored artifact bytes, duplicate/stale/competing edits, changed/missing media, source deletion, corrupt payload refusal and continued dispatch inhibition. This is a staged private preparation test, not a transport or actual email-client test.

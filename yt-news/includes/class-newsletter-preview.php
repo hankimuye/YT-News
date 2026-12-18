@@ -51,7 +51,7 @@ final class NewsletterPreview
         return $record;
     }
 
-    private static function current(array $record): array
+    public static function current(array $record): array
     {
         $issue = NewsletterLayout::issue($record['layout'], $record['theme']);
         if ($issue !== '') { return ['issue'=>$issue, 'artifact'=>null]; }
@@ -149,7 +149,7 @@ final class NewsletterPreview
     }
 
     /** Exactly the exported HTML except for a restrictive policy and disabled destinations. */
-    private static function sandbox(EmailArtifact $mail): string
+    public static function sandbox(EmailArtifact $mail, bool $allowImages = true): string
     {
         $tags = new \WP_HTML_Tag_Processor($mail->html);
         while ($tags->next_tag('A')) {
@@ -159,7 +159,7 @@ final class NewsletterPreview
         $html = $tags->get_updated_html();
         $images = array_unique(array_column($mail->images, 'url'));
         $policy = "default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'";
-        if ($images) { $policy .= '; img-src ' . implode(' ', $images); }
+        if ($allowImages && $images) { $policy .= '; img-src ' . implode(' ', $images); }
         $meta = '<meta http-equiv="Content-Security-Policy" content="' . self::literal($policy)
             . '"><meta name="referrer" content="no-referrer">';
         if (substr_count($html, '<head>') !== 1 || str_contains($html, '<a href=')) { NewsletterEditor::deny(); }

@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: YT News
- * Description: Newsletter administration for WordPress and YOOtheme. M02 private newsletter editor and email previews. Sending disabled.
- * Version: 0.1.0-alpha.46
+ * Description: Newsletter administration for WordPress and YOOtheme. M03 private campaign preparation. Sending disabled.
+ * Version: 0.1.0-alpha.47
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -56,6 +56,9 @@ require_once __DIR__ . '/includes/class-email-text.php';
 require_once __DIR__ . '/includes/class-newsletter-renderer.php';
 require_once __DIR__ . '/includes/class-newsletter-preview.php';
 require_once __DIR__ . '/includes/class-newsletter-admin.php';
+require_once __DIR__ . '/includes/class-campaign-artifact.php';
+require_once __DIR__ . '/includes/class-campaigns.php';
+require_once __DIR__ . '/includes/class-campaign-admin.php';
 
 Access::register();
 
@@ -91,6 +94,7 @@ add_action('plugins_loaded', static function (): void {
         $foundation = new Foundation($wpdb);
         (new Admin($foundation))->register();
         NewsletterAdmin::register();
+        (new CampaignAdmin(new Campaigns($wpdb,$foundation)))->register();
         VisitorContact::register();
         $subscribers = new Subscribers($wpdb, $foundation);
         (new SubscriberAdmin($subscribers))->register();
