@@ -315,8 +315,11 @@ final class Subscribers
         $cutoff=gmdate('Y-m-d H:i:s',time()-30*86400);
         $sql='SELECT p.id,p.email,p.canonical_key,p.folded_key,p.created_at,p.updated_at FROM `'.$this->people.'` p WHERE p.status=%s AND LOWER(p.email) LIKE %s AND p.created_at<=%s AND p.updated_at<=%s';
         foreach($tables as $table){$sql.=' AND NOT EXISTS (SELECT 1 FROM `'.$table.'` r WHERE r.subscriber_id=p.id)';}
+        $holds=RetentionHold::subjects($this->db);
+        if($holds['state']!=='ready'){return false;}
+        if($holds['ids']){$sql.=' AND p.id NOT IN ('.implode(',',array_fill(0,count($holds['ids']),'%s')).')';}
         $sql.=' ORDER BY p.created_at,p.id LIMIT 25'.($lock?' FOR UPDATE':'');
-        $rows=$this->db->get_results($this->db->prepare($sql,'unverified','%.invalid',$cutoff,$cutoff),ARRAY_A);
+        $rows=$this->db->get_results($this->db->prepare($sql,'unverified','%.invalid',$cutoff,$cutoff,...$holds['ids']),ARRAY_A);
         if(!is_array($rows)||$this->db->last_error!==''){return false;}
         foreach($rows as $row){
             if(!self::valid_id($row['id'])||!str_ends_with(strtolower($row['email']),'.invalid')||self::canonical($row['email'])!==$row['email']
@@ -355,6 +358,7 @@ final class Subscribers
             // Recheck every known store with current locking reads after parent locks are held.
             $tables=$this->unused_tables();if($tables===false){return $this->error('unused_storage');}
             foreach($rows as $row){
+                if(!RetentionHold::subject_permits_removal($this->db,$row['id'])){return $this->error('subject_hold');}
                 if($markers->match($row['email'])!==false){return $this->error('marker_storage');}
                 foreach($tables as $table){
                     $found=$this->db->get_var($this->db->prepare('SELECT 1 FROM `'.$table.'` WHERE subscriber_id=%s LIMIT 1 FOR UPDATE',$row['id']));
@@ -378,6 +382,7 @@ final class Subscribers
         try {
             if(!$markers->acquire()){return $this->error('marker_busy');}
             if(!RetentionHold::permits_removal($this->db)){return $this->error('retention_hold');}
+            if(!RetentionHold::subject_permits_removal($this->db,$id)){return $this->error('subject_hold');}
             if ($this->db->query('START TRANSACTION')===false) { return $this->error('privacy_write'); }
             $started=true;
             $row=$this->db->get_row($this->db->prepare('SELECT email,status,canonical_key,folded_key FROM `'.$this->people.'` WHERE id=%s FOR UPDATE',$id),ARRAY_A);
