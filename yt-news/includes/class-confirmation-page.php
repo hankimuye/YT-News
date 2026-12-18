@@ -47,9 +47,7 @@ final class ConfirmationPage {
             // The automatic request can only display the notice. It contains no confirmation action.
             echo '<script>(()=>{const t=location.hash.slice(1);if(/^[A-Za-z0-9_-]{80,384}$/.test(t)){const f=document.getElementById("preview");const field=document.getElementById("token");field.type="hidden";field.value=t;history.replaceState(null,"",location.pathname+location.search);f.submit();}})();</script>';
         }
-        $privacy=get_privacy_policy_url();
-        echo '<p class="note">'.esc_html__('If the link no longer works, contact the website owner using the website’s contact information.','yt-news').'</p>';
-        if(is_string($privacy)&&$privacy!==''){echo '<p><a href="'.esc_url($privacy).'">'.esc_html__('Privacy policy','yt-news').'</a></p>';}
+        echo VisitorContact::footer();
         echo '</main></body></html>';exit;
     }
     private static function review_form(array $view,string $token,string $action): string {
