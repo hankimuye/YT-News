@@ -54,6 +54,8 @@ final class DiagnosticsAdmin
         $add('privacy_audit',__('Privacy journal storage','yt-news'),$this->named_state(AuditTrail::status($this->db)));
         $add('suppression_protection',__('Re-import protection key','yt-news'),$s['ready']?$this->named_state($this->sub->marker_status()):'not_checked');
         $add('visitor_contact',__('Visitor contact page configured','yt-news'),VisitorContact::status()==='ready'?'ready':'attention');
+        $maintenance=ExpiryMaintenance::report();
+        $add('expiry_housekeeping',__('Optional expiry housekeeping','yt-news'),$maintenance['state']==='attention'?'attention':($maintenance['state']==='ready'?'ready':'not_checked'));
         $state=get_option(Foundation::STATE,[]);
         $add('dispatch_inhibited',__('Delivery locked','yt-news'),is_array($state)&&($state['dispatch_inhibited']??false)===true?'ready':'attention');
 
@@ -131,10 +133,10 @@ final class DiagnosticsAdmin
             }
         }
         if(Access::can(Access::PRIVACY)){
-            echo '<section style="max-width:1000px;background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin-top:16px"><h2 style="margin-top:0">'.esc_html__('Recovery checkpoint','yt-news').'</h2><p>'.esc_html__('Before backing up, generate and save a private checkpoint. After restoring to isolated staging with the same site identity and salts, generate it again and compare. A matching checkpoint is not a backup or proof of recovery completeness. Keep the database, private key and configuration backed up separately.','yt-news').'</p>';
+            echo '<section style="max-width:1000px;background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin-top:16px"><h2 style="margin-top:0">'.esc_html__('Recovery checkpoint','yt-news').'</h2><p>'.esc_html__('Disable automatic expiry housekeeping in Settings before backing up, then generate and save a private checkpoint. After restoring to isolated staging with the same site identity and salts, generate it again and compare. A matching checkpoint is not a backup or proof of recovery completeness. Keep the database, private key and configuration backed up separately.','yt-news').'</p>';
             if(isset($_GET['checkpoint'])&&$_GET['checkpoint']==='1'){
                 $r=(new Recovery($this->db,$this->foundation,$this->sub,$this->purpose))->checkpoint();
-                if(is_wp_error($r)){echo '<p>'.esc_html__('Checkpoint unavailable. Check storage, protection key and hold status; a table may exceed the development limit.','yt-news').'</p>';}
+                if(is_wp_error($r)){echo '<p>'.esc_html($r->get_error_code()==='recovery_maintenance'?__('Disable expiry housekeeping in YT News → Settings before generating a checkpoint.','yt-news'):__('Checkpoint unavailable. Check storage, protection key and hold status; a table may exceed the development limit.','yt-news')).'</p>';}
                 else{
                     $encoded=wp_json_encode($r,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES);
                     echo '<textarea readonly class="large-text code" rows="20" aria-label="'.esc_attr__('Recovery checkpoint','yt-news').'">'.esc_textarea($encoded).'</textarea>';
