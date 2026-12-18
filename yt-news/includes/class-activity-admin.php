@@ -36,6 +36,9 @@ final class ActivityAdmin
         echo '<h3>'.esc_html__('Journal retention','yt-news').'</h3>';
         printf('<p>%s</p>',esc_html(sprintf(__('%1$s of %2$s journal entries are at least 90 days old.','yt-news'),number_format_i18n($summary['eligible']),number_format_i18n($summary['total']))));
         if($summary['total']>=AuditTrail::LIMIT){echo '<p><strong>'.esc_html__('Journal full. Privacy changes are blocked until space is available.','yt-news').'</strong></p>';}
+        if(!RetentionHold::permits_removal($this->db)){
+            echo '<p><strong>'.esc_html__('Removal paused by retention hold or unavailable hold status.','yt-news').'</strong> <a href="'.esc_url(admin_url('admin.php?page=yt-news-privacy')).'">'.esc_html__('Open Privacy','yt-news').'</a></p>';return;
+        }
         if(!$summary['eligible']){echo '<p>'.esc_html__('No old entries to remove.','yt-news').'</p>';return;}
         echo '<p>'.esc_html__('Remove up to 100 old test journal entries. Subscriber records, consent history, privacy requests and suppression protection are not changed. This does not remove copies in backups.','yt-news').'</p>';
         echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="yt_news_audit_cleanup">';
@@ -52,6 +55,7 @@ final class ActivityAdmin
             'journal_cleaned'=>__('Old journal entries removed. A cleanup summary was recorded.','yt-news'),
             'journal_empty'=>__('No old journal entries needed removal.','yt-news'),
             'journal_confirmation'=>__('Confirm that no retention hold applies before removing old entries.','yt-news'),
+            'retention_hold'=>__('Removal paused by retention hold or unavailable hold status. Open Privacy.','yt-news'),
             'journal_busy'=>__('Another privacy operation is in progress. Try again later.','yt-news'),
             'journal_storage'=>__('Journal cleanup could not be completed. Check storage readiness.','yt-news'),
             'journal_uncertain'=>__('Cleanup outcome uncertain. Review the current counts before trying again.','yt-news')
