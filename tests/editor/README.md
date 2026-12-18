@@ -21,11 +21,11 @@ The theme directory must contain the theme's own style.css and functions.php. Ke
 
 ## Run from the repository root
 
-Use trusted plugin archives. Python assertions must be enabled. The seven PHP tests use the local checkout, which must match the candidate ZIP. The WordPress tests install the supplied archives. The storage test uses 5.0.59.
+Use trusted plugin archives. Python assertions must be enabled. The isolated PHP tests use the local checkout, which must match the candidate ZIP. The WordPress tests install the supplied archives. The storage test uses 5.0.59.
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.48-candidate.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.48.zip
 CAMPAIGN_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.47.zip
 LATEST_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.46.zip
 LEGACY_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.45.zip
@@ -44,6 +44,7 @@ python3 tests/editor/email.py "$ZIP" 59 "$PRIOR"
 python3 tests/editor/theme-upgrade.py "$ZIP" "$LEGACY_PRIOR"
 python3 tests/editor/campaigns.py "$ZIP" "$LATEST_PRIOR"
 "$YT_NEWS_PHP" tests/editor/audience-plan.php
+"$YT_NEWS_PHP" tests/editor/audience-proof.php
 python3 tests/editor/audience.py "$ZIP" "$CAMPAIGN_PRIOR"
 ```
 
@@ -61,4 +62,4 @@ The browser viewport and email-client matrix remains unqualified. The generated 
 
 The M03a campaign test upgrades an alpha.46 newsletter, explicitly initializes new storage, exercises private review and capture, separate preparation permission, exact stored artifact bytes, duplicate/stale/competing edits, changed/missing media, source deletion, corrupt payload refusal and continued dispatch inhibition. This is a staged private preparation test, not a transport or actual email-client test.
 
-M03b alpha.48 is a provisional candidate, not a runtime-qualified release. The audience-plan PHP checks and the isolated WordPress audience test must execute before promoting it; prior counts do not apply to this increment. The new test uses the prior certified campaign ZIP, real .59 theme only, fixture legacy grants and local withdrawal/hold actions. Verify zero eligible count, duplicate scopes, changed purpose after review, exact parent binding and no subscriber address disclosure. No actual mail or external provider calls.
+The M03b checks cover audience selection, current local and legacy consent, identity, campaign-specific fingerprints, privacy erasure, concurrency and corrupted storage. The isolated server must permit a second fixture connection to terminate the first connection in the same test. Four disconnects must leave no partial data. The large history test uses 1,001 snapshots inside a rolled-back transaction. See [alpha.48 verification](../../docs/M03-alpha.48-audience-verification.md).

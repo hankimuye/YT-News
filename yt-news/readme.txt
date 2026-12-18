@@ -5,10 +5,9 @@ Requires PHP: 8.3
 License: GPL-3.0-only
 
 M03 · Private campaign and audience rehearsal
-PROVISIONAL CANDIDATE: PHP/MySQL runtime qualification is pending. Do not
-install on a live or established staging database. For maintainer qualification
-only, replace alpha.47 on a fresh disposable single-site installation. Keep outbound
-email disabled. Leave the existing plugin and database in place.
+For isolated staging with synthetic data only. Back up the full site database
+and private keys before replacing alpha.47. Keep the existing plugin data and
+leave outbound mail disabled. Use WordPress 7.0 and YOOtheme Pro 5.0.59.
 
 == Prepare a campaign ==
 Open YT News > Campaigns. A site administrator initializes campaign storage
@@ -16,8 +15,8 @@ once (additive private table). Choose a saved newsletter, review its HTML and
 plain text, select the intended direct route and click Create private campaign
 draft. Stored templates retain the exact reviewed HTML/text and source revision,
 subject, sender, settings and image fingerprints. Later newsletter edits do not
-rewrite them. Loaded images are disabled in frozen reviews; original public
-image bytes can change. Only synthetic recipient selection for rehearsal is available. No approval,
+rewrite them. Loaded images are disabled in frozen reviews because the original
+public image bytes can change. No approval,
 queue, scheduling or delivery exists yet. The M01-only recovery checkpoint/reset/retirement
 commands refuse the new table pending a complete M03 recovery contract.
 Keep a full WordPress database backup, including the private campaign table,
@@ -30,13 +29,17 @@ subscriber, purpose and local consent setup. Select up to 10 active lists
 with published notices (maximum 100 selected memberships per rehearsal).
 Review counts of selected memberships, qualifying test memberships, unique
 test recipients, duplicates removed and excluded or unresolved memberships.
-Save the candidate only after reviewing the aggregate counts. The current
-fixture-only consent model admits no real recipients. Each candidate is
-immutable and bound to the reviewed artifact, selected purposes, exact
-synthetic identities and consent evidence; only address hashes are stored.
-Review/capture use separate consistent reads and changed evidence requires a
-fresh review. A historical candidate is not present consent or approval.
-Existing recovery tools remain blocked; retain a full database backup.
+Only .invalid test addresses with confirmed local consent or reviewed legacy
+evidence for the current purpose can qualify. Adding someone to a list alone
+does not grant consent. More than 200 relevant events for one membership
+blocks the review. The list picker shows the latest 100 eligible lists.
+
+Save the candidate after reviewing the totals. If the underlying data changes
+between review and save, review again. Each saved audience records its campaign,
+lists, purpose versions, eligible subscriber IDs and keyed address fingerprints.
+The audience screen shows totals without subscriber addresses. A snapshot
+records a past review. It grants no permission to send. Verified erasure removes
+the affected subscriber's entries and permanently retires those snapshots.
 
 == Preview a saved draft ==
 Open YT News > Newsletters. Choose Preview email next to an existing draft.
@@ -93,11 +96,10 @@ an empty body and a protected revision history. Limits are 250 layout items,
 512 KiB per native layout, 32 KiB per text element and 100 revisions or 4 MiB
 of history per draft. A 5.0.58 draft remains previewable. With active YOOtheme 5.0.59, use Upgrade
 draft to YOOtheme 5.0.59 in Newsletters. This validates the layout and images
-and appends a revision; older revisions are preserved. Then select Edit with
+and appends a revision while preserving earlier revisions. Then select Edit with
 YOOtheme. Other version changes require separate compatibility review. Deactivation and ordinary uninstall leave the records
-intact. No database upgrade or theme edit is needed. The M01 recovery checkpoint
-covers the audience only. Include WordPress posts and metadata in backups of
-private newsletter drafts.
+intact. The draft upgrade requires no theme edit. Back up WordPress posts and
+metadata along with all YT News tables.
 
 == Local audience ==
 Local lists, subscriber records, pending associations, scoped notices, CSV
@@ -105,8 +107,8 @@ preview and confirmation, simulated consent and withdrawals, suppression,
 privacy requests and retention controls are available. Imports use an email
 column, up to 100 data rows and 64 KiB. Imports never imply consent.
 HTTPS and sodium are required for private test links. Do not share links or
-tokens. Unicode domain conversion uses PHP intl. No public sign-up, campaigns,
-delivery or Forms4YT integration is included.
+tokens. Unicode domain conversion uses PHP intl. Public sign-up, delivery and Forms4YT integration
+remain unavailable.
 
 Keep the private suppression key outside the web root and backed up separately.
 Do not downgrade, clear a hold to run cleanup, or restore old data over a newer

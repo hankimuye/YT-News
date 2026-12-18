@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) { exit; }
 /** Bounded, strictly synthetic audience plan. Never an authorization for delivery. */
 final class CampaignAudiencePlan
 {
-    const VERSION=1;
+    const VERSION=2;
     const MAX_LISTS=10;
     const MAX_MEMBERS=100;
     const MAX_PAYLOAD=262144;
@@ -73,12 +73,13 @@ final class CampaignAudiencePlan
     }
 
     /** Reject corruption or unknown structure rather than normalizing a frozen record. */
-    public static function open(string $raw,string $digest): ?array
+    public static function open(string $raw,string $digest,bool $privacy=false): ?array
     {
         if(strlen($raw)>self::MAX_PAYLOAD||!self::hex($digest)||!hash_equals($digest,hash('sha256',$raw))){return null;}
         try{$p=json_decode($raw,true,24,JSON_THROW_ON_ERROR);}catch(\Throwable $e){return null;}
         if(!is_array($p)||array_keys($p)!==['version','mode','campaign','artifact','artifact_hash','route','lists','counts','recipients','source_fence']
-            ||$p['version']!==self::VERSION||$p['mode']!=='fixture-only'||!is_string($p['campaign'])||!is_string($p['artifact'])
+            ||!in_array($p['version'],$privacy?[1,self::VERSION]:[self::VERSION],true)
+            ||!in_array($p['mode'],$privacy?['fixture-only','fixture-redacted']:['fixture-only'],true)||!is_string($p['campaign'])||!is_string($p['artifact'])
             ||!is_string($p['artifact_hash'])||!is_string($p['route'])||!is_array($p['lists'])||!is_array($p['counts'])
             ||!is_array($p['recipients'])||!array_is_list($p['recipients'])||!is_string($p['source_fence'])){return null;}
         $counts=$p['counts'];
@@ -98,6 +99,29 @@ final class CampaignAudiencePlan
         $rebuilt=self::build($p['campaign'],$p['artifact'],$p['artifact_hash'],$p['route'],$p['lists'],$rows,$p['source_fence']);
         if(!$rebuilt||$rebuilt['recipients']!==$p['recipients']||$rebuilt['counts']['unique']!==$counts['unique']){return null;}
         return self::encode($p)===$raw?$p:null;
+    }
+
+    /**
+     * Erasure permanently retires a candidate. Preserve unrelated recipients'
+     * original entries for their own export, holds and subsequent erasure.
+     */
+    public static function redact(array $plan,string $id): ?string
+    {
+        $remaining=[];$removed=0;
+        foreach($plan['recipients'] as $recipient){
+            if($recipient['id']===$id){$removed=count($recipient['origins']);}
+            else{$remaining[]=$recipient;}
+        }
+        if(!$removed){return null;}
+        $plan['mode']='fixture-redacted';
+        $plan['source_fence']=str_repeat('0',64);
+        $plan['recipients']=$remaining;
+        $plan['counts']['unique']--;
+        $plan['counts']['selected']-=$removed;
+        $plan['counts']['eligible_scopes']-=$removed;
+        $plan['counts']['duplicates']-=($removed-1);
+        $raw=self::encode($plan);
+        return $raw!==null&&self::open($raw,hash('sha256',$raw),true)===$plan?$raw:null;
     }
 
     /** Only aggregate counts and the reviewed list purposes leave the service. */

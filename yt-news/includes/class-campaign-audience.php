@@ -48,6 +48,15 @@ final class CampaignAudience
         return $keys===['PRIMARY'=>[['id',0,null]],'campaign_date'=>[['campaign_id',1,null],['created_at',1,null],['id',1,null]]]
             &&Retirement::safe_table($this->db,$this->table);
     }
+    /** Also used by the existing private export and verified erasure transactions. */
+    public static function privacyTable($db): string|false|null {
+        $foundation=new Foundation($db);
+        $reader=new self($db,$foundation,new Campaigns($db,$foundation));
+        if(!preg_match('/\A[A-Za-z0-9_]{1,64}\z/',$reader->table)){return false;}
+        $state=get_option(self::STATE,false);
+        if($state===false){return $reader->meta()===null&&$db->last_error===''?null:false;}
+        return $state===self::READY&&$reader->verified()?$reader->table:false;
+    }
     public function consentReady(): bool {
         return $this->campaigns->readiness()&&$this->consent->readiness()['ready'];
     }
@@ -116,10 +125,12 @@ final class CampaignAudience
         if(!is_array($rows)||$this->db->last_error!==''){return $this->error('audience_storage');}
         if(count($rows)>CampaignAudiencePlan::MAX_MEMBERS){return $this->error('audience_limit');}
         $status=$keys->status();if(!in_array($status,['ready','uninitialized'],true)){return $this->error('audience_storage');}
-        $fence=hash_init('sha256',HASH_HMAC,wp_salt('auth'));
+        $campaignKey=hash_hmac('sha256',"yt-news:fixture-audience:v2\0".$campaign,wp_salt('auth'),true);
+        $fence=hash_init('sha256',HASH_HMAC,$campaignKey);
+        hash_update($fence,"source\0");
         $input=CampaignAudiencePlan::encode([$r['artifact_hash'],$r['route_intent'],$scopes,$status]);
         if($input===null){return $this->error('audience_storage');}hash_update($fence,$input);
-        $out=[];
+        $out=[];$matches=[];
         foreach($rows as $m){
             $id=$m['subscriber_id'];$list=(int)$m['list_id'];
             $entry=['id'=>$id,'list'=>$list,'eligible'=>false];$evidence=null;
@@ -132,13 +143,15 @@ final class CampaignAudience
                 &&str_ends_with(strtolower($email),'.invalid')&&Subscribers::canonical($email)===$email
                 &&is_string($m['canonical_key'])&&hash_equals($m['canonical_key'],hash('sha256',$email))
                 &&is_string($m['folded_key'])&&hash_equals($m['folded_key'],hash('sha256',strtolower($email)))){
-                $blocked=$keys->match($email);
+                // The site-wide marker lock and read snapshot protect this cache.
+                $blocked=$status==='uninitialized'?false:($matches[$id]??=$keys->match($email));
                 if($blocked===null){return $this->error('audience_storage');}
                 if(!$blocked){
                     $evidence=$this->consent->campaignFixtureEvidence($id,$list,$versions[$list]);
                     if($evidence===null){return $this->error('audience_storage');}
-                    if($evidence['eligible']){$entry=['id'=>$id,'list'=>$list,'eligible'=>true,'address'=>$m['canonical_key'],'folded'=>$m['folded_key'],
-                        'generation'=>$evidence['generation'],'proof'=>$evidence['proof']];}
+                    if($evidence['eligible']){$entry=['id'=>$id,'list'=>$list,'eligible'=>true,'address'=>hash_hmac('sha256',"exact\0".$email,$campaignKey),
+                        'folded'=>hash_hmac('sha256',"folded\0".strtolower($email),$campaignKey),
+                        'generation'=>$evidence['generation'],'proof'=>hash_hmac('sha256',"proof\0".$evidence['proof'],$campaignKey)];}
                 }
             }
             // Bound input fingerprints without recording any excluded person's
@@ -187,8 +200,8 @@ final class CampaignAudience
         if($request!==null&&(!Campaigns::validId($request)||!CampaignAudiencePlan::hex($digest))){return $this->error('audience_invalid');}
         $actor=get_current_user_id();$old=$this->db->suppress_errors(true);$keys=new SuppressionKeys($this->db);$locked=false;$started=false;
         try{
-            if(!($locked=$keys->acquire())){return $this->error('audience_storage');}
             $session=(string)$this->db->get_var('SELECT CONNECTION_ID()');
+            if(!($locked=$keys->acquire())||(string)$this->db->get_var('SELECT CONNECTION_ID()')!==$session){return $this->error('audience_storage');}
             if(!preg_match('/\A[1-9][0-9]{0,19}\z/',$session)
                 ||$this->db->query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ')===false
                 ||$this->db->query('START TRANSACTION WITH CONSISTENT SNAPSHOT')===false){return $this->error('audience_storage');}
@@ -205,6 +218,7 @@ final class CampaignAudience
             $actual=hash('sha256',$payload);$summary=CampaignAudiencePlan::summary($p,$actual);
             if($request===null){return $summary;}
             if(!hash_equals($digest,$actual)){return $this->error('audience_stale');}
+            if($actor!==get_current_user_id()||!Campaigns::canPrepare()){return $this->error('audience_storage');}
             // Capture only a candidate. Approval must freshly revalidate this
             // exact digest; consent can change as soon as the read snapshot starts.
             $n=$this->db->query($this->db->prepare(

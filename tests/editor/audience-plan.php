@@ -45,3 +45,16 @@ foreach(['wrong_count','wrong_purpose','duplicate_recipient','wrong_shape','unkn
     }
     $r=CampaignAudiencePlan::encode($bad);check(CampaignAudiencePlan::open($r,hash('sha256',$r))===null,'Reject '.$case);
 }
+$two=$build([$row($a,1,true,$h),$row($a,2,true,$h),$row($b,1,true,$t)]);
+$redacted=CampaignAudiencePlan::redact($two,$a);
+check(is_string($redacted)&&!str_contains($redacted,$a)&&str_contains($redacted,$b),'Retire one subscriber and preserve the other');
+$checksum=hash('sha256',$redacted);
+check(CampaignAudiencePlan::open($redacted,$checksum)===null,'Retired snapshot cannot be reopened as an active rehearsal');
+$private=CampaignAudiencePlan::open($redacted,$checksum,true);
+check($private['source_fence']===str_repeat('0',64)&&$private['counts']===['selected'=>1,'eligible_scopes'=>1,'unique'=>1,'duplicates'=>0,'excluded'=>0],'Retirement clears the input fingerprint and adjusts counts');
+check(CampaignAudiencePlan::redact($private,$a)===null,'An absent recipient cannot authorize a rewrite');
+$empty=CampaignAudiencePlan::redact($private,$b);
+check(CampaignAudiencePlan::open($empty,hash('sha256',$empty),true)['recipients']===[],'Later erasure can remove the last remaining recipient');
+$legacy=$p;$legacy['version']=1;$bytes=CampaignAudiencePlan::encode($legacy);$hash=hash('sha256',$bytes);
+check(CampaignAudiencePlan::open($bytes,$hash)===null&&CampaignAudiencePlan::open($bytes,$hash,true)===$legacy,'Provisional snapshot format readable for privacy operations only');
+check(CampaignAudiencePlan::redact($legacy,$a)!==null,'Provisional records can be retired');

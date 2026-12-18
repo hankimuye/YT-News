@@ -157,7 +157,7 @@ final class PrivacyAdmin {
         }
         $marker=$d['status']==='suppressed'?$this->sub->marker_status():'blocked';
         if($d['status']==='suppressed'){
-            echo '<section style="max-width:900px;background:#fff;border:1px solid #dcdcde;border-left:4px solid #b32d2e;border-radius:6px;padding:16px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Erase test subscriber','yt-news').'</h2><p>'.esc_html__('Create an erasure request, review the simulated identity, then explicitly confirm permanent removal. The matching suppression marker and minimal privacy request history remain.','yt-news').'</p>';
+            echo '<section style="max-width:900px;background:#fff;border:1px solid #dcdcde;border-left:4px solid #b32d2e;border-radius:6px;padding:16px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Erase test subscriber','yt-news').'</h2><p>'.esc_html__('Create an erasure request, check the test identity and confirm permanent removal. This removes the subscriber from saved test audiences and permanently retires those snapshots. The suppression marker and minimal request history remain.','yt-news').'</p>';
             if($marker!=='ready'){
                 echo '<p>'.esc_html__('Protected suppression key is not ready. Removal remains blocked.','yt-news').' <a href="'.esc_url(add_query_arg(['page'=>'yt-news-subscribers','subscriber'=>$subject,'view'=>'privacy'],admin_url('admin.php'))).'">'.esc_html__('Review re-import protection','yt-news').'</a></p>';
             }

@@ -72,8 +72,9 @@ final class AuditTrail
         return $actor>0&&$db->insert($t,['actor_id'=>$actor,'action'=>$action,'recorded_at'=>gmdate('Y-m-d H:i:s'),'correlation'=>wp_generate_uuid4(),'record_count'=>$count],['%d','%s','%s','%s','%d'])===1&&$db->last_error==='';
     }
     /** Called only by owning services inside their marker-serialized write transaction. */
-    public static function record($db,string $action,int $count): bool {
+    public static function record($db,string $action,int $count,?string $session=null): bool {
         if(!Access::can(Access::PRIVACY)||!in_array($action,self::ACTIONS,true)||$count<1||$count>25||($action!=='unused_cleanup'&&$count!==1)){return false;}
+        if($session!==null){return self::guarded_entry($db,$action,$count,$session);}
         $t=self::table($db);if(!is_string($t)){return false;}
         $n=$db->get_var('SELECT COUNT(*) FROM `'.$t.'`');
         if($db->last_error!==''||$n===null||!preg_match('/^[0-9]+$/D',(string)$n)||(int)$n>=self::LIMIT){return false;}

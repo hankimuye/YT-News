@@ -965,8 +965,8 @@ msgid "Audience rehearsal"
 msgstr "Testdoelgroep"
 
 #: includes/class-campaign-audience-admin.php:60
-msgid "Only confirmed synthetic test identities can qualify. A saved audience is a candidate, not approval or permission to send."
-msgstr "Alleen bevestigde fictieve testidentiteiten komen in aanmerking. Een opgeslagen doelgroep is een concept, geen goedkeuring of toestemming voor verzending."
+msgid "Only .invalid test addresses with confirmed local consent or reviewed legacy evidence can qualify. Saving an audience never approves or sends a campaign."
+msgstr "Alleen testadressen op .invalid met bevestigde lokale toestemming of beoordeeld eerder bewijs komen in aanmerking. Bij het opslaan van een doelgroep wordt de campagne nooit goedgekeurd of verzonden."
 
 #: includes/class-campaign-audience-admin.php:63
 msgid "Initialize subscriber, purpose and local consent storage before preparing an audience."
@@ -1013,8 +1013,8 @@ msgid "Save audience candidate"
 msgstr "Conceptdoelgroep opslaan"
 
 #: includes/class-campaign-audience-admin.php:105
-msgid "Choose active mailing lists (up to 10)"
-msgstr "Kies actieve mailinglijsten (maximaal 10)"
+msgid "Choose up to 10 active lists with a combined maximum of 100 memberships."
+msgstr "Kies maximaal 10 actieve lijsten met in totaal hoogstens 100 lidmaatschappen."
 
 #: includes/class-campaign-audience-admin.php:108 includes/class-campaign-audience-admin.php:121
 msgid "Purpose version %d"
@@ -1032,9 +1032,9 @@ msgstr "Er zijn geen actieve lijsten met gepubliceerde toestemmingsverklaringen 
 msgid "Saved audience candidates"
 msgstr "Opgeslagen conceptdoelgroepen"
 
-#: includes/class-campaign-audience-admin.php:116
-msgid "%d unique test recipients"
-msgstr "%d unieke testontvangers"
+#: includes/class-campaign-audience-admin.php:116 includes/class-campaign-audience-admin.php:123
+msgid "Unique test recipients"
+msgstr "Unieke testontvangers"
 
 #: includes/class-campaign-audience-admin.php:122
 msgid "Selected memberships"
@@ -1043,10 +1043,6 @@ msgstr "Geselecteerde lidmaatschappen"
 #: includes/class-campaign-audience-admin.php:122
 msgid "Eligible test memberships"
 msgstr "In aanmerking komende testlidmaatschappen"
-
-#: includes/class-campaign-audience-admin.php:123
-msgid "Unique test recipients"
-msgstr "Unieke testontvangers"
 
 #: includes/class-campaign-audience-admin.php:123
 msgid "Duplicate eligible memberships removed"
@@ -3057,8 +3053,8 @@ msgid "Erase test subscriber"
 msgstr "Gegevens van testabonnee wissen"
 
 #: includes/class-privacy-admin.php:160
-msgid "Create an erasure request, review the simulated identity, then explicitly confirm permanent removal. The matching suppression marker and minimal privacy request history remain."
-msgstr "Maak een verzoek om gegevenswissing aan, controleer de testidentiteit en bevestig daarna uitdrukkelijk de definitieve verwijdering. De bijbehorende blokkeringsmarkering en een beperkte verzoekgeschiedenis blijven bewaard."
+msgid "Create an erasure request, check the test identity and confirm permanent removal. This removes the subscriber from saved test audiences and permanently retires those snapshots. The suppression marker and minimal request history remain."
+msgstr "Maak een verwijderverzoek aan, controleer de testidentiteit en bevestig de definitieve verwijdering. De abonnee wordt uit opgeslagen testdoelgroepen verwijderd. De betrokken momentopnamen worden definitief buiten gebruik gesteld. De blokkademarkering en een beperkte verzoekgeschiedenis blijven bewaard."
 
 #: includes/class-privacy-admin.php:162
 msgid "Protected suppression key is not ready. Removal remains blocked."

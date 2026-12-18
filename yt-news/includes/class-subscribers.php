@@ -255,6 +255,50 @@ final class Subscribers
     public function marker_backup_location(): string {return Access::can(Access::SETUP)&&$this->privacy_allowed()?(new SuppressionKeys($this->db))->backup_location():'';}
     public function initialize_markers(){return $this->privacy_allowed()?(new SuppressionKeys($this->db))->initialize():$this->error('not_ready');}
 
+    /**
+     * Caller already checked the privacy capability and opened the transaction.
+     * A verified erasure holds the marker lock shared with audience capture.
+     * Never export another identity or any internal proof/address fingerprint.
+     */
+    private function candidateHistory(string $id,?string $eraseSession=null): ?array
+    {
+        $table=CampaignAudience::privacyTable($this->db);
+        if($table===false){return null;}
+        if($table===null){return [];}
+        $result=[];$after='';
+        // A canonical UUID cannot be escaped in our JSON. Read small batches,
+        // validate each full envelope and reject partial exports or erasures.
+        do {
+            $rows=$this->db->get_results($this->db->prepare(
+                'SELECT id,campaign_id,digest,created_at,IF(OCTET_LENGTH(payload)<=%d,payload,NULL) AS payload
+                 FROM %i WHERE id>%s AND LOCATE(BINARY %s,BINARY payload)>0 ORDER BY id LIMIT 10'.($eraseSession!==null?' FOR UPDATE':''),
+                CampaignAudiencePlan::MAX_PAYLOAD,$table,$after,'"id":"'.$id.'"'),ARRAY_A);
+            if(!is_array($rows)||$this->db->last_error!==''){return null;}
+            foreach($rows as $record){
+                $after=$record['id'];
+                if(!Campaigns::validId($after)||!is_string($record['payload'])||!is_string($record['digest'])||($eraseSession===null&&count($result)>=1000)){return null;}
+                $plan=CampaignAudiencePlan::open($record['payload'],$record['digest'],true);
+                if(!$plan||$record['campaign_id']!==$plan['campaign']){return null;}
+                if($eraseSession===null){
+                    $origins=[];
+                    foreach($plan['recipients'] as $person){
+                        if($person['id']!==$id){continue;}
+                        foreach($person['origins'] as $origin){$origins[]=['list_id'=>$origin['list'],'purpose_version'=>$origin['version']];}
+                    }
+                    if(!$origins){return null;}
+                    $result[]=['prepared_at'=>$record['created_at'],'origins'=>$origins,'rehearsal_only'=>true];
+                }else{
+                    // Export has a size limit. Erasure streams all batches without retaining the history.
+                    $payload=CampaignAudiencePlan::redact($plan,$id);
+                    if($payload===null||$this->db->query($this->db->prepare(
+                        'UPDATE %i SET payload=%s,digest=%s WHERE id=%s AND digest=%s AND '.Retirement::session_condition($eraseSession),
+                        $table,$payload,hash('sha256',$payload),$after,$record['digest']))!==1){return null;}
+                }
+            }
+        }while(count($rows)===10);
+        return $result;
+    }
+
     /** Administrator-only consistent, bounded snapshot; no hashes, secrets or other subscribers. */
     public function privacy_export(string $id,?string $expected_key=null) {
         if (!$this->privacy_allowed() || !self::valid_id($id) || ($expected_key===null&&!Access::can(Access::SETUP))) { return $this->error('not_ready'); }
@@ -296,15 +340,17 @@ final class Subscribers
                 $requests=$this->db->get_results($this->db->prepare('SELECT id,kind,status,created_at,verified_at,expires_at,closed_at FROM `'.$request_table.'` WHERE subscriber_id=%s ORDER BY created_at,id LIMIT 1001',$id),ARRAY_A);
                 if(!is_array($requests)||$this->db->last_error!==''||count($requests)>1000){return $this->error('privacy_read');}
             }
+            $candidates=$this->candidateHistory($id);
+            if($candidates===null){return $this->error('privacy_read');}
             $done=$this->db->query('COMMIT')!==false;
             if (!$done) { return $this->error('privacy_read'); }
             $marker_kind=$row['status']==='erased'?(hash_equals(SuppressionKeys::sentinel($id),$row['canonical_key'])?'keyed_v1':'legacy_folded_digest'):null;unset($row['canonical_key']);
             if ($row['status']==='erased') { $row['email']=null; $row['created_at']=null; }
             return [
                 'format'=>'yt-news-local-subscriber-v1','timestamps'=>'UTC','subscriber'=>$row,
-                'list_associations'=>$members,'consent_evidence'=>[],'simulated_consent_tests'=>$tests,'local_fixture_events'=>$local_events,'legacy_fixture_evidence'=>$legacy_records,'privacy_fixture_requests'=>$requests,
+                'list_associations'=>$members,'audience_rehearsals'=>$candidates,'consent_evidence'=>[],'simulated_consent_tests'=>$tests,'local_fixture_events'=>$local_events,'legacy_fixture_evidence'=>$legacy_records,'privacy_fixture_requests'=>$requests,
                 'delivery_eligible'=>false,'suppression_fingerprint_retained'=>in_array($row['status'],['suppressed','erased'],true),'suppression_marker_kind'=>$marker_kind,
-                'scope'=>'Local M01 records only. Internal matching digests are not included. No consent or delivery evidence exists in this build.'
+                'scope'=>'Local test records and audience rehearsals. Internal matching digests are excluded. No live delivery.'
             ];
         } finally {
             if ($started && !$done) { $this->db->query('ROLLBACK'); }
@@ -394,9 +440,12 @@ final class Subscribers
         if (!$this->privacy_allowed() || !self::valid_id($id) || !self::valid_id($request) || !$ack) { return $this->error('not_ready'); }
         $previous=$this->db->suppress_errors(true); $started=false; $done=false;$markers=new SuppressionKeys($this->db);
         try {
+            $session=(string)$this->db->get_var('SELECT CONNECTION_ID()');
+            if(!preg_match('/\A[1-9][0-9]{0,19}\z/',$session)||$this->db->last_error!==''){return $this->error('privacy_write');}
             if(!$markers->acquire()){return $this->error('marker_busy');}
             if(!RetentionHold::permits_removal($this->db)){return $this->error('retention_hold');}
             if(!RetentionHold::subject_permits_removal($this->db,$id)){return $this->error('subject_hold');}
+            if((string)$this->db->get_var('SELECT CONNECTION_ID()')!==$session){return $this->error('privacy_write');}
             if ($this->db->query('START TRANSACTION')===false) { return $this->error('privacy_write'); }
             $started=true;
             $row=$this->db->get_row($this->db->prepare('SELECT email,status,canonical_key,folded_key FROM `'.$this->people.'` WHERE id=%s FOR UPDATE',$id),ARRAY_A);
@@ -419,27 +468,35 @@ final class Subscribers
             if(!is_array($verified)||$this->db->last_error!==''||$verified['status']!=='verified'||$verified['verified_at']===null||$verified['verified_at']>$now||$verified['expires_at']<=$now||!hash_equals($row['canonical_key'],$verified['subject_key'])){return $this->error('request_unavailable');}
 
             $marker=$markers->marker($row['email']);if($marker===null){return $this->error('marker_storage');}
-            // All create/import/erase paths serialize via the marker lock.
-            $changed=$this->db->update($this->people,[
-                'email'=>'','canonical_key'=>SuppressionKeys::sentinel($id),'folded_key'=>$marker,'status'=>'erased','created_at'=>$now,'updated_at'=>$now
-            ],['id'=>$id,'status'=>'suppressed'],['%s','%s','%s','%s','%s','%s'],['%s','%s']);
-            if ($changed!==1 || $this->db->delete($this->members,['subscriber_id'=>$id],['%s'])===false) { return $this->error('privacy_write'); }
-            if (is_string($test_table) && ($this->db->delete($test_table,['subscriber_id'=>$id],['%s'])===false || (string)$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$test_table.'` WHERE subscriber_id=%s',$id))!=='0' || $this->db->last_error!=='')) { return $this->error('privacy_write'); }
-
-            if (is_string($local_table) && ($this->db->delete($local_table,['subscriber_id'=>$id],['%s'])===false || (string)$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$local_table.'` WHERE subscriber_id=%s',$id))!=='0' || $this->db->last_error!=='')) { return $this->error('privacy_write'); }
-            if(is_string($legacy_table)&&($this->db->delete($legacy_table,['subscriber_id'=>$id],['%s'])===false||(string)$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$legacy_table.'` WHERE subscriber_id=%s',$id))!=='0'||$this->db->last_error!=='')){return $this->error('privacy_write');}
+            if($this->candidateHistory($id,$session)===null||(string)$this->db->get_var('SELECT CONNECTION_ID()')!==$session){return $this->error('privacy_write');}
+            // wpdb may reconnect and replay a statement after our transaction has rolled back.
+            // Bind every mutation, including the journal entry, to the original connection.
+            $guard=Retirement::session_condition($session);
+            $changed=$this->db->query($this->db->prepare(
+                'UPDATE %i SET email=%s,canonical_key=%s,folded_key=%s,status=%s,created_at=%s,updated_at=%s
+                 WHERE id=%s AND status=%s AND '.$guard,
+                $this->people,'',SuppressionKeys::sentinel($id),$marker,'erased',$now,$now,$id,'suppressed'));
+            if($changed!==1){return $this->error('privacy_write');}
+            foreach([$this->members,$test_table,$local_table,$legacy_table] as $table){
+                if(!is_string($table)){continue;}
+                if($this->db->query($this->db->prepare('DELETE FROM %i WHERE subscriber_id=%s AND '.$guard,$table,$id))===false
+                    ||(string)$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM %i WHERE subscriber_id=%s',$table,$id))!=='0'
+                    ||$this->db->last_error!==''){return $this->error('privacy_write');}
+            }
             // Consume exactly the verified erasure request before cancelling all other open requests.
-            if($this->db->update($request_table,['status'=>'consumed','closed_at'=>$now,'subject_key'=>''],['id'=>$request,'status'=>'verified'],['%s','%s','%s'],['%s','%s'])!==1
-                ||$this->db->query($this->db->prepare('UPDATE `'.$request_table.'` SET status=%s,closed_at=%s,subject_key=%s WHERE subscriber_id=%s AND status IN (%s,%s)','cancelled',$now,'',$id,'pending','verified'))===false
-                ||$this->db->query($this->db->prepare('UPDATE `'.$request_table.'` SET subject_key=%s WHERE subscriber_id=%s','',$id))===false){return $this->error('privacy_write');}
+            if($this->db->query($this->db->prepare('UPDATE %i SET status=%s,closed_at=%s,subject_key=%s WHERE id=%s AND subscriber_id=%s AND status=%s AND '.$guard,
+                    $request_table,'consumed',$now,'',$request,$id,'verified'))!==1
+                ||$this->db->query($this->db->prepare('UPDATE %i SET status=%s,closed_at=%s,subject_key=%s WHERE subscriber_id=%s AND status IN (%s,%s) AND '.$guard,
+                    $request_table,'cancelled',$now,'',$id,'pending','verified'))===false
+                ||$this->db->query($this->db->prepare('UPDATE %i SET subject_key=%s WHERE subscriber_id=%s AND '.$guard,$request_table,'',$id))===false){return $this->error('privacy_write');}
             $open=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$request_table.'` WHERE subscriber_id=%s AND (subject_key<>%s OR status IN (%s,%s))',$id,'','pending','verified'));
             if((string)$open!=='0'||$this->db->last_error!==''){return $this->error('privacy_write');}
-            $count=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$this->members.'` WHERE subscriber_id=%s',$id));
-            if ((string)$count!=='0' || $this->db->last_error!=='') { return $this->error('privacy_write'); }
             $after=$this->db->get_row($this->db->prepare('SELECT email,canonical_key,folded_key,status FROM `'.$this->people.'` WHERE id=%s',$id),ARRAY_A);
             if(!is_array($after)||$this->db->last_error!==''||$after['email']!==''||$after['status']!=='erased'||!hash_equals(SuppressionKeys::sentinel($id),$after['canonical_key'])||!hash_equals($marker,$after['folded_key'])){return $this->error('privacy_write');}
-            if(!AuditTrail::record($this->db,'test_erasure',1)){return $this->error('audit_unavailable');}
-            $done=$this->db->query('COMMIT')!==false;
+            if(!AuditTrail::record($this->db,'test_erasure',1,$session)){return $this->error('audit_unavailable');}
+            $done=(string)$this->db->get_var('SELECT CONNECTION_ID()')===$session
+                &&$this->db->query('COMMIT')!==false
+                &&(string)$this->db->get_var('SELECT CONNECTION_ID()')===$session;
             return $done?true:$this->error('privacy_uncertain');
         } finally {
             if ($started && !$done) { $this->db->query('ROLLBACK'); }

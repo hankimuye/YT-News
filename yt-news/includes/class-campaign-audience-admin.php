@@ -57,7 +57,7 @@ final class CampaignAudienceAdmin
     public function screen(string $campaign): void {
         if(!Campaigns::canPrepare()||!Campaigns::validId($campaign)){return;}
         echo '<section style="max-width:980px;background:white;padding:20px;margin-bottom:16px;border:1px solid #dcdcde"><h2>'.esc_html__('Audience rehearsal','yt-news').'</h2><p>'
-            .esc_html__('Only confirmed synthetic test identities can qualify. A saved audience is a candidate, not approval or permission to send.','yt-news').'</p>';
+            .esc_html__('Only .invalid test addresses with confirmed local consent or reviewed legacy evidence can qualify. Saving an audience never approves or sends a campaign.','yt-news').'</p>';
         if(!$this->audience->readiness()){
             if(!$this->audience->consentReady()){
                 echo '<p>'.esc_html__('Initialize subscriber, purpose and local consent storage before preparing an audience.','yt-news').'</p>';
@@ -102,7 +102,7 @@ final class CampaignAudienceAdmin
         if($choices){
             echo '<form method="get" action="'.esc_url(admin_url('admin.php')).'"><input type="hidden" name="page" value="'.CampaignAdmin::SLUG.'">'
                 .'<input type="hidden" name="campaign" value="'.esc_attr($campaign).'"><input type="hidden" name="audience_review" value="1"><fieldset><legend>'
-                .esc_html__('Choose active mailing lists (up to 10)','yt-news').'</legend>';
+                .esc_html__('Choose up to 10 active lists with a combined maximum of 100 memberships.','yt-news').'</legend>';
             foreach($choices as $l){
                 echo '<p><label><input type="checkbox" name="lists[]" value="'.(int)$l['id'].'"> '.esc_html($l['title']).' — '
                     .sprintf(esc_html__('Purpose version %d','yt-news'),(int)$l['purpose_version']).'</label></p>';
@@ -113,7 +113,7 @@ final class CampaignAudienceAdmin
         if($recent){
             echo '<h3>'.esc_html__('Saved audience candidates','yt-news').'</h3><ul>';
             foreach($recent as $r){echo '<li><a href="'.esc_url(self::url($campaign,['snapshot'=>$r['id']])).'">'.esc_html($r['date']).' — '
-                .sprintf(esc_html__('%d unique test recipients','yt-news'),$r['counts']['unique']).'</a></li>';}echo '</ul>';
+                .esc_html__('Unique test recipients','yt-news').' ('.(int)$r['counts']['unique'].')'.'</a></li>';}echo '</ul>';
         }
         echo '</section>';
     }

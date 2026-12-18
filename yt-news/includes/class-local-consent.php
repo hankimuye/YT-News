@@ -104,40 +104,91 @@ final class LocalConsent {
      */
     public function campaignFixtureEvidence(string $id,int $list,int $version): ?array {
         if(!is_ssl()||!Access::can(Access::PREPARE)||!Subscribers::valid_id($id)||$list<1||$version<1){return null;}
-        $g=$this->generation($id,$list);$hold=$this->hold_record($id);
-        if($g===null||is_wp_error($hold)){return null;}
         // Include all relevant event identity/state changes in the fence, even
         // if a withdrawal leaves the final eligible count unchanged.
         $rows=$this->db->get_results($this->db->prepare(
             'SELECT id,list_id,version,kind,state,source,generation,ref_id,actor_id,digest,created_at,expires_at FROM %i WHERE subscriber_id=%s AND list_id IN (0,%d) ORDER BY id LIMIT 201',
             $this->table,$id,$list),ARRAY_A);
-        if(!is_array($rows)||count($rows)>200||$this->db->last_error!==''){return null;}
+        if(!is_array($rows)||$this->db->last_error!==''){return null;}
+        $readLegacy=function(int $ref)use($id,$list,$version): ?array {
+            $t=LegacyEvidence::privacy_table($this->db);if(!is_string($t)){return null;}
+            $e=$this->db->get_row($this->db->prepare('SELECT id,source,evidence_ref,verified_at,reviewed_at,reviewer_id FROM %i WHERE id=%d AND subscriber_id=%s AND list_id=%d AND version=%d',
+                $t,$ref,$id,$list,$version),ARRAY_A);
+            return is_array($e)&&$this->db->last_error===''?$e:null;
+        };
+        return self::campaignProof($id,$list,$version,$rows,$readLegacy,gmdate('Y-m-d H:i:s'));
+    }
+    /** wpdb normally returns integers as decimal strings. Never truncate an ID or coerce a corrupt value. */
+    private static function campaignNumber($n): ?int {
+        if((!is_int($n)&&!is_string($n))||(string)(int)$n!==(string)$n||(int)$n<0){return null;}
+        return (int)$n;
+    }
+    /** Derive both eligibility and its proof from the same strictly compared rows. */
+    private static function campaignProof(string $id,int $list,int $version,array $rows,callable $readLegacy,string $now): ?array {
+        if(count($rows)>200){return null;}
+        $events=[];$lastId=0;$lastTime='1970-01-01 00:00:00';
         foreach($rows as $r){
-            if($r['source']!=='fixture'||!in_array($r['kind'],['assert','intent','grant','legacy_grant','withdraw','withdraw_all','hold'],true)){return null;}
-        }
-        $grant=$this->grant($id,$list,$version,$g);
-        if($grant===null){return null;}
-        $byId=[];$legacy=[];
-        foreach($rows as $r){$byId[(int)$r['id']]=$r;}
-        foreach($rows as $r){
-            if((int)$r['list_id']!==$list||(int)$r['version']!==$version||(int)$r['generation']!==$g){continue;}
-            if($r['kind']==='grant'&&$r['state']==='recorded'){
-                $intent=$byId[(int)$r['ref_id']]??null;
-                $assert=$intent?($byId[(int)$intent['ref_id']]??null):null;
-                if(!$intent||!$assert||$intent['kind']!=='intent'||$intent['state']!=='consumed'||$assert['kind']!=='assert'
-                    ||!in_array($assert['state'],['recorded','visitor'],true)||(int)$intent['list_id']!==$list||(int)$assert['list_id']!==$list
-                    ||(int)$intent['version']!==$version||(int)$assert['version']!==$version||(int)$intent['generation']!==$g||(int)$assert['generation']!==$g){return null;}
-            }elseif($r['kind']==='legacy_grant'&&$r['state']==='reviewed'){
-                $t=LegacyEvidence::privacy_table($this->db);if(!is_string($t)){return null;}
-                $e=$this->db->get_row($this->db->prepare('SELECT id,source,evidence_ref,verified_at,reviewed_at,reviewer_id FROM %i WHERE id=%d AND subscriber_id=%s AND list_id=%d AND version=%d',
-                    $t,(int)$r['ref_id'],$id,$list,$version),ARRAY_A);
-                if(!is_array($e)||$this->db->last_error!==''||!LegacyEvidence::valid($e['source'],$e['evidence_ref'],$e['verified_at'])||(int)$e['reviewer_id']<1){return null;}
-                $legacy[]=$e;
+            if(!is_array($r)||($r['source']??null)!=='fixture'||!is_string($r['kind']??null)||!is_string($r['state']??null)
+                ||!is_string($r['digest']??null)||!array_key_exists('expires_at',$r)){return null;}
+            foreach(['id','list_id','version','generation','ref_id','actor_id'] as $key){
+                $r[$key]=self::campaignNumber($r[$key]??null);if($r[$key]===null){return null;}
             }
+            $at=$r['created_at']??null;
+            if($r['id']<=$lastId||!is_string($at)||$at<$lastTime||$at>$now
+                ||!self::intent_unexpired($at,'1969-12-31 23:59:59')){return null;}
+            if($r['kind']!=='intent'&&($r['digest']!==''||$r['expires_at']!==null)){return null;}
+            $events[]=$r;$lastId=$r['id'];$lastTime=$at;
+        }
+        $global=0;$g=0;$held=false;$purpose=0;$grant=null;$legacy=[];
+        foreach($events as $i=>$r){
+            $kind=$r['kind'];$state=$r['state'];$scope=$r['list_id'];$v=$r['version'];
+            // Global actions were recorded against global history only.
+            if($r['generation']!==($scope===0?$global:$g)){return null;}
+            if($kind==='withdraw'||$kind==='withdraw_all'||$kind==='hold'){
+                if($scope!==($kind==='withdraw'?$list:0)||$v!==0||$r['ref_id']!==0){return null;}
+                if($kind==='hold'){
+                    if($held||$r['actor_id']===0||!in_array($state,self::HOLD_REASONS,true)){return null;}
+                    $held=true;
+                }elseif($state!=='recorded'){return null;}
+                $g=$r['id'];if($scope===0){$global=$g;}
+                $grant=null;continue;
+            }
+            if($held||$scope!==$list||$v<1||$v<$purpose||$v>$version||($grant!==null&&$grant['version']===$v)){return null;}
+            $purpose=$v;
+            // Writers serialize on the subscriber. An assertion and its intent are
+            // adjacent here. Any intervening request or withdrawal revokes a pending intent.
+            $prev=$events[$i-1]??null;$next=$events[$i+1]??null;
+            if($kind==='assert'){
+                if(!in_array($state,['recorded','visitor'],true)||$r['actor_id']===0||$r['ref_id']!==0||($next['kind']??null)!=='intent'){return null;}
+            }elseif($kind==='intent'){
+                if(($prev['kind']??null)!=='assert'||$r['ref_id']!==$prev['id']||$v!==$prev['version']||$r['actor_id']!==$prev['actor_id']
+                    ||$r['created_at']!==$prev['created_at']||!self::intent_unexpired($r['expires_at'],$r['created_at'])){return null;}
+                if($state==='pending'){
+                    if($next!==null||!preg_match('/^[a-f0-9]{64}$/D',$r['digest'])){return null;}
+                }elseif($r['digest']!==''||!in_array($state,['consumed','revoked','expired'],true)
+                    ||($state==='expired'&&$r['expires_at']>$now)||($state==='consumed'&&($next['kind']??null)!=='grant')){return null;}
+            }elseif($kind==='grant'){
+                if($state!=='recorded'||($prev['kind']??null)!=='intent'||$prev['state']!=='consumed'||$r['ref_id']!==$prev['id']
+                    ||$v!==$prev['version']||$r['created_at']>=$prev['expires_at']
+                    ||$r['actor_id']!==($events[$i-2]['state']==='visitor'?0:$prev['actor_id'])){return null;}
+                $grant=$r;
+            }elseif($kind==='legacy_grant'){
+                if($g!==0||$state!=='reviewed'||$r['ref_id']===0||$r['actor_id']===0){return null;}
+                $grant=$r;
+            }else{return null;}
+        }
+        $eligible=!$held&&$grant!==null&&$grant['version']===$version;
+        if($eligible&&$grant['kind']==='legacy_grant'){
+            $e=$readLegacy($grant['ref_id']);
+            if(!is_array($e)||self::campaignNumber($e['id']??null)!==$grant['ref_id']||self::campaignNumber($e['reviewer_id']??null)!==$grant['actor_id']
+                ||($e['reviewed_at']??null)!==$grant['created_at']||!is_string($e['source']??null)||!is_string($e['evidence_ref']??null)
+                ||!is_string($e['verified_at']??null)||$e['verified_at']>$e['reviewed_at']
+                ||!LegacyEvidence::valid($e['source'],$e['evidence_ref'],$e['verified_at'])){return null;}
+            $legacy[]=$e;
         }
         // Keep proof contents private and bind the versioned event history.
         try{$proof=hash('sha256',json_encode([$id,$list,$version,$g,$rows,$legacy],JSON_THROW_ON_ERROR));}catch(\Throwable $e){return null;}
-        return ['eligible'=>$hold===null&&$grant,'generation'=>$g,'proof'=>$proof];
+        return ['eligible'=>$eligible,'generation'=>$g,'proof'=>$proof];
     }
     public function initialize_legacy() {
         return $this->allowed()?LegacyEvidence::initialize($this->db):$this->error('not_ready');
