@@ -79,6 +79,8 @@ final class VisitorContact {
         echo '<select name="contact_page" id="yt-news-contact-page" style="max-width:100%"><option value="0">'.esc_html__('Use website homepage','yt-news').'</option>';
         foreach($ids as $candidate){if(self::page_url($candidate)===null){continue;}$title=get_the_title($candidate);printf('<option value="%d"%s>%s</option>',$candidate,$id===$candidate?' selected':'',esc_html($title!==''?$title.' (#'.$candidate.')':'#'.$candidate));}
         echo '</select><p class="description">'.esc_html__('Only public, published pages on this site are eligible. No message is sent and no subscriber information is included in the contact link.','yt-news').'</p>';
-        submit_button(__('Save contact page','yt-news'));echo '</form></section></div>';
+        submit_button(__('Save contact page','yt-news'));echo '</form></section>';
+        ExpiryMaintenance::settings();
+        echo '</div>'; 
     }
 }
