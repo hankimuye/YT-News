@@ -41,6 +41,7 @@ final class LocalConsentAdmin {
           'legacy_withdrawn'=>__('Earlier withdrawal blocks imported consent. Only a fresh explicit confirmation can reopen this scope.','yt-news'),
           'legacy_conflict'=>__('A grant or different review already exists. No historical evidence was overwritten.','yt-news'),
           'budget_ready'=>__('Consent request protection enabled.','yt-news'),
+          'confirmation_link'=>__('Test confirmation link created. Open it to try the visitor page.','yt-news'),
           'unsubscribe_link'=>__('Test unsubscribe link created. Open it to try the visitor page.','yt-news'),
           'unsubscribe_unavailable'=>__('Test unsubscribe requires available protection (PHP sodium). Nothing changed.','yt-news'),
           'budget_storage'=>__('Request protection is not ready. Existing consent and withdrawals are unaffected.','yt-news'),
@@ -55,7 +56,7 @@ final class LocalConsentAdmin {
           'local_expired'=>__('Token expired. Request a new one when allowed.','yt-news'),
           'local_uncertain'=>__('Write outcome uncertain. Inspect history before retrying.','yt-news'),
         ];
-        printf('<div class="notice %s"><p>%s</p></div>',in_array($code,['local_ready','pending','fixture_granted','already_granted','withdrawn','fixture_held','legacy_ready','legacy_reviewed','budget_ready','unsubscribe_link'],true)?'notice-success':'notice-warning',esc_html($messages[$code]??__('Local consent operation not completed.','yt-news').' ('.$code.')'));
+        printf('<div class="notice %s"><p>%s</p></div>',in_array($code,['local_ready','pending','fixture_granted','already_granted','withdrawn','fixture_held','legacy_ready','legacy_reviewed','budget_ready','unsubscribe_link','confirmation_link'],true)?'notice-success':'notice-warning',esc_html($messages[$code]??__('Local consent operation not completed.','yt-news').' ('.$code.')'));
     }
     private function form(string $id,int $list,int $version,string $op): void {
         echo '<form method="post" action="'.esc_url($this->url($id)).'">';
@@ -76,7 +77,7 @@ final class LocalConsentAdmin {
             echo '</div>';return;
         }
         if($id===''){echo '<p><a href="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'">'.esc_html__('Choose a synthetic subscriber under Subscribers.','yt-news').'</a></p></div>';return;}
-        $issued=null;$issued_list=0;$issued_version=0;$unsubscribe=null;
+        $issued=null;$issued_list=0;$issued_version=0;$unsubscribe=null;$confirmation=null;
         if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             $op=$this->field('op',$_POST);$list=$this->number($this->field('list_id',$_POST));$version=$this->number($this->field('version',$_POST));
             if(!in_array($op,['request','confirm','withdraw','withdraw_all','hold','legacy_init','legacy_review','budget_init','unsubscribe_link'],true)||$list<0||$version<0){wp_die(esc_html__('Invalid action.','yt-news'),'', ['response'=>400]);}
@@ -84,6 +85,8 @@ final class LocalConsentAdmin {
             if(in_array($op,['withdraw','withdraw_all'],true)&&$this->field('ack',$_POST)!=='yes'){wp_die(esc_html__('Confirm the scoped withdrawal first.','yt-news'),'', ['response'=>400]);}
             if($op==='unsubscribe_link'){
                 $r=$this->service->issue_unsubscribe($id,$list);
+            }elseif($op==='request'&&$this->field('visitor_link',$_POST)==='yes'){
+                $r=$this->service->issue_confirmation($id,$list,$version,$this->field('ack',$_POST)==='yes');
             }elseif($op==='budget_init'){
                 $r=$list===0&&$version===0?$this->service->initialize_budget():new \WP_Error('budget_storage');
                 if($r===true){$r=['state'=>'budget_ready'];}
@@ -97,7 +100,7 @@ final class LocalConsentAdmin {
             }else{
                 $r=$this->service->action($op,$id,$list,$version,$this->field('ack',$_POST)==='yes',trim($this->field('token',$_POST)),$this->number($this->field('intent',$_POST)),$this->field('hold_reason',$_POST));
             }
-            if(is_wp_error($r)){$this->message($r->get_error_code());}else{$this->message($r['state']);if(isset($r['token'])){$issued=$r;$issued_list=$list;$issued_version=$version;}if(isset($r['unsubscribe_token'])){$unsubscribe=$r['unsubscribe_token'];}}
+            if(is_wp_error($r)){$this->message($r->get_error_code());}else{$this->message($r['state']);if(isset($r['token'])){$issued=$r;$issued_list=$list;$issued_version=$version;}if(isset($r['unsubscribe_token'])){$unsubscribe=$r['unsubscribe_token'];}if(isset($r['confirmation_token'])){$confirmation=$r['confirmation_token'];}}
         }
         echo '<p><a href="'.esc_url(add_query_arg(['page'=>'yt-news-subscribers','subscriber'=>$id],admin_url('admin.php'))).'">'.esc_html__('Back to subscriber','yt-news').'</a></p>';
         $data=$this->service->inspect($id);
@@ -107,6 +110,10 @@ final class LocalConsentAdmin {
             echo '<div class="notice notice-info inline"><p>'.esc_html__('Inert confirmation capture. Copy this token; it is not emailed and is displayed only now.','yt-news').'</p>';
             printf('<p>%s #%d / v%d — %s #%d — %s %s</p>',esc_html__('List','yt-news'),$issued_list,$issued_version,esc_html__('Intent','yt-news'),(int)$issued['intent'],esc_html__('Expires UTC','yt-news'),esc_html($issued['expires']));
             echo '<p><label for="yt-local-token-capture">'.esc_html__('Token','yt-news').'</label><br><input id="yt-local-token-capture" class="large-text code" type="text" readonly autocomplete="off" value="'.esc_attr($issued['token']).'"></p></div>';
+        }
+        if(is_string($confirmation)){
+            $link=admin_url('admin-post.php?action=yt_news_fixture_confirmation').'#'.$confirmation;
+            echo '<div class="notice notice-info inline"><p>'.esc_html__('This private test link is not emailed. Opening it does not confirm the subscription.','yt-news').'</p><p><a class="button button-primary" target="_blank" rel="noopener noreferrer" href="'.esc_url($link).'">'.esc_html__('Open test confirmation page','yt-news').'</a></p><p><label>'.esc_html__('Test link','yt-news').'<input class="large-text code" type="text" readonly value="'.esc_attr($link).'"></label></p></div>';
         }
         if(is_string($unsubscribe)){
             $link=admin_url('admin-post.php?action=yt_news_fixture_unsubscribe').'#'.$unsubscribe;
@@ -159,8 +166,15 @@ final class LocalConsentAdmin {
                     if($data['budget_status']==='ready'){
                     $this->form($id,$list,$version,'request');
                     echo '<label><input type="checkbox" name="ack" value="yes" required> '.esc_html__('Simulate agreeing to this notice and explicitly requesting or resuming only this selected list.','yt-news').'</label>';
-                    submit_button(__('Request (inert capture)','yt-news'),'secondary');echo '</form>';
+                    if(Access::can(Access::SETUP)&&ConfirmationToken::available()&&is_ssl()&&wp_parse_url(admin_url(),PHP_URL_SCHEME)==='https'){
+                        echo '<p><button class="button button-primary" name="visitor_link" value="yes">'.esc_html__('Create test confirmation link','yt-news').'</button></p><details><summary>'.esc_html__('Manual token test','yt-news').'</summary>';
+                        submit_button(__('Request (inert capture)','yt-news'),'secondary');echo '</details>';
+                    }else{submit_button(__('Request (inert capture)','yt-news'),'secondary');}
+                    echo '</form>';
                     foreach($data['history'] as $h){if((int)$h['list_id']!==$list||(int)$h['version']!==$version||$h['kind']!=='intent'||$h['state']!=='pending'){continue;}
+                        $visitorIntent=false;
+                        foreach($data['history'] as $assertion){if((int)$assertion['id']===(int)$h['ref_id']&&$assertion['kind']==='assert'&&$assertion['state']==='visitor'){$visitorIntent=true;break;}}
+                        if($visitorIntent){echo '<p>'.esc_html__('Visitor confirmation link pending. Use the originally captured link; it cannot be recovered here.','yt-news').'</p>';continue;}
                         $this->form($id,$list,$version,'confirm');$this->hidden('intent',(string)$h['id']);
                         printf('<label for="yt-local-confirm-%d">%s #%d</label><br><input id="yt-local-confirm-%d" name="token" class="regular-text code" type="text" maxlength="64" required autocomplete="off">',(int)$h['id'],esc_html__('Paste token for intent','yt-news'),(int)$h['id'],(int)$h['id']);
                         submit_button(__('Confirm fixture scope','yt-news'));echo '</form>';
