@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 
 /**
  * Owns this increment's schema, readiness and all list persistence.
- * No transport, cron, enrollment, public handler or third-party integration.
+ * No transport, enrollment, public handler or third-party integration.
  */
 final class Foundation
 {
@@ -38,7 +38,7 @@ final class Foundation
 
     public static function deactivate(): void
     {
-        // There are no scheduled tasks, jobs or transports in this build.
+        // Expiry housekeeping is disarmed separately by the plugin deactivation hook.
         $state = get_option(self::STATE, []);
         if (is_array($state)) {
             $state['dispatch_inhibited'] = true;
