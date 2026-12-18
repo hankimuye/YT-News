@@ -1,5 +1,5 @@
 === YT News ===
-Version: 0.1.0-alpha.38
+Version: 0.1.0-alpha.39
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
@@ -89,3 +89,5 @@ Alpha.36: Local Consent on an unverified synthetic subscriber with a pending lis
 Alpha.37: Visitor confirmation displays the list, controller and full versioned consent notice before confirmation. Opening the link automatically requests a read-only preview when JavaScript is available. The final button requires the reviewed scope and current text to match under transaction locks. Preview leaves the pending intent and request budget untouched. Test-only, no schema changes or mail. Reopen an older pending visitor link to review it before confirming.
 
 Alpha.38: YT News > Settings lets a site administrator choose a published public HTTPS page on this site for subscriber help. Confirmation and unsubscribe visitor pages link to it without passing codes, identifiers or addresses; an unavailable page falls back to the website homepage. Diagnostics reports whether a usable contact page is configured. Existing contact and privacy pages are not edited. Recovery checkpoints include the selected page ID; regenerate checkpoints after updating. A controller must provide and monitor an effective contact route; actual verified alternative handling remains outside this synthetic exercise. No email, schema change or Forms4YT modification.
+
+Alpha.39: In YT News > Settings, administrators with setup and privacy permissions may enable hourly expiry housekeeping. Default off; activation/update does not schedule it. A WP-Cron callback uses only the existing bounded expiry operations: up to 100 expired privacy requests, up to 100 expired intents per consent store, up to 64 expired risk slots. Unknown/failed storage stops further work; a redacted last-run summary shows confirmed counts and attention state. No subscriber erasure, list, consent grant, suppression, hold, audit or email change. Disable before a checkpoint or offline backup; offline fixture reset now refuses enabled maintenance. Deactivation disarms and unschedules the hook. WP-Cron timing depends on traffic/host; actual WordPress and SQL behavior still requires qualification. Regenerate checkpoints after upgrade.
