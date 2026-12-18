@@ -2,6 +2,7 @@
 /** Render public GET with no usable database; any attempted DB read/write fails. */
 declare(strict_types=1);
 define('ABSPATH',__DIR__);
+function is_wp_error($v):bool{return $v instanceof WP_Error;}
 function __(string $s,string $d=''):string{return $s;}
 function esc_html(string $s):string{return htmlspecialchars($s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 function esc_html__(string $s,string $d=''):string{return esc_html($s);}
