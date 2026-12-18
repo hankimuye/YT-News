@@ -182,7 +182,7 @@ final class PrivacyAdmin {
                     if($state==='pending'){
                         $this->form('verify'.$suffix,$subject,$r['id']);echo '<label><input type="checkbox" name="ack" value="yes" required> '.esc_html__('I confirm simulated verification of this test identity.','yt-news').'</label>';submit_button(__('Verify test request','yt-news'),'secondary','submit',false);echo '</form>';
                     }elseif($rectify){
-                        $this->form('apply_rectify',$subject,$r['id']);echo '<p><label>'.esc_html__('Corrected test email','yt-news').' <input type="email" name="corrected_email" required maxlength="254" placeholder="corrected@example.invalid"></label></p><p><label><input type="checkbox" name="ack" value="yes" required> '.esc_html__('Block the old address and create a new unverified subscriber.','yt-news').'</label></p>';submit_button(__('Apply correction','yt-news'),'primary','submit',false);echo '</form>';
+                        $this->form('apply_rectify',$subject,$r['id']);echo '<p><label>'.esc_html__('Corrected test email','yt-news').' <input type="text" inputmode="email" autocomplete="off" name="corrected_email" required maxlength="1024" placeholder="corrected@example.invalid"></label></p><p><label><input type="checkbox" name="ack" value="yes" required> '.esc_html__('Block the old address and create a new unverified subscriber.','yt-news').'</label></p>';submit_button(__('Apply correction','yt-news'),'primary','submit',false);echo '</form>';
                     }elseif($erase){
                         if($marker==='ready'&&RetentionHold::permits_removal($wpdb)&&RetentionHold::subject_permits_removal($wpdb,$subject)){
                             $this->form('apply_erase',$subject,$r['id']);
