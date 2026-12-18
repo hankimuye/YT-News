@@ -29,7 +29,8 @@ final class PrivacyRequests {
     private function allowed(): bool {return Access::can(Access::PRIVACY)&&$this->sub->readiness()['ready'];}
     public function status(): string {if(!$this->allowed()){return 'blocked';}$t=self::privacy_table($this->db);return is_string($t)?'ready':($t===null?'uninitialized':'blocked');}
     public function expired_risk_count(){return $this->allowed()?(new RequestBudget($this->db))->expired_risk_count():$this->error('request_storage');}
-    public function cleanup_expired_risk(){return $this->allowed()?(new RequestBudget($this->db))->cleanup_expired_risk():$this->error('request_storage');}
+    private function expiry_allowed(): bool {return $this->allowed()||(ExpiryMaintenance::running()&&$this->sub->readiness()['ready']);}
+    public function cleanup_expired_risk(){return $this->expiry_allowed()?(new RequestBudget($this->db))->cleanup_expired_risk():$this->error('request_storage');}
     /** Age-based review candidates only; age is not a deletion decision or evidence of necessity. */
     public function retention_review() {
         if(!$this->allowed()){return $this->error('request_storage');}
@@ -64,7 +65,10 @@ final class PrivacyRequests {
     }
     /** Bounded atomic update: expire authorization and clear identity reference; preserve request history. */
     public function close_expired() {
-        if($this->status()!=='ready'){return $this->error('request_storage');}
+        if(!$this->expiry_allowed()){return $this->error('request_storage');}
+        $table=self::privacy_table($this->db);
+        if($table===null&&ExpiryMaintenance::running()){return 0;}
+        if(!is_string($table)){return $this->error('request_storage');}
         $p=$this->db->suppress_errors(true);
         try{
             $now=gmdate('Y-m-d H:i:s');
@@ -93,7 +97,7 @@ final class PrivacyRequests {
     }
     /** Invalidate expired token digests, retaining timestamps, history and rate-limit accounting. */
     public function close_expired_consent() {
-        if(!$this->allowed()){return $this->error('request_storage');}
+        if(!$this->expiry_allowed()){return $this->error('request_storage');}
         $p=$this->db->suppress_errors(true);$started=false;$done=false;
         try{
             $test=ConsentTest::privacy_table($this->db);$local=LocalConsent::privacy_table($this->db);
