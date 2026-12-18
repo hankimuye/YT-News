@@ -194,11 +194,32 @@ final class LocalConsent {
         return $this->perform_action('request',$id,$list,$version,true,'',0,'',false,true);
     }
     /** Authentication of fixture-specific bearer, then the same locked confirmation path. */
-    public function redeem_confirmation(string $token) {
+    public function preview_confirmation(string $token) {
+        return $this->visitor_confirmation($token,null);
+    }
+    public function redeem_confirmation(string $token,string $review='') {
+        if(!preg_match('/^[a-f0-9]{64}$/D',$review)){return $this->error('local_token');}
+        return $this->visitor_confirmation($token,$review);
+    }
+    private function visitor_confirmation(string $token,?string $review) {
         if(is_multisite()||!is_ssl()){return $this->error('local_token');}
         $claim=ConfirmationToken::open($token,$this->confirmation_key());
         if($claim===false||!$this->readiness()['ready']){return $this->error('local_token');}
-        return $this->perform_action('confirm',$claim['id'],$claim['list'],$claim['version'],true,$claim['raw'],$claim['intent'],'',true);
+        return $this->perform_action('confirm',$claim['id'],$claim['list'],$claim['version'],true,$claim['raw'],$claim['intent'],'',true,false,$review);
+    }
+    /** Called with the subscriber, list, membership and pending intent already locked. */
+    private function review_notice(int $list,int $version,int $intent,string $digest) {
+        $sql='SELECT l.title,p.controller,p.notice,p.locale FROM `'.$this->lists.'` l JOIN `'.$this->purposes.'` p ON p.list_id=l.id AND p.version=l.purpose_version WHERE l.id=%d AND l.purpose_version=%d AND l.status=%s FOR UPDATE';
+        $row=$this->db->get_row($this->db->prepare($sql,$list,$version,'active'),ARRAY_A);
+        if(!is_array($row)||$this->db->last_error!==''||!in_array($row['locale']??null,['en','nl'],true)){return $this->error('local_scope');}
+        foreach(['title','controller','notice'] as $field){
+            if(!is_string($row[$field]??null)||trim($row[$field])===''||preg_match('//u',$row[$field])!==1){return $this->error('local_scope');}
+        }
+        $view=['title'=>$row['title'],'controller'=>$row['controller'],'notice'=>$row['notice'],'locale'=>$row['locale'],'version'=>$version];
+        $payload=json_encode(['review-v1',$list,$intent,$digest,$view]);
+        if(!is_string($payload)){return $this->error('local_scope');}
+        $view['review']=hash_hmac('sha256',$payload,$this->confirmation_key());
+        return $view;
     }
     public function action(string $op,string $id,int $list,int $version,bool $ack=false,string $token='',int $intent=0,string $reason='') {
         if(!$this->allowed()){return $this->error('not_ready');}
@@ -214,12 +235,13 @@ final class LocalConsent {
         if($date===false||$date->format('Y-m-d H:i:s')!==$expires||$expires<=$now){return 'local_expired';}
         return '';
     }
-    private function perform_action(string $op,string $id,int $list,int $version,bool $ack=false,string $token='',int $intent=0,string $reason='',bool $visitor=false,bool $visitor_request=false) {
+    private function perform_action(string $op,string $id,int $list,int $version,bool $ack=false,string $token='',int $intent=0,string $reason='',bool $visitor=false,bool $visitor_request=false,?string $review=null) {
         if(!Subscribers::valid_id($id)||!in_array($op,['request','confirm','withdraw','withdraw_all','hold'],true)||(in_array($op,['withdraw_all','hold'],true)?$list!==0||$version!==0:$list<1)){return $this->error('not_ready');}
         if($op==='hold'&&(!$ack||!in_array($reason,self::HOLD_REASONS,true))){return $this->error('local_hold_reason');}
         $p=$this->db->suppress_errors(true);$started=false;$done=false;$budget=null;
         try{
-            if(in_array($op,['request','confirm'],true)){
+            $preview=$visitor&&$op==='confirm'&&$review===null;
+            if(!$preview&&in_array($op,['request','confirm'],true)){
                 $budget=new RequestBudget($this->db);$admission=$budget->begin($visitor&&$op==='confirm');
                 if(is_wp_error($admission)){return $admission;}
             }
@@ -288,6 +310,13 @@ final class LocalConsent {
                     $row=$this->db->get_row($this->db->prepare('SELECT * FROM `'.$this->table.'` WHERE id=%d AND subscriber_id=%s AND list_id=%d AND version=%d AND kind=%s AND source=%s FOR UPDATE',$intent,$id,$list,$version,'intent','fixture'),ARRAY_A);
                     $proof=self::pending_proof($this->db->last_error===''?$row:null,$id,$list,$version,$g,$token,$visitor,get_current_user_id(),$granted,$now);
                     if($proof!==''){return $this->error($proof);}
+                    if($visitor){
+                        $notice=$this->review_notice($list,$version,$intent,$row['digest']);
+                        if(is_wp_error($notice)){return $notice;}
+                        // Preview exits through finally, releasing locks without consuming the request.
+                        if($preview){return $notice;}
+                        if(!hash_equals($notice['review'],$review)){return $this->error('local_scope');}
+                    }
                     if($this->db->update($this->table,['state'=>'consumed','digest'=>''],['id'=>$intent,'state'=>'pending'],['%s','%s'],['%d','%s'])!==1||$this->append($id,$list,$version,'grant','recorded',$g,$intent,'',$now,null,$visitor?0:null)<1){return $this->error('local_write');}
                     $result=['state'=>'fixture_granted'];
                 }
