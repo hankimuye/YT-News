@@ -1,5 +1,5 @@
 === YT News ===
-Version: 0.1.0-alpha.33
+Version: 0.1.0-alpha.34
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
@@ -9,7 +9,7 @@ Install only on owner-confirmed isolated staging with recovery snapshot; no real
 No mailer, queue, public enrollment, actual consent, Forms4YT modification or YOOtheme code.
 Existing list and subscriber records are preserved; never reset their storage.
 
-1. Replace alpha.32 via WordPress ZIP upload. Confirm original lists/subscribers remain.
+1. Replace the previous alpha via WordPress ZIP upload. Confirm original lists/subscribers remain.
 2. YT News > Consent & Import > Initialize consent-purpose storage only if uninitialized. If not ready, report the diagnostic; no automatic recovery.
 3. Select an active list. The notice field is prefilled for new lists; edit as required, then save a synthetic plain-text notice, controller name and language.
 4. Save the same notice again: version unchanged. Change the notice: version increases. Read-only history shows the original version.
@@ -76,3 +76,6 @@ Alpha.31: Individual subscriber retention holds in Subscribers > Manage subscrib
 Alpha.32: Site and individual hold changes now require initialized privacy journal and InnoDB WordPress options storage; write only the two plugin-owned options and append a redacted hold-change event in one marker-serialized transaction. Failure rolls back; uncertain commit requires review. Activity shows operation and UTC date, not subscriber identity. General 10,000-event admission limit is unchanged; hold events have a separate 12,000 total ceiling with reserved capacity for all active hold releases. No historical reconstruction, automatic release, real data or full legal hold/restore qualification.
 
 Alpha.33: Diagnostics > Generate recovery checkpoint produces a bounded site-bound keyed checksum of known ready plugin tables and configuration/hold/protection state, with aggregate counts only. Save privately before a quiescent backup and compare after isolated restore using same site identity/salts. Not a backup or full restore proof. Optional offline WP-CLI fixture reset requires an administrator user, staging/local environment, explicit YT_NEWS_ALLOW_TEST_RESET=true constant, exact current checkpoint, --backup-confirmed=yes and --offline-confirmed=yes. Refuses any non-unverified or non-synthetic subscriber or active hold, unknown/partial storage or changed checkpoint. Deletes only eight listed fixture stores in one transaction with a redacted reset audit event, retains request protection, privacy journal, schema/hold options and key. No full retirement purge of suppression, options or external keys; no actual reset performed. Never run on a live or concurrently accessible installation.
+
+
+Alpha.34: Internationalized mailbox domain input uses PHP intl, UTS #46 nontransitional processing with STD3, Bidi and ContextJ checks, and rejects IDNA errors. The local part remains ASCII and case-preserving; total length checked after conversion. New Unicode and equivalent ASCII (punycode) forms use the same canonical and folded keys across manual add, CSV and correction; full-mailbox search normalizes too. Existing ASCII handling and stored values are unchanged; preexisting ASCII labels are not revalidated as IDNs. Without intl, Unicode domain input fails closed; ASCII form remains available. No DNS lookup, real address admission, delivery, schema change or automatic migration. Unicode local parts (SMTPUTF8) remain unsupported.
