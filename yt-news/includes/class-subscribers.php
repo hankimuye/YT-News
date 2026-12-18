@@ -131,15 +131,24 @@ final class Subscribers
     private function allowed(): bool { return current_user_can(Foundation::CAP) && $this->readiness()['ready']; }
     public static function valid_id(string $id): bool { return preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/D',$id)===1; }
 
-    /** Keep local-part spelling; normalize domain only. ASCII A-labels accepted; Unicode IDNs deliberately unqualified. */
+    /** Convert UTF-8 domain names to ASCII without changing the mailbox local-part.
+     * Preserve the existing ASCII path for stored identities; Unicode input requires PHP intl.
+     */
     public static function canonical(string $input) {
         if (preg_match('/[\x00-\x1f\x7f]/',$input)) { return false; }
         $input=trim($input,' ');
-        if (strlen($input)>254 || substr_count($input,'@')!==1) { return false; }
+        if (strlen($input)>1024 || substr_count($input,'@')!==1) { return false; }
         [$local,$domain]=explode('@',$input,2);
         if (strlen($local)<1 || strlen($local)>64 || !preg_match("/^[A-Za-z0-9!#$%&'*+\\/=?^_`{|}~.-]+$/D",$local) || $local[0]==='.' || substr($local,-1)==='.' || str_contains($local,'..')) { return false; }
+        if (preg_match('/[^\x00-\x7f]/',$domain)) {
+            if (preg_match('//u',$domain)!==1 || !function_exists('idn_to_ascii')) { return false; }
+            $info=[];
+            $ascii=idn_to_ascii($domain,IDNA_NONTRANSITIONAL_TO_ASCII|IDNA_USE_STD3_RULES|IDNA_CHECK_BIDI|IDNA_CHECK_CONTEXTJ,INTL_IDNA_VARIANT_UTS46,$info);
+            if (!is_string($ascii) || ($info['errors']??null)!==0) { return false; }
+            $domain=$ascii;
+        }
         $domain=strtolower($domain);
-        if (strlen($domain)>253 || !str_contains($domain,'.')) { return false; }
+        if (strlen($local.'@'.$domain)>254 || strlen($domain)>253 || !str_contains($domain,'.')) { return false; }
         foreach (explode('.',$domain) as $label) { if (!preg_match('/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/D',$label)) { return false; } }
         return $local.'@'.$domain;
     }
@@ -173,6 +182,8 @@ final class Subscribers
     public function search(string $query='',string $status='',int $list=0,int $page=1) {
         if (!$this->allowed()) { return $this->error('not_ready'); }
         $query=trim($query);
+        // Full Unicode mailbox searches use the same normalized identity as admission.
+        if (str_contains($query,'@') && ($mail=self::canonical($query))!==false) { $query=$mail; }
         if (strlen($query)>254 || preg_match('/[\x00-\x1f\x7f]/',$query) || preg_match('//u',$query)!==1 ||
             !in_array($status,['','unverified','review','suppressed','erased'],true)||$list<0||$page<1||$page>2000) { return $this->error('invalid_search'); }
         $previous=$this->db->suppress_errors(true);
