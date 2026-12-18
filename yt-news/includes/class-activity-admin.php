@@ -35,7 +35,7 @@ final class ActivityAdmin
         if($summary===false){echo '<p>'.esc_html__('Journal retention counts unavailable.','yt-news').'</p>';return;}
         echo '<h3>'.esc_html__('Journal retention','yt-news').'</h3>';
         printf('<p>%s</p>',esc_html(sprintf(__('%1$s of %2$s journal entries are at least 90 days old.','yt-news'),number_format_i18n($summary['eligible']),number_format_i18n($summary['total']))));
-        if($summary['total']>=AuditTrail::LIMIT){echo '<p><strong>'.esc_html__('Journal full. Privacy changes are blocked until space is available.','yt-news').'</strong></p>';}
+        if($summary['total']>=AuditTrail::LIMIT){echo '<p><strong>'.esc_html__('Ordinary journal capacity reached. Erasure, correction and unused-profile removal are blocked until space is available. Hold releases have reserved capacity.','yt-news').'</strong></p>';}
         if(!RetentionHold::permits_removal($this->db)){
             echo '<p><strong>'.esc_html__('Removal paused by retention hold or unavailable hold status.','yt-news').'</strong> <a href="'.esc_url(admin_url('admin.php?page=yt-news-privacy')).'">'.esc_html__('Open Privacy','yt-news').'</a></p>';return;
         }
@@ -49,7 +49,7 @@ final class ActivityAdmin
     private function journal(): void {
         $state=AuditTrail::status($this->db);
         echo '<section style="background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Privacy journal','yt-news').'</h2>';
-        echo '<p>'.esc_html__('Records completed test erasures, email corrections and batches of unused test profiles removed. No subscriber addresses or tokens are recorded here.','yt-news').'</p>';
+        echo '<p>'.esc_html__('Records completed test erasures, email corrections, unused-profile removal and retention hold changes. No subscriber addresses or tokens are recorded here.','yt-news').'</p>';
         $notices=[
             'blocked'=>__('The journal could not be enabled. Check storage readiness before retrying.','yt-news'),
             'journal_cleaned'=>__('Old journal entries removed. A cleanup summary was recorded.','yt-news'),
@@ -76,7 +76,7 @@ final class ActivityAdmin
             if($rows===false){echo '<p>'.esc_html__('Journal entries unavailable.','yt-news').'</p>';}
             elseif(!$rows){echo '<p>'.esc_html__('No completed operations recorded yet.','yt-news').'</p>';}
             else{
-                $labels=['test_erasure'=>__('Test data erased','yt-news'),'test_correction'=>__('Test email corrected','yt-news'),'unused_cleanup'=>__('Unused test profiles removed','yt-news'),'journal_cleanup'=>__('Old journal entries removed','yt-news')];
+                $labels=['test_erasure'=>__('Test data erased','yt-news'),'test_correction'=>__('Test email corrected','yt-news'),'unused_cleanup'=>__('Unused test profiles removed','yt-news'),'journal_cleanup'=>__('Old journal entries removed','yt-news'),'site_hold_enabled'=>__('Site retention hold enabled','yt-news'),'site_hold_released'=>__('Site retention hold released','yt-news'),'subject_hold_enabled'=>__('Subscriber retention hold enabled','yt-news'),'subject_hold_released'=>__('Subscriber retention hold released','yt-news')];
                 echo '<table class="widefat striped"><thead><tr><th>'.esc_html__('Completed operation','yt-news').'</th><th>'.esc_html__('Recorded (UTC)','yt-news').'</th><th>'.esc_html__('Count','yt-news').'</th></tr></thead><tbody>';
                 foreach($rows as $row){printf('<tr><td>%s</td><td>%s</td><td>%s</td></tr>',esc_html($labels[$row['action']]??__('Unrecognized operation','yt-news')),esc_html($this->date_label($row['recorded_at'])),esc_html(number_format_i18n((int)$row['record_count'])));}
                 echo '</tbody></table>';
