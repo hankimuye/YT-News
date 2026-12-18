@@ -82,6 +82,8 @@ final class PrivacyAdmin {
             'hold_confirmation'=>__('Explicit confirmation is required to change the retention hold.','yt-news'),
             'hold_busy'=>__('Another privacy operation is in progress. Try again later.','yt-news'),
             'hold_changed'=>__('The retention hold changed. Review the current status before trying again.','yt-news'),
+            'hold_audit_unavailable'=>__('Hold change was not confirmed. Enable the privacy journal in Activity or check its storage and capacity before retrying.','yt-news'),
+            'hold_uncertain'=>__('Hold change outcome uncertain. Review the current hold status and Activity before retrying.','yt-news'),
             'hold_storage'=>__('Retention hold status could not be confirmed. Do not remove records until reviewed.','yt-news'),
             'retention_hold'=>__('Removal paused by retention hold or unavailable hold status. Open Privacy.','yt-news'),
             'unused_done'=>__('Reviewed unused test records removed. No associations, consent evidence, privacy requests or suppression records were removed.','yt-news'),
@@ -133,7 +135,7 @@ final class PrivacyAdmin {
             echo '<div class="notice notice-warning"><p>'.esc_html__('Retention hold active or unavailable. Test erasure, unused-profile removal and journal removal are paused.','yt-news').'</p></div>';
         }
         if(AuditTrail::status($wpdb)!=='ready'){
-            echo '<div class="notice notice-info"><p>'.esc_html__('Email correction, test erasure and unused-profile removal require the privacy journal.','yt-news').' ';
+            echo '<div class="notice notice-info"><p>'.esc_html__('Hold changes, email correction, test erasure and unused-profile removal require the privacy journal.','yt-news').' ';
             if(Access::can(Access::ACTIVITY)){echo '<a href="'.esc_url(admin_url('admin.php?page=yt-news-activity')).'">'.esc_html__('Open Activity','yt-news').'</a>';}
             else{echo esc_html__('Ask the site administrator to enable it.','yt-news');}
             echo '</p></div>';
