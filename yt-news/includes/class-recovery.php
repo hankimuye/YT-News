@@ -54,7 +54,7 @@ final class Recovery
         $h=hash_init('sha256',HASH_HMAC,wp_salt('auth'));
         // Bind to this site, schema options, hold state and private-key fingerprint metadata.
         hash_update($h,serialize(['ytnews-recovery-v1',get_current_blog_id(),$this->db->prefix,$site,$subjects,$key]));
-        foreach([Foundation::STATE,Subscribers::STATE,PurposeImport::STATE,ConsentTest::STATE,LocalConsent::STATE,LegacyEvidence::STATE,RequestBudget::STATE,PrivacyRequests::STATE,AuditTrail::STATE,SuppressionKeys::STATE] as $option){
+        foreach([Foundation::STATE,Subscribers::STATE,PurposeImport::STATE,ConsentTest::STATE,LocalConsent::STATE,LegacyEvidence::STATE,RequestBudget::STATE,PrivacyRequests::STATE,AuditTrail::STATE,SuppressionKeys::STATE,VisitorContact::OPTION] as $option){
             hash_update($h,serialize([$option,get_option($option,[])]));
         }
         $counts=[];$fixture_only=true;
