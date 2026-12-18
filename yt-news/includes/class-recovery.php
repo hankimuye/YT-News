@@ -54,7 +54,7 @@ final class Recovery
         $h=hash_init('sha256',HASH_HMAC,wp_salt('auth'));
         // Bind to this site, schema options, hold state and private-key fingerprint metadata.
         hash_update($h,serialize(['ytnews-recovery-v1',get_current_blog_id(),$this->db->prefix,$site,$subjects,$key]));
-        foreach([Foundation::STATE,Subscribers::STATE,PurposeImport::STATE,ConsentTest::STATE,LocalConsent::STATE,LegacyEvidence::STATE,RequestBudget::STATE,PrivacyRequests::STATE,AuditTrail::STATE,SuppressionKeys::STATE,VisitorContact::OPTION] as $option){
+        foreach([Foundation::STATE,Subscribers::STATE,PurposeImport::STATE,ConsentTest::STATE,LocalConsent::STATE,LegacyEvidence::STATE,RequestBudget::STATE,PrivacyRequests::STATE,AuditTrail::STATE,SuppressionKeys::STATE,VisitorContact::OPTION,ExpiryMaintenance::OPTION,ExpiryMaintenance::LAST] as $option){
             hash_update($h,serialize([$option,get_option($option,[])]));
         }
         $counts=[];$fixture_only=true;
@@ -75,10 +75,11 @@ final class Recovery
                 }
             }
         }
-        return ['format'=>'yt-news-recovery-v1','counts'=>$counts,'key_status'=>$key,'site_hold'=>$site['state'],'individual_holds'=>count($subjects['ids']),'fixture_reset_eligible'=>$fixture_only&&$site['state']==='inactive'&&!$subjects['ids']&&$tables['yt_news_privacy_audit'][1]===true,'checkpoint'=>hash_final($h)];
+        return ['format'=>'yt-news-recovery-v1','counts'=>$counts,'key_status'=>$key,'site_hold'=>$site['state'],'individual_holds'=>count($subjects['ids']),'fixture_reset_eligible'=>$fixture_only&&ExpiryMaintenance::quiescent()&&$site['state']==='inactive'&&!$subjects['ids']&&$tables['yt_news_privacy_audit'][1]===true,'checkpoint'=>hash_final($h)];
     }
     public function checkpoint() {
         if(!$this->allowed()){return $this->error('recovery_permission');}
+        if(!ExpiryMaintenance::quiescent()){return $this->error('recovery_maintenance');}
         $p=$this->db->suppress_errors(true);$markers=new SuppressionKeys($this->db);$started=false;
         try{
             if(!$markers->acquire()){return $this->error('recovery_busy');}
