@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: YT News
- * Description: Newsletter administration for WordPress and YOOtheme. M01 local audience verification build. Sending disabled.
- * Version: 0.1.0-alpha.42
+ * Description: Newsletter administration for WordPress and YOOtheme. M02 private editor qualification. Sending disabled.
+ * Version: 0.1.0-alpha.43
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -45,6 +45,11 @@ require_once __DIR__ . '/includes/class-recovery.php';
 require_once __DIR__ . '/includes/class-marker-review.php';
 require_once __DIR__ . '/includes/class-diagnostics-admin.php';
 
+require_once __DIR__ . '/includes/class-newsletter-drafts.php';
+require_once __DIR__ . '/includes/class-newsletter-layout.php';
+require_once __DIR__ . '/includes/class-newsletter-editor.php';
+require_once __DIR__ . '/includes/class-newsletter-admin.php';
+
 Access::register();
 
 register_activation_hook(__FILE__, [Foundation::class, 'activate']);
@@ -64,6 +69,8 @@ add_action('plugins_loaded', static function (): void {
         });
         return;
     }
+    NewsletterDrafts::register();
+    NewsletterEditor::register();
     ExpiryMaintenance::register();
     RetentionPolicy::register();
     MarkerReview::register();
@@ -76,6 +83,7 @@ add_action('plugins_loaded', static function (): void {
         global $wpdb;
         $foundation = new Foundation($wpdb);
         (new Admin($foundation))->register();
+        NewsletterAdmin::register();
         VisitorContact::register();
         $subscribers = new Subscribers($wpdb, $foundation);
         (new SubscriberAdmin($subscribers))->register();

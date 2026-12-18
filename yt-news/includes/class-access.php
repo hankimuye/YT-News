@@ -6,6 +6,7 @@ if (!defined('ABSPATH')) { exit; }
 /** Site-local WordPress capabilities. No automatic delegation or role management. */
 final class Access
 {
+    const NEWSLETTERS='yt_news_edit_newsletters';
     const SETUP='yt_news_setup_site';
     const CONSENT='yt_news_review_consent';
     const PRIVACY='yt_news_manage_privacy';
@@ -20,8 +21,12 @@ final class Access
 
     /** Return primitive requirements. WordPress checks the returned capabilities. */
     public static function map(array $caps,string $cap,int $user_id,array $args): array {
-        if(!in_array($cap,[self::SETUP,self::CONSENT,self::PRIVACY,self::ACTIVITY,self::AUDIENCE,self::OVERVIEW,self::STATUS],true)){return $caps;}
+        if(!in_array($cap,[self::NEWSLETTERS,self::SETUP,self::CONSENT,self::PRIVACY,self::ACTIVITY,self::AUDIENCE,self::OVERVIEW,self::STATUS],true)){return $caps;}
         if($user_id<1||is_multisite()){return ['do_not_allow'];}
+        if($cap===self::NEWSLETTERS){
+            return user_can($user_id,'manage_options')
+                ? ['read','manage_options','edit_theme_options'] : ['read','edit_theme_options',self::NEWSLETTERS];
+        }
         if($cap===self::SETUP){return ['manage_options'];}
         if($cap===self::AUDIENCE){return ['read',self::AUDIENCE];}
         if($cap===self::STATUS){return ['read',self::STATUS];}
@@ -29,7 +34,7 @@ final class Access
         // Status-only and activity-only users need not receive audience access.
         if($cap===self::OVERVIEW){
             if($admin){return ['manage_options'];}
-            if(user_can($user_id,self::AUDIENCE)||user_can($user_id,self::ACTIVITY)||user_can($user_id,self::STATUS)){return ['read'];}
+            if(user_can($user_id,self::NEWSLETTERS)||user_can($user_id,self::AUDIENCE)||user_can($user_id,self::ACTIVITY)||user_can($user_id,self::STATUS)){return ['read'];}
             return ['do_not_allow'];
         }
         // Keep existing administrators' access without requiring a new stored grant.
@@ -40,6 +45,6 @@ final class Access
     }
 
     public static function can(string $cap): bool {
-        return in_array($cap,[self::SETUP,self::CONSENT,self::PRIVACY,self::ACTIVITY,self::AUDIENCE,self::OVERVIEW,self::STATUS],true)&&current_user_can($cap);
+        return in_array($cap,[self::NEWSLETTERS,self::SETUP,self::CONSENT,self::PRIVACY,self::ACTIVITY,self::AUDIENCE,self::OVERVIEW,self::STATUS],true)&&current_user_can($cap);
     }
 }

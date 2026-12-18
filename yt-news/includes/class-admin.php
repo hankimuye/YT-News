@@ -144,10 +144,11 @@ final class Admin
         $readiness = $this->foundation->readiness();
         echo '<div class="wrap"><h1>YT News</h1>';
         $this->notice();
-        echo '<p>' . esc_html__('Development build 0.1.0-alpha.42 — M01 local audience', 'yt-news') . '</p>';
+        echo '<p>' . esc_html__('Development build 0.1.0-alpha.43 — M02 private newsletter editor', 'yt-news') . '</p>';
         echo '<div class="notice notice-info inline"><p>' . esc_html__('All email delivery is disabled. This build has no mailer, queue, subscriber verification or public subscription endpoint.', 'yt-news') . '</p></div>';
         echo '<div style="max-width:1100px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:20px 0">';
         $areas=[
+            [Access::NEWSLETTERS,'yt-news-newsletters',__('Newsletters','yt-news'),__('Edit private newsletter drafts in YOOtheme.','yt-news'),__('Open newsletters','yt-news')],
             [Access::AUDIENCE,'yt-news-lists',__('Mailing lists','yt-news'),__('Create, rename and archive your lists.','yt-news'),__('Manage lists','yt-news')],
             [Access::AUDIENCE,'yt-news-subscribers',__('Subscribers','yt-news'),__('Add test subscribers, search addresses and manage list memberships.','yt-news'),__('Manage subscribers','yt-news')],
             [Access::AUDIENCE,'yt-news-consent',__('Consent & Import','yt-news'),__('Manage consent notices and import a CSV of test addresses.','yt-news'),__('Open consent & import','yt-news')],
@@ -179,7 +180,7 @@ final class Admin
         foreach ($checks as [$label, $value, $passed]) {
             printf('<tr><th scope="row">%s</th><td>%s</td><td>%s</td></tr>', esc_html($label), esc_html($value), esc_html($passed ? __('Pass', 'yt-news') : __('Blocked', 'yt-news')));
         }
-        printf('<tr><th scope="row">%s</th><td>%s</td><td>%s</td></tr>', esc_html__('Active parent theme', 'yt-news'), esc_html($theme->get('Name') . ' ' . $theme->get('Version')), esc_html__('Informational — editor not yet implemented', 'yt-news'));
+        printf('<tr><th scope="row">%s</th><td>%s</td><td>%s</td></tr>', esc_html__('Active parent theme', 'yt-news'), esc_html($theme->get('Name') . ' ' . $theme->get('Version')), esc_html__('Check editor availability under Newsletters.', 'yt-news'));
         echo '</tbody></table><h2>' . esc_html__('Audience storage', 'yt-news') . '</h2>';
         printf('<p><strong>%s:</strong> %s — %s %d</p>', esc_html__('Readiness', 'yt-news'), esc_html($readiness['ready'] ? __('Ready', 'yt-news') : __('Not ready', 'yt-news')), esc_html__('Schema', 'yt-news'), $readiness['schema']);
         if (!$readiness['ready']) {

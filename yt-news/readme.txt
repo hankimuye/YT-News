@@ -1,47 +1,49 @@
 === YT News ===
-Version: 0.1.0-alpha.42
+Version: 0.1.0-alpha.43
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M01 • Plugin foundation and local audience
-For isolated single-site staging with outbound email disabled. Use only synthetic
-addresses ending in .invalid. The plugin cannot send email. All demonstrations
-leave delivery disabled, including a confirmed test subscription.
+M02 · Private newsletter editor · First staging build
+Install over alpha.42 on the isolated single-site installation. Keep outbound
+email disabled. Do not remove the plugin or reset the database.
 
-== Update and check ==
-Upload the ZIP in Plugins > Add Plugin > Upload Plugin. Replace the installed
-YT News version. Do not remove the plugin or reset the database first.
-Go to YT News > Diagnostics and select Copy diagnostic report.
-The report contains the build, UTC time and check results. If copying is
-unavailable, expand View diagnostic report and copy the text manually.
-Leave any existing data warnings in place for review. No setup, removal, reset,
-backup operation or manual email test is part of this check.
+== Try one draft ==
+Open YT News > Newsletters. Keep the suggested title or enter your own.
+Select Create and open draft. In YOOtheme change the wording of the Headline
+and Text elements, save and close the editor. Reopen the same draft with
+Edit with YOOtheme. Your changes should still be there.
 
-== Changes in this build ==
-* Confirmation, privacy and CSV import check deadlines after database waits.
-* Removing a membership requires authorization for the selected subscriber and list.
-* An offline cleanup rechecks protected records under lock and refuses writes
-  on a different database session. Older retirement plans are invalid.
-* The WordPress interface includes a Dutch (nl_NL) translation. Saved notices
-  and list titles retain their original wording.
-* Privacy lets an authorized administrator review retained test blocks.
-  The review comes due on a change and at the configured interval, at least
-  annually. It never removes, reactivates or automatically releases a block.
-* A previously erased test address that you already know can be matched against
-  its older block and protected with the private key after explicit confirmation.
-  Earlier blocks remain effective without conversion. No automatic migration.
-* No custom table changes. A review creates one site option on demand.
-  Regenerate private recovery checkpoints when needed after updating.
+Only the wording of these two starter elements is supported in this first
+check. Use synthetic text. Extra elements, styles, links and embedded content
+are outside this test. If a change is unsupported, the preview shows the last
+saved layout. Undo the change before saving. Close a stale tab and reopen the
+draft from Newsletters. Do not share private editor URLs.
 
-== Scope and safeguards ==
+== Isolation and compatibility ==
+Requires HTTPS, an initialized and delivery-locked YT News foundation, permission
+to edit newsletters and WordPress theme options, and an active installation of
+YOOtheme Pro 5.0.58 or later. YOOtheme is supplied by the site owner. Its source
+is not part of this package. The editor uses same-origin assets and navigation.
+The plugin does not add a website page. The preview is an editing aid only.
+There is no email renderer, campaign, mail transport or connection to Forms4YT.
+
+The 20 latest drafts are shown. Each private record is a WordPress post with
+an empty body and a protected revision history. The first editor check supports
+up to 100 revisions or 4 MiB of history per draft. Moving a draft across theme
+versions requires separate compatibility review. Deactivation and ordinary
+uninstall leave the records intact. No database upgrade or theme edit is needed.
+The M01 recovery checkpoint covers the audience only. Include WordPress posts
+and metadata in backups of private newsletter drafts.
+
+== Local audience ==
 Local lists, subscriber records, pending associations, scoped notices, CSV
 preview and confirmation, simulated consent and withdrawals, suppression,
 privacy requests and retention controls are available. Imports use an email
 column, up to 100 data rows and 64 KiB. Imports never imply consent.
 HTTPS and sodium are required for private test links. Do not share links or
 tokens. Unicode domain conversion uses PHP intl. No public sign-up, campaigns,
-delivery, YOOtheme authoring or Forms4YT integration is included.
+delivery or Forms4YT integration is included.
 
 Keep the private suppression key outside the web root and backed up separately.
 Do not downgrade, clear a hold to run cleanup, or restore old data over a newer
