@@ -36,17 +36,21 @@ final class PrivacyRequests {
         if(!$this->allowed()){return $this->error('request_storage');}
         $p=$this->db->suppress_errors(true);
         try{
-            $now=new \DateTimeImmutable('now',new \DateTimeZone('UTC'));
-            $cut30=$now->modify('-30 days')->format('Y-m-d H:i:s');
-            $cutYear=$now->modify('-1 year')->format('Y-m-d H:i:s');
-            $out=[];
+            $policy=RetentionPolicy::read($this->db);
+            if($policy===null){return $this->error('policy_storage');}
+            $cut=RetentionPolicy::cutoffs($policy['values']);
+            if($cut===null){return $this->error('policy_storage');}
+            $out=['windows'=>$policy['values']];
             $queries=[
-                'unverified'=>['SELECT COUNT(*) FROM `'.$this->people.'` WHERE status=%s AND LOWER(email) LIKE %s AND created_at<=%s AND updated_at<=%s','unverified','%.invalid',$cut30,$cut30],
-                'blocks'=>['SELECT COUNT(*) FROM `'.$this->people.'` WHERE status IN (%s,%s) AND updated_at<=%s','suppressed','erased',$cutYear]
+                'unverified'=>['SELECT COUNT(*) FROM `'.$this->people.'` WHERE status=%s AND LOWER(email) LIKE %s AND created_at<=%s AND updated_at<=%s','unverified','%.invalid',$cut['pending'],$cut['pending']],
+                'blocks'=>['SELECT COUNT(*) FROM `'.$this->people.'` WHERE status IN (%s,%s) AND updated_at<=%s','suppressed','erased',$cut['suppression']]
             ];
             $t=self::privacy_table($this->db);
-            if(is_string($t)){$queries['requests']=['SELECT COUNT(*) FROM `'.$t.'` WHERE status IN (%s,%s,%s) AND closed_at<=%s','expired','cancelled','consumed',$cutYear];}
+            if(is_string($t)){$queries['requests']=['SELECT COUNT(*) FROM `'.$t.'` WHERE status IN (%s,%s,%s) AND closed_at<=%s','expired','cancelled','consumed',$cut['privacy']];}
             else{$out['requests']=$t===null?0:null;}
+            $local=LocalConsent::privacy_table($this->db);
+            if(is_string($local)){$queries['ended']=['SELECT COUNT(*) FROM `'.$local.'` WHERE kind IN (%s,%s) AND state=%s AND source=%s AND created_at<=%s','withdraw','withdraw_all','recorded','fixture',$cut['ended']];}
+            else{$out['ended']=$local===null?0:null;}
             foreach($queries as $name=>$query){
                 $sql=array_shift($query);$n=$this->db->get_var($this->db->prepare($sql,...$query));
                 $out[$name]=$n!==null&&$this->db->last_error===''?(int)$n:null;
