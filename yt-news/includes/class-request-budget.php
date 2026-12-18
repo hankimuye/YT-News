@@ -48,7 +48,7 @@ final class RequestBudget {
         }finally{$this->db->suppress_errors($p);}
     }
     public function cleanup_expired_risk() {
-        if(!Access::can(Access::PRIVACY)||!$this->authorized()){return $this->error('budget_storage');}
+        if((!Access::can(Access::PRIVACY)||!$this->authorized())&&!ExpiryMaintenance::running()){return $this->error('budget_storage');}
         $p=$this->db->suppress_errors(true);$started=false;$done=false;
         try{
             if(!$this->acquire()){return $this->error('budget_busy');}
