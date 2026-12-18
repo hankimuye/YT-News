@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: YT News
- * Description: Newsletter administration for WordPress and YOOtheme. M01 expiry housekeeping test build; sending disabled.
- * Version: 0.1.0-alpha.39
+ * Description: Newsletter administration for WordPress and YOOtheme. M01 retention review test build; sending disabled.
+ * Version: 0.1.0-alpha.40
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -19,6 +19,7 @@ require_once __DIR__ . '/includes/class-access.php';
 require_once __DIR__ . '/includes/class-admin.php';
 require_once __DIR__ . '/includes/class-suppression-keys.php';
 require_once __DIR__ . '/includes/class-retention-hold.php';
+require_once __DIR__ . '/includes/class-retention-policy.php';
 require_once __DIR__ . '/includes/class-audit-trail.php';
 require_once __DIR__ . '/includes/class-subscribers.php';
 require_once __DIR__ . '/includes/class-subscriber-admin.php';
@@ -53,6 +54,7 @@ register_deactivation_hook(__FILE__, static function (): void {
 add_action('plugins_loaded', static function (): void {
     load_plugin_textdomain('yt-news', false, dirname(plugin_basename(__FILE__)) . '/languages');
     ExpiryMaintenance::register();
+    RetentionPolicy::register();
     if (defined('WP_CLI') && WP_CLI) {
         global $wpdb;
         $f=new Foundation($wpdb);$s=new Subscribers($wpdb,$f);
