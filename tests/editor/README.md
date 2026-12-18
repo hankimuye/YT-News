@@ -21,21 +21,26 @@ Each theme directory must contain the theme's own style.css and functions.php. K
 
 ## Run from the repository root
 
-Use a trusted plugin archive built from the same source as the checkout. Python assertions must be enabled. The layout test uses the local checkout. The other tests use the supplied ZIP. The storage test uses 5.0.59.
+Use trusted plugin archives. Python assertions must be enabled. The three PHP tests use the local checkout, which must match the candidate ZIP. The WordPress tests install the supplied archives. The storage test uses 5.0.59.
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.43.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.44.zip
+PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.43.zip
+"$YT_NEWS_PHP" tests/editor/content.php
 "$YT_NEWS_PHP" tests/editor/layout.php
+"$YT_NEWS_PHP" tests/editor/media.php
 python3 tests/editor/storage.py "$ZIP"
-python3 tests/editor/roundtrip.py "$ZIP" 58
-python3 tests/editor/roundtrip.py "$ZIP" 59
+python3 tests/editor/roundtrip.py "$ZIP" 58 "$PRIOR"
+python3 tests/editor/roundtrip.py "$ZIP" 59 "$PRIOR"
 ```
 
-Expect 56 layout checks, 30 storage checks and 46 checks per editor run for alpha.43. Run the separate [upgrade test](../wordpress/README.md) with alpha.43 first and alpha.42 second to exercise replacement of a populated installation. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Expect 139 content, 195 layout, 54 media and 30 storage checks. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
+
+Run the separate [upgrade test](../wordpress/README.md) with alpha.44 first and alpha.43 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
 
 ## Interpretation
 
 Each request starts a fresh PHP CLI process. The harness injects the user, HTTPS server variables and request body, and captures HTTP headers locally. WordPress runs its admin-post and admin-ajax entry points. The active theme generates its own customizer data, page bindings and visual preview. The runner submits edits directly using these responses. It checks revision changes, stale saves, preview isolation, denial of unauthorized access, and an ordinary page before and after the edit.
 
-Browser JavaScript, the login and upload screens, web server configuration and actual editor controls require a separate check on the owner's installation. The [alpha.43 report](../../docs/M02-alpha.43-private-editor.md) describes that check.
+Browser JavaScript, the login and upload screens, web server configuration and actual editor controls require separate observation on the owner's installation. See the [original editor check](../../docs/M02-alpha.43-private-editor.md) and [expanded layout check](../../docs/M02-alpha.44-newsletter-layouts.md).
