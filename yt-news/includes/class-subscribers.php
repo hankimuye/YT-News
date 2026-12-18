@@ -322,8 +322,9 @@ final class Subscribers
         foreach($tables as $table){if(strlen($table)>64||!preg_match('/^[A-Za-z0-9_]+$/D',$table)){return false;}}
         return $tables;
     }
-    private function unused_rows(array $tables,bool $lock) {
-        $cutoff=gmdate('Y-m-d H:i:s',time()-30*86400);
+    private function unused_rows(array $tables,bool $lock,array $policy) {
+        $cut=RetentionPolicy::cutoffs($policy['values']);if($cut===null){return false;}
+        $cutoff=$cut['pending'];
         $sql='SELECT p.id,p.email,p.canonical_key,p.folded_key,p.created_at,p.updated_at FROM `'.$this->people.'` p WHERE p.status=%s AND LOWER(p.email) LIKE %s AND p.created_at<=%s AND p.updated_at<=%s';
         foreach($tables as $table){$sql.=' AND NOT EXISTS (SELECT 1 FROM `'.$table.'` r WHERE r.subscriber_id=p.id)';}
         $holds=RetentionHold::subjects($this->db);
@@ -338,9 +339,9 @@ final class Subscribers
         }
         return $rows;
     }
-    private function unused_revision(array $rows): string {
+    private function unused_revision(array $rows,array $policy): string {
         // Bind the reviewed batch to this administrator/site without including row data in the token.
-        return hash_hmac('sha256',serialize(['unused-v1',get_current_blog_id(),get_current_user_id(),$rows]),wp_salt('nonce'));
+        return hash_hmac('sha256',serialize(['unused-v2',get_current_blog_id(),get_current_user_id(),$policy['revision'],$rows]),wp_salt('nonce'));
     }
     public function unused_preview() {
         if(!Access::can(Access::SETUP)||!$this->privacy_allowed()){return $this->error('not_ready');}
@@ -348,9 +349,10 @@ final class Subscribers
         try{
             $tables=$this->unused_tables();
             if($tables===false){return $this->error('unused_storage');}
-            $rows=$this->unused_rows($tables,false);
+            $policy=RetentionPolicy::read($this->db);if($policy===null){return $this->error('policy_storage');}
+            $rows=$this->unused_rows($tables,false,$policy);
             if($rows===false){return $this->error('unused_storage');}
-            return ['count'=>count($rows),'revision'=>$this->unused_revision($rows),'records'=>array_map(static fn(array $r):array=>['email'=>$r['email'],'updated_at'=>$r['updated_at']],$rows)];
+            return ['count'=>count($rows),'revision'=>$this->unused_revision($rows,$policy),'days'=>$policy['values']['pending_days'],'records'=>array_map(static fn(array $r):array=>['email'=>$r['email'],'updated_at'=>$r['updated_at']],$rows)];
         }finally{$this->db->suppress_errors($p);}
     }
     public function cleanup_unused(string $revision,bool $ack) {
@@ -362,9 +364,10 @@ final class Subscribers
             if($markers->status()==='blocked'){return $this->error('marker_storage');}
             $tables=$this->unused_tables();if($tables===false){return $this->error('unused_storage');}
             if($this->db->query('START TRANSACTION')===false){return $this->error('unused_storage');}$started=true;
-            $rows=$this->unused_rows($tables,true);
+            $policy=RetentionPolicy::read($this->db);if($policy===null){return $this->error('policy_storage');}
+            $rows=$this->unused_rows($tables,true,$policy);
             if($rows===false){return $this->error('unused_storage');}
-            if(!hash_equals($this->unused_revision($rows),$revision)){return $this->error('unused_changed');}
+            if(!hash_equals($this->unused_revision($rows,$policy),$revision)){return $this->error('unused_changed');}
             // Owning services lock the parent before creating associations or evidence.
             // Recheck every known store with current locking reads after parent locks are held.
             $tables=$this->unused_tables();if($tables===false){return $this->error('unused_storage');}
