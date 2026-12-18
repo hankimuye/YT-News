@@ -2,7 +2,13 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and campaign rehearsals.
 
-**0.1.0-alpha.57 is for isolated staging.** After approval you can queue the test audience, run a batch manually, pause, resume or stop. Administrators can opt in to automatic processing of all queued test campaigns. Email delivery remains disabled. Use fictional addresses ending in `.invalid` and keep outbound mail disabled.
+**0.1.0-alpha.58 is for isolated staging.** After approval you can queue the test audience, run a batch manually, pause, resume or stop. Administrators can opt in to automatic processing of all queued test campaigns. Email delivery remains disabled. Use fictional addresses ending in `.invalid` and keep outbound mail disabled.
+
+## Rehearse an interruption
+
+On an isolated site, open **YT News → Campaigns → Rehearsal queue** for an ordinary campaign that is ready to run. An administrator can expand **Optional interruption drill** and interrupt one test recipient before or after the attempt starts. This holds new attempts and test downloads across the entire site.
+
+After two minutes select **Refresh status**, review the interruption, tick the confirmation box and choose **Release site hold**. A recipient whose attempt never started can return to pending. A started attempt without a result stays uncertain permanently. Use **Resume rehearsal** separately to continue any remaining work. See the [recovery guide](docs/M03-alpha.58-interruption-recovery.md) before testing or changing builds.
 
 ## Check a confirmation email
 
@@ -54,6 +60,7 @@ For a new approved campaign, **Optional failure drill** lets an operator rehears
 - [Manual batch limits, campaign navigation and scheduler recovery](docs/M03-alpha.55-rehearsal-controls.md)
 - [Offline test email and verification](docs/M03-alpha.56-offline-test-email.md)
 - [Offline confirmation email and verification](docs/M03-alpha.57-confirmation-email.md)
+- [Interruption and recovery drill](docs/M03-alpha.58-interruption-recovery.md)
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 

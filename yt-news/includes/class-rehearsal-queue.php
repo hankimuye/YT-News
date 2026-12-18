@@ -25,6 +25,14 @@ final class RehearsalQueue
 
     public static function allowed(): bool { return CampaignApprovals::allowed(); }
     public static function canRun(): bool { return self::allowed() && Access::can(Access::OPERATE); }
+    public static function canRecover(): bool { return self::canRun() && Access::can(Access::SETUP); }
+    public function interruption(): string|false|null
+    {
+        if (!$this->ready()) { return false; }
+        $old = $this->db->suppress_errors(true);
+        try { return RehearsalRecovery::current($this->db); }
+        finally { $this->db->suppress_errors($old); }
+    }
     public function ready(): bool { return self::allowed() && $this->storage->ready(); }
 
     public function initialize(string $campaign): bool
@@ -195,9 +203,10 @@ final class RehearsalQueue
         return implode('', array_map(static fn(int $n): string => $n > 0 ? '1' : '0', $counts));
     }
 
-    private function allowance(string $now, bool $lock, ?string &$refresh = null): ?int
+    private function allowance(string $now, bool $lock, ?string &$refresh = null,
+        ?RehearsalWorker $worker = null): ?int
     {
-        return RehearsalBudget::remaining($this->db, $now, $lock, $refresh);
+        return RehearsalBudget::remaining($this->db, $now, $lock, $refresh, $worker);
     }
 
     private function append(array $event, string $session): bool
@@ -218,7 +227,7 @@ final class RehearsalQueue
     public function apply(string $campaign, string $action, int $generation, string $request,
         int $limit = RehearsalLedger::BATCH): string
     {
-        if (!in_array($action, ['stage','drill','run','pause','resume','stop'], true)) { return 'blocked'; }
+        if (!in_array($action, ['stage','drill','run','pause','resume','stop','claim','interrupt','recover'], true)) { return 'blocked'; }
         if ($limit < 1 || $limit > RehearsalLedger::BATCH || ($action !== 'run' && $limit !== RehearsalLedger::BATCH)) {
             return 'blocked';
         }
@@ -244,7 +253,7 @@ final class RehearsalQueue
 
     public function remaining(string $campaign, string $now, RehearsalWorker $worker): ?int
     {
-        return $worker->permits($campaign) ? $this->allowance($now, false) : null;
+        return $worker->permits($campaign) ? $this->allowance($now, false, worker: $worker) : null;
     }
 
     /** Only report counts when the journal commit is confirmed on this connection. */
@@ -262,7 +271,8 @@ final class RehearsalQueue
                 && $this->storage->ready() && (new Foundation($this->db))->readiness()['ready'];
         }
         return $action !== 'tick' && $actor === get_current_user_id() && $this->ready()
-            && (!in_array($action, ['run','drill'], true) || self::canRun());
+            && (!in_array($action, ['run','drill'], true) || self::canRun())
+            && (!in_array($action, ['claim','interrupt','recover'], true) || self::canRecover());
     }
 
     private function execute(string $campaign, string $action, int $generation, string $request, ?RehearsalWorker $worker,
@@ -272,8 +282,10 @@ final class RehearsalQueue
         $actor = $worker ? $worker->operator() : get_current_user_id();
         if (!Campaigns::validId($campaign) || !Campaigns::validId($request) || $actor < 1 || $generation < 0
             || !$this->authorized($campaign, $action, $actor, $worker)) { return 'blocked'; }
-        $batch = $action === 'run' || $action === 'tick';
-        $check = !in_array($action, ['pause','stop'], true);
+        $interrupting = $action === 'claim' || $action === 'interrupt';
+        $batch = $action === 'run' || $action === 'tick' || $interrupting;
+        if ($interrupting) { $limit = 1; }
+        $check = !in_array($action, ['pause','stop','recover'], true);
         // The planning and manual paths both compare a pre-lock decision
         // against the full record, frozen images and audience under lock.
         $decision = $worker ? ($this->planned[$campaign] ?? null) : ($check ? $this->approvals->history($campaign) : null);
@@ -304,6 +316,7 @@ final class RehearsalQueue
             $checkedAt = gmdate('Y-m-d H:i:s');
             $gate = $ledger->gate($action, $checkedAt);
             if ($gate !== 'ok') { return $gate; }
+            if ($action === 'recover' && RehearsalRecovery::current($db, true) !== $campaign) { return 'blocked'; }
             $binding = $ledger->binding();
             $mask = '';
             if ($check) {
@@ -314,7 +327,7 @@ final class RehearsalQueue
                 if ($batch) {
                     // Lock the site budget before touching recipients. Capacity can only
                     // increase while this connection holds the site lock and time advances.
-                    $capacity = $this->allowance($checkedAt, true);
+                    $capacity = $this->allowance($checkedAt, true, worker: $worker);
                     if ($capacity === null) { return 'blocked'; }
                     if (!$capacity) { return 'rate'; }
                     $positions = array_slice($ledger->due($checkedAt), 0, min($capacity, $limit));
@@ -340,10 +353,14 @@ final class RehearsalQueue
             }
             $event = $ledger->advance($action, $now, $actor, $request, $binding, $mask);
             if (!$event || hrtime(true)-$start >= 20_000_000_000 || !$this->append($event, $session)
+                || !RehearsalRecovery::record($db, $event, $session)
+                || (string) $db->get_var('SELECT CONNECTION_ID()') !== $session
+                || (($interrupting || $action === 'recover') && !$this->authorized($campaign, $action, $actor, $worker))
                 || hrtime(true)-$start >= 20_000_000_000 || ($worker && !$worker->permits($campaign))
                 || $db->query('COMMIT') === false) { return 'blocked'; }
             $started = false;
             if ((string) $db->get_var('SELECT CONNECTION_ID()') !== $session) { return 'blocked'; }
+            if ($interrupting || $action === 'recover') { RehearsalRecovery::invalidate(); }
             $counts = ['positions'=>strlen($mask), 'attempts'=>(int) $event['units']];
             return 'ok';
         } finally {

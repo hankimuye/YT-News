@@ -53,7 +53,7 @@ final class RehearsalBudget
     {
         $rows = $db->get_results($db->prepare(
             'SELECT ' . self::COLUMNS . " FROM %i FORCE INDEX (budget)
-             WHERE occurred_at>%s AND (units>0 OR action IN ('run','tick')) ORDER BY occurred_at DESC LIMIT 1001"
+             WHERE occurred_at>%s AND (units>0 OR action IN ('run','tick','interrupt')) ORDER BY occurred_at DESC LIMIT 1001"
                 . ($lock ? ' FOR UPDATE' : ''),
             $db->prefix . 'yt_news_rehearsal_queue', gmdate('Y-m-d H:i:s', $now-3600)
         ), ARRAY_A);
@@ -61,10 +61,16 @@ final class RehearsalBudget
     }
 
     /** Used for both the estimate shown on a form and the locked execution check. */
-    public static function remaining($db, string $now, bool $lock, ?string &$refresh = null): ?int
+    public static function remaining($db, string $now, bool $lock, ?string &$refresh = null,
+        ?RehearsalWorker $worker = null): ?int
     {
         $at = strtotime($now . ' UTC');
         if ($at === false) { return null; }
+        // A worker reconciles the whole journal once before selecting any campaigns.
+        // Under the shared site lock, every subsequent admission still sees a new hold.
+        if ($worker ? !RehearsalRecovery::unmarked($db, $lock) : RehearsalRecovery::current($db, $lock) !== null) {
+            return null;
+        }
         $tests = self::receipts($db, $at, $lock);
         $campaigns = self::campaigns($db, $at, $lock);
         if ($tests === null || $campaigns === null) { return null; }
@@ -87,8 +93,11 @@ final class RehearsalBudget
         if ($minute >= self::TEST_MINUTE || count($rows) >= self::TEST_HOUR) { return 429; }
 
         $storage = new RehearsalStorage($db);
-        if (!$storage->absent()) {
-            if (!$storage->ready()) { return 503; }
+        if ($storage->absent()) {
+            // A partially restored site can retain a hold without its queue table.
+            if (!RehearsalRecovery::unmarked($db, true)) { return 503; }
+        } else {
+            if (!$storage->ready() || RehearsalRecovery::current($db, true) !== null) { return 503; }
             $campaigns = self::campaigns($db, $now, true);
             if ($campaigns === null) { return 503; }
             $capacity = RehearsalLedger::allowance($campaigns, gmdate('Y-m-d H:i:s', $now),

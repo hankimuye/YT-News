@@ -12,9 +12,12 @@ final class RehearsalLedger
 {
     public const BATCH = 20;
     public const HOUR = 1000;
+    public const LEASE = 120;
+    private const RECOVERY = 'local-rehearsal-recovery-v1';
     private const RETRY_SECONDS = [1=>300, 2=>1800];
     private array $jobs = [];
     private bool $drill = false;
+    private ?array $hold = null;
     private array $attempts = [];
     private array $retries = [];
     private string $state = 'empty';
@@ -105,6 +108,10 @@ final class RehearsalLedger
             'waiting'=>$onlyRetries && $retry > $now, 'next_retry'=>$retry, 'retry'=>count($this->retries),
             'failed'=>$counts['failed'] ?? 0, 'exhausted'=>$counts['exhausted'] ?? 0,
             'uncertain'=>$counts['uncertain'] ?? 0,
+            'claimed'=>$counts['claimed'] ?? 0, 'in_progress'=>$counts['in_progress'] ?? 0,
+            'recovery_kind'=>$this->hold['kind'] ?? null, 'position'=>$this->hold['position'] ?? null,
+            'recovery_at'=>$this->hold['recovery_at'] ?? null,
+            'recoverable'=>$this->hold !== null && $this->gate('recover', $now) === 'ok',
             'pending'=>$counts['pending'] ?? 0, 'simulated'=>$counts['simulated'] ?? 0,
             'excluded'=>$counts['excluded'] ?? 0, 'cancelled'=>$counts['cancelled'] ?? 0,
         ];
@@ -114,16 +121,32 @@ final class RehearsalLedger
     {
         if (!self::validTime($now) || $now < $this->last) { return 'blocked'; }
         $allowed = match ($this->state) {
-            'empty'=>['stage','drill'], 'ready'=>['run','tick','pause','stop'], 'paused'=>['resume','stop'], default=>[],
+            'empty'=>['stage','drill'],
+            'ready'=>$this->drill ? ['run','tick','pause','stop'] : ['run','tick','pause','stop','claim','interrupt'],
+            'paused'=>['resume','stop'], 'held'=>['stop','recover'], 'stopping'=>['recover'], default=>[],
         };
         if (!in_array($action, $allowed, true)) { return 'conflict'; }
-        if ($action === 'run' || $action === 'tick') {
+        if ($action === 'recover') {
+            return $now < $this->hold['recovery_at'] ? 'early' : 'ok';
+        }
+        if (in_array($action, ['run','tick','claim','interrupt'], true)) {
             $status = $this->status($now);
             if ($status['scheduled']) { return 'early'; }
             if ($status['stale']) { return 'stale'; }
             if ($status['waiting']) { return 'waiting'; }
         }
         return 'ok';
+    }
+
+    /** Correlate a hold and its disposition to the original test and frozen position. */
+    private static function marker(string $kind, int $position, string $request, string $now, string $mask): ?array
+    {
+        $after = null;
+        if ($mask === '1') {
+            $after = gmdate('Y-m-d H:i:s', strtotime($now . ' UTC') + self::LEASE);
+            if (!self::validTime($after)) { return null; }
+        }
+        return ['kind'=>$kind, 'position'=>$position, 'request_id'=>$request, 'recovery_at'=>$after];
     }
 
     /** Deterministic zero-network failures, selected once when staging the drill. */
@@ -148,11 +171,17 @@ final class RehearsalLedger
 
         $stage = $action === 'stage' || $action === 'drill';
         $batch = $action === 'run' || $action === 'tick';
+        $interrupting = $action === 'claim' || $action === 'interrupt';
         $drill = $this->drill || $action === 'drill';
         $jobs = $stage ? array_fill(0, $binding['total'], 'pending') : $this->jobs;
-        $pending = $stage ? array_keys($jobs) : ($batch ? $this->due($now) : $this->pending());
+        $pending = $stage ? array_keys($jobs) : ($batch || $interrupting ? $this->due($now) : $this->pending());
+        $marker = $this->hold;
         $length = strlen($mask);
-        if ($batch) {
+        if ($interrupting) {
+            if ($length !== 1 || !$pending) { return null; }
+            $marker = self::marker($action, $pending[0]+1, $request, $now, $mask);
+            if (!$marker) { return null; }
+        } elseif ($batch) {
             if ($length < 1 || $length > min(self::BATCH, count($pending))) { return null; }
         } elseif ($length !== ($stage || $action === 'resume' ? count($pending) : 0)) {
             return null;
@@ -172,6 +201,11 @@ final class RehearsalLedger
                 unset($retries[$ordinal]);
                 continue;
             }
+            if ($interrupting) {
+                $jobs[$ordinal] = $action === 'claim' ? 'claimed' : 'in_progress';
+                if ($action === 'interrupt') { $attempts[$ordinal] = 1; }
+                break;
+            }
             // Resume verifies eligibility but preserves the exact retry clock.
             if (!$batch) { continue; }
             unset($retries[$ordinal]);
@@ -184,20 +218,34 @@ final class RehearsalLedger
             }
             if ($drill) { $outcomes[] = [$ordinal, $attempt, $jobs[$ordinal]]; }
         }
+        if ($action === 'recover') {
+            // Expiry alone never releases work. A committed intent cannot return to pending.
+            $jobs[$marker['position']-1] = $marker['kind'] === 'interrupt'
+                ? 'uncertain' : ($this->state === 'stopping' ? 'cancelled' : 'pending');
+        }
+        $outstanding = $retries || in_array('pending', $jobs, true);
         $state = match ($action) {
-            'stop'=>'stopped', 'pause'=>'paused', default=>$retries || in_array('pending', $jobs, true) ? 'ready' : 'complete',
+            'stop'=>$this->hold ? 'stopping' : 'stopped',
+            'recover'=>$this->state === 'stopping' ? 'stopped' : ($outstanding ? 'paused' : 'complete'),
+            'claim','interrupt'=>$mask === '1' ? 'held' : ($outstanding ? 'ready' : 'complete'),
+            'pause'=>'paused',
+            default=>$outstanding ? 'ready' : 'complete',
         };
         $data = [
             'format'=>$drill ? 'local-rehearsal-drill-v1' : 'local-rehearsal-v1',
             'binding'=>$binding, 'previous'=>$this->head, 'mask'=>$mask,
         ];
+        if ($marker) {
+            $data['format'] = self::RECOVERY;
+            $data['recovery'] = $marker;
+        }
         if ($drill && $batch) { $data['outcomes'] = $outcomes; }
         $payload = CampaignAudiencePlan::encode($data);
         if ($payload === null || strlen($payload) > 1024) { return null; }
         $row = [
             'campaign_id'=>$this->campaign, 'generation'=>(string) ($this->generation + 1),
             'request_id'=>$request, 'actor_id'=>(string) $actor, 'action'=>$action, 'occurred_at'=>$now,
-            'units'=>(string) ($batch ? substr_count($mask, '1') : 0), 'payload'=>$payload,
+            'units'=>(string) ($batch || $action === 'interrupt' ? substr_count($mask, '1') : 0), 'payload'=>$payload,
         ];
         $encoded = CampaignAudiencePlan::encode($row);
         if ($encoded === null) { return null; }
@@ -207,12 +255,35 @@ final class RehearsalLedger
         $this->binding = $binding;
         $this->jobs = $jobs;
         $this->drill = $drill;
+        $this->hold = in_array($state, ['held','stopping'], true) ? $marker : null;
         $this->attempts = $attempts;
         $this->retries = $retries;
         $this->state = $state;
         // Staging an old approval must not silently renew it.
-        if ($action === 'resume' || $batch) { $this->reviewed = $now; }
+        if ($action === 'resume' || $batch || $interrupting) { $this->reviewed = $now; }
         return $row + ['digest'=>$this->head];
+    }
+
+    /** The site rate window can contain only part of the campaign history. */
+    private static function validInterruption(array $row): bool
+    {
+        if (array_keys($row) !== ['campaign_id','generation','request_id','actor_id','action','occurred_at','units','payload']
+            || !is_string($row['payload']) || strlen($row['payload']) > 1024
+            || !is_string($row['request_id']) || !Campaigns::validId($row['request_id'])
+            || !is_string($row['campaign_id']) || !Campaigns::validId($row['campaign_id'])
+            || !is_string($row['actor_id']) || (string)(int)$row['actor_id'] !== $row['actor_id'] || (int)$row['actor_id'] < 1
+            || !is_string($row['generation']) || (string)(int)$row['generation'] !== $row['generation']
+            || (int)$row['generation'] < 2 || (int)$row['generation'] > 4294967295) { return false; }
+        $data = json_decode($row['payload'], true, 5);
+        $position = $data['recovery']['position'] ?? null;
+        if (!is_array($data) || array_keys($data) !== ['format','binding','previous','mask','recovery']
+            || $data['format'] !== self::RECOVERY || !CampaignAudiencePlan::hex($data['previous'])
+            || !is_array($data['binding']) || !self::validBinding($data['binding'])
+            || $row['occurred_at'] < $data['binding']['due']
+            || !is_int($position) || $position < 1 || $position > $data['binding']['total']
+            || !in_array($data['mask'], ['0','1'], true) || $row['units'] !== $data['mask']) { return false; }
+        $expected = self::marker('interrupt', $position, $row['request_id'], $row['occurred_at'], $data['mask']);
+        return $expected && $data['recovery'] === $expected && CampaignAudiencePlan::encode($data) === $row['payload'];
     }
 
     /** Site-wide rolling windows. A full page or unverifiable reservation cannot grant extra capacity. */
@@ -228,11 +299,15 @@ final class RehearsalLedger
             $reservations[] = [$stamp, 1];
         }
         foreach ($rows as $row) {
+            if (!is_array($row) || !is_string($row['occurred_at'] ?? null) || !is_string($row['units'] ?? null)) {
+                return null;
+            }
             $digest = $row['digest'] ?? null;
             unset($row['digest']);
             $raw = CampaignAudiencePlan::encode($row);
             if (!CampaignAudiencePlan::hex($digest) || !$raw || !hash_equals($digest, hash('sha256', $raw))
-                || !in_array($row['action'], ['run','tick'], true) || !self::validTime($row['occurred_at'])
+                || !in_array($row['action'] ?? null, ['run','tick','interrupt'], true) || !self::validTime($row['occurred_at'])
+                || ($row['action'] === 'interrupt' && !self::validInterruption($row))
                 || $row['occurred_at'] > $now || (string) (int) $row['units'] !== $row['units']
                 || (int) $row['units'] < 0 || (int) $row['units'] > self::BATCH) { return null; }
             $units = (int) $row['units'];

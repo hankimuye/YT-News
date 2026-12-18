@@ -1,13 +1,27 @@
 === YT News ===
-Version: 0.1.0-alpha.57
+Version: 0.1.0-alpha.58
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M03 · Offline confirmation and newsletter tests
+M03 · Interruption and recovery drill
 For isolated staging with synthetic data only. Back up the full site database
-and private keys before replacing alpha.56. Keep the existing plugin data and
+and private keys before replacing alpha.57. Keep the existing plugin data and
 leave outbound mail disabled. Use WordPress 7.0 and YOOtheme Pro 5.0.59.
+
+== Try an interruption on staging ==
+In YT News > Campaigns, open Rehearsal queue for an ordinary, due test
+campaign. As an administrator, expand Optional interruption drill. Select one
+scenario and confirm it. All new attempts and test downloads on the site
+will be blocked until you review this interruption. No email is sent.
+
+After two minutes, choose Refresh status, read the outcome, tick the box
+and choose Release site hold. An unstarted claim can return to pending.
+A started attempt remains uncertain and is never retried. If there is work
+left, review it and choose Resume rehearsal separately. Stopping a held
+campaign cancels other pending work. You still need to release the hold.
+Complete recovery before changing builds. Older versions cannot read these
+new journal events. Never delete a hold or reset the queue to clear it.
 
 == Test a confirmation email ==
 On HTTPS, open YT News > Subscribers, choose a fictional .invalid subscriber
@@ -159,7 +173,7 @@ totals for the last automatic check.
 A blocked or interrupted check can leave some campaigns processed. Check
 their individual counts. The next check skips work already recorded.
 
-Replacing alpha.56 preserves existing queues and the current automatic setting.
+Replacing alpha.57 preserves existing queues and the current automatic setting.
 On slower sites the worker can shorten a scan to reserve time for processing.
 A check that runs out of time during a read leaves those recipients pending.
 The next check continues through the other campaigns before returning to them.

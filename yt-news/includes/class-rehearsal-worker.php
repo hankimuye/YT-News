@@ -257,6 +257,7 @@ final class RehearsalWorker
         $foundation = new Foundation($db);
         if (!self::authorized($db, $this->settings) || !$foundation->readiness()['ready']
             || !(new RehearsalStorage($db))->ready() || !(new CampaignApprovalStorage($db))->ready()) { return 'blocked'; }
+        if (RehearsalRecovery::current($db) !== null) { return 'blocked'; }
         $rows = $this->candidates($cursor);
         if ($rows === null) { return 'blocked'; }
         $campaigns = new Campaigns($db, $foundation);

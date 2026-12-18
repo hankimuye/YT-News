@@ -182,6 +182,7 @@ final class CampaignAdmin
         if(!$page){self::back();echo '</div>';return;}
         $rows=$page['rows'];
         if(!$rows){echo '<p>'.esc_html__('Your prepared campaigns will appear here.','yt-news').'</p></div>';return;}
+        $this->queue->interruptionNotice();
         $summaries=$this->queue->summaries(array_column($rows,'id'));
         $revision=__('Revision','yt-news');
         $route=__('Intended delivery route','yt-news');
