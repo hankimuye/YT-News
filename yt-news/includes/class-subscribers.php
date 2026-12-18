@@ -344,6 +344,7 @@ final class Subscribers
         $p=$this->db->suppress_errors(true);$markers=new SuppressionKeys($this->db);$started=false;$done=false;
         try{
             if(!$markers->acquire()){return $this->error('marker_busy');}
+            if(!RetentionHold::permits_removal($this->db)){return $this->error('retention_hold');}
             if($markers->status()==='blocked'){return $this->error('marker_storage');}
             $tables=$this->unused_tables();if($tables===false){return $this->error('unused_storage');}
             if($this->db->query('START TRANSACTION')===false){return $this->error('unused_storage');}$started=true;
@@ -376,6 +377,7 @@ final class Subscribers
         $previous=$this->db->suppress_errors(true); $started=false; $done=false;$markers=new SuppressionKeys($this->db);
         try {
             if(!$markers->acquire()){return $this->error('marker_busy');}
+            if(!RetentionHold::permits_removal($this->db)){return $this->error('retention_hold');}
             if ($this->db->query('START TRANSACTION')===false) { return $this->error('privacy_write'); }
             $started=true;
             $row=$this->db->get_row($this->db->prepare('SELECT email,status,canonical_key,folded_key FROM `'.$this->people.'` WHERE id=%s FOR UPDATE',$id),ARRAY_A);
