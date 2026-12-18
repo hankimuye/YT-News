@@ -107,7 +107,7 @@ final class SubscriberAdmin
             'sub_created'=>__('Subscriber recorded as unverified. No consent or email was created.','yt-news'),
             'subscriber_exists'=>__('This exact mailbox is already recorded; no duplicate was created.','yt-news'),
             'synthetic_only'=>__('Development only: enter a synthetic address ending in .invalid.','yt-news'),
-            'invalid_email'=>__('Enter a conventional single mailbox address, using an ASCII domain (or its A-label).','yt-news'),
+            'invalid_email'=>__('Enter a single mailbox address with an ASCII part before @. Internationalized domains require PHP intl; otherwise use their ASCII (punycode) form.','yt-news'),
             'case_collision'=>__('A local-part case variant conflicts with an existing mailbox. Existing record marked for review; no duplicate created.','yt-news'),
             'member_pending'=>__('Pending list association recorded. It grants no consent.','yt-news'),
             'member_removed'=>__('Association removed; historical record retained.','yt-news'),
@@ -150,7 +150,8 @@ final class SubscriberAdmin
         if ($id!=='') { $this->detail($id); echo '</div>';return; }
         echo '<h2>'.esc_html__('Add subscriber','yt-news').'</h2>';
         $this->form('yt_news_sub_create'); wp_nonce_field('yt_news_sub_create');
-        echo '<p><label for="yt-news-email">'.esc_html__('Email address','yt-news').'</label> <input type="email" class="regular-text" id="yt-news-email" name="yt_news_email" required maxlength="254" placeholder="test@example.invalid"></p>';
+        echo '<p><label for="yt-news-email">'.esc_html__('Email address','yt-news').'</label> <input type="text" inputmode="email" autocomplete="off" class="regular-text" id="yt-news-email" name="yt_news_email" required maxlength="1024" placeholder="test@example.invalid"></p>';
+        echo '<p class="description">'.esc_html(function_exists('idn_to_ascii')?__('Use a test address ending in .invalid. Internationalized domain names are converted to their ASCII form.','yt-news'):__('Use a test address ending in .invalid. For internationalized domains, enter the ASCII (punycode) form; PHP intl is unavailable.','yt-news')).'</p>';
         submit_button(__('Add unverified subscriber','yt-news')); echo '</form>';
         $query='';$status='';$list=0;$page=1;
         if(($_SERVER['REQUEST_METHOD']??'')==='POST' && isset($_POST['yt_news_search'])){
@@ -171,7 +172,7 @@ final class SubscriberAdmin
         $rows=$result['rows'];
         echo '<h2>'.esc_html__('Subscriber records','yt-news').'</h2><form method="post" action="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'" style="display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:12px 0">';
         wp_nonce_field('yt_news_sub_search');
-        echo '<div><label for="yt-news-search">'.esc_html__('Email address','yt-news').'</label><br><input id="yt-news-search" class="regular-text" name="yt_news_search" type="search" value="'.esc_attr($query).'" maxlength="254"></div>';
+        echo '<div><label for="yt-news-search">'.esc_html__('Email address','yt-news').'</label><br><input id="yt-news-search" class="regular-text" name="yt_news_search" type="search" value="'.esc_attr($query).'" maxlength="1024"></div>';
         echo '<div><label for="yt-news-status">'.esc_html__('Status','yt-news').'</label><br><select id="yt-news-status" name="yt_news_status">';
         foreach([''=>__('All statuses','yt-news'),'unverified'=>__('Unverified','yt-news'),'review'=>__('Review required','yt-news'),'suppressed'=>__('Blocked','yt-news'),'erased'=>__('Address removed','yt-news')] as $value=>$label){echo '<option value="'.esc_attr($value).'"'.selected($status,$value,false).'>'.esc_html($label).'</option>';}
         echo '</select></div><div><label for="yt-news-filter-list">'.esc_html__('Mailing list','yt-news').'</label><br><select id="yt-news-filter-list" name="yt_news_filter_list"><option value="0">'.esc_html__('All mailing lists','yt-news').'</option>';
