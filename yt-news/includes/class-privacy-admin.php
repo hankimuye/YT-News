@@ -20,6 +20,14 @@ final class PrivacyAdmin {
     public function post(): void {
         if(!$this->allowed()||($_SERVER['REQUEST_METHOD']??'')!=='POST'){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
         $op=$this->field('op',$_POST);$subject=$this->field('subscriber',$_POST);$request=$this->field('request',$_POST);
+        if(in_array($op,['hold_enable','hold_release'],true)){
+            if($subject!==''||$request!==''||!Access::can(Access::SETUP)){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
+            check_admin_referer('yt_news_privacy_'.$op.'__');
+            global $wpdb;
+            $next=$op==='hold_enable'?'active':'inactive';
+            $r=$this->sub->readiness()['ready']?RetentionHold::change($wpdb,$next,$this->field('revision',$_POST),$this->field('ack',$_POST)==='yes'):new \WP_Error('hold_storage');
+            $this->redirect('',is_wp_error($r)?$r->get_error_code():($next==='active'?'hold_enabled':'hold_released'));
+        }
         if($op==='cleanup_unused'){
             if($subject!==''||$request!==''||!Access::can(Access::SETUP)){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
             check_admin_referer('yt_news_privacy_cleanup_unused__');
@@ -57,6 +65,13 @@ final class PrivacyAdmin {
     }
     private function message(string $code): void {
         if($code===''){return;}$m=[
+            'hold_enabled'=>__('Retention hold enabled. Erasure and the two removal tools are paused.','yt-news'),
+            'hold_released'=>__('Retention hold released. No records have been removed.','yt-news'),
+            'hold_confirmation'=>__('Explicit confirmation is required to change the retention hold.','yt-news'),
+            'hold_busy'=>__('Another privacy operation is in progress. Try again later.','yt-news'),
+            'hold_changed'=>__('The retention hold changed. Review the current status before trying again.','yt-news'),
+            'hold_storage'=>__('Retention hold status could not be confirmed. Do not remove records until reviewed.','yt-news'),
+            'retention_hold'=>__('Removal paused by retention hold or unavailable hold status. Open Privacy.','yt-news'),
             'unused_done'=>__('Reviewed unused test records removed. No associations, consent evidence, privacy requests or suppression records were removed.','yt-news'),
             'audit_unavailable'=>__('Privacy operation not completed: the privacy journal must be enabled and available. Open YT News → Activity. If the journal is already enabled, contact the site administrator before retrying.','yt-news'),
             'unused_changed'=>__('The cleanup candidates changed. Preview the current batch before trying again.','yt-news'),
@@ -95,13 +110,16 @@ final class PrivacyAdmin {
             'request_export_failed'=>__('Export unavailable; one-time access was consumed. Create a new request only if needed.','yt-news'),
             'request_uncertain'=>__('Write outcome uncertain. Inspect requests before retrying.','yt-news'),
             'request_limit'=>__('This test subscriber has reached the stored request limit.','yt-news')];
-        printf('<div class="notice %s"><p>%s</p></div>',in_array($code,['request_ready','request_created','request_verified','request_cancelled','cleanup_empty','cleanup_done','cleanup_consent_done','cleanup_risk_done','unused_done','rectify_created','rectify_verified','erase_created','erase_verified'],true)?'notice-success':'notice-warning',esc_html($m[$code]??__('Privacy request could not be completed.','yt-news')));
+        printf('<div class="notice %s"><p>%s</p></div>',in_array($code,['hold_enabled','hold_released','request_ready','request_created','request_verified','request_cancelled','cleanup_empty','cleanup_done','cleanup_consent_done','cleanup_risk_done','unused_done','rectify_created','rectify_verified','erase_created','erase_verified'],true)?'notice-success':'notice-warning',esc_html($m[$code]??__('Privacy request could not be completed.','yt-news')));
     }
     public function page(): void {
         if(!$this->allowed()){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
         $subject=$this->field('subscriber',$_GET);echo '<div class="wrap"><h1>'.esc_html__('Privacy requests','yt-news').'</h1><p>'.esc_html__('Development only. Test identity review does not verify a real person. No public links or email.','yt-news').'</p>';
         $this->message(sanitize_key($this->field('yt_news_result',$_GET)));
         global $wpdb;
+        if(!RetentionHold::permits_removal($wpdb)){
+            echo '<div class="notice notice-warning"><p>'.esc_html__('Retention hold active or unavailable. Test erasure, unused-profile removal and journal removal are paused.','yt-news').'</p></div>';
+        }
         if(AuditTrail::status($wpdb)!=='ready'){
             echo '<div class="notice notice-info"><p>'.esc_html__('Email correction, test erasure and unused-profile removal require the privacy journal.','yt-news').' ';
             if(Access::can(Access::ACTIVITY)){echo '<a href="'.esc_url(admin_url('admin.php?page=yt-news-activity')).'">'.esc_html__('Open Activity','yt-news').'</a>';}
@@ -151,11 +169,11 @@ final class PrivacyAdmin {
                     }elseif($rectify){
                         $this->form('apply_rectify',$subject,$r['id']);echo '<p><label>'.esc_html__('Corrected test email','yt-news').' <input type="email" name="corrected_email" required maxlength="254" placeholder="corrected@example.invalid"></label></p><p><label><input type="checkbox" name="ack" value="yes" required> '.esc_html__('Block the old address and create a new unverified subscriber.','yt-news').'</label></p>';submit_button(__('Apply correction','yt-news'),'primary','submit',false);echo '</form>';
                     }elseif($erase){
-                        if($marker==='ready'){
+                        if($marker==='ready'&&RetentionHold::permits_removal($wpdb)){
                             $this->form('apply_erase',$subject,$r['id']);
                             echo '<p>'.esc_html__('This permanently removes the test address, original timestamps, associations and test consent history. A keyed suppression marker and minimal request history remain. Keep the private key separately backed up; do not downgrade.','yt-news').'</p><p><label><input type="checkbox" name="ack" value="yes" required> '.esc_html__('I confirm permanent removal of this blocked test subscriber.','yt-news').'</label></p>';
                             submit_button(__('Permanently erase test data','yt-news'),'secondary','submit',false);echo '</form>';
-                        }else{echo '<p>'.esc_html__('Removal blocked until protected suppression is ready.','yt-news').'</p>';}
+                        }else{echo '<p>'.esc_html(!RetentionHold::permits_removal($wpdb)?__('Removal paused by retention hold or unavailable hold status.','yt-news'):__('Removal blocked until protected suppression is ready.','yt-news')).'</p>';}
                     }else{
                         $this->form('consume',$subject,$r['id']);submit_button(__('Download private JSON (once)','yt-news'),'primary','submit',false);echo '</form>';
                     }
@@ -164,8 +182,26 @@ final class PrivacyAdmin {
             }else{echo '—';}echo '</td></tr>';
         }echo '</tbody></table></div>';
     }
+    private function hold_section(): void {
+        global $wpdb;
+        $hold=RetentionHold::state($wpdb);
+        echo '<section style="background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Retention hold','yt-news').'</h2>';
+        echo '<p>'.esc_html__('Pause test erasure, unused-profile removal and old journal entry removal across this site. Expired token and request-protection cleanup, suppression and normal administration remain available.','yt-news').'</p>';
+        $state=$hold['state'];
+        printf('<p><strong>%s</strong></p>',esc_html(match($state){'active'=>__('Active — removal paused','yt-news'),'inactive'=>__('Inactive','yt-news'),default=>__('Unavailable — removal paused','yt-news')}));
+        if($state!=='blocked'&&Access::can(Access::SETUP)){
+            $active=$state==='active';
+            $this->form($active?'hold_release':'hold_enable','');
+            $this->hidden('revision',$hold['revision']);
+            echo '<p><label><input type="checkbox" name="ack" value="yes" required> '.esc_html($active?__('I confirm there is no remaining preservation reason for this test hold.','yt-news'):__('Pause the three removal operations until this hold is released.','yt-news')).'</label></p>';
+            submit_button($active?__('Release retention hold','yt-news'):__('Enable retention hold','yt-news'),'secondary','submit',false);echo '</form>';
+        }
+        echo '</section>';
+    }
     private function overview(): void {
+        global $wpdb;
         echo '<div style="max-width:900px"><section style="background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Subscriber privacy','yt-news').'</h2><p>'.esc_html__('Choose a subscriber to export their data or manage removal.','yt-news').'</p><a class="button button-primary" href="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'">'.esc_html__('Choose a subscriber','yt-news').'</a></section>';
+        $this->hold_section();
         echo '<section style="background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Expired privacy requests','yt-news').'</h2><p>'.esc_html__('Close requests that are past their deadline and clear their temporary identity references. Request history, subscribers, mailing lists and suppression protection are kept.','yt-news').'</p>';
         $status=$this->requests->status();
         if($status==='uninitialized'){echo '<p>'.esc_html__('No privacy request storage has been initialized yet.','yt-news').'</p>';}
@@ -218,7 +254,7 @@ final class PrivacyAdmin {
                 if(is_wp_error($preview)){$this->message($preview->get_error_code());}
                 else{
                     printf('<p><strong>%s</strong></p>',esc_html(sprintf(_n('%s unused test record in this batch','%s unused test records in this batch',$preview['count'],'yt-news'),number_format_i18n($preview['count']))));
-                    if($preview['count']>0){
+                    if($preview['count']>0&&RetentionHold::permits_removal($wpdb)){
                         echo '<table class="widefat striped"><thead><tr><th scope="col">'.esc_html__('Test address','yt-news').'</th><th scope="col">'.esc_html__('Last updated (UTC)','yt-news').'</th></tr></thead><tbody>';
                         foreach($preview['records'] as $record){printf('<tr><td>%s</td><td>%s</td></tr>',esc_html($record['email']),esc_html($record['updated_at']));}
                         echo '</tbody></table>';
