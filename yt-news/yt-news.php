@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: YT News
- * Description: Newsletter administration for WordPress and YOOtheme. M01i12 hold-change auditing build; sending disabled.
- * Version: 0.1.0-alpha.32
+ * Description: Newsletter administration for WordPress and YOOtheme. M01i13 recovery and fixture reset build; sending disabled.
+ * Version: 0.1.0-alpha.33
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -33,6 +33,7 @@ require_once __DIR__ . '/includes/class-local-consent-admin.php';
 require_once __DIR__ . '/includes/class-privacy-requests.php';
 require_once __DIR__ . '/includes/class-privacy-admin.php';
 require_once __DIR__ . '/includes/class-activity-admin.php';
+require_once __DIR__ . '/includes/class-recovery.php';
 require_once __DIR__ . '/includes/class-diagnostics-admin.php';
 
 Access::register();
@@ -42,6 +43,11 @@ register_deactivation_hook(__FILE__, [Foundation::class, 'deactivate']);
 
 add_action('plugins_loaded', static function (): void {
     load_plugin_textdomain('yt-news', false, dirname(plugin_basename(__FILE__)) . '/languages');
+    if (defined('WP_CLI') && WP_CLI) {
+        global $wpdb;
+        $f=new Foundation($wpdb);$s=new Subscribers($wpdb,$f);
+        (new Recovery($wpdb,$f,$s,new PurposeImport($wpdb,$s)))->register_cli();
+    }
     if (is_admin()) {
         global $wpdb;
         $foundation = new Foundation($wpdb);
