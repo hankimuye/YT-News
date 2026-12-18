@@ -98,28 +98,35 @@ final class LocalConsent {
         return $n===null||$this->db->last_error!==''||(int)$n!==1?null:true;
     }
     /**
-     * Read-only rehearsal evidence. Caller supplies a verified selected scope and
-     * runs a bounded repeatable-read transaction. Never upgrades a pending
-     * membership, proves production eligibility, or grants audience management.
+     * Create a reader for just one audience sweep inside its repeatable-read
+     * transaction. Only the verified table name is reused. Authorization,
+     * each event history and the linked evidence row are always read afresh.
      */
-    public function campaignFixtureEvidence(string $id,int $list,int $version,string $campaign='',?RehearsalWorker $worker=null): ?array {
-        if(!is_ssl()||!Subscribers::valid_id($id)||$list<1||$version<1){return null;}
-        $authorized=$worker===null ? Access::can(Access::PREPARE)
-            : Campaigns::validId($campaign)&&$worker->permits($campaign);
-        if(!$authorized){return null;}
-        // Include all relevant event identity/state changes in the fence, even
-        // if a withdrawal leaves the final eligible count unchanged.
-        $rows=$this->db->get_results($this->db->prepare(
-            'SELECT id,list_id,version,kind,state,source,generation,ref_id,actor_id,digest,created_at,expires_at FROM %i WHERE subscriber_id=%s AND list_id IN (0,%d) ORDER BY id LIMIT 201',
-            $this->table,$id,$list),ARRAY_A);
-        if(!is_array($rows)||$this->db->last_error!==''){return null;}
-        $readLegacy=function(int $ref)use($id,$list,$version): ?array {
-            $t=LegacyEvidence::privacy_table($this->db);if(!is_string($t)){return null;}
-            $e=$this->db->get_row($this->db->prepare('SELECT id,source,evidence_ref,verified_at,reviewed_at,reviewer_id FROM %i WHERE id=%d AND subscriber_id=%s AND list_id=%d AND version=%d',
-                $t,$ref,$id,$list,$version),ARRAY_A);
-            return is_array($e)&&$this->db->last_error===''?$e:null;
+    public function campaignFixtureReader(string $campaign,?RehearsalWorker $worker=null): \Closure {
+        $legacyTable=null;
+        return function(string $id,int $list,int $version)use($campaign,$worker,&$legacyTable): ?array {
+            if(!is_ssl()||!Subscribers::valid_id($id)||$list<1||$version<1){return null;}
+            $authorized=$worker===null ? Access::can(Access::PREPARE)
+                : Campaigns::validId($campaign)&&$worker->permits($campaign);
+            if(!$authorized){return null;}
+            // Include all relevant event identity/state changes in the fence, even
+            // if a withdrawal leaves the final eligible count unchanged.
+            $rows=$this->db->get_results($this->db->prepare(
+                'SELECT id,list_id,version,kind,state,source,generation,ref_id,actor_id,digest,created_at,expires_at FROM %i WHERE subscriber_id=%s AND list_id IN (0,%d) ORDER BY id LIMIT 201',
+                $this->table,$id,$list),ARRAY_A);
+            if(!is_array($rows)||$this->db->last_error!==''){return null;}
+            $readLegacy=function(int $ref)use($id,$list,$version,&$legacyTable): ?array {
+                $legacyTable ??= LegacyEvidence::privacy_table($this->db);
+                if(!is_string($legacyTable)||$legacyTable!==$this->db->prefix.'yt_news_legacy_fixture'){return null;}
+                $e=$this->db->get_row($this->db->prepare('SELECT id,source,evidence_ref,verified_at,reviewed_at,reviewer_id FROM %i WHERE id=%d AND subscriber_id=%s AND list_id=%d AND version=%d',
+                    $legacyTable,$ref,$id,$list,$version),ARRAY_A);
+                return is_array($e)&&$this->db->last_error===''?$e:null;
+            };
+            return self::campaignProof($id,$list,$version,$rows,$readLegacy,gmdate('Y-m-d H:i:s'));
         };
-        return self::campaignProof($id,$list,$version,$rows,$readLegacy,gmdate('Y-m-d H:i:s'));
+    }
+    public function campaignFixtureEvidence(string $id,int $list,int $version,string $campaign='',?RehearsalWorker $worker=null): ?array {
+        return ($this->campaignFixtureReader($campaign,$worker))($id,$list,$version);
     }
     /** wpdb normally returns integers as decimal strings. Never truncate an ID or coerce a corrupt value. */
     private static function campaignNumber($n): ?int {

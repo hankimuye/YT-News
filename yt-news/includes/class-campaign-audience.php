@@ -151,7 +151,7 @@ final class CampaignAudience
     }
 
     private function association(array $m,array $versions,SuppressionKeys $keys,string $status,array &$matches,
-        string $campaignKey,string $campaign,?RehearsalWorker $worker=null): ?array
+        string $campaignKey,\Closure $readEvidence): ?array
     {
         $id=$m['subscriber_id'];$list=(int)$m['list_id'];
         $entry=['id'=>$id,'list'=>$list,'eligible'=>false];$evidence=null;
@@ -168,7 +168,7 @@ final class CampaignAudience
             $blocked=$status==='uninitialized'?false:($matches[$id]??=$keys->match($email));
             if($blocked===null){return null;}
             if(!$blocked){
-                $evidence=$this->consent->campaignFixtureEvidence($id,$list,$versions[$list],$campaign,$worker);
+                $evidence=$readEvidence($id,$list,$versions[$list]);
                 if($evidence===null){return null;}
                 if($evidence['eligible']){$entry=['id'=>$id,'list'=>$list,'eligible'=>true,'address'=>hash_hmac('sha256',"exact\0".$email,$campaignKey),
                     'folded'=>hash_hmac('sha256',"folded\0".strtolower($email),$campaignKey),
@@ -195,8 +195,9 @@ final class CampaignAudience
         $input=CampaignAudiencePlan::encode([$r['artifact_hash'],$r['route_intent'],$scopes,$status]);
         if($input===null){return $this->error('audience_storage');}hash_update($fence,$input);
         $out=[];$matches=[];
+        $readEvidence=$this->consent->campaignFixtureReader($campaign);
         foreach($rows as $m){
-            $checked=$this->association($m,$versions,$keys,$status,$matches,$campaignKey,$campaign);
+            $checked=$this->association($m,$versions,$keys,$status,$matches,$campaignKey,$readEvidence);
             if($checked===null){return $this->error('audience_storage');}
             [$entry,$evidence]=$checked;
             // Bound input fingerprints without recording any excluded person's
@@ -269,11 +270,12 @@ final class CampaignAudience
         if(!in_array($status,['ready','uninitialized'],true)){return null;}
         $campaignKey=self::campaignKey($campaign);
         $matches=[];
+        $readEvidence=$this->consent->campaignFixtureReader($campaign,$worker);
         foreach($ordinals as $n){
             $person=$plan['recipients'][$n];
             $origins=array_column($person['origins'],null,'list');
             foreach($rows[$person['id']] as $row){
-                $checked=$this->association($row,$versions,$keys,$status,$matches,$campaignKey,$campaign,$worker);
+                $checked=$this->association($row,$versions,$keys,$status,$matches,$campaignKey,$readEvidence);
                 if($checked===null){return null;}
                 $entry=$checked[0];
                 $origin=$origins[$entry['list']]??null;

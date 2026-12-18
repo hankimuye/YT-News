@@ -1,13 +1,20 @@
 === YT News ===
-Version: 0.1.0-alpha.59
+Version: 0.1.0-alpha.60
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M03 · Faster queue checks and current consent
+M03 · Audience and queue workload
 For isolated staging with synthetic data only. Back up the full site database
-and private keys before replacing alpha.58. Keep the existing plugin data and
+and private keys before replacing alpha.59. Keep the existing plugin data and
 leave outbound mail disabled. Use WordPress 7.0 and YOOtheme Pro 5.0.59.
+
+== Larger test audiences in alpha.60 ==
+Reviewing imported test consent now uses fewer database queries. The plugin
+still checks each person's evidence separately and verifies it again before
+each batch. The limit remains 100 selected memberships per campaign, including
+overlaps and exclusions. A selection above that limit is refused in full.
+Existing approvals, queued rehearsals and site limits stay in place.
 
 == Queue checks in alpha.59 ==
 A withdrawal committed before the recipient records are locked now excludes
@@ -181,7 +188,7 @@ totals for the last automatic check.
 A blocked or interrupted check can leave some campaigns processed. Check
 their individual counts. The next check skips work already recorded.
 
-Replacing alpha.58 preserves existing queues and the current automatic setting.
+Replacing alpha.59 preserves existing queues and the current automatic setting.
 On slower sites the worker can shorten a scan to reserve time for processing.
 A check that runs out of time during a read leaves those recipients pending.
 The next check continues through the other campaigns before returning to them.

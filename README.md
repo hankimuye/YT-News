@@ -2,9 +2,9 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and campaign rehearsals.
 
-**0.1.0-alpha.59 is for isolated staging.** After approval you can queue the test audience, run a batch manually, pause, resume or stop. Administrators can opt in to automatic processing of all queued test campaigns. Email delivery remains disabled. Use fictional addresses ending in `.invalid` and keep outbound mail disabled.
+**0.1.0-alpha.60 is for isolated staging.** After approval you can queue the test audience, run a batch manually, pause, resume or stop. Administrators can opt in to automatic processing of all queued test campaigns. Email delivery remains disabled. Use fictional addresses ending in `.invalid` and keep outbound mail disabled.
 
-Alpha.59 checks withdrawals committed before the queue locks the recipient records. An excluded recipient uses no attempt and creates no interruption. The automatic worker also performs fewer database queries for the same batch. See the [comparison with alpha.58](docs/M03-alpha.59-worker-and-consent.md).
+Alpha.60 reduces the database work needed to review and queue imported test consent. Each campaign still accepts up to **100 selected memberships**, including exclusions and duplicates. A larger selection is rejected in full. See the [workload results](docs/M03-alpha.60-audience-workload.md) for the multi-campaign test.
 
 ## Rehearse an interruption
 
@@ -64,6 +64,7 @@ For a new approved campaign, **Optional failure drill** lets an operator rehears
 - [Offline confirmation email and verification](docs/M03-alpha.57-confirmation-email.md)
 - [Interruption and recovery drill](docs/M03-alpha.58-interruption-recovery.md)
 - [Queue performance and consent timing](docs/M03-alpha.59-worker-and-consent.md)
+- [Audience and queue workload](docs/M03-alpha.60-audience-workload.md)
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 

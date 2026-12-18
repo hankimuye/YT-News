@@ -25,7 +25,8 @@ Use trusted plugin archives. Python assertions must be enabled. The isolated PHP
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.59.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.60.zip
+LOAD_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.59.zip
 WORKER_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.58.zip
 RECOVERY_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.57.zip
 CONFIRMATION_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.56.zip
@@ -81,11 +82,15 @@ python3 tests/editor/rehearsal-freshness.py "$ZIP" "$WORKER_PRIOR"
 python3 tests/editor/worker-recheck.py "$ZIP"
 python3 tests/editor/worker-comparison.py "$ZIP" "$WORKER_PRIOR"
 python3 tests/editor/worker-upgrade.py "$ZIP" "$WORKER_PRIOR"
+python3 tests/editor/queue-history.py "$ZIP"
+python3 tests/editor/workload.py "$ZIP" "$LOAD_PRIOR"
+python3 tests/editor/audience-sweep.py "$ZIP"
+python3 tests/editor/queue-scale.py "$ZIP" --small
 ```
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 86 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.59 first and alpha.58 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.60 first and alpha.59 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
 
 ## Interpretation
 
@@ -149,3 +154,14 @@ Use the same disposable WordPress and MySQL setup for the [alpha.59 comparison](
 - `worker-recheck.py` runs 15 checks. A fixture returns an invalid audience column description after the first campaign commits, then a separate run removes the operating permission after the second insert. Only the first campaign may consume a slot in either run. A later callback must process just the outstanding campaign.
 - `worker-comparison.py` stages 21 campaigns in each of two fresh installations. Its 14 checks compare the selected campaigns, generations, eligibility decisions, attempt charges and query counts. It prints elapsed milliseconds and peak PHP allocation for context. The test requires fewer queries for the full window and no increase on the last campaign. The existing worker deadlines still apply.
 - `worker-upgrade.py` runs 14 checks while replacing alpha.58 with an unresolved interruption. The original deadline and explicit recovery must still apply. The test confirms that the worker skips the uncertain position even an hour later.
+
+## Audience workload
+
+The [alpha.60 workload record](../../docs/M03-alpha.60-audience-workload.md) describes the measured run and its scope. The PHP worker uses the existing private test clock. The tests keep the normal 20-second worker deadline and do not change the host clock.
+
+- `queue-history.py` uses the real ledger to generate a long sequence of pause and resume events. It checks the list, details, scheduled runs and charges across the 128-event page boundary.
+- `workload.py` installs alpha.59 and the candidate separately. The count comparison covers review plus capture, staging and the first worker batch. It also checks the 100 and 101 membership boundaries.
+- `audience-sweep.py` checks the table once per review and every imported record individually. It simulates an unavailable schema and a missing final proof. It then exercises ordinary list growth and withdrawal after the audience was frozen.
+- `queue-scale.py` uses bulk synthetic input fixtures only in the disposable schema. Campaign preparation, selection, capture, approval, staging, execution and recovery use the installed plugin services. Two independent CLI processes share the same site database during the first callback. The first one deliberately waits for the second to arrive.
+
+Use `--small` for quick checks with 200 recipients. For a planned full measurement run `python3 tests/editor/queue-scale.py "$ZIP" --full` once on a fresh disposable installation. It reads back all 101 audience snapshots and checks 10,000 distinct staged IDs. It approves and queues only 11 campaigns with 1,000 recipients in total. Record both the printed time on the controlled clock and the measured PHP time, queries and peak bytes. Do not count the small run twice.
