@@ -24,8 +24,8 @@ function current_user_can(string $cap):bool{return user_can(get_current_user_id(
 function wp_get_environment_type():string{return 'staging';}
 function home_url(string $path):string{return 'https://test.example.invalid'.$path;}
 function is_ssl():bool{return $GLOBALS['ssl']??true;}
-foreach(['foundation','access','subscribers','legacy-evidence','retention-hold','request-budget','purpose-import','audit-trail','recovery','suppression-keys','local-consent','unsubscribe-token'] as $name){require dirname(__DIR__).'/yt-news/includes/class-'.$name.'.php';}
-use YTNews\{Foundation,Access,Subscribers,LegacyEvidence,RetentionHold,RequestBudget,PurposeImport,AuditTrail,Recovery,SuppressionKeys,LocalConsent,UnsubscribeToken};
+foreach(['foundation','access','subscribers','legacy-evidence','retention-hold','request-budget','purpose-import','audit-trail','recovery','suppression-keys','local-consent','unsubscribe-token','confirmation-token'] as $name){require dirname(__DIR__).'/yt-news/includes/class-'.$name.'.php';}
+use YTNews\{Foundation,Access,Subscribers,LegacyEvidence,RetentionHold,RequestBudget,PurposeImport,AuditTrail,Recovery,SuppressionKeys,LocalConsent,UnsubscribeToken,ConfirmationToken};
 final class FakeDB {
     public string $prefix='fixture_';
     public string $options='fixture_options';
@@ -189,5 +189,53 @@ if(UnsubscribeToken::available()){
     check('A15-oversize',UnsubscribeToken::open(str_repeat('A',257),$key),false);
     check('A15-no-padding',UnsubscribeToken::open($t.'=',$key),false);
 }else{check('A15-sodium-absent',UnsubscribeToken::seal($id,5,$key),false);}
+$reads=$db->reads;
+check('A10-visitor-issue-denied',err($local->issue_confirmation($id,5,1,true)),'not_ready');
+check('A10-confirm-invalid-bearer',err($local->redeem_confirmation('bogus')),'local_token');
+$GLOBALS['ssl']=false;check('A10-confirm-http',err($local->redeem_confirmation('bogus')),'local_token');$GLOBALS['ssl']=true;
+$GLOBALS['multi']=true;check('A10-confirm-multisite',err($local->redeem_confirmation('bogus')),'local_token');$GLOBALS['multi']=false;
+check('A10-invalid-no-db',$db->reads,$reads);
+$ck=ConfirmationToken::key('site-a');$raw=str_repeat('a',64);
+check('A10-key-purpose-separated',$ck===$key,false);
+check('A10-invalid-raw',ConfirmationToken::seal($id,5,2,7,'bad',$ck),false);
+check('A10-invalid-version',ConfirmationToken::seal($id,5,0,7,$raw,$ck),false);
+check('A10-invalid-intent',ConfirmationToken::seal($id,5,2,0,$raw,$ck),false);
+if(ConfirmationToken::available()){
+    $ct=ConfirmationToken::seal($id,5,2,7,$raw,$ck);
+    check('A10-confirm-sealed',is_string($ct)&&!str_contains($ct,$raw)&&!str_contains($ct,$id),true);
+    check('A10-confirm-roundtrip',ConfirmationToken::open($ct,$ck),['id'=>$id,'list'=>5,'version'=>2,'intent'=>7,'raw'=>$raw]);
+    check('A10-confirm-cross-site',ConfirmationToken::open($ct,ConfirmationToken::key('site-b')),false);
+    check('A10-confirm-as-unsubscribe',UnsubscribeToken::open($ct,$key),false);
+    check('A10-unsubscribe-as-confirm',ConfirmationToken::open($t,$ck),false);
+    check('A10-confirm-tamper',ConfirmationToken::open(substr_replace($ct,$ct[20]==='a'?'b':'a',20,1),$ck),false);
+    check('A10-confirm-padding',ConfirmationToken::open($ct.'=',$ck),false);
+    check('A10-confirm-oversized',ConfirmationToken::open(str_repeat('A',385),$ck),false);
+    check('A10-confirm-nonce',$ct===ConfirmationToken::seal($id,5,2,7,$raw,$ck),false);
+}else{check('A10-no-sodium',ConfirmationToken::seal($id,5,2,7,$raw,$ck),false);}
+$proof=new ReflectionMethod(LocalConsent::class,'pending_proof');
+$adminDigest=ConfirmationToken::digest($id,5,2,4,$raw,false);
+$visitorDigest=ConfirmationToken::digest($id,5,2,4,$raw,true);
+check('A10-old-admin-digest',$adminDigest,hash('sha256',$id.':5:2:4:'.$raw));
+check('A10-digest-purpose-separated',$visitorDigest===$adminDigest,false);
+$row=['state'=>'pending','generation'=>4,'actor_id'=>12,'digest'=>$visitorDigest,'expires_at'=>'2026-12-19 00:00:00'];
+$now='2026-12-18 00:00:00';
+$match=static fn(array $r,bool $v=true,int $actor=0,int $gen=4,?string $tok=null,bool $granted=false,?string $time=null)=>$proof->invoke(null,$r,$id,5,2,$gen,$tok??$raw,$v,$actor,$granted,$time??$now);
+check('A10-visitor-proof',$match($row),'');
+check('A10-visitor-proof-logged-in',$match($row,true,99),'');
+check('A10-admin-cannot-use-visitor',$match($row,false,12),'local_token');
+$old=array_replace($row,['digest'=>$adminDigest]);
+check('A10-admin-proof',$match($old,false,12),'');
+check('A10-visitor-cannot-use-admin',$match($old),'local_token');
+check('A10-admin-wrong-actor',$match($old,false,13),'local_token');
+check('A10-stale-generation',$match($row,true,0,5),'local_token');
+check('A10-existing-grant',$match($row,true,0,4,$raw,true),'local_token');
+check('A10-wrong-raw',$match($row,true,0,4,str_repeat('b',64)),'local_token');
+foreach(['consumed','revoked'] as $state){check('A10-'.$state,$match(array_replace($row,['state'=>$state])),'local_token');}
+check('A10-expired-state',$match(array_replace($row,['state'=>'expired'])),'local_expired');
+check('A10-expiry-boundary',$match($row,true,0,4,$raw,false,'2026-12-19 00:00:00'),'local_expired');
+check('A10-invalid-date',$match(array_replace($row,['expires_at'=>'2026-02-31 00:00:00'])),'local_expired');
+check('A10-empty-date',$match(array_replace($row,['expires_at'=>null])),'local_expired');
+check('A10-wrong-scope-digest',$proof->invoke(null,$row,$id,6,2,4,$raw,true,0,false,$now),'local_token');
+check('A10-wrong-version-digest',$proof->invoke(null,$row,$id,5,3,4,$raw,true,0,false,$now),'local_token');
 echo "M01 isolated tests: $passed passed, $failed failed\n";
 exit($failed?1:0);
