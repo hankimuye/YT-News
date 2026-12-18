@@ -53,6 +53,7 @@ final class DiagnosticsAdmin
         $add('privacy_requests',__('Privacy request storage','yt-news'),$this->table_state(PrivacyRequests::privacy_table($this->db)));
         $add('privacy_audit',__('Privacy journal storage','yt-news'),$this->named_state(AuditTrail::status($this->db)));
         $add('suppression_protection',__('Re-import protection key','yt-news'),$s['ready']?$this->named_state($this->sub->marker_status()):'not_checked');
+        $add('visitor_contact',__('Visitor contact page configured','yt-news'),VisitorContact::status()==='ready'?'ready':'attention');
         $state=get_option(Foundation::STATE,[]);
         $add('dispatch_inhibited',__('Delivery locked','yt-news'),is_array($state)&&($state['dispatch_inhibited']??false)===true?'ready':'attention');
 
