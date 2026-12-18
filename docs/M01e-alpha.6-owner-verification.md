@@ -1,0 +1,3 @@
+# M01e — alpha.6 owner verification
+
+2026-12-17. Owner reports the test worked. The provided JSON export showed a synthetic subscriber, unverified status, one pending active list association, no consent evidence or eligibility, and no internal matching digests. The subsequent screenshot showed an address-removed record with re-import blocked and the subscriber_suppressed warning after attempting to re-add. Other records remain visible. This verifies the reported local walkthrough; negative cases, case variants, CSV re-import after removal, concurrency, complete privacy and consent requirements remain unverified. No actual addresses, UUIDs or screenshots reproduced here. M01 remains open; no main merge or later milestone authorization.

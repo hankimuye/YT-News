@@ -1,0 +1,94 @@
+<?php
+/**
+ * Plugin Name: YT News
+ * Description: Newsletter administration for WordPress and YOOtheme. M01 local audience verification build. Sending disabled.
+ * Version: 0.1.0-alpha.42
+ * Requires at least: 7.0
+ * Requires PHP: 8.3
+ * License: GPL-3.0-only
+ * Text Domain: yt-news
+ * Domain Path: /languages
+ */
+namespace YTNews;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+require_once __DIR__ . '/includes/class-foundation.php';
+require_once __DIR__ . '/includes/class-access.php';
+require_once __DIR__ . '/includes/class-admin.php';
+require_once __DIR__ . '/includes/class-suppression-keys.php';
+require_once __DIR__ . '/includes/class-retention-hold.php';
+require_once __DIR__ . '/includes/class-retention-policy.php';
+require_once __DIR__ . '/includes/class-audit-trail.php';
+require_once __DIR__ . '/includes/class-subscribers.php';
+require_once __DIR__ . '/includes/class-subscriber-admin.php';
+require_once __DIR__ . '/includes/class-purpose-import.php';
+require_once __DIR__ . '/includes/class-purpose-import-admin.php';
+require_once __DIR__ . '/includes/class-consent-test.php';
+require_once __DIR__ . '/includes/class-consent-test-admin.php';
+require_once __DIR__ . '/includes/class-legacy-evidence.php';
+require_once __DIR__ . '/includes/class-request-budget.php';
+require_once __DIR__ . '/includes/class-local-consent.php';
+require_once __DIR__ . '/includes/class-unsubscribe-token.php';
+require_once __DIR__ . '/includes/class-confirmation-token.php';
+require_once __DIR__ . '/includes/class-visitor-contact.php';
+require_once __DIR__ . '/includes/class-confirmation-page.php';
+require_once __DIR__ . '/includes/class-unsubscribe-page.php';
+require_once __DIR__ . '/includes/class-local-consent-admin.php';
+require_once __DIR__ . '/includes/class-privacy-requests.php';
+require_once __DIR__ . '/includes/class-expiry-maintenance.php';
+require_once __DIR__ . '/includes/class-privacy-admin.php';
+require_once __DIR__ . '/includes/class-activity-admin.php';
+require_once __DIR__ . '/includes/class-retirement.php';
+require_once __DIR__ . '/includes/class-recovery.php';
+require_once __DIR__ . '/includes/class-marker-review.php';
+require_once __DIR__ . '/includes/class-diagnostics-admin.php';
+
+Access::register();
+
+register_activation_hook(__FILE__, [Foundation::class, 'activate']);
+register_deactivation_hook(__FILE__, static function (): void {
+    Foundation::deactivate();
+    if (!Foundation::retired()) { ExpiryMaintenance::deactivate(); }
+});
+
+add_action('plugins_loaded', static function (): void {
+    load_plugin_textdomain('yt-news', false, dirname(plugin_basename(__FILE__)) . '/languages');
+    if (Foundation::retired()) {
+        // Do not register any audience, settings, cron, visitor or mutation handlers.
+        add_action('admin_notices', static function (): void {
+            if (Access::can(Access::SETUP)) {
+                echo '<div class="notice notice-info"><p>' . esc_html__('YT News is retired. Subscriber management and delivery are disabled. The retirement record and any protected key are retained.', 'yt-news') . '</p></div>';
+            }
+        });
+        return;
+    }
+    ExpiryMaintenance::register();
+    RetentionPolicy::register();
+    MarkerReview::register();
+    if (defined('WP_CLI') && WP_CLI) {
+        global $wpdb;
+        $f=new Foundation($wpdb);$s=new Subscribers($wpdb,$f);
+        (new Recovery($wpdb,$f,$s,new PurposeImport($wpdb,$s)))->register_cli();
+    }
+    if (is_admin()) {
+        global $wpdb;
+        $foundation = new Foundation($wpdb);
+        (new Admin($foundation))->register();
+        VisitorContact::register();
+        $subscribers = new Subscribers($wpdb, $foundation);
+        (new SubscriberAdmin($subscribers))->register();
+        (new ActivityAdmin($wpdb,$subscribers))->register();
+        (new PrivacyAdmin(new PrivacyRequests($wpdb, $subscribers), $subscribers))->register();
+        $purpose = new PurposeImport($wpdb, $subscribers);
+        (new DiagnosticsAdmin($wpdb,$foundation,$subscribers,$purpose))->register();
+        (new PurposeImportAdmin($purpose))->register();
+        (new ConsentTestAdmin(new ConsentTest($wpdb, $subscribers, $purpose)))->register();
+        $local=new LocalConsent($wpdb, $subscribers, $purpose);
+        (new LocalConsentAdmin($local))->register();
+        (new UnsubscribePage($local))->register();
+        (new ConfirmationPage($local))->register();
+    }
+});
+

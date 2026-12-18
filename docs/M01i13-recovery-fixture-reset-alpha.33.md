@@ -1,0 +1,11 @@
+# M01i13 — Recovery checkpoint and controlled fixture reset (alpha.33)
+
+18 December 2026. Development candidate only; M01 acceptance and M02 remain locked.
+
+## Scope
+Diagnostics checkpoint uses fixed table/order allowlist, schema readiness, capped 12,000 rows per table, 100-row reads, repeatable-read snapshot and marker lock; HMAC of rows, configuration and hold/key state under site auth salt; returns aggregate counts/status and one checkpoint only. Compare before quiescent backup and after isolated restore with same site identity/salts. No raw address, token or key exported. Not itself a backup, full restore proof or protection against tampered host. Environment may block checkpoints on missing/malformed key or schema. Offline WP-CLI fixture reset requires administrator capabilities, staging/local environment, explicit constant, backup and offline confirmations and matching current checkpoint, initialized audit, no active holds, only canonical unverified synthetic addresses; refuses blocked/review/erased/non-test records and unknown schema or detected triggers/foreign-key links. Eight fixed fixture stores are cleared in dependent-first order, checked and journaled in one transaction. Schema, settings, holds, rate protection, journal and private key remain. Offline/quiescence is operator-attested rather than enforced by a server traffic gate. CLI key qualification may require correct document-root context. Complete retirement purge including suppression/keys/options and independent rollback/restore qualification remain open; no implicit reduction of baseline P13. No actual staging removal or recovery performed.
+
+## Verification
+Package: YT_News_0.1.0-alpha.33.zip. SHA-256: 7be932a6ca2e72a0b9fe2c975858228549333a33130587af50f5f99efae8e7d0. Source commit: 58e8ca5fde5901c9c876fcdd524aab8ada1204a5. All 24 archive files match source Git blobs; CRC and static offline guards, transaction ordering, redacted checkpoint and outbound checks pass. PHP CLI and WordPress/MySQL runtime unavailable here. No actual staging modification, runtime qualification or sending. Forms4YT unchanged, main verified unchanged at 473dad14114d13854f14eb3c82188ca8d70b23f8 before this record. No merge or other milestone authorized.
+
+Next: consolidated verification and explicit review of remaining baseline gaps; no automatic M01 acceptance.

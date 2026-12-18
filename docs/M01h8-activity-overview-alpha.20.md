@@ -1,0 +1,7 @@
+# M01h8 — protected activity overview (alpha.20)
+
+Owner requested continued implementation without intermediate test sequences. Prior alpha.15–19 runtime and keyed erasure checks remain open, not accepted or waived.
+
+Read-only activity screen for administrator + audience capability, subscriber readiness and independent schema gate per data source. Existing synthetic local consent events, privacy requests and double opt-in test records, capped 50 per source. Only allowlisted category/state labels and validated timestamps returned; no subscriber/list/admin IDs, raw email, token digests, evidence strings, secret paths or raw database errors selected or displayed. Private no-store response. Consent event time is creation time; mutable statuses clearly shown as current. Privacy/export state consumed means authorization used, not proof of actual successful transfer. Empty/uninitialized and unavailable source distinguished. No schema change, audience writes, mail, external calls or new milestone. This view is not a protected immutable audit ledger, nor complete action provenance; S20 remains partial. Runtime, role, tampering and privacy tests remain open. No main merge or Forms4YT modification; M02 locked.
+
+Source 812df1ee28d3d8136b144c6edb4e22712ae04f85, ZIP SHA256 be92e68547328ef9563bed2f50aa0ba9e53223b4f5c2469da55dad466a92d262; 19 entries CRC/exact bytes, remote blobs matching 19/19. Static outbound-call scan only, PHP/WordPress/DB not available locally. Install on staging; no additional manual test requested at this time.

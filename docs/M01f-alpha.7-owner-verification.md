@@ -1,0 +1,3 @@
+# M01f — alpha.7 owner evidence
+
+2026-12-17. Owner-provided screenshot shows successful simulated confirmation on a synthetic subscriber for published notice version 2. History shows confirmed simulation, issued and confirmed UTC times within the stated 15-minute window. UI explicitly states subscriber is still unverified/ineligible; no real delivery or consent granted. No token, address or subscriber identifier reproduced. Screenshot establishes positive walkthrough, not independent database proof. Invalid/replaced/replayed/expired token handling, changed scope, blocked records, export/minimization integration, and cumulative M01 acceptance remain unverified. No main merge or subsequent milestone authorization.

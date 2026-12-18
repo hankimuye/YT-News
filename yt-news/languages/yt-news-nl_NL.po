@@ -1,0 +1,3513 @@
+# Nederlandse vertaling van YT News.
+# SPDX-License-Identifier: GPL-3.0-only
+msgid ""
+msgstr ""
+"Project-Id-Version: YT News 0.1.0-alpha.42\n"
+"Language: nl_NL\n"
+"Language-Team: Nederlands\n"
+"PO-Revision-Date: 2026-12-18 00:00+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: yt-news\n"
+
+#: yt-news.php:62
+msgid "YT News is retired. Subscriber management and delivery are disabled. The retirement record and any protected key are retained."
+msgstr "YT News is buiten gebruik gesteld. Abonneebeheer en e-mailverzending zijn uitgeschakeld. De registratie van de buitengebruikstelling en de eventueel beveiligde sleutel blijven bewaard."
+
+#: includes/class-activity-admin.php:18 includes/class-activity-admin.php:25 includes/class-activity-admin.php:171 includes/class-admin.php:41 includes/class-admin.php:141 includes/class-admin.php:229 includes/class-consent-test-admin.php:23 includes/class-consent-test-admin.php:53 includes/class-diagnostics-admin.php:113 includes/class-expiry-maintenance.php:58 includes/class-foundation.php:205 includes/class-local-consent-admin.php:20 includes/class-local-consent-admin.php:76 includes/class-marker-review.php:138 includes/class-privacy-admin.php:21 includes/class-privacy-admin.php:24 includes/class-privacy-admin.php:32 includes/class-privacy-admin.php:40 includes/class-privacy-admin.php:131 includes/class-purpose-import-admin.php:20 includes/class-purpose-import-admin.php:68 includes/class-retention-policy.php:81 includes/class-subscriber-admin.php:25 includes/class-subscriber-admin.php:58 includes/class-subscriber-admin.php:75 includes/class-subscriber-admin.php:137 includes/class-visitor-contact.php:55 includes/class-visitor-contact.php:64
+msgid "Permission denied."
+msgstr "Geen toegang."
+
+#: includes/class-activity-admin.php:19 includes/class-activity-admin.php:26 includes/class-privacy-admin.php:46 includes/class-privacy-admin.php:52
+msgid "Invalid request."
+msgstr "Ongeldig verzoek."
+
+#: includes/class-activity-admin.php:35
+msgid "Journal retention counts unavailable."
+msgstr "De aantallen voor de bewaartermijn van het logboek zijn niet beschikbaar."
+
+#: includes/class-activity-admin.php:36
+msgid "Journal retention"
+msgstr "Bewaartermijn van het logboek"
+
+#: includes/class-activity-admin.php:37
+#, php-format
+msgid "%1$s of %2$s journal entries are at least 90 days old."
+msgstr "%1$s van de %2$s logboekregels zijn minstens 90 dagen oud."
+
+#: includes/class-activity-admin.php:38
+msgid "Ordinary journal capacity reached. Erasure, correction and unused-profile removal are blocked until space is available. Hold releases have reserved capacity."
+msgstr "Het logboek heeft zijn normale limiet bereikt. Wissen, corrigeren en verwijderen van ongebruikte profielen kan pas weer als er ruimte is. Er is ruimte gereserveerd voor het opheffen van bewaarblokkades."
+
+#: includes/class-activity-admin.php:40 includes/class-privacy-admin.php:192
+msgid "Removal paused by retention hold or unavailable hold status."
+msgstr "Verwijdering is gepauzeerd omdat er een bewaarblokkade geldt of de status daarvan onbekend is."
+
+#: includes/class-activity-admin.php:40
+msgid "Open Privacy"
+msgstr "Privacy openen"
+
+#: includes/class-activity-admin.php:42
+msgid "No old entries to remove."
+msgstr "Er zijn geen oude logboekregels om te verwijderen."
+
+#: includes/class-activity-admin.php:43
+msgid "Remove up to 100 old test journal entries. Subscriber records, consent history, privacy requests and suppression protection are not changed. This does not remove copies in backups."
+msgstr "Verwijder maximaal 100 oude testregels uit het logboek. Abonneegegevens, toestemmingsgeschiedenis, privacyverzoeken en bescherming tegen herinschrijving blijven intact. Kopieën in back-ups blijven bewaard."
+
+#: includes/class-activity-admin.php:46
+msgid "I confirm no investigation or retention hold requires keeping these old entries."
+msgstr "Ik bevestig dat deze oude logboekregels niet bewaard hoeven te blijven voor een onderzoek of vanwege een bewaarblokkade."
+
+#: includes/class-activity-admin.php:47
+msgid "Remove old journal entries"
+msgstr "Oude logboekregels verwijderen"
+
+#: includes/class-activity-admin.php:51
+msgid "Privacy journal"
+msgstr "Privacylogboek"
+
+#: includes/class-activity-admin.php:52
+msgid "Records completed test erasures, email corrections, unused-profile removal and retention policy or hold changes. No subscriber addresses or tokens are recorded here."
+msgstr "Registreert het wissen van testgegevens, correcties van e-mailadressen, verwijdering van ongebruikte profielen en wijzigingen in het bewaarbeleid of de bewaarblokkades. Het logboek bevat geen e-mailadressen van abonnees of tokens."
+
+#: includes/class-activity-admin.php:54
+msgid "The journal could not be enabled. Check storage readiness before retrying."
+msgstr "Het logboek kon niet worden ingeschakeld. Controleer of de opslag gereed is en probeer het opnieuw."
+
+#: includes/class-activity-admin.php:55
+msgid "Old journal entries removed. A cleanup summary was recorded."
+msgstr "De oude logboekregels zijn verwijderd. Er is een samenvatting van de opschoning opgeslagen."
+
+#: includes/class-activity-admin.php:56
+msgid "No old journal entries needed removal."
+msgstr "Er waren geen oude logboekregels om te verwijderen."
+
+#: includes/class-activity-admin.php:57
+msgid "Confirm that no retention hold applies before removing old entries."
+msgstr "Bevestig voor het verwijderen dat er geen bewaarblokkade geldt voor deze logboekregels."
+
+#: includes/class-activity-admin.php:58 includes/class-privacy-admin.php:88
+msgid "Removal paused by retention hold or unavailable hold status. Open Privacy."
+msgstr "Verwijdering is gepauzeerd omdat er een bewaarblokkade geldt of de status daarvan onbekend is. Open Privacy."
+
+#: includes/class-activity-admin.php:59 includes/class-privacy-admin.php:83 includes/class-retention-policy.php:94
+msgid "Another privacy operation is in progress. Try again later."
+msgstr "Er wordt al een andere privacyactie uitgevoerd. Probeer het later opnieuw."
+
+#: includes/class-activity-admin.php:60
+msgid "Journal cleanup could not be completed. Check storage readiness."
+msgstr "Het opschonen van het logboek is mislukt. Controleer of de opslag gereed is."
+
+#: includes/class-activity-admin.php:61
+msgid "Cleanup outcome uncertain. Review the current counts before trying again."
+msgstr "Het is onduidelijk of het opschonen is gelukt. Controleer eerst de actuele aantallen en probeer het dan opnieuw."
+
+#: includes/class-activity-admin.php:66
+msgid "Not enabled"
+msgstr "Uitgeschakeld"
+
+#: includes/class-activity-admin.php:66
+msgid "Enable once before performing these three privacy operations."
+msgstr "Schakel het logboek eenmalig in voordat je deze drie privacyacties uitvoert."
+
+#: includes/class-activity-admin.php:69
+msgid "Enable privacy journal"
+msgstr "Privacylogboek inschakelen"
+
+#: includes/class-activity-admin.php:72
+msgid "Journal unavailable."
+msgstr "Het logboek is niet beschikbaar."
+
+#: includes/class-activity-admin.php:72
+msgid "Do not reset existing storage. Contact the site administrator."
+msgstr "Stel de bestaande opslag niet opnieuw in. Neem contact op met de sitebeheerder."
+
+#: includes/class-activity-admin.php:74
+msgid "Enabled"
+msgstr "Ingeschakeld"
+
+#: includes/class-activity-admin.php:76
+msgid "Journal entries unavailable."
+msgstr "De logboekregels zijn niet beschikbaar."
+
+#: includes/class-activity-admin.php:77
+msgid "No completed operations recorded yet."
+msgstr "Er zijn nog geen voltooide acties geregistreerd."
+
+#: includes/class-activity-admin.php:79
+msgid "Block review recorded"
+msgstr "Beoordeling van blokkeringen vastgelegd"
+
+#: includes/class-activity-admin.php:79
+msgid "Older test block protected"
+msgstr "Oudere testblokkering beveiligd"
+
+#: includes/class-activity-admin.php:79
+msgid "Test data erased"
+msgstr "Testgegevens gewist"
+
+#: includes/class-activity-admin.php:79
+msgid "Test email corrected"
+msgstr "Testadres gecorrigeerd"
+
+#: includes/class-activity-admin.php:79
+msgid "Unused test profiles removed"
+msgstr "Ongebruikte testprofielen verwijderd"
+
+#: includes/class-activity-admin.php:79
+msgid "Offline synthetic fixture reset"
+msgstr "Testgegevens offline opnieuw ingesteld"
+
+#: includes/class-activity-admin.php:79
+msgid "Retention review periods changed"
+msgstr "Beoordelingstermijnen voor bewaring gewijzigd"
+
+#: includes/class-activity-admin.php:79
+msgid "Old journal entries removed"
+msgstr "Oude logboekregels verwijderd"
+
+#: includes/class-activity-admin.php:79
+msgid "Site retention hold enabled"
+msgstr "Bewaarblokkade voor de hele site ingeschakeld"
+
+#: includes/class-activity-admin.php:79
+msgid "Site retention hold released"
+msgstr "Bewaarblokkade voor de hele site opgeheven"
+
+#: includes/class-activity-admin.php:79
+msgid "Subscriber retention hold enabled"
+msgstr "Bewaarblokkade voor abonnee ingeschakeld"
+
+#: includes/class-activity-admin.php:79
+msgid "Subscriber retention hold released"
+msgstr "Bewaarblokkade voor abonnee opgeheven"
+
+#: includes/class-activity-admin.php:80
+msgid "Completed operation"
+msgstr "Voltooide actie"
+
+#: includes/class-activity-admin.php:80 includes/class-activity-admin.php:156
+msgid "Recorded (UTC)"
+msgstr "Geregistreerd (UTC)"
+
+#: includes/class-activity-admin.php:80
+msgid "Count"
+msgstr "Aantal"
+
+#: includes/class-activity-admin.php:81
+msgid "Unrecognized operation"
+msgstr "Onbekende actie"
+
+#: includes/class-activity-admin.php:90 includes/class-activity-admin.php:156 includes/class-activity-admin.php:172 includes/class-admin.php:155
+msgid "Activity"
+msgstr "Activiteit"
+
+#: includes/class-activity-admin.php:97
+msgid "Pending"
+msgstr "In afwachting"
+
+#: includes/class-activity-admin.php:97
+msgid "Test identity reviewed"
+msgstr "Testidentiteit gecontroleerd"
+
+#: includes/class-activity-admin.php:98
+msgid "Simulation confirmed"
+msgstr "Simulatie bevestigd"
+
+#: includes/class-activity-admin.php:98
+msgid "Authorization consumed"
+msgstr "Machtiging gebruikt"
+
+#: includes/class-activity-admin.php:99
+msgid "Revoked"
+msgstr "Ingetrokken"
+
+#: includes/class-activity-admin.php:99 includes/class-privacy-admin.php:168
+msgid "Expired"
+msgstr "Verlopen"
+
+#: includes/class-activity-admin.php:99 includes/class-privacy-admin.php:168
+msgid "Cancelled"
+msgstr "Geannuleerd"
+
+#: includes/class-activity-admin.php:100
+msgid "Recorded"
+msgstr "Geregistreerd"
+
+#: includes/class-activity-admin.php:100
+msgid "Reviewed"
+msgstr "Beoordeeld"
+
+#: includes/class-activity-admin.php:101
+msgid "Visitor link requested"
+msgstr "Bezoekerslink aangevraagd"
+
+#: includes/class-activity-admin.php:102
+msgid "Objection block"
+msgstr "Blokkering wegens bezwaar"
+
+#: includes/class-activity-admin.php:102
+msgid "Complaint block"
+msgstr "Blokkering wegens klacht"
+
+#: includes/class-activity-admin.php:103
+msgid "Provider hold"
+msgstr "Blokkering door provider"
+
+#: includes/class-activity-admin.php:103
+msgid "Protective hold"
+msgstr "Blokkering uit voorzorg"
+
+#: includes/class-activity-admin.php:105
+msgid "Unrecognized state"
+msgstr "Onbekende status"
+
+#: includes/class-activity-admin.php:109
+msgid "Consent request"
+msgstr "Verzoek om toestemming"
+
+#: includes/class-activity-admin.php:109
+msgid "Simulated agreement"
+msgstr "Gesimuleerde instemming"
+
+#: includes/class-activity-admin.php:110
+msgid "Simulated confirmation"
+msgstr "Gesimuleerde bevestiging"
+
+#: includes/class-activity-admin.php:110
+msgid "List withdrawal"
+msgstr "Toestemming voor één lijst ingetrokken"
+
+#: includes/class-activity-admin.php:111
+msgid "Site-wide withdrawal"
+msgstr "Toestemming voor de hele site ingetrokken"
+
+#: includes/class-activity-admin.php:111
+msgid "Protective block"
+msgstr "Blokkering uit voorzorg"
+
+#: includes/class-activity-admin.php:112
+msgid "Reviewed previous consent"
+msgstr "Eerdere toestemming beoordeeld"
+
+#: includes/class-activity-admin.php:114
+msgid "Unrecognized activity"
+msgstr "Onbekende activiteit"
+
+#: includes/class-activity-admin.php:118
+msgid "Data export request"
+msgstr "Verzoek om gegevensexport"
+
+#: includes/class-activity-admin.php:119
+msgid "Email correction request"
+msgstr "Verzoek om e-mailadres te corrigeren"
+
+#: includes/class-activity-admin.php:120
+msgid "Test erasure request"
+msgstr "Verzoek om testgegevens te wissen"
+
+#: includes/class-activity-admin.php:121
+msgid "Unrecognized request"
+msgstr "Onbekend verzoek"
+
+#: includes/class-activity-admin.php:154
+msgid "Activity unavailable. Check storage readiness."
+msgstr "Activiteit is niet beschikbaar. Controleer of de opslag gereed is."
+
+#: includes/class-activity-admin.php:155
+msgid "No activity recorded yet."
+msgstr "Er is nog geen activiteit geregistreerd."
+
+#: includes/class-activity-admin.php:156
+msgid "Current status"
+msgstr "Huidige status"
+
+#: includes/class-activity-admin.php:164
+msgid "Double opt-in test"
+msgstr "Test met dubbele bevestiging"
+
+#: includes/class-activity-admin.php:166 includes/class-privacy-admin.php:174
+msgid "Correction completed"
+msgstr "Correctie voltooid"
+
+#: includes/class-activity-admin.php:166 includes/class-privacy-admin.php:176
+msgid "Erasure completed"
+msgstr "Wissen voltooid"
+
+#: includes/class-activity-admin.php:172
+msgid "Recent test activity and completed privacy operations, without subscriber identities."
+msgstr "Recente testactiviteiten en voltooide privacyacties zonder identificerende gegevens van abonnees."
+
+#: includes/class-activity-admin.php:174
+msgid "Subscriber storage is not ready."
+msgstr "De opslag voor abonnees is nog niet gereed."
+
+#: includes/class-activity-admin.php:174 includes/class-admin.php:29 includes/class-subscriber-admin.php:245
+msgid "Overview"
+msgstr "Overzicht"
+
+#: includes/class-activity-admin.php:178
+msgid "Consent lifecycle"
+msgstr "Verloop van toestemming"
+
+#: includes/class-activity-admin.php:178
+msgid "Latest 50 fixture events by creation order; statuses can change after the recorded time."
+msgstr "De laatste 50 testgebeurtenissen op volgorde van aanmaak. De status kan na registratie veranderen."
+
+#: includes/class-activity-admin.php:179 includes/class-privacy-admin.php:132 includes/class-subscriber-admin.php:312
+msgid "Privacy requests"
+msgstr "Privacyverzoeken"
+
+#: includes/class-activity-admin.php:179
+msgid "Latest 50 test requests by their most recent recorded lifecycle timestamp."
+msgstr "De laatste 50 testverzoeken, gesorteerd op het tijdstip van de meest recente wijziging."
+
+#: includes/class-activity-admin.php:180
+msgid "Consent tests"
+msgstr "Toestemmingstests"
+
+#: includes/class-activity-admin.php:180
+msgid "Latest 50 test records by issue or confirmation time."
+msgstr "De laatste 50 tests, gesorteerd op het tijdstip van uitgifte of bevestiging."
+
+#: includes/class-admin.php:28
+msgid "YT News"
+msgstr "YT News"
+
+#: includes/class-admin.php:30 includes/class-admin.php:231 includes/class-purpose-import-admin.php:102 includes/class-subscriber-admin.php:266
+msgid "Mailing Lists"
+msgstr "Mailinglijsten"
+
+#: includes/class-admin.php:70 includes/class-admin.php:81 includes/class-admin.php:236
+msgid "Invalid list."
+msgstr "Ongeldige lijst."
+
+#: includes/class-admin.php:93
+msgid "Back to mailing lists"
+msgstr "Terug naar mailinglijsten"
+
+#: includes/class-admin.php:95 includes/class-admin.php:115 includes/class-foundation.php:370
+msgid "Active mailing list unavailable."
+msgstr "De actieve mailinglijst is niet beschikbaar."
+
+#: includes/class-admin.php:96
+msgid "Edit mailing list"
+msgstr "Mailinglijst bewerken"
+
+#: includes/class-admin.php:99 includes/class-admin.php:248 includes/class-admin.php:257
+msgid "Title"
+msgstr "Titel"
+
+#: includes/class-admin.php:100 includes/class-admin.php:249 includes/class-admin.php:257
+msgid "Description"
+msgstr "Beschrijving"
+
+#: includes/class-admin.php:101
+msgid "Existing subscriber associations and consent notice versions are preserved. To change the subscription purpose, update the consent notice separately."
+msgstr "Bestaande koppelingen met abonnees en versies van de toestemmingstekst blijven bewaard. Wil je het doel van de inschrijving wijzigen, pas dan ook de toestemmingstekst apart aan."
+
+#: includes/class-admin.php:101
+msgid "This edit does not change the subscription purpose."
+msgstr "Deze wijziging heeft geen invloed op het doel van de inschrijving."
+
+#: includes/class-admin.php:102
+msgid "Save changes"
+msgstr "Wijzigingen opslaan"
+
+#: includes/class-admin.php:109
+msgid "Database initialized and transaction rollback verified."
+msgstr "De database is geïnitialiseerd. Het terugdraaien van een transactie is getest en werkt."
+
+#: includes/class-admin.php:110
+msgid "Mailing list saved. Subscriber associations and consent notice are unchanged."
+msgstr "De mailinglijst is opgeslagen. De koppelingen met abonnees en de toestemmingstekst zijn ongewijzigd."
+
+#: includes/class-admin.php:111
+msgid "Confirm this is an administrative edit before saving."
+msgstr "Bevestig voor het opslaan dat dit een administratieve wijziging is."
+
+#: includes/class-admin.php:112
+msgid "The list changed since the editor was opened. Review the current values before saving."
+msgstr "De lijst is gewijzigd sinds je de editor opende. Controleer de huidige waarden voordat je opslaat."
+
+#: includes/class-admin.php:113
+msgid "List edit could not be completed. Review the current values before retrying."
+msgstr "Het bewerken van de lijst is mislukt. Controleer de huidige waarden en probeer het opnieuw."
+
+#: includes/class-admin.php:114
+msgid "List edit outcome uncertain. Review the current values before retrying."
+msgstr "Het is onduidelijk of de lijst is gewijzigd. Controleer de huidige waarden voordat je het opnieuw probeert."
+
+#: includes/class-admin.php:116
+msgid "List created or already recorded."
+msgstr "De lijst is aangemaakt of bestond al."
+
+#: includes/class-admin.php:117
+msgid "List archived."
+msgstr "De lijst is gearchiveerd."
+
+#: includes/class-admin.php:118
+msgid "The action was not completed. Check readiness and the entered values; no automatic retry."
+msgstr "De actie is niet voltooid. Controleer of de opslag gereed is en of de ingevoerde waarden kloppen. De actie wordt niet automatisch herhaald."
+
+#: includes/class-admin.php:119
+msgid "Audience storage is not ready or permission is denied. Check Overview."
+msgstr "De opslag voor abonnees en lijsten is niet gereed of je hebt geen toegang. Kijk bij Overzicht."
+
+#: includes/class-admin.php:120
+msgid "Please enter a mailing-list title."
+msgstr "Voer een titel voor de mailinglijst in."
+
+#: includes/class-admin.php:121
+msgid "Title or description exceeds the allowed length in bytes."
+msgstr "De titel of beschrijving is langer dan het toegestane aantal bytes."
+
+#: includes/class-admin.php:122
+msgid "Enter valid plain text without markup or control characters."
+msgstr "Voer geldige platte tekst in zonder opmaak of stuurtekens."
+
+#: includes/class-admin.php:123
+msgid "The request identifier is invalid. Reload this page and try again."
+msgstr "Het verzoek-ID is ongeldig. Laad de pagina opnieuw en probeer het nog eens."
+
+#: includes/class-admin.php:124
+msgid "This request identifier was used with different values. Reload this page."
+msgstr "Dit verzoek-ID is eerder met andere waarden gebruikt. Laad de pagina opnieuw."
+
+#: includes/class-admin.php:125
+msgid "The database write was not confirmed. No automatic retry."
+msgstr "De database heeft het opslaan niet bevestigd. De actie wordt niet automatisch herhaald."
+
+#: includes/class-admin.php:126
+msgid "The database rejected the write due to permissions."
+msgstr "De database heeft het opslaan geweigerd vanwege onvoldoende rechten."
+
+#: includes/class-admin.php:127
+msgid "The database rejected the write due to a schema mismatch."
+msgstr "De database heeft het opslaan geweigerd omdat het schema niet overeenkomt."
+
+#: includes/class-admin.php:128
+msgid "The database rejected the text or data encoding."
+msgstr "De database heeft de tekst of de tekencodering geweigerd."
+
+#: includes/class-admin.php:129
+msgid "The database rejected a uniqueness or other constraint."
+msgstr "De gegevens voldoen niet aan een databasevoorwaarde, zoals een vereiste unieke waarde."
+
+#: includes/class-admin.php:130
+msgid "The list could not be archived."
+msgstr "De lijst kon niet worden gearchiveerd."
+
+#: includes/class-admin.php:147
+msgid "Development build 0.1.0-alpha.42 — M01 local audience"
+msgstr "Ontwikkelversie 0.1.0-alpha.42 — M01 lokale abonnees en lijsten"
+
+#: includes/class-admin.php:148
+msgid "All email delivery is disabled. This build has no mailer, queue, subscriber verification or public subscription endpoint."
+msgstr "Alle e-mailverzending is uitgeschakeld. Deze versie heeft geen verzendfunctie, wachtrij, verificatie van abonnees of openbare inschrijfmogelijkheid."
+
+#: includes/class-admin.php:151 includes/class-diagnostics-admin.php:78 includes/class-subscriber-admin.php:257
+msgid "Mailing lists"
+msgstr "Mailinglijsten"
+
+#: includes/class-admin.php:151
+msgid "Create, rename and archive your lists."
+msgstr "Maak lijsten, wijzig de naam of archiveer ze."
+
+#: includes/class-admin.php:151
+msgid "Manage lists"
+msgstr "Lijsten beheren"
+
+#: includes/class-admin.php:152 includes/class-subscriber-admin.php:21 includes/class-subscriber-admin.php:138
+msgid "Subscribers"
+msgstr "Abonnees"
+
+#: includes/class-admin.php:152
+msgid "Add test subscribers, search addresses and manage list memberships."
+msgstr "Voeg testabonnees toe, zoek adressen en beheer aanmeldingen voor lijsten."
+
+#: includes/class-admin.php:152
+msgid "Manage subscribers"
+msgstr "Abonnees beheren"
+
+#: includes/class-admin.php:153 includes/class-purpose-import-admin.php:14 includes/class-purpose-import-admin.php:70
+msgid "Consent & Import"
+msgstr "Toestemming en import"
+
+#: includes/class-admin.php:153
+msgid "Manage consent notices and import a CSV of test addresses."
+msgstr "Beheer toestemmingsteksten en importeer een CSV-bestand met testadressen."
+
+#: includes/class-admin.php:153
+msgid "Open consent & import"
+msgstr "Toestemming en import openen"
+
+#: includes/class-admin.php:154 includes/class-privacy-admin.php:10 includes/class-subscriber-admin.php:245
+msgid "Privacy"
+msgstr "Privacy"
+
+#: includes/class-admin.php:154
+msgid "Review data requests and expired test records."
+msgstr "Beoordeel gegevensverzoeken en verlopen testgegevens."
+
+#: includes/class-admin.php:154
+msgid "Open privacy tools"
+msgstr "Privacyhulpmiddelen openen"
+
+#: includes/class-admin.php:155
+msgid "Review recent consent and privacy test activity."
+msgstr "Bekijk recente tests rond toestemming en privacy."
+
+#: includes/class-admin.php:155
+msgid "View activity"
+msgstr "Activiteit bekijken"
+
+#: includes/class-admin.php:156 includes/class-visitor-contact.php:51
+msgid "Settings"
+msgstr "Instellingen"
+
+#: includes/class-admin.php:156
+msgid "Configure subscriber contact, retention review and expiry housekeeping."
+msgstr "Stel in hoe abonnees contact opnemen, wanneer je bewaartermijnen beoordeelt en hoe je verlopen gegevens opschoont."
+
+#: includes/class-admin.php:156
+msgid "Open settings"
+msgstr "Instellingen openen"
+
+#: includes/class-admin.php:157 includes/class-diagnostics-admin.php:14 includes/class-diagnostics-admin.php:117
+msgid "Diagnostics"
+msgstr "Diagnose"
+
+#: includes/class-admin.php:157
+msgid "Check installation health and review stored data counts."
+msgstr "Controleer de installatie en bekijk hoeveel gegevens zijn opgeslagen."
+
+#: includes/class-admin.php:157
+msgid "View diagnostics"
+msgstr "Diagnose bekijken"
+
+#: includes/class-admin.php:166
+msgid "Mailing-list storage is not ready. Open Installation details below to review the setup."
+msgstr "De opslag voor mailinglijsten is nog niet gereed. Open hieronder Installatiegegevens om de instellingen te controleren."
+
+#: includes/class-admin.php:166
+msgid "Mailing-list storage is not ready. Contact your site administrator."
+msgstr "De opslag voor mailinglijsten is nog niet gereed. Neem contact op met je sitebeheerder."
+
+#: includes/class-admin.php:168
+msgid "Mailing-list storage is ready. Email delivery remains disabled."
+msgstr "De opslag voor mailinglijsten is gereed. E-mailverzending blijft uitgeschakeld."
+
+#: includes/class-admin.php:173
+msgid "Installation details"
+msgstr "Installatiegegevens"
+
+#: includes/class-admin.php:174
+msgid "Platform readiness"
+msgstr "Platformcontrole"
+
+#: includes/class-admin.php:175
+msgid "Component"
+msgstr "Onderdeel"
+
+#: includes/class-admin.php:175
+msgid "Detected"
+msgstr "Gedetecteerd"
+
+#: includes/class-admin.php:175 includes/class-admin.php:257 includes/class-privacy-admin.php:167 includes/class-subscriber-admin.php:176 includes/class-subscriber-admin.php:183
+msgid "Status"
+msgstr "Status"
+
+#: includes/class-admin.php:180
+msgid "Pass"
+msgstr "Geslaagd"
+
+#: includes/class-admin.php:180 includes/class-subscriber-admin.php:177
+msgid "Blocked"
+msgstr "Geblokkeerd"
+
+#: includes/class-admin.php:182
+msgid "Active parent theme"
+msgstr "Actief hoofdthema"
+
+#: includes/class-admin.php:182
+msgid "Informational — editor not yet implemented"
+msgstr "Ter informatie — de editor is nog niet beschikbaar"
+
+#: includes/class-admin.php:183
+msgid "Audience storage"
+msgstr "Opslag voor abonnees en lijsten"
+
+#: includes/class-admin.php:184
+msgid "Readiness"
+msgstr "Gereedheid"
+
+#: includes/class-admin.php:184
+msgid "Ready"
+msgstr "Gereed"
+
+#: includes/class-admin.php:184
+msgid "Not ready"
+msgstr "Nog niet gereed"
+
+#: includes/class-admin.php:184
+msgid "Schema"
+msgstr "Schema"
+
+#: includes/class-admin.php:186
+msgid "Diagnostic"
+msgstr "Diagnosemelding"
+
+#: includes/class-admin.php:187
+msgid "Initialize only on the approved isolated staging site. This creates one plugin-owned InnoDB table and verifies a write followed by rollback."
+msgstr "Initialiseer de database alleen op de goedgekeurde, afgeschermde testsite. De plugin maakt één eigen InnoDB-tabel aan en controleert of een schrijfactie kan worden teruggedraaid."
+
+#: includes/class-admin.php:190
+msgid "Initialize and verify database"
+msgstr "Database initialiseren en controleren"
+
+#: includes/class-admin.php:193
+msgid "InnoDB schema verified and rollback test recorded. Mailing lists are available; no list authorizes newsletter delivery."
+msgstr "Het InnoDB-schema is gecontroleerd en de terugdraaitest is vastgelegd. Je kunt mailinglijsten gebruiken. Een lijst geeft op zichzelf geen toestemming om nieuwsbrieven te verzenden."
+
+#: includes/class-admin.php:195
+msgid "Manage mailing lists"
+msgstr "Mailinglijsten beheren"
+
+#: includes/class-admin.php:200
+msgid "Your YT News access"
+msgstr "Je toegang tot YT News"
+
+#: includes/class-admin.php:200
+msgid "Area"
+msgstr "Onderdeel"
+
+#: includes/class-admin.php:200
+msgid "Permission"
+msgstr "Bevoegdheid"
+
+#: includes/class-admin.php:202
+msgid "Dashboard"
+msgstr "Dashboard"
+
+#: includes/class-admin.php:203
+msgid "Mailing lists and subscribers"
+msgstr "Mailinglijsten en abonnees"
+
+#: includes/class-admin.php:204
+msgid "Consent review"
+msgstr "Toestemming beoordelen"
+
+#: includes/class-admin.php:205
+msgid "Privacy requests and removal"
+msgstr "Privacyverzoeken en verwijdering"
+
+#: includes/class-admin.php:206
+msgid "Activity overview"
+msgstr "Activiteitenoverzicht"
+
+#: includes/class-admin.php:207
+msgid "Site setup"
+msgstr "Site instellen"
+
+#: includes/class-admin.php:209
+msgid "Allowed"
+msgstr "Toegestaan"
+
+#: includes/class-admin.php:209
+msgid "Not allowed"
+msgstr "Niet toegestaan"
+
+#: includes/class-admin.php:211
+msgid "These permissions reflect your current account. This update does not assign new roles or permissions."
+msgstr "Dit zijn de huidige rechten van je account. Deze update kent geen nieuwe rollen of rechten toe."
+
+#: includes/class-admin.php:213
+msgid "Delegating access (advanced)"
+msgstr "Toegang delegeren (geavanceerd)"
+
+#: includes/class-admin.php:213
+msgid "Use your existing WordPress capability management to assign only the permissions needed. All delegated accounts require the ordinary read capability. YT News does not assign roles or provide a role editor."
+msgstr "Gebruik het bestaande rechtenbeheer in WordPress om alleen de benodigde rechten toe te kennen. Elk gedelegeerd account heeft het standaardrecht voor lezen nodig. YT News kent zelf geen rollen toe en bevat geen roleditor."
+
+#: includes/class-admin.php:213
+msgid "Capability"
+msgstr "Recht"
+
+#: includes/class-admin.php:213
+msgid "Access"
+msgstr "Toegang"
+
+#: includes/class-admin.php:215
+msgid "Minimal dashboard"
+msgstr "Basisdashboard"
+
+#: includes/class-admin.php:216
+msgid "Mailing lists, subscribers and import"
+msgstr "Mailinglijsten, abonnees en import"
+
+#: includes/class-admin.php:217
+msgid "Consent review (also requires audience)"
+msgstr "Toestemming beoordelen (vereist ook toegang tot abonnees en lijsten)"
+
+#: includes/class-admin.php:218
+msgid "Privacy requests (also requires audience)"
+msgstr "Privacyverzoeken (vereist ook toegang tot abonnees en lijsten)"
+
+#: includes/class-admin.php:219
+msgid "Redacted activity"
+msgstr "Activiteit zonder persoonsgegevens"
+
+#: includes/class-admin.php:221
+msgid "Site setup, installation diagnostics and private key setup remain restricted to authorized site administrators."
+msgstr "Alleen bevoegde sitebeheerders kunnen de site instellen, de installatie controleren en de privésleutel instellen."
+
+#: includes/class-admin.php:244
+msgid "Manage up to the latest 100 lists in this development build. Notice versions are managed under Consent & Import. Pending associations are managed under Subscribers."
+msgstr "In deze ontwikkelversie kun je de laatste 100 lijsten beheren. Versies van toestemmingsteksten beheer je onder Toestemming en import. Openstaande koppelingen beheer je onder Abonnees."
+
+#: includes/class-admin.php:245
+msgid "Create mailing list"
+msgstr "Mailinglijst aanmaken"
+
+#: includes/class-admin.php:250
+msgid "Create list"
+msgstr "Lijst aanmaken"
+
+#: includes/class-admin.php:251
+msgid "Your lists"
+msgstr "Je lijsten"
+
+#: includes/class-admin.php:253
+msgid "No mailing lists yet."
+msgstr "Er zijn nog geen mailinglijsten."
+
+#: includes/class-admin.php:257
+msgid "ID"
+msgstr "ID"
+
+#: includes/class-admin.php:257 includes/class-privacy-admin.php:167 includes/class-subscriber-admin.php:183 includes/class-subscriber-admin.php:295
+msgid "Action"
+msgstr "Actie"
+
+#: includes/class-admin.php:263 includes/class-subscriber-admin.php:179
+msgid "Archived"
+msgstr "Gearchiveerd"
+
+#: includes/class-admin.php:263
+#, php-format
+msgid "Active — notice v%d"
+msgstr "Actief — toestemmingstekst v%d"
+
+#: includes/class-admin.php:263
+msgid "Active — no consent purpose"
+msgstr "Actief — geen toestemmingsdoel"
+
+#: includes/class-admin.php:264 includes/class-purpose-import-admin.php:97
+msgid "View subscribers"
+msgstr "Abonnees bekijken"
+
+#: includes/class-admin.php:266
+msgid "Edit"
+msgstr "Bewerken"
+
+#: includes/class-admin.php:269
+msgid "Archive"
+msgstr "Archiveren"
+
+#: includes/class-confirmation-page.php:37
+msgid "Confirm subscription — YT News test"
+msgstr "Inschrijving bevestigen — YT News-test"
+
+#: includes/class-confirmation-page.php:38
+msgid "Confirm subscription"
+msgstr "Inschrijving bevestigen"
+
+#: includes/class-confirmation-page.php:38 includes/class-unsubscribe-page.php:33
+msgid "Development test only. No actual subscription or email delivery is affected."
+msgstr "Alleen voor testdoeleinden. Deze test heeft geen invloed op echte inschrijvingen of e-mailverzending."
+
+#: includes/class-confirmation-page.php:40
+msgid "Unable to confirm. Reopen the original link to check the latest notice. If it has expired or was already used, request a new link."
+msgstr "Bevestigen is niet gelukt. Open de oorspronkelijke link opnieuw om de nieuwste toestemmingstekst te bekijken. Vraag een nieuwe link aan als de oude is verlopen of al is gebruikt."
+
+#: includes/class-confirmation-page.php:42
+msgid "Your test subscription has been confirmed. No email will be sent."
+msgstr "Je testinschrijving is bevestigd. Je ontvangt geen e-mail."
+
+#: includes/class-confirmation-page.php:46
+msgid "Confirmation code"
+msgstr "Bevestigingscode"
+
+#: includes/class-confirmation-page.php:46
+msgid "Review subscription"
+msgstr "Inschrijving bekijken"
+
+#: includes/class-confirmation-page.php:55
+msgid "Consent notice version"
+msgstr "Versie van de toestemmingstekst"
+
+#: includes/class-confirmation-page.php:56
+msgid "Confirm test subscription"
+msgstr "Testinschrijving bevestigen"
+
+#: includes/class-consent-test-admin.php:13 includes/class-consent-test-admin.php:55
+msgid "Consent Test"
+msgstr "Toestemmingstest"
+
+#: includes/class-consent-test-admin.php:34
+msgid "Consent test storage initialized."
+msgstr "De opslag voor toestemmingstests is geïnitialiseerd."
+
+#: includes/class-consent-test-admin.php:35
+msgid "Simulation confirmed. Subscriber remains unverified and is not eligible for delivery."
+msgstr "De simulatie is bevestigd. De abonnee blijft ongeverifieerd en kan geen e-mail ontvangen."
+
+#: includes/class-consent-test-admin.php:36
+msgid "Select an unverified synthetic .invalid subscriber. Suppressed or removed records cannot be tested."
+msgstr "Kies een ongeverifieerde testabonnee met een adres dat eindigt op .invalid. Geblokkeerde of verwijderde abonnees kun je niet testen."
+
+#: includes/class-consent-test-admin.php:37
+msgid "List, notice version, subscriber or pending association changed. This confirmation cannot be used."
+msgstr "De lijst, versie van de toestemmingstekst, abonnee of openstaande koppeling is gewijzigd. Je kunt deze bevestiging niet meer gebruiken."
+
+#: includes/class-consent-test-admin.php:38
+msgid "Confirmation token is invalid for this subscriber, list, notice version or administrator."
+msgstr "Het bevestigingstoken is ongeldig voor deze abonnee, lijst, versie van de toestemmingstekst of beheerder."
+
+#: includes/class-consent-test-admin.php:39
+msgid "Confirmation token expired. Generate a new test token."
+msgstr "Het bevestigingstoken is verlopen. Maak een nieuw testtoken aan."
+
+#: includes/class-consent-test-admin.php:40
+msgid "This test was already confirmed. The token cannot be used again."
+msgstr "Deze test is al bevestigd. Je kunt het token niet opnieuw gebruiken."
+
+#: includes/class-consent-test-admin.php:41
+msgid "Test storage is not ready. Report this diagnostic; do not reset storage."
+msgstr "De testopslag is nog niet gereed. Meld deze diagnosemelding. Stel de opslag niet opnieuw in."
+
+#: includes/class-consent-test-admin.php:42
+msgid "Test write outcome is uncertain. Inspect history before retrying."
+msgstr "Het is onduidelijk of de testgegevens zijn opgeslagen. Controleer de geschiedenis voordat je het opnieuw probeert."
+
+#: includes/class-consent-test-admin.php:43
+msgid "Explicitly confirm the simulated consent text before generating a test token."
+msgstr "Bevestig expliciet dat je instemt met de testtekst voordat je een testtoken aanmaakt."
+
+#: includes/class-consent-test-admin.php:45
+msgid "Consent test could not be completed."
+msgstr "De toestemmingstest kon niet worden voltooid."
+
+#: includes/class-consent-test-admin.php:55
+msgid "Staging simulation only. No email is generated or sent. No actual consent, mailbox verification or delivery eligibility is granted."
+msgstr "Dit is een simulatie op de testsite. Er wordt geen e-mail opgesteld of verzonden. De test geeft geen echte toestemming, verifieert geen e-mailadres en schakelt de verzending niet in."
+
+#: includes/class-consent-test-admin.php:59
+msgid "Consent test storage not ready."
+msgstr "De opslag voor toestemmingstests is nog niet gereed."
+
+#: includes/class-consent-test-admin.php:61
+msgid "Initialize consent test storage"
+msgstr "Opslag voor toestemmingstests initialiseren"
+
+#: includes/class-consent-test-admin.php:62
+msgid "Check Consent & Import readiness or report the diagnostic."
+msgstr "Controleer of Toestemming en import gereed is of geef de diagnosemelding door."
+
+#: includes/class-consent-test-admin.php:65 includes/class-local-consent-admin.php:88
+msgid "Choose a synthetic subscriber under Subscribers."
+msgstr "Kies onder Abonnees een testabonnee."
+
+#: includes/class-consent-test-admin.php:69
+msgid "Invalid test action."
+msgstr "Ongeldige testactie."
+
+#: includes/class-consent-test-admin.php:78 includes/class-local-consent-admin.php:114 includes/class-privacy-admin.php:146
+msgid "Back to subscriber"
+msgstr "Terug naar abonnee"
+
+#: includes/class-consent-test-admin.php:83
+msgid "Test token generated. Copy it now; only its digest is stored. It expires in 15 minutes. Generating a replacement invalidates the previous token."
+msgstr "Het testtoken is aangemaakt. Kopieer het nu. Alleen de controlewaarde wordt opgeslagen. Het token verloopt na 15 minuten. Een nieuw token maakt het vorige ongeldig."
+
+#: includes/class-consent-test-admin.php:83
+msgid "Test token"
+msgstr "Testtoken"
+
+#: includes/class-consent-test-admin.php:84 includes/class-local-consent-admin.php:121 includes/class-subscriber-admin.php:262 includes/class-subscriber-admin.php:295
+msgid "List"
+msgstr "Lijst"
+
+#: includes/class-consent-test-admin.php:84 includes/class-local-consent-admin.php:121
+msgid "Expires UTC"
+msgstr "Verloopt op (UTC)"
+
+#: includes/class-consent-test-admin.php:86
+msgid "Associate this subscriber with an active list and publish a consent notice under Consent & Import."
+msgstr "Koppel deze abonnee aan een actieve lijst en publiceer een toestemmingstekst onder Toestemming en import."
+
+#: includes/class-consent-test-admin.php:91
+msgid "Simulation confirmed for this notice version; no actual consent."
+msgstr "De simulatie is bevestigd voor deze versie van de toestemmingstekst. Er is geen echte toestemming gegeven."
+
+#: includes/class-consent-test-admin.php:93
+msgid "Simulate agreeing to this notice."
+msgstr "Doe alsof je instemt met deze toestemmingstekst."
+
+#: includes/class-consent-test-admin.php:94
+msgid "Generate test confirmation token"
+msgstr "Testtoken voor bevestiging aanmaken"
+
+#: includes/class-consent-test-admin.php:96
+msgid "Paste the test token"
+msgstr "Plak het testtoken"
+
+#: includes/class-consent-test-admin.php:97
+msgid "Simulate confirmation"
+msgstr "Bevestiging simuleren"
+
+#: includes/class-consent-test-admin.php:99
+msgid "Test history"
+msgstr "Testgeschiedenis"
+
+#: includes/class-consent-test-admin.php:99
+msgid "Latest 100 simulated exercises, not real consent evidence. All times UTC."
+msgstr "De laatste 100 simulaties leveren geen bewijs van echte toestemming. Alle tijden zijn in UTC."
+
+#: includes/class-consent-test-admin.php:100
+msgid "No test exercises recorded."
+msgstr "Er zijn nog geen tests vastgelegd."
+
+#: includes/class-consent-test-admin.php:102
+msgid "List / notice version"
+msgstr "Lijst / versie van de toestemmingstekst"
+
+#: includes/class-consent-test-admin.php:102
+msgid "Simulation status"
+msgstr "Simulatiestatus"
+
+#: includes/class-consent-test-admin.php:102
+msgid "Issued"
+msgstr "Uitgegeven"
+
+#: includes/class-consent-test-admin.php:102
+msgid "Expires"
+msgstr "Verloopt"
+
+#: includes/class-consent-test-admin.php:102
+msgid "Confirmed"
+msgstr "Bevestigd"
+
+#: includes/class-consent-test.php:16
+msgid "Consent test not completed."
+msgstr "De toestemmingstest is niet voltooid."
+
+#: includes/class-diagnostics-admin.php:46
+msgid "Mailing-list storage"
+msgstr "Opslag van mailinglijsten"
+
+#: includes/class-diagnostics-admin.php:47
+msgid "Subscriber and membership storage"
+msgstr "Opslag van abonnees en lijstkoppelingen"
+
+#: includes/class-diagnostics-admin.php:48
+msgid "Consent notice storage"
+msgstr "Opslag van toestemmingsteksten"
+
+#: includes/class-diagnostics-admin.php:49
+msgid "Double opt-in test storage"
+msgstr "Opslag van tests met dubbele aanmelding"
+
+#: includes/class-diagnostics-admin.php:50
+msgid "Consent lifecycle storage"
+msgstr "Opslag van toestemmingen en intrekkingen"
+
+#: includes/class-diagnostics-admin.php:51
+msgid "Previous consent review storage"
+msgstr "Opslag van controles op eerdere toestemming"
+
+#: includes/class-diagnostics-admin.php:52
+msgid "Request protection storage"
+msgstr "Opslag voor de beveiliging van verzoeken"
+
+#: includes/class-diagnostics-admin.php:53
+msgid "Privacy request storage"
+msgstr "Opslag van privacyverzoeken"
+
+#: includes/class-diagnostics-admin.php:54
+msgid "Privacy journal storage"
+msgstr "Opslag van het privacylogboek"
+
+#: includes/class-diagnostics-admin.php:55
+msgid "Re-import protection key"
+msgstr "Sleutel voor bescherming tegen herimport"
+
+#: includes/class-diagnostics-admin.php:56
+msgid "Visitor contact page configured"
+msgstr "Contactpagina voor bezoekers ingesteld"
+
+#: includes/class-diagnostics-admin.php:57 includes/class-retention-policy.php:91
+msgid "Retention review periods"
+msgstr "Termijnen voor het beoordelen van bewaarde gegevens"
+
+#: includes/class-diagnostics-admin.php:59
+msgid "Optional expiry housekeeping"
+msgstr "Optioneel opschonen van verlopen gegevens"
+
+#: includes/class-diagnostics-admin.php:61
+msgid "Delivery locked"
+msgstr "Verzending geblokkeerd"
+
+#: includes/class-diagnostics-admin.php:66
+msgid "All membership records have a subscriber and list"
+msgstr "Elke lijstkoppeling verwijst naar een abonnee en een lijst"
+
+#: includes/class-diagnostics-admin.php:67
+msgid "Removed subscriber records contain no email address"
+msgstr "De gegevens van verwijderde abonnees bevatten geen e-mailadres"
+
+#: includes/class-diagnostics-admin.php:68
+msgid "Removed subscribers have no list associations"
+msgstr "Verwijderde abonnees zijn niet aan lijsten gekoppeld"
+
+#: includes/class-diagnostics-admin.php:69
+msgid "Subscriber status values are recognized"
+msgstr "Alle abonneestatussen zijn herkend"
+
+#: includes/class-diagnostics-admin.php:70
+msgid "Stored addresses end in .invalid (test data)"
+msgstr "Opgeslagen adressen eindigen op .invalid (testgegevens)"
+
+#: includes/class-diagnostics-admin.php:71
+msgid "Current consent notice versions exist"
+msgstr "De huidige versies van de toestemmingsteksten zijn aanwezig"
+
+#: includes/class-diagnostics-admin.php:79
+msgid "Subscriber records (including blocks and removed-address markers)"
+msgstr "Abonnees (inclusief blokkeringen en markeringen voor verwijderde adressen)"
+
+#: includes/class-diagnostics-admin.php:80
+msgid "List associations"
+msgstr "Lijstkoppelingen"
+
+#: includes/class-diagnostics-admin.php:81
+msgid "Consent notice versions"
+msgstr "Versies van toestemmingsteksten"
+
+#: includes/class-diagnostics-admin.php:82
+msgid "Double opt-in test records"
+msgstr "Testgegevens van dubbele aanmeldingen"
+
+#: includes/class-diagnostics-admin.php:83
+msgid "Local consent test events"
+msgstr "Gebeurtenissen bij lokale toestemmingstests"
+
+#: includes/class-diagnostics-admin.php:84
+msgid "Reviewed consent test records"
+msgstr "Gecontroleerde testgegevens over toestemming"
+
+#: includes/class-diagnostics-admin.php:85
+msgid "Request protection buckets"
+msgstr "Tellers voor de beveiliging van verzoeken"
+
+#: includes/class-diagnostics-admin.php:86
+msgid "Privacy request records"
+msgstr "Privacyverzoeken"
+
+#: includes/class-diagnostics-admin.php:87
+msgid "Privacy journal entries"
+msgstr "Vermeldingen in het privacylogboek"
+
+#: includes/class-diagnostics-admin.php:89
+msgid "Stored data inventory"
+msgstr "Overzicht van opgeslagen gegevens"
+
+#: includes/class-diagnostics-admin.php:90
+msgid "Counts of records in known YT News tables, for planning backup and removal. Not a backup or a deletion command. Counts are taken individually and can change."
+msgstr "Hier zie je hoeveel records de bekende tabellen van YT News bevatten. Dit helpt je bij het plannen van een back-up of verwijdering. Er wordt niets gekopieerd of verwijderd. De aantallen worden per tabel geteld en kunnen veranderen."
+
+#: includes/class-diagnostics-admin.php:91
+msgid "Data"
+msgstr "Gegevens"
+
+#: includes/class-diagnostics-admin.php:91 includes/class-privacy-admin.php:272
+msgid "Records"
+msgstr "Records"
+
+#: includes/class-diagnostics-admin.php:96 includes/class-diagnostics-admin.php:115 includes/class-privacy-admin.php:280
+msgid "Not checked"
+msgstr "Niet gecontroleerd"
+
+#: includes/class-diagnostics-admin.php:107
+msgid "Other data to preserve"
+msgstr "Andere gegevens om te bewaren"
+
+#: includes/class-diagnostics-admin.php:108
+msgid "YT News configuration and schema readiness options."
+msgstr "De instellingen van YT News en de opties die aangeven of het databaseschema klaar is voor gebruik."
+
+#: includes/class-diagnostics-admin.php:108
+msgid "The private suppression key, if configured, stored separately from the database."
+msgstr "De privésleutel voor blokkeringen, als je die hebt ingesteld. Deze wordt buiten de database bewaard."
+
+#: includes/class-diagnostics-admin.php:108
+msgid "Temporary import previews, backups and any exported files, where present."
+msgstr "Eventuele tijdelijke importvoorbeelden, back-ups en geëxporteerde bestanden."
+
+#: includes/class-diagnostics-admin.php:109
+msgid "Deactivating or removing the plugin does not erase stored records. Never remove the suppression key or restore an older database without reconciling blocked and removed subscribers. A complete site-data purge requires a separate authorized operation; none is performed here."
+msgstr "Als je de plugin deactiveert of verwijdert, blijven de opgeslagen gegevens bewaard. Controleer altijd welke abonnees zijn geblokkeerd of verwijderd voordat je een oudere database terugzet. Verwijder de blokkeringssleutel nooit. Het volledig wissen van de sitegegevens vereist aparte toestemming en gebeurt hier niet."
+
+#: includes/class-diagnostics-admin.php:115
+msgid "OK"
+msgstr "OK"
+
+#: includes/class-diagnostics-admin.php:115
+msgid "Not initialized"
+msgstr "Nog niet ingesteld"
+
+#: includes/class-diagnostics-admin.php:115
+msgid "Needs attention"
+msgstr "Aandacht nodig"
+
+#: includes/class-diagnostics-admin.php:117
+msgid "Read-only checks of this installation. No data is changed and no email is sent."
+msgstr "Deze controles lezen alleen de gegevens van deze installatie. Er worden geen gegevens gewijzigd en er wordt geen e-mail verzonden."
+
+#: includes/class-diagnostics-admin.php:120
+msgid "Copy diagnostic report"
+msgstr "Diagnoserapport kopiëren"
+
+#: includes/class-diagnostics-admin.php:121
+msgid "Report copied. You can paste it into the chat."
+msgstr "Rapport gekopieerd. Je kunt het nu in de chat plakken."
+
+#: includes/class-diagnostics-admin.php:121
+msgid "Select and copy the report below."
+msgstr "Selecteer en kopieer het rapport hieronder."
+
+#: includes/class-diagnostics-admin.php:122
+msgid "View diagnostic report"
+msgstr "Diagnoserapport bekijken"
+
+#: includes/class-diagnostics-admin.php:122
+msgid "Only the build, time and check results are included. No addresses, paths, passwords or keys."
+msgstr "Het rapport bevat alleen de versie, het tijdstip en de controleresultaten. Adressen, paden, wachtwoorden en sleutels ontbreken."
+
+#: includes/class-diagnostics-admin.php:122
+msgid "Diagnostic report"
+msgstr "Diagnoserapport"
+
+#: includes/class-diagnostics-admin.php:145
+msgid "Installation checks"
+msgstr "Installatiecontroles"
+
+#: includes/class-diagnostics-admin.php:146
+msgid "Check"
+msgstr "Controle"
+
+#: includes/class-diagnostics-admin.php:146
+msgid "Result"
+msgstr "Resultaat"
+
+#: includes/class-diagnostics-admin.php:148
+msgid "Not initialized means a feature has not been set up yet. A warning does not automatically repair or delete anything."
+msgstr "‘Nog niet ingesteld’ betekent dat je een functie nog moet instellen. Bij een waarschuwing wordt niets automatisch hersteld of verwijderd."
+
+#: includes/class-diagnostics-admin.php:150
+msgid "Privacy journal is not enabled. Open Activity and select Enable privacy journal."
+msgstr "Het privacylogboek is uitgeschakeld. Open Activiteit en kies Privacylogboek inschakelen."
+
+#: includes/class-diagnostics-admin.php:150 includes/class-privacy-admin.php:140
+msgid "Open Activity"
+msgstr "Activiteit openen"
+
+#: includes/class-diagnostics-admin.php:153
+msgid "At least one stored address does not end in .invalid. Keep existing records untouched and use only synthetic addresses for further testing."
+msgstr "Minstens één opgeslagen adres eindigt niet op .invalid. Laat de bestaande gegevens ongewijzigd en gebruik voortaan alleen fictieve testadressen."
+
+#: includes/class-diagnostics-admin.php:155
+msgid "Refresh checks"
+msgstr "Controles opnieuw uitvoeren"
+
+#: includes/class-diagnostics-admin.php:160
+msgid "Review stored data inventory"
+msgstr "Opgeslagen gegevens bekijken"
+
+#: includes/class-diagnostics-admin.php:164 includes/class-diagnostics-admin.php:170
+msgid "Recovery checkpoint"
+msgstr "Controlewaarde voor herstel"
+
+#: includes/class-diagnostics-admin.php:164
+msgid "Disable automatic expiry housekeeping in Settings before backing up, then generate and save a private checkpoint. After restoring to isolated staging with the same site identity and salts, generate it again and compare. A matching checkpoint is not a backup or proof of recovery completeness. Keep the database, private key and configuration backed up separately."
+msgstr "Schakel in Instellingen eerst het automatisch opschonen van verlopen gegevens uit. Genereer een controlewaarde en bewaar die op een veilige plek. Maak daarna een back-up. Zet de back-up terug in een geïsoleerde testomgeving met dezelfde site-identiteit en dezelfde salts. Genereer opnieuw een controlewaarde en vergelijk de twee waarden. Ook als ze overeenkomen, is dat geen bewijs dat alles is hersteld. Een controlewaarde vervangt geen back-up. Maak aparte back-ups van de database, de privésleutel en de configuratie."
+
+#: includes/class-diagnostics-admin.php:167
+msgid "Disable expiry housekeeping in YT News → Settings before generating a checkpoint."
+msgstr "Ga naar YT News → Instellingen en schakel het opschonen van verlopen gegevens uit voordat je een controlewaarde genereert."
+
+#: includes/class-diagnostics-admin.php:167
+msgid "Checkpoint unavailable. Check storage, protection key and hold status; a table may exceed the development limit."
+msgstr "Controlewaarde niet beschikbaar. Controleer de opslag, de beveiligingssleutel en de bewaarblokkades. Een tabel kan groter zijn dan deze ontwikkelversie toestaat."
+
+#: includes/class-diagnostics-admin.php:171
+msgid "Synthetic fixture reset eligibility: no protected or non-test subscriber records or active holds found. Offline developer reset only; no removal performed."
+msgstr "Er zijn alleen onbeschermde testgegevens gevonden en er zijn geen actieve bewaarblokkades. Een ontwikkelaar kan de testgegevens offline terugzetten naar de beginstand. Er is niets verwijderd."
+
+#: includes/class-diagnostics-admin.php:171
+msgid "Fixture reset blocked by subscriber state or retention hold. No removal performed."
+msgstr "De testgegevens kunnen niet worden teruggezet naar de beginstand vanwege een abonneestatus of een bewaarblokkade. Er is niets verwijderd."
+
+#: includes/class-diagnostics-admin.php:173
+msgid "Generate recovery checkpoint"
+msgstr "Controlewaarde voor herstel genereren"
+
+#: includes/class-diagnostics-admin.php:176
+msgid "These checks do not prove full runtime, security, backup or delivery readiness."
+msgstr "Deze controles geven geen uitsluitsel over de volledige werking, de beveiliging, de back-ups of de gereedheid voor verzending."
+
+#: includes/class-expiry-maintenance.php:17
+msgid "Expiry housekeeping could not be completed."
+msgstr "Het opschonen van verlopen gegevens kon niet worden voltooid."
+
+#: includes/class-expiry-maintenance.php:110
+msgid "Automatic expiry housekeeping"
+msgstr "Verlopen gegevens automatisch opschonen"
+
+#: includes/class-expiry-maintenance.php:111
+msgid "Hourly expiry housekeeping enabled."
+msgstr "Verlopen gegevens worden elk uur opgeschoond."
+
+#: includes/class-expiry-maintenance.php:111
+msgid "Automatic expiry housekeeping disabled."
+msgstr "Het automatisch opschonen van verlopen gegevens is uitgeschakeld."
+
+#: includes/class-expiry-maintenance.php:112
+msgid "The setting or schedule could not be fully confirmed. Review its current status before trying again."
+msgstr "De instelling of planning kon niet volledig worden bevestigd. Controleer de huidige status voordat je het opnieuw probeert."
+
+#: includes/class-expiry-maintenance.php:113
+msgid "Once enabled, WordPress periodically clears expired test confirmation codes, temporary references in expired privacy requests and expired request-protection slots. Subscriber profiles, consent history, active request limits, retention holds and suppression records are not removed. No email is sent."
+msgstr "Als je dit inschakelt, verwijdert WordPress regelmatig verlopen testbevestigingscodes, tijdelijke verwijzingen in verlopen privacyverzoeken en verlopen tellers voor de beveiliging van verzoeken. Abonneeprofielen, de toestemmingsgeschiedenis, actieve verzoeklimieten, bewaarblokkades en adresblokkeringen blijven bewaard. Er wordt geen e-mail verzonden."
+
+#: includes/class-expiry-maintenance.php:114
+msgid "Disabled"
+msgstr "Uitgeschakeld"
+
+#: includes/class-expiry-maintenance.php:114
+msgid "Enabled — waiting for first run"
+msgstr "Ingeschakeld — wacht op de eerste uitvoering"
+
+#: includes/class-expiry-maintenance.php:114
+msgid "Enabled — last run completed"
+msgstr "Ingeschakeld — laatste uitvoering voltooid"
+
+#: includes/class-expiry-maintenance.php:114
+msgid "Needs attention — check schedule or last result"
+msgstr "Aandacht nodig — controleer de planning of het laatste resultaat"
+
+#: includes/class-expiry-maintenance.php:116
+msgid "Next scheduled time (UTC):"
+msgstr "Volgende geplande uitvoering (UTC):"
+
+#: includes/class-expiry-maintenance.php:117
+msgid "Last recorded run (UTC):"
+msgstr "Laatst geregistreerde uitvoering (UTC):"
+
+#: includes/class-expiry-maintenance.php:117
+msgid "Completed"
+msgstr "Voltooid"
+
+#: includes/class-expiry-maintenance.php:117
+msgid "Not fully confirmed"
+msgstr "Niet volledig bevestigd"
+
+#: includes/class-expiry-maintenance.php:118
+msgid "Expired privacy requests closed"
+msgstr "Verlopen privacyverzoeken afgesloten"
+
+#: includes/class-expiry-maintenance.php:118
+msgid "Expired consent requests closed"
+msgstr "Verlopen toestemmingsverzoeken afgesloten"
+
+#: includes/class-expiry-maintenance.php:118
+msgid "Expired protection slots removed"
+msgstr "Verlopen beveiligingstellers verwijderd"
+
+#: includes/class-expiry-maintenance.php:118
+msgid "Not confirmed"
+msgstr "Niet bevestigd"
+
+#: includes/class-expiry-maintenance.php:120
+msgid "Off by default. WordPress scheduling depends on site traffic or the host scheduler; the displayed time is not a guarantee of execution. Disable before a recovery checkpoint or offline backup."
+msgstr "Standaard uitgeschakeld. De planning van WordPress hangt af van het siteverkeer of de taakplanner van je hostingprovider. Het werkelijke tijdstip kan dus afwijken. Schakel deze functie uit voordat je een controlewaarde voor herstel genereert of een offline back-up maakt."
+
+#: includes/class-expiry-maintenance.php:122
+msgid "Check or restore hourly schedule"
+msgstr "Uurplanning controleren of herstellen"
+
+#: includes/class-expiry-maintenance.php:122
+msgid "Enable hourly housekeeping"
+msgstr "Elk uur automatisch opschonen"
+
+#: includes/class-expiry-maintenance.php:123
+msgid "Disable housekeeping"
+msgstr "Opschonen uitschakelen"
+
+#: includes/class-foundation.php:36
+msgid "YT News M01a supports single-site installations only."
+msgstr "YT News M01a ondersteunt alleen WordPress-installaties met één site."
+
+#: includes/class-foundation.php:89
+msgid "WordPress"
+msgstr "WordPress"
+
+#: includes/class-foundation.php:90
+msgid "PHP"
+msgstr "PHP"
+
+#: includes/class-foundation.php:91
+msgid "Database server"
+msgstr "Databaseserver"
+
+#: includes/class-foundation.php:91 includes/class-privacy-admin.php:177
+msgid "Unavailable"
+msgstr "Niet beschikbaar"
+
+#: includes/class-foundation.php:92
+msgid "mysqli extension"
+msgstr "mysqli-extensie"
+
+#: includes/class-foundation.php:92
+msgid "Available"
+msgstr "Beschikbaar"
+
+#: includes/class-foundation.php:92
+msgid "Missing"
+msgstr "Ontbreekt"
+
+#: includes/class-foundation.php:93
+msgid "Single site"
+msgstr "Eén site"
+
+#: includes/class-foundation.php:93
+msgid "Multisite"
+msgstr "Multisite"
+
+#: includes/class-foundation.php:94
+msgid "Plugin table namespace"
+msgstr "Naamruimte voor plugintabellen"
+
+#: includes/class-foundation.php:94
+msgid "Valid"
+msgstr "Geldig"
+
+#: includes/class-foundation.php:94
+msgid "Invalid"
+msgstr "Ongeldig"
+
+#: includes/class-foundation.php:202
+msgid "YT News is retired. Initialization is disabled."
+msgstr "YT News is buiten gebruik gesteld. Initialisatie is uitgeschakeld."
+
+#: includes/class-foundation.php:208
+msgid "Platform requirements are not met."
+msgstr "Het platform voldoet niet aan de vereisten."
+
+#: includes/class-foundation.php:216
+msgid "Initialization lock unavailable. No changes were made."
+msgstr "De opslag kon niet worden vergrendeld voor initialisatie. Er is niets gewijzigd."
+
+#: includes/class-foundation.php:221
+msgid "Unknown schema version; initialization blocked."
+msgstr "Onbekende versie van het databaseschema. Initialisatie is geblokkeerd."
+
+#: includes/class-foundation.php:224
+msgid "Existing schema failed verification. No repair attempted."
+msgstr "Het bestaande databaseschema is niet door de controle gekomen. Er is geen herstelpoging gedaan."
+
+#: includes/class-foundation.php:227
+msgid "Recovery review required; no retry attempted."
+msgstr "Controleer eerst of herstel nodig is. Er is geen nieuwe poging gedaan."
+
+#: includes/class-foundation.php:230
+msgid "Could not persist migration state."
+msgstr "De migratiestatus kon niet worden opgeslagen."
+
+#: includes/class-foundation.php:299
+msgid "Initialization failed a readiness check; audience actions remain disabled."
+msgstr "Een controle tijdens de initialisatie is mislukt. Het beheer van abonnees en lijsten blijft uitgeschakeld."
+
+#: includes/class-foundation.php:310 includes/class-foundation.php:350 includes/class-foundation.php:361 includes/class-foundation.php:383
+msgid "Audience storage not ready or permission denied."
+msgstr "De opslag van abonnees en lijsten is nog niet klaar of je hebt geen toegang."
+
+#: includes/class-foundation.php:315
+msgid "Lists could not be read."
+msgstr "De lijsten konden niet worden gelezen."
+
+#: includes/class-foundation.php:329
+msgid "Enter a mailing-list title."
+msgstr "Voer een titel voor de mailinglijst in."
+
+#: includes/class-foundation.php:332
+msgid "Title or description exceeds the byte limit."
+msgstr "De titel of beschrijving overschrijdt het maximumaantal bytes."
+
+#: includes/class-foundation.php:337
+msgid "Use valid plain text without markup or control characters."
+msgstr "Gebruik geldige platte tekst zonder opmaak of stuurtekens."
+
+#: includes/class-foundation.php:354
+msgid "Mailing list unavailable."
+msgstr "Mailinglijst niet beschikbaar."
+
+#: includes/class-foundation.php:362
+msgid "Confirm the edit is administrative only and reload the form if necessary."
+msgstr "Bevestig dat de wijziging alleen administratief is en laad het formulier zo nodig opnieuw."
+
+#: includes/class-foundation.php:368 includes/class-foundation.php:373
+msgid "List edit failed."
+msgstr "De lijst kon niet worden gewijzigd."
+
+#: includes/class-foundation.php:371
+msgid "The list changed after you opened the editor. Review its current values."
+msgstr "De lijst is gewijzigd nadat je de editor hebt geopend. Controleer de huidige waarden."
+
+#: includes/class-foundation.php:376
+msgid "Result uncertain. Review the current list before retrying."
+msgstr "Het resultaat is onzeker. Controleer de huidige lijst voordat je het opnieuw probeert."
+
+#: includes/class-foundation.php:390
+msgid "Request identifier is missing or invalid; reload the form."
+msgstr "De verzoek-ID ontbreekt of is ongeldig. Laad het formulier opnieuw."
+
+#: includes/class-foundation.php:414
+msgid "This request was already used with different values; reload the form."
+msgstr "Dit verzoek is al met andere waarden gebruikt. Laad het formulier opnieuw."
+
+#: includes/class-foundation.php:426
+msgid "List could not be created; nothing was retried."
+msgstr "De lijst kon niet worden aangemaakt. Er is geen nieuwe poging gedaan."
+
+#: includes/class-foundation.php:435
+msgid "Invalid action or permission denied."
+msgstr "Ongeldige actie of geen toestemming."
+
+#: includes/class-foundation.php:444
+msgid "List could not be archived."
+msgstr "De lijst kon niet worden gearchiveerd."
+
+#: includes/class-legacy-evidence.php:9
+msgid "Legacy evidence storage is not ready."
+msgstr "De opslag voor bewijs van eerdere toestemming is nog niet klaar."
+
+#: includes/class-local-consent-admin.php:11 includes/class-local-consent-admin.php:78
+msgid "Local Consent"
+msgstr "Lokale toestemming"
+
+#: includes/class-local-consent-admin.php:29
+msgid "Local fixture consent storage initialized."
+msgstr "De opslag voor lokale toestemmingstests is ingesteld."
+
+#: includes/class-local-consent-admin.php:30
+msgid "Pending intent recorded; no grant and no email."
+msgstr "Aanmeldverzoek vastgelegd. Er is nog geen toestemming verleend en er is geen e-mail verzonden."
+
+#: includes/class-local-consent-admin.php:31
+msgid "Fixture grant recorded for this list and notice version only. No real consent or delivery eligibility."
+msgstr "De testtoestemming geldt alleen voor deze lijst en deze versie van de toestemmingstekst. Er is geen echte toestemming verleend en verzending blijft uitgeschakeld."
+
+#: includes/class-local-consent-admin.php:32
+msgid "This fixture scope is already granted. No new intent created."
+msgstr "Er is al testtoestemming voor deze aanmelding. Er is geen nieuw aanmeldverzoek aangemaakt."
+
+#: includes/class-local-consent-admin.php:33
+msgid "Fixture withdrawal recorded. Earlier intents and grants are no longer valid for this scope."
+msgstr "De intrekking is vastgelegd voor de test. Eerdere aanmeldverzoeken en toestemmingen zijn hiervoor niet meer geldig."
+
+#: includes/class-local-consent-admin.php:34
+msgid "Protective fixture block recorded. All lists are blocked, pending tokens revoked and earlier grants invalidated. No automatic release."
+msgstr "Beschermende testblokkering vastgelegd. Alle lijsten zijn geblokkeerd, openstaande codes zijn ingetrokken en eerdere toestemmingen zijn ongeldig gemaakt. De blokkering wordt niet automatisch opgeheven."
+
+#: includes/class-local-consent-admin.php:35
+msgid "Choose a protective block reason and explicitly confirm."
+msgstr "Kies een reden voor de beschermende blokkering en bevestig je keuze."
+
+#: includes/class-local-consent-admin.php:36
+msgid "A different or unclassified block already exists. No reason was changed and no block was cleared."
+msgstr "Er is al een andere blokkering of een blokkering zonder opgegeven reden. De reden is ongewijzigd en de blokkering blijft actief."
+
+#: includes/class-local-consent-admin.php:37
+msgid "Reviewed legacy evidence storage initialized."
+msgstr "De opslag voor gecontroleerd bewijs van eerdere toestemming is ingesteld."
+
+#: includes/class-local-consent-admin.php:38
+msgid "Historical verification review recorded for this test list. No actual consent or email."
+msgstr "De controle van de eerdere aanmelding is vastgelegd voor deze testlijst. Er is geen echte toestemming verleend en er is geen e-mail verzonden."
+
+#: includes/class-local-consent-admin.php:39
+msgid "Select a source, enter a TEST- reference and a valid past UTC date and time, and confirm the review."
+msgstr "Kies een bron, voer een referentie in die met TEST- begint, kies een datum en tijd in het verleden (UTC) en bevestig de controle."
+
+#: includes/class-local-consent-admin.php:40
+msgid "Legacy evidence storage is unavailable. Do not reset storage."
+msgstr "De opslag voor bewijs van eerdere toestemming is niet beschikbaar. Stel de opslag niet opnieuw in."
+
+#: includes/class-local-consent-admin.php:41
+msgid "Earlier withdrawal blocks imported consent. Only a fresh explicit confirmation can reopen this scope."
+msgstr "Door een eerdere intrekking kun je geen toestemming importeren. Alleen een nieuwe, uitdrukkelijke bevestiging kan deze aanmelding weer activeren."
+
+#: includes/class-local-consent-admin.php:42
+msgid "A grant or different review already exists. No historical evidence was overwritten."
+msgstr "Er bestaat al een toestemming of een andere controle. Eerder bewijs is niet overschreven."
+
+#: includes/class-local-consent-admin.php:43
+msgid "Consent request protection enabled."
+msgstr "De beveiliging van toestemmingsverzoeken is ingeschakeld."
+
+#: includes/class-local-consent-admin.php:44
+msgid "Test confirmation link created. Open it to try the visitor page."
+msgstr "Testlink voor bevestiging aangemaakt. Open de link om de bezoekerspagina te testen."
+
+#: includes/class-local-consent-admin.php:45
+msgid "Test unsubscribe link created. Open it to try the visitor page."
+msgstr "Testlink voor afmelding aangemaakt. Open de link om de bezoekerspagina te testen."
+
+#: includes/class-local-consent-admin.php:46
+msgid "Test unsubscribe requires available protection (PHP sodium). Nothing changed."
+msgstr "Voor de afmeldtest is PHP sodium nodig. Er is niets gewijzigd."
+
+#: includes/class-local-consent-admin.php:47
+msgid "Request protection is not ready. Existing consent and withdrawals are unaffected."
+msgstr "De beveiliging van verzoeken is nog niet klaar. Bestaande toestemmingen en intrekkingen blijven ongewijzigd."
+
+#: includes/class-local-consent-admin.php:48
+msgid "Another request is being processed. Try again shortly."
+msgstr "Er wordt al een ander verzoek verwerkt. Probeer het zo opnieuw."
+
+#: includes/class-local-consent-admin.php:49
+msgid "Site confirmation request limit reached. Try again later."
+msgstr "Het maximumaantal bevestigingsverzoeken voor deze site is bereikt. Probeer het later opnieuw."
+
+#: includes/class-local-consent-admin.php:50
+msgid "Too many recent attempts. Wait before requesting or confirming again. Withdrawal remains available."
+msgstr "Te veel pogingen in korte tijd. Wacht even voordat je opnieuw een verzoek indient of bevestigt. Afmelden blijft mogelijk."
+
+#: includes/class-local-consent-admin.php:51
+msgid "Choose a synthetic .invalid subscriber."
+msgstr "Kies een testabonnee met een fictief adres dat eindigt op .invalid."
+
+#: includes/class-local-consent-admin.php:52
+msgid "Subscriber is blocked, list unavailable, association removed or notice version changed."
+msgstr "De abonnee is geblokkeerd, de lijst is niet beschikbaar, de koppeling is verwijderd of de toestemmingstekst heeft een nieuwe versie."
+
+#: includes/class-local-consent-admin.php:53
+msgid "Explicit agreement to the simulated notice and selected scope is required."
+msgstr "Je moet uitdrukkelijk akkoord gaan met de getoonde testtekst en de gekozen aanmelding."
+
+#: includes/class-local-consent-admin.php:54
+msgid "Request not issued: one per list per 15 minutes, at most three per mailbox per 24 hours."
+msgstr "Geen verzoek aangemaakt. Je kunt per lijst één verzoek per 15 minuten indienen en per e-mailadres maximaal drie per 24 uur."
+
+#: includes/class-local-consent-admin.php:55
+msgid "Token invalid, consumed, revoked or bound to a different scope or administrator."
+msgstr "De code is ongeldig, al gebruikt, ingetrokken of gekoppeld aan een andere aanmelding of beheerder."
+
+#: includes/class-local-consent-admin.php:56
+msgid "Token expired. Request a new one when allowed."
+msgstr "De code is verlopen. Vraag een nieuwe aan zodra dat weer kan."
+
+#: includes/class-local-consent-admin.php:57
+msgid "Write outcome uncertain. Inspect history before retrying."
+msgstr "Het is onzeker of de gegevens zijn opgeslagen. Controleer de geschiedenis voordat je het opnieuw probeert."
+
+#: includes/class-local-consent-admin.php:59 includes/class-local-consent.php:19
+msgid "Local consent operation not completed."
+msgstr "De actie voor lokale toestemming is niet voltooid."
+
+#: includes/class-local-consent-admin.php:78
+msgid "Synthetic lifecycle fixture only. Grants shown here are not real mailbox proof, never update actual subscriber eligibility, and cannot send email."
+msgstr "Deze pagina is alleen bedoeld voor tests met fictieve gegevens. De getoonde toestemmingen bewijzen niet dat de abonnee toegang heeft tot de mailbox en veranderen niets aan de werkelijke verzendstatus. Er kan geen e-mail worden verzonden."
+
+#: includes/class-local-consent-admin.php:82
+msgid "Local consent storage not ready."
+msgstr "De opslag voor lokale toestemming is nog niet klaar."
+
+#: includes/class-local-consent-admin.php:84
+msgid "Initialize local consent storage"
+msgstr "Opslag voor lokale toestemming instellen"
+
+#: includes/class-local-consent-admin.php:85
+msgid "Check prior storage readiness or report the diagnostic; do not reset existing tables."
+msgstr "Controleer of de eerder ingestelde opslag klaar is of meld de uitkomst van de diagnose. Stel bestaande tabellen niet opnieuw in."
+
+#: includes/class-local-consent-admin.php:92 includes/class-marker-review.php:142 includes/class-subscriber-admin.php:43
+msgid "Invalid action."
+msgstr "Ongeldige actie."
+
+#: includes/class-local-consent-admin.php:94
+msgid "Confirm the scoped withdrawal first."
+msgstr "Bevestig eerst de intrekking voor de gekozen aanmelding."
+
+#: includes/class-local-consent-admin.php:118
+msgid "Actual status:"
+msgstr "Werkelijke status:"
+
+#: includes/class-local-consent-admin.php:118
+msgid "delivery disabled"
+msgstr "verzending uitgeschakeld"
+
+#: includes/class-local-consent-admin.php:120
+msgid "Inert confirmation capture. Copy this token; it is not emailed and is displayed only now."
+msgstr "Bevestigingscode voor deze test. Kopieer de code nu. Deze verschijnt maar één keer en wordt niet per e-mail verstuurd."
+
+#: includes/class-local-consent-admin.php:121
+msgid "Intent"
+msgstr "Aanmeldverzoek"
+
+#: includes/class-local-consent-admin.php:122
+msgid "Token"
+msgstr "Code"
+
+#: includes/class-local-consent-admin.php:126
+msgid "This private test link is not emailed. Opening it does not confirm the subscription."
+msgstr "Deze privétestlink wordt niet per e-mail verstuurd. De aanmelding wordt niet bevestigd door de link te openen."
+
+#: includes/class-local-consent-admin.php:126
+msgid "Open test confirmation page"
+msgstr "Testpagina voor bevestiging openen"
+
+#: includes/class-local-consent-admin.php:126 includes/class-local-consent-admin.php:130
+msgid "Test link"
+msgstr "Testlink"
+
+#: includes/class-local-consent-admin.php:130
+msgid "This private test link is not emailed. Opening it does not unsubscribe until you choose an action."
+msgstr "Deze privétestlink wordt niet per e-mail verstuurd. Openen alleen heeft geen effect. Je meldt je pas af als je een actie kiest."
+
+#: includes/class-local-consent-admin.php:130
+msgid "Open test unsubscribe page"
+msgstr "Testpagina voor afmelding openen"
+
+#: includes/class-local-consent-admin.php:133
+msgid "Site-wide fixture withdrawal recorded. Only a fresh explicit request and confirmation may grant a newly selected scope."
+msgstr "De intrekking voor de hele site is vastgelegd voor de test. Alleen met een nieuw, uitdrukkelijk verzoek en een nieuwe bevestiging kun je toestemming geven voor een nieuw gekozen aanmelding."
+
+#: includes/class-local-consent-admin.php:133
+msgid "Site-wide fixture withdrawal recorded. This subscriber is blocked from requesting any new consent."
+msgstr "De intrekking voor de hele site is vastgelegd voor de test. Voor deze abonnee zijn nieuwe toestemmingsverzoeken geblokkeerd."
+
+#: includes/class-local-consent-admin.php:136
+msgid "Confirmed objection (simulated)"
+msgstr "Bevestigd bezwaar (simulatie)"
+
+#: includes/class-local-consent-admin.php:137
+msgid "Complaint (simulated)"
+msgstr "Klacht (simulatie)"
+
+#: includes/class-local-consent-admin.php:138
+msgid "Provider restriction (simulated)"
+msgstr "Beperking door de provider (simulatie)"
+
+#: includes/class-local-consent-admin.php:139
+msgid "Unresolved status (simulated)"
+msgstr "Onopgeloste status (simulatie)"
+
+#: includes/class-local-consent-admin.php:141
+msgid "Protective fixture block"
+msgstr "Beschermende testblokkering"
+
+#: includes/class-local-consent-admin.php:143
+msgid "All scopes blocked. Controlled review is required; release is unavailable in this build."
+msgstr "Alle aanmeldingen zijn geblokkeerd. Er is een aparte beoordeling nodig. In deze versie kun je de blokkering niet opheffen."
+
+#: includes/class-local-consent-admin.php:145
+msgid "Simulate a hard block on this test mailbox. Unlike ordinary withdrawal, a fresh request cannot restore consent. This changes the synthetic subscriber to suppressed; no release is available here."
+msgstr "Simuleer een blijvende blokkering van dit testadres. Een nieuw aanmeldverzoek kan de toestemming dan niet herstellen. De testabonnee krijgt de status ‘Geblokkeerd’. Je kunt de blokkering hier niet opheffen."
+
+#: includes/class-local-consent-admin.php:147
+msgid "Reason"
+msgstr "Reden"
+
+#: includes/class-local-consent-admin.php:147
+msgid "Choose a reason"
+msgstr "Kies een reden"
+
+#: includes/class-local-consent-admin.php:149
+msgid "I confirm the site-wide protective block of this synthetic subscriber."
+msgstr "Ik bevestig dat ik deze testabonnee voor de hele site wil blokkeren."
+
+#: includes/class-local-consent-admin.php:150
+msgid "Record protective block"
+msgstr "Beschermende blokkering vastleggen"
+
+#: includes/class-local-consent-admin.php:152
+msgid "Existing suppression has no classified fixture reason. It remains blocked."
+msgstr "Voor de bestaande blokkering is geen testreden opgegeven. De blokkering blijft actief."
+
+#: includes/class-local-consent-admin.php:154
+msgid "First associate one or more active test lists with published notices."
+msgstr "Koppel eerst een of meer actieve testlijsten met een gepubliceerde toestemmingstekst."
+
+#: includes/class-local-consent-admin.php:156
+msgid "Visitor unsubscribe links require HTTPS and PHP sodium. Administrative withdrawal remains available."
+msgstr "Voor afmeldlinks voor bezoekers zijn HTTPS en PHP sodium vereist. Je kunt de toestemming nog wel via het beheer intrekken."
+
+#: includes/class-local-consent-admin.php:159
+msgid "Consent request protection"
+msgstr "Beveiliging van toestemmingsverzoeken"
+
+#: includes/class-local-consent-admin.php:161
+msgid "Enable request protection"
+msgstr "Beveiliging van verzoeken inschakelen"
+
+#: includes/class-local-consent-admin.php:162
+msgid "Request protection is blocked. New requests and confirmations are unavailable; withdrawal remains available."
+msgstr "De beveiliging van verzoeken is geblokkeerd. Nieuwe verzoeken en bevestigingen zijn niet mogelijk. Afmelden kan nog wel."
+
+#: includes/class-local-consent-admin.php:165
+msgid "Review existing consent"
+msgstr "Bestaande toestemming controleren"
+
+#: includes/class-local-consent-admin.php:167
+msgid "Enable legacy evidence review"
+msgstr "Controle van eerder bewijs inschakelen"
+
+#: includes/class-local-consent-admin.php:168
+msgid "Legacy evidence storage not ready."
+msgstr "De opslag voor bewijs van eerdere toestemming is nog niet klaar."
+
+#: includes/class-local-consent-admin.php:172
+msgid "Fixture grant current"
+msgstr "Testtoestemming geldig"
+
+#: includes/class-local-consent-admin.php:172
+msgid "No current fixture grant"
+msgstr "Geen geldige testtoestemming"
+
+#: includes/class-local-consent-admin.php:178
+msgid "Simulate agreeing to this notice and explicitly requesting or resuming only this selected list."
+msgstr "Simuleer dat je akkoord gaat met deze toestemmingstekst en uitdrukkelijk kiest voor een eerste of hernieuwde aanmelding voor alleen deze lijst."
+
+#: includes/class-local-consent-admin.php:180
+msgid "Create test confirmation link"
+msgstr "Testlink voor bevestiging aanmaken"
+
+#: includes/class-local-consent-admin.php:180
+msgid "Manual token test"
+msgstr "Code handmatig testen"
+
+#: includes/class-local-consent-admin.php:181 includes/class-local-consent-admin.php:182
+msgid "Request (inert capture)"
+msgstr "Verzoek aanmaken zonder verzending"
+
+#: includes/class-local-consent-admin.php:187
+msgid "Visitor confirmation link pending. Use the originally captured link; it cannot be recovered here."
+msgstr "De bevestiging via de bezoekerslink staat nog open. Gebruik de oorspronkelijke link. Je kunt de link hier niet opnieuw opvragen."
+
+#: includes/class-local-consent-admin.php:189
+msgid "Paste token for intent"
+msgstr "Plak de code voor aanmeldverzoek"
+
+#: includes/class-local-consent-admin.php:190
+msgid "Confirm fixture scope"
+msgstr "Toestemming voor deze testlijst bevestigen"
+
+#: includes/class-local-consent-admin.php:194
+msgid "Review existing consent (test)"
+msgstr "Bestaande toestemming beoordelen (test)"
+
+#: includes/class-local-consent-admin.php:196
+msgid "For a previously verified opt-in matching this exact notice. Use fictional evidence only. A plain import is not consent."
+msgstr "Voor een eerder bevestigde aanmelding die precies bij deze tekst hoort. Gebruik alleen fictieve bewijsgegevens. Alleen het importeren van een adres geeft geen toestemming."
+
+#: includes/class-local-consent-admin.php:197
+msgid "Evidence source"
+msgstr "Bron van het bewijs"
+
+#: includes/class-local-consent-admin.php:197
+msgid "Choose source"
+msgstr "Kies een bron"
+
+#: includes/class-local-consent-admin.php:197
+msgid "Previous newsletter system"
+msgstr "Vorig nieuwsbriefsysteem"
+
+#: includes/class-local-consent-admin.php:197
+msgid "Controller record"
+msgstr "Registratie van de verwerkingsverantwoordelijke"
+
+#: includes/class-local-consent-admin.php:198
+msgid "Synthetic evidence reference"
+msgstr "Referentie van het testbewijs"
+
+#: includes/class-local-consent-admin.php:198
+msgid "Start with TEST- followed by uppercase letters, digits, hyphens or underscores, e.g. TEST-001."
+msgstr "Begin met TEST- en gebruik daarna hoofdletters, cijfers, koppeltekens of underscores, bijvoorbeeld TEST-001."
+
+#: includes/class-local-consent-admin.php:199
+msgid "Original verified opt-in (UTC)"
+msgstr "Oorspronkelijke bevestiging van de aanmelding (UTC)"
+
+#: includes/class-local-consent-admin.php:200
+msgid "I confirm this simulated evidence documents a verified opt-in for this exact list and notice version."
+msgstr "Ik bevestig dat dit testbewijs een geverifieerde aanmelding voor precies deze lijst en deze versie van de toestemmingstekst vastlegt."
+
+#: includes/class-local-consent-admin.php:201
+msgid "Record reviewed evidence"
+msgstr "Beoordeeld bewijs vastleggen"
+
+#: includes/class-local-consent-admin.php:204
+msgid "No new requests allowed for this scope."
+msgstr "Voor deze lijst en versie zijn geen nieuwe aanvragen toegestaan."
+
+#: includes/class-local-consent-admin.php:207
+msgid "Create test unsubscribe link"
+msgstr "Testlink voor afmelden maken"
+
+#: includes/class-local-consent-admin.php:210
+msgid "Simulate withdrawing this list only."
+msgstr "Simuleer het intrekken van toestemming voor alleen deze lijst."
+
+#: includes/class-local-consent-admin.php:210
+msgid "Withdraw this list"
+msgstr "Toestemming voor deze lijst intrekken"
+
+#: includes/class-local-consent-admin.php:213
+msgid "Reviewed legacy evidence (test)"
+msgstr "Beoordeeld bewijs uit een eerder systeem (test)"
+
+#: includes/class-local-consent-admin.php:213
+msgid "List / version"
+msgstr "Lijst / versie"
+
+#: includes/class-local-consent-admin.php:213
+msgid "Source / reference"
+msgstr "Bron / referentie"
+
+#: includes/class-local-consent-admin.php:213
+msgid "Verified UTC"
+msgstr "Geverifieerd (UTC)"
+
+#: includes/class-local-consent-admin.php:213
+msgid "Reviewed UTC"
+msgstr "Beoordeeld (UTC)"
+
+#: includes/class-local-consent-admin.php:217
+msgid "Site-wide fixture withdrawal"
+msgstr "Testtoestemming voor de hele site intrekken"
+
+#: includes/class-local-consent-admin.php:218
+msgid "Simulate withdrawing all lists."
+msgstr "Simuleer het intrekken van toestemming voor alle lijsten."
+
+#: includes/class-local-consent-admin.php:218
+msgid "Withdraw all"
+msgstr "Alle toestemming intrekken"
+
+#: includes/class-local-consent-admin.php:219
+msgid "Local fixture event history"
+msgstr "Lokale testgeschiedenis"
+
+#: includes/class-local-consent-admin.php:219
+msgid "Latest 100 events. Not actual consent evidence. UTC."
+msgstr "De laatste 100 gebeurtenissen in UTC. Ze gelden niet als bewijs van echte toestemming."
+
+#: includes/class-local-consent-admin.php:220
+msgid "Event"
+msgstr "Gebeurtenis"
+
+#: includes/class-local-consent-admin.php:220
+msgid "Scope / version"
+msgstr "Bereik / versie"
+
+#: includes/class-local-consent-admin.php:220
+msgid "Kind / state"
+msgstr "Type / status"
+
+#: includes/class-local-consent-admin.php:220
+msgid "Time"
+msgstr "Tijd"
+
+#: includes/class-local-consent-admin.php:220
+msgid "Generation / reference"
+msgstr "Generatie / referentie"
+
+#: includes/class-marker-review.php:155
+msgid "Review blocked addresses"
+msgstr "Geblokkeerde adressen beoordelen"
+
+#: includes/class-marker-review.php:157
+msgid "Block review unavailable. Check storage in Diagnostics."
+msgstr "Je kunt de blokkeringen nu niet beoordelen. Controleer de opslag bij Diagnose."
+
+#: includes/class-marker-review.php:163
+msgid "Review recorded. All blocks remain in place."
+msgstr "Beoordeling vastgelegd. Alle blokkeringen blijven van kracht."
+
+#: includes/class-marker-review.php:164
+msgid "The old test block now uses the private key. The address remains removed."
+msgstr "De oude testblokkering gebruikt nu de privésleutel. Het adres blijft verwijderd."
+
+#: includes/class-marker-review.php:165
+msgid "The records changed. Review the current summary before trying again."
+msgstr "De gegevens zijn gewijzigd. Bekijk het actuele overzicht en probeer het opnieuw."
+
+#: includes/class-marker-review.php:166
+msgid "Check the test address, retention holds and private key. No block was released."
+msgstr "Controleer het testadres, de bewaarblokkades en de privésleutel. Er is geen blokkering opgeheven."
+
+#: includes/class-marker-review.php:167
+msgid "The result could not be confirmed. Check Activity before trying again."
+msgstr "Het resultaat kon niet worden bevestigd. Controleer eerst Activiteit en probeer het daarna opnieuw."
+
+#: includes/class-marker-review.php:171
+#, php-format
+msgid "Blocked or removed records in this review: %d."
+msgstr "Aantal geblokkeerde of verwijderde gegevens in deze beoordeling: %d."
+
+#: includes/class-marker-review.php:172
+msgid "Last review (UTC)"
+msgstr "Laatste beoordeling (UTC)"
+
+#: includes/class-marker-review.php:174
+msgid "Enable the privacy journal in Activity to record a review."
+msgstr "Schakel het privacylogboek in bij Activiteit om een beoordeling vast te leggen."
+
+#: includes/class-marker-review.php:178
+msgid "Review these blocks at least once a year and whenever the set changes. If any block needs further investigation, leave the review open."
+msgstr "Beoordeel de blokkeringen minstens één keer per jaar en na elke wijziging. Laat de beoordeling open als je een blokkering nog moet onderzoeken."
+
+#: includes/class-marker-review.php:179 includes/class-privacy-admin.php:284
+msgid "Review subscribers"
+msgstr "Abonnees beoordelen"
+
+#: includes/class-marker-review.php:181
+msgid "I reviewed all current test blocks. Each is still needed to prevent re-import."
+msgstr "Ik heb alle huidige testblokkeringen beoordeeld. Ze zijn allemaal nog nodig om opnieuw importeren te voorkomen."
+
+#: includes/class-marker-review.php:182
+msgid "Record review"
+msgstr "Beoordeling vastleggen"
+
+#: includes/class-marker-review.php:185
+msgid "The review is up to date. No block expires automatically."
+msgstr "De beoordeling is actueel. Blokkeringen vervallen nooit automatisch."
+
+#: includes/class-marker-review.php:188
+msgid "Protect an older test block"
+msgstr "Een oudere testblokkering beveiligen"
+
+#: includes/class-marker-review.php:189
+msgid "Only use this for an erased test address you already know. Its block works without this step. The address is never saved again."
+msgstr "Gebruik dit alleen voor een gewist testadres dat je nog kent. De blokkering werkt ook zonder deze stap. Het adres wordt niet opnieuw opgeslagen."
+
+#: includes/class-marker-review.php:191
+msgid "Original test address"
+msgstr "Oorspronkelijk testadres"
+
+#: includes/class-marker-review.php:192
+msgid "I have a separate backup of the private key and the staging data. Replace the old test block with a keyed block."
+msgstr "Ik heb een aparte back-up van de privésleutel en de testgegevens. Vervang de oude testblokkering door een blokkering met een sleutel."
+
+#: includes/class-marker-review.php:193
+msgid "Protect test block"
+msgstr "Testblokkering beveiligen"
+
+#: includes/class-privacy-admin.php:65 includes/class-subscriber-admin.php:63
+msgid "Export cannot be downloaded securely."
+msgstr "Je kunt het exportbestand niet veilig downloaden."
+
+#: includes/class-privacy-admin.php:71
+msgid "Export could not be generated. Create another request if needed."
+msgstr "Het exportbestand kon niet worden gemaakt. Dien zo nodig een nieuw verzoek in."
+
+#: includes/class-privacy-admin.php:76
+msgid "This subscriber is now protected from erasure and unused-profile removal."
+msgstr "Deze abonnee is nu beschermd tegen gegevenswissing en het verwijderen van ongebruikte profielen."
+
+#: includes/class-privacy-admin.php:77
+msgid "Subscriber hold released. No records have been removed."
+msgstr "De bewaarblokkade voor deze abonnee is opgeheven. Er zijn geen gegevens verwijderd."
+
+#: includes/class-privacy-admin.php:78
+msgid "Individual hold storage is full. Use the site-wide retention hold if further preservation is needed."
+msgstr "De opslag voor individuele bewaarblokkades is vol. Gebruik zo nodig de bewaarblokkade voor de hele site om meer gegevens te beschermen."
+
+#: includes/class-privacy-admin.php:79
+msgid "Removal paused by an individual subscriber hold or unavailable hold storage."
+msgstr "Verwijdering is gepauzeerd door een individuele bewaarblokkade of doordat de opslag voor bewaarblokkades niet beschikbaar is."
+
+#: includes/class-privacy-admin.php:80
+msgid "Retention hold enabled. Erasure and the two removal tools are paused."
+msgstr "Bewaarblokkade ingeschakeld. Gegevenswissing en de twee andere verwijderfuncties zijn gepauzeerd."
+
+#: includes/class-privacy-admin.php:81
+msgid "Retention hold released. No records have been removed."
+msgstr "Bewaarblokkade opgeheven. Er zijn geen gegevens verwijderd."
+
+#: includes/class-privacy-admin.php:82
+msgid "Explicit confirmation is required to change the retention hold."
+msgstr "Bevestig uitdrukkelijk dat je de bewaarblokkade wilt wijzigen."
+
+#: includes/class-privacy-admin.php:84
+msgid "The retention hold changed. Review the current status before trying again."
+msgstr "De bewaarblokkade is gewijzigd. Controleer de huidige status voordat je het opnieuw probeert."
+
+#: includes/class-privacy-admin.php:85
+msgid "Hold change was not confirmed. Enable the privacy journal in Activity or check its storage and capacity before retrying."
+msgstr "De wijziging van de bewaarblokkade is niet bevestigd. Schakel het privacylogboek in via Activiteit of controleer de opslag en de beschikbare ruimte voordat je het opnieuw probeert."
+
+#: includes/class-privacy-admin.php:86
+msgid "Hold change outcome uncertain. Review the current hold status and Activity before retrying."
+msgstr "Het is onzeker of de bewaarblokkade is gewijzigd. Controleer de huidige status en kijk bij Activiteit voordat je het opnieuw probeert."
+
+#: includes/class-privacy-admin.php:87
+msgid "Retention hold status could not be confirmed. Do not remove records until reviewed."
+msgstr "De status van de bewaarblokkade kon niet worden bevestigd. Verwijder geen gegevens voordat je dit hebt gecontroleerd."
+
+#: includes/class-privacy-admin.php:89
+msgid "Reviewed unused test records removed. No associations, consent evidence, privacy requests or suppression records were removed."
+msgstr "De beoordeelde ongebruikte testgegevens zijn verwijderd. Lijstkoppelingen, toestemmingsbewijzen, privacyverzoeken en blokkeringen zijn behouden."
+
+#: includes/class-privacy-admin.php:90
+msgid "Privacy operation not completed: the privacy journal must be enabled and available. Open YT News → Activity. If the journal is already enabled, contact the site administrator before retrying."
+msgstr "De privacyactie is niet voltooid. Het privacylogboek moet ingeschakeld en beschikbaar zijn. Open YT News → Activiteit. Is het logboek al ingeschakeld? Neem dan contact op met de sitebeheerder voordat je het opnieuw probeert."
+
+#: includes/class-privacy-admin.php:91
+msgid "The cleanup candidates or review periods changed. Preview the current batch before trying again."
+msgstr "De te verwijderen gegevens of de beoordelingstermijnen zijn gewijzigd. Bekijk eerst de huidige selectie voordat je het opnieuw probeert."
+
+#: includes/class-privacy-admin.php:92
+msgid "Retention review periods are unreadable. Review Settings before removing unused test addresses."
+msgstr "De beoordelingstermijnen voor het bewaren van gegevens zijn niet leesbaar. Kijk bij Instellingen voordat je ongebruikte testadressen verwijdert."
+
+#: includes/class-privacy-admin.php:93
+msgid "Unused-record cleanup unavailable or storage inconsistent. No cleanup was confirmed."
+msgstr "Het opruimen van ongebruikte gegevens is niet beschikbaar of de opgeslagen gegevens zijn inconsistent. De opruiming is niet bevestigd."
+
+#: includes/class-privacy-admin.php:94
+msgid "Cleanup outcome uncertain. Review the current batch before trying again."
+msgstr "Het is onzeker of de gegevens zijn opgeruimd. Controleer de huidige selectie voordat je het opnieuw probeert."
+
+#: includes/class-privacy-admin.php:95
+msgid "Expired request-protection slots removed. Active limits and site admission history are unchanged."
+msgstr "Verlopen registraties voor aanvraagbeveiliging zijn verwijderd. De actieve limieten en de toelatingsgeschiedenis van de site zijn ongewijzigd."
+
+#: includes/class-privacy-admin.php:96
+msgid "Request-protection storage unavailable or inconsistent. No cleanup was confirmed."
+msgstr "De opslag voor aanvraagbeveiliging is niet beschikbaar of inconsistent. De opruiming is niet bevestigd."
+
+#: includes/class-privacy-admin.php:97
+msgid "Request protection is busy. Review the current count before trying again."
+msgstr "De aanvraagbeveiliging is bezig. Controleer het huidige aantal voordat je het opnieuw probeert."
+
+#: includes/class-privacy-admin.php:98
+msgid "Request-protection cleanup outcome uncertain. Review the current count before trying again."
+msgstr "Het is onzeker of de gegevens voor aanvraagbeveiliging zijn opgeruimd. Controleer het huidige aantal voordat je het opnieuw probeert."
+
+#: includes/class-privacy-admin.php:99
+msgid "No expired requests needed cleanup."
+msgstr "Er waren geen verlopen verzoeken om op te ruimen."
+
+#: includes/class-privacy-admin.php:100
+msgid "Expired consent requests closed and their temporary token references cleared. Consent history is unchanged."
+msgstr "Verlopen toestemmingsaanvragen zijn gesloten en de tijdelijke verwijzingen naar codes zijn verwijderd. De toestemmingsgeschiedenis is ongewijzigd."
+
+#: includes/class-privacy-admin.php:101
+msgid "Expired requests closed and temporary identity references cleared. The remaining count is shown below."
+msgstr "Verlopen verzoeken zijn gesloten en tijdelijke identiteitsverwijzingen zijn verwijderd. Hieronder zie je hoeveel verzoeken er nog over zijn."
+
+#: includes/class-privacy-admin.php:102
+msgid "Erasure request created. Verify the test identity to continue."
+msgstr "Verzoek om gegevenswissing aangemaakt. Verifieer de testidentiteit om door te gaan."
+
+#: includes/class-privacy-admin.php:103
+msgid "Test identity reviewed. You may now review and confirm permanent removal."
+msgstr "Testidentiteit gecontroleerd. Je kunt de definitieve verwijdering nu beoordelen en bevestigen."
+
+#: includes/class-privacy-admin.php:104
+msgid "Only blocked synthetic subscribers can be erased. Block this test address first."
+msgstr "Je kunt alleen de gegevens van geblokkeerde testabonnees wissen. Blokkeer eerst dit testadres."
+
+#: includes/class-privacy-admin.php:105
+msgid "Removal is limited to blocked synthetic addresses ending in .invalid."
+msgstr "Je kunt alleen geblokkeerde testadressen verwijderen die eindigen op .invalid."
+
+#: includes/class-privacy-admin.php:106
+msgid "Removal was not confirmed. Inspect the subscriber and request before retrying."
+msgstr "De verwijdering is niet bevestigd. Controleer de abonnee en het verzoek voordat je het opnieuw probeert."
+
+#: includes/class-privacy-admin.php:107
+msgid "Removal outcome uncertain. Return to the subscriber and review its status before retrying."
+msgstr "Het is onzeker of de gegevens zijn verwijderd. Ga terug naar de abonnee en controleer de status voordat je het opnieuw probeert."
+
+#: includes/class-privacy-admin.php:108
+msgid "Protected suppression key unavailable. Removal is blocked. Do not reset the key."
+msgstr "De beveiligde blokkeringssleutel is niet beschikbaar. Verwijdering is geblokkeerd. Stel de sleutel niet opnieuw in."
+
+#: includes/class-privacy-admin.php:109
+msgid "Another protection operation is running. Review the current subscriber before trying again."
+msgstr "Er loopt al een andere beveiligingsactie. Controleer de huidige abonnee voordat je het opnieuw probeert."
+
+#: includes/class-privacy-admin.php:110
+msgid "Removal unavailable or explicit confirmation missing. Review the current subscriber and request."
+msgstr "Verwijdering is niet beschikbaar of de uitdrukkelijke bevestiging ontbreekt. Controleer de huidige abonnee en het verzoek."
+
+#: includes/class-privacy-admin.php:111
+msgid "Correction request created. Verify the test identity to continue."
+msgstr "Correctieverzoek aangemaakt. Verifieer de testidentiteit om door te gaan."
+
+#: includes/class-privacy-admin.php:112
+msgid "Test identity reviewed. Enter the corrected address below."
+msgstr "Testidentiteit gecontroleerd. Voer hieronder het juiste adres in."
+
+#: includes/class-privacy-admin.php:113
+msgid "Only unverified test subscribers can be corrected; blocked or review-required addresses cannot be reactivated."
+msgstr "Je kunt alleen niet-geverifieerde testabonnees corrigeren. Geblokkeerde adressen en adressen die je nog moet beoordelen, kun je niet opnieuw activeren."
+
+#: includes/class-privacy-admin.php:114
+msgid "Enter a valid test email ending in .invalid."
+msgstr "Voer een geldig testadres in dat eindigt op .invalid."
+
+#: includes/class-privacy-admin.php:115
+msgid "That address is already recorded or blocked. Use a different test address. Nothing was changed."
+msgstr "Dit adres is al geregistreerd of geblokkeerd. Gebruik een ander testadres. Er is niets gewijzigd."
+
+#: includes/class-privacy-admin.php:116
+msgid "Correction could not be completed. Check the original subscriber before retrying."
+msgstr "De correctie kon niet worden voltooid. Controleer de oorspronkelijke abonnee voordat je het opnieuw probeert."
+
+#: includes/class-privacy-admin.php:117
+msgid "Privacy request storage enabled."
+msgstr "Opslag voor privacyverzoeken ingeschakeld."
+
+#: includes/class-privacy-admin.php:118
+msgid "Export request recorded. Verify the test identity to enable download."
+msgstr "Exportverzoek vastgelegd. Verifieer de testidentiteit om de download beschikbaar te maken."
+
+#: includes/class-privacy-admin.php:119
+msgid "Test identity review recorded. One private download is available for 24 hours."
+msgstr "Controle van de testidentiteit vastgelegd. Je kunt het privébestand binnen 24 uur één keer downloaden."
+
+#: includes/class-privacy-admin.php:120
+msgid "Request cancelled."
+msgstr "Verzoek geannuleerd."
+
+#: includes/class-privacy-admin.php:121
+msgid "Privacy request storage unavailable. Do not reset existing tables."
+msgstr "De opslag voor privacyverzoeken is niet beschikbaar. Stel bestaande tabellen niet opnieuw in."
+
+#: includes/class-privacy-admin.php:122
+msgid "Select a synthetic subscriber that has not been erased."
+msgstr "Kies een testabonnee van wie de gegevens nog niet zijn gewist."
+
+#: includes/class-privacy-admin.php:123
+msgid "Explicit test identity verification is required."
+msgstr "Bevestig uitdrukkelijk dat je de testidentiteit hebt gecontroleerd."
+
+#: includes/class-privacy-admin.php:124
+msgid "Request expired, used, cancelled, changed or belongs to another administrator."
+msgstr "Het verzoek is verlopen, gebruikt, geannuleerd of gewijzigd, of hoort bij een andere beheerder."
+
+#: includes/class-privacy-admin.php:125
+msgid "Export unavailable; one-time access was consumed. Create a new request only if needed."
+msgstr "Het exportbestand is niet beschikbaar. De eenmalige toegang is verbruikt. Dien alleen zo nodig een nieuw verzoek in."
+
+#: includes/class-privacy-admin.php:126
+msgid "Write outcome uncertain. Inspect requests before retrying."
+msgstr "Het is onzeker of de gegevens zijn opgeslagen. Controleer de verzoeken voordat je het opnieuw probeert."
+
+#: includes/class-privacy-admin.php:127
+msgid "This test subscriber has reached the stored request limit."
+msgstr "Het maximumaantal opgeslagen verzoeken voor deze testabonnee is bereikt."
+
+#: includes/class-privacy-admin.php:128
+msgid "Privacy request could not be completed."
+msgstr "Het privacyverzoek kon niet worden voltooid."
+
+#: includes/class-privacy-admin.php:132
+msgid "Development only. Test identity review does not verify a real person. No public links or email."
+msgstr "Alleen voor ontwikkeling. De controle van een testidentiteit verifieert geen echte persoon. Er worden geen openbare links gemaakt of e-mails verzonden."
+
+#: includes/class-privacy-admin.php:136
+msgid "Retention hold active or unavailable. Test erasure, unused-profile removal and journal removal are paused."
+msgstr "De bewaarblokkade is actief of de status is onbekend. Het wissen van testgegevens en het verwijderen van ongebruikte profielen en logboekregels zijn gepauzeerd."
+
+#: includes/class-privacy-admin.php:139
+msgid "Hold changes, email correction, test erasure and unused-profile removal require the privacy journal."
+msgstr "Je hebt het privacylogboek nodig om bewaarblokkades te wijzigen, e-mailadressen te corrigeren, testgegevens te wissen en ongebruikte profielen te verwijderen."
+
+#: includes/class-privacy-admin.php:141
+msgid "Ask the site administrator to enable it."
+msgstr "Vraag de sitebeheerder om het in te schakelen."
+
+#: includes/class-privacy-admin.php:151
+msgid "Enable privacy requests"
+msgstr "Privacyverzoeken inschakelen"
+
+#: includes/class-privacy-admin.php:153
+msgid "Create data export request"
+msgstr "Gegevensexport aanvragen"
+
+#: includes/class-privacy-admin.php:155
+msgid "Correct email address"
+msgstr "E-mailadres corrigeren"
+
+#: includes/class-privacy-admin.php:155
+msgid "Create a new unverified test subscriber with the corrected address. The old address is blocked, and no mailing lists or consent are transferred."
+msgstr "Maak een nieuwe, niet-geverifieerde testabonnee aan met het juiste adres. Het oude adres wordt geblokkeerd. Mailinglijsten en toestemming worden niet overgedragen."
+
+#: includes/class-privacy-admin.php:156
+msgid "Create correction request"
+msgstr "Correctieverzoek aanmaken"
+
+#: includes/class-privacy-admin.php:160
+msgid "Erase test subscriber"
+msgstr "Gegevens van testabonnee wissen"
+
+#: includes/class-privacy-admin.php:160
+msgid "Create an erasure request, review the simulated identity, then explicitly confirm permanent removal. The matching suppression marker and minimal privacy request history remain."
+msgstr "Maak een verzoek om gegevenswissing aan, controleer de testidentiteit en bevestig daarna uitdrukkelijk de definitieve verwijdering. De bijbehorende blokkeringsmarkering en een beperkte verzoekgeschiedenis blijven bewaard."
+
+#: includes/class-privacy-admin.php:162
+msgid "Protected suppression key is not ready. Removal remains blocked."
+msgstr "De beveiligde blokkeringssleutel is nog niet klaar voor gebruik. Verwijdering blijft geblokkeerd."
+
+#: includes/class-privacy-admin.php:162
+msgid "Review re-import protection"
+msgstr "Beveiliging tegen opnieuw importeren controleren"
+
+#: includes/class-privacy-admin.php:164
+msgid "Create erasure request"
+msgstr "Verzoek om gegevenswissing aanmaken"
+
+#: includes/class-privacy-admin.php:166
+msgid "No privacy requests yet."
+msgstr "Er zijn nog geen privacyverzoeken."
+
+#: includes/class-privacy-admin.php:167
+msgid "Privacy request history"
+msgstr "Geschiedenis van privacyverzoeken"
+
+#: includes/class-privacy-admin.php:167
+msgid "Request"
+msgstr "Verzoek"
+
+#: includes/class-privacy-admin.php:167
+msgid "Created (UTC)"
+msgstr "Aangemaakt (UTC)"
+
+#: includes/class-privacy-admin.php:167
+msgid "Expires (UTC)"
+msgstr "Verloopt (UTC)"
+
+#: includes/class-privacy-admin.php:168
+msgid "Awaiting test identity review"
+msgstr "Wacht op controle van de testidentiteit"
+
+#: includes/class-privacy-admin.php:168
+msgid "Ready to download"
+msgstr "Klaar om te downloaden"
+
+#: includes/class-privacy-admin.php:168
+msgid "Download authorization consumed"
+msgstr "Eenmalige downloadtoegang gebruikt"
+
+#: includes/class-privacy-admin.php:173
+msgid "Ready to correct"
+msgstr "Klaar voor correctie"
+
+#: includes/class-privacy-admin.php:175
+msgid "Ready to erase"
+msgstr "Klaar voor gegevenswissing"
+
+#: includes/class-privacy-admin.php:179
+msgid "Email correction"
+msgstr "Correctie van e-mailadres"
+
+#: includes/class-privacy-admin.php:179
+msgid "Test erasure"
+msgstr "Wissen van testgegevens"
+
+#: includes/class-privacy-admin.php:179
+msgid "Data export"
+msgstr "Gegevensexport"
+
+#: includes/class-privacy-admin.php:179
+msgid "Unknown"
+msgstr "Onbekend"
+
+#: includes/class-privacy-admin.php:184
+msgid "I confirm simulated verification of this test identity."
+msgstr "Ik bevestig dat ik de verificatie van deze testidentiteit heb gesimuleerd."
+
+#: includes/class-privacy-admin.php:184
+msgid "Verify test request"
+msgstr "Testverzoek verifiëren"
+
+#: includes/class-privacy-admin.php:186
+msgid "Corrected test email"
+msgstr "Gecorrigeerd testadres"
+
+#: includes/class-privacy-admin.php:186
+msgid "Block the old address and create a new unverified subscriber."
+msgstr "Blokkeer het oude adres en maak een nieuwe, niet-geverifieerde abonnee aan."
+
+#: includes/class-privacy-admin.php:186
+msgid "Apply correction"
+msgstr "Correctie toepassen"
+
+#: includes/class-privacy-admin.php:190
+msgid "This permanently removes the test address, original timestamps, associations and test consent history. A keyed suppression marker and minimal request history remain. Keep the private key separately backed up; do not downgrade."
+msgstr "Het testadres, de oorspronkelijke tijdstempels, de lijstkoppelingen en de geschiedenis van de testtoestemming worden definitief verwijderd. Een blokkeringsmarkering op basis van een sleutel en een beperkte verzoekgeschiedenis blijven bewaard. Bewaar een aparte back-up van de privésleutel. Installeer geen oudere versie."
+
+#: includes/class-privacy-admin.php:190
+msgid "I confirm permanent removal of this blocked test subscriber."
+msgstr "Ik bevestig dat de gegevens van deze geblokkeerde testabonnee definitief mogen worden verwijderd."
+
+#: includes/class-privacy-admin.php:191
+msgid "Permanently erase test data"
+msgstr "Testgegevens definitief wissen"
+
+#: includes/class-privacy-admin.php:192
+msgid "Removal blocked until protected suppression is ready."
+msgstr "Verwijdering is geblokkeerd totdat de beveiligde blokkering klaar is voor gebruik."
+
+#: includes/class-privacy-admin.php:194
+msgid "Download private JSON (once)"
+msgstr "Privébestand downloaden (JSON, eenmalig)"
+
+#: includes/class-privacy-admin.php:197
+msgid "Cancel request"
+msgstr "Verzoek annuleren"
+
+#: includes/class-privacy-admin.php:205
+msgid "Subscriber retention hold"
+msgstr "Bewaarblokkade voor abonnee"
+
+#: includes/class-privacy-admin.php:206
+msgid "Prevent erasure or unused-profile removal of this test record. Other subscribers and journal retention are governed separately."
+msgstr "Voorkom dat de gegevens van deze testabonnee worden gewist of dat het profiel als ongebruikt wordt verwijderd. Voor andere abonnees en het bewaren van logboekregels gelden aparte instellingen."
+
+#: includes/class-privacy-admin.php:207 includes/class-privacy-admin.php:224
+msgid "Unavailable — removal paused"
+msgstr "Niet beschikbaar — verwijdering gepauzeerd"
+
+#: includes/class-privacy-admin.php:207 includes/class-privacy-admin.php:224
+msgid "Active — removal paused"
+msgstr "Actief — verwijdering gepauzeerd"
+
+#: includes/class-privacy-admin.php:207 includes/class-privacy-admin.php:224
+msgid "Inactive"
+msgstr "Inactief"
+
+#: includes/class-privacy-admin.php:211
+msgid "I confirm there is no remaining preservation reason for this subscriber hold."
+msgstr "Ik bevestig dat er geen reden meer is om de bewaarblokkade voor deze abonnee te handhaven."
+
+#: includes/class-privacy-admin.php:211
+msgid "Preserve this synthetic subscriber until the hold is released."
+msgstr "Bewaar de gegevens van deze testabonnee totdat de bewaarblokkade wordt opgeheven."
+
+#: includes/class-privacy-admin.php:212
+msgid "Release subscriber hold"
+msgstr "Bewaarblokkade voor abonnee opheffen"
+
+#: includes/class-privacy-admin.php:212
+msgid "Enable subscriber hold"
+msgstr "Bewaarblokkade voor abonnee inschakelen"
+
+#: includes/class-privacy-admin.php:220
+msgid "Retention hold"
+msgstr "Bewaarblokkade"
+
+#: includes/class-privacy-admin.php:221
+msgid "Pause test erasure, unused-profile removal and old journal entry removal across this site. Expired token and request-protection cleanup, suppression and normal administration remain available."
+msgstr "Pauzeer voor de hele site het wissen van testgegevens en het verwijderen van ongebruikte profielen en oude logboekregels. Je kunt verlopen codes en beveiligingsregistraties blijven opruimen, adressen blijven blokkeren en de site gewoon blijven beheren."
+
+#: includes/class-privacy-admin.php:222
+#, php-format
+msgid "Individual subscriber holds: %s"
+msgstr "Individuele bewaarblokkades voor abonnees (%s)"
+
+#: includes/class-privacy-admin.php:222
+msgid "Individual subscriber hold storage unavailable. Subscriber removal is paused."
+msgstr "De opslag voor individuele bewaarblokkades is niet beschikbaar. Het verwijderen van abonnees is gepauzeerd."
+
+#: includes/class-privacy-admin.php:229
+msgid "I confirm there is no remaining preservation reason for this test hold."
+msgstr "Ik bevestig dat er geen reden meer is om deze bewaarblokkade voor de test te handhaven."
+
+#: includes/class-privacy-admin.php:229
+msgid "Pause the three removal operations until this hold is released."
+msgstr "Pauzeer de drie verwijderacties totdat deze bewaarblokkade wordt opgeheven."
+
+#: includes/class-privacy-admin.php:230
+msgid "Release retention hold"
+msgstr "Bewaarblokkade opheffen"
+
+#: includes/class-privacy-admin.php:230
+msgid "Enable retention hold"
+msgstr "Bewaarblokkade inschakelen"
+
+#: includes/class-privacy-admin.php:236
+msgid "Subscriber privacy"
+msgstr "Privacy van abonnees"
+
+#: includes/class-privacy-admin.php:236
+msgid "Choose a subscriber to export their data or manage removal."
+msgstr "Kies een abonnee om de gegevens te exporteren of de verwijdering te beheren."
+
+#: includes/class-privacy-admin.php:236
+msgid "Choose a subscriber"
+msgstr "Kies een abonnee"
+
+#: includes/class-privacy-admin.php:239
+msgid "Expired privacy requests"
+msgstr "Verlopen privacyverzoeken"
+
+#: includes/class-privacy-admin.php:239
+msgid "Close requests that are past their deadline and clear their temporary identity references. Request history, subscribers, mailing lists and suppression protection are kept."
+msgstr "Sluit verzoeken waarvan de termijn is verstreken en verwijder de tijdelijke identiteitsverwijzingen. De verzoekgeschiedenis, abonnees, mailinglijsten en bescherming tegen herimport blijven behouden."
+
+#: includes/class-privacy-admin.php:241
+msgid "No privacy request storage has been initialized yet."
+msgstr "De opslag voor privacyverzoeken is nog niet ingesteld."
+
+#: includes/class-privacy-admin.php:247
+#, php-format
+msgid "%s expired request waiting for cleanup"
+msgid_plural "%s expired requests waiting for cleanup"
+msgstr[0] "%s verlopen verzoek wacht op opschoning"
+msgstr[1] "%s verlopen verzoeken wachten op opschoning"
+
+#: includes/class-privacy-admin.php:248
+msgid "Clean up expired requests"
+msgstr "Verlopen verzoeken opruimen"
+
+#: includes/class-privacy-admin.php:248
+msgid "Up to 100 requests per operation."
+msgstr "Maximaal 100 verzoeken per keer."
+
+#: includes/class-privacy-admin.php:249 includes/class-privacy-admin.php:258 includes/class-privacy-admin.php:266
+msgid "Nothing to clean up."
+msgstr "Er valt niets op te ruimen."
+
+#: includes/class-privacy-admin.php:252
+msgid "Expired consent requests"
+msgstr "Verlopen toestemmingsaanvragen"
+
+#: includes/class-privacy-admin.php:252
+msgid "Clear expired test confirmation tokens. Existing consent history and request limits remain unchanged."
+msgstr "Verwijder verlopen bevestigingscodes voor tests. De toestemmingsgeschiedenis en aanvraaglimieten blijven ongewijzigd."
+
+#: includes/class-privacy-admin.php:256
+#, php-format
+msgid "%s expired consent request waiting for cleanup"
+msgid_plural "%s expired consent requests waiting for cleanup"
+msgstr[0] "%s verlopen toestemmingsaanvraag wacht op opschoning"
+msgstr[1] "%s verlopen toestemmingsaanvragen wachten op opschoning"
+
+#: includes/class-privacy-admin.php:257
+msgid "Clean up expired consent requests"
+msgstr "Verlopen toestemmingsaanvragen opruimen"
+
+#: includes/class-privacy-admin.php:257
+msgid "Up to 100 requests per consent store per operation."
+msgstr "Per keer maximaal 100 aanvragen uit elke opslag voor toestemmingsgegevens."
+
+#: includes/class-privacy-admin.php:260
+msgid "Expired request-protection records"
+msgstr "Verlopen registraties voor aanvraagbeveiliging"
+
+#: includes/class-privacy-admin.php:260
+msgid "Remove expired short-lived risk slots only. Recent request attempts and site-wide admission limits are preserved."
+msgstr "Verwijder alleen verlopen tijdelijke risicoregistraties. Recente aanvraagpogingen en toelatingslimieten voor de hele site blijven behouden."
+
+#: includes/class-privacy-admin.php:264
+#, php-format
+msgid "%s expired slot"
+msgid_plural "%s expired slots"
+msgstr[0] "%s verlopen registratie"
+msgstr[1] "%s verlopen registraties"
+
+#: includes/class-privacy-admin.php:265
+msgid "Clean up expired risk slots"
+msgstr "Verlopen risicoregistraties opruimen"
+
+#: includes/class-privacy-admin.php:265
+msgid "Up to 64 expired slots per operation."
+msgstr "Maximaal 64 verlopen registraties per keer."
+
+#: includes/class-privacy-admin.php:268
+msgid "Retention review"
+msgstr "Bewaartermijnen beoordelen"
+
+#: includes/class-privacy-admin.php:268
+msgid "These age-based counts flag records for review, not automatic deletion. Review the reason for keeping data before removing it. Suppression must never be cleared simply because a record is old."
+msgstr "De aantallen per ouderdom laten zien welke gegevens je moet beoordelen. Er wordt niets automatisch verwijderd. Ga na waarom de gegevens worden bewaard voordat je ze verwijdert. Hef een blokkering nooit alleen vanwege de ouderdom van een registratie op."
+
+#: includes/class-privacy-admin.php:272
+msgid "Review category"
+msgstr "Te beoordelen categorie"
+
+#: includes/class-privacy-admin.php:274
+#, php-format
+msgid "Unverified test addresses unchanged for %d days"
+msgstr "Niet-geverifieerde testadressen die al %d dagen ongewijzigd zijn"
+
+#: includes/class-privacy-admin.php:275
+#, php-format
+msgid "Suppressed or removed records not updated for %d months"
+msgstr "Geblokkeerde of verwijderde gegevens die al %d maanden ongewijzigd zijn"
+
+#: includes/class-privacy-admin.php:276
+#, php-format
+msgid "Closed privacy requests older than %d months"
+msgstr "Gesloten privacyverzoeken die ouder zijn dan %d maanden"
+
+#: includes/class-privacy-admin.php:277
+#, php-format
+msgid "Recorded test withdrawal events older than %d months"
+msgstr "Geregistreerde intrekkingen van testtoestemming die ouder zijn dan %d maanden"
+
+#: includes/class-privacy-admin.php:282
+msgid "These timestamps are not a record of an annual review or a determination that retention is unnecessary. No records are altered."
+msgstr "Deze tijdstempels tonen niet aan dat er een jaarlijkse beoordeling heeft plaatsgevonden of dat bewaren niet meer nodig is. Er worden geen gegevens gewijzigd."
+
+#: includes/class-privacy-admin.php:285
+msgid "Change review periods"
+msgstr "Beoordelingstermijnen wijzigen"
+
+#: includes/class-privacy-admin.php:287
+msgid "Unused test addresses"
+msgstr "Ongebruikte testadressen"
+
+#: includes/class-privacy-admin.php:287
+msgid "Review a batch of up to 25 unverified .invalid addresses unchanged for at least the configured review period and with no list associations, consent or privacy request history. Blocked, removed, review-required and individually held addresses are excluded."
+msgstr "Bekijk maximaal 25 niet-geverifieerde .invalid-adressen die minstens de ingestelde beoordelingstermijn ongewijzigd zijn en geen lijstkoppelingen, toestemmingsgeschiedenis of eerdere privacyverzoeken hebben. Geblokkeerde en verwijderde adressen, adressen die je nog moet beoordelen en adressen met een individuele bewaarblokkade zijn uitgesloten."
+
+#: includes/class-privacy-admin.php:292
+#, php-format
+msgid "%s unused test record in this batch"
+msgid_plural "%s unused test records in this batch"
+msgstr[0] "%s ongebruikt testprofiel in deze selectie"
+msgstr[1] "%s ongebruikte testprofielen in deze selectie"
+
+#: includes/class-privacy-admin.php:293
+#, php-format
+msgid "Current age threshold: %d days."
+msgstr "Gegevens komen na %d dagen in aanmerking."
+
+#: includes/class-privacy-admin.php:295
+msgid "Test address"
+msgstr "Testadres"
+
+#: includes/class-privacy-admin.php:295
+msgid "Last updated (UTC)"
+msgstr "Laatst bijgewerkt (UTC)"
+
+#: includes/class-privacy-admin.php:298
+msgid "This permanently removes the selected unused profiles, without creating suppression markers. A later explicit add can create a fresh unverified record. Nothing else is deleted."
+msgstr "De geselecteerde ongebruikte profielen worden definitief verwijderd zonder blokkeringsmarkeringen aan te maken. Als je een adres later uitdrukkelijk opnieuw toevoegt, ontstaat er een nieuwe, niet-geverifieerde registratie. Er wordt niets anders verwijderd."
+
+#: includes/class-privacy-admin.php:300
+msgid "I confirm these unused synthetic records are no longer needed and may be removed."
+msgstr "Ik bevestig dat deze ongebruikte testgegevens niet meer nodig zijn en mogen worden verwijderd."
+
+#: includes/class-privacy-admin.php:301
+msgid "Remove reviewed unused test records"
+msgstr "Beoordeelde ongebruikte testgegevens verwijderen"
+
+#: includes/class-privacy-admin.php:305
+msgid "Preview unused test records"
+msgstr "Voorbeeld van ongebruikte testgegevens bekijken"
+
+#: includes/class-privacy-requests.php:11
+msgid "Privacy request operation not completed."
+msgstr "De actie voor het privacyverzoek is niet voltooid."
+
+#: includes/class-purpose-import-admin.php:32
+msgid "Invalid list or version."
+msgstr "Ongeldige lijst of versie."
+
+#: includes/class-purpose-import-admin.php:38
+msgid "Consent-purpose storage initialized."
+msgstr "Opslag voor toestemmingsdoeleinden ingesteld."
+
+#: includes/class-purpose-import-admin.php:39
+msgid "Notice version saved. No subscriber consent was granted."
+msgstr "Versie van de toestemmingstekst opgeslagen. Geen enkele abonnee heeft hiermee toestemming gegeven."
+
+#: includes/class-purpose-import-admin.php:40
+msgid "Notice changed since this page was opened. Review the current version."
+msgstr "De toestemmingstekst is gewijzigd sinds je deze pagina opende. Bekijk de huidige versie."
+
+#: includes/class-purpose-import-admin.php:41
+msgid "Enter a plain-text notice, controller name and supported language."
+msgstr "Voer de toestemmingstekst als platte tekst in, vul de naam van de verwerkingsverantwoordelijke in en kies een ondersteunde taal."
+
+#: includes/class-purpose-import-admin.php:42
+msgid "CSV must have one column headed email."
+msgstr "Het CSV-bestand moet één kolom hebben met de kolomnaam email."
+
+#: includes/class-purpose-import-admin.php:43
+msgid "Upload a CSV file no larger than 64 KiB."
+msgstr "Upload een CSV-bestand van maximaal 64 KiB."
+
+#: includes/class-purpose-import-admin.php:44
+msgid "CSV exceeds 100 data rows. Nothing imported."
+msgstr "Het CSV-bestand bevat meer dan 100 gegevensrijen. Er is niets geïmporteerd."
+
+#: includes/class-purpose-import-admin.php:45
+msgid "CSV contains no data rows."
+msgstr "Het CSV-bestand bevat geen gegevensrijen."
+
+#: includes/class-purpose-import-admin.php:46
+msgid "Preview invalid or expired. Upload again."
+msgstr "Het voorbeeld is ongeldig of verlopen. Upload het bestand opnieuw."
+
+#: includes/class-purpose-import-admin.php:47
+msgid "List archived or notice version changed. Nothing further imported."
+msgstr "De lijst is gearchiveerd of de versie van de toestemmingstekst is gewijzigd. Er zijn geen verdere gegevens geïmporteerd."
+
+#: includes/class-purpose-import-admin.php:50
+msgid "Operation not confirmed. Inspect current state before retrying."
+msgstr "De actie is niet bevestigd. Controleer de huidige status voordat je het opnieuw probeert."
+
+#: includes/class-purpose-import-admin.php:59
+msgid "Ready to import"
+msgstr "Klaar om te importeren"
+
+#: includes/class-purpose-import-admin.php:59
+msgid "Imported — unverified"
+msgstr "Geïmporteerd — nog niet geverifieerd"
+
+#: includes/class-purpose-import-admin.php:59
+msgid "Already exists — unchanged"
+msgstr "Bestaat al — ongewijzigd"
+
+#: includes/class-purpose-import-admin.php:59
+msgid "Duplicate in file"
+msgstr "Dubbel in bestand"
+
+#: includes/class-purpose-import-admin.php:59
+msgid "Invalid address or row"
+msgstr "Ongeldig adres of ongeldige rij"
+
+#: includes/class-purpose-import-admin.php:59
+msgid "Skipped — staging accepts .invalid addresses only"
+msgstr "Overgeslagen — de testomgeving accepteert alleen adressen die eindigen op .invalid"
+
+#: includes/class-purpose-import-admin.php:59
+msgid "Case conflict — skipped"
+msgstr "Verschil in hoofdletters — overgeslagen"
+
+#: includes/class-purpose-import-admin.php:59
+msgid "Globally suppressed — unchanged"
+msgstr "Geblokkeerd voor alle lijsten — ongewijzigd"
+
+#: includes/class-purpose-import-admin.php:59
+msgid "Blocked — unchanged"
+msgstr "Geblokkeerd — ongewijzigd"
+
+#: includes/class-purpose-import-admin.php:59
+msgid "Write/read failed"
+msgstr "Schrijven of lezen mislukt"
+
+#: includes/class-purpose-import-admin.php:59
+msgid "Outcome uncertain — inspect records"
+msgstr "Resultaat onzeker — controleer de gegevens"
+
+#: includes/class-purpose-import-admin.php:59
+msgid "Not processed after a blocked or uncertain write"
+msgstr "Niet verwerkt omdat het opslaan is geblokkeerd of het resultaat onzeker is"
+
+#: includes/class-purpose-import-admin.php:63
+msgid "CSV row"
+msgstr "CSV-rij"
+
+#: includes/class-purpose-import-admin.php:63
+msgid "Outcome"
+msgstr "Resultaat"
+
+#: includes/class-purpose-import-admin.php:63
+msgid "New address"
+msgstr "Nieuw adres"
+
+#: includes/class-purpose-import-admin.php:70
+msgid "Staging only. Use synthetic addresses. A notice or import does not grant consent. No email will be sent."
+msgstr "Alleen voor de testomgeving. Gebruik fictieve adressen. Een toestemmingstekst of import geldt niet als toestemming. Er wordt geen e-mail verzonden."
+
+#: includes/class-purpose-import-admin.php:74
+msgid "Consent-purpose storage is not ready."
+msgstr "De opslag voor toestemmingsdoeleinden is nog niet klaar."
+
+#: includes/class-purpose-import-admin.php:75
+msgid "Initialize consent-purpose storage"
+msgstr "Opslag voor toestemmingsdoeleinden instellen"
+
+#: includes/class-purpose-import-admin.php:76
+msgid "Check Subscriber and Overview readiness; report the diagnostic. Do not reset storage."
+msgstr "Controleer bij Abonnees en Overzicht of alles klaar is en geef de diagnose door. Stel de opslag niet opnieuw in."
+
+#: includes/class-purpose-import-admin.php:87
+msgid "Import preview — list"
+msgstr "Importvoorbeeld — lijst"
+
+#: includes/class-purpose-import-admin.php:88
+msgid "Nothing has been written. Only new rows can be imported. Preview expires in 30 minutes."
+msgstr "Er is nog niets opgeslagen. Je kunt alleen nieuwe rijen importeren. Het voorbeeld verloopt over 30 minuten."
+
+#: includes/class-purpose-import-admin.php:90
+msgid "Confirm import of new unverified subscribers"
+msgstr "Import van nieuwe, ongeverifieerde abonnees bevestigen"
+
+#: includes/class-purpose-import-admin.php:92
+msgid "Cancel / return"
+msgstr "Annuleren en teruggaan"
+
+#: includes/class-purpose-import-admin.php:97
+msgid "Import results"
+msgstr "Importresultaten"
+
+#: includes/class-purpose-import-admin.php:97
+msgid "Imported records are unverified and pending. No existing records were changed; no consent or email was created."
+msgstr "De geïmporteerde abonnees zijn nog niet geverifieerd en wachten op bevestiging. Bestaande gegevens zijn ongewijzigd. Er is geen toestemming vastgelegd en geen e-mail aangemaakt."
+
+#: includes/class-purpose-import-admin.php:98
+msgid "Invalid operation."
+msgstr "Ongeldige bewerking."
+
+#: includes/class-purpose-import-admin.php:102
+msgid "Create an active mailing list first."
+msgstr "Maak eerst een actieve mailinglijst aan."
+
+#: includes/class-purpose-import-admin.php:105 includes/class-subscriber-admin.php:178
+msgid "Mailing list"
+msgstr "Mailinglijst"
+
+#: includes/class-purpose-import-admin.php:107
+msgid "Open list"
+msgstr "Lijst openen"
+
+#: includes/class-purpose-import-admin.php:108
+msgid "Select an available active list."
+msgstr "Selecteer een beschikbare actieve lijst."
+
+#: includes/class-purpose-import-admin.php:110
+msgid "Consent purpose notice"
+msgstr "Toestemmingstekst voor dit doel"
+
+#: includes/class-purpose-import-admin.php:110
+msgid "Current version:"
+msgstr "Huidige versie:"
+
+#: includes/class-purpose-import-admin.php:110
+msgid "No notice yet."
+msgstr "Er is nog geen toestemmingstekst."
+
+#: includes/class-purpose-import-admin.php:113
+#, php-format
+msgid "I agree to receive the %s newsletter by email. I can unsubscribe at any time using the link included in each newsletter."
+msgstr "Ik ga ermee akkoord dat ik de nieuwsbrief van %s per e-mail ontvang. Ik kan me op elk moment afmelden via de link in elke nieuwsbrief."
+
+#: includes/class-purpose-import-admin.php:113
+msgid "I agree to receive the newsletter by email. I can unsubscribe at any time using the link included in each newsletter."
+msgstr "Ik ga ermee akkoord dat ik de nieuwsbrief per e-mail ontvang. Ik kan me op elk moment afmelden via de link in elke nieuwsbrief."
+
+#: includes/class-purpose-import-admin.php:114
+msgid "Suggested starting text; adapt it to this list before saving."
+msgstr "Dit is een voorbeeldtekst. Pas de tekst aan deze lijst aan voordat je hem opslaat."
+
+#: includes/class-purpose-import-admin.php:116
+msgid "Controller name"
+msgstr "Naam van de verwerkingsverantwoordelijke"
+
+#: includes/class-purpose-import-admin.php:117
+msgid "Purpose and consent notice (plain text)"
+msgstr "Doel en toestemmingstekst (platte tekst)"
+
+#: includes/class-purpose-import-admin.php:118
+msgid "Language"
+msgstr "Taal"
+
+#: includes/class-purpose-import-admin.php:119
+msgid "Save notice version"
+msgstr "Versie van de toestemmingstekst opslaan"
+
+#: includes/class-purpose-import-admin.php:121
+msgid "Published notice history"
+msgstr "Gepubliceerde versies van de toestemmingstekst"
+
+#: includes/class-purpose-import-admin.php:121
+msgid "Read-only, latest 100 versions. These are notice texts, not proof of subscriber consent."
+msgstr "Je kunt de laatste 100 versies hier bekijken. Deze teksten bewijzen niet dat een abonnee toestemming heeft gegeven."
+
+#: includes/class-purpose-import-admin.php:125
+msgid "Version"
+msgstr "Versie"
+
+#: includes/class-purpose-import-admin.php:125
+msgid "Notice"
+msgstr "Toestemmingstekst"
+
+#: includes/class-purpose-import-admin.php:125
+msgid "Controller / language"
+msgstr "Verwerkingsverantwoordelijke / taal"
+
+#: includes/class-purpose-import-admin.php:125
+msgid "Saved (UTC)"
+msgstr "Opgeslagen (UTC)"
+
+#: includes/class-purpose-import-admin.php:130
+msgid "Import subscribers from CSV"
+msgstr "Abonnees uit CSV importeren"
+
+#: includes/class-purpose-import-admin.php:131
+msgid "Save a notice before importing to this list."
+msgstr "Sla een toestemmingstekst op voordat je abonnees in deze lijst importeert."
+
+#: includes/class-purpose-import-admin.php:132
+msgid "One column named email; up to 100 data rows and 64 KiB. Only new unverified records are created; existing addresses are skipped."
+msgstr "Gebruik één kolom met de naam email. Het bestand mag maximaal 100 gegevensrijen bevatten en 64 KiB groot zijn. Alleen nieuwe adressen worden toegevoegd als ongeverifieerd. Bestaande adressen worden overgeslagen."
+
+#: includes/class-purpose-import-admin.php:134
+msgid "CSV file"
+msgstr "CSV-bestand"
+
+#: includes/class-purpose-import-admin.php:135
+msgid "Preview CSV"
+msgstr "CSV-voorbeeld bekijken"
+
+#: includes/class-purpose-import.php:17
+msgid "Audience operation not completed."
+msgstr "De bewerking voor het abonneebestand is niet voltooid."
+
+#: includes/class-recovery.php:13
+msgid "Recovery or reset operation not confirmed."
+msgstr "Herstellen of opnieuw instellen is niet bevestigd."
+
+#: includes/class-request-budget.php:19
+msgid "Request protection could not admit this operation."
+msgstr "De aanvraagbeveiliging heeft deze bewerking niet toegelaten."
+
+#: includes/class-retention-policy.php:11
+msgid "Retention policy could not be saved."
+msgstr "Het bewaarbeleid kon niet worden opgeslagen."
+
+#: includes/class-retention-policy.php:92
+msgid "Review periods saved. No records removed."
+msgstr "De controletermijnen zijn opgeslagen. Er zijn geen gegevens verwijderd."
+
+#: includes/class-retention-policy.php:94
+msgid "The policy changed. Review the current values before saving again."
+msgstr "Het beleid is gewijzigd. Controleer de huidige waarden voordat je opnieuw opslaat."
+
+#: includes/class-retention-policy.php:94
+msgid "Changes require an available privacy journal. Open Activity to enable it or review its capacity."
+msgstr "Voor wijzigingen moet het privacylogboek beschikbaar zijn. Open Activiteit om het in te schakelen of de beschikbare ruimte te controleren."
+
+#: includes/class-retention-policy.php:94
+msgid "The settings could not be confirmed. Review the periods and storage before trying again."
+msgstr "De instellingen konden niet worden bevestigd. Controleer de termijnen en de opslag voordat je het opnieuw probeert."
+
+#: includes/class-retention-policy.php:96
+msgid "These periods flag old test records for review. Only the unused-test-address preview uses its shorter age threshold for separately confirmed removal. Nothing is deleted by saving this form, and suppression is never automatically released."
+msgstr "Deze termijnen bepalen wanneer oude testgegevens ter controle verschijnen. Alleen bij ongebruikte testadressen bepaalt de kortere termijn ook welke adressen je na controle en afzonderlijke bevestiging kunt verwijderen. Als je dit formulier opslaat, wordt er niets verwijderd. Een blokkering wordt nooit automatisch opgeheven."
+
+#: includes/class-retention-policy.php:97
+msgid "Policy unreadable. Review and unused-address removal are blocked; contact the site administrator."
+msgstr "Het beleid kan niet worden gelezen. Controle en verwijdering van ongebruikte adressen zijn geblokkeerd. Neem contact op met de sitebeheerder."
+
+#: includes/class-retention-policy.php:99
+msgid "Unconfirmed test profiles (days)"
+msgstr "Onbevestigde testprofielen (dagen)"
+
+#: includes/class-retention-policy.php:99
+msgid "Recorded withdrawals (months)"
+msgstr "Vastgelegde intrekkingen van toestemming (maanden)"
+
+#: includes/class-retention-policy.php:99
+msgid "Suppression records (months)"
+msgstr "Blokkeringen (maanden)"
+
+#: includes/class-retention-policy.php:99
+msgid "Closed privacy requests (months)"
+msgstr "Afgesloten privacyverzoeken (maanden)"
+
+#: includes/class-retention-policy.php:100
+#, php-format
+msgid "%1$d–%2$d; default %3$d"
+msgstr "%1$d–%2$d, standaard %3$d"
+
+#: includes/class-retention-policy.php:101
+msgid "I confirm these review periods. No hold or suppression is released."
+msgstr "Ik bevestig deze controletermijnen. Alle bewaarblokkades en adresblokkeringen blijven van kracht."
+
+#: includes/class-retention-policy.php:102
+msgid "Save review periods"
+msgstr "Controletermijnen opslaan"
+
+#: includes/class-retention-policy.php:102
+msgid "Review old records"
+msgstr "Oude gegevens controleren"
+
+#: includes/class-subscriber-admin.php:49 includes/class-subscriber-admin.php:56 includes/class-subscriber-admin.php:73
+msgid "Invalid subscriber."
+msgstr "Ongeldige abonnee."
+
+#: includes/class-subscriber-admin.php:51
+msgid "Confirm the global block first."
+msgstr "Bevestig eerst de blokkering voor alle lijsten."
+
+#: includes/class-subscriber-admin.php:76
+msgid "Confirm private host storage first."
+msgstr "Bevestig eerst dat privéopslag op de server mogelijk is."
+
+#: includes/class-subscriber-admin.php:81
+msgid "Address removed — re-import blocked"
+msgstr "Adres verwijderd — opnieuw importeren geblokkeerd"
+
+#: includes/class-subscriber-admin.php:82
+msgid "Suppressed — blocked from all lists"
+msgstr "Geblokkeerd voor alle lijsten"
+
+#: includes/class-subscriber-admin.php:83
+msgid "Review required — not eligible"
+msgstr "Controle nodig — uitgesloten van verzending"
+
+#: includes/class-subscriber-admin.php:84
+msgid "Unverified — not eligible"
+msgstr "Niet geverifieerd — uitgesloten van verzending"
+
+#: includes/class-subscriber-admin.php:85
+msgid "Unknown status — not eligible"
+msgstr "Onbekende status — uitgesloten van verzending"
+
+#: includes/class-subscriber-admin.php:91
+msgid "Corrected test subscriber created. The old address is blocked. No lists or consent were transferred."
+msgstr "De gecorrigeerde testabonnee is aangemaakt. Het oude adres is geblokkeerd. Er zijn geen lijsten of toestemmingen overgenomen."
+
+#: includes/class-subscriber-admin.php:92
+msgid "Verified test erasure completed. Address, list associations and test consent history removed. A matching fingerprint remains to prevent re-import."
+msgstr "Het geverifieerde verwijderverzoek is uitgevoerd. Het testadres, de koppelingen met lijsten en de geschiedenis van de testtoestemming zijn verwijderd. Er blijft een digitale vingerafdruk bewaard om opnieuw importeren te voorkomen."
+
+#: includes/class-subscriber-admin.php:93
+msgid "Privacy export unavailable. No data downloaded."
+msgstr "De privacy-export is niet beschikbaar. Er zijn geen gegevens gedownload."
+
+#: includes/class-subscriber-admin.php:94
+msgid "Export exceeds the test limit; nothing downloaded."
+msgstr "De export overschrijdt de testlimiet. Er is niets gedownload."
+
+#: includes/class-subscriber-admin.php:95
+msgid "Removal not confirmed. Inspect current state before retrying."
+msgstr "De verwijdering is niet bevestigd. Controleer de huidige status voordat je het opnieuw probeert."
+
+#: includes/class-subscriber-admin.php:96
+msgid "Removal outcome uncertain. Inspect current state before retrying."
+msgstr "Het is onzeker of de gegevens zijn verwijderd. Controleer de huidige status voordat je het opnieuw probeert."
+
+#: includes/class-subscriber-admin.php:97
+msgid "Development privacy actions are limited to synthetic .invalid records; removal also requires suppression."
+msgstr "Privacytests zijn alleen mogelijk met fictieve adressen die eindigen op .invalid. Om een adres te verwijderen moet je het eerst blokkeren."
+
+#: includes/class-subscriber-admin.php:98
+msgid "Protected suppression key initialized. No subscriber data was changed."
+msgstr "De beveiligde sleutel voor blokkeringen is ingesteld. Er zijn geen abonneegegevens gewijzigd."
+
+#: includes/class-subscriber-admin.php:99
+msgid "Private key directory is unavailable. The host must allow a private directory outside the web root. No key was placed in the web root."
+msgstr "De privémap voor de sleutel is niet beschikbaar. De server moet een privémap buiten de openbare webmap toestaan. Er is geen sleutel in de openbare webmap geplaatst."
+
+#: includes/class-subscriber-admin.php:100
+msgid "Suppression key unavailable or inconsistent. Creating/importing records or removing addresses may be blocked. Do not reset or replace the key."
+msgstr "De sleutel voor blokkeringen ontbreekt of komt niet overeen. Mogelijk kun je geen abonnees toevoegen of importeren en geen adressen verwijderen. Stel de sleutel niet opnieuw in en vervang hem niet."
+
+#: includes/class-subscriber-admin.php:101
+msgid "Another subscriber protection operation is running. Inspect the result before retrying."
+msgstr "Er loopt al een andere bewerking voor de bescherming van abonnees. Controleer het resultaat voordat je het opnieuw probeert."
+
+#: includes/class-subscriber-admin.php:102
+msgid "Subscriber suppressed across all lists. Historic associations retained."
+msgstr "De abonnee is voor alle lijsten geblokkeerd. Eerdere koppelingen blijven bewaard."
+
+#: includes/class-subscriber-admin.php:103
+msgid "This mailbox is globally suppressed; no new record or association was created."
+msgstr "Dit e-mailadres is voor alle lijsten geblokkeerd. Er is geen nieuwe abonnee of koppeling aangemaakt."
+
+#: includes/class-subscriber-admin.php:104
+msgid "Suppression write uncertain. Inspect subscriber status before retrying."
+msgstr "Het is onzeker of de blokkering is opgeslagen. Controleer de status van de abonnee voordat je het opnieuw probeert."
+
+#: includes/class-subscriber-admin.php:105
+msgid "Subscriber unavailable or status not supported."
+msgstr "De abonnee is niet beschikbaar of de status wordt niet ondersteund."
+
+#: includes/class-subscriber-admin.php:106
+msgid "Subscriber tables initialized and rollback verified."
+msgstr "De tabellen voor abonnees zijn ingesteld. Het terugdraaien van een transactie is getest en werkt."
+
+#: includes/class-subscriber-admin.php:107
+msgid "Subscriber recorded as unverified. No consent or email was created."
+msgstr "De abonnee is als ongeverifieerd opgeslagen. Er is geen toestemming vastgelegd en geen e-mail aangemaakt."
+
+#: includes/class-subscriber-admin.php:108
+msgid "This exact mailbox is already recorded; no duplicate was created."
+msgstr "Dit e-mailadres staat al in het bestand. Er is geen dubbele vermelding aangemaakt."
+
+#: includes/class-subscriber-admin.php:109
+msgid "Development only: enter a synthetic address ending in .invalid."
+msgstr "Alleen voor ontwikkeling. Voer een fictief adres in dat eindigt op .invalid."
+
+#: includes/class-subscriber-admin.php:110
+msgid "Enter a single mailbox address with an ASCII part before @. Internationalized domains require PHP intl; otherwise use their ASCII (punycode) form."
+msgstr "Voer één e-mailadres in met alleen ASCII-tekens vóór de @. Voor internationale domeinnamen is de PHP-extensie intl nodig. Gebruik anders de ASCII-vorm (punycode)."
+
+#: includes/class-subscriber-admin.php:111
+msgid "A local-part case variant conflicts with an existing mailbox. Existing record marked for review; no duplicate created."
+msgstr "Het deel vóór de @ verschilt alleen in hoofdletters van een bestaand e-mailadres. Het bestaande adres is gemarkeerd voor controle. Er is geen dubbele vermelding aangemaakt."
+
+#: includes/class-subscriber-admin.php:112
+msgid "Pending list association recorded. It grants no consent."
+msgstr "De koppeling met de lijst is opgeslagen en wacht op bevestiging. Hiermee is nog geen toestemming gegeven."
+
+#: includes/class-subscriber-admin.php:113
+msgid "Association removed; historical record retained."
+msgstr "De koppeling is verwijderd. De geschiedenis blijft bewaard."
+
+#: includes/class-subscriber-admin.php:114
+msgid "A removed association cannot be reactivated here. A future verified consent workflow is required."
+msgstr "Je kunt een verwijderde koppeling hier niet opnieuw activeren. Daarvoor moet de abonnee later via een geverifieerde procedure toestemming geven."
+
+#: includes/class-subscriber-admin.php:115
+msgid "The subscriber is suppressed or in review, or the list is unavailable/archived."
+msgstr "De abonnee is geblokkeerd of wacht op controle, of de lijst is niet beschikbaar of gearchiveerd."
+
+#: includes/class-subscriber-admin.php:116
+msgid "Subscriber storage is not ready or permission is denied."
+msgstr "De opslag voor abonnees is nog niet klaar of je hebt geen toegang."
+
+#: includes/class-subscriber-admin.php:117
+msgid "Initialization lock unavailable. No automatic retry."
+msgstr "De opslag kon niet worden vergrendeld voor het instellen. Er volgt geen automatische nieuwe poging."
+
+#: includes/class-subscriber-admin.php:118
+msgid "Existing or interrupted subscriber initialization requires recovery review."
+msgstr "De opslag voor abonnees is al geheel of gedeeltelijk ingesteld. Controleer eerst of herstel nodig is."
+
+#: includes/class-subscriber-admin.php:119
+msgid "Subscriber schema verification failed. Actions remain disabled."
+msgstr "De controle van de tabelstructuur voor abonnees is mislukt. Bewerkingen blijven uitgeschakeld."
+
+#: includes/class-subscriber-admin.php:120
+msgid "Subscriber readiness could not be saved."
+msgstr "De status van de opslag voor abonnees kon niet worden opgeslagen."
+
+#: includes/class-subscriber-admin.php:121
+msgid "Transaction verification failed. No automatic retry."
+msgstr "De transactiecontrole is mislukt. Er volgt geen automatische nieuwe poging."
+
+#: includes/class-subscriber-admin.php:122
+msgid "Subscriber write was not confirmed. No automatic retry."
+msgstr "Het opslaan van de abonnee is niet bevestigd. Er volgt geen automatische nieuwe poging."
+
+#: includes/class-subscriber-admin.php:123
+msgid "Subscriber data could not be read."
+msgstr "De abonneegegevens konden niet worden gelezen."
+
+#: includes/class-subscriber-admin.php:124
+msgid "Association write was not confirmed."
+msgstr "Het opslaan van de koppeling is niet bevestigd."
+
+#: includes/class-subscriber-admin.php:125
+msgid "Association outcome is uncertain; inspect current state before retrying."
+msgstr "Het resultaat van de koppeling is onzeker. Controleer de huidige status voordat je het opnieuw probeert."
+
+#: includes/class-subscriber-admin.php:126
+msgid "Invalid search."
+msgstr "Ongeldige zoekopdracht."
+
+#: includes/class-subscriber-admin.php:140
+msgid "Development only. Enter synthetic addresses. All records are ineligible for delivery; no email is sent."
+msgstr "Alleen voor ontwikkeling. Voer fictieve adressen in. Alle abonnees zijn uitgesloten van verzending. Er wordt geen e-mail verzonden."
+
+#: includes/class-subscriber-admin.php:143
+msgid "Subscriber storage not ready."
+msgstr "De opslag voor abonnees is nog niet klaar."
+
+#: includes/class-subscriber-admin.php:145
+msgid "Initialize subscriber storage"
+msgstr "Opslag voor abonnees instellen"
+
+#: includes/class-subscriber-admin.php:146
+msgid "Check Overview or report the diagnostic; do not reset existing tables."
+msgstr "Controleer Overzicht of geef de diagnose door. Stel bestaande tabellen niet opnieuw in."
+
+#: includes/class-subscriber-admin.php:151
+msgid "Add subscriber"
+msgstr "Abonnee toevoegen"
+
+#: includes/class-subscriber-admin.php:153 includes/class-subscriber-admin.php:175
+msgid "Email address"
+msgstr "E-mailadres"
+
+#: includes/class-subscriber-admin.php:154
+msgid "Use a test address ending in .invalid. Internationalized domain names are converted to their ASCII form."
+msgstr "Gebruik een testadres dat eindigt op .invalid. Internationale domeinnamen worden omgezet naar de ASCII-vorm."
+
+#: includes/class-subscriber-admin.php:154
+msgid "Use a test address ending in .invalid. For internationalized domains, enter the ASCII (punycode) form; PHP intl is unavailable."
+msgstr "Gebruik een testadres dat eindigt op .invalid. Voer internationale domeinnamen in de ASCII-vorm (punycode) in. De PHP-extensie intl is niet beschikbaar."
+
+#: includes/class-subscriber-admin.php:155
+msgid "Add unverified subscriber"
+msgstr "Ongeverifieerde abonnee toevoegen"
+
+#: includes/class-subscriber-admin.php:173
+msgid "Subscriber records"
+msgstr "Abonneegegevens"
+
+#: includes/class-subscriber-admin.php:177
+msgid "All statuses"
+msgstr "Alle statussen"
+
+#: includes/class-subscriber-admin.php:177
+msgid "Unverified"
+msgstr "Niet geverifieerd"
+
+#: includes/class-subscriber-admin.php:177
+msgid "Review required"
+msgstr "Controle nodig"
+
+#: includes/class-subscriber-admin.php:177 includes/class-subscriber-admin.php:243
+msgid "Address removed"
+msgstr "Adres verwijderd"
+
+#: includes/class-subscriber-admin.php:178
+msgid "All mailing lists"
+msgstr "Alle mailinglijsten"
+
+#: includes/class-subscriber-admin.php:180
+msgid "Filter"
+msgstr "Filteren"
+
+#: includes/class-subscriber-admin.php:180
+msgid "Clear"
+msgstr "Wissen"
+
+#: includes/class-subscriber-admin.php:181
+msgid "50 records per page. Mailing-list filters show pending associations, including blocked records; no consent or delivery eligibility is implied."
+msgstr "50 resultaten per pagina. Bij het filteren op mailinglijst zie je koppelingen die op bevestiging wachten, ook voor geblokkeerde abonnees. Een koppeling betekent nog niet dat de abonnee toestemming heeft gegeven of e-mail mag ontvangen."
+
+#: includes/class-subscriber-admin.php:182
+msgid "No matching subscriber records on this page."
+msgstr "Op deze pagina zijn geen abonnees gevonden die aan de criteria voldoen."
+
+#: includes/class-subscriber-admin.php:183
+msgid "Email"
+msgstr "E-mail"
+
+#: includes/class-subscriber-admin.php:186
+msgid "(address removed)"
+msgstr "(adres verwijderd)"
+
+#: includes/class-subscriber-admin.php:186
+msgid "Manage subscriber"
+msgstr "Abonnee beheren"
+
+#: includes/class-subscriber-admin.php:192
+msgid "Subscriber search could not be completed. Clear the filters and try again."
+msgstr "Het zoeken naar abonnees kon niet worden voltooid. Wis de filters en probeer het opnieuw."
+
+#: includes/class-subscriber-admin.php:192
+msgid "Clear filters"
+msgstr "Filters wissen"
+
+#: includes/class-subscriber-admin.php:198
+msgid "Previous"
+msgstr "Vorige"
+
+#: includes/class-subscriber-admin.php:199
+#, php-format
+msgid "Page %d"
+msgstr "Pagina %d"
+
+#: includes/class-subscriber-admin.php:200
+msgid "Next"
+msgstr "Volgende"
+
+#: includes/class-subscriber-admin.php:201
+msgid "Refine your filters to view more results."
+msgstr "Verfijn de filters om meer resultaten te bekijken."
+
+#: includes/class-subscriber-admin.php:208
+msgid "Back to subscribers"
+msgstr "Terug naar abonnees"
+
+#: includes/class-subscriber-admin.php:244
+msgid "Subscriber sections"
+msgstr "Onderdelen voor abonnees"
+
+#: includes/class-subscriber-admin.php:249
+msgid "Consent"
+msgstr "Toestemming"
+
+#: includes/class-subscriber-admin.php:260
+msgid "Add to mailing list"
+msgstr "Aan mailinglijst toevoegen"
+
+#: includes/class-subscriber-admin.php:264
+msgid "Add to list (pending consent)"
+msgstr "Aan lijst toevoegen (in afwachting van toestemming)"
+
+#: includes/class-subscriber-admin.php:266
+msgid "No active mailing lists available. Create an active list first."
+msgstr "Er zijn geen actieve mailinglijsten beschikbaar. Maak eerst een actieve lijst aan."
+
+#: includes/class-subscriber-admin.php:271
+msgid "Email block"
+msgstr "E-mailadres blokkeren"
+
+#: includes/class-subscriber-admin.php:273
+msgid "Permanently block this address across all mailing lists. Existing list records are kept; this cannot be undone."
+msgstr "Blokkeer dit adres definitief voor alle mailinglijsten. Bestaande lijstgegevens blijven bewaard. Je kunt deze blokkering niet ongedaan maken."
+
+#: includes/class-subscriber-admin.php:275
+msgid "I confirm the global block."
+msgstr "Ik bevestig de blokkering voor alle lijsten."
+
+#: includes/class-subscriber-admin.php:276
+msgid "Block subscriber"
+msgstr "Abonnee blokkeren"
+
+#: includes/class-subscriber-admin.php:278
+msgid "Suppressed since (UTC):"
+msgstr "Geblokkeerd sinds (UTC):"
+
+#: includes/class-subscriber-admin.php:278
+msgid "No reactivation is available. All retained associations are blocked."
+msgstr "Opnieuw activeren is niet mogelijk. Alle bewaarde koppelingen zijn geblokkeerd."
+
+#: includes/class-subscriber-admin.php:282
+msgid "Manage data removal"
+msgstr "Verwijdering van gegevens beheren"
+
+#: includes/class-subscriber-admin.php:287 includes/class-subscriber-admin.php:341
+msgid "Development tools"
+msgstr "Ontwikkelhulpmiddelen"
+
+#: includes/class-subscriber-admin.php:287
+msgid "Open consent test"
+msgstr "Toestemmingstest openen"
+
+#: includes/class-subscriber-admin.php:294
+msgid "Not on any mailing lists."
+msgstr "Geen lid van een mailinglijst."
+
+#: includes/class-subscriber-admin.php:295
+msgid "Association"
+msgstr "Koppeling"
+
+#: includes/class-subscriber-admin.php:295
+msgid "List status"
+msgstr "Lijststatus"
+
+#: includes/class-subscriber-admin.php:297
+msgid "Missing list"
+msgstr "Lijst ontbreekt"
+
+#: includes/class-subscriber-admin.php:297
+msgid "blocked"
+msgstr "geblokkeerd"
+
+#: includes/class-subscriber-admin.php:300
+msgid "Remove"
+msgstr "Verwijderen"
+
+#: includes/class-subscriber-admin.php:312
+msgid "Export subscriber data, request an email correction or manage verified test removal."
+msgstr "Exporteer abonneegegevens, vraag een correctie van het e-mailadres aan of beheer geverifieerde verzoeken om testgegevens te verwijderen."
+
+#: includes/class-subscriber-admin.php:312
+msgid "Open privacy requests"
+msgstr "Privacyverzoeken openen"
+
+#: includes/class-subscriber-admin.php:314
+msgid "Erase subscriber data"
+msgstr "Abonneegegevens wissen"
+
+#: includes/class-subscriber-admin.php:316
+msgid "Address and list associations removed. A matching fingerprint remains to prevent re-import; it is not anonymous data."
+msgstr "Het adres en de koppelingen met lijsten zijn verwijderd. Om opnieuw importeren te voorkomen blijft een digitale vingerafdruk bewaard. Dit gegeven is niet anoniem."
+
+#: includes/class-subscriber-admin.php:320
+msgid "Ask your site administrator to enable protected suppression before erasure."
+msgstr "Vraag de sitebeheerder om de beveiliging van blokkeringen in te schakelen voordat je gegevens wist."
+
+#: includes/class-subscriber-admin.php:322
+msgid "First enable re-import protection. This is a one-time site setup and does not erase any subscriber."
+msgstr "Schakel eerst de beveiliging tegen opnieuw importeren in. Dit hoef je maar één keer per site te doen. Er worden geen abonnees gewist."
+
+#: includes/class-subscriber-admin.php:322
+msgid "The host must allow a private storage directory outside the web root. Back up the key separately."
+msgstr "De server moet een privémap buiten de openbare webmap toestaan. Maak apart een back-up van de sleutel."
+
+#: includes/class-subscriber-admin.php:324
+msgid "I confirm this staging host permits private storage outside its public web root."
+msgstr "Ik bevestig dat deze testserver privéopslag buiten de openbare webmap toestaat."
+
+#: includes/class-subscriber-admin.php:325
+msgid "Enable protected suppression"
+msgstr "Beveiliging van blokkeringen inschakelen"
+
+#: includes/class-subscriber-admin.php:327
+msgid "Re-import protection is unavailable. Removal is blocked. Do not reset or replace the key."
+msgstr "De beveiliging tegen opnieuw importeren is niet beschikbaar. Verwijderen is geblokkeerd. Stel de sleutel niet opnieuw in en vervang hem niet."
+
+#: includes/class-subscriber-admin.php:329
+msgid "Re-import protection is ready."
+msgstr "De beveiliging tegen opnieuw importeren is klaar voor gebruik."
+
+#: includes/class-subscriber-admin.php:329
+msgid "A verified test erasure request can now be processed."
+msgstr "Je kunt nu een geverifieerd verzoek om testgegevens te wissen verwerken."
+
+#: includes/class-subscriber-admin.php:330
+msgid "Permanently remove this test address, its original timestamps and all list associations. A matching fingerprint, record ID and removal timestamp remain to prevent re-import. This cannot be undone. Before removal, ensure the site administrator has separately backed up the private key. Do not downgrade."
+msgstr "Verwijder dit testadres, de oorspronkelijke tijdstempels en alle koppelingen met lijsten definitief. De digitale vingerafdruk, de record-ID en het tijdstip van verwijdering blijven bewaard om opnieuw importeren te voorkomen. Je kunt dit niet ongedaan maken. Controleer vóór het verwijderen of de sitebeheerder apart een back-up van de privésleutel heeft gemaakt. Ga niet terug naar een oudere versie van de plugin."
+
+#: includes/class-subscriber-admin.php:331
+msgid "Open erasure requests"
+msgstr "Verwijderverzoeken openen"
+
+#: includes/class-subscriber-admin.php:333
+msgid "Backup details (advanced)"
+msgstr "Back-upgegevens (geavanceerd)"
+
+#: includes/class-subscriber-admin.php:333
+msgid "Back up the private key separately. Do not downgrade the plugin after erasure. Key file in the parent of the public web root:"
+msgstr "Maak apart een back-up van de privésleutel. Ga na het wissen niet terug naar een oudere versie van de plugin. Het sleutelbestand staat één map boven de openbare webmap:"
+
+#: includes/class-subscriber-admin.php:337
+msgid "Only blocked test subscribers can be erased."
+msgstr "Je kunt alleen gegevens van geblokkeerde testabonnees wissen."
+
+#: includes/class-subscriber-admin.php:337
+msgid "Return to overview"
+msgstr "Terug naar overzicht"
+
+#: includes/class-subscriber-admin.php:341
+msgid "Download the current test record and list associations. Keep the file private."
+msgstr "Download de huidige testgegevens en de koppelingen met lijsten. Houd het bestand privé."
+
+#: includes/class-subscriber-admin.php:344
+msgid "Download subscriber data (JSON)"
+msgstr "Abonneegegevens downloaden (JSON)"
+
+#: includes/class-subscribers.php:26
+msgid "Subscriber action not completed."
+msgstr "De bewerking voor de abonnee is niet voltooid."
+
+#: includes/class-unsubscribe-page.php:32
+msgid "Unsubscribe — YT News test"
+msgstr "Afmelden — YT News-test"
+
+#: includes/class-unsubscribe-page.php:33
+msgid "Unsubscribe"
+msgstr "Afmelden"
+
+#: includes/class-unsubscribe-page.php:34
+msgid "Your test unsubscribe request has been recorded."
+msgstr "Je afmeldverzoek voor de test is vastgelegd."
+
+#: includes/class-unsubscribe-page.php:36
+msgid "This test request could not be completed. Check the link or contact the website owner."
+msgstr "Dit testverzoek kon niet worden verwerkt. Controleer de link of neem contact op met de eigenaar van de website."
+
+#: includes/class-unsubscribe-page.php:37
+msgid "Choose whether to unsubscribe from the associated test list or all test lists."
+msgstr "Kies of je je wilt afmelden voor de bijbehorende testlijst of voor alle testlijsten."
+
+#: includes/class-unsubscribe-page.php:38
+msgid "Unsubscribe code"
+msgstr "Afmeldcode"
+
+#: includes/class-unsubscribe-page.php:38
+msgid "Unsubscribe from this list"
+msgstr "Afmelden voor deze lijst"
+
+#: includes/class-unsubscribe-page.php:38
+msgid "Unsubscribe from all lists"
+msgstr "Afmelden voor alle lijsten"
+
+#: includes/class-visitor-contact.php:36
+msgid "Need help with your subscription? You can contact the website owner without a working link."
+msgstr "Hulp nodig bij je abonnement? Ook zonder werkende link kun je contact opnemen met de eigenaar van de website."
+
+#: includes/class-visitor-contact.php:37
+msgid "Contact the website owner"
+msgstr "Contact opnemen met de eigenaar van de website"
+
+#: includes/class-visitor-contact.php:40
+msgid "Visit the website for contact information"
+msgstr "Naar de website voor contactgegevens"
+
+#: includes/class-visitor-contact.php:43
+msgid "Privacy policy"
+msgstr "Privacybeleid"
+
+#: includes/class-visitor-contact.php:67
+msgid "YT News settings"
+msgstr "Instellingen van YT News"
+
+#: includes/class-visitor-contact.php:68
+msgid "Contact page setting saved."
+msgstr "De instelling voor de contactpagina is opgeslagen."
+
+#: includes/class-visitor-contact.php:69
+msgid "Setting not saved. Choose a published, public page on this HTTPS website."
+msgstr "De instelling is niet opgeslagen. Kies een gepubliceerde, openbare pagina op deze HTTPS-website."
+
+#: includes/class-visitor-contact.php:70
+msgid "Subscriber help and contact"
+msgstr "Hulp voor abonnees en contact"
+
+#: includes/class-visitor-contact.php:70
+msgid "Choose an existing contact page with instructions for people who need help subscribing or unsubscribing, including when a link no longer works."
+msgstr "Kies een bestaande contactpagina met uitleg voor mensen die hulp nodig hebben bij het aan- of afmelden, ook als een link niet meer werkt."
+
+#: includes/class-visitor-contact.php:71
+msgid "Current contact page:"
+msgstr "Huidige contactpagina:"
+
+#: includes/class-visitor-contact.php:72
+msgid "No usable contact page selected."
+msgstr "Er is geen bruikbare contactpagina geselecteerd."
+
+#: includes/class-visitor-contact.php:72
+msgid "Visitor pages will link to the website homepage instead."
+msgstr "Bezoekers krijgen in plaats daarvan een link naar de homepage van de website."
+
+#: includes/class-visitor-contact.php:74
+msgid "Contact page"
+msgstr "Contactpagina"
+
+#: includes/class-visitor-contact.php:79
+msgid "Use website homepage"
+msgstr "Homepage van de website gebruiken"
+
+#: includes/class-visitor-contact.php:81
+msgid "Only public, published pages on this site are eligible. No message is sent and no subscriber information is included in the contact link."
+msgstr "Je kunt alleen openbare, gepubliceerde pagina’s op deze site kiezen. Er wordt geen bericht verzonden en de contactlink bevat geen abonneegegevens."
+
+#: includes/class-visitor-contact.php:82
+msgid "Save contact page"
+msgstr "Contactpagina opslaan"
