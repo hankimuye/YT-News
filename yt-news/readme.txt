@@ -1,11 +1,13 @@
 === YT News ===
-Version: 0.1.0-alpha.47
+Version: 0.1.0-alpha.48
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M03 · Private campaign preparation
-Install over alpha.46 on the isolated single-site installation. Keep outbound
+M03 · Private campaign and audience rehearsal
+PROVISIONAL CANDIDATE: PHP/MySQL runtime qualification is pending. Do not
+install on a live or established staging database. For maintainer qualification
+only, replace alpha.47 on a fresh disposable single-site installation. Keep outbound
 email disabled. Leave the existing plugin and database in place.
 
 == Prepare a campaign ==
@@ -15,12 +17,26 @@ plain text, select the intended direct route and click Create private campaign
 draft. Stored templates retain the exact reviewed HTML/text and source revision,
 subject, sender, settings and image fingerprints. Later newsletter edits do not
 rewrite them. Loaded images are disabled in frozen reviews; original public
-image bytes can change. No recipient selection, approval, queue, scheduling or
-delivery exists yet. The M01-only recovery checkpoint/reset/retirement
+image bytes can change. Only synthetic recipient selection for rehearsal is available. No approval,
+queue, scheduling or delivery exists yet. The M01-only recovery checkpoint/reset/retirement
 commands refuse the new table pending a complete M03 recovery contract.
 Keep a full WordPress database backup, including the private campaign table,
 protected draft metadata and key material. No new sample campaign is created
 automatically.
+
+== Review a rehearsal audience ==
+Open a prepared campaign. Initialize audience snapshot storage once after
+subscriber, purpose and local consent setup. Select up to 10 active lists
+with published notices (maximum 100 selected memberships per rehearsal).
+Review counts of selected memberships, qualifying test memberships, unique
+test recipients, duplicates removed and excluded or unresolved memberships.
+Save the candidate only after reviewing the aggregate counts. The current
+fixture-only consent model admits no real recipients. Each candidate is
+immutable and bound to the reviewed artifact, selected purposes, exact
+synthetic identities and consent evidence; only address hashes are stored.
+Review/capture use separate consistent reads and changed evidence requires a
+fresh review. A historical candidate is not present consent or approval.
+Existing recovery tools remain blocked; retain a full database backup.
 
 == Preview a saved draft ==
 Open YT News > Newsletters. Choose Preview email next to an existing draft.

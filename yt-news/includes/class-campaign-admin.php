@@ -10,12 +10,17 @@ final class CampaignAdmin
     const SLUG='yt-news-campaigns';
     const INITIALIZE='yt_news_initialize_campaigns';
     const PREPARE='yt_news_prepare_campaign';
-    public function __construct(private Campaigns $campaigns){}
+    private CampaignAudienceAdmin $audience;
+    public function __construct(private Campaigns $campaigns,?CampaignAudience $audience=null){
+        global $wpdb;
+        $this->audience=new CampaignAudienceAdmin($audience??new CampaignAudience($wpdb,new Foundation($wpdb),$campaigns));
+    }
     public function register(): void
     {
         add_action('admin_menu',[$this,'menu'],13);
         add_action('admin_post_'.self::INITIALIZE,[$this,'initialize']);
         add_action('admin_post_'.self::PREPARE,[$this,'prepare']);
+        $this->audience->register();
     }
     public function menu(): void
     {
@@ -90,7 +95,7 @@ final class CampaignAdmin
     {
         if(($_SERVER['REQUEST_METHOD']??'')!=='GET'||!Access::can(Access::PREPARE)||!is_ssl()||is_multisite()){self::deny();}
         echo '<div class="wrap"><h1>'.esc_html__('Campaigns','yt-news').'</h1><p>'
-            .esc_html__('Prepare private campaign drafts from saved newsletters. Approval, recipients, scheduling and sending are not available in this build.','yt-news').'</p>';
+            .esc_html__('Prepare private campaign drafts and rehearsal audiences. Approval, scheduling and sending are not available in this build.','yt-news').'</p>';
         if(!$this->campaigns->readiness()){
             echo '<div class="notice notice-warning inline"><p>'.esc_html__('Campaign storage is not ready. Existing newsletter and audience records are unchanged.','yt-news').'</p></div>';
             if(Access::can(Access::SETUP)&&Campaigns::canPrepare()&&get_option(Campaigns::STATE,false)===false){
@@ -106,9 +111,10 @@ final class CampaignAdmin
             $r=$this->campaigns->find($id);
             if(!$r){echo '<p>'.esc_html__('Campaign draft unavailable.','yt-news').'</p></div>';return;}
             echo '<h2>'.esc_html__('Prepared campaign draft','yt-news').'</h2><p>'
-                .esc_html__('Stored content is independent of later newsletter edits. No audience has been selected.','yt-news').'</p>';
+                .esc_html__('Stored content is independent of later newsletter edits. Audience candidates are reviewed separately.','yt-news').'</p>';
             echo '<p>'.esc_html__('Intended route (not configured or qualified)','yt-news').': <strong>'.esc_html(self::route($r['route_intent'])).'</strong></p>';
             self::artifact($r['artifact'],false);
+            $this->audience->screen($id);
             echo '</div>';return;
         }
         if(isset($_GET['draft'])){

@@ -1,0 +1,47 @@
+<?php
+declare(strict_types=1);
+namespace YTNews;
+if(PHP_SAPI!=='cli'||defined('ABSPATH')){exit(126);}
+define('ABSPATH',__DIR__);
+require dirname(__DIR__,2).'/yt-news/includes/class-subscribers.php';
+require dirname(__DIR__,2).'/yt-news/includes/class-campaigns.php';
+require dirname(__DIR__,2).'/yt-news/includes/class-campaign-audience-plan.php';
+function check(bool $v,string $label): void {
+    if(!$v){fwrite(STDERR,"FAIL $label\n");exit(1);}echo "PASS $label\n";
+}
+$c='00000000-0000-4000-8000-000000000001';
+$a='00000000-0000-4000-8000-000000000002';
+$b='00000000-0000-4000-8000-000000000003';
+$h=hash('sha256','fixture');$t=hash('sha256','template');
+$ls=[['id'=>1,'version'=>1,'title'=>'First','purpose'=>$h],['id'=>2,'version'=>3,'title'=>'Second','purpose'=>$h]];
+$row=static fn($id,$l,$eligible,$hash)=>['id'=>$id,'list'=>$l,'eligible'=>$eligible,'address'=>$hash,'folded'=>$hash,'generation'=>0,'proof'=>$h];
+$build=static fn($rows,$lists=null)=>CampaignAudiencePlan::build($c,$t,$h,'wordpress',$lists??$ls,$rows,$h);
+$rows=[$row($a,1,true,$h),$row($a,2,true,$h),$row($b,1,false,$t)];
+$p=$build($rows);check(is_array($p),'Valid fixture plan');
+check($p['counts']===['selected'=>3,'eligible_scopes'=>2,'unique'=>1,'duplicates'=>1,'excluded'=>1],'Deduplication and exclusion counts');
+check($p['recipients'][0]['origins'][1]['version']===3,'Origin purpose version preserved');
+check(!str_contains(CampaignAudiencePlan::encode($p),$b),'Excluded identity not in payload');
+check($build(array_reverse($rows))===$p,'Canonical order independent of row order');
+$raw=CampaignAudiencePlan::encode($p);$digest=hash('sha256',$raw);
+check(CampaignAudiencePlan::open($raw,$digest)===$p,'Exact snapshot round trip');
+check(CampaignAudiencePlan::open($raw.' ',$digest)===null,'Hash mismatch blocked');
+$summary=CampaignAudiencePlan::summary($p,$digest);
+check(!isset($summary['recipients'])&&!str_contains(CampaignAudiencePlan::encode($summary),$a),'Aggregate summary contains no recipient identity');
+check($build([$row($a,1,true,$h),$row($b,2,true,$h)])===null,'Ambiguous same address across identities blocked');
+check($build([$row($a,1,true,$h),$row($a,1,true,$h)])===null,'Duplicate scope blocked');
+check($build([$row($a,1,true,$h),$row($a,2,true,$t)])===null,'Inconsistent canonical identity blocked');
+check($build([$row($a,4,true,$h)])===null,'Unselected origin blocked');
+check($build(array_fill(0,101,$rows[0]))===null,'Membership limit blocks entire candidate');
+check($build([$row($a,1,false,$h)])['counts']['unique']===0,'Zero eligible remains a candidate');
+check(CampaignAudiencePlan::ids([2,1])===[1,2]&&CampaignAudiencePlan::ids([1,1])===null&&CampaignAudiencePlan::ids(['1'])===null,'Selection strictly normalized');
+foreach(['wrong_count','wrong_purpose','duplicate_recipient','wrong_shape','unknown_version'] as $case){
+    $bad=$p;
+    switch($case){
+      case 'wrong_count':$bad['counts']['duplicates']=9;break;
+      case 'wrong_purpose':$bad['recipients'][0]['origins'][0]['version']=99;break;
+      case 'duplicate_recipient':$bad['recipients'][]=$bad['recipients'][0];break;
+      case 'wrong_shape':$bad['recipients']='not an array';break;
+      case 'unknown_version':$bad['version']=99;break;
+    }
+    $r=CampaignAudiencePlan::encode($bad);check(CampaignAudiencePlan::open($r,hash('sha256',$r))===null,'Reject '.$case);
+}

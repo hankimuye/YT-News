@@ -1,0 +1,108 @@
+<?php
+declare(strict_types=1);
+namespace YTNews;
+if (!defined('ABSPATH')) { exit; }
+
+/** Bounded, strictly synthetic audience plan. Never an authorization for delivery. */
+final class CampaignAudiencePlan
+{
+    const VERSION=1;
+    const MAX_LISTS=10;
+    const MAX_MEMBERS=100;
+    const MAX_PAYLOAD=262144;
+
+    public static function hex(mixed $v): bool {return is_string($v)&&preg_match('/\A[a-f0-9]{64}\z/',$v)===1;}
+    public static function ids(array $in): ?array
+    {
+        if(!array_is_list($in)||count($in)<1||count($in)>self::MAX_LISTS){return null;}
+        $out=[];
+        foreach($in as $v){
+            if(!is_int($v)||$v<1||isset($out[$v])){return null;}
+            $out[$v]=$v;
+        }
+        sort($out,SORT_NUMERIC);return $out;
+    }
+
+    public static function encode(array $p): ?string
+    {
+        try {$raw=json_encode($p,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);}
+        catch(\Throwable $e){return null;}
+        return strlen($raw)<=self::MAX_PAYLOAD?$raw:null;
+    }
+
+    /**
+     * Rows are validated rehearsal scopes, including excluded associations. No
+     * plaintext mailbox is accepted into the immutable plan.
+     */
+    public static function build(string $campaign,string $artifact,string $artifactHash,string $route,array $lists,array $rows,string $fence): ?array
+    {
+        if(!Campaigns::validId($campaign)||!self::hex($artifact)||!self::hex($artifactHash)
+            ||!in_array($route,['wordpress','smtp'],true)||!self::hex($fence)
+            ||!array_is_list($lists)||!array_is_list($rows)||count($rows)>self::MAX_MEMBERS){return null;}
+        $ids=[];$versions=[];
+        foreach($lists as $l){
+            if(!is_array($l)||array_keys($l)!==['id','version','title','purpose']
+                ||!is_int($l['id'])||!is_int($l['version'])||$l['version']<1
+                ||!is_string($l['title'])||strlen($l['title'])<1||strlen($l['title'])>764||!self::hex($l['purpose'])){return null;}
+            $ids[]=$l['id'];$versions[$l['id']]=$l['version'];
+        }
+        if(self::ids($ids)!==$ids){return null;}
+        $seen=[];$recipients=[];$canonical=[];$folds=[];$eligible=0;
+        foreach($rows as $r){
+            if(!is_array($r)||!isset($r['id'],$r['list'],$r['eligible'])||!is_string($r['id'])||!Subscribers::valid_id($r['id'])
+                ||!is_int($r['list'])||!isset($versions[$r['list']])||!is_bool($r['eligible'])){return null;}
+            $key=$r['id'].'|'.$r['list'];
+            if(isset($seen[$key])){return null;}$seen[$key]=true;
+            if(!$r['eligible']){continue;}
+            if(!self::hex($r['address']??null)||!self::hex($r['folded']??null)||!is_int($r['generation']??null)||$r['generation']<0||!self::hex($r['proof']??null)){return null;}
+            $id=$r['id'];
+            if((isset($canonical[$r['address']])&&$canonical[$r['address']]!==$id)||(isset($folds[$r['folded']])&&$folds[$r['folded']]!==$id)){return null;}
+            $canonical[$r['address']]=$id;$folds[$r['folded']]=$id;
+            if(!isset($recipients[$id])){$recipients[$id]=['id'=>$id,'address'=>$r['address'],'folded'=>$r['folded'],'origins'=>[]];}
+            if($recipients[$id]['address']!==$r['address']||$recipients[$id]['folded']!==$r['folded']){return null;}
+            $recipients[$id]['origins'][]=['list'=>$r['list'],'version'=>$versions[$r['list']],'generation'=>$r['generation'],'proof'=>$r['proof']];
+            $eligible++;
+        }
+        ksort($recipients,SORT_STRING);
+        foreach($recipients as &$r){usort($r['origins'],static fn($a,$b)=>$a['list']<=>$b['list']);}unset($r);
+        $p=['version'=>self::VERSION,'mode'=>'fixture-only','campaign'=>$campaign,'artifact'=>$artifact,'artifact_hash'=>$artifactHash,'route'=>$route,
+            'lists'=>$lists,'counts'=>['selected'=>count($rows),'eligible_scopes'=>$eligible,'unique'=>count($recipients),
+                'duplicates'=>$eligible-count($recipients),'excluded'=>count($rows)-$eligible],
+            'recipients'=>array_values($recipients),'source_fence'=>$fence];
+        return self::encode($p)!==null?$p:null;
+    }
+
+    /** Reject corruption or unknown structure rather than normalizing a frozen record. */
+    public static function open(string $raw,string $digest): ?array
+    {
+        if(strlen($raw)>self::MAX_PAYLOAD||!self::hex($digest)||!hash_equals($digest,hash('sha256',$raw))){return null;}
+        try{$p=json_decode($raw,true,24,JSON_THROW_ON_ERROR);}catch(\Throwable $e){return null;}
+        if(!is_array($p)||array_keys($p)!==['version','mode','campaign','artifact','artifact_hash','route','lists','counts','recipients','source_fence']
+            ||$p['version']!==self::VERSION||$p['mode']!=='fixture-only'||!is_string($p['campaign'])||!is_string($p['artifact'])
+            ||!is_string($p['artifact_hash'])||!is_string($p['route'])||!is_array($p['lists'])||!is_array($p['counts'])
+            ||!is_array($p['recipients'])||!array_is_list($p['recipients'])||!is_string($p['source_fence'])){return null;}
+        $counts=$p['counts'];
+        if(array_keys($counts)!==['selected','eligible_scopes','unique','duplicates','excluded']){return null;}
+        foreach($counts as $n){if(!is_int($n)||$n<0||$n>self::MAX_MEMBERS){return null;}}
+        if($counts['selected']!==$counts['eligible_scopes']+$counts['excluded']||$counts['eligible_scopes']!==$counts['unique']+$counts['duplicates']||count($p['recipients'])!==$counts['unique']){return null;}
+        $rows=[];$versions=[];
+        foreach($p['lists'] as $l){if(!is_array($l)||!is_int($l['id']??null)||!is_int($l['version']??null)){return null;}$versions[$l['id']]=$l['version'];}
+        foreach($p['recipients'] as $r){
+            if(!is_array($r)||array_keys($r)!==['id','address','folded','origins']||!is_array($r['origins'])||!array_is_list($r['origins'])||!$r['origins']){return null;}
+            foreach($r['origins'] as $o){
+                if(!is_array($o)||array_keys($o)!==['list','version','generation','proof']||!is_int($o['list'])||($versions[$o['list']]??null)!==$o['version']){return null;}
+                $rows[]=['id'=>$r['id'],'list'=>$o['list'],'eligible'=>true,'address'=>$r['address'],'folded'=>$r['folded'],'generation'=>$o['generation'],'proof'=>$o['proof']];
+            }
+        }
+        if(count($rows)!==$counts['eligible_scopes']){return null;}
+        $rebuilt=self::build($p['campaign'],$p['artifact'],$p['artifact_hash'],$p['route'],$p['lists'],$rows,$p['source_fence']);
+        if(!$rebuilt||$rebuilt['recipients']!==$p['recipients']||$rebuilt['counts']['unique']!==$counts['unique']){return null;}
+        return self::encode($p)===$raw?$p:null;
+    }
+
+    /** Only aggregate counts and the reviewed list purposes leave the service. */
+    public static function summary(array $p,string $digest): array
+    {
+        return ['campaign'=>$p['campaign'],'digest'=>$digest,'lists'=>$p['lists'],'counts'=>$p['counts'],'mode'=>$p['mode']];
+    }
+}

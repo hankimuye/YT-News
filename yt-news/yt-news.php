@@ -2,7 +2,7 @@
 /**
  * Plugin Name: YT News
  * Description: Newsletter administration for WordPress and YOOtheme. M03 private campaign preparation. Sending disabled.
- * Version: 0.1.0-alpha.47
+ * Version: 0.1.0-alpha.48
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -58,6 +58,9 @@ require_once __DIR__ . '/includes/class-newsletter-preview.php';
 require_once __DIR__ . '/includes/class-newsletter-admin.php';
 require_once __DIR__ . '/includes/class-campaign-artifact.php';
 require_once __DIR__ . '/includes/class-campaigns.php';
+require_once __DIR__ . '/includes/class-campaign-audience-plan.php';
+require_once __DIR__ . '/includes/class-campaign-audience.php';
+require_once __DIR__ . '/includes/class-campaign-audience-admin.php';
 require_once __DIR__ . '/includes/class-campaign-admin.php';
 
 Access::register();

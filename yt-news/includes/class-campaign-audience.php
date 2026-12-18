@@ -1,0 +1,222 @@
+<?php
+declare(strict_types=1);
+namespace YTNews;
+if (!defined('ABSPATH')) { exit; }
+
+/** Candidate snapshots only, restricted to the existing M01 synthetic consent model. */
+final class CampaignAudience
+{
+    const STATE='yt_news_audience_snapshot_schema';
+    private const READY=['version'=>1,'phase'=>'ready'];
+    private string $table;
+    private string $campaignTable;
+    private Subscribers $sub;
+    private PurposeImport $purpose;
+    private LocalConsent $consent;
+    public function __construct(private $db,private Foundation $foundation,private Campaigns $campaigns)
+    {
+        $this->table=$db->prefix.'yt_news_audience_snapshots';
+        $this->campaignTable=$db->prefix.'yt_news_campaigns';
+        $this->sub=new Subscribers($db,$foundation);
+        $this->purpose=new PurposeImport($db,$this->sub);
+        $this->consent=new LocalConsent($db,$this->sub,$this->purpose);
+    }
+    private function error(string $code): \WP_Error {
+        return new \WP_Error($code,match($code){
+            'audience_stale'=>__('The selected lists or consent evidence changed. Review the audience again.','yt-news'),
+            'audience_conflict'=>__('This audience request was already used with different values.','yt-news'),
+            'audience_limit'=>__('Choose up to 10 lists and no more than 100 selected memberships for this rehearsal.','yt-news'),
+            'audience_invalid'=>__('Choose active lists with published consent notices.','yt-news'),
+            default=>__('Audience snapshot unavailable. Check consent and snapshot storage.','yt-news')
+        });
+    }
+    private function meta(): ?array {
+        if(!preg_match('/\A[A-Za-z0-9_]{1,64}\z/',$this->table)){return null;}
+        return $this->db->get_row($this->db->prepare('SELECT ENGINE,TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=%s',$this->table),ARRAY_A);
+    }
+    private function verified(): bool {
+        $m=$this->meta();
+        if(!$m||$this->db->last_error!==''||strcasecmp($m['ENGINE'],'InnoDB')!==0||$m['TABLE_COLLATION']!=='utf8mb4_bin'){return false;}
+        $expected=['id'=>'char\(36\)','campaign_id'=>'char\(36\)','digest'=>'char\(64\)','created_by'=>'bigint(?:\(\d+\))? unsigned','created_at'=>'datetime','payload'=>'longtext'];
+        $cols=$this->db->get_results('SHOW COLUMNS FROM `'.$this->table.'`',ARRAY_A);
+        if(!is_array($cols)||count($cols)!==count($expected)||$this->db->last_error!==''){return false;}
+        foreach($cols as $c){if(!isset($expected[$c['Field']])||!preg_match('/\A'.$expected[$c['Field']].'\z/',$c['Type'])||$c['Null']!=='NO'||$c['Extra']!==''){return false;}}
+        $idx=$this->db->get_results('SHOW INDEX FROM `'.$this->table.'`',ARRAY_A);$keys=[];
+        if(!is_array($idx)||$this->db->last_error!==''){return false;}
+        foreach($idx as $i){$keys[$i['Key_name']][(int)$i['Seq_in_index']]=[$i['Column_name'],(int)$i['Non_unique'],$i['Sub_part']];}
+        foreach($keys as &$k){ksort($k);$k=array_values($k);}unset($k);ksort($keys);
+        return $keys===['PRIMARY'=>[['id',0,null]],'campaign_date'=>[['campaign_id',1,null],['created_at',1,null],['id',1,null]]]
+            &&Retirement::safe_table($this->db,$this->table);
+    }
+    public function consentReady(): bool {
+        return $this->campaigns->readiness()&&$this->consent->readiness()['ready'];
+    }
+    public function readiness(): bool {
+        if(!Campaigns::canPrepare()||!$this->consentReady()||get_option(self::STATE,false)!==self::READY){return false;}
+        $old=$this->db->suppress_errors(true);
+        try{return $this->verified();}finally{$this->db->suppress_errors($old);}
+    }
+    public function initialize(): true|\WP_Error {
+        if(!Campaigns::canPrepare()||!Access::can(Access::SETUP)||!$this->consentReady()||!preg_match('/\A[A-Za-z0-9_]{1,64}\z/',$this->table)){return $this->error('audience_storage');}
+        $old=$this->db->suppress_errors(true);
+        $lock='ytnews_snapshot_'.substr(hash('sha256',DB_NAME.':'.$this->table),0,44);$locked=false;
+        try{
+            $locked=(string)$this->db->get_var($this->db->prepare('SELECT GET_LOCK(%s,0)',$lock))==='1';
+            if(!$locked){return $this->error('audience_storage');}
+            if($this->readiness()){return true;}
+            if(get_option(self::STATE,false)!==false||$this->meta()!==null||$this->db->last_error!==''){return $this->error('audience_storage');}
+            if(!add_option(self::STATE,['version'=>0,'phase'=>'initializing'],'',false)){return $this->error('audience_storage');}
+            $sql='CREATE TABLE `'.$this->table.'` (id char(36) NOT NULL,campaign_id char(36) NOT NULL,digest char(64) NOT NULL,
+                created_by bigint unsigned NOT NULL,created_at datetime NOT NULL,payload longtext NOT NULL,
+                PRIMARY KEY (id),KEY campaign_date (campaign_id,created_at,id)) ENGINE=InnoDB DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_bin';
+            if($this->db->query($sql)===false||!$this->verified()){return $this->error('audience_storage');}
+            $session=(string)$this->db->get_var('SELECT CONNECTION_ID()');
+            if(!preg_match('/\A[1-9][0-9]{0,19}\z/',$session)||$this->db->query('START TRANSACTION')===false){return $this->error('audience_storage');}
+            try{$n=$this->db->query($this->db->prepare('INSERT INTO %i (id,campaign_id,digest,created_by,created_at,payload) SELECT %s,%s,%s,0,%s,%s WHERE '.Retirement::session_condition($session),
+                $this->table,wp_generate_uuid4(),wp_generate_uuid4(),str_repeat('0',64),gmdate('Y-m-d H:i:s'),'{}'));}
+            finally{$rolled=$this->db->query('ROLLBACK')!==false;}
+            if($n!==1||!$rolled||(string)$this->db->get_var('SELECT COUNT(*) FROM `'.$this->table.'`')!=='0'||$this->db->last_error!==''){return $this->error('audience_storage');}
+            update_option(self::STATE,self::READY,false);
+            return get_option(self::STATE,false)===self::READY?true:$this->error('audience_storage');
+        }finally{if($locked){$this->db->get_var($this->db->prepare('SELECT RELEASE_LOCK(%s)',$lock));}$this->db->suppress_errors($old);}
+    }
+    /** Limited list choices; no subscriber or consent-event details. */
+    public function choices(): array {
+        if(!$this->readiness()){return [];}
+        $old=$this->db->suppress_errors(true);
+        try{
+            $r=$this->db->get_results($this->db->prepare("SELECT l.id,l.title,l.purpose_version FROM %i l JOIN %i p ON p.list_id=l.id AND p.version=l.purpose_version WHERE l.status='active' AND l.purpose_version>0 ORDER BY l.id DESC LIMIT 100",
+                $this->db->prefix.'yt_news_lists',$this->db->prefix.'yt_news_purposes'),ARRAY_A);
+            return is_array($r)&&$this->db->last_error===''?$r:[];
+        }finally{$this->db->suppress_errors($old);}
+    }
+
+    /** All relevant reads occur within the caller's repeatable-read snapshot. */
+    private function collect(string $campaign,array $ids,SuppressionKeys $keys): array|\WP_Error {
+        $r=$this->campaigns->find($campaign);
+        if(!$r){return $this->error('audience_invalid');}
+        $slots=implode(',',array_fill(0,count($ids),'%d'));
+        $lists=$this->db->get_results($this->db->prepare(
+            "SELECT l.id,l.title,l.purpose_version,p.notice,p.controller,p.locale,p.created_at FROM %i l JOIN %i p ON p.list_id=l.id AND p.version=l.purpose_version WHERE l.id IN ($slots) AND l.status='active' AND l.purpose_version>0 ORDER BY l.id",
+            $this->db->prefix.'yt_news_lists',$this->db->prefix.'yt_news_purposes',...$ids),ARRAY_A);
+        if(!is_array($lists)||count($lists)!==count($ids)||$this->db->last_error!==''){return $this->error('audience_invalid');}
+        $scopes=[];$versions=[];
+        foreach($lists as $l){
+            if(!is_string($l['title'])||!is_string($l['notice'])||$l['notice']===''||!is_string($l['controller'])||$l['controller']===''||!is_string($l['locale'])||$l['locale']===''){return $this->error('audience_invalid');}
+            $raw=CampaignAudiencePlan::encode($l);if($raw===null){return $this->error('audience_invalid');}
+            $id=(int)$l['id'];$v=(int)$l['purpose_version'];
+            $scopes[]=['id'=>$id,'version'=>$v,'title'=>$l['title'],'purpose'=>hash('sha256',$raw)];$versions[$id]=$v;
+        }
+        if(array_keys($versions)!==$ids){return $this->error('audience_invalid');}
+        $rows=$this->db->get_results($this->db->prepare(
+            "SELECT m.subscriber_id,m.list_id,m.status AS association,m.created_at AS joined_at,m.updated_at AS association_updated,
+                    s.id,s.email,s.canonical_key,s.folded_key,s.status,s.updated_at
+             FROM %i m LEFT JOIN %i s ON s.id=m.subscriber_id WHERE m.list_id IN ($slots) ORDER BY m.subscriber_id,m.list_id LIMIT 101",
+            $this->db->prefix.'yt_news_memberships',$this->db->prefix.'yt_news_subscribers',...$ids),ARRAY_A);
+        if(!is_array($rows)||$this->db->last_error!==''){return $this->error('audience_storage');}
+        if(count($rows)>CampaignAudiencePlan::MAX_MEMBERS){return $this->error('audience_limit');}
+        $status=$keys->status();if(!in_array($status,['ready','uninitialized'],true)){return $this->error('audience_storage');}
+        $fence=hash_init('sha256',HASH_HMAC,wp_salt('auth'));
+        $input=CampaignAudiencePlan::encode([$r['artifact_hash'],$r['route_intent'],$scopes,$status]);
+        if($input===null){return $this->error('audience_storage');}hash_update($fence,$input);
+        $out=[];
+        foreach($rows as $m){
+            $id=$m['subscriber_id'];$list=(int)$m['list_id'];
+            $entry=['id'=>$id,'list'=>$list,'eligible'=>false];$evidence=null;
+            // Existing M01 does not create live eligibility. A synthetic pending
+            // association with separately verified fixture evidence is eligible
+            // for rehearsal only. Real addresses never enter a plan.
+            $email=$m['email'];
+            if(is_string($id)&&Subscribers::valid_id($id)&&isset($versions[$list])&&$m['id']===$id
+                &&$m['association']==='pending'&&$m['status']==='unverified'&&is_string($email)
+                &&str_ends_with(strtolower($email),'.invalid')&&Subscribers::canonical($email)===$email
+                &&is_string($m['canonical_key'])&&hash_equals($m['canonical_key'],hash('sha256',$email))
+                &&is_string($m['folded_key'])&&hash_equals($m['folded_key'],hash('sha256',strtolower($email)))){
+                $blocked=$keys->match($email);
+                if($blocked===null){return $this->error('audience_storage');}
+                if(!$blocked){
+                    $evidence=$this->consent->campaignFixtureEvidence($id,$list,$versions[$list]);
+                    if($evidence===null){return $this->error('audience_storage');}
+                    if($evidence['eligible']){$entry=['id'=>$id,'list'=>$list,'eligible'=>true,'address'=>$m['canonical_key'],'folded'=>$m['folded_key'],
+                        'generation'=>$evidence['generation'],'proof'=>$evidence['proof']];}
+                }
+            }
+            // Bound input fingerprints without recording any excluded person's
+            // identity, raw address, or consent evidence in the snapshot.
+            $raw=CampaignAudiencePlan::encode([$m,$evidence]);if($raw===null){return $this->error('audience_storage');}
+            hash_update($fence,strlen($raw).':'.$raw);$out[]=$entry;
+        }
+        $p=CampaignAudiencePlan::build($campaign,$r['artifact_digest'],$r['artifact_hash'],$r['route_intent'],$scopes,$out,hash_final($fence));
+        return $p??$this->error('audience_storage');
+    }
+
+    private function stored(string $id): ?array {
+        if(!Campaigns::validId($id)){return null;}
+        $r=$this->db->get_row($this->db->prepare('SELECT id,campaign_id,digest,created_by,created_at,IF(OCTET_LENGTH(payload)<=%d,payload,NULL) AS payload FROM %i WHERE id=%s',
+            CampaignAudiencePlan::MAX_PAYLOAD,$this->table,$id),ARRAY_A);
+        if(!is_array($r)||$this->db->last_error!==''||$r['id']!==$id||!is_string($r['payload'])||!is_string($r['digest'])||(int)$r['created_by']<1){return null;}
+        $p=CampaignAudiencePlan::open($r['payload'],$r['digest']);
+        if(!$p||$p['campaign']!==$r['campaign_id']){return null;}
+        return ['actor'=>(int)$r['created_by'],'date'=>$r['created_at'],'plan'=>$p,'digest'=>$r['digest']];
+    }
+    private static function parentMatches(array $p,array $parent): bool {
+        return $p['campaign']===$parent['id']&&hash_equals($p['artifact'],$parent['artifact_digest'])
+            &&hash_equals($p['artifact_hash'],$parent['artifact_hash'])&&$p['route']===$parent['route_intent'];
+    }
+    /** No raw recipient rows are returned by the service's display methods. */
+    public function find(string $campaign,string $id): ?array {
+        if(!$this->readiness()||!($parent=$this->campaigns->find($campaign))){return null;}
+        $old=$this->db->suppress_errors(true);
+        try{$r=$this->stored($id);
+            return $r&&self::parentMatches($r['plan'],$parent)?CampaignAudiencePlan::summary($r['plan'],$r['digest'])+['id'=>$id,'date'=>$r['date']]:null;
+        }finally{$this->db->suppress_errors($old);}
+    }
+    public function recent(string $campaign): array {
+        if(!$this->readiness()||!($parent=$this->campaigns->find($campaign))){return [];}
+        $old=$this->db->suppress_errors(true);
+        try{$ids=$this->db->get_col($this->db->prepare('SELECT id FROM %i WHERE campaign_id=%s ORDER BY created_at DESC,id DESC LIMIT 20',$this->table,$campaign));
+            if(!is_array($ids)||$this->db->last_error!==''){return [];}
+            $out=[];foreach($ids as $id){$r=$this->stored($id);if($r&&self::parentMatches($r['plan'],$parent)){$out[]=CampaignAudiencePlan::summary($r['plan'],$r['digest'])+['id'=>$id,'date'=>$r['date']];}}return $out;
+        }finally{$this->db->suppress_errors($old);}
+    }
+    /** A fresh DB snapshot for each review and capture, with no network I/O. */
+    private function process(string $campaign,array $ids,?string $request,?string $digest): array|\WP_Error {
+        if(!$this->readiness()||!Campaigns::validId($campaign)){return $this->error('audience_storage');}
+        $ids=CampaignAudiencePlan::ids($ids);
+        if($ids===null){return $this->error('audience_limit');}
+        if($request!==null&&(!Campaigns::validId($request)||!CampaignAudiencePlan::hex($digest))){return $this->error('audience_invalid');}
+        $actor=get_current_user_id();$old=$this->db->suppress_errors(true);$keys=new SuppressionKeys($this->db);$locked=false;$started=false;
+        try{
+            if(!($locked=$keys->acquire())){return $this->error('audience_storage');}
+            $session=(string)$this->db->get_var('SELECT CONNECTION_ID()');
+            if(!preg_match('/\A[1-9][0-9]{0,19}\z/',$session)
+                ||$this->db->query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ')===false
+                ||$this->db->query('START TRANSACTION WITH CONSISTENT SNAPSHOT')===false){return $this->error('audience_storage');}
+            $started=true;
+            if($request!==null){
+                $saved=$this->stored($request);
+                if($saved){$parent=$this->campaigns->find($campaign);return $parent&&self::parentMatches($saved['plan'],$parent)&&$saved['actor']===$actor&&hash_equals($saved['digest'],$digest)
+                    &&array_column($saved['plan']['lists'],'id')===$ids?CampaignAudiencePlan::summary($saved['plan'],$digest):$this->error('audience_conflict');}
+            }
+            $p=$this->collect($campaign,$ids,$keys);
+            if(is_wp_error($p)){return $p;}
+            $payload=CampaignAudiencePlan::encode($p);
+            if($payload===null||(string)$this->db->get_var('SELECT CONNECTION_ID()')!==$session||$this->db->last_error!==''){return $this->error('audience_storage');}
+            $actual=hash('sha256',$payload);$summary=CampaignAudiencePlan::summary($p,$actual);
+            if($request===null){return $summary;}
+            if(!hash_equals($digest,$actual)){return $this->error('audience_stale');}
+            // Capture only a candidate. Approval must freshly revalidate this
+            // exact digest; consent can change as soon as the read snapshot starts.
+            $n=$this->db->query($this->db->prepare(
+                "INSERT INTO %i (id,campaign_id,digest,created_by,created_at,payload)
+                 SELECT %s,c.id,%s,%d,%s,%s FROM %i c WHERE c.id=%s AND c.state='draft' AND c.artifact_hash=%s AND c.artifact_digest=%s AND c.route_intent=%s AND ".Retirement::session_condition($session),
+                $this->table,$request,$actual,$actor,gmdate('Y-m-d H:i:s'),$payload,$this->campaignTable,$campaign,$p['artifact_hash'],$p['artifact'],$p['route']));
+            if($n!==1||$this->db->query('COMMIT')===false){return $this->error('audience_storage');}
+            $started=false;
+            $saved=$this->stored($request);
+            return $saved&&$saved['actor']===$actor&&hash_equals($actual,$saved['digest'])&&$saved['plan']['campaign']===$campaign?$summary:$this->error('audience_storage');
+        }finally{if($started){$this->db->query('ROLLBACK');}if($locked){$keys->release();}$this->db->suppress_errors($old);}
+    }
+    public function review(string $campaign,array $ids): array|\WP_Error {return $this->process($campaign,$ids,null,null);}
+    public function capture(string $campaign,array $ids,string $request,string $digest): array|\WP_Error {return $this->process($campaign,$ids,$request,$digest);}
+}
