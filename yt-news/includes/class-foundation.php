@@ -23,11 +23,19 @@ final class Foundation
         $this->table = $db->prefix . 'yt_news_lists';
     }
 
+    /** A retired installation has no ordinary reactivation path. */
+    public static function retired(): bool
+    {
+        $state = get_option(self::STATE, []);
+        return is_array($state) && ($state['phase'] ?? '') === 'retired';
+    }
+
     public static function activate($network_wide = false): void
     {
         if ($network_wide || is_multisite()) {
             wp_die(esc_html__('YT News M01a supports single-site installations only.', 'yt-news'));
         }
+        if (self::retired()) { return; }
         // Preserve existing schema and readiness across deactivation/reactivation.
         add_option(self::STATE, ['schema' => 0, 'phase' => 'uninitialized', 'dispatch_inhibited' => true], '', false);
         $role = get_role('administrator');
@@ -38,6 +46,7 @@ final class Foundation
 
     public static function deactivate(): void
     {
+        if (self::retired()) { return; }
         // Expiry housekeeping is disarmed separately by the plugin deactivation hook.
         $state = get_option(self::STATE, []);
         if (is_array($state)) {
@@ -189,6 +198,9 @@ final class Foundation
     /** Explicit administrator command, protected by a connection-scoped migration lock. */
     public function initialize()
     {
+        if (self::retired()) {
+            return $this->error('retired', __('YT News is retired. Initialization is disabled.', 'yt-news'));
+        }
         if (!Access::can(Access::SETUP)) {
             return $this->error('permission', __('Permission denied.', 'yt-news'));
         }
