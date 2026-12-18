@@ -105,9 +105,10 @@ final class NewsletterDrafts
         return is_string($json) && strlen($json) <= self::MAX_LAYOUT;
     }
 
-    private static function record(int $id, string $title, int $revision, object $layout, string $theme, string $editor): array
+    private static function record(int $id, string $title, int $revision, object $layout, string $theme, string $editor, array $profile): array
     {
         return compact('id', 'title', 'revision', 'layout', 'theme', 'editor') + [
+            'profile_version' => NewsletterProfile::VERSION, 'profile' => $profile,
             'author' => get_current_user_id(), 'utc' => gmdate('Y-m-d H:i:s'),
         ];
     }
@@ -129,7 +130,8 @@ final class NewsletterDrafts
                 'comment_status' => 'closed', 'ping_status' => 'closed',
             ], true);
             if (is_wp_error($id) || !$id || !self::allowed()) { return self::error('storage_error'); }
-            $record = self::record($id, $title, 1, $layout, $theme, '');
+            $profile = NewsletterProfile::defaults($title, get_locale());
+            $record = self::record($id, $title, 1, $layout, $theme, '', $profile);
             $json = json_encode($record, JSON_PRESERVE_ZERO_FRACTION, 52);
             if (!is_string($json) || strlen($json) > self::MAX_HISTORY) { return self::error('layout_invalid'); }
 
@@ -172,6 +174,7 @@ final class NewsletterDrafts
         $lines = explode("\n", $row->history, self::MAX_REVISIONS + 1);
         if (count($lines) > self::MAX_REVISIONS) { return null; }
         $title = null;
+        $profileStored = false;
         foreach ($lines as $offset => $line) {
             $item = json_decode($line, false, 52);
             if (!is_object($item) || ($item->id ?? null) !== $id || ($item->revision ?? null) !== $offset + 1
@@ -184,7 +187,20 @@ final class NewsletterDrafts
                 return null;
             }
             $title = $item->title;
+            if (property_exists($item, 'profile') || property_exists($item, 'profile_version')) {
+                if (($item->profile_version ?? null) !== NewsletterProfile::VERSION
+                    || !is_object($item->profile ?? null) || NewsletterProfile::issue((array) $item->profile) !== '') {
+                    return null;
+                }
+                $profileStored = true;
+            } elseif ($profileStored) {
+                // Only an uninterrupted prefix of pre-profile revisions may omit the settings.
+                return null;
+            }
         }
+        // Earlier drafts get stable values without changing a single byte of their original log.
+        $item->profile = $profileStored ? (array) $item->profile : NewsletterProfile::defaults($title);
+        $item->profile_version = NewsletterProfile::VERSION;
         return ['record' => (array) $item, 'meta' => (int) $row->meta_id, 'history' => $row->history];
     }
 
@@ -222,11 +238,33 @@ final class NewsletterDrafts
     {
         if (!self::allowed()) { return self::error('forbidden'); }
         if (!self::valid_source($layout, $theme, $editor)) { return self::error('layout_invalid'); }
+        return self::append($id, $revision, $layout, $theme, $editor, null);
+    }
+
+    public static function saveProfile(int $id, int $revision, array $profile): array|\WP_Error
+    {
+        if (!self::allowed()) { return self::error('forbidden'); }
+        $issue = NewsletterProfile::issue($profile);
+        if ($issue !== '') { return new \WP_Error('profile_invalid', $issue); }
+        // Clearing the editing ticket invalidates every builder launched before this change.
+        return self::append($id, $revision, null, null, '', $profile);
+    }
+
+    /** Both edit paths inherit the untouched fields from the same revision they compare and append. */
+    private static function append(int $id, int $revision, ?object $layout, ?string $theme, string $editor, ?array $profile): array|\WP_Error
+    {
         $current = self::read($id);
         if (!$current) { return self::error('draft_unavailable'); }
-        if ($current['record']['revision'] !== $revision) { return self::error('stale_revision'); }
+        $base = $current['record'];
+        if ($base['revision'] !== $revision) { return self::error('stale_revision'); }
 
-        $record = self::record($id, $current['record']['title'], $revision + 1, $layout, $theme, $editor);
+        // Use the stored field order even if the form submitted the settings in a different order.
+        $settings = $base['profile'];
+        if ($profile !== null) {
+            foreach (array_keys($settings) as $key) { $settings[$key] = $profile[$key]; }
+        }
+        $record = self::record($id, $base['title'], $revision + 1, $layout ?? $base['layout'],
+            $theme ?? $base['theme'], $editor, $settings);
         $json = json_encode($record, JSON_PRESERVE_ZERO_FRACTION, 52);
         if (!is_string($json)) { return self::error('layout_invalid'); }
         if ($revision >= self::MAX_REVISIONS || strlen($current['history']) + 1 + strlen($json) > self::MAX_HISTORY) {

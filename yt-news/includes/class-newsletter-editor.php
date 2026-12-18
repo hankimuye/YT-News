@@ -372,6 +372,9 @@ final class NewsletterEditor
             echo '<link rel="stylesheet" href="' . esc_url($assets . $css) . '">';
         }
         echo '</head><body>';
+        echo '<div class="uk-padding-small uk-text-center uk-text-small">'
+            . '<a target="_blank" rel="noopener noreferrer" href="' . esc_url(NewsletterPreview::url($record['id'])) . '">'
+            . esc_html__('Preview saved email in a new tab', 'yt-news') . '</a></div>';
         if ($issue !== '') {
             echo '<div class="uk-alert-warning uk-padding-small" role="alert">' . esc_html($issue) . '<br>'
                 . esc_html__('Showing the last saved draft until you finish or undo this change.', 'yt-news') . '</div>';

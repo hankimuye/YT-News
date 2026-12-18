@@ -1,0 +1,286 @@
+<?php
+declare(strict_types=1);
+namespace YTNews;
+
+if (!defined('ABSPATH')) { exit; }
+
+/** Private, current-revision previews and attachment downloads. No public URL or recipient context. */
+final class NewsletterPreview
+{
+    private const SAVE = 'yt_news_email_settings';
+    private const GET_FILE = 'yt_news_download_email';
+
+    public static function register(): void
+    {
+        add_action('admin_post_' . self::SAVE, [self::class,'save']);
+        add_action('admin_post_' . self::GET_FILE, [self::class,'download']);
+    }
+
+    public static function url(int $id): string
+    {
+        return add_query_arg('preview', $id, NewsletterAdmin::url());
+    }
+
+    public static function headers(): void
+    {
+        nocache_headers();
+        header('Cache-Control: private, no-store, max-age=0');
+        header('Referrer-Policy: no-referrer');
+        header('X-Content-Type-Options: nosniff');
+        header('X-Robots-Tag: noindex, nofollow, noarchive');
+    }
+
+    private static function positive(mixed $value): int
+    {
+        if (!is_string($value) || (string)(int)$value !== $value || (int)$value < 1) {
+            NewsletterEditor::deny();
+        }
+        return (int)$value;
+    }
+
+    private static function stop(string $issue, int $status = 422): never
+    {
+        wp_die(esc_html($issue), '', ['response'=>$status, 'back_link'=>true]);
+        exit;
+    }
+
+    private static function load(int $id): array
+    {
+        $record = NewsletterDrafts::find($id);
+        if (!$record) { NewsletterEditor::deny(); }
+        return $record;
+    }
+
+    private static function current(array $record): array
+    {
+        $issue = NewsletterLayout::issue($record['layout'], $record['theme']);
+        if ($issue !== '') { return ['issue'=>$issue, 'artifact'=>null]; }
+        $media = NewsletterMedia::inspect($record['layout']);
+        if ($media['issue'] !== '') { return ['issue'=>$media['issue'], 'artifact'=>null]; }
+        return NewsletterRenderer::render($record, $media['images']);
+    }
+
+    private static function nonce(string $action, int $id, int $revision, string $digest): string
+    {
+        return implode('|', [$action, $id, $revision, $digest]);
+    }
+
+    private static function authorize(string $action, string $digest = ''): array
+    {
+        self::headers();
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !NewsletterEditor::allowed()) {
+            NewsletterEditor::deny();
+        }
+        $id = self::positive($_POST['draft'] ?? null);
+        $revision = self::positive($_POST['revision'] ?? null);
+        if (!is_string($_POST['_wpnonce'] ?? null)
+            || !wp_verify_nonce($_POST['_wpnonce'], self::nonce($action, $id, $revision, $digest))) {
+            NewsletterEditor::deny();
+        }
+        $record = self::load($id);
+        if ($record['revision'] !== $revision) { self::stale(); }
+        return $record;
+    }
+
+    private static function stale(): never
+    {
+        self::stop(__('The saved newsletter or one of its images changed. Open Preview email again to see the latest version.', 'yt-news'), 409);
+    }
+
+    public static function save(): never
+    {
+        $record = self::authorize(self::SAVE);
+        $profile = $_POST['profile'] ?? null;
+        if (!is_array($profile) || count($profile) !== count($record['profile']) || array_diff_key($profile, $record['profile'])) {
+            self::stop(__('The email settings are incomplete or contain unknown fields. Reopen the draft.', 'yt-news'));
+        }
+        foreach ($profile as $key=>$value) {
+            if (!is_string($value)) { NewsletterEditor::deny(); }
+            $value = wp_unslash($value);
+            if (in_array($key, ['width','padding','gap'], true) && (string)(int)$value === $value) {
+                $value = (int)$value;
+            }
+            $profile[$key] = $value;
+        }
+        $saved = NewsletterDrafts::saveProfile($record['id'], $record['revision'], $profile);
+        if (is_wp_error($saved)) {
+            if ($saved->get_error_code() === 'stale_revision') { self::stale(); }
+            self::stop($saved->get_error_message());
+        }
+        if (!wp_safe_redirect(add_query_arg('saved', $saved['revision'], self::url($record['id'])), 303)) {
+            NewsletterEditor::deny();
+        }
+        exit;
+    }
+
+    public static function download(): never
+    {
+        $digest = $_POST['digest'] ?? null;
+        $format = $_POST['format'] ?? null;
+        if (!is_string($digest) || !preg_match('/\A[a-f0-9]{64}\z/', $digest)
+            || !in_array($format, ['html','text'], true)) { NewsletterEditor::deny(); }
+        $record = self::authorize(self::GET_FILE, $digest);
+        $result = self::current($record);
+        if ($result['issue'] !== '') { self::stop($result['issue']); }
+        $mail = $result['artifact'];
+        if (!hash_equals($mail->digest, $digest)) { self::stale(); }
+        $html = $format === 'html';
+        $name = 'yt-news-' . $mail->draft . '-r' . $mail->revision . ($html ? '.html' : '.txt');
+        header('Content-Type: ' . ($html ? 'text/html' : 'text/plain') . '; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="' . $name . '"');
+        header("Content-Security-Policy: sandbox; default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'");
+        echo $html ? $mail->html : $mail->text;
+        exit;
+    }
+
+    private static function hidden(string $action, int $id, int $revision, string $digest = ''): void
+    {
+        echo '<input type="hidden" name="action" value="' . esc_attr($action) . '">'
+            . '<input type="hidden" name="draft" value="' . $id . '">'
+            . '<input type="hidden" name="revision" value="' . $revision . '">';
+        if ($digest !== '') { echo '<input type="hidden" name="digest" value="' . esc_attr($digest) . '">'; }
+        wp_nonce_field(self::nonce($action, $id, $revision, $digest), '_wpnonce', false);
+    }
+
+    /** Preserve literal ampersands in user data, including strings which already look like HTML entities. */
+    private static function literal(string $value): string
+    {
+        return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8', true);
+    }
+
+    /** Exactly the exported HTML except for a restrictive policy and disabled destinations. */
+    private static function sandbox(EmailArtifact $mail): string
+    {
+        $tags = new \WP_HTML_Tag_Processor($mail->html);
+        while ($tags->next_tag('A')) {
+            $tags->remove_attribute('href');
+            $tags->set_attribute('aria-disabled', 'true');
+        }
+        $html = $tags->get_updated_html();
+        $images = array_unique(array_column($mail->images, 'url'));
+        $policy = "default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'";
+        if ($images) { $policy .= '; img-src ' . implode(' ', $images); }
+        $meta = '<meta http-equiv="Content-Security-Policy" content="' . self::literal($policy)
+            . '"><meta name="referrer" content="no-referrer">';
+        if (substr_count($html, '<head>') !== 1 || str_contains($html, '<a href=')) { NewsletterEditor::deny(); }
+        return str_replace('<head>', '<head>' . $meta, $html);
+    }
+
+    public static function screen(): void
+    {
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET' || !class_exists(\WP_HTML_Tag_Processor::class)) {
+            NewsletterEditor::deny();
+        }
+        $record = self::load(self::positive($_GET['preview'] ?? null));
+        $result = self::current($record);
+        $p = $record['profile'];
+        self::styles();
+        echo '<div class="wrap yt-proof"><p><a href="' . esc_url(NewsletterAdmin::url()) . '">'
+            . esc_html__('Back to newsletters', 'yt-news') . '</a></p><h1>'
+            . esc_html__('Email preview', 'yt-news') . '</h1>';
+        if (($_GET['saved'] ?? null) === (string)$record['revision']) {
+            echo '<div class="notice notice-success inline"><p>' . esc_html__('Email settings saved.', 'yt-news') . '</p></div>';
+        }
+        echo '<p>' . self::literal($record['title']) . ' &middot; '
+            . sprintf(esc_html__('Revision %d', 'yt-news'), $record['revision']) . '</p>';
+        echo '<div class="yt-paper"><h2 dir="auto">' . self::literal($p['subject']) . '</h2><p>'
+            . esc_html__('From', 'yt-news') . ' <strong>' . self::literal($p['sender']) . '</strong> &lt;'
+            . self::literal($p['from']) . '&gt; &middot; ' . esc_html__('Reply to', 'yt-news') . ' ' . self::literal($p['reply']) . '</p>';
+        self::settings($record);
+        echo '</div>';
+        if ($result['issue'] !== '') {
+            echo '<div class="notice notice-error inline"><p><strong>' . esc_html__('Preview unavailable', 'yt-news')
+                . '</strong></p><p>' . esc_html($result['issue']) . '</p></div></div>';
+            return;
+        }
+        $mail = $result['artifact'];
+        foreach ($mail->warnings as $warning) { echo '<div class="notice notice-warning inline"><p>' . esc_html($warning) . '</p></div>'; }
+        echo '<p>' . esc_html__('Only saved changes appear here. Links are disabled in the preview. No email is sent.', 'yt-news') . '</p>';
+        echo '<fieldset class="yt-views"><legend class="screen-reader-text">' . esc_html__('Preview format', 'yt-news') . '</legend>';
+        foreach (['desktop'=>__('Desktop','yt-news'), 'mobile'=>__('Mobile','yt-news'), 'text'=>__('Plain text','yt-news')] as $key=>$label) {
+            echo '<input class="screen-reader-text" type="radio" name="yt-view" id="yt-view-' . $key . '"'
+                . ($key === 'desktop' ? ' checked' : '') . '><label for="yt-view-' . $key . '">' . esc_html($label) . '</label>';
+        }
+        echo '<div class="yt-stage"><iframe sandbox="" referrerpolicy="no-referrer" title="'
+            . esc_attr__('HTML email preview', 'yt-news') . '" style="min-width:' . ($p['width'] + 24) . 'px" srcdoc="'
+            . self::literal(self::sandbox($mail)) . '"></iframe></div>';
+        echo '<pre id="yt-news-plain" lang="' . esc_attr($p['lang']) . '" dir="' . esc_attr($p['dir']) . '">'
+            . self::literal($mail->text) . '</pre></fieldset>';
+        echo '<form id="yt-news-download" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+        self::hidden(self::GET_FILE, $mail->draft, $mail->revision, $mail->digest);
+        echo '<button class="button" type="submit" name="format" value="html">' . esc_html__('Download HTML', 'yt-news')
+            . '</button> <button class="button" type="submit" name="format" value="text">' . esc_html__('Download plain text', 'yt-news')
+            . '</button> <span>' . sprintf(esc_html__('HTML size %s KiB', 'yt-news'), esc_html(number_format_i18n($mail->bytes / 1024, 1))) . '</span>';
+        echo '<p class="description">' . esc_html__('Downloads keep your article links. The unsubscribe links are placeholders. Keep these files private and do not send them.', 'yt-news')
+            . '</p></form></div>';
+    }
+
+    private static function settings(array $record): void
+    {
+        $p = $record['profile'];
+        echo '<details><summary>' . esc_html__('Email settings', 'yt-news') . '</summary>';
+        echo '<form id="yt-news-settings" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+        self::hidden(self::SAVE, $record['id'], $record['revision']);
+        echo '<p>' . esc_html__('Use test addresses ending in .invalid. Saving creates a new revision. Close the builder first to avoid editing an older version.', 'yt-news') . '</p>';
+        echo '<div class="yt-grid">';
+        $fields = [
+            'subject'=>[__('Subject','yt-news'),'text',160],
+            'sender'=>[__('Sender name','yt-news'),'text',100],
+            'from'=>[__('Sender email','yt-news'),'email',254],
+            'reply'=>[__('Reply to','yt-news'),'email',254],
+            'contact'=>[__('Footer contact','yt-news'),'email',254],
+            'lang'=>[__('Footer language','yt-news'),['en'=>__('English','yt-news'), 'nl'=>__('Dutch','yt-news')]],
+            'dir'=>[__('Reading direction','yt-news'),['ltr'=>__('Left to right','yt-news'), 'rtl'=>__('Right to left','yt-news')]],
+            'font'=>[__('Font','yt-news'),['Arial'=>'Arial','Georgia'=>'Georgia','Verdana'=>'Verdana']],
+            'width'=>[__('Email width in pixels','yt-news'),'number',480,640],
+            'padding'=>[__('Section padding in pixels','yt-news'),'number',0,48],
+            'gap'=>[__('Column gap in pixels','yt-news'),'number',0,48],
+            'accent'=>[__('Link and button color','yt-news'),'color'],
+        ];
+        foreach ($fields as $key=>$field) {
+            $name = 'profile[' . $key . ']';
+            echo '<label>' . esc_html($field[0]);
+            if (is_array($field[1])) {
+                echo '<select name="' . $name . '">';
+                foreach ($field[1] as $value=>$option) {
+                    echo '<option value="' . esc_attr($value) . '"' . selected($p[$key], $value, false) . '>' . esc_html($option) . '</option>';
+                }
+                echo '</select>';
+            } else {
+                $limit = match ($field[1]) {
+                    'color'=>'',
+                    'number'=>' min="' . $field[2] . '" max="' . $field[3] . '"',
+                    default=>' maxlength="' . $field[2] . '"',
+                };
+                echo '<input required name="' . $name . '" type="' . $field[1] . '" value="'
+                    . self::literal((string)$p[$key]) . '"' . $limit . '>';
+            }
+            echo '</label>';
+        }
+        echo '</div><p><button class="button button-primary">' . esc_html__('Save email settings', 'yt-news') . '</button></p></form></details>';
+    }
+
+    private static function styles(): void
+    {
+        echo '<style>
+        .yt-proof{max-width:1060px;overflow-wrap:anywhere}
+        .yt-proof .yt-paper{background:white;border:1px solid #c3c4c7;padding:18px 22px}
+        .yt-proof .yt-paper h2{margin:0;font-size:19px;line-height:1.35}
+        .yt-proof summary{cursor:pointer;color:#135e96;font-weight:600;display:list-item}
+        .yt-proof .yt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:16px}
+        .yt-proof .yt-grid label{font-weight:600}
+        .yt-proof .yt-grid :is(input,select){display:block;width:100%;margin:4px 0 0;min-height:36px;font-weight:400}
+        .yt-proof .yt-views{min-width:0;margin:16px 0}
+        .yt-proof .yt-views>label{display:inline-block;background:white;padding:9px 14px;border:1px solid #8c8f94;margin:0 4px 6px 0;color:#135e96;border-radius:4px;font-weight:600}
+        .yt-proof .yt-views input:checked+label{background:#135e96;border-color:#135e96;color:white}
+        .yt-proof .yt-views input:focus-visible+label{outline:2px solid #135e96;outline-offset:2px}
+        .yt-proof .yt-stage{background:#e2e7ed;border:1px solid #c3c4c7;overflow:auto}
+        .yt-proof iframe{display:block;width:100%;height:64vh;min-height:360px;margin:auto;border:0}
+        .yt-proof #yt-view-mobile:checked~.yt-stage iframe{width:375px;max-width:100%;min-width:0!important}
+        .yt-proof #yt-news-plain{display:none;background:white;padding:20px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;border:1px solid #c3c4c7;margin:0}
+        .yt-proof #yt-view-text:checked~.yt-stage{display:none}
+        .yt-proof #yt-view-text:checked~#yt-news-plain{display:block}
+        .yt-proof #yt-news-download button{margin:0 6px 8px 0}
+        </style>';
+    }
+}

@@ -1,17 +1,33 @@
 === YT News ===
-Version: 0.1.0-alpha.44
+Version: 0.1.0-alpha.45
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M02 · Private newsletter layouts
-Install over alpha.43 on the isolated single-site installation. Keep outbound
+M02 · Private newsletter previews
+Install over alpha.44 on the isolated single-site installation. Keep outbound
 email disabled. Leave the existing plugin and database in place.
 
-== Try the two-column example ==
-Open YT News > Newsletters. Keep the two-column option selected and click
-Create and open draft. Change the heading in the second article. Save, close
-and use Edit with YOOtheme on the same draft. Look for your new heading.
+== Preview a saved draft ==
+Open YT News > Newsletters. Choose Preview email next to an existing draft.
+Desktop shows the full message. Mobile stacks the two articles on a narrow
+screen. Plain text keeps the reading order, link targets and image descriptions.
+Save in YOOtheme before opening the preview. The preview link inside the editor
+always opens the last saved version.
+
+Email settings lets you change the subject, test sender, reply address,
+contact, footer language, reading direction, font, width, spacing and color.
+Use .invalid addresses. The footer is available in English and Dutch. Your
+own text stays as written. Earlier drafts start with an English footer.
+Close the builder before saving settings. Saving makes a new revision.
+
+Download HTML or Download plain text exports the same saved revision. Keep
+the files private. The HTML download retains working article links and uses
+the original site images. The preview disables navigation. Both files include
+two inactive markers, #yt-news-unsubscribe-list and #yt-news-unsubscribe-all.
+They contain no real unsubscribe tokens. Do not send these staging files.
+Refresh the preview after an edit or image replacement. Shorten the message
+if the HTML would exceed 100 KiB including space for both unsubscribe URLs.
 
 == Supported edits ==
 Use one or more sections. Choose a full row, halves, or thirds split between
@@ -40,7 +56,7 @@ to edit newsletters and WordPress theme options, and an active installation of
 YOOtheme Pro 5.0.58 or later. YOOtheme is supplied by the site owner. Its source
 is not part of this package. The editor uses same-origin assets and navigation.
 The plugin does not add a website page. The canvas is an editing aid only.
-There is no email renderer, campaign, mail transport or connection to Forms4YT.
+There is no campaign, mail transport or connection to Forms4YT.
 
 The 20 latest drafts are shown. Each private record is a WordPress post with
 an empty body and a protected revision history. Limits are 250 layout items,

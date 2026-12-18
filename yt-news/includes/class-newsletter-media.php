@@ -6,9 +6,9 @@ if (!defined('ABSPATH')) { exit; }
 /** Qualify Media Library sources locally before handing an image to the native canvas. */
 final class NewsletterMedia
 {
-    private const MAX_FILE = 10485760;
-    private const MAX_TOTAL = 33554432;
-    private const TYPES = ['jpg'=>'image/jpeg', 'jpeg'=>'image/jpeg', 'png'=>'image/png', 'gif'=>'image/gif'];
+    public const MAX_FILE = 10485760;
+    public const MAX_TOTAL = 33554432;
+    public const TYPES = ['jpg'=>'image/jpeg', 'jpeg'=>'image/jpeg', 'png'=>'image/png', 'gif'=>'image/gif'];
 
     public static function issue(object $layout): string
     {
@@ -31,7 +31,7 @@ final class NewsletterMedia
                     $number
                 )];
             }
-            if (!self::proportional($props, $asset['width'], $asset['height'])) {
+            if (!self::dimensions($props, $asset['width'], $asset['height'])) {
                 return ['images'=>[], 'issue'=>sprintf(
                     __('Image %d. Clear the display width or choose another image. Both display dimensions must be at least 16 pixels.', 'yt-news'),
                     $number
@@ -49,17 +49,17 @@ final class NewsletterMedia
         foreach ($node->children ?? [] as $child) { yield from self::images($child); }
     }
 
-    private static function proportional(object $props, int $width, int $height): bool
+    public static function dimensions(object $props, int $width, int $height): ?array
     {
         $w = $props->image_width ?? '';
         $h = $props->image_height ?? '';
-        if ($w === '' && $h === '') { return true; }
+        if ($w === '' && $h === '') { return [$width, $height]; }
         if ($w === '') { $w = round((int)$h * $width / $height); }
         if ($h === '') { $h = round((int)$w * $height / $width); }
         $w = (int)$w;
         $h = (int)$h;
         return min($w, $h) >= 16 && max($w, $h) <= 8192
-            && abs($w * $height - $h * $width) <= max($width, $height) / 2;
+            && abs($w * $height - $h * $width) <= max($width, $height) / 2 ? [$w, $h] : null;
     }
 
     /** Require the original local upload. No URL probes, derivative guessing or directory creation. */

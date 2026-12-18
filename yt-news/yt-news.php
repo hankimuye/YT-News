@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: YT News
- * Description: Newsletter administration for WordPress and YOOtheme. M02 private newsletter layouts. Sending disabled.
- * Version: 0.1.0-alpha.44
+ * Description: Newsletter administration for WordPress and YOOtheme. M02 private newsletter editor and email previews. Sending disabled.
+ * Version: 0.1.0-alpha.45
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -45,11 +45,16 @@ require_once __DIR__ . '/includes/class-recovery.php';
 require_once __DIR__ . '/includes/class-marker-review.php';
 require_once __DIR__ . '/includes/class-diagnostics-admin.php';
 
+require_once __DIR__ . '/includes/class-newsletter-profile.php';
 require_once __DIR__ . '/includes/class-newsletter-drafts.php';
 require_once __DIR__ . '/includes/class-newsletter-content.php';
 require_once __DIR__ . '/includes/class-newsletter-media.php';
 require_once __DIR__ . '/includes/class-newsletter-layout.php';
 require_once __DIR__ . '/includes/class-newsletter-editor.php';
+require_once __DIR__ . '/includes/class-email-html.php';
+require_once __DIR__ . '/includes/class-email-text.php';
+require_once __DIR__ . '/includes/class-newsletter-renderer.php';
+require_once __DIR__ . '/includes/class-newsletter-preview.php';
 require_once __DIR__ . '/includes/class-newsletter-admin.php';
 
 Access::register();
