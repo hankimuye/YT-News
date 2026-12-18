@@ -123,6 +123,19 @@ final class DiagnosticsAdmin
                 echo '<p><a class="button" href="'.esc_url(admin_url('admin.php?page=yt-news-diagnostics&inventory=1')).'">'.esc_html__('Review stored data inventory','yt-news').'</a></p>';
             }
         }
+        if(Access::can(Access::PRIVACY)){
+            echo '<section style="max-width:1000px;background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin-top:16px"><h2 style="margin-top:0">'.esc_html__('Recovery checkpoint','yt-news').'</h2><p>'.esc_html__('Before backing up, generate and save a private checkpoint. After restoring to isolated staging with the same site identity and salts, generate it again and compare. A matching checkpoint is not a backup or proof of recovery completeness. Keep the database, private key and configuration backed up separately.','yt-news').'</p>';
+            if(isset($_GET['checkpoint'])&&$_GET['checkpoint']==='1'){
+                $r=(new Recovery($this->db,$this->foundation,$this->sub,$this->purpose))->checkpoint();
+                if(is_wp_error($r)){echo '<p>'.esc_html__('Checkpoint unavailable. Check storage, protection key and hold status; a table may exceed the development limit.','yt-news').'</p>';}
+                else{
+                    $encoded=wp_json_encode($r,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES);
+                    echo '<textarea readonly class="large-text code" rows="20" aria-label="'.esc_attr__('Recovery checkpoint','yt-news').'">'.esc_textarea($encoded).'</textarea>';
+                    echo '<p>'.esc_html($r['fixture_reset_eligible']?__('Synthetic fixture reset eligibility: no protected or non-test subscriber records or active holds found. Offline developer reset only; no removal performed.','yt-news'):__('Fixture reset blocked by subscriber state or retention hold. No removal performed.','yt-news')).'</p>';
+                }
+            }else{echo '<a class="button" href="'.esc_url(admin_url('admin.php?page=yt-news-diagnostics&checkpoint=1')).'">'.esc_html__('Generate recovery checkpoint','yt-news').'</a>';}
+            echo '</section>';
+        }
         $json=wp_json_encode(['format'=>'yt-news-diagnostics-v1','recorded_utc'=>gmdate('Y-m-d H:i:s'),'checks'=>$checks],JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES);
         if(is_string($json)){
             echo '<details style="max-width:1000px;margin-top:16px"><summary>'.esc_html__('Copy diagnostic report','yt-news').'</summary><p>'.esc_html__('Contains check codes and statuses only; no addresses, passwords, database names, paths or secret keys.','yt-news').'</p><textarea readonly class="large-text code" rows="19" aria-label="'.esc_attr__('Diagnostic report','yt-news').'">'.esc_textarea($json).'</textarea></details>';
