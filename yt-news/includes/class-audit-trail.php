@@ -89,6 +89,14 @@ final class AuditTrail
         if($db->last_error!==''||$n===null||!preg_match('/^[0-9]+$/D',(string)$n)||(int)$n+1+$active>self::HOLD_LIMIT){return false;}
         return self::insert($db,$t,$action,1);
     }
+    /** Offline fixture reset has its own bounded aggregate count. */
+    public static function record_reset($db,int $count): bool {
+        if(!Access::can(Access::SETUP)||!Access::can(Access::PRIVACY)||$count<1||$count>8*Recovery::ROW_LIMIT){return false;}
+        $t=self::table($db);if(!is_string($t)){return false;}
+        $n=$db->get_var('SELECT COUNT(*) FROM `'.$t.'`');
+        if($db->last_error!==''||$n===null||!preg_match('/^[0-9]+$/D',(string)$n)||(int)$n>=self::LIMIT){return false;}
+        return self::insert($db,$t,'fixture_reset',$count);
+    }
     private static function retention_allowed(): bool {
         return Access::can(Access::SETUP)&&Access::can(Access::ACTIVITY)&&Access::can(Access::PRIVACY);
     }
@@ -97,7 +105,7 @@ final class AuditTrail
     }
     /** Fixed action whitelist; never prune unknown records or non-journal stores. */
     private static function eligible($db,string $cutoff): string {
-        return $db->prepare('recorded_at BETWEEN %s AND %s AND actor_id>0 AND ((action IN (%s,%s,%s,%s,%s,%s) AND record_count=1) OR (action=%s AND record_count BETWEEN 1 AND 25) OR (action=%s AND record_count BETWEEN 1 AND %d))','1970-01-01 00:00:00',$cutoff,'test_erasure','test_correction','site_hold_enabled','site_hold_released','subject_hold_enabled','subject_hold_released','unused_cleanup',self::RETENTION_ACTION,self::CLEANUP_LIMIT);
+        return $db->prepare('recorded_at BETWEEN %s AND %s AND actor_id>0 AND ((action IN (%s,%s,%s,%s,%s,%s) AND record_count=1) OR (action=%s AND record_count BETWEEN 1 AND 25) OR (action=%s AND record_count BETWEEN 1 AND %d) OR (action=%s AND record_count BETWEEN 1 AND %d))','1970-01-01 00:00:00',$cutoff,'test_erasure','test_correction','site_hold_enabled','site_hold_released','subject_hold_enabled','subject_hold_released','unused_cleanup',self::RETENTION_ACTION,self::CLEANUP_LIMIT,'fixture_reset',8*Recovery::ROW_LIMIT);
     }
     /** Administrator-only counts. No actor, event or subscriber identifiers leave the service. */
     public static function retention_summary($db) {
