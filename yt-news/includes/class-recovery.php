@@ -49,11 +49,11 @@ final class Recovery
     private function snapshot() {
         $tables=$this->tables();if($tables===false){return $this->error('recovery_storage');}
         $site=RetentionHold::state($this->db);$subjects=RetentionHold::subjects($this->db);$markers=new SuppressionKeys($this->db);
-        $key=$markers->status();
-        if($site['state']==='blocked'||$subjects['state']!=='ready'||$key==='blocked'){return $this->error('recovery_storage');}
+        $key=$markers->status();$policy=RetentionPolicy::read($this->db);
+        if($policy===null||$site['state']==='blocked'||$subjects['state']!=='ready'||$key==='blocked'){return $this->error('recovery_storage');}
         $h=hash_init('sha256',HASH_HMAC,wp_salt('auth'));
         // Bind to this site, schema options, hold state and private-key fingerprint metadata.
-        hash_update($h,serialize(['ytnews-recovery-v1',get_current_blog_id(),$this->db->prefix,$site,$subjects,$key]));
+        hash_update($h,serialize(['ytnews-recovery-v1',get_current_blog_id(),$this->db->prefix,$site,$subjects,$key,$policy]));
         foreach([Foundation::STATE,Subscribers::STATE,PurposeImport::STATE,ConsentTest::STATE,LocalConsent::STATE,LegacyEvidence::STATE,RequestBudget::STATE,PrivacyRequests::STATE,AuditTrail::STATE,SuppressionKeys::STATE,VisitorContact::OPTION,ExpiryMaintenance::OPTION,ExpiryMaintenance::LAST] as $option){
             hash_update($h,serialize([$option,get_option($option,[])]));
         }
