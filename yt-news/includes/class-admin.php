@@ -144,7 +144,7 @@ final class Admin
         $readiness = $this->foundation->readiness();
         echo '<div class="wrap"><h1>YT News</h1>';
         $this->notice();
-        echo '<p>' . esc_html__('Development build 0.1.0-alpha.33 — M01i13 recovery and fixture reset', 'yt-news') . '</p>';
+        echo '<p>' . esc_html__('Development build 0.1.0-alpha.38 — M01 local audience', 'yt-news') . '</p>';
         echo '<div class="notice notice-info inline"><p>' . esc_html__('All email delivery is disabled. This build has no mailer, queue, subscriber verification or public subscription endpoint.', 'yt-news') . '</p></div>';
         echo '<div style="max-width:1100px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:20px 0">';
         $areas=[
@@ -153,6 +153,7 @@ final class Admin
             [Access::AUDIENCE,'yt-news-consent',__('Consent & Import','yt-news'),__('Manage consent notices and import a CSV of test addresses.','yt-news'),__('Open consent & import','yt-news')],
             [Access::PRIVACY,'yt-news-privacy',__('Privacy','yt-news'),__('Review data requests and expired test records.','yt-news'),__('Open privacy tools','yt-news')],
             [Access::ACTIVITY,'yt-news-activity',__('Activity','yt-news'),__('Review recent consent and privacy test activity.','yt-news'),__('View activity','yt-news')],
+            [Access::SETUP,'yt-news-settings',__('Settings','yt-news'),__('Choose the website contact page for subscriber help.','yt-news'),__('Open settings','yt-news')],
             [Access::ACTIVITY,'yt-news-diagnostics',__('Diagnostics','yt-news'),__('Check installation health and review stored data counts.','yt-news'),__('View diagnostics','yt-news')]
         ];
         foreach($areas as [$cap,$slug,$title,$description,$button]){
