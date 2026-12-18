@@ -1,6 +1,6 @@
 # YT News M02 · First private newsletter draft
 
-18 December 2026 · Server checks passed · Browser check pending
+18 December 2026 · Server checks passed · Owner confirmed the staging check
 
 [M01 was accepted and M02 authorized](M01-acceptance-M02-entry.md). This is the first step of [IP-01](IP-01-implementation-plan-v1.0.md) under [DD-03](DD-03-yootheme-authoring-email-rendering-v1.0.md). The editor must work on an isolated private draft before the element set and email renderer can expand.
 
@@ -13,6 +13,10 @@ Install `YT_News_0.1.0-alpha.43.zip` over alpha.42 on the isolated site. Keep ou
 3. Under **Private drafts**, select **Edit with YOOtheme** on that draft. Both changes should still be there.
 
 If the editor opens a website page, close it without saving. Report where the check stopped and any visible error, without copying private URLs or tokens.
+
+## Owner result
+
+The owner reported success with the private Headline and Text edit, save and reopen flow on the reported YOOtheme Pro 5.0.59 staging site and requested continued development. Broader layout editing, the ordinary page comparison in a browser and other theme versions were outside this short check. M02 remains in progress.
 
 ## Build identity
 
@@ -50,6 +54,6 @@ The private route rejected anonymous requests, ordinary editor access, invalid t
 
 ## Remaining evidence
 
-R01 and R02 have server evidence. The visual controls, browser requests and return to the same draft still need the staging check. The owner's reported WordPress 7.2, PHP 8.5, Apache and database server 8.0.46-37 differ from the local setup. R24 remains a stop condition if the private route fails. S06 has evidence for page isolation only. The interactive canvas does not qualify as the future inert email preview or export.
+R01 and R02 have server evidence. The owner confirmed the private draft check above. The separate ordinary-page comparison and the other theme version have server evidence only. The owner's reported WordPress 7.2, PHP 8.5, Apache and database server 8.0.46-37 differ from the local setup. R24 remains a stop condition if the private route fails. S06 has evidence for page isolation only. The interactive canvas does not qualify as the future inert email preview or export.
 
 M02 stays open. The earlier M01 staging observations about address format and housekeeping remain documented. No authorization for a main merge, Forms4YT changes, mail or M03 is implied.
