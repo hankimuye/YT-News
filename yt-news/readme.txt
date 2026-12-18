@@ -1,5 +1,5 @@
 === YT News ===
-Version: 0.1.0-alpha.34
+Version: 0.1.0-alpha.35
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
@@ -79,3 +79,6 @@ Alpha.33: Diagnostics > Generate recovery checkpoint produces a bounded site-bou
 
 
 Alpha.34: Internationalized mailbox domain input uses PHP intl, UTS #46 nontransitional processing with STD3, Bidi and ContextJ checks, and rejects IDNA errors. The local part remains ASCII and case-preserving; total length checked after conversion. New Unicode and equivalent ASCII (punycode) forms use the same canonical and folded keys across manual add, CSV and correction; full-mailbox search normalizes too. Existing ASCII handling and stored values are unchanged; preexisting ASCII labels are not revalidated as IDNs. Without intl, Unicode domain input fails closed; ASCII form remains available. No DNS lookup, real address admission, delivery, schema change or automatic migration. Unicode local parts (SMTPUTF8) remain unsupported.
+
+
+Alpha.35: Local Consent on an associated synthetic subscriber now offers Create test unsubscribe link. The administrator-only issuance creates a private opaque encrypted link, with the bearer code in the URL fragment, not the query. A visitor can open a standalone login-free test page; GET is read-only and an intentional POST records list-only or global fixture withdrawal using the existing serialized local ledger. Other scopes stay unchanged for list-only withdrawal; global is independent of the originating association. Repeated links respect existing idempotent withdrawal rules and can withdraw a later fixture grant again. No email, real consent, WordPress account, delivery eligibility or schema change. Requires HTTPS and PHP sodium, and uses a site-specific key derived from WordPress auth salts; changing salts/site identity invalidates links. Visitor is given controller contact guidance and privacy-policy link if configured; a verified alternate request process and production key lifecycle remain unqualified. Only synthetic .invalid subjects; no actual unsubscribe mail headers. Do not publish test links or use in production.
