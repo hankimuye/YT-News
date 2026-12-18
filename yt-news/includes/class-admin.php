@@ -144,8 +144,8 @@ final class Admin
         $readiness = $this->foundation->readiness();
         echo '<div class="wrap"><h1>YT News</h1>';
         $this->notice();
-        echo '<p>' . esc_html__('Development build 0.1.0-alpha.50 — M03 rehearsal approval', 'yt-news') . '</p>';
-        echo '<div class="notice notice-info inline"><p>' . esc_html__('All email delivery is disabled. This build has no mailer, queue, subscriber verification or public subscription endpoint.', 'yt-news') . '</p></div>';
+        echo '<p>' . esc_html__('Development build 0.1.0-alpha.51 — M03 rehearsal queue', 'yt-news') . '</p>';
+        echo '<div class="notice notice-info inline"><p>' . esc_html__('Email delivery is disabled. The rehearsal queue uses test recipients only. There is no mailer or public subscription endpoint.', 'yt-news') . '</p></div>';
         echo '<div style="max-width:1100px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:20px 0">';
         $areas=[
             [Access::PREPARE,'yt-news-campaigns',__('Campaigns','yt-news'),__('Review saved newsletters and prepare private campaign drafts.','yt-news'),__('Open campaigns','yt-news')],
@@ -203,7 +203,8 @@ final class Admin
         foreach([
             Access::OVERVIEW=>__('Dashboard','yt-news'),
             Access::PREPARE=>__('Prepare campaigns','yt-news'),
-            Access::CONTROL=>__('Rehearsal approval','yt-news'),
+            Access::CONTROL=>__('Approve and manage rehearsals','yt-news'),
+            Access::OPERATE=>__('Run simulated batches','yt-news'),
             Access::AUDIENCE=>__('Mailing lists and subscribers','yt-news'),
             Access::CONSENT=>__('Consent review','yt-news'),
             Access::PRIVACY=>__('Privacy requests and removal','yt-news'),
@@ -218,7 +219,8 @@ final class Admin
             foreach([
                 Access::STATUS=>__('Minimal dashboard','yt-news'),
                 Access::PREPARE=>__('Prepare campaigns','yt-news'),
-                Access::CONTROL=>__('Approve rehearsals (also requires campaign preparation)','yt-news'),
+                Access::CONTROL=>__('Approve and manage rehearsals (requires campaign preparation)','yt-news'),
+                Access::OPERATE=>__('Run simulated batches (requires campaign preparation and rehearsal controls)','yt-news'),
                 Access::AUDIENCE=>__('Mailing lists, subscribers and import','yt-news'),
                 Access::CONSENT=>__('Consent review (also requires audience)','yt-news'),
                 Access::PRIVACY=>__('Privacy requests (also requires audience)','yt-news'),

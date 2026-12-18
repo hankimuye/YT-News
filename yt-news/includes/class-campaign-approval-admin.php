@@ -73,25 +73,26 @@ final class CampaignApprovalAdmin
     {
         return str_replace('T',' ',$time['local']).' '.$time['zone'].' (UTC'.$time['offset'].') · '.$time['utc'].' UTC';
     }
-    public function status(string $id): void
+    public function status(string $id): bool
     {
-        if(get_option(CampaignApprovalStorage::STATE,false)===false){return;}
+        if(get_option(CampaignApprovalStorage::STATE,false)===false){return false;}
         $saved=$this->approvals->history($id);
-        if($saved===null){return;}
+        if($saved===null){return false;}
         if($saved===false){
             echo '<p class="notice notice-warning inline">'.esc_html__('The rehearsal record is unavailable or its audience was retired. No work is scheduled.','yt-news').'</p>';
-            return;
+            return false;
         }
         $url=add_query_arg(['page'=>CampaignAdmin::SLUG,'campaign'=>$id,'snapshot'=>$saved['intent']['snapshot']],admin_url('admin.php'));
         echo '<section class="notice notice-info inline"><h2>'.esc_html__('Rehearsal approved','yt-news').'</h2><p>'
             .esc_html__('Recorded rehearsal time','yt-news').' · '.esc_html(self::when($saved['timing'])).'</p><p>'
             .'<a href="'.esc_url($url).'">'.esc_html__('Reviewed audience','yt-news').'</a> · '
             .esc_html__('Unique test recipients','yt-news').' ('.(int)$saved['unique'].')</p><p>'
-            .esc_html__('This is a historical decision. Nothing was queued or sent. Prepare a new campaign to change the decision.','yt-news').'</p>';
+            .esc_html__('This decision only authorizes a local rehearsal. Prepare a new campaign to change it.','yt-news').'</p>';
         if($saved['timing']['zone']!==wp_timezone_string()){
             echo '<p><strong>'.esc_html__('The site time zone has changed. The recorded UTC time stays the same.','yt-news').'</strong></p>';
         }
         echo '</section>';
+        return true;
     }
     private static function timeForm(array $base,string $zone,string $local,array $choices): void
     {

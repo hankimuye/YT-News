@@ -6,6 +6,16 @@ if (!defined('ABSPATH')) { exit; }
 /** The caller owns the marker lock, transaction and connection checks. */
 final class CampaignApprovalLocks
 {
+    private static function reader($db): \Closure
+    {
+        return static function (string $sql, ...$args) use ($db): ?array {
+            $query = $db->prepare($sql . ' FOR UPDATE', ...$args);
+            if (!is_string($query) || $query === '') { return null; }
+            $rows = $db->get_results($query, ARRAY_A);
+            return $db->last_error === '' && is_array($rows) ? $rows : null;
+        };
+    }
+
     /**
      * Call before the first consistent read in an InnoDB REPEATABLE READ
      * transaction. These are all locking reads. Roll back on any failure.
@@ -14,12 +24,7 @@ final class CampaignApprovalLocks
     {
         if (CampaignAudiencePlan::ids($ids) !== $ids) { return false; }
         $prefix = $db->prefix . 'yt_news_';
-        $read = static function (string $sql, ...$args) use ($db): ?array {
-            $query = $db->prepare($sql . ' FOR UPDATE', ...$args);
-            if (!is_string($query) || $query === '') { return null; }
-            $rows = $db->get_results($query, ARRAY_A);
-            return $db->last_error === '' && is_array($rows) ? $rows : null;
-        };
+        $read = self::reader($db);
 
         $members = [];
         $remaining = CampaignAudiencePlan::MAX_MEMBERS;
@@ -46,6 +51,14 @@ final class CampaignApprovalLocks
             }
         }
 
+        return self::evidence($db, $members);
+    }
+
+    /** Lock consent for the caller's already locked list and membership pairs. */
+    public static function evidence($db, array $members): bool
+    {
+        $prefix = $db->prefix . 'yt_news_';
+        $read = self::reader($db);
         ksort($members, SORT_STRING);
         foreach ($members as $id => $lists) {
             $person = $read('SELECT status FROM %i WHERE id=%s', $prefix . 'subscribers', $id);

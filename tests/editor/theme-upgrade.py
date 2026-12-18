@@ -72,7 +72,7 @@ with Site(plugin=sys.argv[2],theme='59') as s:
     oldhash=history(s,a)
     check(start(s,a).status==403,'Alpha.45 protects legacy draft from version mismatch')
     replace_existing(s,sys.argv[1])
-    check(s.request('admin',after=VERSION).body=='0.1.0-alpha.50','Alpha.50 installed over alpha.45')
+    check(s.request('admin',after=VERSION).body=='0.1.0-alpha.51','Alpha.51 installed over alpha.45')
     check(current(s,a)==old and history(s,a)==oldhash,'Upgrade installation preserves historical data byte for byte')
     check(form(s,a) is not None and form(s,b) is not None and form(s,e) is None and form(s,f) is None,
           'Only explicit qualified source-to-target upgrade is offered')

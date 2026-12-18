@@ -100,60 +100,97 @@ final class CampaignAudience
         }finally{$this->db->suppress_errors($old);}
     }
 
+    /** Keep the v2 purpose fingerprint identical for review, approval and rehearsal. */
+    private function scopes(array $ids,bool $lock=false): ?array
+    {
+        $slots=implode(',',array_fill(0,count($ids),'%d'));
+        $lists=$this->db->get_results($this->db->prepare(
+            "SELECT l.id,l.title,l.purpose_version,p.notice,p.controller,p.locale,p.created_at,l.status
+             FROM %i l LEFT JOIN %i p ON p.list_id=l.id AND p.version=l.purpose_version
+             WHERE l.id IN ($slots) ORDER BY l.id".($lock?' FOR UPDATE':''),
+            $this->db->prefix.'yt_news_lists',$this->db->prefix.'yt_news_purposes',...$ids),ARRAY_A);
+        if(!is_array($lists)||count($lists)!==count($ids)||$this->db->last_error!==''){return null;}
+        $scopes=[];
+        foreach($lists as $l){
+            if($l['status']==='archived'){continue;}
+            if($l['status']!=='active'||(int)$l['purpose_version']<1||!is_string($l['title'])||!is_string($l['notice'])
+                ||$l['notice']===''||!is_string($l['controller'])||$l['controller']===''||!is_string($l['locale'])||$l['locale']===''){return null;}
+            unset($l['status']);
+            $raw=CampaignAudiencePlan::encode($l);
+            if($raw===null){return null;}
+            $scopes[]=['id'=>(int)$l['id'],'version'=>(int)$l['purpose_version'],'title'=>$l['title'],'purpose'=>hash('sha256',$raw)];
+        }
+        return $scopes;
+    }
+
+    /** A rehearsal locks only the original pairs for one frozen identity at a time. */
+    private function memberships(array $ids,?string $subject=null): ?array
+    {
+        $slots=implode(',',array_fill(0,count($ids),'%d'));
+        $filter='';
+        if($subject!==null){$filter=' AND m.subscriber_id=%s';$ids[]=$subject;}
+        $rows=$this->db->get_results($this->db->prepare(
+            "SELECT m.subscriber_id,m.list_id,m.status AS association,m.created_at AS joined_at,m.updated_at AS association_updated,
+                    s.id,s.email,s.canonical_key,s.folded_key,s.status,s.updated_at
+             FROM %i m LEFT JOIN %i s ON s.id=m.subscriber_id WHERE m.list_id IN ($slots)$filter
+             ORDER BY m.subscriber_id,m.list_id LIMIT 101".($subject===null?'':' FOR UPDATE'),
+            $this->db->prefix.'yt_news_memberships',$this->db->prefix.'yt_news_subscribers',...$ids),ARRAY_A);
+        return is_array($rows)&&$this->db->last_error===''?$rows:null;
+    }
+
+    private static function campaignKey(string $campaign): string
+    {
+        return hash_hmac('sha256',"yt-news:fixture-audience:v2\0".$campaign,wp_salt('auth'),true);
+    }
+
+    private function association(array $m,array $versions,SuppressionKeys $keys,string $status,array &$matches,string $campaignKey): ?array
+    {
+        $id=$m['subscriber_id'];$list=(int)$m['list_id'];
+        $entry=['id'=>$id,'list'=>$list,'eligible'=>false];$evidence=null;
+        // Existing M01 does not create live eligibility. A synthetic pending
+        // association with separately verified fixture evidence is eligible
+        // for rehearsal only. Real addresses never enter a plan.
+        $email=$m['email'];
+        if(is_string($id)&&Subscribers::valid_id($id)&&isset($versions[$list])&&$m['id']===$id
+            &&$m['association']==='pending'&&$m['status']==='unverified'&&is_string($email)
+            &&str_ends_with(strtolower($email),'.invalid')&&Subscribers::canonical($email)===$email
+            &&is_string($m['canonical_key'])&&hash_equals($m['canonical_key'],hash('sha256',$email))
+            &&is_string($m['folded_key'])&&hash_equals($m['folded_key'],hash('sha256',strtolower($email)))){
+            // The site-wide marker lock and read snapshot protect this cache.
+            $blocked=$status==='uninitialized'?false:($matches[$id]??=$keys->match($email));
+            if($blocked===null){return null;}
+            if(!$blocked){
+                $evidence=$this->consent->campaignFixtureEvidence($id,$list,$versions[$list]);
+                if($evidence===null){return null;}
+                if($evidence['eligible']){$entry=['id'=>$id,'list'=>$list,'eligible'=>true,'address'=>hash_hmac('sha256',"exact\0".$email,$campaignKey),
+                    'folded'=>hash_hmac('sha256',"folded\0".strtolower($email),$campaignKey),
+                    'generation'=>$evidence['generation'],'proof'=>hash_hmac('sha256',"proof\0".$evidence['proof'],$campaignKey)];}
+            }
+        }
+        return [$entry,$evidence];
+    }
+
     /** All relevant reads occur within the caller's repeatable-read snapshot. */
     private function collect(string $campaign,array $ids,SuppressionKeys $keys): array|\WP_Error {
         $r=$this->campaigns->find($campaign);
         if(!$r){return $this->error('audience_invalid');}
-        $slots=implode(',',array_fill(0,count($ids),'%d'));
-        $lists=$this->db->get_results($this->db->prepare(
-            "SELECT l.id,l.title,l.purpose_version,p.notice,p.controller,p.locale,p.created_at FROM %i l JOIN %i p ON p.list_id=l.id AND p.version=l.purpose_version WHERE l.id IN ($slots) AND l.status='active' AND l.purpose_version>0 ORDER BY l.id",
-            $this->db->prefix.'yt_news_lists',$this->db->prefix.'yt_news_purposes',...$ids),ARRAY_A);
-        if(!is_array($lists)||count($lists)!==count($ids)||$this->db->last_error!==''){return $this->error('audience_invalid');}
-        $scopes=[];$versions=[];
-        foreach($lists as $l){
-            if(!is_string($l['title'])||!is_string($l['notice'])||$l['notice']===''||!is_string($l['controller'])||$l['controller']===''||!is_string($l['locale'])||$l['locale']===''){return $this->error('audience_invalid');}
-            $raw=CampaignAudiencePlan::encode($l);if($raw===null){return $this->error('audience_invalid');}
-            $id=(int)$l['id'];$v=(int)$l['purpose_version'];
-            $scopes[]=['id'=>$id,'version'=>$v,'title'=>$l['title'],'purpose'=>hash('sha256',$raw)];$versions[$id]=$v;
-        }
-        if(array_keys($versions)!==$ids){return $this->error('audience_invalid');}
-        $rows=$this->db->get_results($this->db->prepare(
-            "SELECT m.subscriber_id,m.list_id,m.status AS association,m.created_at AS joined_at,m.updated_at AS association_updated,
-                    s.id,s.email,s.canonical_key,s.folded_key,s.status,s.updated_at
-             FROM %i m LEFT JOIN %i s ON s.id=m.subscriber_id WHERE m.list_id IN ($slots) ORDER BY m.subscriber_id,m.list_id LIMIT 101",
-            $this->db->prefix.'yt_news_memberships',$this->db->prefix.'yt_news_subscribers',...$ids),ARRAY_A);
-        if(!is_array($rows)||$this->db->last_error!==''){return $this->error('audience_storage');}
+        $scopes=$this->scopes($ids);
+        if($scopes===null||array_column($scopes,'id')!==$ids){return $this->error('audience_invalid');}
+        $versions=array_column($scopes,'version','id');
+        $rows=$this->memberships($ids);
+        if($rows===null){return $this->error('audience_storage');}
         if(count($rows)>CampaignAudiencePlan::MAX_MEMBERS){return $this->error('audience_limit');}
         $status=$keys->status();if(!in_array($status,['ready','uninitialized'],true)){return $this->error('audience_storage');}
-        $campaignKey=hash_hmac('sha256',"yt-news:fixture-audience:v2\0".$campaign,wp_salt('auth'),true);
+        $campaignKey=self::campaignKey($campaign);
         $fence=hash_init('sha256',HASH_HMAC,$campaignKey);
         hash_update($fence,"source\0");
         $input=CampaignAudiencePlan::encode([$r['artifact_hash'],$r['route_intent'],$scopes,$status]);
         if($input===null){return $this->error('audience_storage');}hash_update($fence,$input);
         $out=[];$matches=[];
         foreach($rows as $m){
-            $id=$m['subscriber_id'];$list=(int)$m['list_id'];
-            $entry=['id'=>$id,'list'=>$list,'eligible'=>false];$evidence=null;
-            // Existing M01 does not create live eligibility. A synthetic pending
-            // association with separately verified fixture evidence is eligible
-            // for rehearsal only. Real addresses never enter a plan.
-            $email=$m['email'];
-            if(is_string($id)&&Subscribers::valid_id($id)&&isset($versions[$list])&&$m['id']===$id
-                &&$m['association']==='pending'&&$m['status']==='unverified'&&is_string($email)
-                &&str_ends_with(strtolower($email),'.invalid')&&Subscribers::canonical($email)===$email
-                &&is_string($m['canonical_key'])&&hash_equals($m['canonical_key'],hash('sha256',$email))
-                &&is_string($m['folded_key'])&&hash_equals($m['folded_key'],hash('sha256',strtolower($email)))){
-                // The site-wide marker lock and read snapshot protect this cache.
-                $blocked=$status==='uninitialized'?false:($matches[$id]??=$keys->match($email));
-                if($blocked===null){return $this->error('audience_storage');}
-                if(!$blocked){
-                    $evidence=$this->consent->campaignFixtureEvidence($id,$list,$versions[$list]);
-                    if($evidence===null){return $this->error('audience_storage');}
-                    if($evidence['eligible']){$entry=['id'=>$id,'list'=>$list,'eligible'=>true,'address'=>hash_hmac('sha256',"exact\0".$email,$campaignKey),
-                        'folded'=>hash_hmac('sha256',"folded\0".strtolower($email),$campaignKey),
-                        'generation'=>$evidence['generation'],'proof'=>hash_hmac('sha256',"proof\0".$evidence['proof'],$campaignKey)];}
-                }
-            }
+            $checked=$this->association($m,$versions,$keys,$status,$matches,$campaignKey);
+            if($checked===null){return $this->error('audience_storage');}
+            [$entry,$evidence]=$checked;
             // Bound input fingerprints without recording any excluded person's
             // identity, raw address, or consent evidence in the snapshot.
             $raw=CampaignAudiencePlan::encode([$m,$evidence]);if($raw===null){return $this->error('audience_storage');}
@@ -173,9 +210,74 @@ final class CampaignAudience
         return $raw!==null&&hash_equals($digest,hash('sha256',$raw));
     }
 
-    private function stored(string $id): ?array {
+    /**
+     * Return the surviving original scope count per requested, zero-based
+     * recipient position. Zero excludes that recipient. Null blocks the batch.
+     * The queue caller holds the marker and campaign locks, checks the approval
+     * and session, and calls this before the first consistent read in REPEATABLE READ.
+     */
+    public function rehearsalEligibility(string $campaign,string $snapshot,string $digest,array $ordinals): ?array
+    {
+        if(!Campaigns::validId($campaign)||!CampaignAudiencePlan::hex($digest)||!array_is_list($ordinals)
+            ||!$ordinals||count($ordinals)>CampaignAudiencePlan::MAX_MEMBERS){return null;}
+        $saved=$this->stored($snapshot,true);
+        if(!$saved||$saved['plan']['campaign']!==$campaign||!hash_equals($saved['digest'],$digest)){return null;}
+        $plan=$saved['plan'];
+        $counts=[];$members=[];$needed=[];
+        foreach($ordinals as $n){
+            if(!is_int($n)||isset($counts[$n])||!isset($plan['recipients'][$n])){return null;}
+            $counts[$n]=0;
+            $person=$plan['recipients'][$n];
+            $lists=array_column($person['origins'],'list');
+            $members[$person['id']]=$lists;
+            foreach($lists as $list){$needed[$list]=$list;}
+        }
+
+        // Do not scan new members or additional scopes, even when the original
+        // lists have since grown beyond the candidate preparation limit.
+        sort($needed,SORT_NUMERIC);
+        $scopes=$this->scopes($needed,true);
+        if($scopes===null){return null;}
+        $original=array_column($plan['lists'],null,'id');
+        $versions=[];
+        foreach($scopes as $scope){
+            if(($original[$scope['id']]??null)===$scope){$versions[$scope['id']]=$scope['version'];}
+        }
+        ksort($members,SORT_STRING);
+        $rows=[];
+        foreach($members as $id=>$lists){
+            $locked=$this->memberships($lists,$id);
+            if($locked===null||count($locked)>count($lists)){return null;}
+            $rows[$id]=$locked;
+        }
+        if(!CampaignApprovalLocks::evidence($this->db,$members)||!CampaignApprovals::allowed()||!$this->readiness()){return null;}
+
+        $keys=new SuppressionKeys($this->db);
+        $status=$keys->status();
+        if(!in_array($status,['ready','uninitialized'],true)){return null;}
+        $campaignKey=self::campaignKey($campaign);
+        $matches=[];
+        foreach($ordinals as $n){
+            $person=$plan['recipients'][$n];
+            $origins=array_column($person['origins'],null,'list');
+            foreach($rows[$person['id']] as $row){
+                $checked=$this->association($row,$versions,$keys,$status,$matches,$campaignKey);
+                if($checked===null){return null;}
+                $entry=$checked[0];
+                $origin=$origins[$entry['list']]??null;
+                if(!$origin||$entry['id']!==$person['id']){return null;}
+                // A new grant after a withdrawal cannot restore this old job.
+                if($entry['eligible']&&$entry['generation']===$origin['generation']
+                    &&hash_equals($person['address'],$entry['address'])&&hash_equals($person['folded'],$entry['folded'])
+                    &&hash_equals($origin['proof'],$entry['proof'])){$counts[$n]++;}
+            }
+        }
+        return $counts;
+    }
+
+    private function stored(string $id,bool $lock=false): ?array {
         if(!Campaigns::validId($id)){return null;}
-        $r=$this->db->get_row($this->db->prepare('SELECT id,campaign_id,digest,created_by,created_at,IF(OCTET_LENGTH(payload)<=%d,payload,NULL) AS payload FROM %i WHERE id=%s',
+        $r=$this->db->get_row($this->db->prepare('SELECT id,campaign_id,digest,created_by,created_at,IF(OCTET_LENGTH(payload)<=%d,payload,NULL) AS payload FROM %i WHERE id=%s'.($lock?' FOR UPDATE':''),
             CampaignAudiencePlan::MAX_PAYLOAD,$this->table,$id),ARRAY_A);
         if(!is_array($r)||$this->db->last_error!==''||$r['id']!==$id||!is_string($r['payload'])||!is_string($r['digest'])||(int)$r['created_by']<1){return null;}
         $p=CampaignAudiencePlan::open($r['payload'],$r['digest']);

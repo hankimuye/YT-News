@@ -1,12 +1,12 @@
 === YT News ===
-Version: 0.1.0-alpha.50
+Version: 0.1.0-alpha.51
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M03 · Private rehearsal approval
+M03 · Manual rehearsal queue
 For isolated staging with synthetic data only. Back up the full site database
-and private keys before replacing alpha.49. Keep the existing plugin data and
+and private keys before replacing alpha.50. Keep the existing plugin data and
 leave outbound mail disabled. Use WordPress 7.0 and YOOtheme Pro 5.0.59.
 
 == Prepare a campaign ==
@@ -17,8 +17,8 @@ draft. Stored templates retain the exact reviewed HTML/text and source revision,
 subject, sender, settings and image fingerprints. Later newsletter edits do not
 rewrite them. Loaded images are disabled in frozen reviews because the original
 public image bytes can change. Approval applies only to a local rehearsal.
-No mail queue, live schedule or delivery exists yet. The M01-only recovery checkpoint/reset/retirement
-commands refuse the new table pending a complete M03 recovery contract.
+No transport or automatic worker is active. Do not use the M01-only recovery,
+reset or retirement commands with campaign records.
 Keep a full WordPress database backup, including the private campaign table,
 protected draft metadata and key material. No new sample campaign is created
 automatically.
@@ -56,6 +56,28 @@ current audience again. A changed or empty audience requires a new review.
 Each campaign can have one recorded decision. Start a new campaign to change
 it. If the audience is later retired by erasure, the decision becomes
 unavailable. No new subscriber data is copied into the approval record.
+
+== Rehearse a batch ==
+Open an approved campaign under YT News > Campaigns. An administrator selects
+Initialize rehearsal queue storage once. This adds one private table. Select
+Queue the approved test audience. Each approved recipient has one position,
+even when several lists qualified. Adding subscribers later cannot expand it.
+
+At or after the approved time, select Simulate next batch. Refresh status to see
+when another batch can run. A batch checks up to 20 pending recipients. Limits
+are shared across campaigns, with at most 20 simulations in any 60 seconds and
+1,000 in an hour. The simulation runs only on request. It never sends mail.
+The original consent, purpose, address, suppression status and images are
+checked again. Excluded recipients do not come back into this queue.
+
+Pause preserves the remaining work. Review and confirm before resuming.
+If an otherwise due queue has been idle for over 24 hours, pause it and review
+it before resuming. Stop permanently cancels pending work. If an approval is
+retired by erasure, stop the queue. If a request is interrupted, reopen the
+campaign to see the saved counts. A repeated request cannot run a second batch.
+
+Delegated operators need yt_news_operate_delivery in addition to the campaign
+preparation and control permissions. This release assigns no new roles.
 
 == Preview a saved draft ==
 Open YT News > Newsletters. Choose Preview email next to an existing draft.

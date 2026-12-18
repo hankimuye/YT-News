@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and campaign rehearsals.
 
-**0.1.0-alpha.50 is for isolated staging.** A rehearsal records your decision and the intended time. It never schedules a WordPress event or sends mail. Use fictional addresses ending in `.invalid` and keep outbound mail disabled.
+**0.1.0-alpha.51 is for isolated staging.** After approval you can queue the test audience, run a batch manually, pause, resume or stop. The rehearsal never schedules a WordPress event or sends mail. Use fictional addresses ending in `.invalid` and keep outbound mail disabled.
 
 ## Try a rehearsal
 
@@ -11,6 +11,8 @@ YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This developmen
 3. Save a newsletter, review its email output and create a private draft in **YT News → Campaigns**.
 4. Choose a list with a published notice and at least one test subscriber with confirmed local consent or reviewed legacy evidence. Review the totals and save the audience.
 5. Open the saved audience, initialize rehearsal approval storage once as an administrator, review the time and approve the rehearsal. Reopen the campaign to check the recorded decision.
+6. Choose **Initialize rehearsal queue storage** once as an administrator and then **Queue the approved test audience**. At the approved time choose **Simulate next batch**. Each batch covers at most 20 pending test recipients.
+7. Review the pending, simulated, excluded and cancelled counts. The site shares a rolling limit of 20 simulations per minute and 1,000 per hour. When the limit is reached, refresh at the indicated UTC time. Pause keeps the remaining work. Stop cancels it permanently.
 
 ## Project records
 
@@ -19,7 +21,8 @@ YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This developmen
 - [Audience selection and privacy](docs/M03-alpha.48-audience-verification.md)
 - [Rehearsal approval and verification](docs/M03-alpha.49-rehearsal-approval.md)
 - [Newsletter editor navigation](docs/M03-alpha.50-editor-navigation.md)
+- [Manual rehearsal queue and verification](docs/M03-alpha.51-rehearsal-queue.md)
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 
-Queue processing, WordPress mail, dedicated SMTP, provider delivery and integration with the separate [Forms4YT project](https://github.com/hankimuye/Forms4YT) remain future work. Do not use the older M01 reset and recovery tools on campaign tables.
+Automatic workers, retry handling, WordPress mail, dedicated SMTP, provider delivery and integration with the separate [Forms4YT project](https://github.com/hankimuye/Forms4YT) remain future work. Do not use the older M01 reset and recovery tools on campaign tables.
