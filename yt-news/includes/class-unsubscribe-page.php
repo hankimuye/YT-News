@@ -39,9 +39,7 @@ final class UnsubscribePage {
             // The token travels in the URL fragment (not a server query); manually paste it if scripting is unavailable.
             echo '<script>(()=>{const t=location.hash.slice(1);if(/^[A-Za-z0-9_-]{80,256}$/.test(t)){document.getElementById("token").value=t;document.getElementById("code-entry").hidden=true;history.replaceState(null,"",location.pathname+location.search);}})();</script>';
         }
-        $privacy=get_privacy_policy_url();
-        echo '<p class="note">'.esc_html__('If the link no longer works, contact the website owner using the website’s contact information.','yt-news').'</p>';
-        if(is_string($privacy)&&$privacy!==''){echo '<p><a href="'.esc_url($privacy).'">'.esc_html__('Privacy policy','yt-news').'</a></p>';}
+        echo VisitorContact::footer();
         echo '</main></body></html>';exit;
     }
 }
