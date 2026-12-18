@@ -128,23 +128,25 @@ final class PurposeImport
     public function commit(string $encoded,string $sig){
         if(!$this->allowed()||strlen($encoded)>100000||!preg_match('/^[a-f0-9]{64}$/D',$sig)||!hash_equals(hash_hmac('sha256',$encoded,wp_salt('nonce')),$sig)){return $this->error('import_preview');}
         $json=base64_decode($encoded,true);$x=is_string($json)?json_decode($json,true,16):null;
-        if(!is_array($x)||($x['uid']??null)!==get_current_user_id()||($x['site']??null)!==(int)get_current_blog_id()||!is_int($x['expires']??null)||$x['expires']<time()||!is_int($x['list']??null)||!is_int($x['version']??null)||!is_array($x['rows']??null)||count($x['rows'])>self::MAX_ROWS){return $this->error('import_preview');}
+        if(!is_array($x)||($x['uid']??null)!==get_current_user_id()||($x['site']??null)!==(int)get_current_blog_id()||!is_int($x['expires']??null)||$x['expires']<=time()||!is_int($x['list']??null)||!is_int($x['version']??null)||!is_array($x['rows']??null)||count($x['rows'])>self::MAX_ROWS){return $this->error('import_preview');}
         $p=$this->db->suppress_errors(true);$out=[];$stop=false;
         try{
             if(!$this->scope($x['list'],$x['version'])){return $this->error('list_unavailable');}
-            foreach($x['rows'] as $r){$state=$r['state'];if($state==='new'){if($stop){$state='not_processed';}else{$email=Subscribers::canonical($r['email']);$state=$email!==false&&$email===$r['email']&&str_ends_with(strtolower($email),'.invalid')?$this->import_row($email,$x['list'],$x['version']):'invalid';if(in_array($state,['failed','uncertain','blocked'],true)){$stop=true;}}}$out[]=['row'=>$r['row'],'state'=>$state];}
+            foreach($x['rows'] as $r){$state=$r['state'];if($state==='new'){if($stop){$state='not_processed';}else{$email=Subscribers::canonical($r['email']);$state=$email!==false&&$email===$r['email']&&str_ends_with(strtolower($email),'.invalid')?$this->import_row($email,$x['list'],$x['version'],$x['expires']):'invalid';if(in_array($state,['failed','uncertain','blocked'],true)){$stop=true;}}}$out[]=['row'=>$r['row'],'state'=>$state];}
             return $out;
         }finally{$this->db->suppress_errors($p);}
     }
-    private function import_row(string $email,int $list,int $version): string {
+    private function import_row(string $email,int $list,int $version,int $expires): string {
         $markers=new SuppressionKeys($this->db);$started=false;$done=false;
         try{
             if(!$markers->acquire()){return 'blocked';}
             if($this->db->query('START TRANSACTION')===false){return 'failed';}$started=true;
             if(!$this->scope($list,$version,true)){return 'blocked';}$state=$this->classify($email);if($state!=='new'){return $state;}
+            if($expires<=time()){return 'blocked';}
             $id=wp_generate_uuid4();$now=gmdate('Y-m-d H:i:s');
             if($this->db->insert($this->people,['id'=>$id,'email'=>$email,'canonical_key'=>hash('sha256',$email),'folded_key'=>hash('sha256',strtolower($email)),'status'=>'unverified','created_at'=>$now,'updated_at'=>$now],['%s','%s','%s','%s','%s','%s','%s'])!==1){return 'failed';}
             if($this->db->insert($this->members,['subscriber_id'=>$id,'list_id'=>$list,'status'=>'pending','created_at'=>$now,'updated_at'=>$now],['%s','%d','%s','%s','%s'])!==1){return 'failed';}
+            if($expires<=time()){return 'blocked';}
             $done=$this->db->query('COMMIT')!==false;return $done?'imported':'uncertain';
         }finally{if($started&&!$done){$this->db->query('ROLLBACK');}$markers->release();}
     }

@@ -115,6 +115,33 @@ final class DiagnosticsAdmin
         $labels=['ready'=>__('OK','yt-news'),'not_initialized'=>__('Not initialized','yt-news'),'attention'=>__('Needs attention','yt-news'),'not_checked'=>__('Not checked','yt-news')];
         $colors=['ready'=>'#008a20','not_initialized'=>'#646970','attention'=>'#b32d2e','not_checked'=>'#996800'];
         echo '<div class="wrap"><h1>'.esc_html__('Diagnostics','yt-news').'</h1><p>'.esc_html__('Read-only checks of this installation. No data is changed and no email is sent.','yt-news').'</p>';
+        $json=wp_json_encode(['format'=>'yt-news-diagnostics-v1','build'=>'0.1.0-alpha.42','recorded_utc'=>gmdate('Y-m-d H:i:s'),'checks'=>$checks],JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES);
+        if(is_string($json)){
+            echo '<section style="max-width:1000px;margin:16px 0"><button hidden class="button button-primary" type="button" id="yt-news-copy">'.esc_html__('Copy diagnostic report','yt-news').'</button> ';
+            echo '<span id="yt-news-copied" role="status" aria-live="polite" data-ok="'.esc_attr__('Report copied. You can paste it into the chat.','yt-news').'" data-manual="'.esc_attr__('Select and copy the report below.','yt-news').'"></span>';
+            echo '<details id="yt-news-diagnostic-details" style="margin-top:12px"><summary>'.esc_html__('View diagnostic report','yt-news').'</summary><p>'.esc_html__('Only the build, time and check results are included. No addresses, paths, passwords or keys.','yt-news').'</p><textarea id="yt-news-report" readonly class="large-text code" rows="12" aria-label="'.esc_attr__('Diagnostic report','yt-news').'">'.esc_textarea($json).'</textarea></details></section>';
+            echo <<<'HTML'
+<script>
+(() => {
+    const button = document.getElementById('yt-news-copy');
+    const report = document.getElementById('yt-news-report');
+    const status = document.getElementById('yt-news-copied');
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(report.value);
+            status.textContent = status.dataset.ok;
+        } catch {
+            document.getElementById('yt-news-diagnostic-details').open = true;
+            report.focus();
+            report.select();
+            status.textContent = status.dataset.manual;
+        }
+    });
+})();
+</script>
+HTML;
+        }
         echo '<div style="max-width:1000px;background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin-top:16px"><h2 style="margin-top:0">'.esc_html__('Installation checks','yt-news').'</h2>';
         echo '<table class="widefat striped"><thead><tr><th scope="col">'.esc_html__('Check','yt-news').'</th><th scope="col">'.esc_html__('Result','yt-news').'</th></tr></thead><tbody>';
         foreach($checks as $id=>$status){printf('<tr><th scope="row">%s</th><td><strong style="color:%s">%s</strong></td></tr>',esc_html($r['labels'][$id]),esc_attr($colors[$status]),esc_html($labels[$status]));}
@@ -145,10 +172,6 @@ final class DiagnosticsAdmin
                 }
             }else{echo '<a class="button" href="'.esc_url(admin_url('admin.php?page=yt-news-diagnostics&checkpoint=1')).'">'.esc_html__('Generate recovery checkpoint','yt-news').'</a>';}
             echo '</section>';
-        }
-        $json=wp_json_encode(['format'=>'yt-news-diagnostics-v1','recorded_utc'=>gmdate('Y-m-d H:i:s'),'checks'=>$checks],JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES);
-        if(is_string($json)){
-            echo '<details style="max-width:1000px;margin-top:16px"><summary>'.esc_html__('Copy diagnostic report','yt-news').'</summary><p>'.esc_html__('Contains check codes and statuses only; no addresses, passwords, database names, paths or secret keys.','yt-news').'</p><textarea readonly class="large-text code" rows="19" aria-label="'.esc_attr__('Diagnostic report','yt-news').'">'.esc_textarea($json).'</textarea></details>';
         }
         echo '<p class="description">'.esc_html__('These checks do not prove full runtime, security, backup or delivery readiness.','yt-news').'</p></div>';
     }

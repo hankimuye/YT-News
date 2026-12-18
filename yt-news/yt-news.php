@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: YT News
- * Description: Newsletter administration for WordPress and YOOtheme. M01 protected retirement test build; sending disabled.
- * Version: 0.1.0-alpha.41
+ * Description: Newsletter administration for WordPress and YOOtheme. M01 local audience verification build. Sending disabled.
+ * Version: 0.1.0-alpha.42
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -42,6 +42,7 @@ require_once __DIR__ . '/includes/class-privacy-admin.php';
 require_once __DIR__ . '/includes/class-activity-admin.php';
 require_once __DIR__ . '/includes/class-retirement.php';
 require_once __DIR__ . '/includes/class-recovery.php';
+require_once __DIR__ . '/includes/class-marker-review.php';
 require_once __DIR__ . '/includes/class-diagnostics-admin.php';
 
 Access::register();
@@ -65,6 +66,7 @@ add_action('plugins_loaded', static function (): void {
     }
     ExpiryMaintenance::register();
     RetentionPolicy::register();
+    MarkerReview::register();
     if (defined('WP_CLI') && WP_CLI) {
         global $wpdb;
         $f=new Foundation($wpdb);$s=new Subscribers($wpdb,$f);

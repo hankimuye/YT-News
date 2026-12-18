@@ -171,6 +171,8 @@ final class PrivacyRequests {
                 $result=['state'=>match($kind){'rectify'=>'rectify_created','erase'=>'erase_created',default=>'request_created'}];
             }else{
                 $row=$this->db->get_row($this->db->prepare('SELECT * FROM `'.$this->table.'` WHERE id=%s AND subscriber_id=%s AND owner_id=%d AND kind=%s FOR UPDATE',$request,$subject,$uid,$kind),ARRAY_A);
+                // A competing request may hold the row past its deadline.
+                $now=gmdate('Y-m-d H:i:s');
                 if(!is_array($row)||$this->db->last_error!==''||!hash_equals($r['canonical_key'],$row['subject_key'])||!in_array($row['status'],['pending','verified'],true)||$row['expires_at']<=$now){return $this->error('request_unavailable');}
                 if($op==='verify'){
                     if($row['status']==='pending'&&$this->db->update($this->table,['status'=>'verified','verified_at'=>$now,'expires_at'=>gmdate('Y-m-d H:i:s',time()+self::WINDOW)],['id'=>$request,'status'=>'pending'],['%s','%s','%s'],['%s','%s'])!==1){return $this->error('request_storage');}
@@ -198,8 +200,8 @@ final class PrivacyRequests {
             if($this->db->query('START TRANSACTION')===false){return $this->error('request_storage');}$started=true;
             $old=$this->subject($subject,true);
             if(!$this->valid_subject($old)||$this->db->last_error!==''||$old['status']!=='unverified'||!hash_equals(hash('sha256',strtolower($old['email'])),$old['folded_key'])){return $this->error('rectify_blocked');}
-            $now=gmdate('Y-m-d H:i:s');
             $row=$this->db->get_row($this->db->prepare('SELECT * FROM `'.$this->table.'` WHERE id=%s AND subscriber_id=%s AND owner_id=%d AND kind=%s FOR UPDATE',$request,$subject,get_current_user_id(),'rectify'),ARRAY_A);
+            $now=gmdate('Y-m-d H:i:s');
             if(!is_array($row)||$this->db->last_error!==''||!hash_equals($old['canonical_key'],$row['subject_key'])||$row['status']!=='verified'||$row['verified_at']===null||$row['expires_at']<=$now){return $this->error('request_unavailable');}
             $blocked=$markers->match($email);
             if($blocked===null){return $this->error('rectify_retry');}
@@ -208,6 +210,8 @@ final class PrivacyRequests {
             $found=$this->db->get_row($this->db->prepare('SELECT id FROM `'.$this->people.'` WHERE folded_key=%s OR canonical_key=%s LIMIT 1 FOR UPDATE',$fold,$exact),ARRAY_A);
             if($this->db->last_error!==''){return $this->error('rectify_retry');}
             if($found!==null){return $this->error('rectify_conflict');}
+            $now=gmdate('Y-m-d H:i:s');
+            if($row['expires_at']<=$now){return $this->error('request_unavailable');}
             $id=wp_generate_uuid4();
             if($this->db->insert($this->people,['id'=>$id,'email'=>$email,'canonical_key'=>$exact,'folded_key'=>$fold,'status'=>'unverified','created_at'=>$now,'updated_at'=>$now],['%s','%s','%s','%s','%s','%s','%s'])!==1
                 ||$this->db->update($this->people,['status'=>'suppressed','updated_at'=>$now],['id'=>$subject,'status'=>'unverified'],['%s','%s'],['%s','%s'])!==1

@@ -17,10 +17,15 @@ final class Retirement
         'yt_news_request_budget_schema','yt_news_privacy_request_schema','yt_news_privacy_audit_schema',
         'yt_news_suppression_key_v1','yt_news_contact_page','yt_news_expiry_housekeeping_enabled',
         'yt_news_expiry_housekeeping_last','yt_news_retention_hold_v1','yt_news_subject_holds_v1',
-        'yt_news_retention_policy_v1',
+        'yt_news_retention_policy_v1','yt_news_marker_review_v1',
     ];
     private static function name(string $name): bool {return preg_match('/^[A-Za-z0-9_]{1,64}$/D',$name)===1;}
     private function __construct() {}
+    /** Restrict every offline write, including any wpdb replay, to its original MySQL session. */
+    public static function session_condition(string $id): string {
+        if(!preg_match('/^[1-9][0-9]{0,19}$/D',$id)||DB_NAME===''){return '0=1';}
+        return 'CONNECTION_ID()='.$id.' AND BINARY DATABASE()=0x'.bin2hex(DB_NAME);
+    }
     /** Reject triggers, foreign-key cascades, and any non-InnoDB target before writing. */
     public static function safe_table($db,string $name): bool {
         if(!self::name($name)){return false;}
@@ -32,9 +37,9 @@ final class Retirement
         return $db->last_error===''&&(string)$f==='0';
     }
     /** Exact raw inventory, bound to the approved plan. No values are returned to CLI output. */
-    public static function inventory($db): ?array {
+    public static function inventory($db,bool $lock=false): ?array {
         if(!self::safe_table($db,$db->options)){return null;}
-        $rows=$db->get_results($db->prepare('SELECT option_name,option_value,autoload FROM `'.$db->options.'` WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s ORDER BY option_name LIMIT 32',
+        $rows=$db->get_results($db->prepare('SELECT option_name,option_value,autoload FROM `'.$db->options.'` WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s ORDER BY option_name LIMIT 32'.($lock?' FOR UPDATE':''),
             $db->esc_like('yt_news_').'%',
             $db->esc_like('_transient_yt_news_').'%',
             $db->esc_like('_transient_timeout_yt_news_').'%'),ARRAY_A);
@@ -61,37 +66,7 @@ final class Retirement
         return ['format'=>'yt-news-retirement-v1','table_rows'=>$snapshot['counts'],
             'remove_options'=>array_values(array_diff(array_keys($inventory),$retained)),
             'retain_options'=>$retained,'private_key'=>$snapshot['key_status']==='ready'?'retain_in_protected_custody':'uninitialized',
-            'confirmation'=>hash_hmac('sha256',serialize(['ytnews-retirement-v1',$snapshot['checkpoint'],$inventory]),wp_salt('auth'))];
-    }
-    /** Called only by Recovery inside its offline gate, marker lock, and SQL transaction. */
-    public static function apply($db,array $plan,array $inventory): ?int {
-        if(!defined('WP_CLI')||!WP_CLI||!defined('YT_NEWS_ALLOW_TEST_RETIREMENT')||YT_NEWS_ALLOW_TEST_RETIREMENT!==true||is_multisite()||!in_array(wp_get_environment_type(),['local','staging'],true)||!Access::can(Access::SETUP)||!Access::can(Access::PRIVACY)||!Access::can(Access::ACTIVITY)||!ExpiryMaintenance::quiescent()||Foundation::retired()){return null;}
-        $current=self::inventory($db);
-        if($current!==$inventory||array_diff(array_keys($plan['table_rows']),self::ROW_ORDER)||array_diff(self::ROW_ORDER,array_keys($plan['table_rows']))){return null;}
-        $expected_remove=array_values(array_diff(array_keys($inventory),[Foundation::STATE,SuppressionKeys::STATE]));
-        if($plan['remove_options']!==$expected_remove){return null;}
-        $total=0;
-        foreach(self::ROW_ORDER as $suffix){
-            $n=$plan['table_rows'][$suffix];
-            if($n===null){continue;}
-            $table=$db->prefix.$suffix;
-            if(!is_int($n)||$n<0||$n>Recovery::ROW_LIMIT||!self::safe_table($db,$table)){return null;}
-            if($db->query('DELETE FROM `'.$table.'`')!==$n||$db->last_error!==''){return null;}
-            if((string)$db->get_var('SELECT COUNT(*) FROM `'.$table.'`')!=='0'||$db->last_error!==''){return null;}
-            $total+=$n;
-        }
-        foreach($expected_remove as $option){
-            if(!in_array($option,self::OPTIONS,true)){return null;}
-            $changed=$db->query($db->prepare('DELETE FROM `'.$db->options.'` WHERE option_name=%s AND BINARY option_value=%s AND BINARY autoload=%s',$option,$inventory[$option][0],$inventory[$option][1]));
-            if($changed!==1||$db->last_error!==''){return null;}
-        }
-        $state=['schema'=>Foundation::SCHEMA,'phase'=>'retired','dispatch_inhibited'=>true,'reason'=>'synthetic_retirement'];
-        $raw=serialize($state);
-        $changed=$db->query($db->prepare('UPDATE `'.$db->options.'` SET option_value=%s,autoload=%s WHERE option_name=%s AND BINARY option_value=%s AND BINARY autoload=%s',$raw,'no',Foundation::STATE,$inventory[Foundation::STATE][0],$inventory[Foundation::STATE][1]));
-        if($changed!==1||$db->last_error!==''){return null;}
-        $expected=array_intersect_key($inventory,array_flip([Foundation::STATE,SuppressionKeys::STATE]));
-        $expected[Foundation::STATE]=[$raw,'no'];
-        return self::inventory($db)===$expected?$total:null;
+            'confirmation'=>hash_hmac('sha256',serialize(['ytnews-retirement-v2',DB_HOST,DB_NAME,home_url('/'),get_current_user_id(),wp_get_environment_type(),$snapshot['checkpoint'],$inventory]),wp_salt('auth'))];
     }
     public static function clear_cache(): void {
         foreach(self::OPTIONS as $option){wp_cache_delete($option,'options');}

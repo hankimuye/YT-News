@@ -1,7 +1,15 @@
 <?php
 /** Isolated exercise of the real locked consent path with a scripted database adapter. */
 declare(strict_types=1);
+namespace YTNews {
+    // Let only the fixture clock advance during simulated waits for database locks.
+    function gmdate(string $format,?int $timestamp=null): string {
+        return \gmdate($format,$timestamp??$GLOBALS['review_utc']);
+    }
+}
+namespace {
 if(PHP_SAPI!=='cli'){exit(1);}
+$GLOBALS['review_utc']=time();
 define('ABSPATH',__DIR__);define('ARRAY_A','ARRAY_A');define('DB_NAME','synthetic');
 class WP_Error {public function __construct(public string $code,string $message=''){}}
 function is_wp_error($v){return $v instanceof WP_Error;}
@@ -15,9 +23,11 @@ function wp_salt($kind){return 'test-'.$kind;}
 function get_option($name,$default){return ['phase'=>'ready','version'=>1];}
 function home_url($path){return 'https://test.invalid/';}
 function wp_json_encode($v){return json_encode($v);}
-foreach(['foundation','subscribers','purpose-import','local-consent','confirmation-page','confirmation-token','request-budget'] as $name){require dirname(__DIR__).'/yt-news/includes/class-'.$name.'.php';}
-use YTNews\{LocalConsent,ConfirmationToken,ConfirmationPage,Subscribers,PurposeImport,Foundation};
+foreach(['foundation','subscribers','purpose-import','local-consent','confirmation-page','confirmation-token','request-budget','activity-admin','local-consent-admin'] as $name){require dirname(__DIR__).'/yt-news/includes/class-'.$name.'.php';}
+use YTNews\{LocalConsent,ConfirmationToken,ConfirmationPage,Subscribers,PurposeImport,Foundation,ActivityAdmin,LocalConsentAdmin};
 class ReviewDB {
+    public int $intentWait=0,$noticeWait=0,$expires;
+    public string $grantTime='';
     public $prefix='test_',$last_error='',$insert_id=0,$version=2,$generation=0,$state='pending',$member='pending',$person='unverified',$title='Test & news',$notice="I agree.\n<script>alert(1)</script>",$controller='Test owner',$locale='en',$digest,$snapshot,$grants=0,$attempts=0,$fail=false,$rollbacks=0;
     function prepare($sql,...$args){return [$sql,$args];}
     function suppress_errors($v){return false;}
@@ -28,6 +38,8 @@ class ReviewDB {
     }
     function get_row($q,$mode){
         [$sql,$args]=$q;
+        if(str_contains($sql,'SELECT * FROM')){$GLOBALS['review_utc']+=$this->intentWait;}
+        if(str_contains($sql,'SELECT l.title')){$GLOBALS['review_utc']+=$this->noticeWait;}
         return match(true){
             str_contains($sql,'information_schema')=>['ENGINE'=>'InnoDB','TABLE_COLLATION'=>'utf8mb4_bin'],
             str_contains($sql,'SELECT timestamps')=>null,
@@ -35,7 +47,7 @@ class ReviewDB {
             str_contains($sql,'SELECT id,state'),str_contains($sql,'SELECT ref_id')=>null,
             str_contains($sql,'SELECT status,purpose_version')=>['status'=>'active','purpose_version'=>$this->version],
             str_contains($sql,'SELECT status FROM')=>['status'=>$this->member],
-            str_contains($sql,'SELECT * FROM')=>['actor_id'=>5,'generation'=>0,'state'=>$this->state,'expires_at'=>gmdate('Y-m-d H:i:s',time()+300),'digest'=>$this->digest],
+            str_contains($sql,'SELECT * FROM')=>['actor_id'=>5,'generation'=>0,'state'=>$this->state,'expires_at'=>gmdate('Y-m-d H:i:s',$this->expires),'digest'=>$this->digest],
             str_contains($sql,'SELECT l.title')=>['title'=>$this->title,'controller'=>$this->controller,'locale'=>$this->locale,'notice'=>$this->notice],
             default=>throw new Exception($sql)
         };
@@ -64,12 +76,13 @@ class ReviewDB {
     function insert($t,$data,$fmt){
         if($this->fail){return false;}
         if($data['kind']!=='grant'||$data['actor_id']!==0||$data['list_id']!==5){throw new Exception('Unexpected mutation');}
-        $this->grants++;$this->insert_id++;return 1;
+        $this->grantTime=$data['created_at'];$this->grants++;$this->insert_id++;return 1;
     }
 }
 $count=0;
 function test_result($b,$label){global $count;if(!$b){throw new Exception($label);}echo "PASS $label\n";$count++;}
 $db=new ReviewDB();
+$start=$GLOBALS['review_utc'];$db->expires=$start+300;
 $sub=new Subscribers($db,new Foundation($db));
 $service=new LocalConsent($db,$sub,new PurposeImport($db,$sub));
 $id='11111111-2222-4333-8444-555555555555';$raw=str_repeat('a',64);
@@ -90,10 +103,39 @@ foreach(['notice'=>'Changed','controller'=>'Other','locale'=>'nl','title'=>'Rena
     $db->$field=$before;
 }
 test_result(is_wp_error($run(str_repeat('b',64)))&&$db->state==='pending','reject altered review');
+foreach(['intentWait','noticeWait'] as $waiting){
+    foreach(['preview'=>null,'confirm'=>$view['review']] as $step=>$review){
+        $GLOBALS['review_utc']=$db->expires-1;
+        $db->$waiting=1;
+        $late=$run($review);
+        test_result(is_wp_error($late)&&$late->code==='local_expired'&&$db->state==='pending'&&$db->grants===0,"expiry during $waiting blocks $step");
+        $db->$waiting=0;
+    }
+}
+$GLOBALS['review_utc']=$start;
+$status=new ReflectionMethod(ActivityAdmin::class,'status_label');
+$activity=new ActivityAdmin($db,$sub);
+test_result($status->invoke($activity,'visitor')==='Visitor link requested','visitor agreement has a recognized activity label');
+test_result($status->invoke($activity,'unknown')==='Unrecognized state','unknown state kept redacted');
+$now=gmdate('Y-m-d H:i:s',$start);
+$later=gmdate('Y-m-d H:i:s',$start+1);
+$history=[
+    ['kind'=>'intent','state'=>'pending','expires_at'=>$now],
+    ['kind'=>'intent','state'=>'pending','expires_at'=>$later],
+    ['kind'=>'intent','state'=>'pending','expires_at'=>null],
+    ['kind'=>'intent','state'=>'consumed','expires_at'=>$now],
+    ['kind'=>'assert','state'=>'visitor','expires_at'=>null],
+];
+$display=(new ReflectionMethod(LocalConsentAdmin::class,'display_history'))->invoke(null,$history,$now);
+test_result(array_column($display,'state')===['expired','pending','expired','consumed','visitor'],'hide expired confirmations while preserving live and completed events');
+test_result($history[0]['state']==='pending','expiry display leaves stored history alone');
 $db->fail=true;
 test_result(is_wp_error($run($view['review']))&&$db->state==='pending'&&$db->grants===0,'grant failure rolls back consumption');
 $db->fail=false;
+$db->intentWait=1;$db->noticeWait=2;
 test_result($run($view['review'])===['state'=>'fixture_granted']&&$db->state==='consumed'&&$db->grants===1,'one successful confirmation');
+test_result($db->grantTime===gmdate('Y-m-d H:i:s',$start+3),'grant uses post-lock time');
 test_result(is_wp_error($run($view['review']))&&$db->grants===1,'replay denied');
 test_result(is_wp_error($run(null)),'consumed link cannot preview');
 echo "$count review checks passed\n";
+}

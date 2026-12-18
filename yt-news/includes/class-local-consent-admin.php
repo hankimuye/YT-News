@@ -63,6 +63,15 @@ final class LocalConsentAdmin {
         $this->hidden('op',$op);$this->hidden('list_id',(string)$list);$this->hidden('version',(string)$version);
         wp_nonce_field('yt_news_local_'.$op.'_'.$id.'_'.$list.'_'.$version);
     }
+    /** Keep form availability and history consistent without writing to the ledger. */
+    private static function display_history(array $history,string $now): array {
+        foreach($history as $key=>$event){
+            if($event['kind']==='intent'&&$event['state']==='pending'&&!LocalConsent::intent_unexpired($event['expires_at']??null,$now)){
+                $history[$key]['state']='expired';
+            }
+        }
+        return $history;
+    }
     public function page(): void {
         if(!$this->allowed()){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
         $id=$this->field('subscriber',$_GET);if(!Subscribers::valid_id($id)){$id='';}
@@ -105,6 +114,7 @@ final class LocalConsentAdmin {
         echo '<p><a href="'.esc_url(add_query_arg(['page'=>'yt-news-subscribers','subscriber'=>$id],admin_url('admin.php'))).'">'.esc_html__('Back to subscriber','yt-news').'</a></p>';
         $data=$this->service->inspect($id);
         if(is_wp_error($data)){$this->message($data->get_error_code());echo '</div>';return;}
+        $data['history']=self::display_history($data['history'],gmdate('Y-m-d H:i:s'));
         echo '<h2>'.esc_html($data['email']).'</h2><p>'.esc_html__('Actual status:','yt-news').' '.esc_html($data['status']).' — '.esc_html__('delivery disabled','yt-news').'</p>';
         if(is_array($issued)){
             echo '<div class="notice notice-info inline"><p>'.esc_html__('Inert confirmation capture. Copy this token; it is not emailed and is displayed only now.','yt-news').'</p>';

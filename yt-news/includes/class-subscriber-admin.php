@@ -41,7 +41,7 @@ final class SubscriberAdmin
     public function membership(): void {
         $id=$this->field('yt_news_subscriber'); $raw=$this->field('yt_news_list'); $action=$this->field('yt_news_member_action');
         if (!Subscribers::valid_id($id) || !preg_match('/^[1-9][0-9]{0,18}$/D',$raw) || (string)(int)$raw!==$raw || !in_array($action,['add','remove'],true)) { wp_die(esc_html__('Invalid action.','yt-news'),'', ['response'=>400]); }
-        $this->require_post(Foundation::CAP,'yt_news_member_'.$id.'_'.$action);
+        $this->require_post(Foundation::CAP,'yt_news_member_'.$id.'_'.$action.($action==='remove'?'_'.$raw:''));
         $this->redirect($this->service->membership($id,(int)$raw,$action==='remove'),$action==='remove'?'member_removed':'member_pending',$id);
     }
     public function suppress(): void {
@@ -296,7 +296,7 @@ final class SubscriberAdmin
         foreach ($data['members'] as $member) {
             printf('<tr><td>%s (#%s)</td><td>%s</td><td>%s</td><td>',esc_html($member['title']??__('Missing list','yt-news')),esc_html((string)$member['list_id']),esc_html($member['membership'].($row['status']==='suppressed'&&$member['membership']==='pending'?' — '.__('blocked','yt-news'):'')),esc_html($member['list_status']??'missing'));
             if ($member['membership']==='pending') {
-                $this->form('yt_news_sub_membership'); wp_nonce_field('yt_news_member_'.$id.'_remove');
+                $this->form('yt_news_sub_membership'); wp_nonce_field('yt_news_member_'.$id.'_remove_'.$member['list_id']);
                 echo '<input type="hidden" name="yt_news_subscriber" value="'.esc_attr($id).'"><input type="hidden" name="yt_news_list" value="'.esc_attr((string)$member['list_id']).'"><input type="hidden" name="yt_news_member_action" value="remove">'; submit_button(__('Remove','yt-news'),'secondary small','submit',false);echo '</form>';
             }
             echo '</td></tr>';

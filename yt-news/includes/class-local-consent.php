@@ -225,14 +225,17 @@ final class LocalConsent {
         if(!$this->allowed()){return $this->error('not_ready');}
         return $this->perform_action($op,$id,$list,$version,$ack,$token,$intent,$reason);
     }
+    /** A pending request stops being usable at the UTC expiry boundary, even before housekeeping. */
+    public static function intent_unexpired(mixed $expires,string $now): bool {
+        $date=is_string($expires)&&preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/D',$expires)?\DateTimeImmutable::createFromFormat('!Y-m-d H:i:s',$expires,new \DateTimeZone('UTC')):false;
+        return $date!==false&&$date->format('Y-m-d H:i:s')===$expires&&$expires>$now;
+    }
     /** Evaluate locked intent proof; SQL scope lookup and current generation are separate required guards. */
     private static function pending_proof($row,string $id,int $list,int $version,int $generation,string $raw,bool $visitor,int $actor,bool $granted,string $now): string {
         if(!is_array($row)||(!$visitor&&(int)($row['actor_id']??-1)!==$actor)||(int)($row['generation']??-1)!==$generation||$granted){return 'local_token';}
         if(($row['state']??'')==='expired'){return 'local_expired';}
         if(($row['state']??'')!=='pending'||!preg_match('/^[a-f0-9]{64}$/D',$raw)||!is_string($row['digest']??null)||!hash_equals($row['digest'],ConfirmationToken::digest($id,$list,$version,$generation,$raw,$visitor))){return 'local_token';}
-        $expires=$row['expires_at']??null;
-        $date=is_string($expires)&&preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/D',$expires)?\DateTimeImmutable::createFromFormat('!Y-m-d H:i:s',$expires,new \DateTimeZone('UTC')):false;
-        if($date===false||$date->format('Y-m-d H:i:s')!==$expires||$expires<=$now){return 'local_expired';}
+        if(!self::intent_unexpired($row['expires_at']??null,$now)){return 'local_expired';}
         return '';
     }
     private function perform_action(string $op,string $id,int $list,int $version,bool $ack=false,string $token='',int $intent=0,string $reason='',bool $visitor=false,bool $visitor_request=false,?string $review=null) {
@@ -308,11 +311,16 @@ final class LocalConsent {
                     }
                 }else{
                     $row=$this->db->get_row($this->db->prepare('SELECT * FROM `'.$this->table.'` WHERE id=%d AND subscriber_id=%s AND list_id=%d AND version=%d AND kind=%s AND source=%s FOR UPDATE',$intent,$id,$list,$version,'intent','fixture'),ARRAY_A);
+                    // Scope or intent locks can take the request past its expiry.
+                    $now=gmdate('Y-m-d H:i:s');
                     $proof=self::pending_proof($this->db->last_error===''?$row:null,$id,$list,$version,$g,$token,$visitor,get_current_user_id(),$granted,$now);
                     if($proof!==''){return $this->error($proof);}
                     if($visitor){
                         $notice=$this->review_notice($list,$version,$intent,$row['digest']);
                         if(is_wp_error($notice)){return $notice;}
+                        // The final notice lock can also wait. Use its completion time for the grant.
+                        $now=gmdate('Y-m-d H:i:s');
+                        if($row['expires_at']<=$now){return $this->error('local_expired');}
                         // Preview exits through finally, releasing locks without consuming the request.
                         if($preview){return $notice;}
                         if(!hash_equals($notice['review'],$review)){return $this->error('local_scope');}

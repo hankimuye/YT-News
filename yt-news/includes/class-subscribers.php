@@ -413,9 +413,9 @@ final class Subscribers
             // Never allow destructive use on an actual mailbox during staging qualification.
             if ($row['status']!=='suppressed' || !str_ends_with(strtolower($row['email']),'.invalid') || self::canonical($row['email'])!==$row['email']) { return $this->error('privacy_test_only'); }
             if (!hash_equals(hash('sha256',strtolower($row['email'])),$row['folded_key']) || !hash_equals(hash('sha256',$row['email']),$row['canonical_key'])) { return $this->error('privacy_write'); }
-            $now=gmdate('Y-m-d H:i:s');
             // Authorization is checked on the same connection/transaction as minimization.
             $verified=$this->db->get_row($this->db->prepare('SELECT status,subject_key,verified_at,expires_at FROM `'.$request_table.'` WHERE id=%s AND subscriber_id=%s AND owner_id=%d AND kind=%s FOR UPDATE',$request,$id,get_current_user_id(),'erase'),ARRAY_A);
+            $now=gmdate('Y-m-d H:i:s');
             if(!is_array($verified)||$this->db->last_error!==''||$verified['status']!=='verified'||$verified['verified_at']===null||$verified['verified_at']>$now||$verified['expires_at']<=$now||!hash_equals($row['canonical_key'],$verified['subject_key'])){return $this->error('request_unavailable');}
 
             $marker=$markers->marker($row['email']);if($marker===null){return $this->error('marker_storage');}

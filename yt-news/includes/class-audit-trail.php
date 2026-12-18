@@ -90,12 +90,23 @@ final class AuditTrail
         return self::insert($db,$t,$action,1);
     }
     /** Offline fixture reset has its own bounded aggregate count. */
-    public static function record_reset($db,int $count): bool {
+    public static function record_reset($db,int $count,string $session): bool {
         if(!Access::can(Access::SETUP)||!Access::can(Access::PRIVACY)||$count<1||$count>8*Recovery::ROW_LIMIT){return false;}
+        return self::guarded_entry($db,'fixture_reset',$count,$session);
+    }
+    public static function record_marker($db,string $action,string $session): bool {
+        if(!Access::can(Access::SETUP)||!Access::can(Access::PRIVACY)||!in_array($action,['marker_review','marker_protected'],true)){return false;}
+        return self::guarded_entry($db,$action,1,$session);
+    }
+    private static function guarded_entry($db,string $action,int $count,string $session): bool {
         $t=self::table($db);if(!is_string($t)){return false;}
         $n=$db->get_var('SELECT COUNT(*) FROM `'.$t.'`');
         if($db->last_error!==''||$n===null||!preg_match('/^[0-9]+$/D',(string)$n)||(int)$n>=self::LIMIT){return false;}
-        return self::insert($db,$t,'fixture_reset',$count);
+        $actor=get_current_user_id();
+        if($actor<1){return false;}
+        $sql=$db->prepare('INSERT INTO `'.$t.'` (actor_id,action,recorded_at,correlation,record_count) SELECT %d,%s,%s,%s,%d WHERE '.Retirement::session_condition($session),
+            $actor,$action,gmdate('Y-m-d H:i:s'),wp_generate_uuid4(),$count);
+        return $db->query($sql)===1&&$db->last_error==='';
     }
     private static function retention_allowed(): bool {
         return Access::can(Access::SETUP)&&Access::can(Access::ACTIVITY)&&Access::can(Access::PRIVACY);
@@ -105,7 +116,7 @@ final class AuditTrail
     }
     /** Fixed action whitelist; never prune unknown records or non-journal stores. */
     private static function eligible($db,string $cutoff): string {
-        return $db->prepare('recorded_at BETWEEN %s AND %s AND actor_id>0 AND ((action IN (%s,%s,%s,%s,%s,%s,%s) AND record_count=1) OR (action=%s AND record_count BETWEEN 1 AND 25) OR (action=%s AND record_count BETWEEN 1 AND %d) OR (action=%s AND record_count BETWEEN 1 AND %d))','1970-01-01 00:00:00',$cutoff,'test_erasure','test_correction','site_hold_enabled','site_hold_released','subject_hold_enabled','subject_hold_released','retention_policy_changed','unused_cleanup',self::RETENTION_ACTION,self::CLEANUP_LIMIT,'fixture_reset',8*Recovery::ROW_LIMIT);
+        return $db->prepare('recorded_at BETWEEN %s AND %s AND actor_id>0 AND ((action IN (%s,%s,%s,%s,%s,%s,%s,%s,%s) AND record_count=1) OR (action=%s AND record_count BETWEEN 1 AND 25) OR (action=%s AND record_count BETWEEN 1 AND %d) OR (action=%s AND record_count BETWEEN 1 AND %d))','1970-01-01 00:00:00',$cutoff,'test_erasure','test_correction','site_hold_enabled','site_hold_released','subject_hold_enabled','subject_hold_released','retention_policy_changed','marker_review','marker_protected','unused_cleanup',self::RETENTION_ACTION,self::CLEANUP_LIMIT,'fixture_reset',8*Recovery::ROW_LIMIT);
     }
     /** Administrator-only counts. No actor, event or subscriber identifiers leave the service. */
     public static function retention_summary($db) {

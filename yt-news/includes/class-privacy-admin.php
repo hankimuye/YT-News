@@ -235,6 +235,7 @@ final class PrivacyAdmin {
         global $wpdb;
         echo '<div style="max-width:900px"><section style="background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Subscriber privacy','yt-news').'</h2><p>'.esc_html__('Choose a subscriber to export their data or manage removal.','yt-news').'</p><a class="button button-primary" href="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'">'.esc_html__('Choose a subscriber','yt-news').'</a></section>';
         $this->hold_section();
+        MarkerReview::panel($wpdb);
         echo '<section style="background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Expired privacy requests','yt-news').'</h2><p>'.esc_html__('Close requests that are past their deadline and clear their temporary identity references. Request history, subscribers, mailing lists and suppression protection are kept.','yt-news').'</p>';
         $status=$this->requests->status();
         if($status==='uninitialized'){echo '<p>'.esc_html__('No privacy request storage has been initialized yet.','yt-news').'</p>';}
