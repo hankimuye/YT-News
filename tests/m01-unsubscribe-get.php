@@ -14,8 +14,10 @@ function admin_url(string $p=''):string{return 'https://test.example.invalid/wp-
 function wp_parse_url(string $s,int $c=-1):mixed{return parse_url($s,$c);}
 function nocache_headers():void{}
 function get_bloginfo(string $s):string{return 'en-US';}
+function get_option(string $s,mixed $default=null):mixed{return $default;}
+function home_url(string $path='/'):string{return 'https://test.example.invalid'.$path;}
 function get_privacy_policy_url():string{return 'https://test.example.invalid/privacy';}
-foreach(['foundation','subscribers','purpose-import','local-consent','unsubscribe-page','confirmation-page'] as $name){require dirname(__DIR__).'/yt-news/includes/class-'.$name.'.php';}
+foreach(['foundation','subscribers','purpose-import','local-consent','visitor-contact','unsubscribe-page','confirmation-page'] as $name){require dirname(__DIR__).'/yt-news/includes/class-'.$name.'.php';}
 $db=(object)['prefix'=>'fake_'];
 $f=new YTNews\Foundation($db);$s=new YTNews\Subscribers($db,$f);$p=new YTNews\PurposeImport($db,$s);
 $_SERVER['REQUEST_METHOD']='GET';
