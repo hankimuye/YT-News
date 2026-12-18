@@ -147,7 +147,7 @@ final class NewsletterDrafts
             ));
             if ($count !== 1) { return self::error('storage_error'); }
             wp_cache_delete($id, 'post_meta');
-            return $record;
+            return self::display($record);
         } finally {
             $wpdb->suppress_errors($old);
         }
@@ -206,15 +206,29 @@ final class NewsletterDrafts
         return ['record' => (array) $item, 'meta' => (int) $row->meta_id, 'history' => $row->history, 'key'=>self::META];
     }
 
+    /** Apply the private name only after reconstructing the original profile.
+     * The revision log and open editor sessions do not depend on a rename.
+     */
+    private static function display(array $record): array
+    {
+        $label = RecordNames::read('newsletter', (string) $record['id'], $record['title']);
+        $record['title'] = $label['name'];
+        $record['name_version'] = $label['version'];
+        return $record;
+    }
+
     public static function find(int $id): ?array
     {
-        return self::read($id)['record'] ?? null;
+        $record = self::read($id)['record'] ?? null;
+        return $record ? self::display($record) : null;
     }
 
     /** Internal read-only bridge; includes a storage fence, never return this in an HTTP response. */
     public static function campaignSource(int $id): ?array
     {
-        return self::read($id, true);
+        $source = self::read($id, true);
+        if ($source) { $source['record'] = self::display($source['record']); }
+        return $source;
     }
 
     /** Latest 20 private draft handles, newest creation first. */
@@ -247,7 +261,7 @@ final class NewsletterDrafts
         $records = [];
         foreach ($ids as $id) {
             $record = self::read((int) $id, $campaign)['record'] ?? null;
-            if ($record) { $records[] = $record; }
+            if ($record) { $records[] = self::display($record); }
         }
         return $records;
     }
@@ -331,7 +345,7 @@ final class NewsletterDrafts
             ));
             if ($count !== 1) { return self::error($count === 0 ? 'stale_revision' : 'storage_error'); }
             wp_cache_delete($id, 'post_meta');
-            return $record;
+            return self::display($record);
         } finally {
             $wpdb->suppress_errors($old);
         }

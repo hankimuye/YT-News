@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.52\n"
+"Project-Id-Version: YT News 0.1.0-alpha.53\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-18 00:00+0000\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: yt-news\n"
 
-#: includes/class-activity-admin.php:18 includes/class-activity-admin.php:25 includes/class-activity-admin.php:171 includes/class-admin.php:41 includes/class-admin.php:141 includes/class-admin.php:237 includes/class-campaign-admin.php:46 includes/class-campaign-approval-admin.php:40 includes/class-campaign-approval-admin.php:46 includes/class-campaign-approval-admin.php:53 includes/class-campaign-approval-admin.php:61 includes/class-campaign-audience-admin.php:24 includes/class-consent-test-admin.php:23 includes/class-consent-test-admin.php:53 includes/class-diagnostics-admin.php:113 includes/class-expiry-maintenance.php:58 includes/class-foundation.php:205 includes/class-local-consent-admin.php:20 includes/class-local-consent-admin.php:76 includes/class-marker-review.php:138 includes/class-newsletter-drafts.php:75 includes/class-privacy-admin.php:21 includes/class-privacy-admin.php:24 includes/class-privacy-admin.php:32 includes/class-privacy-admin.php:40 includes/class-privacy-admin.php:131 includes/class-purpose-import-admin.php:20 includes/class-purpose-import-admin.php:68 includes/class-rehearsal-admin.php:62 includes/class-rehearsal-admin.php:75 includes/class-rehearsal-admin.php:92 includes/class-retention-policy.php:81 includes/class-subscriber-admin.php:25 includes/class-subscriber-admin.php:58 includes/class-subscriber-admin.php:75 includes/class-subscriber-admin.php:137 includes/class-visitor-contact.php:55 includes/class-visitor-contact.php:64
+#: includes/class-activity-admin.php:18 includes/class-activity-admin.php:25 includes/class-activity-admin.php:171 includes/class-admin.php:41 includes/class-admin.php:141 includes/class-admin.php:237 includes/class-campaign-admin.php:46 includes/class-campaign-approval-admin.php:40 includes/class-campaign-approval-admin.php:46 includes/class-campaign-approval-admin.php:53 includes/class-campaign-approval-admin.php:61 includes/class-campaign-audience-admin.php:24 includes/class-consent-test-admin.php:23 includes/class-consent-test-admin.php:53 includes/class-diagnostics-admin.php:113 includes/class-expiry-maintenance.php:58 includes/class-foundation.php:205 includes/class-local-consent-admin.php:20 includes/class-local-consent-admin.php:76 includes/class-marker-review.php:138 includes/class-newsletter-drafts.php:75 includes/class-privacy-admin.php:21 includes/class-privacy-admin.php:24 includes/class-privacy-admin.php:32 includes/class-privacy-admin.php:40 includes/class-privacy-admin.php:131 includes/class-purpose-import-admin.php:20 includes/class-purpose-import-admin.php:68 includes/class-record-name-admin.php:94 includes/class-record-name-admin.php:97 includes/class-record-name-admin.php:105 includes/class-rehearsal-admin.php:62 includes/class-rehearsal-admin.php:75 includes/class-rehearsal-admin.php:92 includes/class-retention-policy.php:81 includes/class-subscriber-admin.php:25 includes/class-subscriber-admin.php:58 includes/class-subscriber-admin.php:75 includes/class-subscriber-admin.php:137 includes/class-visitor-contact.php:55 includes/class-visitor-contact.php:64
 msgid "Permission denied."
 msgstr "Geen toegang."
 
@@ -392,7 +392,7 @@ msgstr "De actieve mailinglijst is niet beschikbaar."
 msgid "Edit mailing list"
 msgstr "Mailinglijst bewerken"
 
-#: includes/class-admin.php:99 includes/class-admin.php:256 includes/class-admin.php:265 includes/class-newsletter-admin.php:95
+#: includes/class-admin.php:99 includes/class-admin.php:256 includes/class-admin.php:265 includes/class-newsletter-admin.php:131
 msgid "Title"
 msgstr "Titel"
 
@@ -497,8 +497,8 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.52 — M03 automatic rehearsals"
-msgstr "Ontwikkelversie 0.1.0-alpha.52 — M03 automatische testcampagnes"
+msgid "Development build 0.1.0-alpha.53 — M03 newsletter and campaign names"
+msgstr "Ontwikkelversie 0.1.0-alpha.53 — M03 namen van nieuwsbrieven en campagnes"
 
 #: includes/class-admin.php:148
 msgid "Email delivery is disabled. The rehearsal queue uses test recipients only. There is no mailer or public subscription endpoint."
@@ -828,7 +828,7 @@ msgstr "Er zijn nog geen mailinglijsten."
 msgid "ID"
 msgstr "ID"
 
-#: includes/class-admin.php:265 includes/class-campaign-admin.php:166 includes/class-newsletter-admin.php:95 includes/class-privacy-admin.php:167 includes/class-subscriber-admin.php:183 includes/class-subscriber-admin.php:295
+#: includes/class-admin.php:265 includes/class-campaign-admin.php:172 includes/class-newsletter-admin.php:131 includes/class-privacy-admin.php:167 includes/class-subscriber-admin.php:183 includes/class-subscriber-admin.php:295
 msgid "Action"
 msgstr "Actie"
 
@@ -868,115 +868,119 @@ msgstr "Eigen SMTP-server"
 msgid "Unavailable"
 msgstr "Niet beschikbaar"
 
-#: includes/class-campaign-admin.php:106
+#: includes/class-campaign-admin.php:107
 msgid "Review private campaigns and rehearse batches with test recipients. No email is sent."
 msgstr "Bekijk privécampagnes en test de verwerking in batches met testontvangers. Er wordt geen e-mail verzonden."
 
-#: includes/class-campaign-admin.php:108
+#: includes/class-campaign-admin.php:109
 msgid "Campaign storage is not ready. Existing newsletter and audience records are unchanged."
 msgstr "Campagneopslag is niet gereed. Bestaande nieuwsbrieven en abonneebestanden blijven ongewijzigd."
 
-#: includes/class-campaign-admin.php:112
+#: includes/class-campaign-admin.php:113
 msgid "Initialize campaign storage"
 msgstr "Campagneopslag initialiseren"
 
-#: includes/class-campaign-admin.php:120
+#: includes/class-campaign-admin.php:121
 msgid "Campaign draft unavailable."
 msgstr "Conceptcampagne niet beschikbaar."
 
-#: includes/class-campaign-admin.php:121
+#: includes/class-campaign-admin.php:124
 msgid "Prepared campaign draft"
 msgstr "Voorbereide conceptcampagne"
 
-#: includes/class-campaign-admin.php:122
+#: includes/class-campaign-admin.php:126
 msgid "Stored content is independent of later newsletter edits. Audience candidates are reviewed separately."
 msgstr "De opgeslagen inhoud staat los van latere wijzigingen in de nieuwsbrief. Conceptdoelgroepen worden afzonderlijk beoordeeld."
 
-#: includes/class-campaign-admin.php:123
+#: includes/class-campaign-admin.php:127
 msgid "Intended route (not configured or qualified)"
 msgstr "Beoogde verzendroute (niet geconfigureerd of gekwalificeerd)"
 
-#: includes/class-campaign-admin.php:145 includes/class-campaign-admin.php:166
+#: includes/class-campaign-admin.php:149 includes/class-campaign-admin.php:170
 msgid "Intended delivery route"
 msgstr "Beoogde verzendroute"
 
-#: includes/class-campaign-admin.php:146
+#: includes/class-campaign-admin.php:150
 msgid "Choose a route"
 msgstr "Kies een route"
 
-#: includes/class-campaign-admin.php:148
+#: includes/class-campaign-admin.php:152
 msgid "The route choice is only a proposal. No transport is enabled."
 msgstr "De routekeuze is alleen een voorstel. Er is geen verzendmethode ingeschakeld."
 
-#: includes/class-campaign-admin.php:149
+#: includes/class-campaign-admin.php:153
 msgid "Create private campaign draft"
 msgstr "Privéconceptcampagne aanmaken"
 
-#: includes/class-campaign-admin.php:152
+#: includes/class-campaign-admin.php:156
 msgid "Prepare a campaign"
 msgstr "Campagne voorbereiden"
 
-#: includes/class-campaign-admin.php:156
+#: includes/class-campaign-admin.php:160
 msgid "Saved newsletter"
 msgstr "Opgeslagen nieuwsbrief"
 
-#: includes/class-campaign-admin.php:158 includes/class-campaign-admin.php:186 includes/class-newsletter-preview.php:185
+#: includes/class-campaign-admin.php:162 includes/class-campaign-admin.php:199 includes/class-newsletter-preview.php:185
 msgid "Revision %d"
 msgstr "Revisie %d"
 
-#: includes/class-campaign-admin.php:160
+#: includes/class-campaign-admin.php:164
 msgid "Review newsletter"
 msgstr "Nieuwsbrief bekijken"
 
-#: includes/class-campaign-admin.php:161
+#: includes/class-campaign-admin.php:165
 msgid "No saved newsletters are available."
 msgstr "Er zijn geen opgeslagen nieuwsbrieven beschikbaar."
 
-#: includes/class-campaign-admin.php:162
+#: includes/class-campaign-admin.php:166
 msgid "Private campaign drafts"
 msgstr "Privéconceptcampagnes"
 
-#: includes/class-campaign-admin.php:164
+#: includes/class-campaign-admin.php:168
 msgid "Your prepared campaigns will appear here."
 msgstr "Uw voorbereide campagnes verschijnen hier."
 
-#: includes/class-campaign-admin.php:166 includes/class-newsletter-preview.php:227
-msgid "Subject"
-msgstr "Onderwerp"
-
-#: includes/class-campaign-admin.php:166 includes/class-newsletter-admin.php:95
+#: includes/class-campaign-admin.php:169 includes/class-newsletter-admin.php:129
 msgid "Revision"
 msgstr "Versie"
 
-#: includes/class-campaign-admin.php:166 includes/class-newsletter-admin.php:95 includes/class-purpose-import-admin.php:125
+#: includes/class-campaign-admin.php:171 includes/class-newsletter-admin.php:130 includes/class-purpose-import-admin.php:125
 msgid "Saved (UTC)"
 msgstr "Opgeslagen (UTC)"
 
-#: includes/class-campaign-admin.php:172
+#: includes/class-campaign-admin.php:172 includes/class-record-name-admin.php:39
+msgid "Campaign name"
+msgstr "Campagnenaam"
+
+#: includes/class-campaign-admin.php:180 includes/class-campaign-admin.php:197 includes/class-newsletter-preview.php:227
+msgid "Subject"
+msgstr "Onderwerp"
+
+#: includes/class-campaign-admin.php:185
 msgid "Review campaign draft"
 msgstr "Conceptcampagne bekijken"
 
-#: includes/class-campaign-admin.php:178
+#: includes/class-campaign-admin.php:191
 msgid "Back to campaigns"
 msgstr "Terug naar campagnes"
 
-#: includes/class-campaign-admin.php:184 includes/class-newsletter-preview.php:187
+#: includes/class-campaign-admin.php:197 includes/class-newsletter-preview.php:187
 msgid "From"
 msgstr "Van"
 
-#: includes/class-campaign-admin.php:188
+#: includes/class-campaign-admin.php:201
 msgid "Images are not loaded in this frozen review because public image files may change. The original image references and fingerprints are retained."
 msgstr "Afbeeldingen worden in deze vastgelegde voorvertoning niet geladen, omdat openbare afbeeldingsbestanden kunnen veranderen. De oorspronkelijke verwijzingen en vingerafdrukken worden bewaard."
 
-#: includes/class-campaign-admin.php:189 includes/class-newsletter-preview.php:205
+#: includes/class-campaign-admin.php:202 includes/class-newsletter-preview.php:205
 msgid "HTML email preview"
 msgstr "Voorbeeld van de HTML-mail"
 
-#: includes/class-campaign-admin.php:191 includes/class-newsletter-preview.php:200
+#: includes/class-campaign-admin.php:204 includes/class-newsletter-preview.php:200
 msgid "Plain text"
 msgstr "Platte tekst"
 
-#: includes/class-campaign-admin.php:192
+#: includes/class-campaign-admin.php:205
 msgid "Artifact digest"
 msgstr "Controlehash van de inhoud"
 
@@ -2444,59 +2448,59 @@ msgstr "Bewerken met YOOtheme"
 msgid "Create and open draft"
 msgstr "Concept maken en openen"
 
-#: includes/class-newsletter-admin.php:56
+#: includes/class-newsletter-admin.php:57
 msgid "Private drafts only. Nothing here is published or emailed."
 msgstr "Alleen privéconcepten. Er wordt niets gepubliceerd of gemaild."
 
-#: includes/class-newsletter-admin.php:59
+#: includes/class-newsletter-admin.php:60
 msgid "Editing requires an initialized YT News installation with delivery locked, HTTPS and the active YOOtheme Pro builder (5.0.59 or later). Existing drafts are preserved."
 msgstr "Bewerken vereist een geïnitialiseerde YT News-installatie met geblokkeerde verzending, HTTPS en de actieve YOOtheme Pro-builder (5.0.59 of hoger). Bestaande concepten blijven bewaard."
 
-#: includes/class-newsletter-admin.php:65
+#: includes/class-newsletter-admin.php:66
 msgid "Draft upgraded. Its earlier revisions are preserved. You can now edit it."
 msgstr "Concept bijgewerkt. Eerdere revisies zijn bewaard. Je kunt het nu bewerken."
 
-#: includes/class-newsletter-admin.php:69
+#: includes/class-newsletter-admin.php:70
 msgid "Private drafts"
 msgstr "Privéconcepten"
 
-#: includes/class-newsletter-admin.php:77
+#: includes/class-newsletter-admin.php:78
 msgid "New newsletter"
 msgstr "Nieuwe nieuwsbrief"
 
-#: includes/class-newsletter-admin.php:78
+#: includes/class-newsletter-admin.php:79
 msgid "Choose a layout, then edit the example in YOOtheme. You can add headlines, text, images, buttons and dividers."
 msgstr "Kies een indeling en bewerk het voorbeeld in YOOtheme. Je kunt koppen, tekst, afbeeldingen, knoppen en scheidingslijnen toevoegen."
 
-#: includes/class-newsletter-admin.php:80
+#: includes/class-newsletter-admin.php:81
 msgid "Your WordPress account needs Media Library access to choose an image. You can still edit the text and layout."
 msgstr "Je WordPress-account heeft toegang tot de mediabibliotheek nodig om een afbeelding te kiezen. Je kunt de tekst en indeling wel bewerken."
 
-#: includes/class-newsletter-admin.php:90
+#: includes/class-newsletter-admin.php:125
 msgid "Your drafts will appear here after you create one."
 msgstr "Zodra je een concept hebt gemaakt, verschijnt het hier."
 
-#: includes/class-newsletter-admin.php:93
+#: includes/class-newsletter-admin.php:128
 msgid "The 20 newest drafts appear here. Reopen a draft to check your saved changes."
 msgstr "Hier staan de 20 nieuwste concepten. Open een concept opnieuw om te controleren of je wijzigingen zijn opgeslagen."
 
-#: includes/class-newsletter-admin.php:104
+#: includes/class-newsletter-admin.php:143
 msgid "Preview email"
 msgstr "E-mailvoorbeeld"
 
-#: includes/class-newsletter-admin.php:107
+#: includes/class-newsletter-admin.php:146
 msgid "Saved with another builder version. This draft is preserved for compatibility review."
 msgstr "Opgeslagen met een andere versie van de builder. Het concept blijft bewaard totdat de compatibiliteit is gecontroleerd."
 
-#: includes/class-newsletter-admin.php:127
+#: includes/class-newsletter-admin.php:166
 msgid "Upgrade draft to YOOtheme 5.0.59"
 msgstr "Werk concept bij naar YOOtheme 5.0.59"
 
-#: includes/class-newsletter-admin.php:128
+#: includes/class-newsletter-admin.php:167
 msgid "Adds a new revision without changing previous revisions."
 msgstr "Voegt een nieuwe revisie toe zonder eerdere revisies te wijzigen."
 
-#: includes/class-newsletter-admin.php:190
+#: includes/class-newsletter-admin.php:229
 msgid "The saved draft is intact. Restore the original media or layout before reopening it."
 msgstr "Het opgeslagen concept is intact. Herstel de oorspronkelijke media of indeling voordat je het opnieuw opent."
 
@@ -3776,6 +3780,50 @@ msgstr "CSV-voorbeeld bekijken"
 msgid "Audience operation not completed."
 msgstr "De bewerking voor het abonneebestand is niet voltooid."
 
+#: includes/class-record-name-admin.php:34
+msgid "The saved name could not be verified."
+msgstr "De opgeslagen naam kon niet worden gecontroleerd."
+
+#: includes/class-record-name-admin.php:39
+msgid "Newsletter name"
+msgstr "Naam van de nieuwsbrief"
+
+#: includes/class-record-name-admin.php:44
+msgid "Rename"
+msgstr "Naam wijzigen"
+
+#: includes/class-record-name-admin.php:55
+msgid "For your records only. The email subject stays the same."
+msgstr "Alleen voor intern gebruik. Het onderwerp van de e-mail blijft hetzelfde."
+
+#: includes/class-record-name-admin.php:57
+msgid "Save name"
+msgstr "Naam opslaan"
+
+#: includes/class-record-name-admin.php:58
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: includes/class-record-name-admin.php:67
+msgid "Newsletter name saved."
+msgstr "Naam van de nieuwsbrief opgeslagen."
+
+#: includes/class-record-name-admin.php:67
+msgid "Campaign name saved."
+msgstr "Campagnenaam opgeslagen."
+
+#: includes/class-record-name-admin.php:98
+msgid "Enter a plain name of 1 to 160 characters."
+msgstr "Voer een naam in van 1 tot en met 160 tekens zonder opmaak."
+
+#: includes/class-record-name-admin.php:100
+msgid "The name changed in another tab. Reload the list before renaming it again."
+msgstr "De naam is in een ander tabblad gewijzigd. Laad de lijst opnieuw voordat je de naam weer wijzigt."
+
+#: includes/class-record-name-admin.php:103
+msgid "The name could not be saved. Reopen the list and try again."
+msgstr "De naam kon niet worden opgeslagen. Open de lijst opnieuw en probeer het nog eens."
+
 #: includes/class-recovery.php:13
 msgid "Recovery or reset operation not confirmed."
 msgstr "Herstellen of opnieuw instellen is niet bevestigd."
@@ -4676,6 +4724,6 @@ msgstr "Je kunt alleen openbare, gepubliceerde pagina’s op deze site kiezen. E
 msgid "Save contact page"
 msgstr "Contactpagina opslaan"
 
-#: yt-news.php:93
+#: yt-news.php:95
 msgid "YT News is retired. Subscriber management and delivery are disabled. The retirement record and any protected key are retained."
 msgstr "YT News is buiten gebruik gesteld. Abonneebeheer en e-mailverzending zijn uitgeschakeld. De registratie van de buitengebruikstelling en de eventueel beveiligde sleutel blijven bewaard."

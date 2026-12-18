@@ -1,13 +1,23 @@
 === YT News ===
-Version: 0.1.0-alpha.52
+Version: 0.1.0-alpha.53
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M03 · Automatic rehearsals and failure drills
+M03 · Newsletter and campaign names
 For isolated staging with synthetic data only. Back up the full site database
-and private keys before replacing alpha.51. Keep the existing plugin data and
+and private keys before replacing alpha.52. Keep the existing plugin data and
 leave outbound mail disabled. Use WordPress 7.0 and YOOtheme Pro 5.0.59.
+
+== Rename a newsletter or campaign ==
+In YT News > Newsletters or Campaigns, find the correct row by its reference
+and revision. Choose Rename below the name, edit it and select Save name.
+Campaigns also have Rename on the review screen. The internal name is
+independent of the subject, email content, saved revisions and rehearsals.
+To change a newsletter subject, use Preview email > Email settings.
+A campaign keeps the subject and content recorded when it was prepared.
+Existing names are available immediately after the upgrade. Include WordPress
+options in backups to preserve renamed items.
 
 == Prepare a campaign ==
 Open YT News > Campaigns. A site administrator initializes campaign storage

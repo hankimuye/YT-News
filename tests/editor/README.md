@@ -25,7 +25,8 @@ Use trusted plugin archives. Python assertions must be enabled. The isolated PHP
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.52.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.53.zip
+RENAME_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.52.zip
 QUEUE_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.51.zip
 APPROVAL_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.50.zip
 AUDIENCE_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.48.zip
@@ -55,11 +56,12 @@ python3 tests/editor/approval.py "$ZIP" "$AUDIENCE_PRIOR"
 python3 tests/editor/rehearsal.py "$ZIP" "$APPROVAL_PRIOR"
 "$YT_NEWS_PHP" tests/editor/rehearsal-outcomes.php
 python3 tests/editor/worker.py "$ZIP" "$QUEUE_PRIOR"
+python3 tests/editor/rename.py "$ZIP" "$RENAME_PRIOR"
 ```
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 86 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.52 first and alpha.51 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.53 first and alpha.52 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
 
 ## Interpretation
 
@@ -77,10 +79,14 @@ M03c uses the verified alpha.48 build as its starting point. The PHP clock tests
 
 M03d uses alpha.50 to approve eight synthetic campaigns before upgrading. The WordPress suite tests the signed POST controls, role changes, evidence changes, site budget, partial batches, replay, competing writes, connection loss, erasure and independent event verification. As with M03b it requires a second local database connection with permission to disconnect the fixture session. The rate check exercises repeated requests within a rolling minute. Use a local test host that can execute consecutive batch requests within this window. The separate ledger suite uses explicit UTC times to test the full minute, hour and stale boundaries. See the [manual rehearsal verification](../../docs/M03-alpha.51-rehearsal-queue.md).
 
-M03e first stages queues under alpha.51, then exercises automatic rehearsals on alpha.52. The worker test uses a fixture clock defined in isolated PHP requests and invokes the real WordPress hooks with no logged-in account. It leaves WordPress core and the host clock unchanged. The harness disables outbound mail and external HTTP. The test does not depend on real visitor traffic or start a system scheduler. See [automatic rehearsals](../../docs/M03-alpha.52-automatic-rehearsals.md).
+M03e first stages queues under alpha.51, then exercises automatic rehearsals on the candidate. The worker test uses a fixture clock defined in isolated PHP requests and invokes the real WordPress hooks with no logged-in account. It leaves WordPress core and the host clock unchanged. The harness disables outbound mail and external HTTP. The test does not depend on real visitor traffic or start a system scheduler. See [automatic rehearsals](../../docs/M03-alpha.52-automatic-rehearsals.md).
+
+The [rename test](../../docs/M03-alpha.53-private-names.md) starts on alpha.52 with identical draft titles, campaign subjects and an approved rehearsal queue. It verifies that renaming only changes the chosen internal name. It covers separate grants, stale submissions, malformed input and a deliberately damaged name in the disposable database.
 
 ## Browser navigation regression
 
 Run `python3 tests/editor/navigation.py "$ZIP"` in the same disposable test environment with Python Playwright, Chromium and WebKit installed. Set YT_NEWS_CHROMIUM for a locally supplied Chromium executable. Playwright intercepts the fixture origin, serves local scripts and styles, forwards admin AJAX requests to the isolated PHP harness, and rejects external requests. The newsletter list return URL has a stand-in response. Browser login and upload of new files are outside this test.
 
 The desktop run adds a new Image element, picks an existing local image via the real media dialog, enters alternative text, returns to the newsletter, saves, closes and reopens it. The WebKit run reopens the same record at 390 × 844 and taps the element's Back link. The regular website editor isolation check remains in roundtrip.py.
+
+Run `python3 tests/editor/rename-browser.py "$ZIP"` with the same environment. The rename check uses the plugin screens in a minimal shell with WordPress admin styles, desktop Chromium and touch WebKit at 390 × 844. The handler must return a local 303 after a save. The harness follows the verified location through an intercepted page refresh to keep the browser offline. The test reloads each screen to verify the saved name.

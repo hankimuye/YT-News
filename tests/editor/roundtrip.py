@@ -25,6 +25,18 @@ def boot(name, reply):
 def screen(site):
     return site.request('admin',after=r'\YTNews\NewsletterAdmin::screen();')
 
+def visible_revisions(site):
+    rows = re.findall(r'<tr\b[^>]*\bid="yt-news-newsletter-(\d+)"[^>]*>(.*?)</tr>', screen(site).body, re.S)
+    revisions = {}
+    for key, row in rows:
+        cell = re.search(r'<td\b[^>]*>(.*?)</td>', row, re.S)
+        assert cell and key not in revisions
+        value = re.sub(r'<[^>]*>', '', cell.group(1)).strip()
+        match = re.fullmatch(r'Revision\s+(\d+)', value)
+        assert match, 'Expected a labelled revision cell'
+        revisions[key] = int(match.group(1))
+    return revisions
+
 def start(site, draft=0, layout="simple"):
     tokens = re.findall('name="_wpnonce" value="([^"]+)"', screen(site).body)
     return site.request('post',post={'action':'yt_news_start_draft','draft':str(draft),
@@ -152,14 +164,14 @@ def previous_draft(site, archive):
     leaves(data)[1]['props']['content']='<p>Saved in the first editor.</p>'
     check(save(site,before,data).status==200,'R01 earlier draft saved in alpha.43')
     replace_existing(site,archive)
-    check(site.request('admin',after=version).body=='0.1.0-alpha.52','P10 replacement archive active')
+    check(site.request('admin',after=version).body=='0.1.0-alpha.53','P10 replacement archive active')
     again=start(site,data['id'])
     after=site.request('ajax',again.location)
     content=canvas(site,param(again.location,'site'),after).customizer['page']
-    check(content['content']==data['content'] and '>2</td>' in screen(site).body,'R01 prior draft, text and revision retained')
+    check(content['content']==data['content'] and visible_revisions(site)=={str(data['id']):2},'R01 prior draft, text and revision retained')
     check(save(site,after,content).status==422,'R07 earlier empty headline opens for correction but cannot be saved empty')
     leaves(content)[0]['props']['content']='Changed after upgrade'
-    check(save(site,after,content).status==200 and '>3</td>' in screen(site).body,'R01 prior draft remains editable')
+    check(save(site,after,content).status==200 and visible_revisions(site)=={str(data['id']):3},'R01 prior draft remains editable')
 
 if __name__ == '__main__':
     if not __debug__: raise RuntimeError('Assertions must be enabled')
@@ -270,7 +282,9 @@ if __name__ == '__main__':
         reopened=s.request('ajax',again.location)
         view=canvas(s,param(again.location,'site'),reopened)
         check(view.customizer['page']['content']==fresh['content'] and 'Second edit' in view.body, 'R01 reopen exact edited layout')
-        check(screen(s).body.count('>3</td>')==(2 if len(sys.argv)>3 else 1), 'R01 revision advanced only on two saves')
+        revisions=visible_revisions(s)
+        check(revisions.get(str(ident))==3 and list(revisions.values()).count(3)==(2 if len(sys.argv)>3 else 1),
+              'R01 revision advanced only on two saves')
         expanded(s)
         check(before==webstate(s), 'R02 theme, widgets, existing page and ordinary unsaved editor settings unchanged')
         group=s.request('admin',after=r"""

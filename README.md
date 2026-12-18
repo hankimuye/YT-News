@@ -2,7 +2,13 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and campaign rehearsals.
 
-**0.1.0-alpha.52 is for isolated staging.** After approval you can queue the test audience, run a batch manually, pause, resume or stop. Administrators can opt in to automatic processing of all queued test campaigns. Email delivery remains disabled. Use fictional addresses ending in `.invalid` and keep outbound mail disabled.
+**0.1.0-alpha.53 is for isolated staging.** After approval you can queue the test audience, run a batch manually, pause, resume or stop. Administrators can opt in to automatic processing of all queued test campaigns. Email delivery remains disabled. Use fictional addresses ending in `.invalid` and keep outbound mail disabled.
+
+## Rename a newsletter or campaign
+
+Open **YT News → Newsletters** or **YT News → Campaigns**. Use the reference and revision to distinguish identical titles. Choose **Rename** under the item, enter its internal name and choose **Save name**. You can also rename a campaign while reviewing it.
+
+Readers see the email subject. To edit it on a newsletter, use **Preview email → Email settings**. A prepared campaign keeps the exact subject, content and audience it had before renaming.
 
 ## Try a rehearsal
 
@@ -29,6 +35,7 @@ For a new approved campaign, **Optional failure drill** lets an operator rehears
 - [Newsletter editor navigation](docs/M03-alpha.50-editor-navigation.md)
 - [Manual rehearsal queue and verification](docs/M03-alpha.51-rehearsal-queue.md)
 - [Automatic rehearsals, retries and verification](docs/M03-alpha.52-automatic-rehearsals.md)
+- [Private newsletter and campaign names](docs/M03-alpha.53-private-names.md)
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 

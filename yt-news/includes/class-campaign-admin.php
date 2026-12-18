@@ -102,8 +102,9 @@ final class CampaignAdmin
     public function screen(): void
     {
         if(($_SERVER['REQUEST_METHOD']??'')!=='GET'||!Access::can(Access::PREPARE)||!is_ssl()||is_multisite()){self::deny();}
-        echo '<div class="wrap"><h1>'.esc_html__('Campaigns','yt-news').'</h1><p>'
-            .esc_html__('Review private campaigns and rehearse batches with test recipients. No email is sent.','yt-news').'</p>';
+        echo '<div class="wrap"><h1>'.esc_html__('Campaigns','yt-news').'</h1>';
+        RecordNameAdmin::notice('campaign');
+        echo '<p>'.esc_html__('Review private campaigns and rehearse batches with test recipients. No email is sent.','yt-news').'</p>';
         if(!$this->campaigns->readiness()){
             echo '<div class="notice notice-warning inline"><p>'.esc_html__('Campaign storage is not ready. Existing newsletter and audience records are unchanged.','yt-news').'</p></div>';
             if(Access::can(Access::SETUP)&&Campaigns::canPrepare()&&get_option(Campaigns::STATE,false)===false){
@@ -118,8 +119,11 @@ final class CampaignAdmin
             self::back();
             $r=$this->campaigns->find($id);
             if(!$r){echo '<p>'.esc_html__('Campaign draft unavailable.','yt-news').'</p></div>';return;}
-            echo '<h2>'.esc_html__('Prepared campaign draft','yt-news').'</h2><p>'
-                .esc_html__('Stored content is independent of later newsletter edits. Audience candidates are reviewed separately.','yt-news').'</p>';
+            $name=RecordNames::read('campaign',$id,$r['subject']);
+            echo '<h2 style="overflow-wrap:anywhere"><bdi>'.self::literal($name['name']).'</bdi></h2>'
+                .'<p>'.esc_html__('Prepared campaign draft','yt-news').' <bdi dir="ltr">#'.esc_html(substr($id,0,8)).'</bdi></p>';
+            RecordNameAdmin::form('campaign',$id,$name['name'],$name['version'],true);
+            echo '<p>'.esc_html__('Stored content is independent of later newsletter edits. Audience candidates are reviewed separately.','yt-news').'</p>';
             echo '<p>'.esc_html__('Intended route (not configured or qualified)','yt-news').': <strong>'.esc_html(self::route($r['route_intent'])).'</strong></p>';
             self::artifact($r['artifact'],false);
             $approved=$this->approval->status($id);
@@ -134,7 +138,7 @@ final class CampaignAdmin
             $r=$this->campaigns->review($id);
             if(is_wp_error($r)){echo '<p>'.esc_html($r->get_error_message()).'</p></div>';return;}
             $a=$r['artifact'];
-            echo '<h2>'.self::literal($r['title']).'</h2>';
+            echo '<h2 style="overflow-wrap:anywhere"><bdi>'.self::literal($r['title']).'</bdi> <small dir="ltr">#'.(int)$id.'</small></h2>';
             self::artifact($a,true);
             $request=wp_generate_uuid4();
             echo '<form id="yt-news-prepare-campaign" method="post" action="'.esc_url(admin_url('admin-post.php')).'">'
@@ -153,23 +157,32 @@ final class CampaignAdmin
         $drafts=NewsletterDrafts::campaignRecent();
         if($drafts){
             echo '<form method="get" action="'.esc_url(admin_url('admin.php')).'"><input type="hidden" name="page" value="'.self::SLUG.'">'
-                .'<label for="yt-campaign-source">'.esc_html__('Saved newsletter','yt-news').'</label> <select id="yt-campaign-source" name="draft">';
+                .'<label for="yt-campaign-source">'.esc_html__('Saved newsletter','yt-news').'</label> <select id="yt-campaign-source" name="draft" style="max-width:min(100%,400px)">';
             foreach($drafts as $d){
-                echo '<option value="'.(int)$d['id'].'">'.self::literal($d['title']).' — '.sprintf(esc_html__('Revision %d','yt-news'),$d['revision']).'</option>';
+                echo '<option value="'.(int)$d['id'].'">#'.(int)$d['id'].' — '.self::literal($d['title']).' — '.sprintf(esc_html__('Revision %d','yt-news'),$d['revision']).'</option>';
             }
             echo '</select> <button class="button button-primary">'.esc_html__('Review newsletter','yt-news').'</button></form>';
         }else{echo '<p>'.esc_html__('No saved newsletters are available.','yt-news').'</p>';}
         echo '<h2>'.esc_html__('Private campaign drafts','yt-news').'</h2>';
         $rows=$this->campaigns->recent();
         if(!$rows){echo '<p>'.esc_html__('Your prepared campaigns will appear here.','yt-news').'</p></div>';return;}
-        echo '<table class="widefat striped"><thead><tr>';
-        foreach([__('Subject','yt-news'),__('Revision','yt-news'),__('Intended delivery route','yt-news'),__('Saved (UTC)','yt-news'),__('Action','yt-news')] as $label){echo '<th scope="col">'.esc_html($label).'</th>';}
-        echo '</tr></thead><tbody>';
+        $revision=__('Revision','yt-news');
+        $route=__('Intended delivery route','yt-news');
+        $saved=__('Saved (UTC)','yt-news');
+        NewsletterAdmin::tableHeader([__('Campaign name','yt-news'),$revision,$route,$saved,__('Action','yt-news')]);
         foreach($rows as $r){
             if($r['state']!=='draft'||!Campaigns::validId($r['id'])){continue;}
-            echo '<tr><th scope="row">'.self::literal($r['subject']).'</th><td>'.(int)$r['draft_revision'].'</td><td>'
-                .esc_html(self::route($r['route_intent'])).'</td><td>'.esc_html($r['created_at']).'</td><td><a class="button" href="'
-                .esc_url(self::url(['campaign'=>$r['id']])).'">'.esc_html__('Review campaign draft','yt-news').'</a></td></tr>';
+            $id=$r['id'];
+            $name=RecordNames::read('campaign',$id,$r['subject']);
+            echo '<tr role="row" id="yt-news-campaign-'.esc_attr($id).'"><th scope="row" role="rowheader"><strong><bdi>'
+                .self::literal($name['name']).'</bdi></strong><br><small dir="ltr">#'.esc_html(substr($id,0,8)).'</small>';
+            RecordNameAdmin::form('campaign',$id,$name['name'],$name['version']);
+            echo '<div class="description">'.esc_html__('Subject','yt-news').' — <bdi>'.self::literal($r['subject']).'</bdi></div></th>';
+            NewsletterAdmin::tableField($revision,(string)(int)$r['draft_revision']);
+            NewsletterAdmin::tableField($route,self::route($r['route_intent']));
+            NewsletterAdmin::tableField($saved,$r['created_at']);
+            echo '<td role="cell"><a class="button" href="'.esc_url(self::url(['campaign'=>$id])).'">'
+                .esc_html__('Review campaign draft','yt-news').'</a></td></tr>';
         }
         echo '</tbody></table></div>';
     }
@@ -181,7 +194,7 @@ final class CampaignAdmin
     private static function artifact(EmailArtifact $a,bool $liveImages): void
     {
         echo '<section style="max-width:980px;background:white;padding:20px;margin-bottom:16px;border:1px solid #dcdcde">'
-            .'<h3 dir="auto">'.self::literal($a->profile['subject']).'</h3><p>'.esc_html__('From','yt-news').' '
+            .'<h3 style="overflow-wrap:anywhere">'.esc_html__('Subject','yt-news').' — <bdi>'.self::literal($a->profile['subject']).'</bdi></h3><p>'.esc_html__('From','yt-news').' '
             .self::literal($a->profile['sender']).' &lt;'.self::literal($a->profile['from']).'&gt; — '
             .sprintf(esc_html__('Revision %d','yt-news'),$a->revision).'</p>';
         foreach($a->warnings as $warning){echo '<p class="notice notice-warning inline">'.self::literal($warning).'</p>';}

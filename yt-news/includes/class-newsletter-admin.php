@@ -53,6 +53,7 @@ final class NewsletterAdmin
         $ready = NewsletterEditor::allowed();
         $available = $version !== '' && $ready;
         echo '<div class="wrap"><h1>' . esc_html__('Newsletters', 'yt-news') . '</h1>';
+        RecordNameAdmin::notice('newsletter');
         echo '<p>' . esc_html__('Private drafts only. Nothing here is published or emailed.', 'yt-news') . '</p>';
         if (!$available) {
             echo '<div class="notice notice-warning inline"><p>'
@@ -83,6 +84,40 @@ final class NewsletterAdmin
         echo '</div>';
     }
 
+    /** Shared by the two draft lists. Keep column headers accessible when rows stack. */
+    public static function tableHeader(array $labels): void
+    {
+        echo '<style>
+            .yt-news-records :is(th,td,strong,bdi){overflow-wrap:anywhere}
+            .yt-news-records tbody tr{scroll-margin-top:calc(var(--wp-admin--admin-bar--height,46px) + 8px)}
+            .yt-news-records tbody th{width:25%}
+            .yt-news-records .yt-news-rename{contain:inline-size}
+            .yt-news-records :is(form,input,.button){max-width:100%;box-sizing:border-box}
+            .yt-news-records .button{height:auto;white-space:normal}
+            .yt-news-records .yt-news-field-label{display:none}
+            @media (max-width:782px){
+                .yt-news-records thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+                .yt-news-records,.yt-news-records :is(tbody,tr,tbody th,td){display:block;width:auto}
+                .yt-news-records tbody tr{padding:8px 0}
+                .yt-news-records tbody :is(th,td){padding:4px 12px}
+                .yt-news-records .yt-news-field-label{display:inline-block;min-width:8em;margin-inline-end:8px;font-weight:600}
+                .yt-news-records .yt-news-rename summary{box-sizing:border-box;min-height:44px;line-height:32px}
+                .yt-news-records :is(input[type=text],.button){min-height:44px}
+            }
+        </style>';
+        echo '<table class="widefat striped yt-news-records" role="table"><thead role="rowgroup"><tr role="row">';
+        foreach ($labels as $label) {
+            echo '<th scope="col" role="columnheader">' . esc_html($label) . '</th>';
+        }
+        echo '</tr></thead><tbody role="rowgroup">';
+    }
+
+    public static function tableField(string $label, string $value): void
+    {
+        echo '<td role="cell"><span class="yt-news-field-label" aria-hidden="true">' . esc_html($label) . '</span> '
+            . esc_html($value) . '</td>';
+    }
+
     private static function listing(string $version): void
     {
         $rows = NewsletterDrafts::recent();
@@ -91,14 +126,18 @@ final class NewsletterAdmin
             return;
         }
         echo '<p>' . esc_html__('The 20 newest drafts appear here. Reopen a draft to check your saved changes.', 'yt-news') . '</p>';
-        echo '<table class="widefat striped"><thead><tr>';
-        foreach ([__('Title','yt-news'),__('Revision','yt-news'),__('Saved (UTC)','yt-news'),__('Action','yt-news')] as $label) {
-            echo '<th scope="col">' . esc_html($label) . '</th>';
-        }
-        echo '</tr></thead><tbody>';
+        $revision = __('Revision','yt-news');
+        $saved = __('Saved (UTC)','yt-news');
+        self::tableHeader([__('Title','yt-news'), $revision, $saved, __('Action','yt-news')]);
         foreach ($rows as $record) {
-            echo '<tr><th scope="row"><strong>' . esc_html($record['title']) . '</strong></th><td>'
-                . (int)$record['revision'] . '</td><td>' . esc_html($record['utc']) . '</td><td>';
+            echo '<tr role="row" id="yt-news-newsletter-' . (int)$record['id'] . '"><th scope="row" role="rowheader"><strong><bdi>'
+                . htmlspecialchars($record['title'], ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8', true)
+                . '</bdi></strong><br><small dir="ltr">#' . (int)$record['id'] . '</small>';
+            RecordNameAdmin::form('newsletter', (string)$record['id'], $record['title'], $record['name_version']);
+            echo '</th>';
+            self::tableField($revision, (string)(int)$record['revision']);
+            self::tableField($saved, $record['utc']);
+            echo '<td role="cell">';
             echo '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">';
             echo '<a class="button button-primary" href="' . esc_url(NewsletterPreview::url($record['id'])) . '">'
                 . esc_html__('Preview email', 'yt-news') . '</a>';
