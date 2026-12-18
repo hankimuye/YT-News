@@ -24,7 +24,7 @@ function current_user_can(string $cap):bool{return user_can(get_current_user_id(
 function wp_get_environment_type():string{return 'staging';}
 function home_url(string $path):string{return 'https://test.example.invalid'.$path;}
 function is_ssl():bool{return $GLOBALS['ssl']??true;}
-foreach(['foundation','access','subscribers','legacy-evidence','retention-hold','request-budget','purpose-import','audit-trail','recovery','suppression-keys','local-consent','unsubscribe-token','confirmation-token'] as $name){require dirname(__DIR__).'/yt-news/includes/class-'.$name.'.php';}
+foreach(['foundation','access','subscribers','legacy-evidence','retention-hold','request-budget','purpose-import','audit-trail','visitor-contact','recovery','suppression-keys','local-consent','unsubscribe-token','confirmation-token'] as $name){require dirname(__DIR__).'/yt-news/includes/class-'.$name.'.php';}
 use YTNews\{Foundation,Access,Subscribers,LegacyEvidence,RetentionHold,RequestBudget,PurposeImport,AuditTrail,Recovery,SuppressionKeys,LocalConsent,UnsubscribeToken,ConfirmationToken};
 final class FakeDB {
     public string $prefix='fixture_';
