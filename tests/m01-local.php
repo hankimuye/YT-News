@@ -22,8 +22,10 @@ function user_can(int $uid,string $cap):bool {
 }
 function current_user_can(string $cap):bool{return user_can(get_current_user_id(),$cap);}
 function wp_get_environment_type():string{return 'staging';}
-foreach(['foundation','access','subscribers','legacy-evidence','retention-hold','request-budget','purpose-import','audit-trail','recovery','suppression-keys'] as $name){require dirname(__DIR__).'/yt-news/includes/class-'.$name.'.php';}
-use YTNews\{Foundation,Access,Subscribers,LegacyEvidence,RetentionHold,RequestBudget,PurposeImport,AuditTrail,Recovery,SuppressionKeys};
+function home_url(string $path):string{return 'https://test.example.invalid'.$path;}
+function is_ssl():bool{return $GLOBALS['ssl']??true;}
+foreach(['foundation','access','subscribers','legacy-evidence','retention-hold','request-budget','purpose-import','audit-trail','recovery','suppression-keys','local-consent','unsubscribe-token'] as $name){require dirname(__DIR__).'/yt-news/includes/class-'.$name.'.php';}
+use YTNews\{Foundation,Access,Subscribers,LegacyEvidence,RetentionHold,RequestBudget,PurposeImport,AuditTrail,Recovery,SuppressionKeys,LocalConsent,UnsubscribeToken};
 final class FakeDB {
     public string $prefix='fixture_';
     public string $options='fixture_options';
@@ -159,5 +161,33 @@ $db->risk=['timestamps'=>json_encode(array_fill(0,11,9999)),'expires_at'=>'x'];c
 $slot=new ReflectionMethod(RequestBudget::class,'slot');$_SERVER['REMOTE_ADDR']='192.0.2.1';$_SERVER['HTTP_X_FORWARDED_FOR']='198.51.100.1';$a=$slot->invoke($budget);$_SERVER['HTTP_X_FORWARDED_FOR']='203.0.113.1';check('risk-ignore-forwarded',$slot->invoke($budget),$a);check('risk-slot-range',$a>=1&&$a<=256,true);
 check('journal-release-reserve',(AuditTrail::HOLD_LIMIT>=AuditTrail::LIMIT+RetentionHold::SUBJECT_LIMIT+1),true);
 check('suppression-sentinel-stable',SuppressionKeys::sentinel($id),hash('sha256',SuppressionKeys::PREFIX.$id));
+$local=new LocalConsent($db,$sub,$purpose);
+capset([]);$GLOBALS['uid']=0;$reads=$db->reads;
+check('A15-anonymous-admin-command',err($local->action('withdraw_all',$id,0,0,true)),'not_ready');
+check('A15-anonymous-issue',err($local->issue_unsubscribe($id,1)),'not_ready');
+check('A15-invalid-bearer',err($local->redeem_unsubscribe('bogus','all')),'unsubscribe_unavailable');
+check('A15-wrong-action',err($local->redeem_unsubscribe('bogus','confirm')),'unsubscribe_unavailable');
+$GLOBALS['ssl']=false;check('A15-http-denied',err($local->redeem_unsubscribe('bogus','all')),'unsubscribe_unavailable');$GLOBALS['ssl']=true;
+$GLOBALS['multi']=true;check('A15-multisite-denied',err($local->redeem_unsubscribe('bogus','all')),'unsubscribe_unavailable');$GLOBALS['multi']=false;
+check('A15-invalid-no-db',$db->reads,$reads);
+$key=UnsubscribeToken::key('site-a');$other=UnsubscribeToken::key('site-b');
+check('A15-key-site-bound',$key===$other,false);
+check('A15-bad-identity',UnsubscribeToken::seal('not-an-id',1,$key),false);
+check('A15-invalid-scope',UnsubscribeToken::seal($id,0,$key),false);
+check('A15-invalid-key',UnsubscribeToken::seal($id,1,'bad'),false);
+if(UnsubscribeToken::available()){
+    $t=UnsubscribeToken::seal($id,5,$key);$again=UnsubscribeToken::seal($id,5,$key);
+    check('A15-opaque-token',is_string($t)&&!str_contains($t,$id),true);
+    check('A15-random-nonce',$t===$again,false);
+    check('A15-roundtrip',UnsubscribeToken::open($t,$key),['id'=>$id,'list'=>5]);
+    check('A15-repeat',UnsubscribeToken::open($t,$key),['id'=>$id,'list'=>5]);
+    check('A15-cross-site',UnsubscribeToken::open($t,$other),false);
+    $tampered=substr_replace($t,$t[20]==='a'?'b':'a',20,1);
+    check('A15-tamper',UnsubscribeToken::open($tampered,$key),false);
+    check('A15-truncate',UnsubscribeToken::open(substr($t,0,-1),$key),false);
+    check('A15-invalid-alphabet',UnsubscribeToken::open($t.'!', $key),false);
+    check('A15-oversize',UnsubscribeToken::open(str_repeat('A',257),$key),false);
+    check('A15-no-padding',UnsubscribeToken::open($t.'=',$key),false);
+}else{check('A15-sodium-absent',UnsubscribeToken::seal($id,5,$key),false);}
 echo "M01 isolated tests: $passed passed, $failed failed\n";
 exit($failed?1:0);
