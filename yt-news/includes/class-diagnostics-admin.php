@@ -54,6 +54,7 @@ final class DiagnosticsAdmin
         $add('privacy_audit',__('Privacy journal storage','yt-news'),$this->named_state(AuditTrail::status($this->db)));
         $add('suppression_protection',__('Re-import protection key','yt-news'),$s['ready']?$this->named_state($this->sub->marker_status()):'not_checked');
         $add('visitor_contact',__('Visitor contact page configured','yt-news'),VisitorContact::status()==='ready'?'ready':'attention');
+        $add('retention_policy',__('Retention review periods','yt-news'),RetentionPolicy::read($this->db)!==null?'ready':'attention');
         $maintenance=ExpiryMaintenance::report();
         $add('expiry_housekeeping',__('Optional expiry housekeeping','yt-news'),$maintenance['state']==='attention'?'attention':($maintenance['state']==='ready'?'ready':'not_checked'));
         $state=get_option(Foundation::STATE,[]);
