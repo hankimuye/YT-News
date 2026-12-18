@@ -57,7 +57,21 @@ $emails=[
  'local-case'=>['UPPER@example.invalid','UPPER@example.invalid'],
  'plus'=>['a+b@example.invalid','a+b@example.invalid'],
  'alabel'=>['a@xn--bcher-kva.invalid','a@xn--bcher-kva.invalid'],
- 'unicode-domain-unqualified'=>['a@bücher.invalid',false],
+ 'unicode-domain'=>['a@bücher.invalid',function_exists('idn_to_ascii')?'a@xn--bcher-kva.invalid':false],
+ 'unicode-domain-case'=>['Local@BÜCHER.INVALID',function_exists('idn_to_ascii')?'Local@xn--bcher-kva.invalid':false],
+ 'unicode-sharp-s'=>['a@faß.invalid',function_exists('idn_to_ascii')?'a@xn--fa-hia.invalid':false],
+ 'unicode-nfd'=>["a@bu\u{0308}cher.invalid",function_exists('idn_to_ascii')?'a@xn--bcher-kva.invalid':false],
+ 'unicode-korean'=>['a@한국.invalid',function_exists('idn_to_ascii')?'a@xn--3e0b707e.invalid':false],
+ 'unicode-invalid-utf8'=>["a@\xff.invalid",false],
+ 'unicode-invalid-joiner'=>["a@a\u{200d}b.invalid",false],
+ 'unicode-bidi'=>['a@aא.invalid',false],
+ 'unicode-label-overflow'=>['a@'.str_repeat('é',64).'.invalid',false],
+ 'unicode-domain-trailing-dot'=>['a@bücher.invalid.',false],
+ 'unicode-domain-leading-hyphen'=>['a@-bücher.invalid',false],
+ 'unicode-domain-empty-label'=>['a@bücher..invalid',false],
+ 'unicode-domain-space'=>['a@bü cher.invalid',false],
+ 'canonical-total-overflow'=>[str_repeat('a',64).'@'.str_repeat('a',63).'.'.str_repeat('b',63).'.'.str_repeat('c',63).'.invalid',false],
+ 'input-oversize'=>['a@'.str_repeat('é',600).'.invalid',false],
  'unicode-local-unqualified'=>['é@example.invalid',false],
  'leading-dot'=>['.a@example.invalid',false],
  'trailing-dot'=>['a.@example.invalid',false],
@@ -76,6 +90,11 @@ $emails=[
  'display-name'=>['Name <a@example.invalid>',false]
 ];
 foreach($emails as $id=>[$input,$expected]){check('A03-'.$id,Subscribers::canonical($input),$expected);}
+if(function_exists('idn_to_ascii')){
+    $u=Subscribers::canonical('Local@bücher.invalid');$a=Subscribers::canonical('Local@xn--bcher-kva.invalid');
+    check('A03-idn-exact-key',hash('sha256',$u),hash('sha256',$a));
+    check('A03-idn-folded-key',hash('sha256',strtolower($u)),hash('sha256',strtolower($a)));
+}
 $id='11111111-2222-4333-8444-555555555555';$id2='aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
 check('id-canonical',Subscribers::valid_id($id),true);
 check('id-uppercase',Subscribers::valid_id(strtoupper($id2)),false);
