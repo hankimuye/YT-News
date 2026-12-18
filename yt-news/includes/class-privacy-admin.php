@@ -88,7 +88,8 @@ final class PrivacyAdmin {
             'retention_hold'=>__('Removal paused by retention hold or unavailable hold status. Open Privacy.','yt-news'),
             'unused_done'=>__('Reviewed unused test records removed. No associations, consent evidence, privacy requests or suppression records were removed.','yt-news'),
             'audit_unavailable'=>__('Privacy operation not completed: the privacy journal must be enabled and available. Open YT News → Activity. If the journal is already enabled, contact the site administrator before retrying.','yt-news'),
-            'unused_changed'=>__('The cleanup candidates changed. Preview the current batch before trying again.','yt-news'),
+            'unused_changed'=>__('The cleanup candidates or review periods changed. Preview the current batch before trying again.','yt-news'),
+            'policy_storage'=>__('Retention review periods are unreadable. Review Settings before removing unused test addresses.','yt-news'),
             'unused_storage'=>__('Unused-record cleanup unavailable or storage inconsistent. No cleanup was confirmed.','yt-news'),
             'unused_uncertain'=>__('Cleanup outcome uncertain. Review the current batch before trying again.','yt-news'),
             'cleanup_risk_done'=>__('Expired request-protection slots removed. Active limits and site admission history are unchanged.','yt-news'),
@@ -269,23 +270,26 @@ final class PrivacyAdmin {
         else{
             echo '<table class="widefat striped"><thead><tr><th scope="col">'.esc_html__('Review category','yt-news').'</th><th scope="col">'.esc_html__('Records','yt-news').'</th></tr></thead><tbody>';
             foreach([
-                'unverified'=>__('Unverified test addresses not updated for 30 days','yt-news'),
-                'blocks'=>__('Suppressed or removed records not updated for one year','yt-news'),
-                'requests'=>__('Closed privacy requests older than one year','yt-news')
+                'unverified'=>sprintf(__('Unverified test addresses unchanged for %d days','yt-news'),$review['windows']['pending_days']),
+                'blocks'=>sprintf(__('Suppressed or removed records not updated for %d months','yt-news'),$review['windows']['suppression_months']),
+                'requests'=>sprintf(__('Closed privacy requests older than %d months','yt-news'),$review['windows']['privacy_months']),
+                'ended'=>sprintf(__('Recorded test withdrawal events older than %d months','yt-news'),$review['windows']['ended_months'])
             ] as $key=>$label){
                 $n=$review[$key]??null;
                 printf('<tr><th scope="row">%s</th><td>%s</td></tr>',esc_html($label),esc_html(is_int($n)?number_format_i18n($n):__('Not checked','yt-news')));
             }
             echo '</tbody></table><p class="description">'.esc_html__('These timestamps are not a record of an annual review or a determination that retention is unnecessary. No records are altered.','yt-news').'</p>';
         }
-        echo '<p><a class="button" href="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'">'.esc_html__('Review subscribers','yt-news').'</a></p></section>';
+        echo '<p><a class="button" href="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'">'.esc_html__('Review subscribers','yt-news').'</a>';
+        if(Access::can(Access::SETUP)){echo ' <a class="button" href="'.esc_url(admin_url('admin.php?page=yt-news-settings')).'">'.esc_html__('Change review periods','yt-news').'</a>';}echo '</p></section>';
         if(Access::can(Access::SETUP)){
-            echo '<section style="background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Unused test addresses','yt-news').'</h2><p>'.esc_html__('Review a batch of up to 25 unverified .invalid addresses unchanged for at least 30 days, with no list associations, consent or privacy request history. Blocked, removed, review-required and individually held addresses are excluded.','yt-news').'</p>';
+            echo '<section style="background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Unused test addresses','yt-news').'</h2><p>'.esc_html__('Review a batch of up to 25 unverified .invalid addresses unchanged for at least the configured review period and with no list associations, consent or privacy request history. Blocked, removed, review-required and individually held addresses are excluded.','yt-news').'</p>';
             if($this->field('unused',$_GET)==='1'){
                 $preview=$this->sub->unused_preview();
                 if(is_wp_error($preview)){$this->message($preview->get_error_code());}
                 else{
                     printf('<p><strong>%s</strong></p>',esc_html(sprintf(_n('%s unused test record in this batch','%s unused test records in this batch',$preview['count'],'yt-news'),number_format_i18n($preview['count']))));
+                    echo '<p class="description">'.esc_html(sprintf(__('Current age threshold: %d days.','yt-news'),$preview['days'])).'</p>';
                     if($preview['count']>0&&RetentionHold::permits_removal($wpdb)){
                         echo '<table class="widefat striped"><thead><tr><th scope="col">'.esc_html__('Test address','yt-news').'</th><th scope="col">'.esc_html__('Last updated (UTC)','yt-news').'</th></tr></thead><tbody>';
                         foreach($preview['records'] as $record){printf('<tr><td>%s</td><td>%s</td></tr>',esc_html($record['email']),esc_html($record['updated_at']));}
