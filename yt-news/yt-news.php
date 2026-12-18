@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: YT News
- * Description: Newsletter administration for WordPress and YOOtheme. M01 internationalized domain support build; sending disabled.
- * Version: 0.1.0-alpha.34
+ * Description: Newsletter administration for WordPress and YOOtheme. M01 visitor unsubscribe test build; sending disabled.
+ * Version: 0.1.0-alpha.35
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -29,6 +29,8 @@ require_once __DIR__ . '/includes/class-consent-test-admin.php';
 require_once __DIR__ . '/includes/class-legacy-evidence.php';
 require_once __DIR__ . '/includes/class-request-budget.php';
 require_once __DIR__ . '/includes/class-local-consent.php';
+require_once __DIR__ . '/includes/class-unsubscribe-token.php';
+require_once __DIR__ . '/includes/class-unsubscribe-page.php';
 require_once __DIR__ . '/includes/class-local-consent-admin.php';
 require_once __DIR__ . '/includes/class-privacy-requests.php';
 require_once __DIR__ . '/includes/class-privacy-admin.php';
@@ -60,7 +62,9 @@ add_action('plugins_loaded', static function (): void {
         (new DiagnosticsAdmin($wpdb,$foundation,$subscribers,$purpose))->register();
         (new PurposeImportAdmin($purpose))->register();
         (new ConsentTestAdmin(new ConsentTest($wpdb, $subscribers, $purpose)))->register();
-        (new LocalConsentAdmin(new LocalConsent($wpdb, $subscribers, $purpose)))->register();
+        $local=new LocalConsent($wpdb, $subscribers, $purpose);
+        (new LocalConsentAdmin($local))->register();
+        (new UnsubscribePage($local))->register();
     }
 });
 
