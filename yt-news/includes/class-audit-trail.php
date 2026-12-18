@@ -106,6 +106,7 @@ final class AuditTrail
         $p=$db->suppress_errors(true);$markers=new SuppressionKeys($db);$started=false;$done=false;
         try{
             if(!$markers->acquire()){return new \WP_Error('journal_busy');}
+            if(!RetentionHold::permits_removal($db)){return new \WP_Error('retention_hold');}
             $t=self::table($db);if(!is_string($t)){return new \WP_Error('journal_storage');}
             if($db->query('START TRANSACTION')===false){return new \WP_Error('journal_storage');}$started=true;
             $where=self::eligible($db,self::cutoff());
