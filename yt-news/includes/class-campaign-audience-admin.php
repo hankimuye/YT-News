@@ -93,7 +93,7 @@ final class CampaignAudienceAdmin
             $ids=self::selection($_GET['lists']??null);
             $r=$ids?$this->audience->review($campaign,$ids):null;
             if(!$r||is_wp_error($r)){
-                echo '<p>'.esc_html($r?$r->get_error_message():__('Choose up to 10 lists and no more than 100 selected memberships for this rehearsal.','yt-news')).'</p>';
+                echo '<p>'.esc_html($r?$r->get_error_message():__('Choose up to 10 lists and no more than 1,000 selected memberships for this rehearsal.','yt-news')).'</p>';
             }else{
                 echo '<h3>'.esc_html__('Review audience candidate','yt-news').'</h3>';self::summary($r);
                 if($r['counts']['unique']===0){echo '<p class="notice notice-warning inline">'.esc_html__('No test recipients qualify. This candidate cannot be approved for delivery.','yt-news').'</p>';}
@@ -110,7 +110,7 @@ final class CampaignAudienceAdmin
             echo '<form id="yt-news-review-audience" method="get" action="'.esc_url(admin_url('admin.php')).'">';
             self::hidden(['page'=>CampaignAdmin::SLUG,'campaign'=>$campaign,'audience_review'=>'1']+$cursor);
             echo '<fieldset><legend>'
-                .esc_html__('Choose up to 10 active lists with a combined maximum of 100 memberships.','yt-news').'</legend>';
+                .esc_html__('Choose up to 10 active lists with a combined maximum of 1,000 memberships.','yt-news').'</legend>';
             foreach($choices as $l){
                 echo '<p><label><input type="checkbox" name="lists[]" value="'.(int)$l['id'].'"> '.esc_html($l['title']).' — '
                     .sprintf(esc_html__('Purpose version %d','yt-news'),(int)$l['purpose_version']).'</label></p>';

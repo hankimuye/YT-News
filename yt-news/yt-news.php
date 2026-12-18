@@ -2,7 +2,7 @@
 /**
  * Plugin Name: YT News
  * Description: Newsletter administration for WordPress and YOOtheme. M03 private campaign rehearsals. Sending disabled.
- * Version: 0.1.0-alpha.60
+ * Version: 0.1.0-alpha.61
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only

@@ -50,7 +50,7 @@ GROW = r"""
     )))throw new RuntimeException('new grant');
     $plan=$a->review($group['cid'],[$list]);
     $withdrawal=$local->action('withdraw',$first,$list,1);
-    echo json_encode(is_wp_error($plan)&&$plan->get_error_code()==='audience_limit'&&!is_wp_error($withdrawal)
+    echo json_encode(!is_wp_error($plan)&&$plan['counts']['unique']===101&&!is_wp_error($withdrawal)
         &&$withdrawal['state']==='withdrawn'&&\YTNews\RehearsalWorker::configure(true,'none'));
 """
 
@@ -67,7 +67,7 @@ def main():
         check(missing==['audience_storage',3,200], 'A missing final proof invalidates the review after 99 valid records')
         check(restored==[True,4,300], 'A fresh review reproduces the original audience digest')
         stage(site,group,initialize=True)
-        check(run(site,args(group,other)+GROW), 'A new grant takes the list over the limit and an original member withdraws')
+        check(run(site,args(group,other)+GROW), 'A new grant takes the live list to 101 and an original member withdraws')
         reports = [tick(site) for _ in range(5)]
         check([r['positions'] for r in reports]==[20]*5 and [r['attempts'] for r in reports]==[19]+[20]*4,
               'Five bounded windows charge only eligible original recipients')

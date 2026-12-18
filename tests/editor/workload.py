@@ -127,12 +127,14 @@ def boundary(archive, version):
         check(group['counts']['unique'] == 100 and mixed['counts']['unique'] == 5,
               'Capture the full boundary and reconcile duplicate, invalid and suppressed rows')
         staging = stage(site, group, initialize=True)
-        check(run(site, args(cid,first,mixed['lists'][1])+r"""
-            [$cid,$list,$extra]=$args;
+        check(run(site, args(cid,first,mixed['lists'][1],version.endswith(".59"))+r"""
+            [$cid,$list,$extra,$prior]=$args;
             $over=$a->review($cid,[$list,$extra]);
-            echo json_encode(is_wp_error($over)&&$over->get_error_code()==='audience_limit'
+            $valid=$prior?is_wp_error($over)&&$over->get_error_code()==='audience_limit'
+                         :!is_wp_error($over)&&$over['counts']['unique']===101;
+            echo json_encode($valid
                 &&\YTNews\RehearsalWorker::configure(true,'none'));
-        """), 'Reject all 101 selected memberships and enable only the frozen queue')
+        """), 'Check the version-specific 101-member boundary and enable the original frozen queue')
         report, first_pass = measured(site)
         check(report['attempts']==20 and status(site,cid)['pending']==80, 'Twenty attempts in the first window')
         print(version, 'review+capture, stage, first worker [ms, queries, peak bytes]',
@@ -144,5 +146,5 @@ if __name__ == '__main__':
     if not __debug__ or len(sys.argv)!=3:
         raise SystemExit('python3 tests/editor/workload.py CANDIDATE.zip ALPHA59.zip')
     before = boundary(sys.argv[2], '0.1.0-alpha.59')
-    after = boundary(sys.argv[1], '0.1.0-alpha.60')
+    after = boundary(sys.argv[1], '0.1.0-alpha.61')
     check(all(b > a for b,a in zip(before,after)), 'Fewer queries at all three measured boundaries')

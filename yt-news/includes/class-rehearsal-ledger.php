@@ -161,6 +161,38 @@ final class RehearsalLedger
         };
     }
 
+    /**
+     * Keep all existing masks byte-for-byte. Only stage, drill and resume
+     * can span more than 100 positions. Store those decisions eight to a
+     * byte, most significant bit first, within the 1 KiB journal ceiling.
+     */
+    private static function storeMask(string $mask): string
+    {
+        $length = strlen($mask);
+        if ($length <= 100) { return $mask; }
+        $bytes = '';
+        foreach (str_split($mask, 8) as $bits) {
+            $bytes .= chr(bindec(str_pad($bits, 8, '0')));
+        }
+        return 'b' . $length . ':' . base64_encode($bytes);
+    }
+
+    private static function readMask(string $stored): ?string
+    {
+        if (strlen($stored) <= 100 && preg_match('/\A[01]*\z/', $stored)) { return $stored; }
+        if (!preg_match('~\Ab([1-9][0-9]{2,3}):([A-Za-z0-9+/]+={0,2})\z~', $stored, $parts)) { return null; }
+        $length = (int) $parts[1];
+        if ($length <= 100 || $length > CampaignAudiencePlan::MAX_MEMBERS) { return null; }
+        $bytes = base64_decode($parts[2], true);
+        if ($bytes === false || strlen($bytes) !== intdiv($length+7, 8)) { return null; }
+        $bits = '';
+        foreach (str_split($bytes) as $byte) { $bits .= sprintf('%08b', ord($byte)); }
+        $mask = substr($bits, 0, $length);
+        // Reject nonzero padding and alternate representations, even if a
+        // record has a matching digest.
+        return self::storeMask($mask) === $stored ? $mask : null;
+    }
+
     /** The same transition constructs a new journal row and checks historical rows. */
     public function advance(string $action, string $now, int $actor, string $request, array $binding, string $mask): ?array
     {
@@ -233,7 +265,7 @@ final class RehearsalLedger
         };
         $data = [
             'format'=>$drill ? 'local-rehearsal-drill-v1' : 'local-rehearsal-v1',
-            'binding'=>$binding, 'previous'=>$this->head, 'mask'=>$mask,
+            'binding'=>$binding, 'previous'=>$this->head, 'mask'=>self::storeMask($mask),
         ];
         if ($marker) {
             $data['format'] = self::RECOVERY;
@@ -343,9 +375,11 @@ final class RehearsalLedger
         foreach (['action','occurred_at','actor_id','request_id'] as $column) {
             if (!is_string($row[$column] ?? null)) { return null; }
         }
+        $mask = self::readMask($data['mask']);
+        if ($mask === null) { return null; }
         $next = clone $this;
         $expected = $next->advance($row['action'], $row['occurred_at'], (int) $row['actor_id'],
-            $row['request_id'], $data['binding'], $data['mask']);
+            $row['request_id'], $data['binding'], $mask);
         return $row === $expected ? $next : null;
     }
 }

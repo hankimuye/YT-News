@@ -1,20 +1,25 @@
 === YT News ===
-Version: 0.1.0-alpha.60
+Version: 0.1.0-alpha.61
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M03 · Audience and queue workload
+M03 · Larger campaign audiences
 For isolated staging with synthetic data only. Back up the full site database
-and private keys before replacing alpha.59. Keep the existing plugin data and
+and private keys before replacing alpha.60. Keep the existing plugin data and
 leave outbound mail disabled. Use WordPress 7.0 and YOOtheme Pro 5.0.59.
 
-== Larger test audiences in alpha.60 ==
-Reviewing imported test consent now uses fewer database queries. The plugin
-still checks each person's evidence separately and verifies it again before
-each batch. The limit remains 100 selected memberships per campaign, including
-overlaps and exclusions. A selection above that limit is refused in full.
-Existing approvals, queued rehearsals and site limits stay in place.
+== Larger audiences in alpha.61 ==
+Choose up to 10 active lists with a combined maximum of 1,000 memberships
+in one campaign. A person on several lists uses one membership per list.
+Check the unique recipient count before approving. Duplicates and exclusions
+count toward the selection limit. Oversized selections are refused in full.
+The worker still checks at most 20 positions per batch. At the default rate
+1,000 eligible recipients need at least 50 batches.
+
+Upgrade alpha.60 in place. Existing approvals and queue records remain valid.
+After saving a selection above 100 memberships, older builds cannot reliably
+read those records. To go back, restore the matching pre-upgrade backup.
 
 == Queue checks in alpha.59 ==
 A withdrawal committed before the recipient records are locked now excludes
@@ -95,7 +100,7 @@ automatically.
 == Review a rehearsal audience ==
 Open a prepared campaign. Initialize audience snapshot storage once after
 subscriber, purpose and local consent setup. Select up to 10 active lists
-with published notices (maximum 100 selected memberships per rehearsal).
+with published notices (maximum 1,000 selected memberships per rehearsal).
 Review counts of selected memberships, qualifying test memberships, unique
 test recipients, duplicates removed and excluded or unresolved memberships.
 Only .invalid test addresses with confirmed local consent or reviewed legacy
@@ -188,7 +193,7 @@ totals for the last automatic check.
 A blocked or interrupted check can leave some campaigns processed. Check
 their individual counts. The next check skips work already recorded.
 
-Replacing alpha.59 preserves existing queues and the current automatic setting.
+Replacing alpha.60 preserves existing queues and the current automatic setting.
 On slower sites the worker can shorten a scan to reserve time for processing.
 A check that runs out of time during a read leaves those recipients pending.
 The next check continues through the other campaigns before returning to them.

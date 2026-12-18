@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.60\n"
+"Project-Id-Version: YT News 0.1.0-alpha.61\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
-"PO-Revision-Date: 2026-12-18 00:00+0000\n"
+"PO-Revision-Date: 2026-12-19 00:00+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -497,8 +497,8 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.60 — M03 audience and queue workload"
-msgstr "Ontwikkelversie 0.1.0-alpha.60 — M03 belasting van doelgroep en wachtrij"
+msgid "Development build 0.1.0-alpha.61 — M03 larger campaign audiences"
+msgstr "Ontwikkelversie 0.1.0-alpha.61 — M03 grotere doelgroepen per campagne"
 
 #: includes/class-admin.php:148
 msgid "Email delivery is disabled. The rehearsal queue uses test recipients only. There is no mailer or public subscription endpoint."
@@ -1133,8 +1133,8 @@ msgid "Choose lists again"
 msgstr "Kies de lijsten opnieuw"
 
 #: includes/class-campaign-audience-admin.php:96 includes/class-campaign-audience.php:28
-msgid "Choose up to 10 lists and no more than 100 selected memberships for this rehearsal."
-msgstr "Kies voor deze test maximaal 10 lijsten en maximaal 100 geselecteerde lidmaatschappen."
+msgid "Choose up to 10 lists and no more than 1,000 selected memberships for this rehearsal."
+msgstr "Kies voor deze test maximaal 10 lijsten en maximaal 1.000 geselecteerde lidmaatschappen."
 
 #: includes/class-campaign-audience-admin.php:98
 msgid "Review audience candidate"
@@ -1149,8 +1149,8 @@ msgid "Save audience candidate"
 msgstr "Conceptdoelgroep opslaan"
 
 #: includes/class-campaign-audience-admin.php:113
-msgid "Choose up to 10 active lists with a combined maximum of 100 memberships."
-msgstr "Kies maximaal 10 actieve lijsten met in totaal hoogstens 100 lidmaatschappen."
+msgid "Choose up to 10 active lists with a combined maximum of 1,000 memberships."
+msgstr "Kies maximaal 10 actieve lijsten met in totaal hoogstens 1.000 lidmaatschappen."
 
 #: includes/class-campaign-audience-admin.php:116 includes/class-campaign-audience-admin.php:129
 msgid "Purpose version %d"

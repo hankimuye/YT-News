@@ -31,7 +31,24 @@ check($build([$row($a,1,true,$h),$row($b,2,true,$h)])===null,'Ambiguous same add
 check($build([$row($a,1,true,$h),$row($a,1,true,$h)])===null,'Duplicate scope blocked');
 check($build([$row($a,1,true,$h),$row($a,2,true,$t)])===null,'Inconsistent canonical identity blocked');
 check($build([$row($a,4,true,$h)])===null,'Unselected origin blocked');
-check($build(array_fill(0,101,$rows[0]))===null,'Membership limit blocks entire candidate');
+$large=[];
+for($i=1;$i<=1001;$i++){
+    $id=sprintf('00000000-0000-4000-8000-%012x',$i);
+    $large[]=$row($id,1,true,hash('sha256',$id));
+}
+check($build($large)===null,'Membership limit blocks entire candidate');
+array_pop($large);
+$full=$build($large);
+$bytes=CampaignAudiencePlan::encode($full);
+check($full['counts']['unique']===1000&&strlen($bytes)>262144&&strlen($bytes)<=524288,
+    'One thousand unique recipients fit a single snapshot');
+check(CampaignAudiencePlan::open($bytes,hash('sha256',$bytes))===$full,'Full snapshot survives strict readback');
+check($build(array_reverse($large))===$full,'Full snapshot is independent of selection order');
+$last=$large[999]['id'];
+$redacted=CampaignAudiencePlan::redact($full,$last);
+check(!str_contains($redacted,$last)&&CampaignAudiencePlan::open($redacted,hash('sha256',$redacted),true)['counts']['unique']===999,
+    'Erasing the final recipient preserves all other records');
+check(CampaignAudiencePlan::open($redacted,hash('sha256',$redacted))===null,'Retired large audience cannot be rehearsed');
 check($build([$row($a,1,false,$h)])['counts']['unique']===0,'Zero eligible remains a candidate');
 check(CampaignAudiencePlan::ids([2,1])===[1,2]&&CampaignAudiencePlan::ids([1,1])===null&&CampaignAudiencePlan::ids(['1'])===null,'Selection strictly normalized');
 foreach(['wrong_count','wrong_purpose','duplicate_recipient','wrong_shape','unknown_version'] as $case){

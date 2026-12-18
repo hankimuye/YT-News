@@ -27,7 +27,7 @@ $q = new Ledger($id);
 foreach (['pause','resume','stop','run','send'] as $action) {
     check($q->gate($action, at(0)) === 'conflict', "No $action before staging");
 }
-foreach ([0,101,-1] as $total) {
+foreach ([0,1001,-1] as $total) {
     check(act($q,'stage',0,'1',decision($total)) === null, "Reject invalid job count $total");
 }
 $d = decision(4);
@@ -128,3 +128,48 @@ check(Ledger::allowance([], at(1), $refresh, [$stamp(2)]) === null,
     'A capture stamped in the future blocks the shared budget');
 check(Ledger::allowance([], at(1), $refresh, ['invalid']) === null,
     'A malformed capture timestamp cannot restore shared capacity');
+
+// Check both sides of the legacy mask boundary, byte boundaries, and a
+// complete 1,000-position decision. Use an uneven pattern with leading zeroes.
+foreach ([100,101,103,104,999,1000] as $size) {
+    $id=uuid();
+    $q=new Ledger($id);
+    $mask=substr(str_repeat('000111010',112),0,$size);
+    $start=act($q,'stage',0,$mask,decision($size));
+    $saved=json_decode($start['payload'],true)['mask'];
+    check(($size===100?$saved===$mask:str_starts_with($saved,'b'.$size.':')) && strlen($start['payload'])<=1024,
+        "Bounded and canonical stage encoding for $size");
+    $restored=(new Ledger($id))->restore($start);
+    $expected=array_keys(str_split($mask),'1',true);
+    check($restored && $restored->pending()===$expected && $q->pending()===$expected,
+        "Restore exact eligible positions for $size");
+}
+foreach (['stage','drill'] as $mode) {
+    $id=uuid();
+    $original=new Ledger($id);
+    $replayed=new Ledger($id);
+    $start=act($original,$mode,0,str_repeat('1',1000),decision(1000));
+    $paused=act($original,'pause',1);
+    $resume=act($original,'resume',2,str_repeat('1',999).'0');
+    $batch=act($original,'tick',3,str_repeat('1',20));
+    foreach ([$start,$paused,$resume,$batch] as $row) {
+        $replayed=$replayed->restore($row);
+        check($replayed && strlen($row['payload'])<=1024, "Replay $mode action ".$row['action'].' at the new ceiling');
+    }
+    check($replayed->pending()===$original->pending() && $replayed->status(at(3))===$original->status(at(3))
+        && $replayed->status(at(3))['excluded']===1 && $replayed->status(at(3))['attempts']===20,
+        "Resume and process one bounded $mode batch without reviving the excluded position");
+}
+$id=uuid();
+$start=act(new Ledger($id),'stage',0,str_repeat('1',101),decision(101));
+$data=json_decode($start['payload'],true);
+$bits=base64_decode(explode(':',$data['mask'])[1]);
+$bits[12]=chr(ord($bits[12])|1);
+foreach (['raw'=>str_repeat('1',101),'wrong length'=>'b102:'.base64_encode($bits),'short'=>'b101:AA==',
+          'padding'=>'b101:'.base64_encode($bits),'invalid'=>'b101:!!','too large'=>'b1001:'.base64_encode($bits)] as $why=>$value) {
+    $changed=$start;
+    unset($changed['digest']);
+    $changed['payload']=\YTNews\CampaignAudiencePlan::encode(array_replace($data,['mask'=>$value]));
+    $changed['digest']=hash('sha256',\YTNews\CampaignAudiencePlan::encode($changed));
+    check((new Ledger($id))->restore($changed)===null,"Reject $why decision even with recomputed digest");
+}

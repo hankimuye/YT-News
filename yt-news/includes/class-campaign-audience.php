@@ -25,7 +25,7 @@ final class CampaignAudience
         return new \WP_Error($code,match($code){
             'audience_stale'=>__('The selected lists or consent evidence changed. Review the audience again.','yt-news'),
             'audience_conflict'=>__('This audience request was already used with different values.','yt-news'),
-            'audience_limit'=>__('Choose up to 10 lists and no more than 100 selected memberships for this rehearsal.','yt-news'),
+            'audience_limit'=>__('Choose up to 10 lists and no more than 1,000 selected memberships for this rehearsal.','yt-news'),
             'audience_invalid'=>__('Choose active lists with published consent notices.','yt-news'),
             default=>__('Audience snapshot unavailable. Check consent and snapshot storage.','yt-news')
         });
@@ -135,12 +135,15 @@ final class CampaignAudience
     {
         $slots=implode(',',array_fill(0,count($ids),'%d'));
         $filter='';
+        // Inspect one extra row to reject an oversized selection in full.
+        $limit=($subject===null?CampaignAudiencePlan::MAX_MEMBERS:count($ids))+1;
         if($subject!==null){$filter=' AND m.subscriber_id=%s';$ids[]=$subject;}
+        $ids[]=$limit;
         $rows=$this->db->get_results($this->db->prepare(
             "SELECT m.subscriber_id,m.list_id,m.status AS association,m.created_at AS joined_at,m.updated_at AS association_updated,
                     s.id,s.email,s.canonical_key,s.folded_key,s.status,s.updated_at
              FROM %i m LEFT JOIN %i s ON s.id=m.subscriber_id WHERE m.list_id IN ($slots)$filter
-             ORDER BY m.subscriber_id,m.list_id LIMIT 101".($subject===null?'':' FOR UPDATE'),
+             ORDER BY m.subscriber_id,m.list_id LIMIT %d".($subject===null?'':' FOR UPDATE'),
             $this->db->prefix.'yt_news_memberships',$this->db->prefix.'yt_news_subscribers',...$ids),ARRAY_A);
         return is_array($rows)&&$this->db->last_error===''?$rows:null;
     }

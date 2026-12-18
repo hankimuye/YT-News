@@ -8,8 +8,8 @@ final class CampaignAudiencePlan
 {
     const VERSION=2;
     const MAX_LISTS=10;
-    const MAX_MEMBERS=100;
-    const MAX_PAYLOAD=262144;
+    const MAX_MEMBERS=1000;
+    const MAX_PAYLOAD=524288;
 
     public static function hex(mixed $v): bool {return is_string($v)&&preg_match('/\A[a-f0-9]{64}\z/',$v)===1;}
     public static function ids(array $in): ?array
