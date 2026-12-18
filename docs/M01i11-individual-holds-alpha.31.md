@@ -1,0 +1,9 @@
+# M01i11 — Individual subscriber retention holds (alpha.31)
+
+18 December 2026. Development candidate only; M01 acceptance and M02 remain locked.
+
+## Scope
+Administrator-only individual synthetic subscriber hold in the existing privacy requests page, with explicit acknowledgement, subject-bound POST nonce, current registry revision and setup/privacy capabilities. One versioned non-autoloaded option contains at most 1000 sorted unique opaque active record UUIDs and a random revision; no address, reason text or actor information. Direct read and verified update under shared marker lock. Unknown or invalid registry blocks subscriber removal. Unused-profile preview and current locked candidates exclude held IDs; each selected ID is checked before deletion, and direct verified erasure checks the held record under the same lock before transaction. Release removes only active ID and changes revision; no subscriber deletion or reactivation. Site-wide hold remains independent and governs journal retention, which has no subject links. Absent option means never enabled and empty; no protection against host alteration, downgrade, or partial restore. No complete legal hold or independent hold transition audit history. No actual staging hold or cleanup executed.
+
+## Verification
+Package: YT_News_0.1.0-alpha.31.zip. SHA-256: 841149a50ff704a4e1aa8579a914f343728fe0439a38488de7911c8fe5310531. Source commit: 540a05b8e14cf9a7494a40a8df3da814ba74744a. All 23 archive files match source Git blobs; CRC and static hold guard/permission/revision/nonce, candidate exclusion and outbound checks pass. PHP CLI and WordPress/MySQL runtime unavailable here. No actual staging modification, runtime qualification or sending. Forms4YT unchanged, main verified unchanged at 473dad14114d13854f14eb3c82188ca8d70b23f8 before this record. No merge or other milestone authorized.
