@@ -163,6 +163,16 @@ final class CampaignAudience
         return $p??$this->error('audience_storage');
     }
 
+    /** The publication transaction already holds the marker and all selected input locks. */
+    public function matchesLocked(string $campaign,array $ids,string $digest,SuppressionKeys $keys): bool
+    {
+        if(!CampaignApprovals::allowed()||CampaignAudiencePlan::ids($ids)!==$ids){return false;}
+        $p=$this->collect($campaign,$ids,$keys);
+        if(is_wp_error($p)||$p['counts']['unique']<1){return false;}
+        $raw=CampaignAudiencePlan::encode($p);
+        return $raw!==null&&hash_equals($digest,hash('sha256',$raw));
+    }
+
     private function stored(string $id): ?array {
         if(!Campaigns::validId($id)){return null;}
         $r=$this->db->get_row($this->db->prepare('SELECT id,campaign_id,digest,created_by,created_at,IF(OCTET_LENGTH(payload)<=%d,payload,NULL) AS payload FROM %i WHERE id=%s',

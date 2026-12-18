@@ -43,6 +43,26 @@ final class NewsletterMedia
         return ['images'=>$images, 'issue'=>''];
     }
 
+    /** Revalidate frozen assets without loading or rerendering the source draft. */
+    public static function unchanged(array $images): bool
+    {
+        if (!array_is_list($images) || count($images) > 250) { return false; }
+        $remaining = self::MAX_TOTAL;
+        $seen = [];
+        foreach ($images as $expected) {
+            if (!is_array($expected) || !is_string($expected['src'] ?? null)) { return false; }
+            $source = $expected['src'];
+            $current = $seen[$source] ??= self::asset($source, $remaining);
+            if (!$current || $current['bytes'] > $remaining) { return false; }
+            // The artifact digest sorts manifest keys but preserves value types.
+            ksort($expected, SORT_STRING);
+            ksort($current, SORT_STRING);
+            if ($current !== $expected) { return false; }
+            $remaining -= $current['bytes'];
+        }
+        return true;
+    }
+
     private static function images(object $node): \Generator
     {
         if (($node->type ?? '') === 'image') { yield $node; }

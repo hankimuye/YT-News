@@ -1,12 +1,12 @@
 === YT News ===
-Version: 0.1.0-alpha.48
+Version: 0.1.0-alpha.49
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M03 · Private campaign and audience rehearsal
+M03 · Private rehearsal approval
 For isolated staging with synthetic data only. Back up the full site database
-and private keys before replacing alpha.47. Keep the existing plugin data and
+and private keys before replacing alpha.48. Keep the existing plugin data and
 leave outbound mail disabled. Use WordPress 7.0 and YOOtheme Pro 5.0.59.
 
 == Prepare a campaign ==
@@ -16,8 +16,8 @@ plain text, select the intended direct route and click Create private campaign
 draft. Stored templates retain the exact reviewed HTML/text and source revision,
 subject, sender, settings and image fingerprints. Later newsletter edits do not
 rewrite them. Loaded images are disabled in frozen reviews because the original
-public image bytes can change. No approval,
-queue, scheduling or delivery exists yet. The M01-only recovery checkpoint/reset/retirement
+public image bytes can change. Approval applies only to a local rehearsal.
+No mail queue, live schedule or delivery exists yet. The M01-only recovery checkpoint/reset/retirement
 commands refuse the new table pending a complete M03 recovery contract.
 Keep a full WordPress database backup, including the private campaign table,
 protected draft metadata and key material. No new sample campaign is created
@@ -40,6 +40,22 @@ lists, purpose versions, eligible subscriber IDs and keyed address fingerprints.
 The audience screen shows totals without subscriber addresses. A snapshot
 records a past review. It grants no permission to send. Verified erasure removes
 the affected subscriber's entries and permanently retires those snapshots.
+
+== Approve a rehearsal ==
+Open a saved audience with at least one qualifying test recipient. An
+administrator initializes rehearsal approval storage once. Choose a future
+time in the site time zone or leave it empty to record the time of approval.
+If the local hour repeats, choose one of the two UTC offsets. Review the
+message, warnings, sender, route, audience and time. Tick the confirmation
+box and select Approve rehearsal. The saved decision is visible when you
+reopen the campaign. It never creates a scheduled event or sends mail.
+
+Approval requires both yt_news_prepare_campaigns and
+yt_news_control_campaigns for delegates. It checks the frozen images and
+current audience again. A changed or empty audience requires a new review.
+Each campaign can have one recorded decision. Start a new campaign to change
+it. If the audience is later retired by erasure, the decision becomes
+unavailable. No new subscriber data is copied into the approval record.
 
 == Preview a saved draft ==
 Open YT News > Newsletters. Choose Preview email next to an existing draft.

@@ -4,16 +4,19 @@ namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
 
-/** Ordinary private WordPress admin; only preparation, no approve/send/schedule command. */
+/** Ordinary private WordPress admin; preparation and private rehearsal only. */
 final class CampaignAdmin
 {
     const SLUG='yt-news-campaigns';
     const INITIALIZE='yt_news_initialize_campaigns';
     const PREPARE='yt_news_prepare_campaign';
     private CampaignAudienceAdmin $audience;
+    private CampaignApprovalAdmin $approval;
     public function __construct(private Campaigns $campaigns,?CampaignAudience $audience=null){
         global $wpdb;
-        $this->audience=new CampaignAudienceAdmin($audience??new CampaignAudience($wpdb,new Foundation($wpdb),$campaigns));
+        $audience??=new CampaignAudience($wpdb,new Foundation($wpdb),$campaigns);
+        $this->audience=new CampaignAudienceAdmin($audience);
+        $this->approval=new CampaignApprovalAdmin(new CampaignApprovals($wpdb,$campaigns,$audience));
     }
     public function register(): void
     {
@@ -21,6 +24,7 @@ final class CampaignAdmin
         add_action('admin_post_'.self::INITIALIZE,[$this,'initialize']);
         add_action('admin_post_'.self::PREPARE,[$this,'prepare']);
         $this->audience->register();
+        $this->approval->register();
     }
     public function menu(): void
     {
@@ -95,7 +99,7 @@ final class CampaignAdmin
     {
         if(($_SERVER['REQUEST_METHOD']??'')!=='GET'||!Access::can(Access::PREPARE)||!is_ssl()||is_multisite()){self::deny();}
         echo '<div class="wrap"><h1>'.esc_html__('Campaigns','yt-news').'</h1><p>'
-            .esc_html__('Prepare private campaign drafts and rehearsal audiences. Approval, scheduling and sending are not available in this build.','yt-news').'</p>';
+            .esc_html__('Review private campaigns and approve a rehearsal. No messages are queued or sent.','yt-news').'</p>';
         if(!$this->campaigns->readiness()){
             echo '<div class="notice notice-warning inline"><p>'.esc_html__('Campaign storage is not ready. Existing newsletter and audience records are unchanged.','yt-news').'</p></div>';
             if(Access::can(Access::SETUP)&&Campaigns::canPrepare()&&get_option(Campaigns::STATE,false)===false){
@@ -114,7 +118,9 @@ final class CampaignAdmin
                 .esc_html__('Stored content is independent of later newsletter edits. Audience candidates are reviewed separately.','yt-news').'</p>';
             echo '<p>'.esc_html__('Intended route (not configured or qualified)','yt-news').': <strong>'.esc_html(self::route($r['route_intent'])).'</strong></p>';
             self::artifact($r['artifact'],false);
+            $this->approval->status($id);
             $this->audience->screen($id);
+            if(is_string($_GET['snapshot']??null)){$this->approval->screen($r,$_GET['snapshot']);}
             echo '</div>';return;
         }
         if(isset($_GET['draft'])){

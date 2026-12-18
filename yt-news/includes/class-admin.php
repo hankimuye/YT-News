@@ -144,7 +144,7 @@ final class Admin
         $readiness = $this->foundation->readiness();
         echo '<div class="wrap"><h1>YT News</h1>';
         $this->notice();
-        echo '<p>' . esc_html__('Development build 0.1.0-alpha.48 — M03 audience rehearsal', 'yt-news') . '</p>';
+        echo '<p>' . esc_html__('Development build 0.1.0-alpha.49 — M03 rehearsal approval', 'yt-news') . '</p>';
         echo '<div class="notice notice-info inline"><p>' . esc_html__('All email delivery is disabled. This build has no mailer, queue, subscriber verification or public subscription endpoint.', 'yt-news') . '</p></div>';
         echo '<div style="max-width:1100px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:20px 0">';
         $areas=[
@@ -202,6 +202,8 @@ final class Admin
         echo '<h2>'.esc_html__('Your YT News access','yt-news').'</h2><table class="widefat striped" style="max-width:760px"><thead><tr><th scope="col">'.esc_html__('Area','yt-news').'</th><th scope="col">'.esc_html__('Permission','yt-news').'</th></tr></thead><tbody>';
         foreach([
             Access::OVERVIEW=>__('Dashboard','yt-news'),
+            Access::PREPARE=>__('Prepare campaigns','yt-news'),
+            Access::CONTROL=>__('Rehearsal approval','yt-news'),
             Access::AUDIENCE=>__('Mailing lists and subscribers','yt-news'),
             Access::CONSENT=>__('Consent review','yt-news'),
             Access::PRIVACY=>__('Privacy requests and removal','yt-news'),
@@ -215,6 +217,8 @@ final class Admin
             echo '<details style="max-width:760px;margin-top:12px"><summary>'.esc_html__('Delegating access (advanced)','yt-news').'</summary><p>'.esc_html__('Use your existing WordPress capability management to assign only the permissions needed. All delegated accounts require the ordinary read capability. YT News does not assign roles or provide a role editor.','yt-news').'</p><table class="widefat striped"><thead><tr><th scope="col">'.esc_html__('Capability','yt-news').'</th><th scope="col">'.esc_html__('Access','yt-news').'</th></tr></thead><tbody>';
             foreach([
                 Access::STATUS=>__('Minimal dashboard','yt-news'),
+                Access::PREPARE=>__('Prepare campaigns','yt-news'),
+                Access::CONTROL=>__('Approve rehearsals (also requires campaign preparation)','yt-news'),
                 Access::AUDIENCE=>__('Mailing lists, subscribers and import','yt-news'),
                 Access::CONSENT=>__('Consent review (also requires audience)','yt-news'),
                 Access::PRIVACY=>__('Privacy requests (also requires audience)','yt-news'),

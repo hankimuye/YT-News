@@ -25,7 +25,8 @@ Use trusted plugin archives. Python assertions must be enabled. The isolated PHP
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.48.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.49.zip
+AUDIENCE_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.48.zip
 CAMPAIGN_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.47.zip
 LATEST_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.46.zip
 LEGACY_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.45.zip
@@ -46,11 +47,13 @@ python3 tests/editor/campaigns.py "$ZIP" "$LATEST_PRIOR"
 "$YT_NEWS_PHP" tests/editor/audience-plan.php
 "$YT_NEWS_PHP" tests/editor/audience-proof.php
 python3 tests/editor/audience.py "$ZIP" "$CAMPAIGN_PRIOR"
+"$YT_NEWS_PHP" tests/editor/campaign-time.php
+python3 tests/editor/approval.py "$ZIP" "$AUDIENCE_PRIOR"
 ```
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 86 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.48 first and alpha.47 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.49 first and alpha.48 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
 
 ## Interpretation
 
@@ -63,3 +66,5 @@ The browser viewport and email-client matrix remains unqualified. The generated 
 The M03a campaign test upgrades an alpha.46 newsletter, explicitly initializes new storage, exercises private review and capture, separate preparation permission, exact stored artifact bytes, duplicate/stale/competing edits, changed/missing media, source deletion, corrupt payload refusal and continued dispatch inhibition. This is a staged private preparation test, not a transport or actual email-client test.
 
 The M03b checks cover audience selection, current local and legacy consent, identity, campaign-specific fingerprints, privacy erasure, concurrency and corrupted storage. The isolated server must permit a second fixture connection to terminate the first connection in the same test. Four disconnects must leave no partial data. The large history test uses 1,001 snapshots inside a rolled-back transaction. See [alpha.48 verification](../../docs/M03-alpha.48-audience-verification.md).
+
+M03c uses the verified alpha.48 build as its starting point. The PHP clock tests cover gap, overlap, numeric offset and archived time cases. Python needs the standard zoneinfo data for Europe/Amsterdam. The WordPress test uses a local PNG and six existing audience candidates, including two for a single campaign. A peer connection holds or interrupts individual operations. The test confirms that the fixture cannot create two decisions for one campaign, reinterpret the UTC time, accept changed content or launch a worker. See [alpha.49 evidence](../../docs/M03-alpha.49-rehearsal-approval.md).

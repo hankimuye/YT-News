@@ -1,0 +1,87 @@
+<?php
+declare(strict_types=1);
+namespace YTNews;
+if (!defined('ABSPATH')) { exit; }
+
+/** The caller owns the marker lock, transaction and connection checks. */
+final class CampaignApprovalLocks
+{
+    /**
+     * Call before the first consistent read in an InnoDB REPEATABLE READ
+     * transaction. These are all locking reads. Roll back on any failure.
+     */
+    public static function acquire($db, array $ids): bool
+    {
+        if (CampaignAudiencePlan::ids($ids) !== $ids) { return false; }
+        $prefix = $db->prefix . 'yt_news_';
+        $read = static function (string $sql, ...$args) use ($db): ?array {
+            $query = $db->prepare($sql . ' FOR UPDATE', ...$args);
+            if (!is_string($query) || $query === '') { return null; }
+            $rows = $db->get_results($query, ARRAY_A);
+            return $db->last_error === '' && is_array($rows) ? $rows : null;
+        };
+
+        $members = [];
+        $remaining = CampaignAudiencePlan::MAX_MEMBERS;
+        foreach ($ids as $list) {
+            $purpose = $read(
+                "SELECT l.id, p.version FROM %i l JOIN %i p ON p.list_id=l.id AND p.version=l.purpose_version
+                 WHERE l.id=%d AND l.status='active' AND l.purpose_version>0",
+                $prefix . 'lists', $prefix . 'purposes', $list
+            );
+            if ($purpose === null || count($purpose) !== 1) { return false; }
+
+            // Exhaust each nonunique list_id range, including an empty one.
+            // Reading one beyond the budget prevents a partial successful lock.
+            $rows = $read(
+                'SELECT subscriber_id FROM %i FORCE INDEX (list_id) WHERE list_id=%d LIMIT %d',
+                $prefix . 'memberships', $list, $remaining + 1
+            );
+            if ($rows === null || count($rows) > $remaining) { return false; }
+            $remaining -= count($rows);
+            foreach ($rows as $row) {
+                $id = $row['subscriber_id'] ?? null;
+                if (!is_string($id) || !Subscribers::valid_id($id)) { return false; }
+                $members[$id][] = $list;
+            }
+        }
+
+        ksort($members, SORT_STRING);
+        foreach ($members as $id => $lists) {
+            $person = $read('SELECT status FROM %i WHERE id=%s', $prefix . 'subscribers', $id);
+            if ($person === null || count($person) !== 1) { return false; }
+
+            // subscriber_scope covers (subscriber_id,list_id,id). The zero
+            // range holds site-wide withdrawals and holds for this identity.
+            $globalCount = 0;
+            foreach ([0, ...$lists] as $list) {
+                $events = $read(
+                    'SELECT kind,ref_id FROM %i FORCE INDEX (subscriber_scope)
+                     WHERE subscriber_id=%s AND list_id=%d LIMIT %d',
+                    $prefix . 'local_consent', $id, $list, 201 - $globalCount
+                );
+                if ($events === null || count($events) + $globalCount > 200) { return false; }
+                if ($list === 0) { $globalCount = count($events); }
+
+                // Legacy setup is optional. Touch it only for actual references.
+                $refs = [];
+                foreach ($events as $event) {
+                    if ($event['kind'] !== 'legacy_grant') { continue; }
+                    $ref = (int) $event['ref_id'];
+                    if ($ref < 1 || (string) $ref !== (string) $event['ref_id']) { return false; }
+                    $refs[$ref] = $ref;
+                }
+                if ($refs) {
+                    sort($refs, SORT_NUMERIC);
+                    $slots = implode(',', array_fill(0, count($refs), '%d'));
+                    $legacy = $read(
+                        "SELECT id FROM %i FORCE INDEX (PRIMARY) WHERE id IN ($slots) ORDER BY id",
+                        $prefix . 'legacy_fixture', ...$refs
+                    );
+                    if ($legacy === null || count($legacy) !== count($refs)) { return false; }
+                }
+            }
+        }
+        return true;
+    }
+}

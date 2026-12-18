@@ -1,12 +1,24 @@
 # YT News
 
-A planned free, GPL v3 WordPress newsletter builder for YOOtheme Pro.
+YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and campaign rehearsals.
 
-YT News will let administrators design email newsletters using supported YOOtheme elements, manage subscriber lists and send campaigns through WordPress, dedicated SMTP or external newsletter providers. YT Forms integration will support opt-in subscription forms.
+**0.1.0-alpha.49 is for isolated staging.** A rehearsal records your decision and the intended time. It never schedules a WordPress event or sends mail. Use fictional addresses ending in `.invalid` and keep outbound mail disabled.
 
-**Status:** architecture draft; no installable plugin or sending functionality yet.
+## Try a rehearsal
 
-- [Proposed architecture and implementation roadmap](docs/architecture-draft.md)
+1. Back up the database, site files and private keys. Use a separate single-site WordPress 7.0 installation with HTTPS and YOOtheme Pro 5.0.59. The theme is supplied separately by its license holder.
+2. Install the plugin ZIP containing the `yt-news/` folder or replace the previous build in place. Keep existing records. See the [setup notes](yt-news/readme.txt).
+3. Save a newsletter, review its email output and create a private draft in **YT News → Campaigns**.
+4. Choose a list with a published notice and at least one test subscriber with confirmed local consent or reviewed legacy evidence. Review the totals and save the audience.
+5. Open the saved audience, initialize rehearsal approval storage once as an administrator, review the time and approve the rehearsal. Reopen the campaign to check the recorded decision.
+
+## Project records
+
+- [Implementation plan](docs/IP-01-implementation-plan-v1.0.md)
+- [Private campaigns](docs/M03-alpha.47-campaign-preparation.md)
+- [Audience selection and privacy](docs/M03-alpha.48-audience-verification.md)
+- [Rehearsal approval and verification](docs/M03-alpha.49-rehearsal-approval.md)
+- [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 
-YT News is a separate project from [Forms4YT](https://github.com/hankimuye/Forms4YT). The proposed minimum YOOtheme version is 5.0.58, with no upper version restriction.
+Queue processing, WordPress mail, dedicated SMTP, provider delivery and integration with the separate [Forms4YT project](https://github.com/hankimuye/Forms4YT) remain future work. Do not use the older M01 reset and recovery tools on campaign tables.

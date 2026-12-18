@@ -48,7 +48,7 @@ def main():
         check(isinstance(draft,int),'Saved newsletter with a real uploaded image in prior build')
         before=webstate(s)
         replace_existing(s,sys.argv[1])
-        check(s.request('admin',after=VERSION).body=='0.1.0-alpha.48','Candidate replacement active')
+        check(s.request('admin',after=VERSION).body=='0.1.0-alpha.49','Candidate replacement active')
         check(state(s)==[False,None,True],'No campaign storage automatically created; dispatch inhibited')
         init=Document(screen(s).body).forms['yt-news-initialize-campaigns']
         check(state(s)==[False,None,True],'Visiting page is non-mutating')
@@ -68,6 +68,18 @@ def main():
         row=raw(s,form['request_id']); p=json.loads(row['artifact'])
         check(row['state']=='draft' and row['route_intent']=='wordpress' and row['subject']=='Frozen garden issue' and int(row['draft_id'])==draft and int(row['draft_revision'])==1,'Only a draft with exact source and route intent')
         check(row['artifact_hash']==hashlib.sha256(row['artifact'].encode()).hexdigest() and row['artifact_digest']==expected[0] and p['images']==expected[3] and len(p['images'])==1,'Stored envelope and image fingerprint verified')
+        manifest=r'$images=$c->find("'+form['request_id']+r'")["artifact"]->images;'
+        revalidate=manifest+r'echo json_encode(\YTNews\NewsletterMedia::unchanged($images));'
+        check(run(s,revalidate) is True,'Original public image matches frozen manifest')
+        check(run(s,manifest+r'''
+            $out=[];
+            foreach(['attachment_id'=>0,'width'=>'16','url'=>'https://other.example.invalid/photo.png','sha256'=>str_repeat('0',64)] as $key=>$value){
+                $changed=$images;
+                $changed[0][$key]=$value;
+                $out[]=\YTNews\NewsletterMedia::unchanged($changed);
+            }
+            echo json_encode($out);
+        ''')==[False]*4,'Altered attachment ID, dimensions, URL or digest cannot qualify')
         check([hashlib.sha256(p[key].encode()).hexdigest() for key in ('html','text')]==expected[1:3],'Canonical HTML and text bytes preserved exactly')
         check(submit(s,form).status==303 and count(s)==1,'Identical replay creates no duplicates')
         check(submit(s,dict(form,route='smtp')).status==409 and count(s)==1,'Conflicting replay rejected')
@@ -113,8 +125,10 @@ def main():
             $extra=pack('N',strlen($chunk)-4).$chunk.pack('N',crc32($chunk));
             file_put_contents($file,substr($png,0,-12).$extra.substr($png,-12));
         """)
+        check(run(s,revalidate) is False,'Changed image bytes invalidate the frozen image manifest')
         check(submit(s,asset).status==409 and count(s)==2,'Changed image bytes invalidate the review')
         s.request('admin',after=r"unlink(WP_CONTENT_DIR.'/uploads/2026/12/garden.png');")
+        check(run(s,revalidate) is False,'Missing upload fails frozen image revalidation')
         check(submit(s,asset).status==409 and raw(s,form['request_id'])==row,'Missing original blocks preparation, not frozen review')
         check(run(s,r'wp_delete_post('+str(draft)+r',true);echo json_encode($c->find("'+form['request_id']+r'")!==null);'),'Stored artifact remains independently readable after source deletion')
         # Corrupt only disposable test data and verify it is held rather than silently regenerated.
