@@ -1,13 +1,21 @@
 === YT News ===
-Version: 0.1.0-alpha.58
+Version: 0.1.0-alpha.59
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M03 · Interruption and recovery drill
+M03 · Faster queue checks and current consent
 For isolated staging with synthetic data only. Back up the full site database
-and private keys before replacing alpha.57. Keep the existing plugin data and
+and private keys before replacing alpha.58. Keep the existing plugin data and
 leave outbound mail disabled. Use WordPress 7.0 and YOOtheme Pro 5.0.59.
+
+== Queue checks in alpha.59 ==
+A withdrawal committed before the recipient records are locked now excludes
+that position from a manual batch or interruption drill. It uses no slot.
+Earlier test totals are preserved. The automatic worker checks shared table
+structure once while planning and again for each campaign before it records
+work. Permissions, consent, saved content and images are still checked.
+The existing schedule, batch limits and administrator controls are unchanged.
 
 == Try an interruption on staging ==
 In YT News > Campaigns, open Rehearsal queue for an ordinary, due test
@@ -173,7 +181,7 @@ totals for the last automatic check.
 A blocked or interrupted check can leave some campaigns processed. Check
 their individual counts. The next check skips work already recorded.
 
-Replacing alpha.57 preserves existing queues and the current automatic setting.
+Replacing alpha.58 preserves existing queues and the current automatic setting.
 On slower sites the worker can shorten a scan to reserve time for processing.
 A check that runs out of time during a read leaves those recipients pending.
 The next check continues through the other campaigns before returning to them.

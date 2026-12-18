@@ -30,7 +30,7 @@ final class Campaigns
     {
         if ($worker === null) { return self::canPrepare(); }
         return self::validId($campaign) && is_ssl() && !is_multisite() && !Foundation::retired()
-            && $worker->permits($campaign) && $this->foundation->readiness()['ready'];
+            && $worker->canRead($campaign, $this->db);
     }
 
     private function name(): bool {return preg_match('/\A[A-Za-z0-9_]{1,64}\z/',$this->table)===1;}
@@ -163,7 +163,8 @@ final class Campaigns
 
     public function find(string $id, ?RehearsalWorker $worker=null): ?array
     {
-        if(!$this->canRead($id,$worker)||!$this->readiness()){return null;}
+        // The worker validates the complete set of tables within its read phase.
+        if(!$this->canRead($id,$worker)||($worker===null&&!$this->readiness())){return null;}
         $old=$this->db->suppress_errors(true);
         try{return $this->row($id);}finally{$this->db->suppress_errors($old);}
     }

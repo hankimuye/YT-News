@@ -66,9 +66,10 @@ final class RehearsalBudget
     {
         $at = strtotime($now . ' UTC');
         if ($at === false) { return null; }
-        // A worker reconciles the whole journal once before selecting any campaigns.
-        // Under the shared site lock, every subsequent admission still sees a new hold.
-        if ($worker ? !RehearsalRecovery::unmarked($db, $lock) : RehearsalRecovery::current($db, $lock) !== null) {
+        // Manual admission reconciles the journal before opening the transaction.
+        // The worker reconciles it before planning. Use only locking reads until the
+        // recipient evidence is locked, including on an installation with no hold.
+        if (($lock || $worker) ? !RehearsalRecovery::unmarked($db, $lock) : RehearsalRecovery::current($db) !== null) {
             return null;
         }
         $tests = self::receipts($db, $at, $lock);

@@ -64,7 +64,11 @@ final class CampaignAudience
         return $this->readReady('',null);
     }
     private function readReady(string $campaign,?RehearsalWorker $worker): bool {
-        if(!$this->campaigns->canRead($campaign,$worker)||!$this->consentReady()||get_option(self::STATE,false)!==self::READY){return false;}
+        return $this->campaigns->canRead($campaign,$worker)&&($worker!==null||$this->tablesReady());
+    }
+    /** Storage alone never authorizes a read of a campaign or its audience. */
+    public function tablesReady(): bool {
+        if(!$this->consentReady()||get_option(self::STATE,false)!==self::READY){return false;}
         $old=$this->db->suppress_errors(true);
         try{return $this->verified();}finally{$this->db->suppress_errors($old);}
     }
@@ -298,10 +302,17 @@ final class CampaignAudience
     }
     /** No raw recipient rows are returned by the service's display methods. */
     public function find(string $campaign,string $id,?RehearsalWorker $worker=null): ?array {
+        return $this->frozenPair($campaign,$id,$worker)['snapshot']??null;
+    }
+    /** The approval and the snapshot must use the very same verified parent. */
+    public function frozenPair(string $campaign,string $id,?RehearsalWorker $worker=null): ?array {
         if(!$this->readReady($campaign,$worker)||!($parent=$this->campaigns->find($campaign,$worker))){return null;}
         $old=$this->db->suppress_errors(true);
-        try{$r=$this->stored($id);
-            return $r&&self::parentMatches($r['plan'],$parent)?CampaignAudiencePlan::summary($r['plan'],$r['digest'])+['id'=>$id,'date'=>$r['date']]:null;
+        try{
+            $r=$this->stored($id);
+            if(!$r||!self::parentMatches($r['plan'],$parent)){return null;}
+            $summary=CampaignAudiencePlan::summary($r['plan'],$r['digest'])+['id'=>$id,'date'=>$r['date']];
+            return ['campaign'=>$parent,'snapshot'=>$summary];
         }finally{$this->db->suppress_errors($old);}
     }
     public function recent(string $campaign): array {

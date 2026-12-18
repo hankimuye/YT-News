@@ -16,6 +16,9 @@ final class RehearsalWorker
     private array $totals = ['campaigns'=>0, 'positions'=>0, 'attempts'=>0];
     private static ?self $active = null;
     private string $campaign = '';
+    private ?CampaignAudience $audience = null;
+    private bool $tablesChecked = false;
+    private string $prefix = '';
 
     private function __construct(private $db, private array $settings, private string $session, private int $start) {}
 
@@ -225,10 +228,41 @@ final class RehearsalWorker
     /** No current-user switch. Authority exists only for this callback and the chosen campaign. */
     public function permits(string $campaign): bool
     {
-        return self::$active === $this && $campaign !== '' && $campaign === $this->campaign
-            && wp_doing_cron() && doing_action(self::HOOK) && hrtime(true)-$this->start < self::BUDGET_NS
-            && self::owns($this->db, $this->session) && self::current($this->db, self::OPTION, $this->settings)
-            && self::authorized($this->db, $this->settings);
+        if (self::$active !== $this || $campaign === '' || $campaign !== $this->campaign
+            || $this->prefix !== $this->db->prefix || !wp_doing_cron() || !doing_action(self::HOOK)
+            || hrtime(true)-$this->start >= self::BUDGET_NS) { return false; }
+        // Check the current lock owner and both authoritative options in one
+        // locking read. Cached settings cannot preserve a revoked authorization.
+        $db = $this->db;
+        $state = get_option(Foundation::STATE, false);
+        if (!is_array($state) || ($state['phase'] ?? '') !== 'ready'
+            || ($state['schema'] ?? null) !== Foundation::SCHEMA || ($state['dispatch_inhibited'] ?? null) !== true) {
+            return false;
+        }
+        $row = $db->get_row($db->prepare(
+            'SELECT w.option_value AS settings, f.option_value AS foundation FROM %i w JOIN %i f ON f.option_name=%s
+             WHERE w.option_name=%s AND IS_USED_LOCK(%s)=CONNECTION_ID() AND '
+                . Retirement::session_condition($this->session) . ' LOCK IN SHARE MODE',
+            $db->options, $db->options, Foundation::STATE, self::OPTION, self::lock($db)
+        ), ARRAY_A);
+        return $db->last_error === '' && $row && $row['settings'] === maybe_serialize($this->settings)
+            && $row['foundation'] === maybe_serialize($state) && self::authorized($db, $this->settings)
+            && hrtime(true)-$this->start < self::BUDGET_NS;
+    }
+
+    /**
+     * Only structure is shared across planning reads. The first locked read
+     * of every share verifies all tables again after the evidence locks.
+     * Never cache a permission, record, consent decision or media check here.
+     */
+    public function canRead(string $campaign, $db): bool
+    {
+        if ($db !== $this->db || !$this->audience || !$this->permits($campaign)) { return false; }
+        if (!$this->tablesChecked) {
+            if (!$this->audience->tablesReady() || !(new CampaignApprovalStorage($db))->ready()) { return false; }
+            $this->tablesChecked = true;
+        }
+        return true;
     }
 
     /** Bounded round-robin scan by campaign key, wrapping at most once. */
@@ -261,7 +295,8 @@ final class RehearsalWorker
         $rows = $this->candidates($cursor);
         if ($rows === null) { return 'blocked'; }
         $campaigns = new Campaigns($db, $foundation);
-        $audience = new CampaignAudience($db, $foundation, $campaigns);
+        $this->prefix = $db->prefix;
+        $audience = $this->audience = new CampaignAudience($db, $foundation, $campaigns);
         $queue = new RehearsalQueue($db, $campaigns, $audience, new CampaignApprovals($db, $campaigns, $audience));
         $more = count($rows) > self::WINDOW;
         $state = $more ? 'scanning' : 'idle';
@@ -303,6 +338,8 @@ final class RehearsalWorker
         // Each share commits separately. A manual operation may change the
         // generation or reduce capacity after planning. Never grow a share.
         foreach ($plan['shares'] as $id=>$limit) {
+            // Never carry a planning or previous transaction check into a write.
+            $this->tablesChecked = false;
             $this->campaign = $id;
             $result = $queue->opportunity($id, $versions[$id], $this, $limit);
             if ($result === 'rate') { return $this->totals['campaigns'] ? 'processed' : 'rate'; }

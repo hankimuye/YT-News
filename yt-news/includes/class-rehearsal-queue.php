@@ -291,14 +291,20 @@ final class RehearsalQueue
         $decision = $worker ? ($this->planned[$campaign] ?? null) : ($check ? $this->approvals->history($campaign) : null);
         unset($this->planned[$campaign]);
         if ($worker && !$decision) { return 'blocked'; }
+        // Resolving the approver's capabilities can read WordPress options.
+        // Compare again after locking the evidence and before recording work.
+        $current = $check ? self::binding($decision) : null;
         $db = $this->db;
         $old = $db->suppress_errors(true);
         $keys = new SuppressionKeys($db);
         $started = false;
         try {
             $session = (string) $db->get_var('SELECT CONNECTION_ID()');
-            if (!preg_match('/\A[1-9][0-9]{0,19}\z/', $session) || !$keys->acquire()
-                || (string) $db->get_var('SELECT CONNECTION_ID()') !== $session
+            if (!preg_match('/\A[1-9][0-9]{0,19}\z/', $session) || !$keys->acquire()) { return 'blocked'; }
+            // Reconcile manual work under the same site lock as a hold writer.
+            // A plain SELECT inside REPEATABLE READ would freeze consent too early.
+            $clear = !$batch || $worker !== null || RehearsalRecovery::current($db) === null;
+            if ((string) $db->get_var('SELECT CONNECTION_ID()') !== $session
                 || $db->query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ') === false
                 || $db->query('START TRANSACTION') === false) { return 'blocked'; }
             $started = true;
@@ -320,8 +326,7 @@ final class RehearsalQueue
             $binding = $ledger->binding();
             $mask = '';
             if ($check) {
-                $current = self::binding($decision);
-                if (!$current || ($generation && $current !== $binding)) { return 'blocked'; }
+                if (!$clear || !$current || ($generation && $current !== $binding)) { return 'blocked'; }
                 $binding = $current;
                 $positions = $generation ? $ledger->pending() : range(0, $binding['total'] - 1);
                 if ($batch) {

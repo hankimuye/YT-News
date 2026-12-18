@@ -206,7 +206,7 @@ def main():
         prior = baseline(site,ids)
         frozen = decisions(site), snapshots(site), cron_hooks(site)
         replace_existing(site,sys.argv[1])
-        check(site.request('admin',after=VERSION).body == '0.1.0-alpha.58' and journal(site) == prior,
+        check(site.request('admin',after=VERSION).body == '0.1.0-alpha.59' and journal(site) == prior,
               'Upgrade preserves every old event and introduces no interruption')
         fresh = restricted(site,ids,delegate)
         interruption(site,ids,delegate,fresh,'claim')

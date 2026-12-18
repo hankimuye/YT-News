@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.58\n"
+"Project-Id-Version: YT News 0.1.0-alpha.59\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-18 00:00+0000\n"
@@ -497,8 +497,8 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.58 — M03 interruption and recovery drill"
-msgstr "Ontwikkelversie 0.1.0-alpha.58 — M03 onderbreking en herstel testen"
+msgid "Development build 0.1.0-alpha.59 — M03 queue performance and consent checks"
+msgstr "Ontwikkelversie 0.1.0-alpha.59 — M03 snellere wachtrij en controle van toestemming"
 
 #: includes/class-admin.php:148
 msgid "Email delivery is disabled. The rehearsal queue uses test recipients only. There is no mailer or public subscription endpoint."
@@ -4280,7 +4280,7 @@ msgstr "Testcampagne pauzeren"
 msgid "Resume rehearsal"
 msgstr "Testcampagne hervatten"
 
-#: includes/class-rehearsal-worker.php:25
+#: includes/class-rehearsal-worker.php:28
 msgid "YT News rehearsal every minute"
 msgstr "YT News-testcampagne elke minuut"
 

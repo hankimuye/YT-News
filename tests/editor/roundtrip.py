@@ -164,7 +164,7 @@ def previous_draft(site, archive):
     leaves(data)[1]['props']['content']='<p>Saved in the first editor.</p>'
     check(save(site,before,data).status==200,'R01 earlier draft saved in alpha.43')
     replace_existing(site,archive)
-    check(site.request('admin',after=version).body=='0.1.0-alpha.58','P10 replacement archive active')
+    check(site.request('admin',after=version).body=='0.1.0-alpha.59','P10 replacement archive active')
     again=start(site,data['id'])
     after=site.request('ajax',again.location)
     content=canvas(site,param(again.location,'site'),after).customizer['page']

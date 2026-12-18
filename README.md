@@ -2,7 +2,9 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and campaign rehearsals.
 
-**0.1.0-alpha.58 is for isolated staging.** After approval you can queue the test audience, run a batch manually, pause, resume or stop. Administrators can opt in to automatic processing of all queued test campaigns. Email delivery remains disabled. Use fictional addresses ending in `.invalid` and keep outbound mail disabled.
+**0.1.0-alpha.59 is for isolated staging.** After approval you can queue the test audience, run a batch manually, pause, resume or stop. Administrators can opt in to automatic processing of all queued test campaigns. Email delivery remains disabled. Use fictional addresses ending in `.invalid` and keep outbound mail disabled.
+
+Alpha.59 checks withdrawals committed before the queue locks the recipient records. An excluded recipient uses no attempt and creates no interruption. The automatic worker also performs fewer database queries for the same batch. See the [comparison with alpha.58](docs/M03-alpha.59-worker-and-consent.md).
 
 ## Rehearse an interruption
 
@@ -61,6 +63,7 @@ For a new approved campaign, **Optional failure drill** lets an operator rehears
 - [Offline test email and verification](docs/M03-alpha.56-offline-test-email.md)
 - [Offline confirmation email and verification](docs/M03-alpha.57-confirmation-email.md)
 - [Interruption and recovery drill](docs/M03-alpha.58-interruption-recovery.md)
+- [Queue performance and consent timing](docs/M03-alpha.59-worker-and-consent.md)
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 

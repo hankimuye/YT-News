@@ -25,7 +25,8 @@ Use trusted plugin archives. Python assertions must be enabled. The isolated PHP
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.58.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.59.zip
+WORKER_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.58.zip
 RECOVERY_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.57.zip
 CONFIRMATION_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.56.zip
 CAPTURE_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.55.zip
@@ -76,11 +77,15 @@ python3 tests/editor/fairness.py "$ZIP" "$FAIR_PRIOR"
 python3 tests/editor/manual-limit.py "$ZIP" "$LIMIT_PRIOR"
 python3 tests/editor/slow-worker.py "$ZIP"
 python3 tests/editor/queue-window.py "$ZIP"
+python3 tests/editor/rehearsal-freshness.py "$ZIP" "$WORKER_PRIOR"
+python3 tests/editor/worker-recheck.py "$ZIP"
+python3 tests/editor/worker-comparison.py "$ZIP" "$WORKER_PRIOR"
+python3 tests/editor/worker-upgrade.py "$ZIP" "$WORKER_PRIOR"
 ```
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 86 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.58 first and alpha.57 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.59 first and alpha.58 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
 
 ## Interpretation
 
@@ -135,3 +140,12 @@ The 23 guard checks exercise the original signed POST, permission loss, lock con
 The [alpha.58 checks](../../docs/M03-alpha.58-interruption-recovery.md) use the same isolated environment. The PHP ledger suite covers deterministic replay, charge accounting, the 120-second boundary and terminal dispositions. The upgrade test stages a 22-recipient campaign on alpha.57, installs the candidate, interrupts it before and after a simulated start and advances the private clock. The final counts must show 21 simulated recipients, one uncertain result and exactly 22 attempts.
 
 Run the fault suite only on its disposable installation. It deliberately rejects inserts and deletions, changes operator permissions in a single request and damages or removes a temporary hold before restoring it. Run `python3 tests/editor/recovery-browser.py "$ZIP"` with the browser environment above to check the confirmation boxes, the delayed release control and the separate resume step in English and Dutch.
+
+## Consent timing and automatic batches
+
+Use the same disposable WordPress and MySQL setup for the [alpha.59 comparison](../../docs/M03-alpha.59-worker-and-consent.md). Keep both archives unchanged. The exercises use synthetic subscribers and the WordPress test harness.
+
+- `rehearsal-freshness.py` commits a withdrawal on a second MySQL connection immediately before the queue locks the first membership. Four checks reproduce the older behavior with the optional alpha.58 argument. Twelve checks on the candidate cover a manual run and both interruption controls. An excluded position must have zero attempts and no recovery hold.
+- `worker-recheck.py` runs 15 checks. A fixture returns an invalid audience column description after the first campaign commits, then a separate run removes the operating permission after the second insert. Only the first campaign may consume a slot in either run. A later callback must process just the outstanding campaign.
+- `worker-comparison.py` stages 21 campaigns in each of two fresh installations. Its 14 checks compare the selected campaigns, generations, eligibility decisions, attempt charges and query counts. It prints elapsed milliseconds and peak PHP allocation for context. The test requires fewer queries for the full window and no increase on the last campaign. The existing worker deadlines still apply.
+- `worker-upgrade.py` runs 14 checks while replacing alpha.58 with an unresolved interruption. The original deadline and explicit recovery must still apply. The test confirms that the worker skips the uncertain position even an hour later.
