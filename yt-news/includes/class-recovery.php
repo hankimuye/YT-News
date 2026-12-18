@@ -1,0 +1,136 @@
+<?php
+namespace YTNews;
+
+if (!defined('ABSPATH')) { exit; }
+
+/** Bounded, redacted checkpoint and explicitly offline synthetic fixture reset. */
+final class Recovery
+{
+    const ROW_LIMIT=12000;
+    const BATCH=100;
+    public function __construct(private $db,private Foundation $foundation,private Subscribers $sub,private PurposeImport $purpose){}
+    private function allowed(): bool {return Access::can(Access::SETUP)&&Access::can(Access::PRIVACY)&&Access::can(Access::ACTIVITY)&&!is_multisite();}
+    private function error(string $code): \WP_Error {return new \WP_Error($code,__('Recovery or reset operation not confirmed.','yt-news'));}
+    private function table_name(string $suffix): string {return $this->db->prefix.$suffix;}
+    private function exists(string $table): ?bool {
+        if(!preg_match('/^[A-Za-z0-9_]{1,64}$/D',$table)){return null;}
+        $r=$this->db->get_var($this->db->prepare('SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=%s',$table));
+        if($this->db->last_error!==''){return null;}
+        return $r===null?false:(strcasecmp((string)$r,'InnoDB')===0?true:null);
+    }
+    /** Fixed table and ordering allowlist. Reject partial initialization or unknown schema. */
+    private function tables() {
+        if(!$this->foundation->readiness()['ready']||!$this->sub->readiness()['ready']){return false;}
+        $p=$this->purpose->readiness();
+        $tables=[
+            'yt_news_lists'=>['id',true],
+            'yt_news_subscribers'=>['id',true],
+            'yt_news_memberships'=>['subscriber_id,list_id',true],
+            'yt_news_purposes'=>['list_id,version',$p['ready']?true:(get_option(PurposeImport::STATE,[])===[]?null:false)],
+            'yt_news_consent_test'=>['subscriber_id,list_id,version',$this->optional(ConsentTest::privacy_table($this->db))],
+            'yt_news_local_consent'=>['id',$this->optional(LocalConsent::privacy_table($this->db))],
+            'yt_news_legacy_fixture'=>['id',$this->optional(LegacyEvidence::privacy_table($this->db))],
+            'yt_news_request_budget'=>['bucket',$this->state((new RequestBudget($this->db))->status())],
+            'yt_news_privacy_requests'=>['id',$this->optional(PrivacyRequests::privacy_table($this->db))],
+            'yt_news_privacy_audit'=>['id',$this->state(AuditTrail::status($this->db))]
+        ];
+        $known=array_map(fn(string $suffix):string=>$this->table_name($suffix),array_keys($tables));
+        $actual=$this->db->get_col($this->db->prepare('SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME LIKE %s',$this->db->esc_like($this->db->prefix.'yt_news_').'%'));
+        if(!is_array($actual)||$this->db->last_error!==''||array_diff($actual,$known)){return false;}
+        foreach($tables as $suffix=>[$order,$ready]){
+            $present=$this->exists($this->table_name($suffix));
+            if($present===null||$ready===false||($ready===true&&!$present)||($ready===null&&$present)){return false;}
+        }
+        return $tables;
+    }
+    private function optional($table): ?bool {return $table===null?null:is_string($table);}
+    private function state(string $status): ?bool {return $status==='ready'?true:($status==='uninitialized'?null:false);}
+    /** Hash rows on the server in bounded batches; never return record payloads or individual digests. */
+    private function snapshot() {
+        $tables=$this->tables();if($tables===false){return $this->error('recovery_storage');}
+        $site=RetentionHold::state($this->db);$subjects=RetentionHold::subjects($this->db);$markers=new SuppressionKeys($this->db);
+        $key=$markers->status();
+        if($site['state']==='blocked'||$subjects['state']!=='ready'||$key==='blocked'){return $this->error('recovery_storage');}
+        $h=hash_init('sha256',HASH_HMAC,wp_salt('auth'));
+        // Bind to this site, schema options, hold state and private-key fingerprint metadata.
+        hash_update($h,serialize(['ytnews-recovery-v1',get_current_blog_id(),$this->db->prefix,$site,$subjects,$key]));
+        foreach([Foundation::STATE,Subscribers::STATE,PurposeImport::STATE,ConsentTest::STATE,LocalConsent::STATE,LegacyEvidence::STATE,RequestBudget::STATE,PrivacyRequests::STATE,AuditTrail::STATE,SuppressionKeys::STATE] as $option){
+            hash_update($h,serialize([$option,get_option($option,[])]));
+        }
+        $counts=[];$fixture_only=true;
+        foreach($tables as $suffix=>[$order,$ready]){
+            hash_update($h,serialize([$suffix,$ready]));
+            if($ready===null){$counts[$suffix]=null;continue;}
+            $table=$this->table_name($suffix);
+            $n=$this->db->get_var('SELECT COUNT(*) FROM `'.$table.'`');
+            if($this->db->last_error!==''||$n===null||!preg_match('/^[0-9]+$/D',(string)$n)||(int)$n>self::ROW_LIMIT){return $this->error('recovery_limit');}
+            $counts[$suffix]=(int)$n;
+            for($offset=0;$offset<(int)$n;$offset+=self::BATCH){
+                // Order comes only from the fixed definitions above. No request-derived identifier.
+                $rows=$this->db->get_results('SELECT * FROM `'.$table.'` ORDER BY '.$order.' LIMIT '.self::BATCH.' OFFSET '.$offset,ARRAY_A);
+                if(!is_array($rows)||$this->db->last_error!==''||count($rows)!==min(self::BATCH,(int)$n-$offset)){return $this->error('recovery_storage');}
+                foreach($rows as $row){
+                    if($suffix==='yt_news_subscribers'&&($row['status']!=='unverified'||!str_ends_with(strtolower($row['email']),'.invalid')||Subscribers::canonical($row['email'])!==$row['email']||!hash_equals(hash('sha256',$row['email']),$row['canonical_key'])||!hash_equals(hash('sha256',strtolower($row['email'])),$row['folded_key']))){$fixture_only=false;}
+                    hash_update($h,serialize($row));
+                }
+            }
+        }
+        return ['format'=>'yt-news-recovery-v1','counts'=>$counts,'key_status'=>$key,'site_hold'=>$site['state'],'individual_holds'=>count($subjects['ids']),'fixture_reset_eligible'=>$fixture_only&&$site['state']==='inactive'&&!$subjects['ids']&&$tables['yt_news_privacy_audit'][1]===true,'checkpoint'=>hash_final($h)];
+    }
+    public function checkpoint() {
+        if(!$this->allowed()){return $this->error('recovery_permission');}
+        $p=$this->db->suppress_errors(true);$markers=new SuppressionKeys($this->db);$started=false;
+        try{
+            if(!$markers->acquire()){return $this->error('recovery_busy');}
+            if($this->db->query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ')===false||$this->db->query('START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY')===false){return $this->error('recovery_storage');}$started=true;
+            return $this->snapshot();
+        }finally{if($started){$this->db->query('ROLLBACK');}$markers->release();$this->db->suppress_errors($p);}
+    }
+    /** CLI-only, explicit offline fixture reset. Never drop tables, forget suppression, or touch other plugins. */
+    public function reset(string $checkpoint,bool $backup,bool $offline) {
+        if(!defined('WP_CLI')||!WP_CLI||!defined('YT_NEWS_ALLOW_TEST_RESET')||YT_NEWS_ALLOW_TEST_RESET!==true||!in_array(wp_get_environment_type(),['local','staging'],true)||!$this->allowed()||!$backup||!$offline||!preg_match('/^[a-f0-9]{64}$/D',$checkpoint)){return $this->error('reset_confirmation');}
+        $p=$this->db->suppress_errors(true);$markers=new SuppressionKeys($this->db);$started=false;$done=false;
+        try{
+            if(!$markers->acquire()){return $this->error('recovery_busy');}
+            if($this->db->query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ')===false||$this->db->query('START TRANSACTION WITH CONSISTENT SNAPSHOT')===false){return $this->error('recovery_storage');}$started=true;
+            $s=$this->snapshot();
+            if(is_wp_error($s)){return $s;}
+            if(!$s['fixture_reset_eligible']||!hash_equals($s['checkpoint'],$checkpoint)){return $this->error('reset_ineligible');}
+            // Delete only these initialized fixture stores, dependent records first.
+            // Retain audit, rate protection, schema options, hold options and external key.
+            $remove=['yt_news_consent_test','yt_news_local_consent','yt_news_legacy_fixture','yt_news_privacy_requests','yt_news_memberships','yt_news_subscribers','yt_news_purposes','yt_news_lists'];
+            $total=0;
+            foreach($remove as $suffix){
+                $n=$s['counts'][$suffix];
+                if($n===null){continue;}
+                $table=$this->table_name($suffix);
+                // Do not execute against unexpected triggers or foreign-key cascades.
+                $triggers=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA=DATABASE() AND EVENT_OBJECT_TABLE=%s',$table));
+                if($this->db->last_error!==''||(string)$triggers!=='0'){return $this->error('reset_ineligible');}
+                $refs=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE WHERE (TABLE_SCHEMA=DATABASE() AND TABLE_NAME=%s AND REFERENCED_TABLE_NAME IS NOT NULL) OR (REFERENCED_TABLE_SCHEMA=DATABASE() AND REFERENCED_TABLE_NAME=%s)',$table,$table));
+                if($this->db->last_error!==''||(string)$refs!=='0'){return $this->error('reset_ineligible');}
+                $changed=$this->db->query('DELETE FROM `'.$table.'`');
+                if($changed!==$n||$this->db->last_error!==''){return $this->error('reset_changed');}
+                $remaining=$this->db->get_var('SELECT COUNT(*) FROM `'.$table.'`');
+                if($this->db->last_error!==''||(string)$remaining!=='0'){return $this->error('reset_changed');}
+                $total+=$changed;
+            }
+            if($total>0&&!AuditTrail::record_reset($this->db,$total)){return $this->error('audit_unavailable');}
+            $done=$this->db->query('COMMIT')!==false;
+            return $done?$total:$this->error('reset_uncertain');
+        }finally{if($started&&!$done){$this->db->query('ROLLBACK');}$markers->release();$this->db->suppress_errors($p);}
+    }
+    public function register_cli(): void {
+        if(!defined('WP_CLI')||!WP_CLI){return;}
+        \WP_CLI::add_command('yt-news checkpoint',function ():void{
+            $r=$this->checkpoint();if(is_wp_error($r)){\WP_CLI::error($r->get_error_code());}
+            \WP_CLI::line(wp_json_encode($r,JSON_PRETTY_PRINT));
+        });
+        \WP_CLI::add_command('yt-news reset-fixtures',function(array $args,array $assoc):void{
+            if($args||!is_string($assoc['checkpoint']??null)||($assoc['backup-confirmed']??'')!=='yes'||($assoc['offline-confirmed']??'')!=='yes'){\WP_CLI::error('Explicit checkpoint, backup and offline confirmations required.');}
+            $r=$this->reset($assoc['checkpoint'],true,true);
+            if(is_wp_error($r)){\WP_CLI::error($r->get_error_code());}
+            \WP_CLI::success('Fixture rows removed: '.$r);
+        },['synopsis'=>'--checkpoint=<hex> --backup-confirmed=<yes> --offline-confirmed=<yes>']);
+    }
+}
