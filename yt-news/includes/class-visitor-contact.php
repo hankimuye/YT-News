@@ -81,6 +81,8 @@ final class VisitorContact {
         echo '</select><p class="description">'.esc_html__('Only public, published pages on this site are eligible. No message is sent and no subscriber information is included in the contact link.','yt-news').'</p>';
         submit_button(__('Save contact page','yt-news'));echo '</form></section>';
         ExpiryMaintenance::settings();
+        global $wpdb;
+        RetentionPolicy::settings($wpdb);
         echo '</div>'; 
     }
 }
