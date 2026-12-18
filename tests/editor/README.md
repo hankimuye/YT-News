@@ -1,0 +1,41 @@
+# Private editor checks
+
+These are maintainer tests for a disposable single site. They install WordPress, create accounts and change options in a fresh database. Never point them at an existing installation. They use fictional addresses and require no live credentials or mail service.
+
+## Preparation
+
+Use the [WordPress verification environment](../wordpress/README.md) with Python 3, PHP CLI, the listed extensions and a disposable MySQL server bound to 127.0.0.1 on port 35078. Give that server its own empty `yt_news` database. Store its throwaway root password in `test-password` with permissions 0600 in the private runtime directory. Disable outbound network access. The runners also block WordPress HTTP requests, trap attempts to send mail and disable PHP mail.
+
+Set the following environment variables to absolute paths.
+
+| Variable | Local input |
+|---|---|
+| YT_NEWS_PHP | PHP CLI executable |
+| YT_NEWS_WP_CORE | Unconfigured WordPress 7.0 tree including wp-admin, wp-includes and front controller |
+| YT_NEWS_WP_EXTRA | Optional overlay of additional unchanged core files from the same commit when using partial sources. Leave unset for a complete tree. |
+| YT_NEWS_TEST_RUNTIME | Private directory holding the disposable password file |
+| YT_NEWS_WP_SCRATCH | Private, writable temporary directory outside the web root and core tree |
+| YT_NEWS_THEME_ROOT | Directory containing 58/yootheme and 59/yootheme, extracted locally from the maintainer's licensed YOOtheme Pro packages |
+
+Each theme directory must contain the theme's own style.css and functions.php. Keep these trees and any credentials outside the repository. The test copies each theme into a temporary WordPress installation. Only YT News belongs in the installable ZIP.
+
+## Run from the repository root
+
+Use a trusted plugin archive built from the same source as the checkout. Python assertions must be enabled. The layout test uses the local checkout. The other tests use the supplied ZIP. The storage test uses 5.0.59.
+
+```sh
+export YT_NEWS_DISPOSABLE=yes
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.43.zip
+"$YT_NEWS_PHP" tests/editor/layout.php
+python3 tests/editor/storage.py "$ZIP"
+python3 tests/editor/roundtrip.py "$ZIP" 58
+python3 tests/editor/roundtrip.py "$ZIP" 59
+```
+
+Expect 56 layout checks, 30 storage checks and 46 checks per editor run for alpha.43. Run the separate [upgrade test](../wordpress/README.md) with alpha.43 first and alpha.42 second to exercise replacement of a populated installation. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+
+## Interpretation
+
+Each request starts a fresh PHP CLI process. The harness injects the user, HTTPS server variables and request body, and captures HTTP headers locally. WordPress runs its admin-post and admin-ajax entry points. The active theme generates its own customizer data, page bindings and visual preview. The runner submits edits directly using these responses. It checks revision changes, stale saves, preview isolation, denial of unauthorized access, and an ordinary page before and after the edit.
+
+Browser JavaScript, the login and upload screens, web server configuration and actual editor controls require a separate check on the owner's installation. The [alpha.43 report](../../docs/M02-alpha.43-private-editor.md) describes that check.
