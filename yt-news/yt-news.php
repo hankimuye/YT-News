@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: YT News
- * Description: Newsletter administration for WordPress and YOOtheme. M01 retention review test build; sending disabled.
- * Version: 0.1.0-alpha.40
+ * Description: Newsletter administration for WordPress and YOOtheme. M01 protected retirement test build; sending disabled.
+ * Version: 0.1.0-alpha.41
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -40,6 +40,7 @@ require_once __DIR__ . '/includes/class-privacy-requests.php';
 require_once __DIR__ . '/includes/class-expiry-maintenance.php';
 require_once __DIR__ . '/includes/class-privacy-admin.php';
 require_once __DIR__ . '/includes/class-activity-admin.php';
+require_once __DIR__ . '/includes/class-retirement.php';
 require_once __DIR__ . '/includes/class-recovery.php';
 require_once __DIR__ . '/includes/class-diagnostics-admin.php';
 
@@ -48,11 +49,20 @@ Access::register();
 register_activation_hook(__FILE__, [Foundation::class, 'activate']);
 register_deactivation_hook(__FILE__, static function (): void {
     Foundation::deactivate();
-    ExpiryMaintenance::deactivate();
+    if (!Foundation::retired()) { ExpiryMaintenance::deactivate(); }
 });
 
 add_action('plugins_loaded', static function (): void {
     load_plugin_textdomain('yt-news', false, dirname(plugin_basename(__FILE__)) . '/languages');
+    if (Foundation::retired()) {
+        // Do not register any audience, settings, cron, visitor or mutation handlers.
+        add_action('admin_notices', static function (): void {
+            if (Access::can(Access::SETUP)) {
+                echo '<div class="notice notice-info"><p>' . esc_html__('YT News is retired. Subscriber management and delivery are disabled. The retirement record and any protected key are retained.', 'yt-news') . '</p></div>';
+            }
+        });
+        return;
+    }
     ExpiryMaintenance::register();
     RetentionPolicy::register();
     if (defined('WP_CLI') && WP_CLI) {
