@@ -1,12 +1,12 @@
 === YT News ===
-Version: 0.1.0-alpha.51
+Version: 0.1.0-alpha.52
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M03 · Manual rehearsal queue
+M03 · Automatic rehearsals and failure drills
 For isolated staging with synthetic data only. Back up the full site database
-and private keys before replacing alpha.50. Keep the existing plugin data and
+and private keys before replacing alpha.51. Keep the existing plugin data and
 leave outbound mail disabled. Use WordPress 7.0 and YOOtheme Pro 5.0.59.
 
 == Prepare a campaign ==
@@ -17,7 +17,8 @@ draft. Stored templates retain the exact reviewed HTML/text and source revision,
 subject, sender, settings and image fingerprints. Later newsletter edits do not
 rewrite them. Loaded images are disabled in frozen reviews because the original
 public image bytes can change. Approval applies only to a local rehearsal.
-No transport or automatic worker is active. Do not use the M01-only recovery,
+Sending is disabled. Automatic processing of test queues is optional.
+Do not use the M01-only recovery,
 reset or retirement commands with campaign records.
 Keep a full WordPress database backup, including the private campaign table,
 protected draft metadata and key material. No new sample campaign is created
@@ -66,7 +67,7 @@ even when several lists qualified. Adding subscribers later cannot expand it.
 At or after the approved time, select Simulate next batch. Refresh status to see
 when another batch can run. A batch checks up to 20 pending recipients. Limits
 are shared across campaigns, with at most 20 simulations in any 60 seconds and
-1,000 in an hour. The simulation runs only on request. It never sends mail.
+1,000 in an hour. Retries count against both limits. No mail is sent.
 The original consent, purpose, address, suppression status and images are
 checked again. Excluded recipients do not come back into this queue.
 
@@ -78,6 +79,39 @@ campaign to see the saved counts. A repeated request cannot run a second batch.
 
 Delegated operators need yt_news_operate_delivery in addition to the campaign
 preparation and control permissions. This release assigns no new roles.
+
+== Optional failure drill ==
+Before queuing an approved audience, open Optional failure drill. Confirm the
+choice and select Queue a failure drill. Only operators can choose this mode.
+It applies to that campaign for its entire rehearsal. With five qualifying
+test recipients you can see all five outcomes in order. The pattern repeats.
+
+1. Temporary failure followed by success on the first retry.
+2. Permanent failure.
+3. Uncertain result, held without retry.
+4. Three temporary failures, then no further attempts.
+5. Success on the first attempt.
+
+A temporary failure waits five minutes for the first retry. A second temporary
+failure waits another 30 minutes. Pausing and resuming cannot shorten a wait.
+Each attempt checks the original consent again. The screen separates attempts
+from recipient counts and shows when the next retry is due in UTC.
+
+== Optional automatic rehearsals ==
+Processing is manual by default. An administrator can open a campaign after
+queue setup, confirm the site-wide scope and select Turn on automatic rehearsals.
+This affects all current and future queued test campaigns on this site. It adds
+one WP-Cron event. Approving an audience alone does not queue it.
+
+WP-Cron normally checks every minute. Each check can process one due batch.
+Traffic, hosting and WP-Cron configuration can delay checks. Use HTTPS. Check
+the last result and next planned check on the campaign page. A site change,
+missing event or loss of administrator rights can block processing. Review the
+site before restoring the schedule. No server task is installed by this plugin.
+
+Turn off automatic rehearsals to go back to manual operation across the site.
+Use Pause or Stop to control one campaign. Plugin deactivation also disables the
+automatic worker. Reactivating the plugin does not restart it.
 
 == Preview a saved draft ==
 Open YT News > Newsletters. Choose Preview email next to an existing draft.

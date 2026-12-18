@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.51\n"
+"Project-Id-Version: YT News 0.1.0-alpha.52\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-18 00:00+0000\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: yt-news\n"
 
-#: includes/class-activity-admin.php:18 includes/class-activity-admin.php:25 includes/class-activity-admin.php:171 includes/class-admin.php:41 includes/class-admin.php:141 includes/class-admin.php:237 includes/class-campaign-admin.php:46 includes/class-campaign-approval-admin.php:40 includes/class-campaign-approval-admin.php:46 includes/class-campaign-approval-admin.php:53 includes/class-campaign-approval-admin.php:61 includes/class-campaign-audience-admin.php:24 includes/class-consent-test-admin.php:23 includes/class-consent-test-admin.php:53 includes/class-diagnostics-admin.php:113 includes/class-expiry-maintenance.php:58 includes/class-foundation.php:205 includes/class-local-consent-admin.php:20 includes/class-local-consent-admin.php:76 includes/class-marker-review.php:138 includes/class-newsletter-drafts.php:75 includes/class-privacy-admin.php:21 includes/class-privacy-admin.php:24 includes/class-privacy-admin.php:32 includes/class-privacy-admin.php:40 includes/class-privacy-admin.php:131 includes/class-purpose-import-admin.php:20 includes/class-purpose-import-admin.php:68 includes/class-rehearsal-admin.php:58 includes/class-rehearsal-admin.php:79 includes/class-retention-policy.php:81 includes/class-subscriber-admin.php:25 includes/class-subscriber-admin.php:58 includes/class-subscriber-admin.php:75 includes/class-subscriber-admin.php:137 includes/class-visitor-contact.php:55 includes/class-visitor-contact.php:64
+#: includes/class-activity-admin.php:18 includes/class-activity-admin.php:25 includes/class-activity-admin.php:171 includes/class-admin.php:41 includes/class-admin.php:141 includes/class-admin.php:237 includes/class-campaign-admin.php:46 includes/class-campaign-approval-admin.php:40 includes/class-campaign-approval-admin.php:46 includes/class-campaign-approval-admin.php:53 includes/class-campaign-approval-admin.php:61 includes/class-campaign-audience-admin.php:24 includes/class-consent-test-admin.php:23 includes/class-consent-test-admin.php:53 includes/class-diagnostics-admin.php:113 includes/class-expiry-maintenance.php:58 includes/class-foundation.php:205 includes/class-local-consent-admin.php:20 includes/class-local-consent-admin.php:76 includes/class-marker-review.php:138 includes/class-newsletter-drafts.php:75 includes/class-privacy-admin.php:21 includes/class-privacy-admin.php:24 includes/class-privacy-admin.php:32 includes/class-privacy-admin.php:40 includes/class-privacy-admin.php:131 includes/class-purpose-import-admin.php:20 includes/class-purpose-import-admin.php:68 includes/class-rehearsal-admin.php:62 includes/class-rehearsal-admin.php:75 includes/class-rehearsal-admin.php:92 includes/class-retention-policy.php:81 includes/class-subscriber-admin.php:25 includes/class-subscriber-admin.php:58 includes/class-subscriber-admin.php:75 includes/class-subscriber-admin.php:137 includes/class-visitor-contact.php:55 includes/class-visitor-contact.php:64
 msgid "Permission denied."
 msgstr "Geen toegang."
 
@@ -200,7 +200,7 @@ msgstr "Onbekende actie"
 msgid "Activity"
 msgstr "Activiteit"
 
-#: includes/class-activity-admin.php:97 includes/class-rehearsal-admin.php:145
+#: includes/class-activity-admin.php:97 includes/class-rehearsal-admin.php:251
 msgid "Pending"
 msgstr "In afwachting"
 
@@ -224,7 +224,7 @@ msgstr "Ingetrokken"
 msgid "Expired"
 msgstr "Verlopen"
 
-#: includes/class-activity-admin.php:99 includes/class-privacy-admin.php:168 includes/class-rehearsal-admin.php:146
+#: includes/class-activity-admin.php:99 includes/class-privacy-admin.php:168 includes/class-rehearsal-admin.php:252
 msgid "Cancelled"
 msgstr "Geannuleerd"
 
@@ -497,8 +497,8 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.51 — M03 rehearsal queue"
-msgstr "Ontwikkelversie 0.1.0-alpha.51 — M03 wachtrij voor testcampagnes"
+msgid "Development build 0.1.0-alpha.52 — M03 automatic rehearsals"
+msgstr "Ontwikkelversie 0.1.0-alpha.52 — M03 automatische testcampagnes"
 
 #: includes/class-admin.php:148
 msgid "Email delivery is disabled. The rehearsal queue uses test recipients only. There is no mailer or public subscription endpoint."
@@ -664,7 +664,7 @@ msgstr "Opslag voor abonnees en lijsten"
 msgid "Readiness"
 msgstr "Gereedheid"
 
-#: includes/class-admin.php:186 includes/class-rehearsal-admin.php:135
+#: includes/class-admin.php:186 includes/class-rehearsal-admin.php:239
 msgid "Ready"
 msgstr "Gereed"
 
@@ -864,7 +864,7 @@ msgstr "WordPress-mail"
 msgid "Dedicated SMTP"
 msgstr "Eigen SMTP-server"
 
-#: includes/class-campaign-admin.php:100 includes/class-foundation.php:91 includes/class-privacy-admin.php:177 includes/class-rehearsal-admin.php:140
+#: includes/class-campaign-admin.php:100 includes/class-foundation.php:91 includes/class-privacy-admin.php:177 includes/class-rehearsal-admin.php:177 includes/class-rehearsal-admin.php:245
 msgid "Unavailable"
 msgstr "Niet beschikbaar"
 
@@ -1192,27 +1192,27 @@ msgstr "Kies actieve lijsten met gepubliceerde toestemmingsverklaringen."
 msgid "Audience snapshot unavailable. Check consent and snapshot storage."
 msgstr "Doelgroepmomentopname niet beschikbaar. Controleer de opslag van toestemming en momentopnamen."
 
-#: includes/class-campaigns.php:32
+#: includes/class-campaigns.php:40
 msgid "The newsletter or its images changed. Review the current revision again."
 msgstr "De nieuwsbrief of de afbeeldingen zijn gewijzigd. Bekijk de huidige revisie opnieuw."
 
-#: includes/class-campaigns.php:33
+#: includes/class-campaigns.php:41
 msgid "This preparation request was already used with different values. Review the campaign list."
 msgstr "Dit voorbereidingsverzoek is al met andere waarden gebruikt. Bekijk de campagnelijst."
 
-#: includes/class-campaigns.php:34
+#: includes/class-campaigns.php:42
 msgid "Choose a valid newsletter and a direct delivery route."
 msgstr "Kies een geldige nieuwsbrief en een directe verzendroute."
 
-#: includes/class-campaigns.php:35
+#: includes/class-campaigns.php:43
 msgid "The saved newsletter cannot be rendered. Review its layout and images."
 msgstr "De opgeslagen nieuwsbrief kan niet worden weergegeven. Controleer de indeling en afbeeldingen."
 
-#: includes/class-campaigns.php:36
+#: includes/class-campaigns.php:44
 msgid "Campaign storage could not be verified. No automatic repair or retry."
 msgstr "Campagneopslag kon niet worden geverifieerd. Geen automatisch herstel of nieuwe poging."
 
-#: includes/class-campaigns.php:37
+#: includes/class-campaigns.php:45
 msgid "Campaign preparation is unavailable or permission is denied."
 msgstr "Campagnevoorbereiding is niet beschikbaar of toegang is geweigerd."
 
@@ -3780,137 +3780,285 @@ msgstr "De bewerking voor het abonneebestand is niet voltooid."
 msgid "Recovery or reset operation not confirmed."
 msgstr "Herstellen of opnieuw instellen is niet bevestigd."
 
-#: includes/class-rehearsal-admin.php:39
+#: includes/class-rehearsal-admin.php:46
 msgid "Review the queue"
 msgstr "Wachtrij bekijken"
 
-#: includes/class-rehearsal-admin.php:61
+#: includes/class-rehearsal-admin.php:65
+msgid "Confirm automatic processing for all queued test campaigns on this site."
+msgstr "Bevestig dat u alle testcampagnes in de wachtrij van deze site automatisch wilt verwerken."
+
+#: includes/class-rehearsal-admin.php:68
+msgid "The schedule could not be confirmed. Refresh the queue and check the current settings."
+msgstr "De planning kon niet worden bevestigd. Vernieuw de wachtrij en controleer de huidige instellingen."
+
+#: includes/class-rehearsal-admin.php:95
+msgid "Confirm the failure drill before queuing this campaign."
+msgstr "Bevestig de foutsimulatie voordat u deze campagne in de wachtrij zet."
+
+#: includes/class-rehearsal-admin.php:98
 msgid "Confirm your choice before resuming or stopping the rehearsal."
 msgstr "Bevestig uw keuze om de testcampagne te hervatten of te stoppen."
 
-#: includes/class-rehearsal-admin.php:65 includes/class-rehearsal-admin.php:124
+#: includes/class-rehearsal-admin.php:102 includes/class-rehearsal-admin.php:225
 msgid "Rehearsal queue storage is unavailable."
 msgstr "De opslag voor de wachtrij van testcampagnes is niet beschikbaar."
 
-#: includes/class-rehearsal-admin.php:71
+#: includes/class-rehearsal-admin.php:108
 msgid "The site reached its rehearsal limit. Wait for capacity before running another batch."
 msgstr "De testlimiet voor deze site is bereikt. Wacht tot er weer ruimte is voor een volgende batch."
 
-#: includes/class-rehearsal-admin.php:72
+#: includes/class-rehearsal-admin.php:109
 msgid "The approved rehearsal time has not arrived yet."
 msgstr "Het goedgekeurde testtijdstip is nog niet bereikt."
 
-#: includes/class-rehearsal-admin.php:73
+#: includes/class-rehearsal-admin.php:110
+msgid "No retries are due yet. Check the next retry time."
+msgstr "Het is nog te vroeg om het opnieuw te proberen. Controleer het tijdstip van de volgende poging."
+
+#: includes/class-rehearsal-admin.php:111
 msgid "Pause the rehearsal and review the remaining work before resuming."
 msgstr "Pauzeer de testcampagne en controleer de resterende taken voordat u verdergaat."
 
-#: includes/class-rehearsal-admin.php:74
+#: includes/class-rehearsal-admin.php:112
 msgid "This request is out of date. Check the current counts before choosing another action."
 msgstr "Dit verzoek is verouderd. Controleer de actuele aantallen voordat u een andere actie kiest."
 
-#: includes/class-rehearsal-admin.php:75
+#: includes/class-rehearsal-admin.php:113
 msgid "The action could not be confirmed. Check the queue, audience and images before trying again."
 msgstr "De actie kon niet worden bevestigd. Controleer de wachtrij, de doelgroep en de afbeeldingen voordat u het opnieuw probeert."
 
-#: includes/class-rehearsal-admin.php:96
+#: includes/class-rehearsal-admin.php:137
+msgid "Use the failure drill for this campaign. This choice is permanent."
+msgstr "Fouten simuleren voor deze campagne. U kunt deze keuze later niet meer wijzigen."
+
+#: includes/class-rehearsal-admin.php:138
 msgid "I reviewed the approved time and the remaining work."
 msgstr "Ik heb het goedgekeurde tijdstip en de resterende taken gecontroleerd."
 
-#: includes/class-rehearsal-admin.php:97
-msgid "Cancel all pending work permanently. This rehearsal cannot resume."
-msgstr "Alle resterende taken definitief annuleren. Deze testcampagne kan daarna niet meer worden hervat."
+#: includes/class-rehearsal-admin.php:139
+msgid "Cancel all pending work and retries permanently. This rehearsal cannot resume."
+msgstr "Alle resterende taken en nieuwe pogingen definitief annuleren. Deze testcampagne kan daarna niet meer worden hervat."
 
-#: includes/class-rehearsal-admin.php:115
+#: includes/class-rehearsal-admin.php:157
+msgid "Automatically process all current and future queued test campaigns on this site."
+msgstr "Alle testcampagnes die nu of later op deze site in de wachtrij staan, automatisch verwerken."
+
+#: includes/class-rehearsal-admin.php:164
+msgid "Automatic rehearsals across this site"
+msgstr "Automatische verwerking van testcampagnes op deze site"
+
+#: includes/class-rehearsal-admin.php:165
+msgid "WP-Cron checks for due batches about once a minute. Site traffic and hosting can delay a check."
+msgstr "WP-Cron controleert ongeveer één keer per minuut welke batches aan de beurt zijn. Het siteverkeer en de hosting kunnen deze controle vertragen."
+
+#: includes/class-rehearsal-admin.php:167
+msgid "Automatic processing needs attention. Check WP-Cron and the permissions of the administrator who enabled it."
+msgstr "De automatische verwerking vereist aandacht. Controleer WP-Cron en de rechten van de beheerder die de verwerking heeft ingeschakeld."
+
+#: includes/class-rehearsal-admin.php:171
+msgid "No due work"
+msgstr "Geen taken aan de beurt"
+
+#: includes/class-rehearsal-admin.php:172
+msgid "More campaigns to check on the next run"
+msgstr "Bij de volgende controle komen de overige campagnes aan bod"
+
+#: includes/class-rehearsal-admin.php:173
+msgid "Batch processed"
+msgstr "Batch verwerkt"
+
+#: includes/class-rehearsal-admin.php:174
+msgid "Processing blocked"
+msgstr "Verwerking geblokkeerd"
+
+#: includes/class-rehearsal-admin.php:175
+msgid "Site limit reached"
+msgstr "Limiet voor deze site bereikt"
+
+#: includes/class-rehearsal-admin.php:176
+msgid "Waiting for work to become due"
+msgstr "Wachten op het geplande tijdstip"
+
+#: includes/class-rehearsal-admin.php:179
+msgid "Last check"
+msgstr "Laatste controle"
+
+#: includes/class-rehearsal-admin.php:182
+msgid "Next scheduled check"
+msgstr "Volgende geplande controle"
+
+#: includes/class-rehearsal-admin.php:186
+msgid "Turn off automatic rehearsals"
+msgstr "Automatische verwerking uitschakelen"
+
+#: includes/class-rehearsal-admin.php:190
+msgid "Restore schedule under my account"
+msgstr "Planning herstellen met mijn account"
+
+#: includes/class-rehearsal-admin.php:190
+msgid "Turn on automatic rehearsals"
+msgstr "Automatische verwerking inschakelen"
+
+#: includes/class-rehearsal-admin.php:204
 msgid "Rehearsal queue"
 msgstr "Wachtrij voor testcampagnes"
 
-#: includes/class-rehearsal-admin.php:116
-msgid "Batches run only when requested. This simulation never sends email."
-msgstr "U start elke batch handmatig. Bij deze simulatie wordt nooit e-mail verzonden."
+#: includes/class-rehearsal-admin.php:205
+msgid "This simulation never sends email."
+msgstr "Bij deze simulatie wordt nooit e-mail verzonden."
 
-#: includes/class-rehearsal-admin.php:120
+#: includes/class-rehearsal-admin.php:208
+msgid "Automatic processing is on for all queued test campaigns on this site."
+msgstr "Alle testcampagnes in de wachtrij van deze site worden automatisch verwerkt."
+
+#: includes/class-rehearsal-admin.php:209
+msgid "Automatic processing is off. Batches run only on request."
+msgstr "Automatische verwerking is uitgeschakeld. U start elke batch handmatig."
+
+#: includes/class-rehearsal-admin.php:214
 msgid "Initialize rehearsal queue storage"
 msgstr "Opslag voor de testwachtrij initialiseren"
 
-#: includes/class-rehearsal-admin.php:122
+#: includes/class-rehearsal-admin.php:216
 msgid "Queue the approved test audience"
 msgstr "Goedgekeurde testdoelgroep in de wachtrij zetten"
 
-#: includes/class-rehearsal-admin.php:133
+#: includes/class-rehearsal-admin.php:218
+msgid "Optional failure drill"
+msgstr "Optionele foutsimulatie"
+
+#: includes/class-rehearsal-admin.php:219
+msgid "The first five audience positions simulate a temporary failure followed by success, a permanent failure, an uncertain result, three temporary failures, and a success. The pattern then repeats."
+msgstr "Voor de eerste vijf ontvangers simuleert het systeem achtereenvolgens een tijdelijke fout gevolgd door succes, een definitieve fout, een onzekere uitkomst, drie tijdelijke fouten en een geslaagde poging. Daarna herhaalt dit patroon zich."
+
+#: includes/class-rehearsal-admin.php:220
+msgid "Only temporary failures can retry, after 5 minutes and then 30 minutes. Uncertain results are never retried."
+msgstr "Alleen bij een tijdelijke fout volgt een nieuwe poging, eerst na 5 minuten en zo nodig nog eens 30 minuten later. Bij een onzekere uitkomst volgt nooit een nieuwe poging."
+
+#: includes/class-rehearsal-admin.php:221
+msgid "Queue a failure drill"
+msgstr "Foutsimulatie in de wachtrij zetten"
+
+#: includes/class-rehearsal-admin.php:235 includes/class-rehearsal-admin.php:238
 msgid "On hold"
 msgstr "Geblokkeerd"
 
-#: includes/class-rehearsal-admin.php:134
+#: includes/class-rehearsal-admin.php:236
 msgid "Scheduled"
 msgstr "Gepland"
 
-#: includes/class-rehearsal-admin.php:137
+#: includes/class-rehearsal-admin.php:237
+msgid "Waiting for retry"
+msgstr "Wachten op een nieuwe poging"
+
+#: includes/class-rehearsal-admin.php:241
 msgid "Paused"
 msgstr "Gepauzeerd"
 
-#: includes/class-rehearsal-admin.php:138
+#: includes/class-rehearsal-admin.php:242
 msgid "Stopped"
 msgstr "Gestopt"
 
-#: includes/class-rehearsal-admin.php:139
+#: includes/class-rehearsal-admin.php:244
+msgid "Complete with exceptions"
+msgstr "Voltooid met uitzonderingen"
+
+#: includes/class-rehearsal-admin.php:244
 msgid "Complete"
 msgstr "Voltooid"
 
-#: includes/class-rehearsal-admin.php:142
+#: includes/class-rehearsal-admin.php:247
+msgid "Failure drill"
+msgstr "Foutsimulatie"
+
+#: includes/class-rehearsal-admin.php:248
 msgid "Approved time"
 msgstr "Goedgekeurd tijdstip"
 
-#: includes/class-rehearsal-admin.php:144
+#: includes/class-rehearsal-admin.php:250
 msgid "Test recipients by status"
 msgstr "Testontvangers per status"
 
-#: includes/class-rehearsal-admin.php:145
+#: includes/class-rehearsal-admin.php:251
 msgid "Simulated"
 msgstr "Gesimuleerd"
 
-#: includes/class-rehearsal-admin.php:146
+#: includes/class-rehearsal-admin.php:252
 msgid "Excluded"
 msgstr "Uitgesloten"
 
-#: includes/class-rehearsal-admin.php:155
+#: includes/class-rehearsal-admin.php:254
+msgid "Retry scheduled"
+msgstr "Nieuwe poging gepland"
+
+#: includes/class-rehearsal-admin.php:254
+msgid "Permanent failures"
+msgstr "Definitief mislukt"
+
+#: includes/class-rehearsal-admin.php:255
+msgid "Retries exhausted"
+msgstr "Maximumaantal pogingen bereikt"
+
+#: includes/class-rehearsal-admin.php:255
+msgid "Uncertain"
+msgstr "Uitkomst onzeker"
+
+#: includes/class-rehearsal-admin.php:260
+msgid "Simulated attempts"
+msgstr "Gesimuleerde pogingen"
+
+#: includes/class-rehearsal-admin.php:262
+msgid "Uncertain results are held permanently and cannot be retried."
+msgstr "Taken met een onzekere uitkomst blijven geblokkeerd en kunnen niet opnieuw worden uitgevoerd."
+
+#: includes/class-rehearsal-admin.php:265
+msgid "Next retry eligible from"
+msgstr "Volgende poging mogelijk vanaf"
+
+#: includes/class-rehearsal-admin.php:271
 msgid "The approval is unavailable. Pending work cannot run."
 msgstr "De goedkeuring is niet beschikbaar. De resterende taken kunnen niet worden uitgevoerd."
 
-#: includes/class-rehearsal-admin.php:157
+#: includes/class-rehearsal-admin.php:273
 msgid "More than 24 hours have passed. Pause the rehearsal and review it before resuming."
 msgstr "Er is meer dan 24 uur verstreken. Pauzeer de testcampagne en controleer deze voordat u verdergaat."
 
-#: includes/class-rehearsal-admin.php:160
+#: includes/class-rehearsal-admin.php:276
 msgid "The site has reached its rehearsal limit. Refresh the status at %s UTC."
 msgstr "De testlimiet voor deze site is bereikt. Vernieuw de status om %s UTC."
 
-#: includes/class-rehearsal-admin.php:163
+#: includes/class-rehearsal-admin.php:279
 msgid "The site has no verified capacity for another batch. Check the queue again later."
 msgstr "Er is geen bevestigde capaciteit voor een volgende batch. Controleer de wachtrij later opnieuw."
 
-#: includes/class-rehearsal-admin.php:166
+#: includes/class-rehearsal-admin.php:282
 msgid "The next batch is more than five minutes overdue."
 msgstr "De volgende batch heeft meer dan vijf minuten vertraging."
 
-#: includes/class-rehearsal-admin.php:172
+#: includes/class-rehearsal-admin.php:288
 msgid "Simulate next batch (up to %d)"
 msgstr "Volgende batch simuleren (maximaal %d)"
 
-#: includes/class-rehearsal-admin.php:174
+#: includes/class-rehearsal-admin.php:290
 msgid "Pause rehearsal"
 msgstr "Testcampagne pauzeren"
 
-#: includes/class-rehearsal-admin.php:176
+#: includes/class-rehearsal-admin.php:292
 msgid "Resume rehearsal"
 msgstr "Testcampagne hervatten"
 
-#: includes/class-rehearsal-admin.php:178
+#: includes/class-rehearsal-admin.php:294
 msgid "Refresh status"
 msgstr "Status vernieuwen"
 
-#: includes/class-rehearsal-admin.php:179
+#: includes/class-rehearsal-admin.php:295
 msgid "Stop rehearsal"
 msgstr "Testcampagne stoppen"
+
+#: includes/class-rehearsal-worker.php:22
+msgid "YT News rehearsal every minute"
+msgstr "YT News-testcampagne elke minuut"
 
 #: includes/class-request-budget.php:19
 msgid "Request protection could not admit this operation."
@@ -4528,6 +4676,6 @@ msgstr "Je kunt alleen openbare, gepubliceerde pagina’s op deze site kiezen. E
 msgid "Save contact page"
 msgstr "Contactpagina opslaan"
 
-#: yt-news.php:89
+#: yt-news.php:93
 msgid "YT News is retired. Subscriber management and delivery are disabled. The retirement record and any protected key are retained."
 msgstr "YT News is buiten gebruik gesteld. Abonneebeheer en e-mailverzending zijn uitgeschakeld. De registratie van de buitengebruikstelling en de eventueel beveiligde sleutel blijven bewaard."

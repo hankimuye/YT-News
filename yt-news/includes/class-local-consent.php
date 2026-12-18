@@ -102,8 +102,11 @@ final class LocalConsent {
      * runs a bounded repeatable-read transaction. Never upgrades a pending
      * membership, proves production eligibility, or grants audience management.
      */
-    public function campaignFixtureEvidence(string $id,int $list,int $version): ?array {
-        if(!is_ssl()||!Access::can(Access::PREPARE)||!Subscribers::valid_id($id)||$list<1||$version<1){return null;}
+    public function campaignFixtureEvidence(string $id,int $list,int $version,string $campaign='',?RehearsalWorker $worker=null): ?array {
+        if(!is_ssl()||!Subscribers::valid_id($id)||$list<1||$version<1){return null;}
+        $authorized=$worker===null ? Access::can(Access::PREPARE)
+            : Campaigns::validId($campaign)&&$worker->permits($campaign);
+        if(!$authorized){return null;}
         // Include all relevant event identity/state changes in the fence, even
         // if a withdrawal leaves the final eligible count unchanged.
         $rows=$this->db->get_results($this->db->prepare(

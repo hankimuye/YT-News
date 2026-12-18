@@ -2,7 +2,7 @@
 /**
  * Plugin Name: YT News
  * Description: Newsletter administration for WordPress and YOOtheme. M03 private campaign rehearsals. Sending disabled.
- * Version: 0.1.0-alpha.51
+ * Version: 0.1.0-alpha.52
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -70,6 +70,7 @@ require_once __DIR__ . '/includes/class-rehearsal-storage.php';
 require_once __DIR__ . '/includes/class-rehearsal-ledger.php';
 require_once __DIR__ . '/includes/class-rehearsal-queue.php';
 require_once __DIR__ . '/includes/class-rehearsal-admin.php';
+require_once __DIR__ . '/includes/class-rehearsal-worker.php';
 require_once __DIR__ . '/includes/class-campaign-admin.php';
 
 Access::register();
@@ -77,7 +78,10 @@ Access::register();
 register_activation_hook(__FILE__, [Foundation::class, 'activate']);
 register_deactivation_hook(__FILE__, static function (): void {
     Foundation::deactivate();
-    if (!Foundation::retired()) { ExpiryMaintenance::deactivate(); }
+    if (!Foundation::retired()) {
+        RehearsalWorker::deactivate();
+        ExpiryMaintenance::deactivate();
+    }
 });
 
 add_action('plugins_loaded', static function (): void {
@@ -94,6 +98,7 @@ add_action('plugins_loaded', static function (): void {
     NewsletterDrafts::register();
     NewsletterEditor::register();
     ExpiryMaintenance::register();
+    RehearsalWorker::register();
     RetentionPolicy::register();
     MarkerReview::register();
     if (defined('WP_CLI') && WP_CLI) {

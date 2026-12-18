@@ -4,7 +4,7 @@ namespace YTNews;
 if (!defined('ABSPATH')) { exit; }
 
 /**
- * A manual, zero-network simulation. One transactional event is both the
+ * Manual and scheduled zero-network simulations share one journal. One transactional event is both the
  * outcome of a batch and its site-wide budget reservation. There is deliberately
  * no dispatch hook or call between claiming work and recording its result.
  */
@@ -36,7 +36,8 @@ final class RehearsalQueue
     {
         if (!$decision || $decision['mode'] !== 'local-rehearsal-v1' || $decision['adapter'] !== 'disabled-v1'
             || $decision['batch'] !== RehearsalLedger::BATCH || $decision['per_minute'] !== RehearsalLedger::BATCH
-            || $decision['per_hour'] !== RehearsalLedger::HOUR) { return null; }
+            || $decision['per_hour'] !== RehearsalLedger::HOUR
+            || !user_can($decision['actor'], Access::PREPARE) || !user_can($decision['actor'], Access::CONTROL)) { return null; }
         $raw = CampaignAudiencePlan::encode($decision);
         return $raw ? ['approval'=>hash('sha256', $raw), 'due'=>$decision['timing']['utc'], 'total'=>$decision['unique']] : null;
     }
@@ -72,7 +73,7 @@ final class RehearsalQueue
             $now = gmdate('Y-m-d H:i:s');
             $status = $ledger->status($now);
             $capacity = $refresh = null;
-            if ($available && $status['state'] === 'ready' && !$status['scheduled'] && !$status['stale']) {
+            if ($available && $status['state'] === 'ready' && !$status['scheduled'] && !$status['stale'] && !$status['waiting']) {
                 $capacity = $this->allowance($now, false, $refresh);
             }
             return $status + compact('available', 'capacity', 'refresh');
@@ -83,7 +84,7 @@ final class RehearsalQueue
      * Serialize all site operations with the existing privacy marker lock.
      * Verify the frozen inputs before any consistent read of current evidence.
      */
-    private function checkInputs(string $id, array $decision, array $binding, array $positions): ?string
+    private function checkInputs(string $id, array $decision, array $binding, array $positions, ?RehearsalWorker $worker): ?string
     {
         $db = $this->db;
         $prefix = $db->prefix . 'yt_news_';
@@ -93,9 +94,9 @@ final class RehearsalQueue
             $prefix.'rehearsal_approvals', $id));
         if ($db->last_error !== '' || $digest !== $binding['approval']) { return null; }
         $intent = $decision['intent'];
-        $counts = $this->audience->rehearsalEligibility($id, $intent['snapshot'], $intent['digest'], $positions);
-        if ($counts === null || array_keys($counts) !== $positions || $this->approvals->history($id) !== $decision) { return null; }
-        $campaign = $this->campaigns->find($id);
+        $counts = $this->audience->rehearsalEligibility($id, $intent['snapshot'], $intent['digest'], $positions, $worker);
+        if ($counts === null || array_keys($counts) !== $positions || $this->approvals->history($id, $worker) !== $decision) { return null; }
+        $campaign = $this->campaigns->find($id, $worker);
         if (!$campaign || !NewsletterMedia::unchanged($campaign['artifact']->images)) { return null; }
         return implode('', array_map(static fn(int $n): string => $n > 0 ? '1' : '0', $counts));
     }
@@ -105,7 +106,7 @@ final class RehearsalQueue
         $start = strtotime($now . ' UTC');
         $rows = $this->db->get_results($this->db->prepare(
             'SELECT ' . self::COLUMNS . " FROM %i FORCE INDEX (budget)
-             WHERE occurred_at>%s AND (units>0 OR action='run') ORDER BY occurred_at DESC LIMIT 1001" . ($lock ? ' FOR UPDATE' : ''),
+             WHERE occurred_at>%s AND (units>0 OR action IN ('run','tick')) ORDER BY occurred_at DESC LIMIT 1001" . ($lock ? ' FOR UPDATE' : ''),
             $this->table, gmdate('Y-m-d H:i:s', $start-3600)
         ), ARRAY_A);
         if (!is_array($rows) || $this->db->last_error !== '') { return null; }
@@ -129,13 +130,40 @@ final class RehearsalQueue
     /** Require the exact displayed generation. A replay can never run a later batch. */
     public function apply(string $campaign, string $action, int $generation, string $request): string
     {
+        if (!in_array($action, ['stage','drill','run','pause','resume','stop'], true)) { return 'blocked'; }
+        return $this->execute($campaign, $action, $generation, $request, null);
+    }
+
+    /** Only an active, site-locked callback can ask for one automatic run. */
+    public function opportunity(string $campaign, int $generation, RehearsalWorker $worker): string
+    {
+        if (!$worker->permits($campaign)) { return 'blocked'; }
+        $ledger = $this->ledger($campaign, false);
+        if (!$ledger || $ledger->generation() !== $generation) { return 'blocked'; }
+        $gate = $ledger->gate('tick', gmdate('Y-m-d H:i:s'));
+        if ($gate !== 'ok') { return $gate; }
+        return $this->execute($campaign, 'tick', $generation, wp_generate_uuid4(), $worker);
+    }
+
+    private function authorized(string $campaign, string $action, int $actor, ?RehearsalWorker $worker): bool
+    {
+        if ($worker !== null) {
+            return $action === 'tick' && $worker->permits($campaign) && $actor === $worker->operator()
+                && $this->storage->ready() && (new Foundation($this->db))->readiness()['ready'];
+        }
+        return $action !== 'tick' && $actor === get_current_user_id() && $this->ready()
+            && (!in_array($action, ['run','drill'], true) || self::canRun());
+    }
+
+    private function execute(string $campaign, string $action, int $generation, string $request, ?RehearsalWorker $worker): string
+    {
         $start = hrtime(true);
-        $actor = get_current_user_id();
+        $actor = $worker ? $worker->operator() : get_current_user_id();
         if (!Campaigns::validId($campaign) || !Campaigns::validId($request) || $actor < 1 || $generation < 0
-            || !in_array($action, ['stage','run','pause','resume','stop'], true) || !$this->ready()
-            || ($action === 'run' && !self::canRun())) { return 'blocked'; }
+            || !$this->authorized($campaign, $action, $actor, $worker)) { return 'blocked'; }
+        $batch = $action === 'run' || $action === 'tick';
         $check = !in_array($action, ['pause','stop'], true);
-        $decision = $check ? $this->approvals->history($campaign) : null;
+        $decision = $check ? $this->approvals->history($campaign, $worker) : null;
         $db = $this->db;
         $old = $db->suppress_errors(true);
         $keys = new SuppressionKeys($db);
@@ -168,25 +196,31 @@ final class RehearsalQueue
                 if (!$current || ($generation && $current !== $binding)) { return 'blocked'; }
                 $binding = $current;
                 $positions = $generation ? $ledger->pending() : range(0, $binding['total'] - 1);
-                if ($action === 'run') {
+                if ($batch) {
                     // Lock the site budget before touching recipients. Capacity can only
                     // increase while this connection holds the site lock and time advances.
                     $capacity = $this->allowance($checkedAt, true);
                     if ($capacity === null) { return 'blocked'; }
                     if (!$capacity) { return 'rate'; }
-                    $positions = array_slice($positions, 0, $capacity);
+                    $positions = array_slice($ledger->due($checkedAt), 0, $capacity);
                 }
-                $mask = $this->checkInputs($campaign, $decision, $binding, $positions);
+                $mask = $this->checkInputs($campaign, $decision, $binding, $positions, $worker);
                 if ($mask === null) { return 'blocked'; }
             }
 
-            if (!$this->ready() || get_current_user_id() !== $actor || ($action === 'run' && !self::canRun())
+            if (!$this->authorized($campaign, $action, $actor, $worker)
+                || ($check && self::binding($decision) !== $binding)
                 || (string) $db->get_var('SELECT CONNECTION_ID()') !== $session) { return 'blocked'; }
             $now = gmdate('Y-m-d H:i:s');
-            if ($now < $checkedAt) { return 'blocked'; }
+            // A retry can mature during the input check. Never apply a mask to
+            // a different set of recipients, even when its length is unchanged.
+            if ($now < $checkedAt || ($batch && array_slice($ledger->due($now), 0, count($positions)) !== $positions)) {
+                return 'blocked';
+            }
             $event = $ledger->advance($action, $now, $actor, $request, $binding, $mask);
             if (!$event || hrtime(true)-$start >= 20_000_000_000 || !$this->append($event, $session)
-                || hrtime(true)-$start >= 20_000_000_000 || $db->query('COMMIT') === false) { return 'blocked'; }
+                || hrtime(true)-$start >= 20_000_000_000 || ($worker && !$worker->permits($campaign))
+                || $db->query('COMMIT') === false) { return 'blocked'; }
             $started = false;
             return (string) $db->get_var('SELECT CONNECTION_ID()') === $session ? 'ok' : 'blocked';
         } finally {

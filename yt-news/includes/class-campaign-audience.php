@@ -61,7 +61,10 @@ final class CampaignAudience
         return $this->campaigns->readiness()&&$this->consent->readiness()['ready'];
     }
     public function readiness(): bool {
-        if(!Campaigns::canPrepare()||!$this->consentReady()||get_option(self::STATE,false)!==self::READY){return false;}
+        return $this->readReady('',null);
+    }
+    private function readReady(string $campaign,?RehearsalWorker $worker): bool {
+        if(!$this->campaigns->canRead($campaign,$worker)||!$this->consentReady()||get_option(self::STATE,false)!==self::READY){return false;}
         $old=$this->db->suppress_errors(true);
         try{return $this->verified();}finally{$this->db->suppress_errors($old);}
     }
@@ -143,7 +146,8 @@ final class CampaignAudience
         return hash_hmac('sha256',"yt-news:fixture-audience:v2\0".$campaign,wp_salt('auth'),true);
     }
 
-    private function association(array $m,array $versions,SuppressionKeys $keys,string $status,array &$matches,string $campaignKey): ?array
+    private function association(array $m,array $versions,SuppressionKeys $keys,string $status,array &$matches,
+        string $campaignKey,string $campaign,?RehearsalWorker $worker=null): ?array
     {
         $id=$m['subscriber_id'];$list=(int)$m['list_id'];
         $entry=['id'=>$id,'list'=>$list,'eligible'=>false];$evidence=null;
@@ -160,7 +164,7 @@ final class CampaignAudience
             $blocked=$status==='uninitialized'?false:($matches[$id]??=$keys->match($email));
             if($blocked===null){return null;}
             if(!$blocked){
-                $evidence=$this->consent->campaignFixtureEvidence($id,$list,$versions[$list]);
+                $evidence=$this->consent->campaignFixtureEvidence($id,$list,$versions[$list],$campaign,$worker);
                 if($evidence===null){return null;}
                 if($evidence['eligible']){$entry=['id'=>$id,'list'=>$list,'eligible'=>true,'address'=>hash_hmac('sha256',"exact\0".$email,$campaignKey),
                     'folded'=>hash_hmac('sha256',"folded\0".strtolower($email),$campaignKey),
@@ -188,7 +192,7 @@ final class CampaignAudience
         if($input===null){return $this->error('audience_storage');}hash_update($fence,$input);
         $out=[];$matches=[];
         foreach($rows as $m){
-            $checked=$this->association($m,$versions,$keys,$status,$matches,$campaignKey);
+            $checked=$this->association($m,$versions,$keys,$status,$matches,$campaignKey,$campaign);
             if($checked===null){return $this->error('audience_storage');}
             [$entry,$evidence]=$checked;
             // Bound input fingerprints without recording any excluded person's
@@ -216,7 +220,8 @@ final class CampaignAudience
      * The queue caller holds the marker and campaign locks, checks the approval
      * and session, and calls this before the first consistent read in REPEATABLE READ.
      */
-    public function rehearsalEligibility(string $campaign,string $snapshot,string $digest,array $ordinals): ?array
+    public function rehearsalEligibility(string $campaign,string $snapshot,string $digest,array $ordinals,
+        ?RehearsalWorker $worker=null): ?array
     {
         if(!Campaigns::validId($campaign)||!CampaignAudiencePlan::hex($digest)||!array_is_list($ordinals)
             ||!$ordinals||count($ordinals)>CampaignAudiencePlan::MAX_MEMBERS){return null;}
@@ -250,7 +255,10 @@ final class CampaignAudience
             if($locked===null||count($locked)>count($lists)){return null;}
             $rows[$id]=$locked;
         }
-        if(!CampaignApprovalLocks::evidence($this->db,$members)||!CampaignApprovals::allowed()||!$this->readiness()){return null;}
+        // Worker permission checks can read options. Do them after all locking
+        // reads, so they cannot establish an earlier repeatable-read snapshot.
+        if(!CampaignApprovalLocks::evidence($this->db,$members)||($worker===null&&!CampaignApprovals::allowed())
+            ||!$this->readReady($campaign,$worker)){return null;}
 
         $keys=new SuppressionKeys($this->db);
         $status=$keys->status();
@@ -261,7 +269,7 @@ final class CampaignAudience
             $person=$plan['recipients'][$n];
             $origins=array_column($person['origins'],null,'list');
             foreach($rows[$person['id']] as $row){
-                $checked=$this->association($row,$versions,$keys,$status,$matches,$campaignKey);
+                $checked=$this->association($row,$versions,$keys,$status,$matches,$campaignKey,$campaign,$worker);
                 if($checked===null){return null;}
                 $entry=$checked[0];
                 $origin=$origins[$entry['list']]??null;
@@ -289,8 +297,8 @@ final class CampaignAudience
             &&hash_equals($p['artifact_hash'],$parent['artifact_hash'])&&$p['route']===$parent['route_intent'];
     }
     /** No raw recipient rows are returned by the service's display methods. */
-    public function find(string $campaign,string $id): ?array {
-        if(!$this->readiness()||!($parent=$this->campaigns->find($campaign))){return null;}
+    public function find(string $campaign,string $id,?RehearsalWorker $worker=null): ?array {
+        if(!$this->readReady($campaign,$worker)||!($parent=$this->campaigns->find($campaign,$worker))){return null;}
         $old=$this->db->suppress_errors(true);
         try{$r=$this->stored($id);
             return $r&&self::parentMatches($r['plan'],$parent)?CampaignAudiencePlan::summary($r['plan'],$r['digest'])+['id'=>$id,'date'=>$r['date']]:null;

@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and campaign rehearsals.
 
-**0.1.0-alpha.51 is for isolated staging.** After approval you can queue the test audience, run a batch manually, pause, resume or stop. The rehearsal never schedules a WordPress event or sends mail. Use fictional addresses ending in `.invalid` and keep outbound mail disabled.
+**0.1.0-alpha.52 is for isolated staging.** After approval you can queue the test audience, run a batch manually, pause, resume or stop. Administrators can opt in to automatic processing of all queued test campaigns. Email delivery remains disabled. Use fictional addresses ending in `.invalid` and keep outbound mail disabled.
 
 ## Try a rehearsal
 
@@ -14,6 +14,12 @@ YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This developmen
 6. Choose **Initialize rehearsal queue storage** once as an administrator and then **Queue the approved test audience**. At the approved time choose **Simulate next batch**. Each batch covers at most 20 pending test recipients.
 7. Review the pending, simulated, excluded and cancelled counts. The site shares a rolling limit of 20 simulations per minute and 1,000 per hour. When the limit is reached, refresh at the indicated UTC time. Pause keeps the remaining work. Stop cancels it permanently.
 
+### Automatically rehearse or test failures
+
+After queue setup, **Turn on automatic rehearsals** enables one recurring WP-Cron event for the site. It checks about once a minute and can run one batch per opportunity. Only explicitly queued campaigns participate. Manual operation stays available and shares the site's limits. Deactivation disarms automatic processing.
+
+For a new approved campaign, **Optional failure drill** lets an operator rehearse failures. Use five eligible test recipients to see the full pattern. Safe temporary failures wait five minutes, then another 30 minutes before a final attempt. An uncertain result is held and cannot be retried. Ordinary queues retain their original behavior.
+
 ## Project records
 
 - [Implementation plan](docs/IP-01-implementation-plan-v1.0.md)
@@ -22,7 +28,8 @@ YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This developmen
 - [Rehearsal approval and verification](docs/M03-alpha.49-rehearsal-approval.md)
 - [Newsletter editor navigation](docs/M03-alpha.50-editor-navigation.md)
 - [Manual rehearsal queue and verification](docs/M03-alpha.51-rehearsal-queue.md)
+- [Automatic rehearsals, retries and verification](docs/M03-alpha.52-automatic-rehearsals.md)
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 
-Automatic workers, retry handling, WordPress mail, dedicated SMTP, provider delivery and integration with the separate [Forms4YT project](https://github.com/hankimuye/Forms4YT) remain future work. Do not use the older M01 reset and recovery tools on campaign tables.
+WordPress mail, dedicated SMTP, provider delivery and integration with the separate [Forms4YT project](https://github.com/hankimuye/Forms4YT) remain future work. Do not use the older M01 reset and recovery tools on campaign tables.

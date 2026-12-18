@@ -5,14 +5,18 @@ if (!defined('ABSPATH')) { exit; }
 
 /**
  * Replay the bounded synthetic jobs by their zero-based frozen audience positions.
- * Each event's mask covers the next pending positions in order. 0 excludes, 1
- * survives review (and only a run can turn that into a simulated completion).
+ * Reviews cover all outstanding positions. A manual run or scheduled tick
+ * covers only the due prefix. Zero excludes, one survives the eligibility check.
  */
 final class RehearsalLedger
 {
     public const BATCH = 20;
     public const HOUR = 1000;
+    private const RETRY_SECONDS = [1=>300, 2=>1800];
     private array $jobs = [];
+    private bool $drill = false;
+    private array $attempts = [];
+    private array $retries = [];
     private string $state = 'empty';
     private int $generation = 0;
     private string $head = '';
@@ -42,17 +46,37 @@ final class RehearsalLedger
 
     public function pending(): array
     {
-        return array_keys($this->jobs, 'pending', true);
+        return array_keys(array_filter($this->jobs, static fn(string $state): bool =>
+            $state === 'pending' || $state === 'retry'));
+    }
+
+    /** Earlier retries take priority. Break ties by original audience position. */
+    public function due(string $now): array
+    {
+        if ($this->gate('run', $now) !== 'ok') { return []; }
+        $retries = array_keys(array_filter($this->retries, static fn(string $time): bool => $time <= $now));
+        usort($retries, fn(int $a, int $b): int =>
+            ($this->retries[$a] <=> $this->retries[$b]) ?: ($a <=> $b));
+        return array_merge($retries, array_keys($this->jobs, 'pending', true));
     }
 
     public function status(string $now): array
     {
         $due = $this->binding['due'];
-        $seconds = strtotime($now . ' UTC') - strtotime(max($due, $this->reviewed) . ' UTC');
         $counts = array_count_values($this->jobs);
+        $retry = $this->retries ? min($this->retries) : null;
+        $onlyRetries = !isset($counts['pending']) && $retry !== null;
+        $activity = max($due, $this->reviewed);
+        $opportunity = $onlyRetries ? max($activity, $retry) : $activity;
+        $at = strtotime($now . ' UTC');
         return [
             'generation'=>$this->generation, 'state'=>$this->state, 'due'=>$due,
-            'scheduled'=>$now < $due, 'late'=>$seconds > 300, 'stale'=>$seconds > 86400,
+            'scheduled'=>$now < $due, 'late'=>$at - strtotime($opportunity . ' UTC') > 300,
+            'stale'=>$at - strtotime($activity . ' UTC') > 86400,
+            'drill'=>$this->drill, 'attempts'=>array_sum($this->attempts),
+            'waiting'=>$onlyRetries && $retry > $now, 'next_retry'=>$retry, 'retry'=>count($this->retries),
+            'failed'=>$counts['failed'] ?? 0, 'exhausted'=>$counts['exhausted'] ?? 0,
+            'uncertain'=>$counts['uncertain'] ?? 0,
             'pending'=>$counts['pending'] ?? 0, 'simulated'=>$counts['simulated'] ?? 0,
             'excluded'=>$counts['excluded'] ?? 0, 'cancelled'=>$counts['cancelled'] ?? 0,
         ];
@@ -62,15 +86,28 @@ final class RehearsalLedger
     {
         if (!self::validTime($now) || $now < $this->last) { return 'blocked'; }
         $allowed = match ($this->state) {
-            'empty'=>['stage'], 'ready'=>['run','pause','stop'], 'paused'=>['resume','stop'], default=>[],
+            'empty'=>['stage','drill'], 'ready'=>['run','tick','pause','stop'], 'paused'=>['resume','stop'], default=>[],
         };
         if (!in_array($action, $allowed, true)) { return 'conflict'; }
-        if ($action === 'run') {
+        if ($action === 'run' || $action === 'tick') {
             $status = $this->status($now);
             if ($status['scheduled']) { return 'early'; }
             if ($status['stale']) { return 'stale'; }
+            if ($status['waiting']) { return 'waiting'; }
         }
         return 'ok';
+    }
+
+    /** Deterministic zero-network failures, selected once when staging the drill. */
+    private static function outcome(int $ordinal, int $attempt): string
+    {
+        return match ($ordinal % 5) {
+            0=>$attempt === 1 ? 'retry' : 'simulated',
+            1=>'failed',
+            2=>'uncertain',
+            3=>isset(self::RETRY_SECONDS[$attempt]) ? 'retry' : 'exhausted',
+            4=>'simulated',
+        };
     }
 
     /** The same transition constructs a new journal row and checks historical rows. */
@@ -81,31 +118,58 @@ final class RehearsalLedger
             || ($this->generation && $binding !== $this->binding)
             || !preg_match('/\A[01]*\z/', $mask)) { return null; }
 
-        $jobs = $action === 'stage' ? array_fill(0, $binding['total'], 'pending') : $this->jobs;
-        $pending = array_keys($jobs, 'pending', true);
+        $stage = $action === 'stage' || $action === 'drill';
+        $batch = $action === 'run' || $action === 'tick';
+        $drill = $this->drill || $action === 'drill';
+        $jobs = $stage ? array_fill(0, $binding['total'], 'pending') : $this->jobs;
+        $pending = $stage ? array_keys($jobs) : ($batch ? $this->due($now) : $this->pending());
         $length = strlen($mask);
-        if ($action === 'run') {
+        if ($batch) {
             if ($length < 1 || $length > min(self::BATCH, count($pending))) { return null; }
-        } elseif ($length !== (in_array($action, ['stage','resume'], true) ? count($pending) : 0)) {
+        } elseif ($length !== ($stage || $action === 'resume' ? count($pending) : 0)) {
             return null;
         }
+        $retries = $this->retries;
+        $attempts = $this->attempts;
+        $outcomes = [];
         foreach ($pending as $index=>$ordinal) {
-            if ($action === 'stop') { $jobs[$ordinal] = 'cancelled'; }
-            if ($index >= $length) { continue; }
-            if ($mask[$index] === '0') { $jobs[$ordinal] = 'excluded'; }
-            elseif ($action === 'run') { $jobs[$ordinal] = 'simulated'; }
+            if ($action === 'stop') {
+                $jobs[$ordinal] = 'cancelled';
+                unset($retries[$ordinal]);
+                continue;
+            }
+            if ($index >= $length) { break; }
+            if ($mask[$index] === '0') {
+                $jobs[$ordinal] = 'excluded';
+                unset($retries[$ordinal]);
+                continue;
+            }
+            // Resume verifies eligibility but preserves the exact retry clock.
+            if (!$batch) { continue; }
+            unset($retries[$ordinal]);
+            $attempt = $attempts[$ordinal] = ($attempts[$ordinal] ?? 0) + 1;
+            $jobs[$ordinal] = $drill ? self::outcome($ordinal, $attempt) : 'simulated';
+            if ($jobs[$ordinal] === 'retry') {
+                $next = gmdate('Y-m-d H:i:s', strtotime($now . ' UTC') + self::RETRY_SECONDS[$attempt]);
+                if (!self::validTime($next)) { return null; }
+                $retries[$ordinal] = $next;
+            }
+            if ($drill) { $outcomes[] = [$ordinal, $attempt, $jobs[$ordinal]]; }
         }
         $state = match ($action) {
-            'stop'=>'stopped', 'pause'=>'paused', default=>in_array('pending', $jobs, true) ? 'ready' : 'complete',
+            'stop'=>'stopped', 'pause'=>'paused', default=>$retries || in_array('pending', $jobs, true) ? 'ready' : 'complete',
         };
-        $payload = CampaignAudiencePlan::encode([
-            'format'=>'local-rehearsal-v1', 'binding'=>$binding, 'previous'=>$this->head, 'mask'=>$mask,
-        ]);
-        if ($payload === null) { return null; }
+        $data = [
+            'format'=>$drill ? 'local-rehearsal-drill-v1' : 'local-rehearsal-v1',
+            'binding'=>$binding, 'previous'=>$this->head, 'mask'=>$mask,
+        ];
+        if ($drill && $batch) { $data['outcomes'] = $outcomes; }
+        $payload = CampaignAudiencePlan::encode($data);
+        if ($payload === null || strlen($payload) > 1024) { return null; }
         $row = [
             'campaign_id'=>$this->campaign, 'generation'=>(string) ($this->generation + 1),
             'request_id'=>$request, 'actor_id'=>(string) $actor, 'action'=>$action, 'occurred_at'=>$now,
-            'units'=>(string) ($action === 'run' ? substr_count($mask, '1') : 0), 'payload'=>$payload,
+            'units'=>(string) ($batch ? substr_count($mask, '1') : 0), 'payload'=>$payload,
         ];
         $encoded = CampaignAudiencePlan::encode($row);
         if ($encoded === null) { return null; }
@@ -114,9 +178,12 @@ final class RehearsalLedger
         $this->last = $now;
         $this->binding = $binding;
         $this->jobs = $jobs;
+        $this->drill = $drill;
+        $this->attempts = $attempts;
+        $this->retries = $retries;
         $this->state = $state;
         // Staging an old approval must not silently renew it.
-        if ($action === 'resume' || $action === 'run') { $this->reviewed = $now; }
+        if ($action === 'resume' || $batch) { $this->reviewed = $now; }
         return $row + ['digest'=>$this->head];
     }
 
@@ -134,7 +201,7 @@ final class RehearsalLedger
             unset($row['digest']);
             $raw = CampaignAudiencePlan::encode($row);
             if (!CampaignAudiencePlan::hex($digest) || !$raw || !hash_equals($digest, hash('sha256', $raw))
-                || $row['action'] !== 'run' || !self::validTime($row['occurred_at'])
+                || !in_array($row['action'], ['run','tick'], true) || !self::validTime($row['occurred_at'])
                 || $row['occurred_at'] > $now || (string) (int) $row['units'] !== $row['units']
                 || (int) $row['units'] < 0 || (int) $row['units'] > self::BATCH) { return null; }
             $units = (int) $row['units'];

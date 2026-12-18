@@ -71,9 +71,9 @@ final class CampaignApprovals
     }
 
     /** null means empty, false means unreadable, corrupt or retired. */
-    public function history(string $id): array|false|null
+    public function history(string $id,?RehearsalWorker $worker=null): array|false|null
     {
-        if(!Campaigns::validId($id)||!Campaigns::canPrepare()||!$this->storage->ready()){return false;}
+        if(!Campaigns::validId($id)||!$this->campaigns->canRead($id,$worker)||!$this->storage->ready()){return false;}
         $old=$this->db->suppress_errors(true);
         try{
             $row=$this->db->get_row($this->db->prepare(
@@ -87,8 +87,8 @@ final class CampaignApprovals
             $intent=$saved['intent']??null;
             if(!is_array($intent)||!self::valid($intent)||$id!==$intent['campaign']||$row['campaign_id']!==$id
                 ||$row['snapshot_id']!==$intent['snapshot']||$row['request_id']!==$intent['request_id']||(int)$row['actor_id']<1){return false;}
-            $c=$this->campaigns->find($id);
-            $s=$this->audience->find($id,$intent['snapshot']);
+            $c=$this->campaigns->find($id,$worker);
+            $s=$this->audience->find($id,$intent['snapshot'],$worker);
             if(!$c||!$s){return false;}
             $offset=$saved['timing']['offset']??null;
             if(!is_string($offset)){return false;}
