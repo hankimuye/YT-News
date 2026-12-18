@@ -17,7 +17,7 @@ final class RecordNameAdmin
     private static function nonce(string $kind, string $id, string $version, string $view, array $cursor): string
     {
         $scope = implode('|', [self::ACTION, get_current_user_id(), $kind, $id, $version, $view]);
-        return $cursor ? $scope . '|' . http_build_query($cursor) : $scope;
+        return CampaignAdmin::scope($scope, $cursor);
     }
 
     private static function url(string $kind, string $id, string $view, array $cursor, bool $saved = false): string
@@ -92,7 +92,7 @@ final class RecordNameAdmin
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || self::field('action') !== self::ACTION
             || !is_ssl() || !RecordNames::validTarget($kind, $id)
             || ($view !== 'list' && !($kind === 'campaign' && $view === 'detail'))
-            || $cursor === false || ($cursor && ($kind !== 'campaign' || $view !== 'list'))
+            || $cursor === false || ($cursor && $kind !== 'campaign')
             || !wp_verify_nonce(self::field('rename_nonce'), self::nonce($kind, $id, $version, $view, $cursor))) {
             self::fail(__('Permission denied.', 'yt-news'), 403);
         }

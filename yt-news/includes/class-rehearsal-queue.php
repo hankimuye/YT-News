@@ -223,10 +223,14 @@ final class RehearsalQueue
     }
 
     /** Require the exact displayed generation. A replay can never run a later batch. */
-    public function apply(string $campaign, string $action, int $generation, string $request): string
+    public function apply(string $campaign, string $action, int $generation, string $request,
+        int $limit = RehearsalLedger::BATCH): string
     {
         if (!in_array($action, ['stage','drill','run','pause','resume','stop'], true)) { return 'blocked'; }
-        return $this->execute($campaign, $action, $generation, $request, null);
+        if ($limit < 1 || $limit > RehearsalLedger::BATCH || ($action !== 'run' && $limit !== RehearsalLedger::BATCH)) {
+            return 'blocked';
+        }
+        return $this->execute($campaign, $action, $generation, $request, null, $limit);
     }
 
     /** Planning reads never reserve capacity. Recheck the exact generation under lock. */

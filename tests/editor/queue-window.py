@@ -2,10 +2,10 @@
 import json
 import re
 import sys
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 from approval import SEED
-from audience import Document, run, submit
+from audience import Document, run, screen, submit
 from campaigns import screen as campaigns
 from fairness import totals
 from rehearsal import QUEUE, args, journal
@@ -46,15 +46,27 @@ def seed(site):
         """))
     check(len(ids)==21 and run(site,r'echo json_encode(\YTNews\RehearsalWorker::configure(true,"none"));'),
           'Twenty-one separate approved single-recipient queues share one event')
-    return ids
+    return ids, data
+
+
+def links(page):
+    return [a['href'] for a in Document(page.body).all('a') if 'href' in a]
+
+
+def destination(url, fragment='', **fields):
+    target = urlsplit(url)
+    expected = {'page':['yt-news-campaigns'], **{k:[v] for k,v in fields.items()}}
+    return (target.path.endswith('/wp-admin/admin.php') and target.fragment==fragment
+            and parse_qs(target.query,keep_blank_values=True)==expected)
+
+
+def back(page, cid, **cursor):
+    return any(destination(a,'yt-news-campaign-'+cid,**cursor) for a in links(page))
 
 
 def pages(site, ids):
     def rows(page):
         return re.findall(r'<tr\b[^>]*\bid="yt-news-campaign-([^"]+)"',page.body)
-
-    def links(page):
-        return [a['href'] for a in Document(page.body).all('a') if 'href' in a]
 
     first = campaigns(site)
     older = '&older='+ids[1]
@@ -65,8 +77,15 @@ def pages(site, ids):
     check(len(rows(second))==6 and rows(second)[0]==ids[0] and not set(rows(first)).intersection(rows(second))
           and any(newer in a for a in links(second)) and rows(campaigns(site,newer))==rows(first),
           'Return from the second page without gaps or duplicates')
-    check('>Ready</strong>' in second.body and '1 remaining' in second.body and any('campaign='+ids[0]+'#yt-news-queue' in a for a in links(second)),
-          'An older pending campaign still has a direct link to its controls')
+    cid, anchor = ids[:2]
+    check('>Ready</strong>' in second.body and '1 remaining' in second.body
+          and all(any(destination(a,fragment,campaign=cid,older=anchor) for a in links(second))
+                  for fragment in ('','yt-news-queue')),
+          'Review and queue shortcuts include the older page position')
+    returning = campaigns(site,newer)
+    check(any(destination(a,campaign=anchor,newer=cid) for a in links(returning))
+          and back(screen(site,anchor,newer),anchor,newer=cid),
+          'The newer direction also returns to the selected campaign row')
     form = Document(second.body).forms['yt-news-rename-campaign-'+ids[0]]
     target = '#yt-news-campaign-'+ids[0]
     check(form.get('older')==ids[1] and any(older in a and a.endswith(target) for a in links(second))
@@ -78,6 +97,68 @@ def pages(site, ids):
           'Renaming on the second page returns to that row')
     check(all(not rows(campaigns(site,query)) for query in ('&older=wrong','&older[]=1',older+newer)),
           'Invalid and conflicting pagination parameters cannot select rows')
+
+    detail = screen(site,cid,older)
+    controls = Document(detail.body).forms
+    name = controls['yt-news-rename-campaign-'+cid]
+    check(back(detail,cid,older=anchor) and name.get('older')==anchor
+          and any(destination(a,campaign=cid,older=anchor) for a in links(detail))
+          and any(destination(a,'yt-news-queue',campaign=cid,older=anchor) for a in links(detail)),
+          'Detail keeps the campaign row, rename cancellation and queue refresh destinations')
+    check(submit(site,dict(name,older=ids[2],name='Forged detail')).status==403
+          and submit(site,dict(controls['yt-news-queue-pause'],older=ids[2])).status==403
+          and submit(site,dict(controls['yt-news-worker-disable'],older=ids[2])).status==403,
+          'Detail, queue and site settings reject a changed return position')
+    reply = submit(site,dict(name,name='Renamed on the detail screen'))
+    check(reply.status==303 and destination(reply.location,campaign=cid,renamed=cid,older=anchor)
+          and 'Renamed on the detail screen' in campaigns(site,older).body,
+          'Saving a detail name preserves the return page')
+    check(not Document(screen(site,cid,older+newer).body).forms,
+          'Conflicting navigation parameters cannot open detail actions')
+
+
+def review_and_queue(site, ids, data):
+    # Use an unapproved draft from the original fixture after the worker checks.
+    cid = data['cases']['first'][0]
+    anchor = ids[1]
+    older = '&older='+anchor
+    old = journal(site)
+    review = Document(screen(site,cid,older).body).forms['yt-news-review-audience']
+    check(review.get('older')==anchor and review.get('campaign')==cid,
+          'Audience selection preserves the original page')
+    review['lists[]'] = str(data['lists']['first'])
+    review.pop('page')
+    capture = Document(campaigns(site,'&'+urlencode(review)).body).forms['yt-news-capture-audience']
+    sid = capture['request_id']
+    check(capture.get('older')==anchor and submit(site,dict(capture,older=ids[2])).status==403,
+          'A forged return position cannot save an audience')
+    reply = submit(site,capture)
+    check(reply.status==303 and destination(reply.location,campaign=cid,snapshot=sid,older=anchor),
+          'Saving an audience reopens its campaign and list position')
+    audience = screen(site,cid,older+'&snapshot='+sid)
+    timing = Document(audience.body).forms['yt-news-approval-time']
+    check(back(audience,cid,older=anchor) and timing.get('older')==anchor
+          and any(destination(a,campaign=cid,older=anchor) for a in links(audience)),
+          'Reviewed audience, list selection and approval timing preserve navigation')
+    timing.pop('page')
+    approval = Document(campaigns(site,'&'+urlencode(timing)).body).forms['yt-news-approve-rehearsal']
+    approval['ack'] = 'yes'
+    check(approval.get('older')==anchor and submit(site,dict(approval,older=ids[2])).status==403,
+          'A changed return position cannot authorize the rehearsal')
+    reply = submit(site,approval)
+    check(reply.status==303 and destination(reply.location,campaign=cid,snapshot=sid,older=anchor)
+          and journal(site)==old, 'Approval keeps the page and creates no queue event')
+    approved = screen(site,cid,older)
+    stage = Document(approved.body).forms['yt-news-queue-stage']
+    reply = submit(site,stage)
+    check(stage.get('older')==anchor and reply.status==303
+          and destination(reply.location,'yt-news-queue',campaign=cid,older=anchor)
+          and any(destination(a,campaign=cid,snapshot=sid,older=anchor) for a in links(approved)),
+          'A signed queue action and the reviewed audience retain the same page')
+    events = journal(site)
+    check(len(events)==len(old)+1 and sum(row['campaign_id']==cid and row['action']=='stage' for row in events)==1
+          and back(screen(site,cid,older),cid,older=anchor) and 'yt-news-campaign-'+cid in campaigns(site,older).body,
+          'Back after queuing returns to the right row with exactly one staged event')
 
 
 def measured(site):
@@ -92,7 +173,7 @@ def measured(site):
 def main():
     assert __debug__ and len(sys.argv)==2
     with WorkerSite(plugin=sys.argv[1],theme='59') as site:
-        ids = seed(site)
+        ids, data = seed(site)
         start = journal(site)
         pages(site,ids)
         check(journal(site)==start, 'Navigation and naming leave every queued campaign unchanged')
@@ -105,6 +186,7 @@ def main():
               'Next window reaches the last campaign and skips completed work after wrapping')
         check(tick(site)['result']=='scanning' and journal(site)==events,
               'A bounded scan reports an incomplete view without repeating any work')
+        review_and_queue(site,ids,data)
 
 
 if __name__=='__main__':

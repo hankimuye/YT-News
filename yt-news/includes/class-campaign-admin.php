@@ -47,6 +47,11 @@ final class CampaignAdmin
         $id=reset($cursor);
         return count($cursor)===1&&is_string($id)&&Campaigns::validId($id)?$cursor:false;
     }
+    /** Bind the optional list position without changing existing unpaged actions. */
+    public static function scope(string $nonce,array $cursor): string
+    {
+        return $cursor ? $nonce.'|'.http_build_query($cursor) : $nonce;
+    }
     private static function deny(): never
     {
         NewsletterPreview::headers();
@@ -121,22 +126,24 @@ final class CampaignAdmin
             }
             echo '</div>';return;
         }
+        $cursor=self::cursor($_GET);
+        if($cursor===false){self::back();echo '</div>';return;}
         if(isset($_GET['campaign'])){
             $id=is_string($_GET['campaign'])?$_GET['campaign']:'';
-            self::back();
+            self::back($cursor,$id);
             $r=$this->campaigns->find($id);
             if(!$r){echo '<p>'.esc_html__('Campaign draft unavailable.','yt-news').'</p></div>';return;}
             $name=RecordNames::read('campaign',$id,$r['subject']);
             echo '<h2 style="overflow-wrap:anywhere"><bdi>'.self::literal($name['name']).'</bdi></h2>'
                 .'<p>'.esc_html__('Prepared campaign draft','yt-news').' <bdi dir="ltr">#'.esc_html(substr($id,0,8)).'</bdi></p>';
-            RecordNameAdmin::form('campaign',$id,$name['name'],$name['version'],true);
+            RecordNameAdmin::form('campaign',$id,$name['name'],$name['version'],true,$cursor);
             echo '<p>'.esc_html__('Stored content is independent of later newsletter edits. Audience candidates are reviewed separately.','yt-news').'</p>';
             echo '<p>'.esc_html__('Intended route (not configured or qualified)','yt-news').': <strong>'.esc_html(self::route($r['route_intent'])).'</strong></p>';
             self::artifact($r['artifact'],false);
-            $approved=$this->approval->status($id);
+            $approved=$this->approval->status($id,$cursor);
             $this->queue->screen($id,$approved);
-            $this->audience->screen($id);
-            if(is_string($_GET['snapshot']??null)){$this->approval->screen($r,$_GET['snapshot']);}
+            $this->audience->screen($id,$cursor);
+            if(is_string($_GET['snapshot']??null)){$this->approval->screen($r,$_GET['snapshot'],$cursor);}
             echo '</div>';return;
         }
         if(isset($_GET['draft'])){
@@ -171,8 +178,7 @@ final class CampaignAdmin
             echo '</select> <button class="button button-primary">'.esc_html__('Review newsletter','yt-news').'</button></form>';
         }else{echo '<p>'.esc_html__('No saved newsletters are available.','yt-news').'</p>';}
         echo '<h2>'.esc_html__('Private campaign drafts','yt-news').'</h2>';
-        $cursor=self::cursor($_GET);
-        $page=$cursor===false?false:$this->campaigns->page($cursor);
+        $page=$this->campaigns->page($cursor);
         if(!$page){self::back();echo '</div>';return;}
         $rows=$page['rows'];
         if(!$rows){echo '<p>'.esc_html__('Your prepared campaigns will appear here.','yt-news').'</p></div>';return;}
@@ -192,7 +198,7 @@ final class CampaignAdmin
             NewsletterAdmin::tableField($revision,(string)(int)$r['draft_revision']);
             NewsletterAdmin::tableField($route,self::route($r['route_intent']));
             NewsletterAdmin::tableField($saved,$r['created_at']);
-            echo '<td role="cell"><a class="button" href="'.esc_url(self::url(['campaign'=>$id])).'">'
+            echo '<td role="cell"><a class="button" href="'.esc_url(self::url(['campaign'=>$id]+$cursor)).'">'
                 .esc_html__('Review campaign draft','yt-news').'</a>';
             if(array_key_exists($id,$summaries)){RehearsalAdmin::summary($id,$summaries[$id]);}
             echo '</td></tr>';
@@ -210,9 +216,10 @@ final class CampaignAdmin
         }
         echo '</div>';
     }
-    private static function back(): void
+    private static function back(array $cursor=[],string $id=''): void
     {
-        echo '<p><a href="'.esc_url(self::url()).'">'.esc_html__('Back to campaigns','yt-news').'</a></p>';
+        $target=Campaigns::validId($id)?'#yt-news-campaign-'.$id:'';
+        echo '<p><a href="'.esc_url(self::url($cursor).$target).'">'.esc_html__('Back to campaigns','yt-news').'</a></p>';
     }
     /** Both reviews use the exact artifact; frozen review intentionally does not load mutable images. */
     private static function artifact(EmailArtifact $a,bool $liveImages): void

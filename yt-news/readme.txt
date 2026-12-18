@@ -1,12 +1,12 @@
 === YT News ===
-Version: 0.1.0-alpha.54
+Version: 0.1.0-alpha.55
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M03 · Shared campaign rehearsals
+M03 · Campaign rehearsal controls
 For isolated staging with synthetic data only. Back up the full site database
-and private keys before replacing alpha.53. Keep the existing plugin data and
+and private keys before replacing alpha.54. Keep the existing plugin data and
 leave outbound mail disabled. Use WordPress 7.0 and YOOtheme Pro 5.0.59.
 
 == Rename a newsletter or campaign ==
@@ -75,9 +75,11 @@ Queue the approved test audience. Each approved recipient has one position,
 even when several lists qualified. Adding subscribers later cannot expand it.
 
 At or after the approved time, select Simulate next batch. Refresh status to see
-when another batch can run. A batch checks up to 20 pending recipients. Limits
-are shared across campaigns, with at most 20 simulations in any 60 seconds and
-1,000 in an hour. Retries count against both limits. No mail is sent.
+when another batch can run. Each click checks at most the number on the button,
+even if capacity increases or more retries become due. A competing campaign
+can reduce this number. Refresh campaign pages left open during the upgrade
+before using the manual run button. The shared limit is 20 simulations per minute
+and 1,000 per hour. Retries count against both limits. No mail is sent.
 The original consent, purpose, address, suppression status and images are
 checked again. Excluded recipients do not come back into this queue.
 
@@ -122,12 +124,16 @@ The minute and hour limits still include manual runs and retries.
 On YT News > Campaigns, use Older campaigns and Newer campaigns to browse
 20 at a time. After queue setup, users with campaign control can see the
 status, remaining work (including retries) and a Rehearsal queue shortcut.
-The campaign screen also shows site totals for the last automatic check.
+Back to campaigns returns to the original row after review, renaming, audience
+selection, approval and queue actions. The campaign screen also shows site
+totals for the last automatic check.
 A blocked or interrupted check can leave some campaigns processed. Check
 their individual counts. The next check skips work already recorded.
 
-Replacing alpha.53 preserves existing queues and the current automatic setting.
-An earlier check has no totals until the new worker records its own result.
+Replacing alpha.54 preserves existing queues and the current automatic setting.
+On slower sites the worker can shorten a scan to reserve time for processing.
+A check that runs out of time during a read leaves those recipients pending.
+The next check continues through the other campaigns before returning to them.
 Traffic, hosting and WP-Cron configuration can delay checks. Use HTTPS. Check
 the last result and next planned check on the campaign page. A site change,
 missing event or loss of administrator rights can block processing. Review the

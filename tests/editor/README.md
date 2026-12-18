@@ -25,7 +25,8 @@ Use trusted plugin archives. Python assertions must be enabled. The isolated PHP
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.54.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.55.zip
+LIMIT_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.54.zip
 FAIR_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.53.zip
 RENAME_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.52.zip
 QUEUE_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.51.zip
@@ -60,12 +61,14 @@ python3 tests/editor/worker.py "$ZIP" "$QUEUE_PRIOR"
 python3 tests/editor/rename.py "$ZIP" "$RENAME_PRIOR"
 python3 tests/editor/fairness.py "$ZIP" "$FAIR_PRIOR"
 "$YT_NEWS_PHP" tests/editor/rehearsal-plan.php
+python3 tests/editor/manual-limit.py "$ZIP" "$LIMIT_PRIOR"
+python3 tests/editor/slow-worker.py "$ZIP"
 python3 tests/editor/queue-window.py "$ZIP"
 ```
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 86 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.54 first and alpha.53 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.55 first and alpha.54 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
 
 ## Interpretation
 
@@ -89,6 +92,8 @@ The [rename test](../../docs/M03-alpha.53-private-names.md) starts on alpha.52 w
 
 The [shared rehearsal tests](../../docs/M03-alpha.54-shared-rehearsals.md) check allocation with a fixed UTC clock. The fairness run upgrades an enabled alpha.53 site with an existing schedule. It exercises manual and automatic competition, suppression, stale totals, an interrupted second write and recovery. The window run prepares 21 one-recipient queues with identical creation times and checks both directions of pagination. Run it on its own so competing fixtures do not consume its 20-second worker budget. It prints local elapsed milliseconds, database query counts and peak PHP request memory.
 
+The [rehearsal control checks](../../docs/M03-alpha.55-rehearsal-controls.md) upgrade an active queue from alpha.54. The manual limit test opens a run form before a minute expires and submits it afterwards. It also checks the case where a competing campaign uses part of the available budget. The slow worker fixture injects time only inside its temporary cron process. It simulates a failed schedule replacement and verifies that a repair leaves pending jobs alone.
+
 ## Browser navigation regression
 
 Run `python3 tests/editor/navigation.py "$ZIP"` in the same disposable test environment with Python Playwright, Chromium and WebKit installed. Set YT_NEWS_CHROMIUM for a locally supplied Chromium executable. Playwright intercepts the fixture origin, serves local scripts and styles, forwards admin AJAX requests to the isolated PHP harness, and rejects external requests. The newsletter list return URL has a stand-in response. Browser login and upload of new files are outside this test.
@@ -96,3 +101,5 @@ Run `python3 tests/editor/navigation.py "$ZIP"` in the same disposable test envi
 The desktop run adds a new Image element, picks an existing local image via the real media dialog, enters alternative text, returns to the newsletter, saves, closes and reopens it. The WebKit run reopens the same record at 390 × 844 and taps the element's Back link. The regular website editor isolation check remains in roundtrip.py.
 
 Run `python3 tests/editor/rename-browser.py "$ZIP"` with the same environment. The rename check uses the plugin screens in a minimal shell with WordPress admin styles, desktop Chromium and touch WebKit at 390 × 844. The handler must return a local 303 after a save. The harness follows the verified location through an intercepted page refresh to keep the browser offline. The test reloads each screen to verify the saved name.
+
+Run `python3 tests/editor/queue-browser.py "$ZIP"` to follow a second-page queue shortcut, refresh status, rename the campaign from its review screen and return to the same list row on each browser. This reuses the isolated admin shell and request interception from the rename test.

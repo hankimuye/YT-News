@@ -11,6 +11,8 @@ final class RehearsalWorker
     private const OPTION = 'yt_news_rehearsal_worker';
     private const HEARTBEAT = 'yt_news_rehearsal_heartbeat';
     private const WINDOW = RehearsalLedger::BATCH;
+    private const BUDGET_NS = 20_000_000_000;
+    private const PLAN_NS = 10_000_000_000;
     private array $totals = ['campaigns'=>0, 'positions'=>0, 'attempts'=>0];
     private static ?self $active = null;
     private string $campaign = '';
@@ -129,18 +131,19 @@ final class RehearsalWorker
             if (!self::authorized($wpdb, $next) || !RehearsalQueue::canRun()
                 || !(new RehearsalStorage($wpdb))->ready() || !(new CampaignApprovalStorage($wpdb))->ready()) { return false; }
             // A damaged heartbeat without a valid revision cannot be superseded
-            // by a new settings ID. Clear it only during explicit schedule repair,
-            // after removing the old trigger and while holding the site lock.
+            // by a new settings ID. Keep it in place until both the trigger and
+            // new authorization are confirmed under the site lock.
             $beat = get_option(self::HEARTBEAT, false);
             $bad = self::heartbeat($beat, $next['revision']) === null;
             // Replace only this plugin's recurring event, including any duplicates.
             if (!is_int(wp_clear_scheduled_hook(self::HOOK, [], true))
-                || ($bad && (!self::owns($wpdb, $session) || !self::current($wpdb, self::HEARTBEAT, $beat)
-                    || !delete_option(self::HEARTBEAT) || !self::current($wpdb, self::HEARTBEAT, false)))
                 || wp_schedule_event(time()+60, self::INTERVAL, self::HOOK, [], true) !== true
                 || self::event() === null || !self::owns($wpdb, $session)
                 || !self::current($wpdb, self::OPTION, $raw) || !self::authorized($wpdb, $next)
-                || !self::persist($wpdb, self::OPTION, $next)) {
+                || !self::persist($wpdb, self::OPTION, $next)
+                || ($bad && (!self::owns($wpdb, $session) || self::event() === null
+                    || !self::current($wpdb, self::HEARTBEAT, $beat) || !delete_option(self::HEARTBEAT)
+                    || !self::current($wpdb, self::HEARTBEAT, false)))) {
                 if (self::owns($wpdb, $session)) { wp_clear_scheduled_hook(self::HOOK, [], true); }
                 return false;
             }
@@ -223,7 +226,7 @@ final class RehearsalWorker
     public function permits(string $campaign): bool
     {
         return self::$active === $this && $campaign !== '' && $campaign === $this->campaign
-            && wp_doing_cron() && doing_action(self::HOOK) && hrtime(true)-$this->start < 20_000_000_000
+            && wp_doing_cron() && doing_action(self::HOOK) && hrtime(true)-$this->start < self::BUDGET_NS
             && self::owns($this->db, $this->session) && self::current($this->db, self::OPTION, $this->settings)
             && self::authorized($this->db, $this->settings);
     }
@@ -264,9 +267,9 @@ final class RehearsalWorker
         $now = gmdate('Y-m-d H:i:s');
         $demand = $versions = [];
         $lastScanned = $cursor;
-        foreach (array_slice($rows, 0, self::WINDOW) as $row) {
+        foreach (array_slice($rows, 0, self::WINDOW) as $index=>$row) {
             $id = $row['campaign_id'];
-            if (!Campaigns::validId($id) || hrtime(true)-$this->start >= 20_000_000_000) { return 'blocked'; }
+            if (!Campaigns::validId($id) || hrtime(true)-$this->start >= self::BUDGET_NS) { return 'blocked'; }
             $this->campaign = $lastScanned = $id;
             $need = $queue->demand($id, (int) $row['generation'], $now, $this);
             if (is_array($need)) {
@@ -277,6 +280,16 @@ final class RehearsalWorker
             } elseif ($need !== 'conflict') {
                 // A held campaign has no claim on another campaign's slots.
                 $state = 'blocked';
+            }
+            // Reserve the second half of a slow pass for the shares already
+            // identified. A single read can exhaust even the hard budget.
+            // In that case move on next minute without committing any work.
+            $elapsed = hrtime(true)-$this->start;
+            if ($elapsed >= self::BUDGET_NS) { $cursor = $lastScanned; return 'blocked'; }
+            if ($elapsed >= self::PLAN_NS && $index+1 < count($rows)) {
+                $more = true;
+                if ($state !== 'blocked') { $state = 'scanning'; }
+                break;
             }
         }
         if (!$demand) { $cursor = $lastScanned; return $state; }

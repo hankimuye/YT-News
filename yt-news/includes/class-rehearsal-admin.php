@@ -20,7 +20,9 @@ final class RehearsalAdmin
 
     private static function url(string $campaign): string
     {
-        return add_query_arg(['page'=>CampaignAdmin::SLUG, 'campaign'=>$campaign], admin_url('admin.php')) . '#yt-news-queue';
+        $source = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? $_POST : $_GET;
+        $cursor = CampaignAdmin::cursor($source) ?: [];
+        return add_query_arg(['page'=>CampaignAdmin::SLUG, 'campaign'=>$campaign] + $cursor, admin_url('admin.php')) . '#yt-news-queue';
     }
 
     private static function field(string $key): string
@@ -29,14 +31,17 @@ final class RehearsalAdmin
         return is_string($value) && strlen($value) <= 64 ? wp_unslash($value) : '';
     }
 
-    private static function nonce(string $campaign, string $operation, int $generation, string $request): string
+    private static function nonce(string $campaign, string $operation, int $generation, string $request,
+        ?int $limit, array $cursor): string
     {
-        return implode('|', [self::ACTION, get_current_user_id(), $campaign, $operation, $generation, $request]);
+        $scope = implode('|', [self::ACTION, get_current_user_id(), $campaign, $operation, $generation, $request]);
+        if ($limit !== null) { $scope .= '|limit=' . $limit; }
+        return CampaignAdmin::scope($scope, $cursor);
     }
 
-    private static function workerNonce(string $campaign, string $operation, string $revision): string
+    private static function workerNonce(string $campaign, string $operation, string $revision, array $cursor): string
     {
-        return implode('|', [self::WORKER, get_current_user_id(), $campaign, $operation, $revision]);
+        return CampaignAdmin::scope(implode('|', [self::WORKER, get_current_user_id(), $campaign, $operation, $revision]), $cursor);
     }
 
     private static function fail(string $message, int $status, string $campaign = ''): never
@@ -55,10 +60,11 @@ final class RehearsalAdmin
         $campaign = self::field('campaign');
         $operation = self::field('operation');
         $revision = self::field('revision');
+        $cursor = CampaignAdmin::cursor($_POST);
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || self::field('action') !== self::WORKER
             || !Campaigns::validId($campaign) || !in_array($operation, ['enable','disable'], true)
             || ($revision !== 'none' && !Campaigns::validId($revision)) || !RehearsalWorker::canManage()
-            || !wp_verify_nonce(self::field('_wpnonce'), self::workerNonce($campaign, $operation, $revision))) {
+            || $cursor === false || !wp_verify_nonce(self::field('_wpnonce'), self::workerNonce($campaign, $operation, $revision, $cursor))) {
             self::fail(__('Permission denied.', 'yt-news'), 403);
         }
         if ($operation === 'enable' && self::field('ack') !== 'yes') {
@@ -83,12 +89,26 @@ final class RehearsalAdmin
         $operation = self::field('operation');
         $request = self::field('request_id');
         $generation = self::field('generation');
+        $cursor = CampaignAdmin::cursor($_POST);
+        // A newer rate window or a newly due retry can reduce the wait, but
+        // may never increase the number the operator agreed to check.
+        $limit = null;
+        if ($operation === 'run') {
+            $raw = self::field('limit');
+            $limit = (int) $raw;
+            if ((string) $limit !== $raw || $limit < 1 || $limit > RehearsalLedger::BATCH) {
+                self::fail(__('Permission denied.', 'yt-news'), 403);
+            }
+        } elseif (array_key_exists('limit', $_POST)) {
+            self::fail(__('Permission denied.', 'yt-news'), 403);
+        }
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || self::field('action') !== self::ACTION
             || !Campaigns::validId($campaign) || !Campaigns::validId($request)
             || !in_array($operation, self::OPERATIONS, true) || (int)$generation < 0 || (string)(int)$generation !== $generation
             || !RehearsalQueue::allowed() || ($operation === 'init' && !Access::can(Access::SETUP))
             || (in_array($operation, ['run','drill'], true) && !RehearsalQueue::canRun())
-            || !wp_verify_nonce(self::field('_wpnonce'), self::nonce($campaign, $operation, (int)$generation, $request))) {
+            || $cursor === false || !wp_verify_nonce(self::field('_wpnonce'),
+                self::nonce($campaign, $operation, (int)$generation, $request, $limit, $cursor))) {
             self::fail(__('Permission denied.', 'yt-news'), 403);
         }
         if ($operation === 'drill' && self::field('ack') !== 'yes') {
@@ -102,7 +122,7 @@ final class RehearsalAdmin
                 self::fail(__('Rehearsal queue storage is unavailable.', 'yt-news'), 422, $campaign);
             }
         } else {
-            $result = $this->queue->apply($campaign, $operation, (int)$generation, $request);
+            $result = $this->queue->apply($campaign, $operation, (int)$generation, $request, $limit ?? RehearsalLedger::BATCH);
             if (!in_array($result, ['ok','replay'], true)) {
                 self::fail(match ($result) {
                     'rate' => __('The site reached its rehearsal limit. Wait for capacity before running another batch.', 'yt-news'),
@@ -125,14 +145,17 @@ final class RehearsalAdmin
         }
     }
 
-    private static function form(string $campaign, string $operation, int $generation, string $label): void
+    private static function form(string $campaign, string $operation, int $generation, string $label, ?int $limit = null): void
     {
         $request = wp_generate_uuid4();
-        self::openForm('yt-news-queue-' . $operation, [
+        $cursor = CampaignAdmin::cursor($_GET) ?: [];
+        $fields = [
             'action'=>self::ACTION, 'campaign'=>$campaign, 'operation'=>$operation,
             'generation'=>(string)$generation, 'request_id'=>$request,
-            '_wpnonce'=>wp_create_nonce(self::nonce($campaign, $operation, $generation, $request)),
-        ]);
+            '_wpnonce'=>wp_create_nonce(self::nonce($campaign, $operation, $generation, $request, $limit, $cursor)),
+        ] + $cursor;
+        if ($limit !== null) { $fields['limit'] = (string) $limit; }
+        self::openForm('yt-news-queue-' . $operation, $fields);
         $ack = match ($operation) {
             'drill' => __('Use the failure drill for this campaign. This choice is permanent.', 'yt-news'),
             'resume' => __('I reviewed the approved time and the remaining work.', 'yt-news'),
@@ -148,10 +171,11 @@ final class RehearsalAdmin
 
     private static function workerForm(string $campaign, string $revision, string $operation, string $label): void
     {
+        $cursor = CampaignAdmin::cursor($_GET) ?: [];
         self::openForm('yt-news-worker-' . $operation, [
             'action'=>self::WORKER, 'campaign'=>$campaign, 'operation'=>$operation, 'revision'=>$revision,
-            '_wpnonce'=>wp_create_nonce(self::workerNonce($campaign, $operation, $revision)),
-        ]);
+            '_wpnonce'=>wp_create_nonce(self::workerNonce($campaign, $operation, $revision, $cursor)),
+        ] + $cursor);
         if ($operation === 'enable') {
             echo '<p><label><input type="checkbox" name="ack" required value="yes"> '
                 . esc_html__('Automatically process all current and future queued test campaigns on this site.', 'yt-news') . '</label></p>';
@@ -319,7 +343,7 @@ final class RehearsalAdmin
         if ($ready) {
             if ($status['capacity'] && $status['due_count'] && RehearsalQueue::canRun()) {
                 $limit = min($status['capacity'], $status['due_count']);
-                self::form($campaign, 'run', $generation, sprintf(__('Simulate next batch (up to %d)', 'yt-news'), $limit));
+                self::form($campaign, 'run', $generation, sprintf(__('Simulate next batch (up to %d)', 'yt-news'), $limit), $limit);
             }
             self::form($campaign, 'pause', $generation, __('Pause rehearsal', 'yt-news'));
         } elseif ($status['available']) {

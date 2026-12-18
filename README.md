@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and campaign rehearsals.
 
-**0.1.0-alpha.54 is for isolated staging.** After approval you can queue the test audience, run a batch manually, pause, resume or stop. Administrators can opt in to automatic processing of all queued test campaigns. Email delivery remains disabled. Use fictional addresses ending in `.invalid` and keep outbound mail disabled.
+**0.1.0-alpha.55 is for isolated staging.** After approval you can queue the test audience, run a batch manually, pause, resume or stop. Administrators can opt in to automatic processing of all queued test campaigns. Email delivery remains disabled. Use fictional addresses ending in `.invalid` and keep outbound mail disabled.
 
 ## Rename a newsletter or campaign
 
@@ -17,10 +17,10 @@ Readers see the email subject. To edit it on a newsletter, use **Preview email �
 3. Save a newsletter, review its email output and create a private draft in **YT News → Campaigns**.
 4. Choose a list with a published notice and at least one test subscriber with confirmed local consent or reviewed legacy evidence. Review the totals and save the audience.
 5. Open the saved audience, initialize rehearsal approval storage once as an administrator, review the time and approve the rehearsal. Reopen the campaign to check the recorded decision.
-6. Choose **Initialize rehearsal queue storage** once as an administrator and then **Queue the approved test audience**. At the approved time choose **Simulate next batch**. Each batch covers at most 20 pending test recipients.
+6. Choose **Initialize rehearsal queue storage** once as an administrator and then **Queue the approved test audience**. At the approved time choose **Simulate next batch**. The number shown on the button is the maximum that click can check, even if you leave the page open. Refresh before using a run button from an earlier plugin version.
 7. Review the pending, simulated, excluded and cancelled counts. The site shares a rolling limit of 20 simulations per minute and 1,000 per hour. When the limit is reached, refresh at the indicated UTC time. Pause keeps the remaining work. Stop cancels it permanently.
 
-After queue setup, users with campaign control see the queue status and remaining count under **YT News → Campaigns**. Use **Older campaigns** to reach earlier work. **Rehearsal queue** opens that campaign’s totals and controls. The automatic section reports site-wide totals for the last check, including any exclusions.
+After queue setup, users with campaign control see the queue status and remaining count under **YT News → Campaigns**. Use **Older campaigns** to reach earlier work. **Rehearsal queue** opens that campaign’s totals and controls. **Back to campaigns** takes you to the original row, including after a rename, audience review or queue action. The automatic section reports site-wide totals for the last check, including any exclusions.
 
 ### Automatically rehearse or test failures
 
@@ -39,6 +39,7 @@ For a new approved campaign, **Optional failure drill** lets an operator rehears
 - [Automatic rehearsals, retries and verification](docs/M03-alpha.52-automatic-rehearsals.md)
 - [Private newsletter and campaign names](docs/M03-alpha.53-private-names.md)
 - [Shared rehearsal batches and campaign navigation](docs/M03-alpha.54-shared-rehearsals.md)
+- [Manual batch limits, campaign navigation and scheduler recovery](docs/M03-alpha.55-rehearsal-controls.md)
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 
