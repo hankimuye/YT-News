@@ -121,8 +121,48 @@ final class Recovery
             return $done?$total:$this->error('reset_uncertain');
         }finally{if($started&&!$done){$this->db->query('ROLLBACK');}$markers->release();$this->db->suppress_errors($p);}
     }
+    /** Read-only plan or separately confirmed execution, available only to an offline CLI operator. */
+    public function retirement(?string $confirmation=null,bool $backup=false,bool $offline=false,bool $retain_key=false) {
+        if(!defined('WP_CLI')||!WP_CLI||!in_array(wp_get_environment_type(),['local','staging'],true)||!$this->allowed()||Foundation::retired()||!ExpiryMaintenance::quiescent()){
+            return $this->error('retirement_unavailable');
+        }
+        $execute=$confirmation!==null;
+        if($execute&&(!defined('YT_NEWS_ALLOW_TEST_RETIREMENT')||YT_NEWS_ALLOW_TEST_RETIREMENT!==true||!$backup||!$offline||!$retain_key||!preg_match('/^[a-f0-9]{64}$/D',$confirmation))){
+            return $this->error('retirement_confirmation');
+        }
+        $p=$this->db->suppress_errors(true);$markers=new SuppressionKeys($this->db);$started=false;$done=false;
+        try{
+            if(!$markers->acquire()){return $this->error('retirement_busy');}
+            if($this->db->query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ')===false||$this->db->query('START TRANSACTION WITH CONSISTENT SNAPSHOT'.($execute?'':', READ ONLY'))===false){return $this->error('retirement_storage');}
+            $started=true;
+            $s=$this->snapshot();if(is_wp_error($s)){return $s;}
+            $inventory=Retirement::inventory($this->db);
+            $plan=$inventory!==null?Retirement::plan($this->db,$s,$inventory):null;
+            if($plan===null){return $this->error('retirement_ineligible');}
+            if(!$execute){return $plan;}
+            if(!hash_equals($plan['confirmation'],$confirmation)){return $this->error('retirement_changed');}
+            $total=Retirement::apply($this->db,$plan,$inventory);
+            if($total===null){return $this->error('retirement_storage');}
+            $done=$this->db->query('COMMIT')!==false;
+            return $done?['removed_rows'=>$total,'retired'=>true,'private_key'=>$plan['private_key']]:$this->error('retirement_uncertain');
+        }finally{
+            if($started&&!$done){$this->db->query('ROLLBACK');}
+            if($started&&$execute){Retirement::clear_cache();}
+            $markers->release();$this->db->suppress_errors($p);
+        }
+    }
     public function register_cli(): void {
         if(!defined('WP_CLI')||!WP_CLI){return;}
+        \WP_CLI::add_command('yt-news retirement-plan',function ():void{
+            $r=$this->retirement();if(is_wp_error($r)){\WP_CLI::error($r->get_error_code());}
+            \WP_CLI::line(wp_json_encode($r,JSON_PRETTY_PRINT));
+        });
+        \WP_CLI::add_command('yt-news retire-fixtures',function(array $args,array $assoc):void{
+            if($args||!is_string($assoc['confirmation']??null)||($assoc['backup-confirmed']??'')!=='yes'||($assoc['offline-confirmed']??'')!=='yes'||($assoc['retain-key-confirmed']??'')!=='yes'){\WP_CLI::error('Separate retirement approval, plan, verified backup, offline isolation and protected key retention required.');}
+            $r=$this->retirement($assoc['confirmation'],true,true,true);
+            if(is_wp_error($r)){\WP_CLI::error($r->get_error_code());}
+            \WP_CLI::line(wp_json_encode($r,JSON_PRETTY_PRINT));
+        },['synopsis'=>'--confirmation=<hex> --backup-confirmed=<yes> --offline-confirmed=<yes> --retain-key-confirmed=<yes>']);
         \WP_CLI::add_command('yt-news checkpoint',function ():void{
             $r=$this->checkpoint();if(is_wp_error($r)){\WP_CLI::error($r->get_error_code());}
             \WP_CLI::line(wp_json_encode($r,JSON_PRETTY_PRINT));
