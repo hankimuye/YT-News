@@ -1,5 +1,5 @@
 === YT News ===
-Version: 0.1.0-alpha.32
+Version: 0.1.0-alpha.33
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
@@ -9,7 +9,7 @@ Install only on owner-confirmed isolated staging with recovery snapshot; no real
 No mailer, queue, public enrollment, actual consent, Forms4YT modification or YOOtheme code.
 Existing list and subscriber records are preserved; never reset their storage.
 
-1. Replace alpha.31 via WordPress ZIP upload. Confirm original lists/subscribers remain.
+1. Replace alpha.32 via WordPress ZIP upload. Confirm original lists/subscribers remain.
 2. YT News > Consent & Import > Initialize consent-purpose storage only if uninitialized. If not ready, report the diagnostic; no automatic recovery.
 3. Select an active list. The notice field is prefilled for new lists; edit as required, then save a synthetic plain-text notice, controller name and language.
 4. Save the same notice again: version unchanged. Change the notice: version increases. Read-only history shows the original version.
@@ -74,3 +74,5 @@ Alpha.30: Privacy > Retention hold provides an explicit site-local preservation 
 Alpha.31: Individual subscriber retention holds in Subscribers > Manage subscriber > Privacy > Open privacy requests. Administrator-only, nonce, explicit acknowledgement, current registry revision. One bounded non-autoloaded option stores up to 1000 opaque active IDs, no addresses or reason text. Held profiles excluded from unused cleanup previews and transaction recheck; direct erasure rejected under marker lock. Release removes the ID from the active set and deletes no subscriber data. Journal retention governed by site-wide hold (journal has no subscriber links). Expired authorizations, suppression and non-removal administration unaffected. No full legal-hold enforcement, hold-change audit history or backup/downgrade protection.
 
 Alpha.32: Site and individual hold changes now require initialized privacy journal and InnoDB WordPress options storage; write only the two plugin-owned options and append a redacted hold-change event in one marker-serialized transaction. Failure rolls back; uncertain commit requires review. Activity shows operation and UTC date, not subscriber identity. General 10,000-event admission limit is unchanged; hold events have a separate 12,000 total ceiling with reserved capacity for all active hold releases. No historical reconstruction, automatic release, real data or full legal hold/restore qualification.
+
+Alpha.33: Diagnostics > Generate recovery checkpoint produces a bounded site-bound keyed checksum of known ready plugin tables and configuration/hold/protection state, with aggregate counts only. Save privately before a quiescent backup and compare after isolated restore using same site identity/salts. Not a backup or full restore proof. Optional offline WP-CLI fixture reset requires an administrator user, staging/local environment, explicit YT_NEWS_ALLOW_TEST_RESET=true constant, exact current checkpoint, --backup-confirmed=yes and --offline-confirmed=yes. Refuses any non-unverified or non-synthetic subscriber or active hold, unknown/partial storage or changed checkpoint. Deletes only eight listed fixture stores in one transaction with a redacted reset audit event, retains request protection, privacy journal, schema/hold options and key. No full retirement purge of suppression, options or external keys; no actual reset performed. Never run on a live or concurrently accessible installation.
