@@ -10,7 +10,8 @@ final class RehearsalWorker
     private const INTERVAL = 'yt_news_rehearsal_minute';
     private const OPTION = 'yt_news_rehearsal_worker';
     private const HEARTBEAT = 'yt_news_rehearsal_heartbeat';
-    private const WINDOW = 20;
+    private const WINDOW = RehearsalLedger::BATCH;
+    private array $totals = ['campaigns'=>0, 'positions'=>0, 'attempts'=>0];
     private static ?self $active = null;
     private string $campaign = '';
 
@@ -127,8 +128,15 @@ final class RehearsalWorker
             }
             if (!self::authorized($wpdb, $next) || !RehearsalQueue::canRun()
                 || !(new RehearsalStorage($wpdb))->ready() || !(new CampaignApprovalStorage($wpdb))->ready()) { return false; }
+            // A damaged heartbeat without a valid revision cannot be superseded
+            // by a new settings ID. Clear it only during explicit schedule repair,
+            // after removing the old trigger and while holding the site lock.
+            $beat = get_option(self::HEARTBEAT, false);
+            $bad = self::heartbeat($beat, $next['revision']) === null;
             // Replace only this plugin's recurring event, including any duplicates.
             if (!is_int(wp_clear_scheduled_hook(self::HOOK, [], true))
+                || ($bad && (!self::owns($wpdb, $session) || !self::current($wpdb, self::HEARTBEAT, $beat)
+                    || !delete_option(self::HEARTBEAT) || !self::current($wpdb, self::HEARTBEAT, false)))
                 || wp_schedule_event(time()+60, self::INTERVAL, self::HOOK, [], true) !== true
                 || self::event() === null || !self::owns($wpdb, $session)
                 || !self::current($wpdb, self::OPTION, $raw) || !self::authorized($wpdb, $next)
@@ -165,14 +173,26 @@ final class RehearsalWorker
 
     private static function heartbeat(mixed $raw, string $revision): ?array
     {
-        if ($raw === false || (is_array($raw) && ($raw['revision'] ?? null) !== $revision)) {
+        if ($raw === false || (is_array($raw) && is_string($raw['revision'] ?? null)
+            && Campaigns::validId($raw['revision']) && $raw['revision'] !== $revision)) {
             return ['revision'=>$revision, 'last'=>null, 'campaign'=>'', 'result'=>'none'];
         }
-        if (!is_array($raw) || !is_string($raw['campaign'] ?? null)
+        if (!is_array($raw) || ($raw['revision'] ?? null) !== $revision || !is_string($raw['campaign'] ?? null)
             || ($raw['campaign'] !== '' && !Campaigns::validId($raw['campaign']))
             || !in_array($raw['result'] ?? null, ['idle','processed','blocked','rate','waiting','scanning'], true)
             || !is_string($raw['last'] ?? null)
             || !preg_match('/\A[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}\z/', $raw['last'])) { return null; }
+        // Earlier versions and an interrupted claim have no aggregate counts.
+        $keys = ['revision','last','campaign','result'];
+        if (array_keys($raw) !== $keys) {
+            if (array_keys($raw) !== [...$keys,'campaigns','positions','attempts']
+                || !is_int($raw['campaigns']) || !is_int($raw['positions']) || !is_int($raw['attempts'])
+                || $raw['positions'] > RehearsalLedger::BATCH || $raw['campaigns'] < 0 || $raw['attempts'] < 0
+                || $raw['campaigns'] > $raw['positions'] || $raw['attempts'] > $raw['positions']
+                || ($raw['campaigns'] === 0) !== ($raw['positions'] === 0)
+                || ($raw['result'] === 'processed') !== ($raw['positions'] > 0)
+                || $raw['result'] === 'blocked') { return null; }
+        }
         $at = \DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $raw['last'], new \DateTimeZone('UTC'));
         return $at && $at->format('Y-m-d H:i:s') === $raw['last'] ? $raw : null;
     }
@@ -191,7 +211,10 @@ final class RehearsalWorker
         $activity = $last ? strtotime($last . ' UTC') : ($settings['since'] ?? 0);
         $healthy = $settings !== null && (!$enabled ? !$event : ($beat && self::authorized($wpdb, $settings)
             && $event && $event >= time()-300 && $activity <= time() && $activity >= time()-300 && $result !== 'blocked'));
-        return compact('enabled','revision','next','last','result','healthy');
+        return compact('enabled','revision','next','last','result','healthy') + [
+            'campaigns'=>$beat['campaigns'] ?? null, 'positions'=>$beat['positions'] ?? null,
+            'attempts'=>$beat['attempts'] ?? null,
+        ];
     }
 
     public function operator(): int { return $this->settings['actor']; }
@@ -236,23 +259,51 @@ final class RehearsalWorker
         $campaigns = new Campaigns($db, $foundation);
         $audience = new CampaignAudience($db, $foundation, $campaigns);
         $queue = new RehearsalQueue($db, $campaigns, $audience, new CampaignApprovals($db, $campaigns, $audience));
-        $state = count($rows) > self::WINDOW ? 'scanning' : 'idle';
+        $more = count($rows) > self::WINDOW;
+        $state = $more ? 'scanning' : 'idle';
+        $now = gmdate('Y-m-d H:i:s');
+        $demand = $versions = [];
+        $lastScanned = $cursor;
         foreach (array_slice($rows, 0, self::WINDOW) as $row) {
-            if (!Campaigns::validId($row['campaign_id']) || hrtime(true)-$this->start >= 20_000_000_000) { return 'blocked'; }
-            $this->campaign = $cursor = $row['campaign_id'];
-            $result = $queue->opportunity($cursor, (int) $row['generation'], $this);
-            if ($result === 'ok') { return 'processed'; }
-            if ($result === 'rate') { return 'rate'; }
-            if ($result === 'conflict') { continue; }
-            if ($result === 'early' || $result === 'waiting') {
+            $id = $row['campaign_id'];
+            if (!Campaigns::validId($id) || hrtime(true)-$this->start >= 20_000_000_000) { return 'blocked'; }
+            $this->campaign = $lastScanned = $id;
+            $need = $queue->demand($id, (int) $row['generation'], $now, $this);
+            if (is_array($need)) {
+                $demand[$id] = $need;
+                $versions[$id] = (int) $row['generation'];
+            } elseif ($need === 'early' || $need === 'waiting') {
                 if ($state === 'idle') { $state = 'waiting'; }
-                continue;
+            } elseif ($need !== 'conflict') {
+                // A held campaign has no claim on another campaign's slots.
+                $state = 'blocked';
             }
-            if ($result === 'stale') { $state = 'blocked'; continue; }
-            // On ambiguous storage failure, never start another batch in this opportunity.
-            return 'blocked';
         }
-        return $state;
+        if (!$demand) { $cursor = $lastScanned; return $state; }
+        $capacity = $queue->remaining($this->campaign, $now, $this);
+        if ($capacity === null) { return 'blocked'; }
+        if ($capacity === 0) { return 'rate'; }
+        $plan = RehearsalLedger::plan($demand, $capacity);
+        if (!$plan) { return 'blocked'; }
+
+        // Each share commits separately. A manual operation may change the
+        // generation or reduce capacity after planning. Never grow a share.
+        foreach ($plan['shares'] as $id=>$limit) {
+            $this->campaign = $id;
+            $result = $queue->opportunity($id, $versions[$id], $this, $limit);
+            if ($result === 'rate') { return $this->totals['campaigns'] ? 'processed' : 'rate'; }
+            $cursor = $id;
+            if ($result === 'conflict') { continue; }
+            if ($result === 'stale' || $result === 'held') { $state = 'blocked'; continue; }
+            if (!is_array($result)) { return 'blocked'; }
+            $this->totals['campaigns']++;
+            $this->totals['positions'] += $result['positions'];
+            $this->totals['attempts'] += $result['attempts'];
+        }
+        // Advance across a window of terminal records, even when only one
+        // active campaign was found. For a full cycle, rotate the extra slot.
+        $cursor = $more && count($plan['shares']) === count($demand) ? $lastScanned : $plan['last'];
+        return $this->totals['campaigns'] ? 'processed' : $state;
     }
 
     public static function run(): void
@@ -279,6 +330,7 @@ final class RehearsalWorker
             self::$active = new self($wpdb, $settings, $session, $start);
             $beat['result'] = self::$active->process($cursor);
             $beat['campaign'] = $cursor;
+            if ($beat['result'] !== 'blocked') { $beat += self::$active->totals; }
             if (self::owns($wpdb, $session) && self::current($wpdb, self::OPTION, $settings)) {
                 self::persist($wpdb, self::HEARTBEAT, $beat);
             }

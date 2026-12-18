@@ -359,6 +359,12 @@ def shutdown(site, ids, stale):
     tick(site)
     check(journal(site)==before, 'Malformed heartbeat cannot start a batch')
     check(run(site,r"""
+        update_option('yt_news_rehearsal_heartbeat',['unknown'=>true],false);
+        echo json_encode(!\YTNews\RehearsalWorker::report()['healthy']);
+    """), 'A heartbeat without a revision requires repair')
+    check(submit(site,settings(site,cid)['enable']).status==303 and report(site)['healthy']
+          and journal(site)==before, 'Explicit repair clears an unreadable heartbeat without processing jobs')
+    check(run(site,r"""
         echo json_encode(wp_clear_scheduled_hook(\YTNews\RehearsalWorker::HOOK,[],true)===1);
     """), 'Remove the dedicated event to reproduce a missed schedule')
     missing = tick(site)
@@ -410,7 +416,7 @@ def main():
         old_queues(site,ids)
         rows = journal(site)
         replace_existing(site,sys.argv[1])
-        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.53' and journal(site)==rows,
+        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.54' and journal(site)==rows,
               'In-place upgrade leaves alpha.51 history byte-identical')
         check(cron_hooks(site)==hooks and decisions(site)==prior, 'Upgrade creates no event and changes no approval')
         site.now = run(site,'echo json_encode(time()+90);')

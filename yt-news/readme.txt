@@ -1,12 +1,12 @@
 === YT News ===
-Version: 0.1.0-alpha.53
+Version: 0.1.0-alpha.54
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M03 · Newsletter and campaign names
+M03 · Shared campaign rehearsals
 For isolated staging with synthetic data only. Back up the full site database
-and private keys before replacing alpha.52. Keep the existing plugin data and
+and private keys before replacing alpha.53. Keep the existing plugin data and
 leave outbound mail disabled. Use WordPress 7.0 and YOOtheme Pro 5.0.59.
 
 == Rename a newsletter or campaign ==
@@ -113,7 +113,21 @@ queue setup, confirm the site-wide scope and select Turn on automatic rehearsals
 This affects all current and future queued test campaigns on this site. It adds
 one WP-Cron event. Approving an audience alone does not queue it.
 
-WP-Cron normally checks every minute. Each check can process one due batch.
+WP-Cron normally checks every minute. Each check looks at up to 20 campaign
+histories and shares up to 20 recipient checks among the campaigns due in that
+group. Older work gets the first turn. Small campaigns release spare places
+to larger ones. An excluded recipient uses one check and no simulated attempt.
+The minute and hour limits still include manual runs and retries.
+
+On YT News > Campaigns, use Older campaigns and Newer campaigns to browse
+20 at a time. After queue setup, users with campaign control can see the
+status, remaining work (including retries) and a Rehearsal queue shortcut.
+The campaign screen also shows site totals for the last automatic check.
+A blocked or interrupted check can leave some campaigns processed. Check
+their individual counts. The next check skips work already recorded.
+
+Replacing alpha.53 preserves existing queues and the current automatic setting.
+An earlier check has no totals until the new worker records its own result.
 Traffic, hosting and WP-Cron configuration can delay checks. Use HTTPS. Check
 the last result and next planned check on the campaign page. A site change,
 missing event or loss of administrator rights can block processing. Review the

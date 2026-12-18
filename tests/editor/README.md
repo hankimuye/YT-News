@@ -25,7 +25,8 @@ Use trusted plugin archives. Python assertions must be enabled. The isolated PHP
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.53.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.54.zip
+FAIR_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.53.zip
 RENAME_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.52.zip
 QUEUE_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.51.zip
 APPROVAL_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.50.zip
@@ -57,11 +58,14 @@ python3 tests/editor/rehearsal.py "$ZIP" "$APPROVAL_PRIOR"
 "$YT_NEWS_PHP" tests/editor/rehearsal-outcomes.php
 python3 tests/editor/worker.py "$ZIP" "$QUEUE_PRIOR"
 python3 tests/editor/rename.py "$ZIP" "$RENAME_PRIOR"
+python3 tests/editor/fairness.py "$ZIP" "$FAIR_PRIOR"
+"$YT_NEWS_PHP" tests/editor/rehearsal-plan.php
+python3 tests/editor/queue-window.py "$ZIP"
 ```
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 86 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.53 first and alpha.52 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.54 first and alpha.53 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
 
 ## Interpretation
 
@@ -82,6 +86,8 @@ M03d uses alpha.50 to approve eight synthetic campaigns before upgrading. The Wo
 M03e first stages queues under alpha.51, then exercises automatic rehearsals on the candidate. The worker test uses a fixture clock defined in isolated PHP requests and invokes the real WordPress hooks with no logged-in account. It leaves WordPress core and the host clock unchanged. The harness disables outbound mail and external HTTP. The test does not depend on real visitor traffic or start a system scheduler. See [automatic rehearsals](../../docs/M03-alpha.52-automatic-rehearsals.md).
 
 The [rename test](../../docs/M03-alpha.53-private-names.md) starts on alpha.52 with identical draft titles, campaign subjects and an approved rehearsal queue. It verifies that renaming only changes the chosen internal name. It covers separate grants, stale submissions, malformed input and a deliberately damaged name in the disposable database.
+
+The [shared rehearsal tests](../../docs/M03-alpha.54-shared-rehearsals.md) check allocation with a fixed UTC clock. The fairness run upgrades an enabled alpha.53 site with an existing schedule. It exercises manual and automatic competition, suppression, stale totals, an interrupted second write and recovery. The window run prepares 21 one-recipient queues with identical creation times and checks both directions of pagination. Run it on its own so competing fixtures do not consume its 20-second worker budget. It prints local elapsed milliseconds, database query counts and peak PHP request memory.
 
 ## Browser navigation regression
 

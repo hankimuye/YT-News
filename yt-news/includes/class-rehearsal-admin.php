@@ -162,7 +162,8 @@ final class RehearsalAdmin
     private static function schedule(string $campaign, array $report): void
     {
         echo '<hr><h3>' . esc_html__('Automatic rehearsals across this site', 'yt-news') . '</h3><p>'
-            . esc_html__('WP-Cron checks for due batches about once a minute. Site traffic and hosting can delay a check.', 'yt-news') . '</p>';
+            . esc_html__('WP-Cron checks for due batches about once a minute. Site traffic and hosting can delay a check.', 'yt-news') . ' '
+            . esc_html__('Due campaigns share a limit of 20 recipient checks per run. No email is sent.', 'yt-news') . '</p>';
         if ($report['enabled'] && !$report['healthy']) {
             echo '<p><strong>' . esc_html__('Automatic processing needs attention. Check WP-Cron and the permissions of the administrator who enabled it.', 'yt-news') . '</strong></p>';
         }
@@ -177,6 +178,15 @@ final class RehearsalAdmin
                 default => __('Unavailable', 'yt-news'),
             };
             echo '<p>' . esc_html__('Last check', 'yt-news') . ' ' . esc_html($report['last']) . ' UTC · ' . esc_html($result) . '</p>';
+            if (isset($report['campaigns'], $report['positions'], $report['attempts'])) {
+                echo '<p>' . sprintf(
+                    esc_html__('Campaigns processed · %1$d · Recipients checked · %2$d · Simulated attempts · %3$d', 'yt-news'),
+                    $report['campaigns'], $report['positions'], $report['attempts']
+                ) . '</p>';
+                if ($report['positions'] > $report['attempts']) {
+                    echo '<p class="description">' . esc_html__('Checked recipients include those excluded before simulation.', 'yt-news') . '</p>';
+                }
+            }
         }
         if ($report['enabled'] && $report['next']) {
             echo '<p>' . esc_html__('Next scheduled check', 'yt-news') . ' ' . esc_html($report['next']) . ' UTC</p>';
@@ -228,9 +238,29 @@ final class RehearsalAdmin
         echo '</section>';
     }
 
-    private static function progress(string $campaign, array $status): void
+    /** Only expose queue information to campaign controllers. Read the visible page once. */
+    public function summaries(array $campaignIds): array
     {
-        $state = match ($status['state']) {
+        if (!RehearsalQueue::allowed() || get_option(RehearsalStorage::STATE, false) === false) { return []; }
+        return $this->queue->summaries($campaignIds);
+    }
+
+    public static function summary(string $campaign, array|false|null $status): void
+    {
+        echo '<div class="yt-news-queue-summary" style="margin-top:6px">';
+        if (is_array($status)) {
+            echo '<a style="display:inline-block;padding:12px 0;line-height:20px" href="' . esc_url(self::url($campaign)) . '">'
+                . esc_html__('Rehearsal queue', 'yt-news') . '</a><br><strong>' . esc_html(self::state($status)) . '</strong> · '
+                . sprintf(esc_html__('%d remaining', 'yt-news'), $status['pending'] + $status['retry']);
+        } else {
+            echo esc_html($status === null ? __('Not queued', 'yt-news') : __('Queue status unavailable', 'yt-news'));
+        }
+        echo '</div>';
+    }
+
+    private static function state(array $status): string
+    {
+        return match ($status['state']) {
             'ready' => match (true) {
                 !$status['available'] || $status['stale'] => __('On hold', 'yt-news'),
                 $status['scheduled'] => __('Scheduled', 'yt-news'),
@@ -244,8 +274,12 @@ final class RehearsalAdmin
                 ? __('Complete with exceptions', 'yt-news') : __('Complete', 'yt-news'),
             default => __('Unavailable', 'yt-news'),
         };
+    }
+
+    private static function progress(string $campaign, array $status): void
+    {
         if ($status['drill']) { echo '<p><strong>' . esc_html__('Failure drill', 'yt-news') . '</strong></p>'; }
-        echo '<p><strong>' . esc_html($state) . '</strong> · ' . esc_html__('Approved time', 'yt-news') . ' '
+        echo '<p><strong>' . esc_html(self::state($status)) . '</strong> · ' . esc_html__('Approved time', 'yt-news') . ' '
             . esc_html($status['due']) . ' UTC</p><table class="widefat striped" style="max-width:480px">'
             . '<caption class="screen-reader-text">' . esc_html__('Test recipients by status', 'yt-news') . '</caption><tbody>';
         $labels = ['pending'=>__('Pending', 'yt-news'), 'simulated'=>__('Simulated', 'yt-news'),
@@ -283,8 +317,8 @@ final class RehearsalAdmin
         }
         echo '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px">';
         if ($ready) {
-            if (!$status['waiting'] && $status['capacity'] && RehearsalQueue::canRun()) {
-                $limit = min(RehearsalLedger::BATCH, $status['pending'] + $status['retry']);
+            if ($status['capacity'] && $status['due_count'] && RehearsalQueue::canRun()) {
+                $limit = min($status['capacity'], $status['due_count']);
                 self::form($campaign, 'run', $generation, sprintf(__('Simulate next batch (up to %d)', 'yt-news'), $limit));
             }
             self::form($campaign, 'pause', $generation, __('Pause rehearsal', 'yt-news'));

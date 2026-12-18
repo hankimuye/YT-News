@@ -40,6 +40,13 @@ final class CampaignAdmin
     {
         return add_query_arg(['page'=>self::SLUG]+$query,admin_url('admin.php'));
     }
+    public static function cursor(array $input): array|false
+    {
+        $cursor=array_intersect_key($input,['older'=>true,'newer'=>true]);
+        if(!$cursor){return [];}
+        $id=reset($cursor);
+        return count($cursor)===1&&is_string($id)&&Campaigns::validId($id)?$cursor:false;
+    }
     private static function deny(): never
     {
         NewsletterPreview::headers();
@@ -164,8 +171,12 @@ final class CampaignAdmin
             echo '</select> <button class="button button-primary">'.esc_html__('Review newsletter','yt-news').'</button></form>';
         }else{echo '<p>'.esc_html__('No saved newsletters are available.','yt-news').'</p>';}
         echo '<h2>'.esc_html__('Private campaign drafts','yt-news').'</h2>';
-        $rows=$this->campaigns->recent();
+        $cursor=self::cursor($_GET);
+        $page=$cursor===false?false:$this->campaigns->page($cursor);
+        if(!$page){self::back();echo '</div>';return;}
+        $rows=$page['rows'];
         if(!$rows){echo '<p>'.esc_html__('Your prepared campaigns will appear here.','yt-news').'</p></div>';return;}
+        $summaries=$this->queue->summaries(array_column($rows,'id'));
         $revision=__('Revision','yt-news');
         $route=__('Intended delivery route','yt-news');
         $saved=__('Saved (UTC)','yt-news');
@@ -176,15 +187,28 @@ final class CampaignAdmin
             $name=RecordNames::read('campaign',$id,$r['subject']);
             echo '<tr role="row" id="yt-news-campaign-'.esc_attr($id).'"><th scope="row" role="rowheader"><strong><bdi>'
                 .self::literal($name['name']).'</bdi></strong><br><small dir="ltr">#'.esc_html(substr($id,0,8)).'</small>';
-            RecordNameAdmin::form('campaign',$id,$name['name'],$name['version']);
+            RecordNameAdmin::form('campaign',$id,$name['name'],$name['version'],false,$cursor);
             echo '<div class="description">'.esc_html__('Subject','yt-news').' — <bdi>'.self::literal($r['subject']).'</bdi></div></th>';
             NewsletterAdmin::tableField($revision,(string)(int)$r['draft_revision']);
             NewsletterAdmin::tableField($route,self::route($r['route_intent']));
             NewsletterAdmin::tableField($saved,$r['created_at']);
             echo '<td role="cell"><a class="button" href="'.esc_url(self::url(['campaign'=>$id])).'">'
-                .esc_html__('Review campaign draft','yt-news').'</a></td></tr>';
+                .esc_html__('Review campaign draft','yt-news').'</a>';
+            if(array_key_exists($id,$summaries)){RehearsalAdmin::summary($id,$summaries[$id]);}
+            echo '</td></tr>';
         }
-        echo '</tbody></table></div>';
+        echo '</tbody></table>';
+        if($page['newer']||$page['older']){
+            echo '<nav style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px" aria-label="'.esc_attr__('Private campaign drafts','yt-news').'">';
+            if($page['newer']){
+                echo '<a class="button" href="'.esc_url(self::url(['newer'=>$rows[0]['id']])).'">'.esc_html__('Newer campaigns','yt-news').'</a>';
+            }
+            if($page['older']){
+                echo '<a class="button" href="'.esc_url(self::url(['older'=>$rows[array_key_last($rows)]['id']])).'">'.esc_html__('Older campaigns','yt-news').'</a>';
+            }
+            echo '</nav>';
+        }
+        echo '</div>';
     }
     private static function back(): void
     {

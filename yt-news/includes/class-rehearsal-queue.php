@@ -12,6 +12,8 @@ final class RehearsalQueue
 {
     private readonly RehearsalStorage $storage;
     private readonly string $table;
+    /** Pre-lock approval reads for this one worker pass. Never used to authorize a commit. */
+    private array $planned = [];
     private const COLUMNS = 'campaign_id,generation,request_id,actor_id,action,occurred_at,units,
         IF(OCTET_LENGTH(payload)<=1024,payload,NULL) AS payload,digest';
 
@@ -76,8 +78,102 @@ final class RehearsalQueue
             if ($available && $status['state'] === 'ready' && !$status['scheduled'] && !$status['stale'] && !$status['waiting']) {
                 $capacity = $this->allowance($now, false, $refresh);
             }
-            return $status + compact('available', 'capacity', 'refresh');
+            return $status + compact('available', 'capacity', 'refresh') + ['due_count'=>count($ledger->due($now))];
         } finally { $this->db->suppress_errors($old); }
+    }
+
+    /**
+     * Read-only list projection. Replay the displayed campaigns in one ordered
+     * stream. A bad chain makes only its own row unavailable. The status never
+     * authorizes an action or returns an address, snapshot or message body.
+     */
+    public function summaries(array $ids): array
+    {
+        if (!$ids || count($ids) > 20 || get_option(RehearsalStorage::STATE, false) === false || !self::allowed()) { return []; }
+        $ledgers = [];
+        foreach ($ids as $id) {
+            if (!is_string($id) || !Campaigns::validId($id) || isset($ledgers[$id])) { return []; }
+            $ledgers[$id] = new RehearsalLedger($id);
+        }
+        $failure = array_fill_keys($ids, false);
+        if (!$this->storage->ready()) { return $failure; }
+        $db = $this->db;
+        $old = $db->suppress_errors(true);
+        try {
+            $in = implode(',', array_fill(0, count($ids), '%s'));
+            $last = '';
+            $generation = 0;
+            do {
+                $rows = $db->get_results($db->prepare(
+                    'SELECT ' . self::COLUMNS . " FROM %i WHERE campaign_id IN ($in)
+                     AND (campaign_id>%s OR (campaign_id=%s AND generation>%d))
+                     ORDER BY campaign_id,generation LIMIT 128",
+                    array_merge([$this->table], $ids, [$last,$last,$generation])
+                ), ARRAY_A);
+                if (!is_array($rows) || $db->last_error !== '') { return $failure; }
+                foreach ($rows as $row) {
+                    $last = $row['campaign_id'];
+                    $generation = (int) $row['generation'];
+                    if (!array_key_exists($last, $ledgers)) { return $failure; }
+                    $ledgers[$last] = $ledgers[$last]?->restore($row);
+                }
+            } while (count($rows) === 128);
+            $now = gmdate('Y-m-d H:i:s');
+            $result = $failure;
+            $active = [];
+            foreach ($ledgers as $id=>$ledger) {
+                if (!$ledger) { continue; }
+                if (!$ledger->generation()) { $result[$id] = null; continue; }
+                $status = $ledger->status($now);
+                $result[$id] = $status + ['available'=>false, 'capacity'=>null, 'refresh'=>null,
+                    'due_count'=>count($ledger->due($now))];
+                if ($status['state'] === 'ready') { $active[] = $id; }
+            }
+            if (!$active) { return $result; }
+            $bindings = $this->summaryBindings($active);
+            $capacity = $this->allowance($now, false, $refresh);
+            foreach ($active as $id) {
+                if (($bindings[$id] ?? null) !== $ledgers[$id]->binding()) { continue; }
+                $result[$id]['available'] = true;
+                if ($result[$id]['due_count']) {
+                    $result[$id]['capacity'] = $capacity;
+                    $result[$id]['refresh'] = $refresh;
+                }
+            }
+            return $result;
+        } finally { $db->suppress_errors($old); }
+    }
+
+    /** Check the frozen fingerprints together. Detail and execution still reopen all records. */
+    private function summaryBindings(array $ids): array
+    {
+        if (!$this->approvals->ready() || !$this->audience->readiness()) { return []; }
+        $prefix = $this->db->prefix . 'yt_news_';
+        $in = implode(',', array_fill(0, count($ids), '%s'));
+        $rows = $this->db->get_results($this->db->prepare(
+            "SELECT a.campaign_id,a.actor_id,a.snapshot_id,a.digest,a.payload,
+                    c.artifact_hash,c.artifact_digest,s.digest AS snapshot_digest
+             FROM %i a JOIN %i c ON c.id=a.campaign_id JOIN %i s ON s.id=a.snapshot_id AND s.campaign_id=c.id
+             WHERE a.campaign_id IN ($in) AND OCTET_LENGTH(a.payload)<=4096 AND c.state='draft'
+               AND OCTET_LENGTH(c.artifact)<=%d AND SHA2(c.artifact,256)=c.artifact_hash
+               AND OCTET_LENGTH(s.payload)<=%d AND SHA2(s.payload,256)=s.digest",
+            array_merge([$prefix.'rehearsal_approvals',$prefix.'campaigns',$prefix.'audience_snapshots'],
+                $ids, [CampaignArtifact::MAX_PAYLOAD,CampaignAudiencePlan::MAX_PAYLOAD])
+        ), ARRAY_A);
+        if (!is_array($rows) || $this->db->last_error !== '') { return []; }
+        $bindings = [];
+        foreach ($rows as $row) {
+            if (!hash_equals($row['digest'], hash('sha256', $row['payload']))) { continue; }
+            $a = json_decode($row['payload'], true, 8);
+            $id = $row['campaign_id'];
+            if (!is_array($a) || ($a['actor'] ?? null) !== (int) $row['actor_id']
+                || ($a['intent']['campaign'] ?? null) !== $id || ($a['intent']['snapshot'] ?? null) !== $row['snapshot_id']
+                || ($a['intent']['digest'] ?? null) !== $row['snapshot_digest']
+                || ($a['artifact_hash'] ?? null) !== $row['artifact_hash'] || ($a['artifact'] ?? null) !== $row['artifact_digest']
+                || !isset($a['mode'],$a['adapter'],$a['batch'],$a['per_minute'],$a['per_hour'],$a['timing']['utc'],$a['unique'])) { continue; }
+            $bindings[$id] = self::binding($a);
+        }
+        return $bindings;
     }
 
     /**
@@ -95,9 +191,8 @@ final class RehearsalQueue
         if ($db->last_error !== '' || $digest !== $binding['approval']) { return null; }
         $intent = $decision['intent'];
         $counts = $this->audience->rehearsalEligibility($id, $intent['snapshot'], $intent['digest'], $positions, $worker);
-        if ($counts === null || array_keys($counts) !== $positions || $this->approvals->history($id, $worker) !== $decision) { return null; }
-        $campaign = $this->campaigns->find($id, $worker);
-        if (!$campaign || !NewsletterMedia::unchanged($campaign['artifact']->images)) { return null; }
+        if ($counts === null || array_keys($counts) !== $positions
+            || $this->approvals->history($id, $worker, true) !== $decision) { return null; }
         return implode('', array_map(static fn(int $n): string => $n > 0 ? '1' : '0', $counts));
     }
 
@@ -134,15 +229,34 @@ final class RehearsalQueue
         return $this->execute($campaign, $action, $generation, $request, null);
     }
 
-    /** Only an active, site-locked callback can ask for one automatic run. */
-    public function opportunity(string $campaign, int $generation, RehearsalWorker $worker): string
+    /** Planning reads never reserve capacity. Recheck the exact generation under lock. */
+    public function demand(string $campaign, int $generation, string $now, RehearsalWorker $worker): array|string
     {
         if (!$worker->permits($campaign)) { return 'blocked'; }
         $ledger = $this->ledger($campaign, false);
-        if (!$ledger || $ledger->generation() !== $generation) { return 'blocked'; }
-        $gate = $ledger->gate('tick', gmdate('Y-m-d H:i:s'));
+        if (!$ledger) { return 'blocked'; }
+        if ($ledger->generation() !== $generation) { return 'conflict'; }
+        $gate = $ledger->gate('tick', $now);
         if ($gate !== 'ok') { return $gate; }
-        return $this->execute($campaign, 'tick', $generation, wp_generate_uuid4(), $worker);
+        // A revoked approval or a retired snapshot must not take the only
+        // available slot from another campaign. Execution rechecks under lock.
+        $decision = $this->approvals->history($campaign, $worker, true);
+        if (self::binding($decision) !== $ledger->binding()) { return 'held'; }
+        $this->planned[$campaign] = $decision;
+        return ['count'=>count($ledger->due($now)), 'since'=>$ledger->status($now)['since']];
+    }
+
+    public function remaining(string $campaign, string $now, RehearsalWorker $worker): ?int
+    {
+        return $worker->permits($campaign) ? $this->allowance($now, false) : null;
+    }
+
+    /** Only report counts when the journal commit is confirmed on this connection. */
+    public function opportunity(string $campaign, int $generation, RehearsalWorker $worker, int $limit): array|string
+    {
+        if ($limit < 1 || $limit > RehearsalLedger::BATCH || !$worker->permits($campaign)) { return 'blocked'; }
+        $result = $this->execute($campaign, 'tick', $generation, wp_generate_uuid4(), $worker, $limit, $counts);
+        return $result === 'ok' ? $counts : $result;
     }
 
     private function authorized(string $campaign, string $action, int $actor, ?RehearsalWorker $worker): bool
@@ -155,7 +269,8 @@ final class RehearsalQueue
             && (!in_array($action, ['run','drill'], true) || self::canRun());
     }
 
-    private function execute(string $campaign, string $action, int $generation, string $request, ?RehearsalWorker $worker): string
+    private function execute(string $campaign, string $action, int $generation, string $request, ?RehearsalWorker $worker,
+        int $limit = RehearsalLedger::BATCH, ?array &$counts = null): string
     {
         $start = hrtime(true);
         $actor = $worker ? $worker->operator() : get_current_user_id();
@@ -163,7 +278,11 @@ final class RehearsalQueue
             || !$this->authorized($campaign, $action, $actor, $worker)) { return 'blocked'; }
         $batch = $action === 'run' || $action === 'tick';
         $check = !in_array($action, ['pause','stop'], true);
-        $decision = $check ? $this->approvals->history($campaign, $worker) : null;
+        // The planning and manual paths both compare a pre-lock decision
+        // against the full record, frozen images and audience under lock.
+        $decision = $worker ? ($this->planned[$campaign] ?? null) : ($check ? $this->approvals->history($campaign) : null);
+        unset($this->planned[$campaign]);
+        if ($worker && !$decision) { return 'blocked'; }
         $db = $this->db;
         $old = $db->suppress_errors(true);
         $keys = new SuppressionKeys($db);
@@ -202,10 +321,16 @@ final class RehearsalQueue
                     $capacity = $this->allowance($checkedAt, true);
                     if ($capacity === null) { return 'blocked'; }
                     if (!$capacity) { return 'rate'; }
-                    $positions = array_slice($ledger->due($checkedAt), 0, $capacity);
+                    $positions = array_slice($ledger->due($checkedAt), 0, min($capacity, $limit));
                 }
                 $mask = $this->checkInputs($campaign, $decision, $binding, $positions, $worker);
-                if ($mask === null) { return 'blocked'; }
+                if ($mask === null) {
+                    // No event attempted. Continue only after a verified rollback
+                    // on the same connection, with the original worker fence.
+                    if (!$worker || $db->last_error !== '' || $db->query('ROLLBACK') === false) { return 'blocked'; }
+                    $started = false;
+                    return $worker->permits($campaign) ? 'held' : 'blocked';
+                }
             }
 
             if (!$this->authorized($campaign, $action, $actor, $worker)
@@ -222,7 +347,9 @@ final class RehearsalQueue
                 || hrtime(true)-$start >= 20_000_000_000 || ($worker && !$worker->permits($campaign))
                 || $db->query('COMMIT') === false) { return 'blocked'; }
             $started = false;
-            return (string) $db->get_var('SELECT CONNECTION_ID()') === $session ? 'ok' : 'blocked';
+            if ((string) $db->get_var('SELECT CONNECTION_ID()') !== $session) { return 'blocked'; }
+            $counts = ['positions'=>strlen($mask), 'attempts'=>(int) $event['units']];
+            return 'ok';
         } finally {
             if ($started) { $db->query('ROLLBACK'); }
             $keys->release();

@@ -206,13 +206,37 @@ final class Campaigns
     /** Bounded summary only. Full artifact retrieved and checked separately. */
     public function recent(): array
     {
-        if(!$this->allowed()){return [];}
+        return $this->page()['rows'] ?? [];
+    }
+
+    /** Seek from a private campaign ID using the existing (created_at,id) index. */
+    public function page(array $cursor=[]): array|false
+    {
+        if(!$this->allowed()){return false;}
+        $newer=isset($cursor['newer']);
+        $order=$newer?'ASC':'DESC';
         $old=$this->db->suppress_errors(true);
         try{
+            $condition='';
+            $args=[$this->table];
+            if($cursor){
+                $id=$cursor['older']??$cursor['newer']??null;
+                if(count($cursor)!==1||!is_string($id)||!self::validId($id)){return false;}
+                $time=$this->db->get_var($this->db->prepare(
+                    "SELECT created_at FROM %i WHERE id=%s AND state='draft'",$this->table,$id));
+                if(!is_string($time)||$this->db->last_error!==''){return false;}
+                $op=$newer?'>':'<';
+                $condition=" AND (created_at $op %s OR (created_at=%s AND id $op %s))";
+                array_push($args,$time,$time,$id);
+            }
             $rows=$this->db->get_results($this->db->prepare(
-                "SELECT id,state,draft_revision,subject,route_intent,created_at FROM %i ORDER BY created_at DESC,id DESC LIMIT 20",
-                $this->table),ARRAY_A);
-            return is_array($rows)&&$this->db->last_error===''?$rows:[];
+                "SELECT id,state,draft_revision,subject,route_intent,created_at FROM %i WHERE state='draft' $condition
+                 ORDER BY created_at $order,id $order LIMIT 21",...$args),ARRAY_A);
+            if(!is_array($rows)||$this->db->last_error!==''||($cursor&&!$rows)){return false;}
+            $more=count($rows)>20;
+            if($more){array_pop($rows);}
+            if($newer){$rows=array_reverse($rows);}
+            return ['rows'=>$rows,'older'=>$newer||$more,'newer'=>$newer?$more:!empty($cursor)];
         }finally{$this->db->suppress_errors($old);}
     }
 }

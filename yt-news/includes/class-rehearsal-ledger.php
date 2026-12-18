@@ -44,6 +44,34 @@ final class RehearsalLedger
     public function binding(): array { return $this->binding; }
     public function generation(): int { return $this->generation; }
 
+    /**
+     * Allocate a single site batch in rounds. The input is already in rotating
+     * cursor order. Stable sorting gives older work priority and preserves
+     * that order for ties. The last slot can differ from the last transaction.
+     */
+    public static function plan(array $demand, int $capacity): ?array
+    {
+        if (count($demand) > self::BATCH || $capacity < 0 || $capacity > self::BATCH) { return null; }
+        foreach ($demand as $id => $need) {
+            if (!is_string($id) || !Campaigns::validId($id) || !is_array($need)
+                || array_keys($need) !== ['count','since'] || !is_int($need['count'])
+                || $need['count'] < 1 || $need['count'] > CampaignAudiencePlan::MAX_MEMBERS
+                || !is_string($need['since']) || !self::validTime($need['since'])) { return null; }
+        }
+        uasort($demand, static fn(array $a, array $b): int => $a['since'] <=> $b['since']);
+        $shares = [];
+        $last = '';
+        while ($capacity && $demand) {
+            foreach ($demand as $id => $need) {
+                $last = $id;
+                $shares[$id] = ($shares[$id] ?? 0) + 1;
+                if ($shares[$id] === $need['count']) { unset($demand[$id]); }
+                if (--$capacity === 0) { break; }
+            }
+        }
+        return compact('shares', 'last');
+    }
+
     public function pending(): array
     {
         return array_keys(array_filter($this->jobs, static fn(string $state): bool =>
@@ -70,7 +98,7 @@ final class RehearsalLedger
         $opportunity = $onlyRetries ? max($activity, $retry) : $activity;
         $at = strtotime($now . ' UTC');
         return [
-            'generation'=>$this->generation, 'state'=>$this->state, 'due'=>$due,
+            'generation'=>$this->generation, 'state'=>$this->state, 'due'=>$due, 'since'=>$opportunity,
             'scheduled'=>$now < $due, 'late'=>$at - strtotime($opportunity . ' UTC') > 300,
             'stale'=>$at - strtotime($activity . ' UTC') > 86400,
             'drill'=>$this->drill, 'attempts'=>array_sum($this->attempts),

@@ -147,7 +147,7 @@ def main():
               and frozen['subject'] == sibling['subject'] == 'Rehearsal issue' and ledger and approvals and audiences,
               'Duplicate newsletter names and campaign subjects reproduce the ambiguous lists')
         replace_existing(site,sys.argv[1])
-        check(site.request('admin',after=VERSION).body == '0.1.0-alpha.53', 'Candidate replacement active')
+        check(site.request('admin',after=VERSION).body == '0.1.0-alpha.54', 'Candidate replacement active')
         check(newsletters(site,uid=preparer).status == 403 and campaigns(site,uid=editor).status == 403
               and campaigns(site,uid=data['users']['control']).status == 403,
               'Newsletter, preparation and control grants remain separate')
@@ -206,8 +206,11 @@ def main():
         check(final in ''.join(Document(page.body).text) and raw(site,cid) == frozen and raw(site,other) == sibling
               and draft_state(site,source) == ['É'*160]+approved[1:],
               'Campaign names are independent of the source, frozen subjects, artifacts and hashes')
+        # This one-recipient fixture was staged for immediate processing and
+        # never run. Only the two additional projection fields may differ.
+        expected = dict(queue, since=queue['due'], due_count=1)
         check(snapshots(site) == audiences and decisions(site) == approvals and journal(site) == ledger
-              and status(site,cid) == queue, 'Frozen audiences, approvals and staged queue remain unchanged')
+              and status(site,cid) == expected, 'Frozen audiences, approvals and staged queue remain unchanged')
         check(webstate(site) == before and cron_hooks(site) == hooks
               and run(site,r"""echo json_encode(get_option(\YTNews\Foundation::STATE)['dispatch_inhibited']);"""),
               'Site and scheduler unchanged, delivery inhibited')

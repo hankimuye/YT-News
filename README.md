@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and campaign rehearsals.
 
-**0.1.0-alpha.53 is for isolated staging.** After approval you can queue the test audience, run a batch manually, pause, resume or stop. Administrators can opt in to automatic processing of all queued test campaigns. Email delivery remains disabled. Use fictional addresses ending in `.invalid` and keep outbound mail disabled.
+**0.1.0-alpha.54 is for isolated staging.** After approval you can queue the test audience, run a batch manually, pause, resume or stop. Administrators can opt in to automatic processing of all queued test campaigns. Email delivery remains disabled. Use fictional addresses ending in `.invalid` and keep outbound mail disabled.
 
 ## Rename a newsletter or campaign
 
@@ -20,9 +20,11 @@ Readers see the email subject. To edit it on a newsletter, use **Preview email �
 6. Choose **Initialize rehearsal queue storage** once as an administrator and then **Queue the approved test audience**. At the approved time choose **Simulate next batch**. Each batch covers at most 20 pending test recipients.
 7. Review the pending, simulated, excluded and cancelled counts. The site shares a rolling limit of 20 simulations per minute and 1,000 per hour. When the limit is reached, refresh at the indicated UTC time. Pause keeps the remaining work. Stop cancels it permanently.
 
+After queue setup, users with campaign control see the queue status and remaining count under **YT News → Campaigns**. Use **Older campaigns** to reach earlier work. **Rehearsal queue** opens that campaign’s totals and controls. The automatic section reports site-wide totals for the last check, including any exclusions.
+
 ### Automatically rehearse or test failures
 
-After queue setup, **Turn on automatic rehearsals** enables one recurring WP-Cron event for the site. It checks about once a minute and can run one batch per opportunity. Only explicitly queued campaigns participate. Manual operation stays available and shares the site's limits. Deactivation disarms automatic processing.
+After queue setup, **Turn on automatic rehearsals** enables one recurring WP-Cron event for the site. Each check scans up to 20 campaign histories and shares up to 20 recipient checks among due campaigns. For example, two large due campaigns can each use ten places in the same minute. Only explicitly queued campaigns participate. Manual operation stays available and shares the site's limits. Deactivation disarms automatic processing.
 
 For a new approved campaign, **Optional failure drill** lets an operator rehearse failures. Use five eligible test recipients to see the full pattern. Safe temporary failures wait five minutes, then another 30 minutes before a final attempt. An uncertain result is held and cannot be retried. Ordinary queues retain their original behavior.
 
@@ -36,6 +38,7 @@ For a new approved campaign, **Optional failure drill** lets an operator rehears
 - [Manual rehearsal queue and verification](docs/M03-alpha.51-rehearsal-queue.md)
 - [Automatic rehearsals, retries and verification](docs/M03-alpha.52-automatic-rehearsals.md)
 - [Private newsletter and campaign names](docs/M03-alpha.53-private-names.md)
+- [Shared rehearsal batches and campaign navigation](docs/M03-alpha.54-shared-rehearsals.md)
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 
