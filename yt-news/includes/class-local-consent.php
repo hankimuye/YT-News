@@ -185,17 +185,42 @@ final class LocalConsent {
         if($claim===false||!$this->readiness()['ready']){return $this->error('unsubscribe_unavailable');}
         return $this->perform_action($scope==='all'?'withdraw_all':'withdraw',$claim['id'],$scope==='all'?0:$claim['list'],0,true,'',0,'',true);
     }
+    private function confirmation_key(): string {
+        return ConfirmationToken::key(DB_NAME.':'.$this->db->prefix.':'.home_url('/'));
+    }
+    /** Explicit operator capture of a synthetic visitor intent. No automatic delivery. */
+    public function issue_confirmation(string $id,int $list,int $version,bool $ack) {
+        if(!Access::can(Access::SETUP)||!$this->allowed()||!$ack||is_multisite()||!is_ssl()||wp_parse_url(admin_url(),PHP_URL_SCHEME)!=='https'||!ConfirmationToken::available()){return $this->error('not_ready');}
+        return $this->perform_action('request',$id,$list,$version,true,'',0,'',false,true);
+    }
+    /** Authentication of fixture-specific bearer, then the same locked confirmation path. */
+    public function redeem_confirmation(string $token) {
+        if(is_multisite()||!is_ssl()){return $this->error('local_token');}
+        $claim=ConfirmationToken::open($token,$this->confirmation_key());
+        if($claim===false||!$this->readiness()['ready']){return $this->error('local_token');}
+        return $this->perform_action('confirm',$claim['id'],$claim['list'],$claim['version'],true,$claim['raw'],$claim['intent'],'',true);
+    }
     public function action(string $op,string $id,int $list,int $version,bool $ack=false,string $token='',int $intent=0,string $reason='') {
         if(!$this->allowed()){return $this->error('not_ready');}
         return $this->perform_action($op,$id,$list,$version,$ack,$token,$intent,$reason);
     }
-    private function perform_action(string $op,string $id,int $list,int $version,bool $ack=false,string $token='',int $intent=0,string $reason='',bool $visitor=false) {
+    /** Evaluate locked intent proof; SQL scope lookup and current generation are separate required guards. */
+    private static function pending_proof($row,string $id,int $list,int $version,int $generation,string $raw,bool $visitor,int $actor,bool $granted,string $now): string {
+        if(!is_array($row)||(!$visitor&&(int)($row['actor_id']??-1)!==$actor)||(int)($row['generation']??-1)!==$generation||$granted){return 'local_token';}
+        if(($row['state']??'')==='expired'){return 'local_expired';}
+        if(($row['state']??'')!=='pending'||!preg_match('/^[a-f0-9]{64}$/D',$raw)||!is_string($row['digest']??null)||!hash_equals($row['digest'],ConfirmationToken::digest($id,$list,$version,$generation,$raw,$visitor))){return 'local_token';}
+        $expires=$row['expires_at']??null;
+        $date=is_string($expires)&&preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/D',$expires)?\DateTimeImmutable::createFromFormat('!Y-m-d H:i:s',$expires,new \DateTimeZone('UTC')):false;
+        if($date===false||$date->format('Y-m-d H:i:s')!==$expires||$expires<=$now){return 'local_expired';}
+        return '';
+    }
+    private function perform_action(string $op,string $id,int $list,int $version,bool $ack=false,string $token='',int $intent=0,string $reason='',bool $visitor=false,bool $visitor_request=false) {
         if(!Subscribers::valid_id($id)||!in_array($op,['request','confirm','withdraw','withdraw_all','hold'],true)||(in_array($op,['withdraw_all','hold'],true)?$list!==0||$version!==0:$list<1)){return $this->error('not_ready');}
         if($op==='hold'&&(!$ack||!in_array($reason,self::HOLD_REASONS,true))){return $this->error('local_hold_reason');}
         $p=$this->db->suppress_errors(true);$started=false;$done=false;$budget=null;
         try{
             if(in_array($op,['request','confirm'],true)){
-                $budget=new RequestBudget($this->db);$admission=$budget->begin();
+                $budget=new RequestBudget($this->db);$admission=$budget->begin($visitor&&$op==='confirm');
                 if(is_wp_error($admission)){return $admission;}
             }
             if($this->db->query('START TRANSACTION')===false){return $this->error('local_write');}$started=true;
@@ -247,20 +272,23 @@ final class LocalConsent {
                         if((int)$recent>0||(int)$daily>=self::DAILY){return $this->error('local_rate');}
                         $reservation=$budget->reserve();if(is_wp_error($reservation)){return $reservation;}
                         try{$raw=bin2hex(random_bytes(32));}catch(\Exception $e){return $this->error('local_write');}
-                        $assert=$this->append($id,$list,$version,'assert','recorded',$g,0,'',$now,null);
+                        $assert=$this->append($id,$list,$version,'assert',$visitor_request?'visitor':'recorded',$g,0,'',$now,null);
                         if($assert<1||!$this->revoke($id,$list)){return $this->error('local_write');}
                         $expires=gmdate('Y-m-d H:i:s',time()+self::TTL);
-                        $digest=hash('sha256',$id.':'.$list.':'.$version.':'.$g.':'.$raw);
+                        $digest=ConfirmationToken::digest($id,$list,$version,$g,$raw,$visitor_request);
                         $iid=$this->append($id,$list,$version,'intent','pending',$g,$assert,$digest,$now,$expires);
                         if($iid<1){return $this->error('local_write');}
-                        $result=['state'=>'pending','token'=>$raw,'intent'=>$iid,'expires'=>$expires];
+                        if($visitor_request){
+                            $link=ConfirmationToken::seal($id,$list,$version,$iid,$raw,$this->confirmation_key());
+                            if(!is_string($link)){return $this->error('local_write');}
+                            $result=['state'=>'confirmation_link','confirmation_token'=>$link,'intent'=>$iid,'expires'=>$expires];
+                        }else{$result=['state'=>'pending','token'=>$raw,'intent'=>$iid,'expires'=>$expires];}
                     }
                 }else{
                     $row=$this->db->get_row($this->db->prepare('SELECT * FROM `'.$this->table.'` WHERE id=%d AND subscriber_id=%s AND list_id=%d AND version=%d AND kind=%s AND source=%s FOR UPDATE',$intent,$id,$list,$version,'intent','fixture'),ARRAY_A);
-                    if(is_array($row)&&$this->db->last_error===''&&$row['state']==='expired'&&(int)$row['actor_id']===get_current_user_id()&&(int)$row['generation']===$g){return $this->error('local_expired');}
-                    if(!is_array($row)||$this->db->last_error!==''||$row['state']!=='pending'||(int)$row['actor_id']!==get_current_user_id()||(int)$row['generation']!==$g||$granted||!preg_match('/^[a-f0-9]{64}$/D',$token)||!hash_equals($row['digest'],hash('sha256',$id.':'.$list.':'.$version.':'.$g.':'.$token))){return $this->error('local_token');}
-                    if($row['expires_at']===null||$row['expires_at']<=$now){return $this->error('local_expired');}
-                    if($this->db->update($this->table,['state'=>'consumed','digest'=>''],['id'=>$intent,'state'=>'pending'],['%s','%s'],['%d','%s'])!==1||$this->append($id,$list,$version,'grant','recorded',$g,$intent,'',$now,null)<1){return $this->error('local_write');}
+                    $proof=self::pending_proof($this->db->last_error===''?$row:null,$id,$list,$version,$g,$token,$visitor,get_current_user_id(),$granted,$now);
+                    if($proof!==''){return $this->error($proof);}
+                    if($this->db->update($this->table,['state'=>'consumed','digest'=>''],['id'=>$intent,'state'=>'pending'],['%s','%s'],['%d','%s'])!==1||$this->append($id,$list,$version,'grant','recorded',$g,$intent,'',$now,null,$visitor?0:null)<1){return $this->error('local_write');}
                     $result=['state'=>'fixture_granted'];
                 }
             }
