@@ -62,8 +62,8 @@ final class LocalConsent {
         }finally{if($locked){$this->db->get_var($this->db->prepare('SELECT RELEASE_LOCK(%s)',$lock));}$this->db->suppress_errors($p);}
     }
     private function synthetic($r): bool {return is_array($r)&&str_ends_with(strtolower($r['email']),'.invalid')&&Subscribers::canonical($r['email'])===$r['email'];}
-    private function append(string $id,int $list,int $version,string $kind,string $state,int $generation,int $ref,string $digest,string $at,?string $expires): int {
-        $r=$this->db->insert($this->table,['subscriber_id'=>$id,'list_id'=>$list,'version'=>$version,'kind'=>$kind,'state'=>$state,'source'=>'fixture','generation'=>$generation,'ref_id'=>$ref,'actor_id'=>get_current_user_id(),'digest'=>$digest,'created_at'=>$at,'expires_at'=>$expires],['%s','%d','%d','%s','%s','%s','%d','%d','%d','%s','%s','%s']);
+    private function append(string $id,int $list,int $version,string $kind,string $state,int $generation,int $ref,string $digest,string $at,?string $expires,?int $actor=null): int {
+        $r=$this->db->insert($this->table,['subscriber_id'=>$id,'list_id'=>$list,'version'=>$version,'kind'=>$kind,'state'=>$state,'source'=>'fixture','generation'=>$generation,'ref_id'=>$ref,'actor_id'=>$actor??get_current_user_id(),'digest'=>$digest,'created_at'=>$at,'expires_at'=>$expires],['%s','%d','%d','%s','%s','%s','%d','%d','%d','%s','%s','%s']);
         return $r===1?(int)$this->db->insert_id:0;
     }
     private function max_event(string $id,int $list,string $kind): ?int {
@@ -163,8 +163,34 @@ final class LocalConsent {
         if($list>0){$sql.=' AND list_id=%d';$args[]=$list;}
         return $this->db->query($this->db->prepare($sql,...$args))!==false;
     }
+    private function unsubscribe_key(): string {
+        return UnsubscribeToken::key(DB_NAME.':'.$this->db->prefix.':'.home_url('/'));
+    }
+    /** Only an authorized administrator can issue a test link for a known synthetic association. */
+    public function issue_unsubscribe(string $id,int $list) {
+        if(!Access::can(Access::SETUP)||!$this->allowed()||!Subscribers::valid_id($id)||$list<1||is_multisite()||!is_ssl()||wp_parse_url(admin_url(),PHP_URL_SCHEME)!=='https'){return $this->error('not_ready');}
+        $data=$this->inspect($id);
+        if(is_wp_error($data)){return $data;}
+        foreach($data['choices'] as $choice){
+            if((int)$choice['id']!==$list){continue;}
+            $token=UnsubscribeToken::seal($id,$list,$this->unsubscribe_key());
+            return is_string($token)?['state'=>'unsubscribe_link','unsubscribe_token'=>$token]:$this->error('unsubscribe_unavailable');
+        }
+        return $this->error('local_scope');
+    }
+    /** Bearer authorization is limited to withdrawals of its synthetic subject. No admin bypass for any other action. */
+    public function redeem_unsubscribe(string $token,string $scope) {
+        if(is_multisite()||!is_ssl()||!in_array($scope,['list','all'],true)){return $this->error('unsubscribe_unavailable');}
+        $claim=UnsubscribeToken::open($token,$this->unsubscribe_key());
+        if($claim===false||!$this->readiness()['ready']){return $this->error('unsubscribe_unavailable');}
+        return $this->perform_action($scope==='all'?'withdraw_all':'withdraw',$claim['id'],$scope==='all'?0:$claim['list'],0,true,'',0,'',true);
+    }
     public function action(string $op,string $id,int $list,int $version,bool $ack=false,string $token='',int $intent=0,string $reason='') {
-        if(!$this->allowed()||!Subscribers::valid_id($id)||!in_array($op,['request','confirm','withdraw','withdraw_all','hold'],true)||(in_array($op,['withdraw_all','hold'],true)?$list!==0||$version!==0:$list<1)){return $this->error('not_ready');}
+        if(!$this->allowed()){return $this->error('not_ready');}
+        return $this->perform_action($op,$id,$list,$version,$ack,$token,$intent,$reason);
+    }
+    private function perform_action(string $op,string $id,int $list,int $version,bool $ack=false,string $token='',int $intent=0,string $reason='',bool $visitor=false) {
+        if(!Subscribers::valid_id($id)||!in_array($op,['request','confirm','withdraw','withdraw_all','hold'],true)||(in_array($op,['withdraw_all','hold'],true)?$list!==0||$version!==0:$list<1)){return $this->error('not_ready');}
         if($op==='hold'&&(!$ack||!in_array($reason,self::HOLD_REASONS,true))){return $this->error('local_hold_reason');}
         $p=$this->db->suppress_errors(true);$started=false;$done=false;$budget=null;
         try{
@@ -203,7 +229,7 @@ final class LocalConsent {
                 $q='SELECT COUNT(*) FROM `'.$this->table.'` WHERE subscriber_id=%s AND id>%d AND kind IN (%s,%s,%s) AND source=%s';
                 $a=[$id,$last,'intent','grant','legacy_grant','fixture'];if($list>0){$q.=' AND list_id=%d';$a[]=$list;}
                 $n=$this->db->get_var($this->db->prepare($q,...$a));if($n===null||$this->db->last_error!==''){return $this->error('local_read');}
-                if($last===0||(int)$n>0){if($this->append($id,$list,0,$op,'recorded',$g,0,'',$now,null)<1||!$this->revoke($id,$list)){return $this->error('local_write');}}
+                if($last===0||(int)$n>0){if($this->append($id,$list,0,$op,'recorded',$g,0,'',$now,null,$visitor?0:null)<1||!$this->revoke($id,$list)){return $this->error('local_write');}}
                 $result=['state'=>'withdrawn'];
             }else{
                 if($hold!==null||$person['status']!=='unverified'||$version<1||!$this->scope($id,$list,$version)){return $this->error('local_scope');}
