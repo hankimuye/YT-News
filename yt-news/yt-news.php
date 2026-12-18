@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: YT News
- * Description: Newsletter administration for WordPress and YOOtheme. M01 visitor unsubscribe test build; sending disabled.
- * Version: 0.1.0-alpha.35
+ * Description: Newsletter administration for WordPress and YOOtheme. M01 visitor confirmation test build; sending disabled.
+ * Version: 0.1.0-alpha.36
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -30,6 +30,8 @@ require_once __DIR__ . '/includes/class-legacy-evidence.php';
 require_once __DIR__ . '/includes/class-request-budget.php';
 require_once __DIR__ . '/includes/class-local-consent.php';
 require_once __DIR__ . '/includes/class-unsubscribe-token.php';
+require_once __DIR__ . '/includes/class-confirmation-token.php';
+require_once __DIR__ . '/includes/class-confirmation-page.php';
 require_once __DIR__ . '/includes/class-unsubscribe-page.php';
 require_once __DIR__ . '/includes/class-local-consent-admin.php';
 require_once __DIR__ . '/includes/class-privacy-requests.php';
@@ -65,6 +67,7 @@ add_action('plugins_loaded', static function (): void {
         $local=new LocalConsent($wpdb, $subscribers, $purpose);
         (new LocalConsentAdmin($local))->register();
         (new UnsubscribePage($local))->register();
+        (new ConfirmationPage($local))->register();
     }
 });
 
