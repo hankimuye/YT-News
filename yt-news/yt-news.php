@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: YT News
- * Description: Newsletter administration for WordPress and YOOtheme. M01 visitor confirmation test build; sending disabled.
- * Version: 0.1.0-alpha.37
+ * Description: Newsletter administration for WordPress and YOOtheme. M01 visitor contact and consent test build; sending disabled.
+ * Version: 0.1.0-alpha.38
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -31,6 +31,7 @@ require_once __DIR__ . '/includes/class-request-budget.php';
 require_once __DIR__ . '/includes/class-local-consent.php';
 require_once __DIR__ . '/includes/class-unsubscribe-token.php';
 require_once __DIR__ . '/includes/class-confirmation-token.php';
+require_once __DIR__ . '/includes/class-visitor-contact.php';
 require_once __DIR__ . '/includes/class-confirmation-page.php';
 require_once __DIR__ . '/includes/class-unsubscribe-page.php';
 require_once __DIR__ . '/includes/class-local-consent-admin.php';
@@ -56,6 +57,7 @@ add_action('plugins_loaded', static function (): void {
         global $wpdb;
         $foundation = new Foundation($wpdb);
         (new Admin($foundation))->register();
+        VisitorContact::register();
         $subscribers = new Subscribers($wpdb, $foundation);
         (new SubscriberAdmin($subscribers))->register();
         (new ActivityAdmin($wpdb,$subscribers))->register();
