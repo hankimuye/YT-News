@@ -41,6 +41,8 @@ final class LocalConsentAdmin {
           'legacy_withdrawn'=>__('Earlier withdrawal blocks imported consent. Only a fresh explicit confirmation can reopen this scope.','yt-news'),
           'legacy_conflict'=>__('A grant or different review already exists. No historical evidence was overwritten.','yt-news'),
           'budget_ready'=>__('Consent request protection enabled.','yt-news'),
+          'unsubscribe_link'=>__('Test unsubscribe link created. Open it to try the visitor page.','yt-news'),
+          'unsubscribe_unavailable'=>__('Test unsubscribe requires available protection (PHP sodium). Nothing changed.','yt-news'),
           'budget_storage'=>__('Request protection is not ready. Existing consent and withdrawals are unaffected.','yt-news'),
           'budget_busy'=>__('Another request is being processed. Try again shortly.','yt-news'),
           'budget_site'=>__('Site confirmation request limit reached. Try again later.','yt-news'),
@@ -53,7 +55,7 @@ final class LocalConsentAdmin {
           'local_expired'=>__('Token expired. Request a new one when allowed.','yt-news'),
           'local_uncertain'=>__('Write outcome uncertain. Inspect history before retrying.','yt-news'),
         ];
-        printf('<div class="notice %s"><p>%s</p></div>',in_array($code,['local_ready','pending','fixture_granted','already_granted','withdrawn','fixture_held','legacy_ready','legacy_reviewed','budget_ready'],true)?'notice-success':'notice-warning',esc_html($messages[$code]??__('Local consent operation not completed.','yt-news').' ('.$code.')'));
+        printf('<div class="notice %s"><p>%s</p></div>',in_array($code,['local_ready','pending','fixture_granted','already_granted','withdrawn','fixture_held','legacy_ready','legacy_reviewed','budget_ready','unsubscribe_link'],true)?'notice-success':'notice-warning',esc_html($messages[$code]??__('Local consent operation not completed.','yt-news').' ('.$code.')'));
     }
     private function form(string $id,int $list,int $version,string $op): void {
         echo '<form method="post" action="'.esc_url($this->url($id)).'">';
@@ -74,13 +76,15 @@ final class LocalConsentAdmin {
             echo '</div>';return;
         }
         if($id===''){echo '<p><a href="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'">'.esc_html__('Choose a synthetic subscriber under Subscribers.','yt-news').'</a></p></div>';return;}
-        $issued=null;$issued_list=0;$issued_version=0;
+        $issued=null;$issued_list=0;$issued_version=0;$unsubscribe=null;
         if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
             $op=$this->field('op',$_POST);$list=$this->number($this->field('list_id',$_POST));$version=$this->number($this->field('version',$_POST));
-            if(!in_array($op,['request','confirm','withdraw','withdraw_all','hold','legacy_init','legacy_review','budget_init'],true)||$list<0||$version<0){wp_die(esc_html__('Invalid action.','yt-news'),'', ['response'=>400]);}
+            if(!in_array($op,['request','confirm','withdraw','withdraw_all','hold','legacy_init','legacy_review','budget_init','unsubscribe_link'],true)||$list<0||$version<0){wp_die(esc_html__('Invalid action.','yt-news'),'', ['response'=>400]);}
             $this->post('yt_news_local_'.$op.'_'.$id.'_'.$list.'_'.$version);
             if(in_array($op,['withdraw','withdraw_all'],true)&&$this->field('ack',$_POST)!=='yes'){wp_die(esc_html__('Confirm the scoped withdrawal first.','yt-news'),'', ['response'=>400]);}
-            if($op==='budget_init'){
+            if($op==='unsubscribe_link'){
+                $r=$this->service->issue_unsubscribe($id,$list);
+            }elseif($op==='budget_init'){
                 $r=$list===0&&$version===0?$this->service->initialize_budget():new \WP_Error('budget_storage');
                 if($r===true){$r=['state'=>'budget_ready'];}
             }elseif($op==='legacy_init'){
@@ -93,7 +97,7 @@ final class LocalConsentAdmin {
             }else{
                 $r=$this->service->action($op,$id,$list,$version,$this->field('ack',$_POST)==='yes',trim($this->field('token',$_POST)),$this->number($this->field('intent',$_POST)),$this->field('hold_reason',$_POST));
             }
-            if(is_wp_error($r)){$this->message($r->get_error_code());}else{$this->message($r['state']);if(isset($r['token'])){$issued=$r;$issued_list=$list;$issued_version=$version;}}
+            if(is_wp_error($r)){$this->message($r->get_error_code());}else{$this->message($r['state']);if(isset($r['token'])){$issued=$r;$issued_list=$list;$issued_version=$version;}if(isset($r['unsubscribe_token'])){$unsubscribe=$r['unsubscribe_token'];}}
         }
         echo '<p><a href="'.esc_url(add_query_arg(['page'=>'yt-news-subscribers','subscriber'=>$id],admin_url('admin.php'))).'">'.esc_html__('Back to subscriber','yt-news').'</a></p>';
         $data=$this->service->inspect($id);
@@ -103,6 +107,10 @@ final class LocalConsentAdmin {
             echo '<div class="notice notice-info inline"><p>'.esc_html__('Inert confirmation capture. Copy this token; it is not emailed and is displayed only now.','yt-news').'</p>';
             printf('<p>%s #%d / v%d — %s #%d — %s %s</p>',esc_html__('List','yt-news'),$issued_list,$issued_version,esc_html__('Intent','yt-news'),(int)$issued['intent'],esc_html__('Expires UTC','yt-news'),esc_html($issued['expires']));
             echo '<p><label for="yt-local-token-capture">'.esc_html__('Token','yt-news').'</label><br><input id="yt-local-token-capture" class="large-text code" type="text" readonly autocomplete="off" value="'.esc_attr($issued['token']).'"></p></div>';
+        }
+        if(is_string($unsubscribe)){
+            $link=admin_url('admin-post.php?action=yt_news_fixture_unsubscribe').'#'.$unsubscribe;
+            echo '<div class="notice notice-info inline"><p>'.esc_html__('This private test link is not emailed. Opening it does not unsubscribe until you choose an action.','yt-news').'</p><p><a class="button button-primary" target="_blank" rel="noopener noreferrer" href="'.esc_url($link).'">'.esc_html__('Open test unsubscribe page','yt-news').'</a></p><p><label>'.esc_html__('Test link','yt-news').'<input class="large-text code" type="text" readonly value="'.esc_attr($link).'"></label></p></div>';
         }
         if($data['global']>0){
             echo '<p>'.esc_html($data['hold']===null&&$data['status']==='unverified'?__('Site-wide fixture withdrawal recorded. Only a fresh explicit request and confirmation may grant a newly selected scope.','yt-news'):__('Site-wide fixture withdrawal recorded. This subscriber is blocked from requesting any new consent.','yt-news')).'</p>';
@@ -127,6 +135,9 @@ final class LocalConsentAdmin {
             echo '<p>'.esc_html__('Existing suppression has no classified fixture reason. It remains blocked.','yt-news').'</p>';
         }
         if(!$data['choices']){echo '<p>'.esc_html__('First associate one or more active test lists with published notices.','yt-news').'</p>';}
+        if($data['choices']&&Access::can(Access::SETUP)&&(!UnsubscribeToken::available()||!is_ssl()||wp_parse_url(admin_url(),PHP_URL_SCHEME)!=='https')){
+            echo '<p>'.esc_html__('Visitor unsubscribe links require HTTPS and PHP sodium. Administrative withdrawal remains available.','yt-news').'</p>';
+        }
         if($data['status']==='unverified'&&$data['choices']&&$data['budget_status']!=='ready'){
             echo '<h3>'.esc_html__('Consent request protection','yt-news').'</h3>';
             if($data['budget_status']==='uninitialized'&&Access::can(Access::SETUP)){
@@ -167,6 +178,10 @@ final class LocalConsentAdmin {
                     }
                 }
             }else{echo '<p>'.esc_html__('No new requests allowed for this scope.','yt-news').'</p>';}
+            if(Access::can(Access::SETUP)&&UnsubscribeToken::available()&&is_ssl()&&wp_parse_url(admin_url(),PHP_URL_SCHEME)==='https'){
+                $this->form($id,$list,$version,'unsubscribe_link');
+                submit_button(__('Create test unsubscribe link','yt-news'),'secondary');echo '</form>';
+            }
             $this->form($id,$list,$version,'withdraw');
             echo '<label><input type="checkbox" name="ack" value="yes" required> '.esc_html__('Simulate withdrawing this list only.','yt-news').'</label>';submit_button(__('Withdraw this list','yt-news'),'secondary');echo '</form>';
         }
