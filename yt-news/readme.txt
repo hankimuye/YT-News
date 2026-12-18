@@ -1,5 +1,5 @@
 === YT News ===
-Version: 0.1.0-alpha.29
+Version: 0.1.0-alpha.30
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
@@ -9,7 +9,7 @@ Install only on owner-confirmed isolated staging with recovery snapshot; no real
 No mailer, queue, public enrollment, actual consent, Forms4YT modification or YOOtheme code.
 Existing list and subscriber records are preserved; never reset their storage.
 
-1. Replace alpha.28 via WordPress ZIP upload. Confirm original lists/subscribers remain.
+1. Replace alpha.29 via WordPress ZIP upload. Confirm original lists/subscribers remain.
 2. YT News > Consent & Import > Initialize consent-purpose storage only if uninitialized. If not ready, report the diagnostic; no automatic recovery.
 3. Select an active list. The notice field is prefilled for new lists; edit as required, then save a synthetic plain-text notice, controller name and language.
 4. Save the same notice again: version unchanged. Change the notice: version increases. Read-only history shows the original version.
@@ -68,3 +68,5 @@ Alpha.27: Administrator-only preview and explicit bounded cleanup of unused unve
 Alpha.28: YT News > Activity > Enable privacy journal (once). Completed synthetic erasures, corrections and nonempty unused-profile cleanup batches append a restricted, transaction-coupled record (actor ID, operation, UTC time, random event correlation, count). The visible journal selects only operation, time and count; no contact data, target identifier, tokens, evidence or keys. These three operations roll back if journal storage is unavailable or at its 10,000-event limit. Existing events are not reconstructed. No automatic purge, full audit coverage, tamper-proof guarantee or production retention policy is claimed. Runtime and recovery qualification remain open. No sending or Forms4YT changes.
 
 Alpha.29: YT News > Activity > Privacy journal displays total and 90-day retention counts to administrators with setup, activity and privacy permissions. Explicit confirmation that no investigation or hold applies permits removal of up to 100 oldest eligible known journal entries per operation, with a new count-only cleanup event in the same marker-serialized transaction. No subscriber, consent, request or suppression records are removed. No automatic purge, full legal-hold enforcement, backup cleanup or production retention qualification. Existing journal schema and initialization preserved. No mail.
+
+Alpha.30: Privacy > Retention hold provides an explicit site-local preservation switch. Test erasure, unused-profile removal and journal retention deletion check the stored state under their shared marker lock; unknown or unreadable state blocks these operations. Setup and privacy capabilities, nonce, explicit acknowledgement and current revision required to change the hold. Release does not remove any data. Expired authorization/risk cleanup, suppression and other normal operations remain available. No complete legal hold, per-record hold, independent audit history of hold changes or protection against host/database modification or downgrade is claimed. No automatic release or mail.
