@@ -53,6 +53,7 @@ final class NewsletterEditor
         try {
             if (!self::same_site(home_url('/')) || !self::same_site(get_template_directory_uri())
                 || !function_exists('YOOtheme\\app') || !class_exists(Builder::class)
+                || !class_exists(\YOOtheme\Html\Html::class) || !class_exists(\WP_HTML_Tag_Processor::class)
                 || !class_exists(Event::class) || !class_exists(Url::class)
                 || !class_exists(LoadCustomizerData::class) || !class_exists(BuilderConfig::class)) {
                 return '';
@@ -113,7 +114,7 @@ final class NewsletterEditor
     {
         [$id, $base] = explode('.', $ticket);
         $record = NewsletterDrafts::find((int) $id);
-        if (!$record || $record['theme'] !== self::version() || !NewsletterLayout::valid($record['layout'], $record['theme'])) {
+        if (!$record || $record['theme'] !== self::version() || NewsletterLayout::storedIssue($record['layout'], $record['theme']) !== '') {
             self::deny();
         }
         // A preview reload may refresh the builder's collision value. A stale launch is still stale.
@@ -202,15 +203,7 @@ final class NewsletterEditor
         Event::on(StylerConfig::class, static function ($config): void {
             $config->set('update', false);
         }, -100);
-        Event::on('builder.type', static function (array $type): array {
-            if (in_array($type['name'] ?? '', ['headline','text'], true)) {
-                $content = $type['fields']['content'];
-                unset($content['source']);
-                $type['fields'] = ['content'=>$content];
-                $type['fieldset'] = ['default'=>['fields'=>['content']]];
-            }
-            return $type;
-        }, -100);
+        Event::on('builder.type', static fn(array $type): array => self::fields($type), -100);
         Event::on(BuilderConfig::class, static function ($config): void {
             $elements = array_intersect_key($config->get('elements'), array_flip(NewsletterLayout::TYPES));
             if (count($elements) !== count(NewsletterLayout::TYPES)) { self::deny(); }
@@ -219,9 +212,72 @@ final class NewsletterEditor
         if (Url::route() !== $route) { self::deny(); }
     }
 
+    /** Restrict the installed controls only while serializing this private customizer. */
+    private static function fields(array $type): array
+    {
+        $names = match ($type['name'] ?? '') {
+            'section', 'column' => [],
+            'row' => ['layout'],
+            'headline' => ['content','title_element','link','text_align'],
+            'text' => ['content','text_align'],
+            'image' => ['image','image_alt','image_width','link','text_align'],
+            'button' => ['content','text_align'],
+            'button_item' => ['content','link','button_style'],
+            'divider' => ['divider_style','divider_align'],
+            default => null,
+        };
+        if ($names === null) { return $type; }
+        $fields = [];
+        foreach ($names as $key) {
+            $field = $type['fields'][$key] ?? null;
+            if (!is_array($field)) { self::deny(); }
+            unset($field['source'], $field['media']);
+            if ($key === 'layout') {
+                $field['options'] = array_intersect_key($field['options'] ?? [],
+                    array_flip(['', '1-2,1-2', '1-3,2-3', '2-3,1-3']));
+                if (count($field['options']) !== 4) { self::deny(); }
+            }
+            $values = match ($key) {
+                'title_element' => ['h1','h2','h3','h4','h5','h6'],
+                'text_align','divider_align' => ['','left','center','right'],
+                'divider_style' => ['','small'],
+                'button_style' => ['default','primary','secondary'],
+                default => null,
+            };
+            if ($values !== null) {
+                $field['options'] = array_intersect($field['options'] ?? [], $values);
+                if (count($field['options']) !== count($values)) { self::deny(); }
+            }
+            if ($key === 'link') {
+                // A media/file link picker can turn absolute URLs into site-relative links.
+                $field = ['label'=>__('Link (HTTPS)', 'yt-news'), 'attrs'=>['placeholder'=>'https://example.org/']];
+            } elseif ($key === 'image') {
+                unset($field['enable']);
+                $field['attrs']['readonly'] = true;
+                $field['mediapicker'] = ['type'=>['image/jpeg','image/png','image/gif'], 'photos'=>false, 'multiple'=>false];
+                $field['description'] = __('Choose a public JPEG, PNG or static GIF from this site’s Media Library. Use the full-size file.', 'yt-news');
+            } elseif ($key === 'image_alt') {
+                $field['description'] = __('Describe the image for readers who cannot see it. Required.', 'yt-news');
+            } elseif ($key === 'image_width') {
+                $field['label'] = __('Display width in pixels (optional)', 'yt-news');
+                $field['attrs'] = ['placeholder'=>'auto', 'min'=>16, 'max'=>8192];
+            } elseif ($key === 'content' && $type['name'] === 'button') {
+                if (($field['item'] ?? '') !== 'button_item') { self::deny(); }
+                $field['label'] = __('Buttons (one or two)', 'yt-news');
+            } elseif ($key === 'text_align') {
+                unset($field['description']);
+            }
+            $fields[$key] = $field;
+        }
+        unset($type['panels']);
+        $type['fields'] = $fields;
+        $type['fieldset'] = ['default'=>['fields'=>$names]];
+        return $type;
+    }
+
     private static function decode($encoded): ?object
     {
-        if (!is_string($encoded) || strlen($encoded) > 400000) { return null; }
+        if (!is_string($encoded) || strlen($encoded) > 1048576) { return null; }
         $raw = base64_decode($encoded, true);
         $data = is_string($raw) ? json_decode($raw, false, 32) : null;
         return is_object($data) ? $data : null;
@@ -233,6 +289,43 @@ final class NewsletterEditor
             'modifiedBy'=>__('Newsletter editor', 'yt-news')];
     }
 
+    /** Use only the selected, validated original file in this canvas. No thumbnail cache or external resolver. */
+    private static function canvas(object $builder, string $source, int $id, array $images): string
+    {
+        $files = array_column($images, null, 'src');
+        $image = static function ($element) use ($files) {
+            $file = $files[(string)$element->attr('src')] ?? null;
+            if (!$file) { self::deny(); }
+            $w = (int)$element->attr('width');
+            $h = (int)$element->attr('height');
+            $width = $w ?: ($h ? (int)round($file['width'] * $h / $file['height']) : $file['width']);
+            $height = $h ?: (int)round($file['height'] * $width / $file['width']);
+            return \YOOtheme\Html\Html::img([
+                'src'=>$file['url'], 'alt'=>(string)$element->attr('alt'), 'width'=>$width,
+                'height'=>$height, 'class'=>'el-image', 'referrerpolicy'=>'no-referrer',
+            ]);
+        };
+        $filters = $GLOBALS['wp_filter']['builder_content'] ?? null;
+        unset($GLOBALS['wp_filter']['builder_content']);
+        Event::on('html.image', $image, PHP_INT_MAX);
+        try {
+            $html = $builder->render($source, ['prefix'=>'page', 'post'=>get_post($id)]);
+        } finally {
+            Event::off('html.image', $image);
+            if ($filters !== null) { $GLOBALS['wp_filter']['builder_content'] = $filters; }
+        }
+
+        // Preserve the URL in the editable model. Clicking on a button or text in the
+        // working canvas must not navigate away or contact the destination.
+        $tags = new \WP_HTML_Tag_Processor($html);
+        while ($tags->next_tag('A')) {
+            $tags->remove_attribute('href');
+            $tags->remove_attribute('target');
+            $tags->set_attribute('aria-disabled', 'true');
+        }
+        return $tags->get_updated_html();
+    }
+
     /** Private POST response for the native editor iframe. Never creates a public WP query. */
     private static function preview(string $ticket, ?object $page): never
     {
@@ -240,9 +333,19 @@ final class NewsletterEditor
         $editing = $page !== null && (array)$page !== [];
         if ($editing && ($page->id ?? 0) !== $record['id']) { self::deny(); }
         $layout = $editing ? ($page->content ?? null) : $record['layout'];
-        $unsupported = !NewsletterLayout::valid($layout, $record['theme']);
-        // Preserve the unsaved editor state. Only the safe, stored layout may be rendered in this case.
-        if ($unsupported) { $layout = $record['layout']; }
+        $issue = NewsletterLayout::issue($layout, $record['theme']);
+        if ($issue === '') {
+            $inspection = NewsletterMedia::inspect($layout);
+            $issue = $inspection['issue'];
+        }
+        // Never pass rejected input to the native renderer or expose it in the page metadata.
+        if ($issue !== '') {
+            $layout = $record['layout'];
+            $inspection = NewsletterMedia::inspect($layout);
+            if ($inspection['issue'] !== '') {
+                wp_die(esc_html($inspection['issue']), '', ['response'=>422]);
+            }
+        }
         $config = app(Config::class);
         if (!$config->get('app.isCustomizer')) { self::deny(); }
         $builder = app(Builder::class);
@@ -258,13 +361,7 @@ final class NewsletterEditor
         (new LoadCustomizerData($config, $metadata))->handle();
         $script = $metadata->get('script:customizer-data');
         if (!$script) { self::deny(); }
-        $filters = $GLOBALS['wp_filter']['builder_content'] ?? null;
-        unset($GLOBALS['wp_filter']['builder_content']);
-        try {
-            $body = $builder->render($source, ['prefix'=>'page', 'post'=>get_post($record['id'])]);
-        } finally {
-            if ($filters !== null) { $GLOBALS['wp_filter']['builder_content'] = $filters; }
-        }
+        $body = self::canvas($builder, $source, $record['id'], $inspection['images']);
         self::privacy_headers();
         status_header(200);
         header('Content-Type: text/html; charset=UTF-8');
@@ -275,9 +372,9 @@ final class NewsletterEditor
             echo '<link rel="stylesheet" href="' . esc_url($assets . $css) . '">';
         }
         echo '</head><body>';
-        if ($unsupported) {
-            echo '<div class="uk-alert-warning uk-padding-small" role="alert">'
-                . esc_html__('Showing the last saved draft. Undo the unsupported change to save. For this test, edit only the headline and paragraph.', 'yt-news') . '</div>';
+        if ($issue !== '') {
+            echo '<div class="uk-alert-warning uk-padding-small" role="alert">' . esc_html($issue) . '<br>'
+                . esc_html__('Showing the last saved draft until you finish or undo this change.', 'yt-news') . '</div>';
         }
         echo '<main id="tm-main" class="tm-main">' . $body . '</main>' . $script . '</body></html>';
         exit;
@@ -298,15 +395,14 @@ final class NewsletterEditor
         if ($method === 'GET' && $endpoint === 'builder/schema') { wp_send_json((object)[]); }
         if ($method !== 'POST' || $endpoint !== 'page'
             || !preg_match('~^application/json(?:\s*;|$)~i', $_SERVER['CONTENT_TYPE'] ?? '')) { self::deny(); }
-        $raw = file_get_contents('php://input', false, null, 0, 500001);
-        $request = is_string($raw) && strlen($raw) <= 500000 ? json_decode($raw, false, 8) : null;
+        $raw = file_get_contents('php://input', false, null, 0, 1153435);
+        $request = is_string($raw) && strlen($raw) <= 1153434 ? json_decode($raw, false, 8) : null;
         $page = self::decode($request->page ?? null);
         if (!$page || ($page->id ?? null) !== $record['id'] || ($request->overwrite ?? false) !== false) { self::deny(); }
         $expected = self::collision($record);
         if (($page->collision->contentHash ?? null) !== $expected['contentHash']) { self::deny(409); }
-        if (!NewsletterLayout::valid($page->content ?? null, $record['theme'])) {
-            wp_send_json(__('This first test supports changes to the starter headline and text only. Your earlier draft is intact.', 'yt-news'), 422);
-        }
+        $issue = NewsletterLayout::issue($page->content ?? null, $record['theme']) ?: NewsletterMedia::issue($page->content);
+        if ($issue !== '') { wp_send_json($issue, 422); }
         $saved = NewsletterDrafts::save($record['id'], $record['revision'], $page->content, $record['theme'], hash('sha256', $ticket));
         if (is_wp_error($saved)) { wp_send_json($saved->get_error_message(), 409); }
         wp_send_json(['id'=>$saved['id'], 'collision'=>self::collision($saved)]);

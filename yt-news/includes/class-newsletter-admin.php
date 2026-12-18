@@ -30,6 +30,11 @@ final class NewsletterAdmin
             echo '<label for="yt-news-title"><strong>' . esc_html__('Draft title', 'yt-news') . '</strong></label>';
             echo '<p><input id="yt-news-title" name="title" type="text" required maxlength="160" class="regular-text" value="'
                 . esc_attr__('My first newsletter', 'yt-news') . '"></p>';
+            echo '<fieldset><legend><strong>' . esc_html__('Starting layout', 'yt-news') . '</strong></legend>';
+            echo '<p><label><input type="radio" name="layout" value="sample" checked> '
+                . esc_html__('Two columns with a headline, two articles, a divider and a button', 'yt-news') . '</label></p>';
+            echo '<p><label><input type="radio" name="layout" value="simple"> '
+                . esc_html__('One column with a headline and a paragraph', 'yt-news') . '</label></p></fieldset>';
         }
         echo '<button class="button button-primary">' . ($id ? esc_html__('Edit with YOOtheme', 'yt-news')
             : esc_html__('Create and open draft', 'yt-news')) . '</button></form>';
@@ -50,7 +55,10 @@ final class NewsletterAdmin
         }
         echo '<div class="card" style="max-width:680px;margin-bottom:24px;padding:18px 22px 22px">';
         echo '<h2 style="margin-top:0">' . esc_html__('New newsletter', 'yt-news') . '</h2>';
-        echo '<p>' . esc_html__('Start with a Headline and a Text element. For this first test, edit just their wording in YOOtheme, then select Save.', 'yt-news') . '</p>';
+        echo '<p>' . esc_html__('Choose a layout, then edit the example in YOOtheme. You can add headlines, text, images, buttons and dividers.', 'yt-news') . '</p>';
+        if (!current_user_can('upload_files')) {
+            echo '<p class="notice notice-info inline">' . esc_html__('Your WordPress account needs Media Library access to choose an image. You can still edit the text and layout.', 'yt-news') . '</p>';
+        }
         self::form();
         echo '</div><h2>' . esc_html__('Private drafts', 'yt-news') . '</h2>';
         $rows = NewsletterDrafts::recent();
@@ -90,12 +98,27 @@ final class NewsletterAdmin
         $version = NewsletterEditor::version();
         if ($version === '' || !NewsletterEditor::allowed()) { NewsletterEditor::deny(); }
         $title = is_string($_POST['title'] ?? null) ? wp_unslash($_POST['title']) : '';
-        $record = (int)$raw ? NewsletterDrafts::find((int)$raw)
-            : NewsletterDrafts::create($title, NewsletterLayout::starter($version), $version);
+        if ((int)$raw) {
+            $record = NewsletterDrafts::find((int)$raw);
+        } else {
+            // Older open forms had only the simple starter.
+            $layout = match ($_POST['layout'] ?? 'simple') {
+                'sample' => NewsletterLayout::sample($version),
+                'simple' => NewsletterLayout::starter($version),
+                default => NewsletterEditor::deny(),
+            };
+            if (!NewsletterLayout::valid($layout, $version)) { NewsletterEditor::deny(); }
+            $record = NewsletterDrafts::create($title, $layout, $version);
+        }
         if (is_wp_error($record)) {
             wp_die(esc_html($record->get_error_message()), '', ['response'=>400, 'back_link'=>true]);
         }
         if (!$record || $version !== $record['theme']) { NewsletterEditor::deny(); }
+        $issue = NewsletterLayout::storedIssue($record['layout'], $version) ?: NewsletterMedia::issue($record['layout']);
+        if ($issue !== '') {
+            wp_die(esc_html($issue . ' ' . __('The saved draft is intact. Restore the original media or layout before reopening it.', 'yt-news')),
+                '', ['response'=>422, 'back_link'=>true]);
+        }
         $location = NewsletterEditor::url($record);
         if (!$location || !wp_safe_redirect($location, 303)) { NewsletterEditor::deny(); }
         exit;

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.43\n"
+"Project-Id-Version: YT News 0.1.0-alpha.44\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-18 00:00+0000\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: yt-news\n"
 
-#: yt-news.php:67
+#: yt-news.php:69
 msgid "YT News is retired. Subscriber management and delivery are disabled. The retirement record and any protected key are retained."
 msgstr "YT News is buiten gebruik gesteld. Abonneebeheer en e-mailverzending zijn uitgeschakeld. De registratie van de buitengebruikstelling en de eventueel beveiligde sleutel blijven bewaard."
 
@@ -397,7 +397,7 @@ msgstr "De actieve mailinglijst is niet beschikbaar."
 msgid "Edit mailing list"
 msgstr "Mailinglijst bewerken"
 
-#: includes/class-admin.php:99 includes/class-admin.php:249 includes/class-admin.php:258 includes/class-newsletter-admin.php:63
+#: includes/class-admin.php:99 includes/class-admin.php:249 includes/class-admin.php:258 includes/class-newsletter-admin.php:71
 msgid "Title"
 msgstr "Titel"
 
@@ -502,14 +502,14 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.43 — M02 private newsletter editor"
-msgstr "Ontwikkelversie 0.1.0-alpha.43 — M02 editor voor privénieuwsbrieven"
+msgid "Development build 0.1.0-alpha.44 — M02 private newsletter editor"
+msgstr "Ontwikkelversie 0.1.0-alpha.44 — M02 privé-editor voor nieuwsbrieven"
 
 #: includes/class-admin.php:148
 msgid "All email delivery is disabled. This build has no mailer, queue, subscriber verification or public subscription endpoint."
 msgstr "Alle e-mailverzending is uitgeschakeld. Deze versie heeft geen verzendfunctie, wachtrij, verificatie van abonnees of openbare inschrijfmogelijkheid."
 
-#: includes/class-admin.php:151 includes/class-newsletter-admin.php:13 includes/class-newsletter-admin.php:43
+#: includes/class-admin.php:151 includes/class-newsletter-admin.php:13 includes/class-newsletter-admin.php:48
 msgid "Newsletters"
 msgstr "Nieuwsbrieven"
 
@@ -801,7 +801,7 @@ msgstr "Er zijn nog geen mailinglijsten."
 msgid "ID"
 msgstr "ID"
 
-#: includes/class-admin.php:258 includes/class-newsletter-admin.php:63 includes/class-privacy-admin.php:167 includes/class-subscriber-admin.php:183 includes/class-subscriber-admin.php:295
+#: includes/class-admin.php:258 includes/class-newsletter-admin.php:71 includes/class-privacy-admin.php:167 includes/class-subscriber-admin.php:183 includes/class-subscriber-admin.php:295
 msgid "Action"
 msgstr "Actie"
 
@@ -2039,53 +2039,73 @@ msgstr "Titel van het concept"
 msgid "My first newsletter"
 msgstr "Mijn eerste nieuwsbrief"
 
-#: includes/class-newsletter-admin.php:34
+#: includes/class-newsletter-admin.php:33
+msgid "Starting layout"
+msgstr "Beginindeling"
+
+#: includes/class-newsletter-admin.php:35
+msgid "Two columns with a headline, two articles, a divider and a button"
+msgstr "Twee kolommen met een kop, twee artikelen, een scheidingslijn en een knop"
+
+#: includes/class-newsletter-admin.php:37
+msgid "One column with a headline and a paragraph"
+msgstr "Eén kolom met een kop en een alinea"
+
+#: includes/class-newsletter-admin.php:39
 msgid "Edit with YOOtheme"
 msgstr "Bewerken met YOOtheme"
 
-#: includes/class-newsletter-admin.php:35
+#: includes/class-newsletter-admin.php:40
 msgid "Create and open draft"
 msgstr "Concept maken en openen"
 
-#: includes/class-newsletter-admin.php:44
+#: includes/class-newsletter-admin.php:49
 msgid "Private drafts only. Nothing here is published or emailed."
 msgstr "Alleen privéconcepten. Er wordt niets gepubliceerd of gemaild."
 
-#: includes/class-newsletter-admin.php:47
+#: includes/class-newsletter-admin.php:52
 msgid "Editing requires an initialized YT News installation with delivery locked, HTTPS and the active YOOtheme Pro builder (5.0.58 or later). Existing drafts are preserved."
 msgstr "Voor bewerken moet YT News zijn ingesteld met verzending geblokkeerd. Ook zijn HTTPS en de actieve YOOtheme Pro-builder (5.0.58 of hoger) vereist. Bestaande concepten blijven bewaard."
 
-#: includes/class-newsletter-admin.php:52
+#: includes/class-newsletter-admin.php:57
 msgid "New newsletter"
 msgstr "Nieuwe nieuwsbrief"
 
-#: includes/class-newsletter-admin.php:53
-msgid "Start with a Headline and a Text element. For this first test, edit just their wording in YOOtheme, then select Save."
-msgstr "Je begint met de elementen Headline en Text. Wijzig voor deze eerste test alleen de tekst in YOOtheme en kies daarna Opslaan."
+#: includes/class-newsletter-admin.php:58
+msgid "Choose a layout, then edit the example in YOOtheme. You can add headlines, text, images, buttons and dividers."
+msgstr "Kies een indeling en bewerk het voorbeeld in YOOtheme. Je kunt koppen, tekst, afbeeldingen, knoppen en scheidingslijnen toevoegen."
 
-#: includes/class-newsletter-admin.php:55
+#: includes/class-newsletter-admin.php:60
+msgid "Your WordPress account needs Media Library access to choose an image. You can still edit the text and layout."
+msgstr "Je WordPress-account heeft toegang tot de mediabibliotheek nodig om een afbeelding te kiezen. Je kunt de tekst en indeling wel bewerken."
+
+#: includes/class-newsletter-admin.php:63
 msgid "Private drafts"
 msgstr "Privéconcepten"
 
-#: includes/class-newsletter-admin.php:58
+#: includes/class-newsletter-admin.php:66
 msgid "Your drafts will appear here after you create one."
 msgstr "Zodra je een concept hebt gemaakt, verschijnt het hier."
 
-#: includes/class-newsletter-admin.php:61
+#: includes/class-newsletter-admin.php:69
 msgid "The 20 newest drafts appear here. Reopen a draft to check your saved changes."
 msgstr "Hier staan de 20 nieuwste concepten. Open een concept opnieuw om te controleren of je wijzigingen zijn opgeslagen."
 
-#: includes/class-newsletter-admin.php:63
+#: includes/class-newsletter-admin.php:71
 msgid "Revision"
 msgstr "Versie"
 
-#: includes/class-newsletter-admin.php:63 includes/class-purpose-import-admin.php:125
+#: includes/class-newsletter-admin.php:71 includes/class-purpose-import-admin.php:125
 msgid "Saved (UTC)"
 msgstr "Opgeslagen (UTC)"
 
-#: includes/class-newsletter-admin.php:71
+#: includes/class-newsletter-admin.php:79
 msgid "Saved with another builder version. This draft is preserved for compatibility review."
 msgstr "Opgeslagen met een andere versie van de builder. Het concept blijft bewaard totdat de compatibiliteit is gecontroleerd."
+
+#: includes/class-newsletter-admin.php:119
+msgid "The saved draft is intact. Restore the original media or layout before reopening it."
+msgstr "Het opgeslagen concept is intact. Herstel de oorspronkelijke media of indeling voordat je het opnieuw opent."
 
 #: includes/class-newsletter-drafts.php:75
 msgid "Enter a plain newsletter title of 1 to 160 characters."
@@ -2103,37 +2123,191 @@ msgstr "Dit testconcept heeft het maximale aantal versies bereikt. De eerdere ve
 msgid "The newsletter draft could not be saved."
 msgstr "Het concept van de nieuwsbrief kon niet worden opgeslagen."
 
-#: includes/class-newsletter-editor.php:72
+#: includes/class-newsletter-editor.php:73
 msgid "This private editor session is unavailable. Reopen the draft from YT News → Newsletters."
 msgstr "Deze privésessie is niet beschikbaar. Open het concept opnieuw via YT News → Nieuwsbrieven."
 
-#: includes/class-newsletter-editor.php:194
+#: includes/class-newsletter-editor.php:195
 msgid "Newsletter"
 msgstr "Nieuwsbrief"
 
-#: includes/class-newsletter-editor.php:233
+#: includes/class-newsletter-editor.php:253
+msgid "Link (HTTPS)"
+msgstr "Link (HTTPS)"
+
+#: includes/class-newsletter-editor.php:258
+msgid "Choose a public JPEG, PNG or static GIF from this site’s Media Library. Use the full-size file."
+msgstr "Kies een openbare JPEG, PNG of statische GIF uit de mediabibliotheek van deze site. Gebruik het bestand op volledige grootte."
+
+#: includes/class-newsletter-editor.php:260
+msgid "Describe the image for readers who cannot see it. Required."
+msgstr "Beschrijf de afbeelding voor lezers die deze niet kunnen zien. Dit veld is verplicht."
+
+#: includes/class-newsletter-editor.php:262
+msgid "Display width in pixels (optional)"
+msgstr "Weergavebreedte in pixels (optioneel)"
+
+#: includes/class-newsletter-editor.php:266
+msgid "Buttons (one or two)"
+msgstr "Knoppen (één of twee)"
+
+#: includes/class-newsletter-editor.php:289
 msgid "Newsletter editor"
 msgstr "Nieuwsbriefeditor"
 
-#: includes/class-newsletter-editor.php:273
+#: includes/class-newsletter-editor.php:370
 msgid "Private newsletter draft"
 msgstr "Privéconcept van de nieuwsbrief"
 
-#: includes/class-newsletter-editor.php:280
-msgid "Showing the last saved draft. Undo the unsupported change to save. For this test, edit only the headline and paragraph."
-msgstr "Je ziet de laatst opgeslagen versie. Maak de niet-ondersteunde wijziging ongedaan om te kunnen opslaan. Bewerk voor deze test alleen de kop en de alinea."
+#: includes/class-newsletter-editor.php:377
+msgid "Showing the last saved draft until you finish or undo this change."
+msgstr "Je ziet het laatst opgeslagen concept totdat je deze wijziging voltooit of ongedaan maakt."
 
-#: includes/class-newsletter-editor.php:308
-msgid "This first test supports changes to the starter headline and text only. Your earlier draft is intact."
-msgstr "In deze eerste test kun je alleen de kop en de tekst van het startontwerp wijzigen. De eerdere versie blijft bewaard."
-
-#: includes/class-newsletter-layout.php:15
+#: includes/class-newsletter-layout.php:59
 msgid "Your first headline"
 msgstr "Je eerste kop"
 
-#: includes/class-newsletter-layout.php:18
+#: includes/class-newsletter-layout.php:62
 msgid "Replace this paragraph with your own text."
 msgstr "Vervang deze alinea door je eigen tekst."
+
+#: includes/class-newsletter-layout.php:83
+msgid "This week in the garden"
+msgstr "Deze week in de tuin"
+
+#: includes/class-newsletter-layout.php:84
+msgid "Two small jobs will help your garden through the summer."
+msgstr "Met twee kleine klusjes help je je tuin de zomer door."
+
+#: includes/class-newsletter-layout.php:88
+msgid "Water early"
+msgstr "Geef vroeg water"
+
+#: includes/class-newsletter-layout.php:89
+msgid "Water the roots before the sun gets hot."
+msgstr "Geef de wortels water voordat de zon te fel wordt."
+
+#: includes/class-newsletter-layout.php:92
+msgid "Help the bees"
+msgstr "Help de bijen"
+
+#: includes/class-newsletter-layout.php:93
+msgid "Leave a few herbs to flower for visiting bees."
+msgstr "Laat een paar kruiden in bloei komen voor de bijen."
+
+#: includes/class-newsletter-layout.php:96
+msgid "Read the garden guide"
+msgstr "Lees de tuingids"
+
+#: includes/class-newsletter-layout.php:127
+msgid "Use a simpler layout of up to 512 KiB with valid text."
+msgstr "Gebruik een eenvoudigere indeling van maximaal 512 KiB met geldige tekst."
+
+#: includes/class-newsletter-layout.php:131
+msgid "Reopen this draft with the builder version that saved it."
+msgstr "Open dit concept opnieuw met de versie van de editor waarin je het hebt opgeslagen."
+
+#: includes/class-newsletter-layout.php:140
+msgid "Section"
+msgstr "Sectie"
+
+#: includes/class-newsletter-layout.php:140
+msgid "Row"
+msgstr "Rij"
+
+#: includes/class-newsletter-layout.php:141
+msgid "Column"
+msgstr "Kolom"
+
+#: includes/class-newsletter-layout.php:141
+msgid "Headline"
+msgstr "Kop"
+
+#: includes/class-newsletter-layout.php:142
+msgid "Text"
+msgstr "Tekst"
+
+#: includes/class-newsletter-layout.php:142
+msgid "Image"
+msgstr "Afbeelding"
+
+#: includes/class-newsletter-layout.php:143
+msgid "Button"
+msgstr "Knop"
+
+#: includes/class-newsletter-layout.php:143
+msgid "Button item"
+msgstr "Afzonderlijke knop"
+
+#: includes/class-newsletter-layout.php:144
+msgid "Divider"
+msgstr "Scheidingslijn"
+
+#: includes/class-newsletter-layout.php:144
+msgid "Item"
+msgstr "Onderdeel"
+
+#: includes/class-newsletter-layout.php:151
+msgid "Keep the layout within 250 items, including sections, rows, columns and individual buttons."
+msgstr "Gebruik maximaal 250 onderdelen, inclusief secties, rijen, kolommen en afzonderlijke knoppen."
+
+#: includes/class-newsletter-layout.php:163
+msgid "Use the built-in newsletter elements without custom data or dynamic sources."
+msgstr "Gebruik de ingebouwde nieuwsbriefonderdelen zonder aangepaste gegevens of dynamische bronnen."
+
+#: includes/class-newsletter-layout.php:174
+msgid "Choose a whole row, equal halves or a one-third and two-thirds split."
+msgstr "Kies één hele rij, twee gelijke kolommen of een verdeling in een derde en twee derde."
+
+#: includes/class-newsletter-layout.php:177
+msgid "Add one or two buttons with a label and a link."
+msgstr "Voeg één of twee knoppen toe met een label en een link."
+
+#: includes/class-newsletter-layout.php:180
+msgid "Add content here or remove this empty part of the layout."
+msgstr "Voeg hier inhoud toe of verwijder dit lege onderdeel uit de indeling."
+
+#: includes/class-newsletter-layout.php:187
+msgid "Remove this unsupported item or move it to a compatible position."
+msgstr "Verwijder dit niet-ondersteunde onderdeel of verplaats het naar een geschikte plek."
+
+#: includes/class-newsletter-layout.php:201
+msgid "Undo the unsupported setting or replace this item with a default newsletter element."
+msgstr "Maak de niet-ondersteunde instelling ongedaan of vervang dit onderdeel door een standaardonderdeel van de nieuwsbrief."
+
+#: includes/class-newsletter-layout.php:206
+msgid "Enter a full HTTPS link, such as https://example.org/."
+msgstr "Voer een volledige HTTPS-link in, bijvoorbeeld https://example.org/."
+
+#: includes/class-newsletter-layout.php:212
+msgid "Enter text with basic formatting. Remove embeds, custom styles and nested links."
+msgstr "Voer tekst met eenvoudige opmaak in. Verwijder ingesloten inhoud, aangepaste stijlen en geneste links."
+
+#: includes/class-newsletter-layout.php:216
+msgid "Enter a short, plain text label for this button."
+msgstr "Voer een kort label in als platte tekst voor deze knop."
+
+#: includes/class-newsletter-layout.php:220
+msgid "Select a public JPEG, PNG or GIF from the site media library."
+msgstr "Kies een openbare JPEG, PNG of GIF uit de mediabibliotheek van deze site."
+
+#: includes/class-newsletter-layout.php:223
+msgid "Describe the image in the Image Alt field."
+msgstr "Beschrijf de afbeelding in het veld voor alternatieve tekst."
+
+#: includes/class-newsletter-layout.php:230
+msgid "Use whole pixel dimensions from 16 to 8192 or leave them blank."
+msgstr "Gebruik hele getallen van 16 tot en met 8192 pixels of laat de velden leeg."
+
+#: includes/class-newsletter-media.php:30
+#, php-format
+msgid "Image %d. Choose a public, full-size JPEG, PNG or static GIF from this site’s Media Library. Use up to 10 MiB per file and 32 MiB in total."
+msgstr "Afbeelding %d. Kies een openbare JPEG, PNG of statische GIF op volledige grootte uit de mediabibliotheek van deze site. Gebruik maximaal 10 MiB per bestand en 32 MiB in totaal."
+
+#: includes/class-newsletter-media.php:36
+#, php-format
+msgid "Image %d. Clear the display width or choose another image. Both display dimensions must be at least 16 pixels."
+msgstr "Afbeelding %d. Wis de weergavebreedte of kies een andere afbeelding. De weergegeven afbeelding moet minstens 16 pixels breed en hoog zijn."
 
 #: includes/class-privacy-admin.php:65 includes/class-subscriber-admin.php:63
 msgid "Export cannot be downloaded securely."

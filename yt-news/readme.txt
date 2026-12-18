@@ -1,40 +1,55 @@
 === YT News ===
-Version: 0.1.0-alpha.43
+Version: 0.1.0-alpha.44
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M02 · Private newsletter editor · First staging build
-Install over alpha.42 on the isolated single-site installation. Keep outbound
-email disabled. Do not remove the plugin or reset the database.
+M02 · Private newsletter layouts
+Install over alpha.43 on the isolated single-site installation. Keep outbound
+email disabled. Leave the existing plugin and database in place.
 
-== Try one draft ==
-Open YT News > Newsletters. Keep the suggested title or enter your own.
-Select Create and open draft. In YOOtheme change the wording of the Headline
-and Text elements, save and close the editor. Reopen the same draft with
-Edit with YOOtheme. Your changes should still be there.
+== Try the two-column example ==
+Open YT News > Newsletters. Keep the two-column option selected and click
+Create and open draft. Change the heading in the second article. Save, close
+and use Edit with YOOtheme on the same draft. Look for your new heading.
 
-Only the wording of these two starter elements is supported in this first
-check. Use synthetic text. Extra elements, styles, links and embedded content
-are outside this test. If a change is unsupported, the preview shows the last
-saved layout. Undo the change before saving. Close a stale tab and reopen the
-draft from Newsletters. Do not share private editor URLs.
+== Supported edits ==
+Use one or more sections. Choose a full row, halves, or thirds split between
+two columns. Add Headline, Text, Image, Button or Divider. A Button can have
+one or two labelled items. Use complete HTTPS links. Links are inactive in
+the editing canvas. Use paragraphs, emphasis, simple lists and text links.
+Website widgets, inline images inside Text, styles, shortcodes and dynamic
+sources cannot be saved here.
+
+Add an Image element to select a public full-size JPEG, PNG or static GIF from
+this site's Media Library. Supply Image Alt text. Use the standard local
+wp-content/uploads location, with simple filenames and no external CDN.
+Images must be at least 16 pixels on each side, at most 8192 on either side,
+up to 25 megapixels, 10 MiB each and 32 MiB combined. Originals are checked
+locally. Do not remove a referenced image while a draft uses it. You may
+need to restore the file and attachment to reopen the draft.
+
+Finish entering required fields before saving. For incomplete or unsupported
+edits the canvas shows the last saved layout and the reason. Fix or undo the
+flagged change. A stale tab must reopen the draft from Newsletters. Keep
+private editor URLs private.
 
 == Isolation and compatibility ==
 Requires HTTPS, an initialized and delivery-locked YT News foundation, permission
 to edit newsletters and WordPress theme options, and an active installation of
 YOOtheme Pro 5.0.58 or later. YOOtheme is supplied by the site owner. Its source
 is not part of this package. The editor uses same-origin assets and navigation.
-The plugin does not add a website page. The preview is an editing aid only.
+The plugin does not add a website page. The canvas is an editing aid only.
 There is no email renderer, campaign, mail transport or connection to Forms4YT.
 
 The 20 latest drafts are shown. Each private record is a WordPress post with
-an empty body and a protected revision history. The first editor check supports
-up to 100 revisions or 4 MiB of history per draft. Moving a draft across theme
-versions requires separate compatibility review. Deactivation and ordinary
-uninstall leave the records intact. No database upgrade or theme edit is needed.
-The M01 recovery checkpoint covers the audience only. Include WordPress posts
-and metadata in backups of private newsletter drafts.
+an empty body and a protected revision history. Limits are 250 layout items,
+512 KiB per native layout, 32 KiB per text element and 100 revisions or 4 MiB
+of history per draft. Moving a draft across theme versions requires separate
+compatibility review. Deactivation and ordinary uninstall leave the records
+intact. No database upgrade or theme edit is needed. The M01 recovery checkpoint
+covers the audience only. Include WordPress posts and metadata in backups of
+private newsletter drafts.
 
 == Local audience ==
 Local lists, subscriber records, pending associations, scoped notices, CSV

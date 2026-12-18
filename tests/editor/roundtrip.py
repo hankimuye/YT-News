@@ -25,10 +25,10 @@ def boot(name, reply):
 def screen(site):
     return site.request('admin',after=r'\YTNews\NewsletterAdmin::screen();')
 
-def start(site, draft=0):
+def start(site, draft=0, layout="simple"):
     tokens = re.findall('name="_wpnonce" value="([^"]+)"', screen(site).body)
     return site.request('post',post={'action':'yt_news_start_draft','draft':str(draft),
-        '_wpnonce':tokens[1 if draft else 0],'title':'Private issue'})
+        '_wpnonce':tokens[1 if draft else 0],'title':'Private issue','layout':layout})
 
 def canvas(site, url, shell, data=None, **kw):
     return site.request('ajax', url, post={'customizer_session':shell.customizer['session'],
@@ -50,9 +50,120 @@ def webstate(site):
         get_post(2)->post_content,get_transient('yootheme_session_'.wp_create_nonce('yootheme_session'))]));
     """).body
 
+def wp_image(site):
+    return site.request('admin',after=r'''
+        $file = '2026/12/garden.png';
+        $dir = wp_upload_dir('2026/12');
+        $local = $dir['basedir'].'/'.$file;
+        if(!wp_mkdir_p(dirname($local))) {throw new RuntimeException('fixture path');}
+        file_put_contents($local,base64_decode('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGklEQVR42mPUqNjHQApgYiARjGoY1TB0NAAAYNoBfpfVQJ8AAAAASUVORK5CYII='));
+        $id=wp_insert_attachment(['post_mime_type'=>'image/png','post_title'=>'Garden fixture','post_status'=>'inherit'],$local,0,true);
+        if(is_wp_error($id)) {throw new RuntimeException('fixture attachment');}
+        wp_update_attachment_metadata($id,['file'=>$file,'width'=>16,'height'=>16,'sizes'=>[]]);
+        echo json_encode([$id,wp_get_attachment_url($id)]);
+    ''').json
+
+def expanded(s):
+    check('name="layout" value="sample" checked' in screen(s).body,'R04 two-column starter offered')
+    check(start(s,layout='unknown').status==403,'R04 unrecognized starter rejected')
+    go=start(s,layout='sample')
+    check(go.status==303,'R04 create two-column starter')
+    shell=s.request('ajax',go.location)
+    url=param(go.location,'site')
+    initial=canvas(s,url,shell)
+    check(initial.status==200 and 'Water early' in initial.body and 'Help the bees' in initial.body
+        and 'Read the garden guide' in initial.body and '<hr' in initial.body,'R04 two articles, divider and call to action in native canvas')
+    page=initial.customizer['page']
+    rows=page['content']['children'][0]['children']
+    check(len(rows)==3 and len(rows[1]['children'])==2 and rows[1]['props']['layout']=='1-2,1-2','R04 equal halves in sample')
+    button=rows[2]['children'][0]['children'][0]
+    check(button['children'][0]['props']['link']=='https://example.org/' and 'href="https://example.org/' not in initial.body,
+        'S06 sample link preserved in source and inert in canvas')
+    for split in ['1-3,2-3','2-3,1-3']:
+        rows[1]['props']['layout']=split
+        for column, width in zip(rows[1]['children'],split.split(',')):
+            column['props']['width_medium']=width
+        side=canvas(s,url,shell,{'page':page})
+        check(side.status==200 and side.customizer['page']['content']==page['content']
+            and 'last saved draft' not in side.body,'R04 native asymmetric columns '+split)
+    button['children'][0]['props']['content']='Plan a garden'
+    button['children'].append({'type':'button_item','props':{'content':'See flowers','link':'https://example.org/flowers','button_style':'secondary'}})
+    paragraph=rows[1]['children'][0]['children'][1]
+    paragraph['props']['content']='<p>Early <a href="https://example.org/water">watering</a></p><ol><li>Roses</li><li>Peas</li></ol>'
+    header=rows[1]['children'][1]['children'][0]
+    header['props'].update(title_element='h3',text_align='center',link='https://example.org/bees')
+    aid,src=wp_image(s)
+    check(aid>0 and src.endswith('/wp-content/uploads/2026/12/garden.png'),'R13 real uploaded attachment created')
+    image={'type':'image','props':{'image':'wp-content/uploads/2026/12/garden.png','image_alt':'A blue watering can',
+            'link':'https://example.org/garden','image_width':'60','text_align':'center'}}
+    rows[1]['children'][0]['children'].append(image)
+    edit=canvas(s,url,shell,{'page':page})
+    check(edit.status==200 and 'A blue watering can' in edit.body and 'Plan a garden' in edit.body and 'See flowers' in edit.body
+        and 'last saved draft' not in edit.body,'R04 two buttons and image preview')
+    check('src="'+src+'"' in edit.body and 'srcset=' not in edit.body and 'no-referrer' in edit.body
+        and 'https://example.org/' not in edit.body and edit.body.count('aria-disabled="true"')>=5,'R13 original image only, links inactive in canvas')
+    changed=edit.customizer['page']
+    check(save(s,shell,changed).status==200,'R04 five elements save using native data')
+    again=start(s,page['id'])
+    shell=s.request('ajax',again.location)
+    url=param(again.location,'site')
+    view=canvas(s,url,shell)
+    fresh=view.customizer['page']
+    check(fresh['content']==changed['content'] and 'Plan a garden' in view.body and 'See flowers' in view.body
+          and 'A blue watering can' in view.body and 'Roses' in view.body and 'Peas' in view.body,
+          'R01 expanded draft reopens unchanged')
+    for key,bad in [('link','javascript:privateCanary()'),('image','https://privateCanary.example/wp-content/uploads/2026/12/garden.png'),
+                    ('image','wp-content/uploads/2026/12/privateCanary.png'),('image_alt','<img onerror=privateCanary()>')]:
+        copy=deepcopy(fresh)
+        copy['content']['children'][0]['children'][1]['children'][0]['children'][-1]['props'][key]=bad
+        rejected=save(s,shell,copy)
+        check(rejected.status==422 and 'privateCanary' not in rejected.body and 'Image' in rejected.json,
+              'R07 invalid image value rejected without reflecting input')
+        response=canvas(s,url,shell,{'page':copy})
+        check('privateCanary' not in response.body and 'last saved draft' in response.body
+              and response.customizer['page']['content']==fresh['content'],'R13 safe last saved preview on unsupported image')
+    more=deepcopy(fresh)
+    leaves(more).append({'type':'newsletter','props':{'content':'privateCanary'}})
+    denied=save(s,shell,more)
+    check(denied.status==422 and 'Row 1' in denied.json and 'privateCanary' not in denied.body,
+          'R07 unsupported element rejected with exact row')
+    check(canvas(s,url,shell).customizer['page']==fresh, 'R01 no revision or content change on invalid saves')
+    s.request('admin',after=r"""unlink(WP_CONTENT_DIR.'/uploads/2026/12/garden.png');""")
+    check(canvas(s,url,shell).status==422 and start(s,page['id']).status==422 and save(s,shell,fresh).status==422,
+          'R13 missing original stops reopening, serving or saving a stale image')
+
+
+def replace_existing(site, archive):
+    import zipfile
+    with zipfile.ZipFile(archive) as source:
+        assert 'yt-news/yt-news.php' in source.namelist() and not source.testzip()
+        assert all(p.startswith('yt-news/') and '..' not in p.split('/') and chr(92) not in p for p in source.namelist())
+        folder=site.work/'wp-content/plugins'
+        (folder/'yt-news').rename(site.work/'prior-plugin')
+        source.extractall(folder)
+
+def previous_draft(site, archive):
+    version=r'''echo get_file_data(WP_PLUGIN_DIR.'/yt-news/yt-news.php',['v'=>'Version'])['v'];'''
+    check(site.request('admin',after=version).body=='0.1.0-alpha.43','P10 original archive active')
+    opened=start(site)
+    before=site.request('ajax',opened.location)
+    data=canvas(site,param(opened.location,'site'),before).customizer['page']
+    leaves(data)[0]['props']['content']=''
+    leaves(data)[1]['props']['content']='<p>Saved in the first editor.</p>'
+    check(save(site,before,data).status==200,'R01 earlier draft saved in alpha.43')
+    replace_existing(site,archive)
+    check(site.request('admin',after=version).body=='0.1.0-alpha.44','P10 replacement archive active')
+    again=start(site,data['id'])
+    after=site.request('ajax',again.location)
+    content=canvas(site,param(again.location,'site'),after).customizer['page']
+    check(content['content']==data['content'] and '>2</td>' in screen(site).body,'R01 prior draft, text and revision retained')
+    check(save(site,after,content).status==422,'R07 earlier empty headline opens for correction but cannot be saved empty')
+    leaves(content)[0]['props']['content']='Changed after upgrade'
+    check(save(site,after,content).status==200 and '>3</td>' in screen(site).body,'R01 prior draft remains editable')
+
 if __name__ == '__main__':
     if not __debug__: raise RuntimeError('Assertions must be enabled')
-    with Site(plugin=sys.argv[1],theme=sys.argv[2]) as s:
+    with Site(plugin=sys.argv[3] if len(sys.argv)>3 else sys.argv[1],theme=sys.argv[2]) as s:
         version = '5.0.'+sys.argv[2]
         print('M02 WordPress 7.0 / YOOtheme Pro', version)
         check('Create and open draft' not in screen(s).body, 'P02 no draft form until installation ready')
@@ -63,6 +174,7 @@ if __name__ == '__main__':
             echo json_encode([$f->readiness()['ready'],\YTNews\NewsletterEditor::version(),\YTNews\NewsletterEditor::allowed()]);
         """)
         check(init.json == [True,version,True], 'R01 theme and foundation recognized')
+        if len(sys.argv)>3: previous_draft(s,sys.argv[1])
         roles=s.request('admin',after=r'''
             $users=[];
             foreach(['editor','author','contributor','subscriber'] as $role) {
@@ -72,6 +184,16 @@ if __name__ == '__main__':
             echo json_encode($users);
         ''').json
         check(all(isinstance(actor,int) and actor>1 and not granted for actor,granted in roles.values()), 'R02 four ordinary WordPress roles denied')
+        limited=s.request('admin',uid=roles['subscriber'][0],after=r'''
+            $user=wp_get_current_user();
+            $user->add_cap('edit_theme_options');
+            $user->add_cap(\YTNews\Access::NEWSLETTERS);
+            \YTNews\NewsletterAdmin::screen();
+            $user->remove_cap(\YTNews\Access::NEWSLETTERS);
+            $user->remove_cap('edit_theme_options');
+        ''')
+        check('needs Media Library access' in limited.body and 'needs Media Library access' not in screen(s).body,
+            'R04 editor without upload permission sees accurate image guidance')
         base = s.request('ajax')
         ordinary = s.preview('/?page_id=2',base.customizer['session'])
         check(ordinary.customizer['page']['id']==2 and param(base.config['route'],'action')=='yootheme', 'R02 native page baseline')
@@ -87,8 +209,19 @@ if __name__ == '__main__':
         check(param(shell.config['route'],'action')=='yt_news_builder' and list(shell.customizer['sections'])==['builder'], 'R02 private route and toolbar')
         check(not boot('styler',shell)['update'] and not shell.customizer['config']['style'], 'R02 no site style generation')
         elements = boot('builder',shell)['elements']
-        check(sorted(elements)==sorted(['layout','section','row','column','headline','text']), 'R01 scoped native elements')
-        check(all(list(elements[k]['fields'])==['content'] for k in ['headline','text']), 'R01 only content controls')
+        check(sorted(elements)==sorted(['layout','section','row','column','headline','text','image','button','button_item','divider']), 'R01 scoped native elements')
+        check(all('source' not in field for item in elements.values() for field in (item['fields'] or {}).values())
+            and all('panels' not in item for item in elements.values()),'R04 no dynamic sources or advanced layout panels')
+        check(set(elements['row']['fields']['layout']['options'])=={'','1-2,1-2','1-3,2-3','2-3,1-3'}
+            and 'justify' not in elements['headline']['fields']['text_align']['options'].values(),
+            'R04 native grid choices match approved column ratios')
+        check(elements['button']['fields']['content']['item']=='button_item' and 'media' not in elements['button']['fields']['content']
+            and not elements['button_item']['element'] and elements['button']['element']
+            and 'icon' not in elements['divider']['fields']['divider_style']['options'].values(),
+            'R04 buttons use text-labelled child items and simple dividers')
+        media=elements['image']['fields']['image']
+        check(media['attrs']['readonly'] and not media['mediapicker']['photos'] and media['mediapicker']['type']==['image/jpeg','image/png','image/gif']
+            and media['altRef']=='%name%_alt','R13 picker for local raster images with alternative text')
         check(api(s,shell,'theme/styles').json == [] and api(s,shell,'builder/schema').json == {}, 'R02 startup reads isolated')
         check(api(s,shell,'customizer',{'config':{'fake':'issue'}}).status==403, 'R02 global configuration write refused')
         check(api(s,shell,'theme/style',{}).status==403, 'R02 website style write refused')
@@ -134,7 +267,8 @@ if __name__ == '__main__':
         reopened=s.request('ajax',again.location)
         view=canvas(s,param(again.location,'site'),reopened)
         check(view.customizer['page']['content']==fresh['content'] and 'Second edit' in view.body, 'R01 reopen exact edited layout')
-        check('>3</td>' in screen(s).body, 'R01 revision advanced only on two saves')
+        check(screen(s).body.count('>3</td>')==(2 if len(sys.argv)>3 else 1), 'R01 revision advanced only on two saves')
+        expanded(s)
         check(before==webstate(s), 'R02 theme, widgets, existing page and ordinary unsaved editor settings unchanged')
         group=s.request('admin',after=r"""
             $pt='yt_news_draft';$id=\YTNews\NewsletterDrafts::recent()[0]['id'];
@@ -161,6 +295,10 @@ if __name__ == '__main__':
         ''',uid=0)
         check(checks.json==[False,False],'R02 absent from sitemap post types and feed results')
         normal=s.request('ajax')
+        ordinary_types=boot('builder',normal)['elements']
+        check(ordinary_types==boot('builder',base)['elements'] and len(ordinary_types)>10
+            and '1-3,1-3,1-3' in ordinary_types['row']['fields']['layout']['options']
+            and 'icon' in ordinary_types['button_item']['fields'],'R04 standard editor catalog and controls unchanged')
         normalview=s.preview('/?page_id=2',normal.customizer['session'])
         check(normal.config['route']==base.config['route'] and 'layout' in normal.customizer['sections'] and len(boot('builder',normal)['elements'])>6, 'R02 normal editor keeps its own controls and routes')
         check(ordinary.customizer['page']==normalview.customizer['page'] and 'Changed headline' not in normalview.body, 'R02 original web page still opens unchanged')
