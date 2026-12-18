@@ -2,11 +2,11 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and campaign rehearsals.
 
-**0.1.0-alpha.61 is for isolated staging.** After approval you can queue the test audience, run a batch manually, pause, resume or stop. Administrators can opt in to automatic processing of all queued test campaigns. Email delivery remains disabled. Use fictional addresses ending in `.invalid` and keep outbound mail disabled.
+**0.1.0-alpha.62 is for isolated testing.** Use fictional addresses ending in `.invalid` and keep outbound mail disabled. You can approve and queue a rehearsal, run it manually or automatically, pause, resume or stop it. Delivery remains disabled.
 
-Alpha.61 supports **1,000 selected memberships in one campaign** across up to ten lists. A subscriber on two lists counts twice toward this limit and once in the unique audience. Check the totals before approval. A larger selection is refused in full.
+YT News supports **5,000 subscribers per site** and **1,000 unique eligible recipients per campaign**. Select up to ten active lists. Someone who qualifies on three lists gets one place. Suppressed and unverified addresses still occupy subscriber records. Erased addresses do not. If more than 1,000 people qualify, choose fewer lists and review again.
 
-Back up the staging site before replacing alpha.60. After saving an audience above the old limit of 100 memberships, use the matching pre-upgrade backup if you need to return to an earlier build. See the [single-campaign test and upgrade guide](docs/M03-alpha.61-single-campaign.md).
+See the [subscriber and campaign limits](docs/M03-alpha.62-limits.md) for examples and test coverage.
 
 ## Rehearse an interruption
 
@@ -67,6 +67,7 @@ For a new approved campaign, **Optional failure drill** lets an operator rehears
 - [Interruption and recovery drill](docs/M03-alpha.58-interruption-recovery.md)
 - [Queue performance and consent timing](docs/M03-alpha.59-worker-and-consent.md)
 - [Audience and queue workload](docs/M03-alpha.60-audience-workload.md)
+- [Subscriber and campaign limits](docs/M03-alpha.62-limits.md)
 - [Larger audiences in one campaign](docs/M03-alpha.61-single-campaign.md)
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)

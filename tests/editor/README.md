@@ -25,7 +25,7 @@ Use trusted plugin archives. Python assertions must be enabled. The isolated PHP
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.61.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.62.zip
 SINGLE_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.60.zip
 LOAD_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.59.zip
 WORKER_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.58.zip
@@ -87,13 +87,15 @@ python3 tests/editor/queue-history.py "$ZIP"
 python3 tests/editor/workload.py "$ZIP" "$LOAD_PRIOR"
 python3 tests/editor/audience-sweep.py "$ZIP"
 python3 tests/editor/queue-scale.py "$ZIP" --small
+python3 tests/editor/subscriber-capacity.py "$ZIP"
+python3 tests/editor/full-overlap.py "$ZIP"
 python3 tests/editor/large-scope.py "$ZIP"
 python3 tests/editor/single-campaign.py "$ZIP" "$SINGLE_PRIOR"
 ```
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 86 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.61 first and alpha.60 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.62 first and alpha.61 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
 
 ## Interpretation
 
@@ -167,12 +169,14 @@ The [alpha.60 workload record](../../docs/M03-alpha.60-audience-workload.md) des
 - `audience-sweep.py` checks the table once per review and every imported record individually. It simulates an unavailable schema and a missing final proof. It then exercises ordinary list growth and withdrawal after the audience was frozen.
 - `queue-scale.py` uses bulk synthetic input fixtures only in the disposable schema. Campaign preparation, selection, capture, approval, staging, execution and recovery use the installed plugin services. Two independent CLI processes share the same site database during the first callback. The first one deliberately waits for the second to arrive.
 
-Use `--small` for quick checks with 200 recipients. For a planned full measurement run `python3 tests/editor/queue-scale.py "$ZIP" --full` once on a fresh disposable installation. It reads back all 101 audience snapshots and checks 10,000 distinct staged IDs. It approves and queues only 11 campaigns with 1,000 recipients in total. Record both the printed time on the controlled clock and the measured PHP time, queries and peak bytes. Do not count the small run twice.
+Use `--small` for the 200-recipient scheduler check. The historical `--full` fixture in [alpha.60](../../docs/M03-alpha.60-audience-workload.md) seeded 10,000 distinct people directly in SQL, beyond the current site limit. The current capacity tests below exercise a single site within the supported bounds.
 
-## Single-campaign capacity
+## Subscriber and campaign capacity
 
-The [alpha.61 checks](../../docs/M03-alpha.61-single-campaign.md) use the same local-only setup and the 5.0.59 theme. Use fresh disposable installations. The new tests do not require the separate full 10,000-recipient run.
+The [alpha.62 checks](../../docs/M03-alpha.62-limits.md) use the local-only setup and the 5.0.59 theme. Use a fresh disposable installation for each test.
 
-- `large-scope.py` combines ten lists into one audience. It checks deduplication, invalid and suppressed identities, a changed consent record with the same unique count, and membership changes after approval. The first 20 positions must consume exactly 18 attempts.
-- `single-campaign.py` keeps a paused campaign from alpha.60, installs the candidate, then reviews, approves, queues and resumes a different campaign with 1,000 unique recipients. It runs 50 automatic batches on a controlled clock, checks a 1,001st membership, and verifies the last person's export and erasure. The 30 checks include the shared fixture and signed form checks.
-- `audience-plan.php` now tests a snapshot over 256 KiB and its redaction. `rehearsal-ledger.php` covers the old and new mask encodings, byte boundaries, replay, drill mode and malformed inputs with recomputed digests.
+- `subscriber-capacity.py` starts with 4,998 people. It exercises manual entry, the directory, signed CSV imports and two processes competing for the last place. It checks correction, suppression, export, erasure and import replay at capacity.
+- `full-overlap.py` assigns all 5,000 subscribers to all ten lists. Review and capture must retain all ten permissions for each qualifying person and exclude the other 40,000 memberships. Approval must recheck the full selection and queue exactly 1,000 people.
+- `large-scope.py` checks deduplication, invalid and suppressed identities, changed consent evidence with the same unique count, and membership changes after approval. The first 20 positions must consume exactly 18 attempts.
+- `single-campaign.py` keeps a paused campaign from alpha.60, installs the candidate, then reviews, approves, queues and resumes a different campaign with 1,000 recipients across 3,002 memberships. It tests a 1,001st qualifying person, 50 automatic batches on a controlled clock, export and erasure.
+- `audience-plan.php` checks the maximum number of permissions, strict snapshot validation and redaction. `rehearsal-ledger.php` covers both encodings of eligibility decisions, byte boundaries, replay, drill mode and malformed inputs with recomputed digests.

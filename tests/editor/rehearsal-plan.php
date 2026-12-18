@@ -73,7 +73,7 @@ foreach (['invalid', 3, strtoupper(id(10))] as $key) {
 }
 foreach ([
     'empty'=>[], 'scalar'=>1, 'missing time'=>['count'=>1], 'missing count'=>['since'=>demand(1)['since']],
-    'zero'=>demand(0), 'negative'=>demand(-1), 'oversized'=>demand(CampaignAudiencePlan::MAX_MEMBERS+1),
+    'zero'=>demand(0), 'negative'=>demand(-1), 'oversized'=>demand(CampaignAudiencePlan::MAX_RECIPIENTS+1),
     'string count'=>['count'=>'1']+demand(1), 'boolean count'=>['count'=>true]+demand(1),
     'malformed day'=>['since'=>'2026-02-29 00:00:00']+demand(1), 'array time'=>['since'=>[]]+demand(1),
     'time suffix'=>['since'=>'2026-01-01 10:00:00Z']+demand(1),

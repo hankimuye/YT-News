@@ -8,8 +8,9 @@ final class CampaignAudiencePlan
 {
     const VERSION=2;
     const MAX_LISTS=10;
-    const MAX_MEMBERS=1000;
-    const MAX_PAYLOAD=524288;
+    const MAX_RECIPIENTS=1000;
+    // One recipient may have separate permission evidence on all ten lists.
+    const MAX_PAYLOAD=2097152;
 
     public static function hex(mixed $v): bool {return is_string($v)&&preg_match('/\A[a-f0-9]{64}\z/',$v)===1;}
     public static function ids(array $in): ?array
@@ -31,14 +32,15 @@ final class CampaignAudiencePlan
     }
 
     /**
-     * Rows are validated rehearsal scopes, including excluded associations. No
-     * plaintext mailbox is accepted into the immutable plan.
+     * The ordered database reader counts excluded associations as it goes.
+     * Keep their identities out of the plan and their number in the review.
      */
-    public static function build(string $campaign,string $artifact,string $artifactHash,string $route,array $lists,array $rows,string $fence): ?array
+    public static function build(string $campaign,string $artifact,string $artifactHash,string $route,array $lists,array $rows,string $fence,int $excluded=0): ?array
     {
         if(!Campaigns::validId($campaign)||!self::hex($artifact)||!self::hex($artifactHash)
             ||!in_array($route,['wordpress','smtp'],true)||!self::hex($fence)
-            ||!array_is_list($lists)||!array_is_list($rows)||count($rows)>self::MAX_MEMBERS){return null;}
+            ||!array_is_list($lists)||!array_is_list($rows)||$excluded<0||count($lists)>self::MAX_LISTS
+            ||count($rows)+$excluded>Subscribers::MAX_SUBSCRIBERS*count($lists)){return null;}
         $ids=[];$versions=[];
         foreach($lists as $l){
             if(!is_array($l)||array_keys($l)!==['id','version','title','purpose']
@@ -58,16 +60,20 @@ final class CampaignAudiencePlan
             $id=$r['id'];
             if((isset($canonical[$r['address']])&&$canonical[$r['address']]!==$id)||(isset($folds[$r['folded']])&&$folds[$r['folded']]!==$id)){return null;}
             $canonical[$r['address']]=$id;$folds[$r['folded']]=$id;
-            if(!isset($recipients[$id])){$recipients[$id]=['id'=>$id,'address'=>$r['address'],'folded'=>$r['folded'],'origins'=>[]];}
+            if(!isset($recipients[$id])){
+                if(count($recipients)>=self::MAX_RECIPIENTS){return null;}
+                $recipients[$id]=['id'=>$id,'address'=>$r['address'],'folded'=>$r['folded'],'origins'=>[]];
+            }
             if($recipients[$id]['address']!==$r['address']||$recipients[$id]['folded']!==$r['folded']){return null;}
             $recipients[$id]['origins'][]=['list'=>$r['list'],'version'=>$versions[$r['list']],'generation'=>$r['generation'],'proof'=>$r['proof']];
             $eligible++;
         }
         ksort($recipients,SORT_STRING);
         foreach($recipients as &$r){usort($r['origins'],static fn($a,$b)=>$a['list']<=>$b['list']);}unset($r);
+        $selected=count($rows)+$excluded;
         $p=['version'=>self::VERSION,'mode'=>'fixture-only','campaign'=>$campaign,'artifact'=>$artifact,'artifact_hash'=>$artifactHash,'route'=>$route,
-            'lists'=>$lists,'counts'=>['selected'=>count($rows),'eligible_scopes'=>$eligible,'unique'=>count($recipients),
-                'duplicates'=>$eligible-count($recipients),'excluded'=>count($rows)-$eligible],
+            'lists'=>$lists,'counts'=>['selected'=>$selected,'eligible_scopes'=>$eligible,'unique'=>count($recipients),
+                'duplicates'=>$eligible-count($recipients),'excluded'=>$selected-$eligible],
             'recipients'=>array_values($recipients),'source_fence'=>$fence];
         return self::encode($p)!==null?$p:null;
     }
@@ -84,20 +90,23 @@ final class CampaignAudiencePlan
             ||!is_array($p['recipients'])||!array_is_list($p['recipients'])||!is_string($p['source_fence'])){return null;}
         $counts=$p['counts'];
         if(array_keys($counts)!==['selected','eligible_scopes','unique','duplicates','excluded']){return null;}
-        foreach($counts as $n){if(!is_int($n)||$n<0||$n>self::MAX_MEMBERS){return null;}}
+        $listCount=count($p['lists']);
+        if($listCount<1||$listCount>self::MAX_LISTS){return null;}
+        foreach($counts as $n){if(!is_int($n)||$n<0||$n>Subscribers::MAX_SUBSCRIBERS*$listCount){return null;}}
+        if($counts['unique']>self::MAX_RECIPIENTS||$counts['eligible_scopes']>$counts['unique']*$listCount){return null;}
         if($counts['selected']!==$counts['eligible_scopes']+$counts['excluded']||$counts['eligible_scopes']!==$counts['unique']+$counts['duplicates']||count($p['recipients'])!==$counts['unique']){return null;}
         $rows=[];$versions=[];
         foreach($p['lists'] as $l){if(!is_array($l)||!is_int($l['id']??null)||!is_int($l['version']??null)){return null;}$versions[$l['id']]=$l['version'];}
         foreach($p['recipients'] as $r){
-            if(!is_array($r)||array_keys($r)!==['id','address','folded','origins']||!is_array($r['origins'])||!array_is_list($r['origins'])||!$r['origins']){return null;}
+            if(!is_array($r)||array_keys($r)!==['id','address','folded','origins']||!is_array($r['origins'])||!array_is_list($r['origins'])||!$r['origins']||count($r['origins'])>$listCount){return null;}
             foreach($r['origins'] as $o){
                 if(!is_array($o)||array_keys($o)!==['list','version','generation','proof']||!is_int($o['list'])||($versions[$o['list']]??null)!==$o['version']){return null;}
                 $rows[]=['id'=>$r['id'],'list'=>$o['list'],'eligible'=>true,'address'=>$r['address'],'folded'=>$r['folded'],'generation'=>$o['generation'],'proof'=>$o['proof']];
             }
         }
         if(count($rows)!==$counts['eligible_scopes']){return null;}
-        $rebuilt=self::build($p['campaign'],$p['artifact'],$p['artifact_hash'],$p['route'],$p['lists'],$rows,$p['source_fence']);
-        if(!$rebuilt||$rebuilt['recipients']!==$p['recipients']||$rebuilt['counts']['unique']!==$counts['unique']){return null;}
+        $rebuilt=self::build($p['campaign'],$p['artifact'],$p['artifact_hash'],$p['route'],$p['lists'],$rows,$p['source_fence'],$counts['excluded']);
+        if(!$rebuilt||$rebuilt['recipients']!==$p['recipients']||$rebuilt['counts']!==$counts){return null;}
         return self::encode($p)===$raw?$p:null;
     }
 

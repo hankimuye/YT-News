@@ -42,6 +42,9 @@ final class PurposeImportAdmin {
           'import_header'=>__('CSV must have one column headed email.','yt-news'),
           'import_file'=>__('Upload a CSV file no larger than 64 KiB.','yt-news'),
           'import_limit'=>__('CSV exceeds 100 data rows. Nothing imported.','yt-news'),
+          'subscriber_limit'=>__('These new addresses would exceed the site limit of 5,000 subscribers. Nothing was imported. Upload a smaller file.','yt-news'),
+          'subscriber_read'=>__('Subscriber data could not be read.','yt-news'),
+          'marker_busy'=>__('Another subscriber protection operation is running. Inspect the result before retrying.','yt-news'),
           'import_empty'=>__('CSV contains no data rows.','yt-news'),
           'import_preview'=>__('Preview invalid or expired. Upload again.','yt-news'),
           'list_unavailable'=>__('List archived or notice version changed. Nothing further imported.','yt-news'),
@@ -128,6 +131,7 @@ final class PurposeImportAdmin {
             }
         }
         echo '<hr><h2>'.esc_html__('Import subscribers from CSV','yt-news').'</h2>';
+        if(!SubscriberAdmin::capacity($this->service->subscriber_count())){echo '</div>';return;}
         if($version<1||$list['notice']===null){echo '<p>'.esc_html__('Save a notice before importing to this list.','yt-news').'</p></div>';return;}
         echo '<p>'.esc_html__('One column named email; up to 100 data rows and 64 KiB. Only new unverified records are created; existing addresses are skipped.','yt-news').'</p>';
         echo '<form method="post" enctype="multipart/form-data" action="'.esc_url($this->url($id)).'">';wp_nonce_field('yt_news_import_preview');$this->hidden('yt_news_operation','preview');$this->hidden('list_id',(string)$id);$this->hidden('version',(string)$version);

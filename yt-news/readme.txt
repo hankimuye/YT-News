@@ -1,25 +1,23 @@
 === YT News ===
-Version: 0.1.0-alpha.61
+Version: 0.1.0-alpha.62
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M03 · Larger campaign audiences
-For isolated staging with synthetic data only. Back up the full site database
-and private keys before replacing alpha.60. Keep the existing plugin data and
-leave outbound mail disabled. Use WordPress 7.0 and YOOtheme Pro 5.0.59.
+M03 · Subscriber and campaign limits
+For isolated testing with synthetic data only. Use WordPress 7.0 and
+YOOtheme Pro 5.0.59. Keep outbound mail disabled.
 
-== Larger audiences in alpha.61 ==
-Choose up to 10 active lists with a combined maximum of 1,000 memberships
-in one campaign. A person on several lists uses one membership per list.
-Check the unique recipient count before approving. Duplicates and exclusions
-count toward the selection limit. Oversized selections are refused in full.
-The worker still checks at most 20 positions per batch. At the default rate
-1,000 eligible recipients need at least 50 batches.
+== Subscriber and campaign limits ==
+A site can store up to 5,000 subscribers. Each person uses one place
+across all lists, including unverified and suppressed records. Erased
+records do not use a place. A CSV import still accepts up to 100 rows.
 
-Upgrade alpha.60 in place. Existing approvals and queue records remain valid.
-After saving a selection above 100 memberships, older builds cannot reliably
-read those records. To go back, restore the matching pre-upgrade backup.
+Select up to 10 active lists for a campaign. YT News checks who qualifies
+and counts each eligible subscriber once. If more than 1,000 people
+qualify, choose fewer lists. No partial audience is saved. The worker
+checks up to 20 recipients per batch, so 1,000 recipients take at least
+50 batches. All attempts are simulations.
 
 == Queue checks in alpha.59 ==
 A withdrawal committed before the recipient records are locked now excludes
@@ -100,7 +98,7 @@ automatically.
 == Review a rehearsal audience ==
 Open a prepared campaign. Initialize audience snapshot storage once after
 subscriber, purpose and local consent setup. Select up to 10 active lists
-with published notices (maximum 1,000 selected memberships per rehearsal).
+with published notices (maximum 1,000 unique eligible recipients per campaign).
 Review counts of selected memberships, qualifying test memberships, unique
 test recipients, duplicates removed and excluded or unresolved memberships.
 Only .invalid test addresses with confirmed local consent or reviewed legacy

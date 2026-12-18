@@ -36,7 +36,7 @@ for($i=1;$i<=1001;$i++){
     $id=sprintf('00000000-0000-4000-8000-%012x',$i);
     $large[]=$row($id,1,true,hash('sha256',$id));
 }
-check($build($large)===null,'Membership limit blocks entire candidate');
+check($build($large)===null,'1,001 distinct eligible recipients block the entire campaign');
 array_pop($large);
 $full=$build($large);
 $bytes=CampaignAudiencePlan::encode($full);
@@ -49,6 +49,37 @@ $redacted=CampaignAudiencePlan::redact($full,$last);
 check(!str_contains($redacted,$last)&&CampaignAudiencePlan::open($redacted,hash('sha256',$redacted),true)['counts']['unique']===999,
     'Erasing the final recipient preserves all other records');
 check(CampaignAudiencePlan::open($redacted,hash('sha256',$redacted))===null,'Retired large audience cannot be rehearsed');
+// Ten repeated memberships count once per eligible subscriber, even when
+// the database reader also counted 40,000 excluded associations.
+$lists=[];$overlap=[];
+for($list=1;$list<=10;$list++){
+    $lists[]=['id'=>$list,'version'=>1,'title'=>'List '.$list,'purpose'=>$h];
+    foreach($large as $r){$r['list']=$list;$overlap[]=$r;}
+}
+$combined=CampaignAudiencePlan::build($c,$t,$h,'wordpress',$lists,$overlap,$h,40000);
+check($combined['counts']===['selected'=>50000,'eligible_scopes'=>10000,'unique'=>1000,'duplicates'=>9000,'excluded'=>40000],
+    'Ten overlapping lists and exclusions fit one campaign');
+$encoded=CampaignAudiencePlan::encode($combined);
+check(strlen($encoded)>524288&&strlen($encoded)<=2097152&&CampaignAudiencePlan::open($encoded,hash('sha256',$encoded))===$combined,
+    'Ten thousand original permissions survive strict readback');
+check(CampaignAudiencePlan::build($c,$t,$h,'wordpress',$lists,$overlap,$h,40001)===null,
+    'Reject more associations than the site and selected lists can hold');
+check(CampaignAudiencePlan::build($c,$t,$h,'wordpress',$ls,$rows,$h,-1)===null,
+    'Refuse negative exclusion counts');
+$bad=$combined;$bad['counts']['selected']++;$bad['counts']['excluded']++;
+$invalid=CampaignAudiencePlan::encode($bad);
+check(CampaignAudiencePlan::open($invalid,hash('sha256',$invalid))===null,'Reject oversized selected count even with valid arithmetic and digest');
+$erased=CampaignAudiencePlan::redact($combined,$last);
+check(!str_contains($erased,$last)&&CampaignAudiencePlan::open($erased,hash('sha256',$erased),true)['counts']===
+    ['selected'=>49990,'eligible_scopes'=>9990,'unique'=>999,'duplicates'=>8991,'excluded'=>40000],
+    'Erasure removes all ten origins and only one unique recipient');
+$extra=$row('00000000-0000-4000-8000-000000000fff',1,true,hash('sha256','extra'));
+$overlap[]=$extra;
+check($build($overlap,$lists)===null,'The last extra eligible identity blocks an overlapping audience');
+$overlap[array_key_last($overlap)]['eligible']=false;
+check($build($overlap,$lists)['counts']['unique']===1000,'An additional excluded identity uses no recipient place');
+unset($combined,$encoded,$bad,$invalid,$erased,$overlap);
+
 check($build([$row($a,1,false,$h)])['counts']['unique']===0,'Zero eligible remains a candidate');
 check(CampaignAudiencePlan::ids([2,1])===[1,2]&&CampaignAudiencePlan::ids([1,1])===null&&CampaignAudiencePlan::ids(['1'])===null,'Selection strictly normalized');
 foreach(['wrong_count','wrong_purpose','duplicate_recipient','wrong_shape','unknown_version'] as $case){

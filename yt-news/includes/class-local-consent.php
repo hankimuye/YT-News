@@ -111,8 +111,9 @@ final class LocalConsent {
             if(!$authorized){return null;}
             // Include all relevant event identity/state changes in the fence, even
             // if a withdrawal leaves the final eligible count unchanged.
+            // Use the verified subscriber index even while statistics lag a bulk import.
             $rows=$this->db->get_results($this->db->prepare(
-                'SELECT id,list_id,version,kind,state,source,generation,ref_id,actor_id,digest,created_at,expires_at FROM %i WHERE subscriber_id=%s AND list_id IN (0,%d) ORDER BY id LIMIT 201',
+                'SELECT id,list_id,version,kind,state,source,generation,ref_id,actor_id,digest,created_at,expires_at FROM %i FORCE INDEX (subscriber_scope) WHERE subscriber_id=%s AND list_id IN (0,%d) ORDER BY id LIMIT 201',
                 $this->table,$id,$list),ARRAY_A);
             if(!is_array($rows)||$this->db->last_error!==''){return null;}
             $readLegacy=function(int $ref)use($id,$list,$version,&$legacyTable): ?array {

@@ -210,10 +210,14 @@ final class PrivacyRequests {
             $found=$this->db->get_row($this->db->prepare('SELECT id FROM `'.$this->people.'` WHERE folded_key=%s OR canonical_key=%s LIMIT 1 FOR UPDATE',$fold,$exact),ARRAY_A);
             if($this->db->last_error!==''){return $this->error('rectify_retry');}
             if($found!==null){return $this->error('rectify_conflict');}
+            // The suppressed original remains a subscriber record after correction.
+            $count=$this->sub->subscriber_count();
+            if($count===null){return $this->error('rectify_retry');}
+            if($count>=Subscribers::MAX_SUBSCRIBERS){return $this->error('subscriber_limit');}
             $now=gmdate('Y-m-d H:i:s');
             if($row['expires_at']<=$now){return $this->error('request_unavailable');}
             $id=wp_generate_uuid4();
-            if($this->db->insert($this->people,['id'=>$id,'email'=>$email,'canonical_key'=>$exact,'folded_key'=>$fold,'status'=>'unverified','created_at'=>$now,'updated_at'=>$now],['%s','%s','%s','%s','%s','%s','%s'])!==1
+            if(!$markers->insert_unverified($id,$email,$now)
                 ||$this->db->update($this->people,['status'=>'suppressed','updated_at'=>$now],['id'=>$subject,'status'=>'unverified'],['%s','%s'],['%s','%s'])!==1
                 ||$this->db->update($this->table,['status'=>'consumed','closed_at'=>$now,'subject_key'=>''],['id'=>$request,'status'=>'verified'],['%s','%s','%s'],['%s','%s'])!==1){return $this->error('rectify_retry');}
             // Cancel other open correction requests on the old identity; export requests remain scoped to old data.

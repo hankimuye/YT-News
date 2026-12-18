@@ -11,6 +11,18 @@ final class SuppressionKeys {
     private function name_ok(): bool {return strlen($this->people)<=64&&preg_match('/^[A-Za-z0-9_]+$/D',$this->people)===1;}
     public function acquire(): bool {$this->locked=(string)$this->db->get_var($this->db->prepare('SELECT GET_LOCK(%s,0)',$this->lock))==='1';return $this->locked;}
     public function release(): void {if($this->locked){$this->db->get_var($this->db->prepare('SELECT RELEASE_LOCK(%s)',$this->lock));$this->locked=false;}}
+    /** All subscriber writers share the marker lock. A reconnect cannot replay this insert without it. */
+    public function insert_unverified(string $id,string $email,string $now): bool {
+        if(!$this->locked||!$this->name_ok()||!current_user_can(Foundation::CAP)||!Subscribers::valid_id($id)
+            ||Subscribers::canonical($email)!==$email||!str_ends_with($email,'.invalid')||$this->match($email)!==false){return false;}
+        return $this->db->query($this->db->prepare(
+            'INSERT INTO %i (id,email,canonical_key,folded_key,status,created_at,updated_at)
+             SELECT %s,%s,%s,%s,%s,%s,%s FROM (SELECT COUNT(*) AS used_slots FROM %i WHERE status<>%s) AS capacity
+             WHERE capacity.used_slots<%d AND IS_USED_LOCK(%s)=CONNECTION_ID()',
+            $this->people,$id,$email,hash('sha256',$email),hash('sha256',strtolower($email)),'unverified',$now,$now,
+            $this->people,'erased',Subscribers::MAX_SUBSCRIBERS,$this->lock
+        ))===1;
+    }
     /** Deterministic path outside the reported web root. No web-root fallback or secret in DB. */
     private function paths(): ?array {
         $raw=$_SERVER['DOCUMENT_ROOT']??'';if(!is_string($raw)||$raw===''){return null;}

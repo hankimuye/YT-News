@@ -41,7 +41,7 @@ final class RehearsalLedger
         return array_keys($binding) === ['approval','due','total']
             && CampaignAudiencePlan::hex($binding['approval'])
             && is_string($binding['due']) && self::validTime($binding['due'])
-            && is_int($binding['total']) && $binding['total'] > 0 && $binding['total'] <= CampaignAudiencePlan::MAX_MEMBERS;
+            && is_int($binding['total']) && $binding['total'] > 0 && $binding['total'] <= CampaignAudiencePlan::MAX_RECIPIENTS;
     }
 
     public function binding(): array { return $this->binding; }
@@ -58,7 +58,7 @@ final class RehearsalLedger
         foreach ($demand as $id => $need) {
             if (!is_string($id) || !Campaigns::validId($id) || !is_array($need)
                 || array_keys($need) !== ['count','since'] || !is_int($need['count'])
-                || $need['count'] < 1 || $need['count'] > CampaignAudiencePlan::MAX_MEMBERS
+                || $need['count'] < 1 || $need['count'] > CampaignAudiencePlan::MAX_RECIPIENTS
                 || !is_string($need['since']) || !self::validTime($need['since'])) { return null; }
         }
         uasort($demand, static fn(array $a, array $b): int => $a['since'] <=> $b['since']);
@@ -182,7 +182,7 @@ final class RehearsalLedger
         if (strlen($stored) <= 100 && preg_match('/\A[01]*\z/', $stored)) { return $stored; }
         if (!preg_match('~\Ab([1-9][0-9]{2,3}):([A-Za-z0-9+/]+={0,2})\z~', $stored, $parts)) { return null; }
         $length = (int) $parts[1];
-        if ($length <= 100 || $length > CampaignAudiencePlan::MAX_MEMBERS) { return null; }
+        if ($length <= 100 || $length > CampaignAudiencePlan::MAX_RECIPIENTS) { return null; }
         $bytes = base64_decode($parts[2], true);
         if ($bytes === false || strlen($bytes) !== intdiv($length+7, 8)) { return null; }
         $bits = '';

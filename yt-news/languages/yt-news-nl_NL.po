@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.61\n"
+"Project-Id-Version: YT News 0.1.0-alpha.62\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-19 00:00+0000\n"
@@ -497,8 +497,8 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.61 — M03 larger campaign audiences"
-msgstr "Ontwikkelversie 0.1.0-alpha.61 — M03 grotere doelgroepen per campagne"
+msgid "Development build 0.1.0-alpha.62 — M03 subscriber and campaign limits"
+msgstr "Ontwikkelversie 0.1.0-alpha.62 — M03 limieten voor abonnees en campagnes"
 
 #: includes/class-admin.php:148
 msgid "Email delivery is disabled. The rehearsal queue uses test recipients only. There is no mailer or public subscription endpoint."
@@ -1133,8 +1133,8 @@ msgid "Choose lists again"
 msgstr "Kies de lijsten opnieuw"
 
 #: includes/class-campaign-audience-admin.php:96 includes/class-campaign-audience.php:28
-msgid "Choose up to 10 lists and no more than 1,000 selected memberships for this rehearsal."
-msgstr "Kies voor deze test maximaal 10 lijsten en maximaal 1.000 geselecteerde lidmaatschappen."
+msgid "Choose up to 10 lists with no more than 1,000 unique eligible recipients."
+msgstr "Kies maximaal 10 lijsten met samen hoogstens 1.000 unieke ontvangers die in aanmerking komen."
 
 #: includes/class-campaign-audience-admin.php:98
 msgid "Review audience candidate"
@@ -1149,8 +1149,8 @@ msgid "Save audience candidate"
 msgstr "Conceptdoelgroep opslaan"
 
 #: includes/class-campaign-audience-admin.php:113
-msgid "Choose up to 10 active lists with a combined maximum of 1,000 memberships."
-msgstr "Kies maximaal 10 actieve lijsten met in totaal hoogstens 1.000 lidmaatschappen."
+msgid "Choose up to 10 active lists. Each eligible subscriber counts once toward the limit of 1,000 recipients."
+msgstr "Kies maximaal 10 actieve lijsten. Elke abonnee die in aanmerking komt, telt één keer mee voor de limiet van 1.000 ontvangers."
 
 #: includes/class-campaign-audience-admin.php:116 includes/class-campaign-audience-admin.php:129
 msgid "Purpose version %d"
@@ -4939,3 +4939,23 @@ msgstr "Contactpagina opslaan"
 #: yt-news.php:101
 msgid "YT News is retired. Subscriber management and delivery are disabled. The retirement record and any protected key are retained."
 msgstr "YT News is buiten gebruik gesteld. Abonneebeheer en e-mailverzending zijn uitgeschakeld. De registratie van de buitengebruikstelling en de eventueel beveiligde sleutel blijven bewaard."
+
+#: includes/class-subscriber-admin.php:13
+msgid "%s of 5,000 subscriber slots used."
+msgstr "%s van de 5.000 plaatsen voor abonnees zijn bezet."
+
+#: includes/class-subscriber-admin.php:14
+msgid "Each address counts once across all lists, including unverified and suppressed addresses. Erased addresses do not count."
+msgstr "Elk adres telt één keer mee voor alle lijsten samen, ook als het nog niet is bevestigd of is geblokkeerd. Gewiste adressen tellen niet mee."
+
+#: includes/class-subscriber-admin.php:16 includes/class-subscriber-admin.php:122
+msgid "This site has reached its limit of 5,000 subscribers. You can still manage existing subscribers."
+msgstr "Deze site heeft de limiet van 5.000 abonnees bereikt. Je kunt bestaande abonnees blijven beheren."
+
+#: includes/class-purpose-import-admin.php:45
+msgid "These new addresses would exceed the site limit of 5,000 subscribers. Nothing was imported. Upload a smaller file."
+msgstr "Met deze nieuwe adressen komt de site boven de limiet van 5.000 abonnees. Er is niets geïmporteerd. Upload een kleiner bestand."
+
+#: includes/class-privacy-admin.php:117
+msgid "A correction keeps the old address suppressed and needs a new subscriber record. This site has reached its limit of 5,000 subscribers. Nothing was changed."
+msgstr "Bij een correctie blijft het oude adres geblokkeerd en wordt een nieuwe abonnee aangemaakt. Deze site heeft de limiet van 5.000 abonnees bereikt. Er is niets gewijzigd."

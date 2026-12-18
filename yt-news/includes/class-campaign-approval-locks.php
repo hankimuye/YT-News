@@ -27,7 +27,6 @@ final class CampaignApprovalLocks
         $read = self::reader($db);
 
         $members = [];
-        $remaining = CampaignAudiencePlan::MAX_MEMBERS;
         foreach ($ids as $list) {
             $purpose = $read(
                 "SELECT l.id, p.version FROM %i l JOIN %i p ON p.list_id=l.id AND p.version=l.purpose_version
@@ -37,13 +36,13 @@ final class CampaignApprovalLocks
             if ($purpose === null || count($purpose) !== 1) { return false; }
 
             // Exhaust each nonunique list_id range, including an empty one.
-            // Reading one beyond the budget prevents a partial successful lock.
+            // Each subscriber has at most one membership per list. Count
+            // recipients only after the locked evidence is rechecked.
             $rows = $read(
                 'SELECT subscriber_id FROM %i FORCE INDEX (list_id) WHERE list_id=%d LIMIT %d',
-                $prefix . 'memberships', $list, $remaining + 1
+                $prefix . 'memberships', $list, Subscribers::MAX_SUBSCRIBERS + 1
             );
-            if ($rows === null || count($rows) > $remaining) { return false; }
-            $remaining -= count($rows);
+            if ($rows === null || count($rows) > Subscribers::MAX_SUBSCRIBERS) { return false; }
             foreach ($rows as $row) {
                 $id = $row['subscriber_id'] ?? null;
                 if (!is_string($id) || !Subscribers::valid_id($id)) { return false; }

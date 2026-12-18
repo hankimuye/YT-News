@@ -5,6 +5,19 @@ if (!defined('ABSPATH')) { exit; }
 
 final class SubscriberAdmin
 {
+    public static function capacity(?int $count): bool {
+        if($count===null){
+            echo '<p>'.esc_html__('Subscriber data could not be read.','yt-news').'</p>';
+            return false;
+        }
+        echo '<p><strong>'.sprintf(esc_html__('%s of 5,000 subscriber slots used.','yt-news'),esc_html(number_format_i18n($count))).'</strong> '
+            .esc_html__('Each address counts once across all lists, including unverified and suppressed addresses. Erased addresses do not count.','yt-news').'</p>';
+        if($count>=Subscribers::MAX_SUBSCRIBERS){
+            echo '<p>'.esc_html__('This site has reached its limit of 5,000 subscribers. You can still manage existing subscribers.','yt-news').'</p>';
+            return false;
+        }
+        return true;
+    }
     private $service;
     public function __construct(Subscribers $service) { $this->service=$service; }
 
@@ -106,6 +119,7 @@ final class SubscriberAdmin
             'sub_ready'=>__('Subscriber tables initialized and rollback verified.','yt-news'),
             'sub_created'=>__('Subscriber recorded as unverified. No consent or email was created.','yt-news'),
             'subscriber_exists'=>__('This exact mailbox is already recorded; no duplicate was created.','yt-news'),
+            'subscriber_limit'=>__('This site has reached its limit of 5,000 subscribers. You can still manage existing subscribers.','yt-news'),
             'synthetic_only'=>__('Development only: enter a synthetic address ending in .invalid.','yt-news'),
             'invalid_email'=>__('Enter a single mailbox address with an ASCII part before @. Internationalized domains require PHP intl; otherwise use their ASCII (punycode) form.','yt-news'),
             'case_collision'=>__('A local-part case variant conflicts with an existing mailbox. Existing record marked for review; no duplicate created.','yt-news'),
@@ -148,11 +162,13 @@ final class SubscriberAdmin
         }
         $id=isset($_GET['subscriber'])&&is_string($_GET['subscriber'])?wp_unslash($_GET['subscriber']):'';
         if ($id!=='') { $this->detail($id); echo '</div>';return; }
-        echo '<h2>'.esc_html__('Add subscriber','yt-news').'</h2>';
-        $this->form('yt_news_sub_create'); wp_nonce_field('yt_news_sub_create');
-        echo '<p><label for="yt-news-email">'.esc_html__('Email address','yt-news').'</label> <input type="text" inputmode="email" autocomplete="off" class="regular-text" id="yt-news-email" name="yt_news_email" required maxlength="1024" placeholder="test@example.invalid"></p>';
-        echo '<p class="description">'.esc_html(function_exists('idn_to_ascii')?__('Use a test address ending in .invalid. Internationalized domain names are converted to their ASCII form.','yt-news'):__('Use a test address ending in .invalid. For internationalized domains, enter the ASCII (punycode) form; PHP intl is unavailable.','yt-news')).'</p>';
-        submit_button(__('Add unverified subscriber','yt-news')); echo '</form>';
+        if(self::capacity($this->service->subscriber_count())){
+            echo '<h2>'.esc_html__('Add subscriber','yt-news').'</h2>';
+            $this->form('yt_news_sub_create'); wp_nonce_field('yt_news_sub_create');
+            echo '<p><label for="yt-news-email">'.esc_html__('Email address','yt-news').'</label> <input type="text" inputmode="email" autocomplete="off" class="regular-text" id="yt-news-email" name="yt_news_email" required maxlength="1024" placeholder="test@example.invalid"></p>';
+            echo '<p class="description">'.esc_html(function_exists('idn_to_ascii')?__('Use a test address ending in .invalid. Internationalized domain names are converted to their ASCII form.','yt-news'):__('Use a test address ending in .invalid. For internationalized domains, enter the ASCII (punycode) form; PHP intl is unavailable.','yt-news')).'</p>';
+            submit_button(__('Add unverified subscriber','yt-news')); echo '</form>';
+        }
         $query='';$status='';$list=0;$page=1;
         if(($_SERVER['REQUEST_METHOD']??'')==='POST' && isset($_POST['yt_news_search'])){
             check_admin_referer('yt_news_sub_search');

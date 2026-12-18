@@ -8,6 +8,7 @@ final class Subscribers
 {
     const STATE = 'yt_news_subscriber_schema';
     const SCHEMA = 1;
+    const MAX_SUBSCRIBERS = 5000;
     private $db;
     private $foundation;
     private $people;
@@ -153,6 +154,16 @@ final class Subscribers
         return $local.'@'.$domain;
     }
 
+    /** One slot per stored identity, regardless of list count. Erasure markers hold no address. */
+    public function subscriber_count(): ?int {
+        if (!current_user_can(Foundation::CAP) || !$this->names_valid()) { return null; }
+        $previous=$this->db->suppress_errors(true);
+        try {
+            $count=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM %i WHERE status<>%s',$this->people,'erased'));
+            return $this->db->last_error==='' && $count!==null && ctype_digit((string)$count) ? (int)$count : null;
+        } finally { $this->db->suppress_errors($previous); }
+    }
+
     public function create(string $input) {
         if (!$this->allowed()) { return $this->error('not_ready'); }
         $email=self::canonical($input);
@@ -163,9 +174,12 @@ final class Subscribers
         try {
             if(!$markers->acquire()){return $this->error('marker_busy');}
             $blocked=$markers->match($email);if($blocked===null){return $this->error('marker_storage');}if($blocked){return $this->error('subscriber_suppressed');}
-            $result=$this->db->insert($this->people,['id'=>wp_generate_uuid4(),'email'=>$email,'canonical_key'=>$exact,'folded_key'=>$fold,'status'=>'unverified','created_at'=>$now,'updated_at'=>$now],['%s','%s','%s','%s','%s','%s','%s']);
-            if ($result===1) { return true; }
+            $count=$this->subscriber_count();
+            if ($count===null) { return $this->error('subscriber_read'); }
+            if ($count<self::MAX_SUBSCRIBERS && $markers->insert_unverified(wp_generate_uuid4(),$email,$now)) { return true; }
             $row=$this->db->get_row($this->db->prepare('SELECT id,email,canonical_key,status FROM `'.$this->people.'` WHERE folded_key=%s',$fold),ARRAY_A);
+            if ($this->db->last_error!=='') { return $this->error('subscriber_read'); }
+            if ($row===null && $count>=self::MAX_SUBSCRIBERS) { return $this->error('subscriber_limit'); }
             if (is_array($row) && in_array($row['status'],['suppressed','erased'],true)) { return $this->error('subscriber_suppressed'); }
             if (is_array($row) && $row['email']===$email && $row['canonical_key']===$exact) { return $this->error('subscriber_exists'); }
             if (is_array($row) && strtolower($row['email'])===strtolower($email)) {
@@ -271,7 +285,7 @@ final class Subscribers
         do {
             $rows=$this->db->get_results($this->db->prepare(
                 'SELECT id,campaign_id,digest,created_at,IF(OCTET_LENGTH(payload)<=%d,payload,NULL) AS payload
-                 FROM %i WHERE id>%s AND LOCATE(BINARY %s,BINARY payload)>0 ORDER BY id LIMIT 10'.($eraseSession!==null?' FOR UPDATE':''),
+                 FROM %i WHERE id>%s AND LOCATE(BINARY %s,BINARY payload)>0 ORDER BY id LIMIT 2'.($eraseSession!==null?' FOR UPDATE':''),
                 CampaignAudiencePlan::MAX_PAYLOAD,$table,$after,'"id":"'.$id.'"'),ARRAY_A);
             if(!is_array($rows)||$this->db->last_error!==''){return null;}
             foreach($rows as $record){
@@ -295,7 +309,7 @@ final class Subscribers
                         $table,$payload,hash('sha256',$payload),$after,$record['digest']))!==1){return null;}
                 }
             }
-        }while(count($rows)===10);
+        }while(count($rows)===2);
         return $result;
     }
 

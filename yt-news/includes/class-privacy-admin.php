@@ -114,6 +114,7 @@ final class PrivacyAdmin {
             'rectify_address'=>__('Enter a valid test email ending in .invalid.','yt-news'),
             'rectify_conflict'=>__('That address is already recorded or blocked. Use a different test address. Nothing was changed.','yt-news'),
             'rectify_retry'=>__('Correction could not be completed. Check the original subscriber before retrying.','yt-news'),
+            'subscriber_limit'=>__('A correction keeps the old address suppressed and needs a new subscriber record. This site has reached its limit of 5,000 subscribers. Nothing was changed.','yt-news'),
             'request_ready'=>__('Privacy request storage enabled.','yt-news'),
             'request_created'=>__('Export request recorded. Verify the test identity to enable download.','yt-news'),
             'request_verified'=>__('Test identity review recorded. One private download is available for 24 hours.','yt-news'),

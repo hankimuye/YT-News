@@ -58,9 +58,15 @@ site();initialize_all();
     };
     $batch=$preview("import-a@example.invalid\nimport-b@example.invalid\n");
     $commit=fn($service)=>$service->commit($batch['payload'],$batch['sig']);
-    [$out,$parallel]=$overlap("INSERT INTO `{$p}subscribers`",fn()=>$commit($purpose),fn()=>$commit($peerImport));
-    t('A20 P07 overlapping CSV commits block the contender and stop its remaining row',
-        is_array($out)&&array_column($out,'state')===['imported','imported']&&is_array($parallel)&&array_column($parallel,'state')===['blocked','not_processed']);
+    // Admission now holds the marker lock across the entire file. A competing
+    // import must fail before any per-row work, even with a valid preview.
+    [$out,$parallel]=$overlap("INSERT INTO `{$p}subscribers`",fn()=>$commit($purpose),fn()=>[
+        err($commit($peerImport)),
+        $peer->get_var("SELECT COUNT(*) FROM `{$p}subscribers`"),
+        $peer->get_var("SELECT COUNT(*) FROM `{$p}memberships`")
+    ]);
+    t('A20 P07 overlapping CSV commits block the complete competing file before any writes',
+        is_array($out)&&array_column($out,'state')===['imported','imported']&&$parallel===['marker_busy','1','1']);
     t('A20 retry sees only existing rows and one membership per imported identity',
         array_column($commit($peerImport),'state')===['existing','existing']&&
         $wpdb->get_var("SELECT COUNT(*) FROM `{$p}subscribers`")==='3'&&$wpdb->get_var("SELECT COUNT(*) FROM `{$p}memberships`")==='3');

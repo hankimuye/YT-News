@@ -66,7 +66,7 @@ def main():
         campaign=data['campaign']; lists=data['lists']
         before=webstate(site)
         replace_existing(site,sys.argv[1])
-        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.61','Candidate replacement active')
+        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.62','Candidate replacement active')
         check(run(site,r'echo json_encode(get_option(\YTNews\CampaignAudience::STATE,false));') is False,'No automatic snapshot initialization')
         initialization=Document(screen(site,campaign).body).forms['yt-news-init-audience']
         check(submit(site,dict(initialization,_wpnonce='invalid')).status==403,'Initialization nonce rejected')
@@ -158,8 +158,8 @@ def main():
           }
           $bad=$a->review($cid,$ids);
           $wpdb->query($wpdb->prepare('DELETE m FROM %i m LEFT JOIN %i s ON m.subscriber_id=s.id WHERE s.id IS NULL',$members,$wpdb->prefix.'yt_news_subscribers'));
-          echo json_encode(is_wp_error($bad)&&$bad->get_error_code()==='audience_limit'&&$a->review($cid,$ids)['counts']['selected']===5);
-        '''),'1,001 selected associations block the complete rehearsal')
+          echo json_encode(!is_wp_error($bad)&&$bad['counts']['selected']===1001&&$bad['counts']['unique']===2&&$a->review($cid,$ids)['counts']['selected']===5);
+        '''),'1,001 associations with 996 extra unmatched rows still produce two eligible recipients')
         check(scenario(r'''
           $r=$a->review($cid,$ids);$id=wp_generate_uuid4();
           $old=$wpdb->get_var('SELECT CONNECTION_ID()');$peer=new wpdb(DB_USER,DB_PASSWORD,DB_NAME,DB_HOST);

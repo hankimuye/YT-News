@@ -7,6 +7,7 @@ if (!defined('ABSPATH')) { exit; }
 final class CampaignAudience
 {
     const STATE='yt_news_audience_snapshot_schema';
+    private const PAGE_SIZE=500;
     private const READY=['version'=>1,'phase'=>'ready'];
     private string $table;
     private string $campaignTable;
@@ -25,7 +26,7 @@ final class CampaignAudience
         return new \WP_Error($code,match($code){
             'audience_stale'=>__('The selected lists or consent evidence changed. Review the audience again.','yt-news'),
             'audience_conflict'=>__('This audience request was already used with different values.','yt-news'),
-            'audience_limit'=>__('Choose up to 10 lists and no more than 1,000 selected memberships for this rehearsal.','yt-news'),
+            'audience_limit'=>__('Choose up to 10 lists with no more than 1,000 unique eligible recipients.','yt-news'),
             'audience_invalid'=>__('Choose active lists with published consent notices.','yt-news'),
             default=>__('Audience snapshot unavailable. Check consent and snapshot storage.','yt-news')
         });
@@ -130,14 +131,18 @@ final class CampaignAudience
         return $scopes;
     }
 
-    /** A rehearsal locks only the original pairs for one frozen identity at a time. */
-    private function memberships(array $ids,?string $subject=null): ?array
+    /** Page a consistent review by primary key, or lock just one frozen identity for a rehearsal. */
+    private function memberships(array $ids,?string $subject=null,?array $after=null): ?array
     {
         $slots=implode(',',array_fill(0,count($ids),'%d'));
         $filter='';
-        // Inspect one extra row to reject an oversized selection in full.
-        $limit=($subject===null?CampaignAudiencePlan::MAX_MEMBERS:count($ids))+1;
-        if($subject!==null){$filter=' AND m.subscriber_id=%s';$ids[]=$subject;}
+        $limit=$subject===null?self::PAGE_SIZE:count($ids)+1;
+        if($subject!==null){
+            $filter=' AND m.subscriber_id=%s';$ids[]=$subject;
+        }elseif($after!==null){
+            $filter=' AND (m.subscriber_id>%s OR (m.subscriber_id=%s AND m.list_id>%d))';
+            array_push($ids,$after[0],$after[0],$after[1]);
+        }
         $ids[]=$limit;
         $rows=$this->db->get_results($this->db->prepare(
             "SELECT m.subscriber_id,m.list_id,m.status AS association,m.created_at AS joined_at,m.updated_at AS association_updated,
@@ -188,27 +193,39 @@ final class CampaignAudience
         $scopes=$this->scopes($ids);
         if($scopes===null||array_column($scopes,'id')!==$ids){return $this->error('audience_invalid');}
         $versions=array_column($scopes,'version','id');
-        $rows=$this->memberships($ids);
-        if($rows===null){return $this->error('audience_storage');}
-        if(count($rows)>CampaignAudiencePlan::MAX_MEMBERS){return $this->error('audience_limit');}
         $status=$keys->status();if(!in_array($status,['ready','uninitialized'],true)){return $this->error('audience_storage');}
         $campaignKey=self::campaignKey($campaign);
         $fence=hash_init('sha256',HASH_HMAC,$campaignKey);
         hash_update($fence,"source\0");
         $input=CampaignAudiencePlan::encode([$r['artifact_hash'],$r['route_intent'],$scopes,$status]);
         if($input===null){return $this->error('audience_storage');}hash_update($fence,$input);
-        $out=[];$matches=[];
+        $out=[];$matches=[];$qualified=[];$excluded=0;$after=null;
+        $remaining=Subscribers::MAX_SUBSCRIBERS*count($ids);
         $readEvidence=$this->consent->campaignFixtureReader($campaign);
-        foreach($rows as $m){
-            $checked=$this->association($m,$versions,$keys,$status,$matches,$campaignKey,$readEvidence);
-            if($checked===null){return $this->error('audience_storage');}
-            [$entry,$evidence]=$checked;
-            // Bound input fingerprints without recording any excluded person's
-            // identity, raw address, or consent evidence in the snapshot.
-            $raw=CampaignAudiencePlan::encode([$m,$evidence]);if($raw===null){return $this->error('audience_storage');}
-            hash_update($fence,strlen($raw).':'.$raw);$out[]=$entry;
-        }
-        $p=CampaignAudiencePlan::build($campaign,$r['artifact_digest'],$r['artifact_hash'],$r['route_intent'],$scopes,$out,hash_final($fence));
+        do {
+            $rows=$this->memberships($ids,null,$after);
+            if($rows===null||count($rows)>$remaining){return $this->error('audience_storage');}
+            $remaining-=count($rows);
+            foreach($rows as $m){
+                $id=$m['subscriber_id'];$list=(int)$m['list_id'];
+                if(!is_string($id)||!Subscribers::valid_id($id)||!isset($versions[$list])
+                    ||($after!==null&&(strcmp($id,$after[0])<0||($id===$after[0]&&$list<=$after[1])))){
+                    return $this->error('audience_storage');
+                }
+                $after=[$id,$list];
+                $checked=$this->association($m,$versions,$keys,$status,$matches,$campaignKey,$readEvidence);
+                if($checked===null){return $this->error('audience_storage');}
+                [$entry,$evidence]=$checked;
+                // Every association affects freshness, including excluded ones.
+                $raw=CampaignAudiencePlan::encode([$m,$evidence]);if($raw===null){return $this->error('audience_storage');}
+                hash_update($fence,strlen($raw).':'.$raw);
+                if(!$entry['eligible']){$excluded++;continue;}
+                $qualified[$id]=true;
+                if(count($qualified)>CampaignAudiencePlan::MAX_RECIPIENTS){return $this->error('audience_limit');}
+                $out[]=$entry;
+            }
+        }while(count($rows)===self::PAGE_SIZE);
+        $p=CampaignAudiencePlan::build($campaign,$r['artifact_digest'],$r['artifact_hash'],$r['route_intent'],$scopes,$out,hash_final($fence),$excluded);
         return $p??$this->error('audience_storage');
     }
 
@@ -232,7 +249,7 @@ final class CampaignAudience
         ?RehearsalWorker $worker=null): ?array
     {
         if(!Campaigns::validId($campaign)||!CampaignAudiencePlan::hex($digest)||!array_is_list($ordinals)
-            ||!$ordinals||count($ordinals)>CampaignAudiencePlan::MAX_MEMBERS){return null;}
+            ||!$ordinals||count($ordinals)>CampaignAudiencePlan::MAX_RECIPIENTS){return null;}
         $saved=$this->stored($snapshot,true);
         if(!$saved||$saved['plan']['campaign']!==$campaign||!hash_equals($saved['digest'],$digest)){return null;}
         $plan=$saved['plan'];
