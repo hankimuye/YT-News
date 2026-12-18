@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.45\n"
+"Project-Id-Version: YT News 0.1.0-alpha.46\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-18 00:00+0000\n"
@@ -397,7 +397,7 @@ msgstr "De actieve mailinglijst is niet beschikbaar."
 msgid "Edit mailing list"
 msgstr "Mailinglijst bewerken"
 
-#: includes/class-admin.php:99 includes/class-admin.php:249 includes/class-admin.php:258 includes/class-newsletter-admin.php:89
+#: includes/class-admin.php:99 includes/class-admin.php:249 includes/class-admin.php:258 includes/class-newsletter-admin.php:95
 msgid "Title"
 msgstr "Titel"
 
@@ -502,14 +502,14 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.45 — M02 private newsletter editor"
-msgstr "Ontwikkelversie 0.1.0-alpha.45 — M02 privé-editor voor nieuwsbrieven"
+msgid "Development build 0.1.0-alpha.46 — M02 private newsletter editor"
+msgstr "Ontwikkelversie 0.1.0-alpha.46 — M02 privé-nieuwsbriefeditor"
 
 #: includes/class-admin.php:148
 msgid "All email delivery is disabled. This build has no mailer, queue, subscriber verification or public subscription endpoint."
 msgstr "Alle e-mailverzending is uitgeschakeld. Deze versie heeft geen verzendfunctie, wachtrij, verificatie van abonnees of openbare inschrijfmogelijkheid."
 
-#: includes/class-admin.php:151 includes/class-newsletter-admin.php:14 includes/class-newsletter-admin.php:54
+#: includes/class-admin.php:151 includes/class-newsletter-admin.php:14 includes/class-newsletter-admin.php:55
 msgid "Newsletters"
 msgstr "Nieuwsbrieven"
 
@@ -801,7 +801,7 @@ msgstr "Er zijn nog geen mailinglijsten."
 msgid "ID"
 msgstr "ID"
 
-#: includes/class-admin.php:258 includes/class-newsletter-admin.php:89 includes/class-privacy-admin.php:167 includes/class-subscriber-admin.php:183 includes/class-subscriber-admin.php:295
+#: includes/class-admin.php:258 includes/class-newsletter-admin.php:95 includes/class-privacy-admin.php:167 includes/class-subscriber-admin.php:183 includes/class-subscriber-admin.php:295
 msgid "Action"
 msgstr "Actie"
 
@@ -2031,83 +2031,95 @@ msgstr "Ik heb een aparte back-up van de privésleutel en de testgegevens. Verva
 msgid "Protect test block"
 msgstr "Testblokkering beveiligen"
 
-#: includes/class-newsletter-admin.php:34
+#: includes/class-newsletter-admin.php:35
 msgid "Draft title"
 msgstr "Titel van het concept"
 
-#: includes/class-newsletter-admin.php:36
+#: includes/class-newsletter-admin.php:37
 msgid "My first newsletter"
 msgstr "Mijn eerste nieuwsbrief"
 
-#: includes/class-newsletter-admin.php:37
+#: includes/class-newsletter-admin.php:38
 msgid "Starting layout"
 msgstr "Beginindeling"
 
-#: includes/class-newsletter-admin.php:39
+#: includes/class-newsletter-admin.php:40
 msgid "Two columns with a headline, two articles, a divider and a button"
 msgstr "Twee kolommen met een kop, twee artikelen, een scheidingslijn en een knop"
 
-#: includes/class-newsletter-admin.php:41
+#: includes/class-newsletter-admin.php:42
 msgid "One column with a headline and a paragraph"
 msgstr "Eén kolom met een kop en een alinea"
 
-#: includes/class-newsletter-admin.php:43
+#: includes/class-newsletter-admin.php:44
 msgid "Edit with YOOtheme"
 msgstr "Bewerken met YOOtheme"
 
-#: includes/class-newsletter-admin.php:44
+#: includes/class-newsletter-admin.php:45
 msgid "Create and open draft"
 msgstr "Concept maken en openen"
 
-#: includes/class-newsletter-admin.php:55
+#: includes/class-newsletter-admin.php:56
 msgid "Private drafts only. Nothing here is published or emailed."
 msgstr "Alleen privéconcepten. Er wordt niets gepubliceerd of gemaild."
 
-#: includes/class-newsletter-admin.php:58
-msgid "Editing requires an initialized YT News installation with delivery locked, HTTPS and the active YOOtheme Pro builder (5.0.58 or later). Existing drafts are preserved."
-msgstr "Voor bewerken moet YT News zijn ingesteld met verzending geblokkeerd. Ook zijn HTTPS en de actieve YOOtheme Pro-builder (5.0.58 of hoger) vereist. Bestaande concepten blijven bewaard."
+#: includes/class-newsletter-admin.php:59
+msgid "Editing requires an initialized YT News installation with delivery locked, HTTPS and the active YOOtheme Pro builder (5.0.59 or later). Existing drafts are preserved."
+msgstr "Bewerken vereist een geïnitialiseerde YT News-installatie met geblokkeerde verzending, HTTPS en de actieve YOOtheme Pro-builder (5.0.59 of hoger). Bestaande concepten blijven bewaard."
 
-#: includes/class-newsletter-admin.php:63
+#: includes/class-newsletter-admin.php:65
+msgid "Draft upgraded. Its earlier revisions are preserved. You can now edit it."
+msgstr "Concept bijgewerkt. Eerdere revisies zijn bewaard. Je kunt het nu bewerken."
+
+#: includes/class-newsletter-admin.php:69
 msgid "Private drafts"
 msgstr "Privéconcepten"
 
-#: includes/class-newsletter-admin.php:71
+#: includes/class-newsletter-admin.php:77
 msgid "New newsletter"
 msgstr "Nieuwe nieuwsbrief"
 
-#: includes/class-newsletter-admin.php:72
+#: includes/class-newsletter-admin.php:78
 msgid "Choose a layout, then edit the example in YOOtheme. You can add headlines, text, images, buttons and dividers."
 msgstr "Kies een indeling en bewerk het voorbeeld in YOOtheme. Je kunt koppen, tekst, afbeeldingen, knoppen en scheidingslijnen toevoegen."
 
-#: includes/class-newsletter-admin.php:74
+#: includes/class-newsletter-admin.php:80
 msgid "Your WordPress account needs Media Library access to choose an image. You can still edit the text and layout."
 msgstr "Je WordPress-account heeft toegang tot de mediabibliotheek nodig om een afbeelding te kiezen. Je kunt de tekst en indeling wel bewerken."
 
-#: includes/class-newsletter-admin.php:84
+#: includes/class-newsletter-admin.php:90
 msgid "Your drafts will appear here after you create one."
 msgstr "Zodra je een concept hebt gemaakt, verschijnt het hier."
 
-#: includes/class-newsletter-admin.php:87
+#: includes/class-newsletter-admin.php:93
 msgid "The 20 newest drafts appear here. Reopen a draft to check your saved changes."
 msgstr "Hier staan de 20 nieuwste concepten. Open een concept opnieuw om te controleren of je wijzigingen zijn opgeslagen."
 
-#: includes/class-newsletter-admin.php:89
+#: includes/class-newsletter-admin.php:95
 msgid "Revision"
 msgstr "Versie"
 
-#: includes/class-newsletter-admin.php:89 includes/class-purpose-import-admin.php:125
+#: includes/class-newsletter-admin.php:95 includes/class-purpose-import-admin.php:125
 msgid "Saved (UTC)"
 msgstr "Opgeslagen (UTC)"
 
-#: includes/class-newsletter-admin.php:98
+#: includes/class-newsletter-admin.php:104
 msgid "Preview email"
 msgstr "E-mailvoorbeeld"
 
-#: includes/class-newsletter-admin.php:100
+#: includes/class-newsletter-admin.php:107
 msgid "Saved with another builder version. This draft is preserved for compatibility review."
 msgstr "Opgeslagen met een andere versie van de builder. Het concept blijft bewaard totdat de compatibiliteit is gecontroleerd."
 
-#: includes/class-newsletter-admin.php:140
+#: includes/class-newsletter-admin.php:127
+msgid "Upgrade draft to YOOtheme 5.0.59"
+msgstr "Werk concept bij naar YOOtheme 5.0.59"
+
+#: includes/class-newsletter-admin.php:128
+msgid "Adds a new revision without changing previous revisions."
+msgstr "Voegt een nieuwe revisie toe zonder eerdere revisies te wijzigen."
+
+#: includes/class-newsletter-admin.php:190
 msgid "The saved draft is intact. Restore the original media or layout before reopening it."
 msgstr "Het opgeslagen concept is intact. Herstel de oorspronkelijke media of indeling voordat je het opnieuw opent."
 
@@ -2120,10 +2132,14 @@ msgid "The draft changed. Reopen it before editing again."
 msgstr "Het concept is gewijzigd. Open het opnieuw om verder te werken."
 
 #: includes/class-newsletter-drafts.php:77
+msgid "This draft cannot be upgraded to the active builder version. Its saved revisions are intact."
+msgstr "Dit concept kan niet worden bijgewerkt naar de actieve builderversie. De opgeslagen revisies zijn intact."
+
+#: includes/class-newsletter-drafts.php:78
 msgid "This test draft reached its revision limit. Your earlier revisions are intact."
 msgstr "Dit testconcept heeft het maximale aantal versies bereikt. De eerdere versies blijven bewaard."
 
-#: includes/class-newsletter-drafts.php:78
+#: includes/class-newsletter-drafts.php:79
 msgid "The newsletter draft could not be saved."
 msgstr "Het concept van de nieuwsbrief kon niet worden opgeslagen."
 

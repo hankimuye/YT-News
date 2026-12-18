@@ -1,11 +1,11 @@
 === YT News ===
-Version: 0.1.0-alpha.45
+Version: 0.1.0-alpha.46
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
 M02 · Private newsletter previews
-Install over alpha.44 on the isolated single-site installation. Keep outbound
+Install over alpha.45 on the isolated single-site installation. Keep outbound
 email disabled. Leave the existing plugin and database in place.
 
 == Preview a saved draft ==
@@ -53,7 +53,7 @@ private editor URLs private.
 == Isolation and compatibility ==
 Requires HTTPS, an initialized and delivery-locked YT News foundation, permission
 to edit newsletters and WordPress theme options, and an active installation of
-YOOtheme Pro 5.0.58 or later. YOOtheme is supplied by the site owner. Its source
+YOOtheme Pro 5.0.59 or later. YOOtheme is supplied by the site owner. Its source
 is not part of this package. The editor uses same-origin assets and navigation.
 The plugin does not add a website page. The canvas is an editing aid only.
 There is no campaign, mail transport or connection to Forms4YT.
@@ -61,8 +61,10 @@ There is no campaign, mail transport or connection to Forms4YT.
 The 20 latest drafts are shown. Each private record is a WordPress post with
 an empty body and a protected revision history. Limits are 250 layout items,
 512 KiB per native layout, 32 KiB per text element and 100 revisions or 4 MiB
-of history per draft. Moving a draft across theme versions requires separate
-compatibility review. Deactivation and ordinary uninstall leave the records
+of history per draft. A 5.0.58 draft remains previewable. With active YOOtheme 5.0.59, use Upgrade
+draft to YOOtheme 5.0.59 in Newsletters. This validates the layout and images
+and appends a revision; older revisions are preserved. Then select Edit with
+YOOtheme. Other version changes require separate compatibility review. Deactivation and ordinary uninstall leave the records
 intact. No database upgrade or theme edit is needed. The M01 recovery checkpoint
 covers the audience only. Include WordPress posts and metadata in backups of
 private newsletter drafts.

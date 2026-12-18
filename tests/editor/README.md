@@ -15,9 +15,9 @@ Set the following environment variables to absolute paths.
 | YT_NEWS_WP_EXTRA | Optional overlay of additional unchanged core files from the same commit when using partial sources. Leave unset for a complete tree. |
 | YT_NEWS_TEST_RUNTIME | Private directory holding the disposable password file |
 | YT_NEWS_WP_SCRATCH | Private, writable temporary directory outside the web root and core tree |
-| YT_NEWS_THEME_ROOT | Directory containing 58/yootheme and 59/yootheme, extracted locally from the maintainer's licensed YOOtheme Pro packages |
+| YT_NEWS_THEME_ROOT | Directory containing 59/yootheme, extracted locally from the maintainer's licensed YOOtheme Pro package |
 
-Each theme directory must contain the theme's own style.css and functions.php. Keep these trees and any credentials outside the repository. The test copies each theme into a temporary WordPress installation. Only YT News belongs in the installable ZIP.
+The theme directory must contain the theme's own style.css and functions.php. Keep these trees and any credentials outside the repository. The test copies each theme into a temporary WordPress installation. Only YT News belongs in the installable ZIP.
 
 ## Run from the repository root
 
@@ -25,7 +25,8 @@ Use trusted plugin archives. Python assertions must be enabled. The seven PHP te
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.45.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.46.zip
+LATEST_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.45.zip
 PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.44.zip
 EARLIER=/absolute/path/to/YT_News_0.1.0-alpha.43.zip
 "$YT_NEWS_PHP" tests/editor/content.php
@@ -36,15 +37,14 @@ EARLIER=/absolute/path/to/YT_News_0.1.0-alpha.43.zip
 "$YT_NEWS_PHP" tests/editor/text.php
 "$YT_NEWS_PHP" tests/editor/render.php
 python3 tests/editor/storage.py "$ZIP"
-python3 tests/editor/roundtrip.py "$ZIP" 58 "$EARLIER"
 python3 tests/editor/roundtrip.py "$ZIP" 59 "$EARLIER"
-python3 tests/editor/email.py "$ZIP" 58 "$PRIOR"
 python3 tests/editor/email.py "$ZIP" 59 "$PRIOR"
+python3 tests/editor/theme-upgrade.py "$ZIP" "$LATEST_PRIOR"
 ```
 
-Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 86 cross-format, 50 storage and 93 email checks per theme version. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
+Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 86 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.45 first and alpha.44 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.46 first and alpha.45 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
 
 ## Interpretation
 

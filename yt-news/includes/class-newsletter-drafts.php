@@ -74,6 +74,7 @@ final class NewsletterDrafts
             'forbidden' => __('Permission denied.', 'yt-news'),
             'title_invalid' => __('Enter a plain newsletter title of 1 to 160 characters.', 'yt-news'),
             'stale_revision' => __('The draft changed. Reopen it before editing again.', 'yt-news'),
+            'upgrade_unavailable' => __('This draft cannot be upgraded to the active builder version. Its saved revisions are intact.', 'yt-news'),
             'history_full' => __('This test draft reached its revision limit. Your earlier revisions are intact.', 'yt-news'),
             default => __('The newsletter draft could not be saved.', 'yt-news'),
         };
@@ -248,6 +249,34 @@ final class NewsletterDrafts
         if ($issue !== '') { return new \WP_Error('profile_invalid', $issue); }
         // Clearing the editing ticket invalidates every builder launched before this change.
         return self::append($id, $revision, null, null, '', $profile);
+    }
+
+    /** The only qualified cross-version transition. Never ask an installed older theme to run. */
+    public static function canUpgradeTheme(string $source, string $target): bool
+    {
+        return $source === '5.0.58' && $target === '5.0.59';
+    }
+
+    /** Explicit append-only conversion of the version marker for the previously qualified manifest.
+     *  Preserve legacy blank headings for correction, not for rendering or saving as final content.
+     */
+    public static function upgradeTheme(int $id, int $revision): array|\WP_Error
+    {
+        if (!self::allowed()) { return self::error('forbidden'); }
+        $record = self::find($id);
+        if (!$record) { return self::error('draft_unavailable'); }
+        if ($record['revision'] !== $revision) { return self::error('stale_revision'); }
+        $target = NewsletterEditor::version();
+        if (!self::canUpgradeTheme($record['theme'], $target)) { return self::error('upgrade_unavailable'); }
+        $layout = $record['layout'];
+        $issue = NewsletterLayout::storedIssue($layout, $record['theme']);
+        if ($issue !== '') { return new \WP_Error('layout_invalid', $issue); }
+        $updated = clone $layout;
+        $updated->version = $target;
+        $issue = NewsletterLayout::storedIssue($updated, $target) ?: NewsletterMedia::issue($updated);
+        if ($issue !== '') { return new \WP_Error('layout_invalid', $issue); }
+        // The atomic append checks the exact source revision again and clears old editor tickets.
+        return self::append($id, $revision, $updated, $target, '', null);
     }
 
     /** Both edit paths inherit the untouched fields from the same revision they compare and append. */

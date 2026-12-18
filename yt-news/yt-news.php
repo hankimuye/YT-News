@@ -2,7 +2,7 @@
 /**
  * Plugin Name: YT News
  * Description: Newsletter administration for WordPress and YOOtheme. M02 private newsletter editor and email previews. Sending disabled.
- * Version: 0.1.0-alpha.45
+ * Version: 0.1.0-alpha.46
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only

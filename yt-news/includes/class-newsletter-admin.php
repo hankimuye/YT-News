@@ -18,6 +18,7 @@ final class NewsletterAdmin
             }
         }, 12);
         add_action('admin_post_yt_news_start_draft', [self::class,'start']);
+        add_action('admin_post_yt_news_upgrade_theme', [self::class,'upgradeTheme']);
     }
 
     public static function url(): string
@@ -55,9 +56,14 @@ final class NewsletterAdmin
         echo '<p>' . esc_html__('Private drafts only. Nothing here is published or emailed.', 'yt-news') . '</p>';
         if (!$available) {
             echo '<div class="notice notice-warning inline"><p>'
-                . esc_html__('Editing requires an initialized YT News installation with delivery locked, HTTPS and the active YOOtheme Pro builder (5.0.58 or later). Existing drafts are preserved.', 'yt-news')
+                . esc_html__('Editing requires an initialized YT News installation with delivery locked, HTTPS and the active YOOtheme Pro builder (5.0.59 or later). Existing drafts are preserved.', 'yt-news')
                 . '</p></div>';
             if (!$ready) { echo '</div>'; return; }
+        }
+        if (($_GET['theme-upgraded'] ?? null) === '1') {
+            echo '<div class="notice notice-success inline"><p>'
+                . esc_html__('Draft upgraded. Its earlier revisions are preserved. You can now edit it.', 'yt-news')
+                . '</p></div>';
         }
         if ($available) { self::starter(); }
         echo '<h2>' . esc_html__('Private drafts', 'yt-news') . '</h2>';
@@ -97,10 +103,54 @@ final class NewsletterAdmin
             echo '<a class="button button-primary" href="' . esc_url(NewsletterPreview::url($record['id'])) . '">'
                 . esc_html__('Preview email', 'yt-news') . '</a>';
             if ($record['theme'] === $version) { self::form($record['id']); }
+            elseif (NewsletterDrafts::canUpgradeTheme($record['theme'], $version)) { self::upgradeForm($record); }
             else { echo esc_html__('Saved with another builder version. This draft is preserved for compatibility review.', 'yt-news'); }
             echo '</div></td></tr>';
         }
         echo '</tbody></table>';
+    }
+
+    private static function upgradeNonce(int $id, int $revision): string
+    {
+        return 'yt_news_upgrade_theme_' . $id . '_' . $revision;
+    }
+
+    private static function upgradeForm(array $record): void
+    {
+        $id = $record['id'];
+        $revision = $record['revision'];
+        echo '<form id="yt-news-upgrade-' . (int)$id . '" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">'
+            . '<input type="hidden" name="action" value="yt_news_upgrade_theme">'
+            . '<input type="hidden" name="draft" value="' . (int)$id . '">'
+            . '<input type="hidden" name="revision" value="' . (int)$revision . '">';
+        wp_nonce_field(self::upgradeNonce($id, $revision), '_wpnonce', false);
+        echo '<button class="button" type="submit">' . esc_html__('Upgrade draft to YOOtheme 5.0.59', 'yt-news')
+            . '</button><p class="description">' . esc_html__('Adds a new revision without changing previous revisions.', 'yt-news') . '</p></form>';
+    }
+
+    public static function upgradeTheme(): never
+    {
+        NewsletterPreview::headers();
+        $id = $_POST['draft'] ?? null;
+        $revision = $_POST['revision'] ?? null;
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !self::permitted() || !NewsletterEditor::allowed()
+            || !is_string($id) || (string)(int)$id !== $id || (int)$id < 1
+            || !is_string($revision) || (string)(int)$revision !== $revision || (int)$revision < 1
+            || !is_string($_POST['_wpnonce'] ?? null)
+            || !wp_verify_nonce($_POST['_wpnonce'], self::upgradeNonce((int)$id, (int)$revision))) {
+            NewsletterEditor::deny();
+        }
+        $result = NewsletterDrafts::upgradeTheme((int)$id, (int)$revision);
+        if (is_wp_error($result)) {
+            $code = $result->get_error_code();
+            $status = in_array($code, ['stale_revision','upgrade_unavailable','history_full'], true) ? 409 : 422;
+            wp_die(esc_html($result->get_error_message()), '', ['response'=>$status, 'back_link'=>true]);
+            exit;
+        }
+        if (!wp_safe_redirect(add_query_arg('theme-upgraded', '1', self::url()), 303)) {
+            NewsletterEditor::deny();
+        }
+        exit;
     }
 
     private static function permitted(): bool

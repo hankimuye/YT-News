@@ -62,7 +62,7 @@ final class NewsletterEditor
             $version = $config->get('theme.version');
             if ($config->get('theme.template') !== get_template() || !is_string($version)
                 || !preg_match('/\A[0-9]+\.[0-9]+\.[0-9]+\z/', $version)
-                || version_compare($version, '5.0.58', '<')) { return ''; }
+                || version_compare($version, '5.0.59', '<')) { return ''; }
             return $version;
         } catch (\Throwable $e) { return ''; }
     }
