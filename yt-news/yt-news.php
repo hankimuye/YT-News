@@ -2,7 +2,7 @@
 /**
  * Plugin Name: YT News
  * Description: Newsletter administration for WordPress and YOOtheme. M03 private campaign rehearsals. Sending disabled.
- * Version: 0.1.0-alpha.56
+ * Version: 0.1.0-alpha.57
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -34,6 +34,8 @@ require_once __DIR__ . '/includes/class-unsubscribe-token.php';
 require_once __DIR__ . '/includes/class-confirmation-token.php';
 require_once __DIR__ . '/includes/class-visitor-contact.php';
 require_once __DIR__ . '/includes/class-confirmation-page.php';
+require_once __DIR__ . '/includes/class-confirmation-message.php';
+require_once __DIR__ . '/includes/class-confirmation-capture.php';
 require_once __DIR__ . '/includes/class-unsubscribe-page.php';
 require_once __DIR__ . '/includes/class-local-consent-admin.php';
 require_once __DIR__ . '/includes/class-privacy-requests.php';
@@ -131,6 +133,7 @@ add_action('plugins_loaded', static function (): void {
         (new LocalConsentAdmin($local))->register();
         (new UnsubscribePage($local))->register();
         (new ConfirmationPage($local))->register();
+        (new ConfirmationCapture($local))->register();
     }
 });
 

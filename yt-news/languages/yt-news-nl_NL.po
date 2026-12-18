@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.56\n"
+"Project-Id-Version: YT News 0.1.0-alpha.57\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-18 00:00+0000\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: yt-news\n"
 
-#: includes/class-activity-admin.php:18 includes/class-activity-admin.php:25 includes/class-activity-admin.php:171 includes/class-admin.php:41 includes/class-admin.php:141 includes/class-admin.php:237 includes/class-campaign-admin.php:58 includes/class-campaign-approval-admin.php:41 includes/class-campaign-approval-admin.php:48 includes/class-campaign-approval-admin.php:55 includes/class-campaign-approval-admin.php:63 includes/class-campaign-audience-admin.php:24 includes/class-consent-test-admin.php:23 includes/class-consent-test-admin.php:53 includes/class-diagnostics-admin.php:113 includes/class-expiry-maintenance.php:58 includes/class-foundation.php:205 includes/class-local-consent-admin.php:20 includes/class-local-consent-admin.php:76 includes/class-marker-review.php:138 includes/class-newsletter-drafts.php:75 includes/class-privacy-admin.php:21 includes/class-privacy-admin.php:24 includes/class-privacy-admin.php:32 includes/class-privacy-admin.php:40 includes/class-privacy-admin.php:131 includes/class-purpose-import-admin.php:20 includes/class-purpose-import-admin.php:68 includes/class-record-name-admin.php:97 includes/class-record-name-admin.php:100 includes/class-record-name-admin.php:108 includes/class-rehearsal-admin.php:68 includes/class-rehearsal-admin.php:81 includes/class-rehearsal-admin.php:100 includes/class-rehearsal-admin.php:103 includes/class-rehearsal-admin.php:112 includes/class-retention-policy.php:81 includes/class-subscriber-admin.php:25 includes/class-subscriber-admin.php:58 includes/class-subscriber-admin.php:75 includes/class-subscriber-admin.php:137 includes/class-visitor-contact.php:55 includes/class-visitor-contact.php:64
+#: includes/class-activity-admin.php:18 includes/class-activity-admin.php:25 includes/class-activity-admin.php:171 includes/class-admin.php:41 includes/class-admin.php:141 includes/class-admin.php:237 includes/class-campaign-admin.php:58 includes/class-campaign-approval-admin.php:41 includes/class-campaign-approval-admin.php:48 includes/class-campaign-approval-admin.php:55 includes/class-campaign-approval-admin.php:63 includes/class-campaign-audience-admin.php:24 includes/class-confirmation-capture.php:75 includes/class-consent-test-admin.php:23 includes/class-consent-test-admin.php:53 includes/class-diagnostics-admin.php:113 includes/class-expiry-maintenance.php:58 includes/class-foundation.php:205 includes/class-local-consent-admin.php:20 includes/class-local-consent-admin.php:76 includes/class-marker-review.php:138 includes/class-newsletter-drafts.php:75 includes/class-privacy-admin.php:21 includes/class-privacy-admin.php:24 includes/class-privacy-admin.php:32 includes/class-privacy-admin.php:40 includes/class-privacy-admin.php:131 includes/class-purpose-import-admin.php:20 includes/class-purpose-import-admin.php:68 includes/class-record-name-admin.php:97 includes/class-record-name-admin.php:100 includes/class-record-name-admin.php:108 includes/class-rehearsal-admin.php:68 includes/class-rehearsal-admin.php:81 includes/class-rehearsal-admin.php:100 includes/class-rehearsal-admin.php:103 includes/class-rehearsal-admin.php:112 includes/class-retention-policy.php:81 includes/class-subscriber-admin.php:25 includes/class-subscriber-admin.php:58 includes/class-subscriber-admin.php:75 includes/class-subscriber-admin.php:137 includes/class-visitor-contact.php:55 includes/class-visitor-contact.php:64
 msgid "Permission denied."
 msgstr "Geen toegang."
 
@@ -497,8 +497,8 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.56 — M03 offline test email"
-msgstr "Ontwikkelversie 0.1.0-alpha.56 — M03 offline testmail"
+msgid "Development build 0.1.0-alpha.57 — M03 confirmation email rehearsal"
+msgstr "Ontwikkelversie 0.1.0-alpha.57 — M03 bevestigingsmail testen"
 
 #: includes/class-admin.php:148
 msgid "Email delivery is disabled. The rehearsal queue uses test recipients only. There is no mailer or public subscription endpoint."
@@ -1227,6 +1227,38 @@ msgstr "Campagneopslag kon niet worden geverifieerd. Geen automatisch herstel of
 #: includes/class-campaigns.php:45
 msgid "Campaign preparation is unavailable or permission is denied."
 msgstr "Campagnevoorbereiding is niet beschikbaar of toegang is geweigerd."
+
+#: includes/class-confirmation-capture.php:46
+msgid "The confirmation email needs plain text for the list and organization names, without links or the subscriber address. You can still use the test link above."
+msgstr "Gebruik voor de bevestigingsmail gewone tekst voor de namen van de lijst en de organisatie, zonder links of het e-mailadres van de abonnee. Je kunt de testlink hierboven wel gebruiken."
+
+#: includes/class-confirmation-capture.php:50
+msgid "The site address is incompatible with the confirmation email. Use the test link above."
+msgstr "Het siteadres is niet geschikt voor de bevestigingsmail. Gebruik de testlink hierboven."
+
+#: includes/class-confirmation-capture.php:56
+msgid "Keep this test email private. It contains the same single-use link shown above. Opening the file leaves the test subscription pending."
+msgstr "Houd deze testmail privé. De mail bevat dezelfde eenmalige link als hierboven. Als je het bestand opent, blijft de testaanmelding in afwachting van bevestiging."
+
+#: includes/class-confirmation-capture.php:62
+msgid "Download confirmation email (.eml)"
+msgstr "Bevestigingsmail downloaden (.eml)"
+
+#: includes/class-confirmation-capture.php:63
+msgid "Available here for 15 minutes. A new download uses one test slot. Downloading the same file again uses no extra slot."
+msgstr "Je kunt dit bestand hier 15 minuten lang downloaden. De eerste download telt als één test. Hetzelfde bestand opnieuw downloaden telt niet mee."
+
+#: includes/class-confirmation-capture.php:76
+msgid "This confirmation download is no longer available. Check the current request under Local Consent."
+msgstr "Je kunt deze bevestigingsmail niet meer downloaden. Controleer de aanvraag bij Lokale toestemming."
+
+#: includes/class-confirmation-capture.php:77 includes/class-test-capture.php:135
+msgid "The test or rehearsal limit has been reached. Wait before starting another test."
+msgstr "De limiet voor tests of simulaties is bereikt. Wacht even voordat je een nieuwe test start."
+
+#: includes/class-confirmation-capture.php:78 includes/class-test-capture.php:136
+msgid "The test file is unavailable. Retry later or ask an administrator to check rehearsal storage."
+msgstr "Het testbestand is niet beschikbaar. Probeer het later opnieuw of vraag een beheerder de opslag van simulaties te controleren."
 
 #: includes/class-confirmation-page.php:37
 msgid "Confirm subscription — YT News test"
@@ -2092,259 +2124,259 @@ msgstr "Deze privétestlink wordt niet per e-mail verstuurd. De aanmelding wordt
 msgid "Open test confirmation page"
 msgstr "Testpagina voor bevestiging openen"
 
-#: includes/class-local-consent-admin.php:126 includes/class-local-consent-admin.php:130
+#: includes/class-local-consent-admin.php:126 includes/class-local-consent-admin.php:131
 msgid "Test link"
 msgstr "Testlink"
 
-#: includes/class-local-consent-admin.php:130
+#: includes/class-local-consent-admin.php:131
 msgid "This private test link is not emailed. Opening it does not unsubscribe until you choose an action."
 msgstr "Deze privétestlink wordt niet per e-mail verstuurd. Openen alleen heeft geen effect. Je meldt je pas af als je een actie kiest."
 
-#: includes/class-local-consent-admin.php:130
+#: includes/class-local-consent-admin.php:131
 msgid "Open test unsubscribe page"
 msgstr "Testpagina voor afmelding openen"
 
-#: includes/class-local-consent-admin.php:133
+#: includes/class-local-consent-admin.php:134
 msgid "Site-wide fixture withdrawal recorded. Only a fresh explicit request and confirmation may grant a newly selected scope."
 msgstr "De intrekking voor de hele site is vastgelegd voor de test. Alleen met een nieuw, uitdrukkelijk verzoek en een nieuwe bevestiging kun je toestemming geven voor een nieuw gekozen aanmelding."
 
-#: includes/class-local-consent-admin.php:133
+#: includes/class-local-consent-admin.php:134
 msgid "Site-wide fixture withdrawal recorded. This subscriber is blocked from requesting any new consent."
 msgstr "De intrekking voor de hele site is vastgelegd voor de test. Voor deze abonnee zijn nieuwe toestemmingsverzoeken geblokkeerd."
 
-#: includes/class-local-consent-admin.php:136
+#: includes/class-local-consent-admin.php:137
 msgid "Confirmed objection (simulated)"
 msgstr "Bevestigd bezwaar (simulatie)"
 
-#: includes/class-local-consent-admin.php:137
+#: includes/class-local-consent-admin.php:138
 msgid "Complaint (simulated)"
 msgstr "Klacht (simulatie)"
 
-#: includes/class-local-consent-admin.php:138
+#: includes/class-local-consent-admin.php:139
 msgid "Provider restriction (simulated)"
 msgstr "Beperking door de provider (simulatie)"
 
-#: includes/class-local-consent-admin.php:139
+#: includes/class-local-consent-admin.php:140
 msgid "Unresolved status (simulated)"
 msgstr "Onopgeloste status (simulatie)"
 
-#: includes/class-local-consent-admin.php:141
+#: includes/class-local-consent-admin.php:142
 msgid "Protective fixture block"
 msgstr "Beschermende testblokkering"
 
-#: includes/class-local-consent-admin.php:143
+#: includes/class-local-consent-admin.php:144
 msgid "All scopes blocked. Controlled review is required; release is unavailable in this build."
 msgstr "Alle aanmeldingen zijn geblokkeerd. Er is een aparte beoordeling nodig. In deze versie kun je de blokkering niet opheffen."
 
-#: includes/class-local-consent-admin.php:145
+#: includes/class-local-consent-admin.php:146
 msgid "Simulate a hard block on this test mailbox. Unlike ordinary withdrawal, a fresh request cannot restore consent. This changes the synthetic subscriber to suppressed; no release is available here."
 msgstr "Simuleer een blijvende blokkering van dit testadres. Een nieuw aanmeldverzoek kan de toestemming dan niet herstellen. De testabonnee krijgt de status ‘Geblokkeerd’. Je kunt de blokkering hier niet opheffen."
 
-#: includes/class-local-consent-admin.php:147
+#: includes/class-local-consent-admin.php:148
 msgid "Reason"
 msgstr "Reden"
 
-#: includes/class-local-consent-admin.php:147
+#: includes/class-local-consent-admin.php:148
 msgid "Choose a reason"
 msgstr "Kies een reden"
 
-#: includes/class-local-consent-admin.php:149
+#: includes/class-local-consent-admin.php:150
 msgid "I confirm the site-wide protective block of this synthetic subscriber."
 msgstr "Ik bevestig dat ik deze testabonnee voor de hele site wil blokkeren."
 
-#: includes/class-local-consent-admin.php:150
+#: includes/class-local-consent-admin.php:151
 msgid "Record protective block"
 msgstr "Beschermende blokkering vastleggen"
 
-#: includes/class-local-consent-admin.php:152
+#: includes/class-local-consent-admin.php:153
 msgid "Existing suppression has no classified fixture reason. It remains blocked."
 msgstr "Voor de bestaande blokkering is geen testreden opgegeven. De blokkering blijft actief."
 
-#: includes/class-local-consent-admin.php:154
+#: includes/class-local-consent-admin.php:155
 msgid "First associate one or more active test lists with published notices."
 msgstr "Koppel eerst een of meer actieve testlijsten met een gepubliceerde toestemmingstekst."
 
-#: includes/class-local-consent-admin.php:156
+#: includes/class-local-consent-admin.php:157
 msgid "Visitor unsubscribe links require HTTPS and PHP sodium. Administrative withdrawal remains available."
 msgstr "Voor afmeldlinks voor bezoekers zijn HTTPS en PHP sodium vereist. Je kunt de toestemming nog wel via het beheer intrekken."
 
-#: includes/class-local-consent-admin.php:159
+#: includes/class-local-consent-admin.php:160
 msgid "Consent request protection"
 msgstr "Beveiliging van toestemmingsverzoeken"
 
-#: includes/class-local-consent-admin.php:161
+#: includes/class-local-consent-admin.php:162
 msgid "Enable request protection"
 msgstr "Beveiliging van verzoeken inschakelen"
 
-#: includes/class-local-consent-admin.php:162
+#: includes/class-local-consent-admin.php:163
 msgid "Request protection is blocked. New requests and confirmations are unavailable; withdrawal remains available."
 msgstr "De beveiliging van verzoeken is geblokkeerd. Nieuwe verzoeken en bevestigingen zijn niet mogelijk. Afmelden kan nog wel."
 
-#: includes/class-local-consent-admin.php:165
+#: includes/class-local-consent-admin.php:166
 msgid "Review existing consent"
 msgstr "Bestaande toestemming controleren"
 
-#: includes/class-local-consent-admin.php:167
+#: includes/class-local-consent-admin.php:168
 msgid "Enable legacy evidence review"
 msgstr "Controle van eerder bewijs inschakelen"
 
-#: includes/class-local-consent-admin.php:168
+#: includes/class-local-consent-admin.php:169
 msgid "Legacy evidence storage not ready."
 msgstr "De opslag voor bewijs van eerdere toestemming is nog niet klaar."
 
-#: includes/class-local-consent-admin.php:172
+#: includes/class-local-consent-admin.php:173
 msgid "Fixture grant current"
 msgstr "Testtoestemming geldig"
 
-#: includes/class-local-consent-admin.php:172
+#: includes/class-local-consent-admin.php:173
 msgid "No current fixture grant"
 msgstr "Geen geldige testtoestemming"
 
-#: includes/class-local-consent-admin.php:178
+#: includes/class-local-consent-admin.php:179
 msgid "Simulate agreeing to this notice and explicitly requesting or resuming only this selected list."
 msgstr "Simuleer dat je akkoord gaat met deze toestemmingstekst en uitdrukkelijk kiest voor een eerste of hernieuwde aanmelding voor alleen deze lijst."
 
-#: includes/class-local-consent-admin.php:180
+#: includes/class-local-consent-admin.php:181
 msgid "Create test confirmation link"
 msgstr "Testlink voor bevestiging aanmaken"
 
-#: includes/class-local-consent-admin.php:180
+#: includes/class-local-consent-admin.php:181
 msgid "Manual token test"
 msgstr "Code handmatig testen"
 
-#: includes/class-local-consent-admin.php:181 includes/class-local-consent-admin.php:182
+#: includes/class-local-consent-admin.php:182 includes/class-local-consent-admin.php:183
 msgid "Request (inert capture)"
 msgstr "Verzoek aanmaken zonder verzending"
 
-#: includes/class-local-consent-admin.php:187
+#: includes/class-local-consent-admin.php:188
 msgid "Visitor confirmation link pending. Use the originally captured link; it cannot be recovered here."
 msgstr "De bevestiging via de bezoekerslink staat nog open. Gebruik de oorspronkelijke link. Je kunt de link hier niet opnieuw opvragen."
 
-#: includes/class-local-consent-admin.php:189
+#: includes/class-local-consent-admin.php:190
 msgid "Paste token for intent"
 msgstr "Plak de code voor aanmeldverzoek"
 
-#: includes/class-local-consent-admin.php:190
+#: includes/class-local-consent-admin.php:191
 msgid "Confirm fixture scope"
 msgstr "Toestemming voor deze testlijst bevestigen"
 
-#: includes/class-local-consent-admin.php:194
+#: includes/class-local-consent-admin.php:195
 msgid "Review existing consent (test)"
 msgstr "Bestaande toestemming beoordelen (test)"
 
-#: includes/class-local-consent-admin.php:196
+#: includes/class-local-consent-admin.php:197
 msgid "For a previously verified opt-in matching this exact notice. Use fictional evidence only. A plain import is not consent."
 msgstr "Voor een eerder bevestigde aanmelding die precies bij deze tekst hoort. Gebruik alleen fictieve bewijsgegevens. Alleen het importeren van een adres geeft geen toestemming."
 
-#: includes/class-local-consent-admin.php:197
+#: includes/class-local-consent-admin.php:198
 msgid "Evidence source"
 msgstr "Bron van het bewijs"
 
-#: includes/class-local-consent-admin.php:197
+#: includes/class-local-consent-admin.php:198
 msgid "Choose source"
 msgstr "Kies een bron"
 
-#: includes/class-local-consent-admin.php:197
+#: includes/class-local-consent-admin.php:198
 msgid "Previous newsletter system"
 msgstr "Vorig nieuwsbriefsysteem"
 
-#: includes/class-local-consent-admin.php:197
+#: includes/class-local-consent-admin.php:198
 msgid "Controller record"
 msgstr "Registratie van de verwerkingsverantwoordelijke"
 
-#: includes/class-local-consent-admin.php:198
+#: includes/class-local-consent-admin.php:199
 msgid "Synthetic evidence reference"
 msgstr "Referentie van het testbewijs"
 
-#: includes/class-local-consent-admin.php:198
+#: includes/class-local-consent-admin.php:199
 msgid "Start with TEST- followed by uppercase letters, digits, hyphens or underscores, e.g. TEST-001."
 msgstr "Begin met TEST- en gebruik daarna hoofdletters, cijfers, koppeltekens of underscores, bijvoorbeeld TEST-001."
 
-#: includes/class-local-consent-admin.php:199
+#: includes/class-local-consent-admin.php:200
 msgid "Original verified opt-in (UTC)"
 msgstr "Oorspronkelijke bevestiging van de aanmelding (UTC)"
 
-#: includes/class-local-consent-admin.php:200
+#: includes/class-local-consent-admin.php:201
 msgid "I confirm this simulated evidence documents a verified opt-in for this exact list and notice version."
 msgstr "Ik bevestig dat dit testbewijs een geverifieerde aanmelding voor precies deze lijst en deze versie van de toestemmingstekst vastlegt."
 
-#: includes/class-local-consent-admin.php:201
+#: includes/class-local-consent-admin.php:202
 msgid "Record reviewed evidence"
 msgstr "Beoordeeld bewijs vastleggen"
 
-#: includes/class-local-consent-admin.php:204
+#: includes/class-local-consent-admin.php:205
 msgid "No new requests allowed for this scope."
 msgstr "Voor deze lijst en versie zijn geen nieuwe aanvragen toegestaan."
 
-#: includes/class-local-consent-admin.php:207
+#: includes/class-local-consent-admin.php:208
 msgid "Create test unsubscribe link"
 msgstr "Testlink voor afmelden maken"
 
-#: includes/class-local-consent-admin.php:210
+#: includes/class-local-consent-admin.php:211
 msgid "Simulate withdrawing this list only."
 msgstr "Simuleer het intrekken van toestemming voor alleen deze lijst."
 
-#: includes/class-local-consent-admin.php:210
+#: includes/class-local-consent-admin.php:211
 msgid "Withdraw this list"
 msgstr "Toestemming voor deze lijst intrekken"
 
-#: includes/class-local-consent-admin.php:213
+#: includes/class-local-consent-admin.php:214
 msgid "Reviewed legacy evidence (test)"
 msgstr "Beoordeeld bewijs uit een eerder systeem (test)"
 
-#: includes/class-local-consent-admin.php:213
+#: includes/class-local-consent-admin.php:214
 msgid "List / version"
 msgstr "Lijst / versie"
 
-#: includes/class-local-consent-admin.php:213
+#: includes/class-local-consent-admin.php:214
 msgid "Source / reference"
 msgstr "Bron / referentie"
 
-#: includes/class-local-consent-admin.php:213
+#: includes/class-local-consent-admin.php:214
 msgid "Verified UTC"
 msgstr "Geverifieerd (UTC)"
 
-#: includes/class-local-consent-admin.php:213
+#: includes/class-local-consent-admin.php:214
 msgid "Reviewed UTC"
 msgstr "Beoordeeld (UTC)"
 
-#: includes/class-local-consent-admin.php:217
+#: includes/class-local-consent-admin.php:218
 msgid "Site-wide fixture withdrawal"
 msgstr "Testtoestemming voor de hele site intrekken"
 
-#: includes/class-local-consent-admin.php:218
+#: includes/class-local-consent-admin.php:219
 msgid "Simulate withdrawing all lists."
 msgstr "Simuleer het intrekken van toestemming voor alle lijsten."
 
-#: includes/class-local-consent-admin.php:218
+#: includes/class-local-consent-admin.php:219
 msgid "Withdraw all"
 msgstr "Alle toestemming intrekken"
 
-#: includes/class-local-consent-admin.php:219
+#: includes/class-local-consent-admin.php:220
 msgid "Local fixture event history"
 msgstr "Lokale testgeschiedenis"
 
-#: includes/class-local-consent-admin.php:219
+#: includes/class-local-consent-admin.php:220
 msgid "Latest 100 events. Not actual consent evidence. UTC."
 msgstr "De laatste 100 gebeurtenissen in UTC. Ze gelden niet als bewijs van echte toestemming."
 
-#: includes/class-local-consent-admin.php:220
+#: includes/class-local-consent-admin.php:221
 msgid "Event"
 msgstr "Gebeurtenis"
 
-#: includes/class-local-consent-admin.php:220
+#: includes/class-local-consent-admin.php:221
 msgid "Scope / version"
 msgstr "Bereik / versie"
 
-#: includes/class-local-consent-admin.php:220
+#: includes/class-local-consent-admin.php:221
 msgid "Kind / state"
 msgstr "Type / status"
 
-#: includes/class-local-consent-admin.php:220
+#: includes/class-local-consent-admin.php:221
 msgid "Time"
 msgstr "Tijd"
 
-#: includes/class-local-consent-admin.php:220
+#: includes/class-local-consent-admin.php:221
 msgid "Generation / reference"
 msgstr "Generatie / referentie"
 
@@ -4696,14 +4728,6 @@ msgstr "Dit voorbeeld is verlopen of gewijzigd. Open het e-mailvoorbeeld opnieuw
 msgid "Enter one fictional email address ending in @example.invalid."
 msgstr "Vul één fictief e-mailadres in dat eindigt op @example.invalid."
 
-#: includes/class-test-capture.php:135
-msgid "The test or rehearsal limit has been reached. Wait before starting another test."
-msgstr "De limiet voor tests of simulaties is bereikt. Wacht even voordat je een nieuwe test start."
-
-#: includes/class-test-capture.php:136
-msgid "The test file is unavailable. Retry later or ask an administrator to check rehearsal storage."
-msgstr "Het testbestand is niet beschikbaar. Probeer het later opnieuw of vraag een beheerder de opslag van simulaties te controleren."
-
 #: includes/class-unsubscribe-page.php:32
 msgid "Unsubscribe — YT News test"
 msgstr "Afmelden — YT News-test"
@@ -4800,6 +4824,6 @@ msgstr "Je kunt alleen openbare, gepubliceerde pagina’s op deze site kiezen. E
 msgid "Save contact page"
 msgstr "Contactpagina opslaan"
 
-#: yt-news.php:98
+#: yt-news.php:100
 msgid "YT News is retired. Subscriber management and delivery are disabled. The retirement record and any protected key are retained."
 msgstr "YT News is buiten gebruik gesteld. Abonneebeheer en e-mailverzending zijn uitgeschakeld. De registratie van de buitengebruikstelling en de eventueel beveiligde sleutel blijven bewaard."

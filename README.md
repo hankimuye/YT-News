@@ -2,7 +2,13 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and campaign rehearsals.
 
-**0.1.0-alpha.56 is for isolated staging.** After approval you can queue the test audience, run a batch manually, pause, resume or stop. Administrators can opt in to automatic processing of all queued test campaigns. Email delivery remains disabled. Use fictional addresses ending in `.invalid` and keep outbound mail disabled.
+**0.1.0-alpha.57 is for isolated staging.** After approval you can queue the test audience, run a batch manually, pause, resume or stop. Administrators can opt in to automatic processing of all queued test campaigns. Email delivery remains disabled. Use fictional addresses ending in `.invalid` and keep outbound mail disabled.
+
+## Check a confirmation email
+
+In **YT News → Subscribers**, open a synthetic subscriber and choose **Consent**. For a pending list with a current notice, tick the agreement box and choose **Create test confirmation link**. Choose **Download confirmation email (.eml)** on that same page within 15 minutes. The message follows the language of the saved notice.
+
+Keep the file private. Both versions of the message contain the original working test link. Opening the file or reviewing the request leaves it pending. Only an explicit confirmation on the visitor page can grant test consent. The link expires after 48 hours and can become invalid sooner.
 
 ## Check a newsletter in a mail app
 
@@ -47,6 +53,7 @@ For a new approved campaign, **Optional failure drill** lets an operator rehears
 - [Shared rehearsal batches and campaign navigation](docs/M03-alpha.54-shared-rehearsals.md)
 - [Manual batch limits, campaign navigation and scheduler recovery](docs/M03-alpha.55-rehearsal-controls.md)
 - [Offline test email and verification](docs/M03-alpha.56-offline-test-email.md)
+- [Offline confirmation email and verification](docs/M03-alpha.57-confirmation-email.md)
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 

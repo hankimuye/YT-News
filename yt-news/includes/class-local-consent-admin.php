@@ -124,6 +124,7 @@ final class LocalConsentAdmin {
         if(is_string($confirmation)){
             $link=admin_url('admin-post.php?action=yt_news_fixture_confirmation').'#'.$confirmation;
             echo '<div class="notice notice-info inline"><p>'.esc_html__('This private test link is not emailed. Opening it does not confirm the subscription.','yt-news').'</p><p><a class="button button-primary" target="_blank" rel="noopener noreferrer" href="'.esc_url($link).'">'.esc_html__('Open test confirmation page','yt-news').'</a></p><p><label>'.esc_html__('Test link','yt-news').'<input class="large-text code" type="text" readonly value="'.esc_attr($link).'"></label></p></div>';
+            ConfirmationCapture::panel($confirmation,$r['issued'],$r['binding'],$r['labels'],$data['email']);
         }
         if(is_string($unsubscribe)){
             $link=admin_url('admin-post.php?action=yt_news_fixture_unsubscribe').'#'.$unsubscribe;

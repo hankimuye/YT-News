@@ -1,13 +1,27 @@
 === YT News ===
-Version: 0.1.0-alpha.56
+Version: 0.1.0-alpha.57
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M03 · Offline test email
+M03 · Offline confirmation and newsletter tests
 For isolated staging with synthetic data only. Back up the full site database
-and private keys before replacing alpha.55. Keep the existing plugin data and
+and private keys before replacing alpha.56. Keep the existing plugin data and
 leave outbound mail disabled. Use WordPress 7.0 and YOOtheme Pro 5.0.59.
+
+== Test a confirmation email ==
+On HTTPS, open YT News > Subscribers, choose a fictional .invalid subscriber
+and open Consent. For a pending list with a current notice, tick the simulated
+agreement box and choose Create test confirmation link. Choose Download
+confirmation email (.eml) below the link within 15 minutes on that page.
+The saved notice sets the language (English or Dutch). Keep the file private.
+It contains a working, single-use test link, valid for up to 48 hours from
+creation. Opening the file or reviewing the request leaves it pending. Only
+an explicit choice on the visitor page confirms this test subscription.
+
+Setup, consent review and test permissions are required. Use plain text for
+list and organization names. Both email tests share the limits below.
+Nothing is sent. No real consent or delivery eligibility is created.
 
 == Test a newsletter in a mail app ==
 Open Newsletters > Preview email > Test in a mail app (.eml). Keep the
@@ -145,7 +159,7 @@ totals for the last automatic check.
 A blocked or interrupted check can leave some campaigns processed. Check
 their individual counts. The next check skips work already recorded.
 
-Replacing alpha.55 preserves existing queues and the current automatic setting.
+Replacing alpha.56 preserves existing queues and the current automatic setting.
 On slower sites the worker can shorten a scan to reserve time for processing.
 A check that runs out of time during a read leaves those recipients pending.
 The next check continues through the other campaigns before returning to them.

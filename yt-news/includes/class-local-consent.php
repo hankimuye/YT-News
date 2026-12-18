@@ -289,6 +289,50 @@ final class LocalConsent {
         if(!Access::can(Access::SETUP)||!$this->allowed()||!$ack||is_multisite()||!is_ssl()||wp_parse_url(admin_url(),PHP_URL_SCHEME)!=='https'||!ConfirmationToken::available()){return $this->error('not_ready');}
         return $this->perform_action('request',$id,$list,$version,true,'',0,'',false,true);
     }
+    /** Only a keyed commitment to the original mailbox and reviewed notice leaves the issuer. */
+    private function captureBinding(string $email,string $token,string $issued,string $expires,array $notice): string {
+        return hash_hmac('sha256',serialize(['yt-news-confirmation-capture-v1',get_current_user_id(),$email,
+            hash('sha256',$token),$issued,$expires,$notice['review'],admin_url('admin-post.php?action=yt_news_fixture_confirmation')]),
+            $this->confirmation_key());
+    }
+
+    /**
+     * Read a pending visitor intent without redeeming it. The capture handler owns the site lock
+     * and transaction through the budget commit. The public preview opens its own transaction,
+     * so it cannot be used here.
+     */
+    public function captureSource(string $token,int $issued,string $binding): ?array {
+        if(!is_ssl()||is_multisite()||!Access::can(Access::SETUP)||!Access::can(Access::TEST)
+            ||!$this->allowed()||(new RequestBudget($this->db))->status()!=='ready'){return null;}
+        $claim=ConfirmationToken::open($token,$this->confirmation_key());
+        if(!$claim){return null;}
+        ['id'=>$id,'list'=>$list,'version'=>$version,'intent'=>$intent,'raw'=>$raw]=$claim;
+        $db=$this->db;
+        $person=$db->get_row($db->prepare('SELECT email,status,canonical_key,folded_key FROM %i WHERE id=%s FOR UPDATE',
+            $this->people,$id),ARRAY_A);
+        if($db->last_error!==''||!$this->synthetic($person)||$person['status']!=='unverified'
+            ||$person['canonical_key']!==hash('sha256',$person['email'])
+            ||$person['folded_key']!==hash('sha256',strtolower($person['email']))){return null;}
+        $generation=$this->generation($id,$list);
+        if($generation===null||$this->hold_record($id)!==null||!$this->scope($id,$list,$version)
+            ||$this->grant($id,$list,$version,$generation)!==false){return null;}
+
+        // Require the matching visitor assertion as well as the pending, actor-bound intent.
+        $row=$db->get_row($db->prepare(
+            "SELECT i.* FROM %i i INNER JOIN %i a ON a.id=i.ref_id AND a.subscriber_id=i.subscriber_id
+             AND a.list_id=i.list_id AND a.version=i.version AND a.generation=i.generation AND a.actor_id=i.actor_id
+             AND a.created_at=i.created_at AND a.source='fixture' AND a.kind='assert' AND a.state='visitor'
+             WHERE i.id=%d AND i.subscriber_id=%s AND i.list_id=%d AND i.version=%d AND i.kind='intent'
+             AND i.source='fixture' AND i.actor_id=%d AND i.ref_id<i.id FOR UPDATE",
+            $this->table,$this->table,$intent,$id,$list,$version,get_current_user_id()),ARRAY_A);
+        if($db->last_error!==''||!$row||$row['created_at']!==gmdate('Y-m-d H:i:s',$issued)
+            ||self::pending_proof($row,$id,$list,$version,$generation,$raw,true,get_current_user_id(),false,gmdate('Y-m-d H:i:s'))!==''){return null;}
+        $notice=$this->review_notice($list,$version,$intent,$row['digest']);
+        if(is_wp_error($notice)||!self::intent_unexpired($row['expires_at'],gmdate('Y-m-d H:i:s'))
+            ||!hash_equals($this->captureBinding($person['email'],$token,$row['created_at'],$row['expires_at'],$notice),$binding)){return null;}
+        return ['email'=>$person['email'],'title'=>$notice['title'],'controller'=>$notice['controller'],
+            'locale'=>$notice['locale'],'issued'=>$issued,'expires'=>$row['expires_at']];
+    }
     /** Authentication of fixture-specific bearer, then the same locked confirmation path. */
     public function preview_confirmation(string $token) {
         return $this->visitor_confirmation($token,null);
@@ -393,16 +437,22 @@ final class LocalConsent {
                         if((int)$recent>0||(int)$daily>=self::DAILY){return $this->error('local_rate');}
                         $reservation=$budget->reserve();if(is_wp_error($reservation)){return $reservation;}
                         try{$raw=bin2hex(random_bytes(32));}catch(\Exception $e){return $this->error('local_write');}
+                        // One UTC instant for the assertion, intent and its 48-hour lifetime.
+                        $issued=time();$now=gmdate('Y-m-d H:i:s',$issued);
                         $assert=$this->append($id,$list,$version,'assert',$visitor_request?'visitor':'recorded',$g,0,'',$now,null);
                         if($assert<1||!$this->revoke($id,$list)){return $this->error('local_write');}
-                        $expires=gmdate('Y-m-d H:i:s',time()+self::TTL);
+                        $expires=gmdate('Y-m-d H:i:s',$issued+self::TTL);
                         $digest=ConfirmationToken::digest($id,$list,$version,$g,$raw,$visitor_request);
                         $iid=$this->append($id,$list,$version,'intent','pending',$g,$assert,$digest,$now,$expires);
                         if($iid<1){return $this->error('local_write');}
                         if($visitor_request){
                             $link=ConfirmationToken::seal($id,$list,$version,$iid,$raw,$this->confirmation_key());
                             if(!is_string($link)){return $this->error('local_write');}
-                            $result=['state'=>'confirmation_link','confirmation_token'=>$link,'intent'=>$iid,'expires'=>$expires];
+                            $notice=$this->review_notice($list,$version,$iid,$digest);
+                            if(is_wp_error($notice)){return $notice;}
+                            $result=['state'=>'confirmation_link','confirmation_token'=>$link,'intent'=>$iid,'expires'=>$expires,
+                                'labels'=>['title'=>$notice['title'],'controller'=>$notice['controller']],
+                                'issued'=>$issued,'binding'=>$this->captureBinding($person['email'],$link,$now,$expires,$notice)];
                         }else{$result=['state'=>'pending','token'=>$raw,'intent'=>$iid,'expires'=>$expires];}
                     }
                 }else{
