@@ -1,5 +1,5 @@
 === YT News ===
-Version: 0.1.0-alpha.37
+Version: 0.1.0-alpha.38
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
@@ -87,3 +87,5 @@ Alpha.35: Local Consent on an associated synthetic subscriber now offers Create 
 Alpha.36: Local Consent on an unverified synthetic subscriber with a pending list and published notice now lets the administrator select explicit simulated agreement and Create test confirmation link. The existing cooldown and site/risk budget, 48-hour expiry, generation and scope fences apply. Separate encrypted bearer purpose and digest domain prevent exchanging manual administrator and visitor tokens or unsubscribe links. Raw token is not stored; encrypted link is captured once; no email is sent. HTTPS and PHP sodium required. Public GET is read-only and intentional POST consumes the intent and appends a fixture grant with visitor actor zero; expired/used/revoked/obsolete tokens cannot grant. Confirmation does not verify a real mailbox, activate real consent or enable delivery. Links invalidated by salts/site identity changes. The test unsubscribe and confirmation visitor pages hide an automatically captured code while retaining the manual entry fallback. No schema change. Public enrollment, real identity and consent, production key lifecycle and full WordPress/SQL verification remain open.
 
 Alpha.37: Visitor confirmation displays the list, controller and full versioned consent notice before confirmation. Opening the link automatically requests a read-only preview when JavaScript is available. The final button requires the reviewed scope and current text to match under transaction locks. Preview leaves the pending intent and request budget untouched. Test-only, no schema changes or mail. Reopen an older pending visitor link to review it before confirming.
+
+Alpha.38: YT News > Settings lets a site administrator choose a published public HTTPS page on this site for subscriber help. Confirmation and unsubscribe visitor pages link to it without passing codes, identifiers or addresses; an unavailable page falls back to the website homepage. Diagnostics reports whether a usable contact page is configured. Existing contact and privacy pages are not edited. Recovery checkpoints include the selected page ID; regenerate checkpoints after updating. A controller must provide and monitor an effective contact route; actual verified alternative handling remains outside this synthetic exercise. No email, schema change or Forms4YT modification.
