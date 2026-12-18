@@ -108,3 +108,23 @@ check(Ledger::allowance(array_fill(0,1001,$batch),at(600))===0,'Incomplete budge
 check(Ledger::allowance([$rows[0]],at(59),$refresh)===0 && $refresh===at(60),'Show the earliest refresh time for a minute hold');
 check(Ledger::allowance($rows,at(2940),$refresh)===0 && $refresh===at(3600),'When both limits apply wait for the later release');
 check(Ledger::allowance([],at(3600),$refresh)===20 && $refresh===null,'Available work has no wait time');
+
+// Mixed rolling windows. 49 full campaign batches and four minutes of local captures.
+$stamp = static fn(int $time): int => strtotime(at($time) . ' UTC');
+$tests = [];
+foreach ([3000,3060,3120,3180] as $second) {
+    array_push($tests, ...array_fill(0, 5, $stamp($second)));
+}
+$mixed = array_slice($rows, 1);
+check(Ledger::allowance($mixed, at(3599), $refresh, array_slice($tests, 1)) === 1,
+    '980 campaign and 19 test reservations leave one hourly position');
+check(Ledger::allowance($mixed, at(3599), $refresh, $tests) === 0 && $refresh === at(3660),
+    '980 campaign and 20 test reservations fill the rolling hour');
+check(Ledger::allowance($mixed, at(3660), $refresh, $tests) === 20 && $refresh === null,
+    'Expired campaign reservations release capacity to both workflows');
+check(Ledger::allowance([$batch], at(659), $refresh, [$stamp(599),$stamp(600)]) === 18,
+    'Only current captures count against the minute alongside a campaign');
+check(Ledger::allowance([], at(1), $refresh, [$stamp(2)]) === null,
+    'A capture stamped in the future blocks the shared budget');
+check(Ledger::allowance([], at(1), $refresh, ['invalid']) === null,
+    'A malformed capture timestamp cannot restore shared capacity');

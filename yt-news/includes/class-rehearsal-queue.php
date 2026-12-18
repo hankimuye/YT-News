@@ -14,8 +14,7 @@ final class RehearsalQueue
     private readonly string $table;
     /** Pre-lock approval reads for this one worker pass. Never used to authorize a commit. */
     private array $planned = [];
-    private const COLUMNS = 'campaign_id,generation,request_id,actor_id,action,occurred_at,units,
-        IF(OCTET_LENGTH(payload)<=1024,payload,NULL) AS payload,digest';
+    private const COLUMNS = RehearsalBudget::COLUMNS;
 
     public function __construct(private $db, private Campaigns $campaigns, private CampaignAudience $audience,
         private CampaignApprovals $approvals)
@@ -198,14 +197,7 @@ final class RehearsalQueue
 
     private function allowance(string $now, bool $lock, ?string &$refresh = null): ?int
     {
-        $start = strtotime($now . ' UTC');
-        $rows = $this->db->get_results($this->db->prepare(
-            'SELECT ' . self::COLUMNS . " FROM %i FORCE INDEX (budget)
-             WHERE occurred_at>%s AND (units>0 OR action IN ('run','tick')) ORDER BY occurred_at DESC LIMIT 1001" . ($lock ? ' FOR UPDATE' : ''),
-            $this->table, gmdate('Y-m-d H:i:s', $start-3600)
-        ), ARRAY_A);
-        if (!is_array($rows) || $this->db->last_error !== '') { return null; }
-        return RehearsalLedger::allowance($rows, $now, $refresh);
+        return RehearsalBudget::remaining($this->db, $now, $lock, $refresh);
     }
 
     private function append(array $event, string $session): bool

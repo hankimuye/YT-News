@@ -2,7 +2,7 @@
 /**
  * Plugin Name: YT News
  * Description: Newsletter administration for WordPress and YOOtheme. M03 private campaign rehearsals. Sending disabled.
- * Version: 0.1.0-alpha.55
+ * Version: 0.1.0-alpha.56
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -57,6 +57,8 @@ require_once __DIR__ . '/includes/class-email-html.php';
 require_once __DIR__ . '/includes/class-email-text.php';
 require_once __DIR__ . '/includes/class-newsletter-renderer.php';
 require_once __DIR__ . '/includes/class-newsletter-preview.php';
+require_once __DIR__ . '/includes/class-test-message.php';
+require_once __DIR__ . '/includes/class-test-capture.php';
 require_once __DIR__ . '/includes/class-newsletter-admin.php';
 require_once __DIR__ . '/includes/class-campaign-artifact.php';
 require_once __DIR__ . '/includes/class-campaigns.php';
@@ -70,6 +72,7 @@ require_once __DIR__ . '/includes/class-campaign-approvals.php';
 require_once __DIR__ . '/includes/class-campaign-approval-admin.php';
 require_once __DIR__ . '/includes/class-rehearsal-storage.php';
 require_once __DIR__ . '/includes/class-rehearsal-ledger.php';
+require_once __DIR__ . '/includes/class-rehearsal-budget.php';
 require_once __DIR__ . '/includes/class-rehearsal-queue.php';
 require_once __DIR__ . '/includes/class-rehearsal-admin.php';
 require_once __DIR__ . '/includes/class-rehearsal-worker.php';

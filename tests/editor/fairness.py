@@ -215,7 +215,7 @@ def reconcile(site, data):
 
 def main():
     if not __debug__ or len(sys.argv)!=3:
-        raise SystemExit('python3 tests/editor/fairness.py ALPHA55.zip ALPHA53.zip')
+        raise SystemExit('python3 tests/editor/fairness.py CANDIDATE.zip ALPHA53.zip')
     with WorkerSite(plugin=sys.argv[2],theme='59') as site:
         check(site.request('admin',after=VERSION).body=='0.1.0-alpha.53','Start with alpha.53')
         data = prepare(site)
@@ -233,7 +233,7 @@ def main():
         website, frozen, approvals = webstate(site), snapshots(site), decisions(site)
         replace_existing(site,sys.argv[1])
         current = report(site)
-        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.55' and current['enabled']
+        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.56' and current['enabled']
               and current['last']==old['last'] and totals(current)==(None,None,None)
               and journal(site)==prior and cron_hooks(site)==hooks,
               'Upgrade preserves opt-in, history and schedule without inventing legacy totals')

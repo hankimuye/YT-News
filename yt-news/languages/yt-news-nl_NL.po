@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.55\n"
+"Project-Id-Version: YT News 0.1.0-alpha.56\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-18 00:00+0000\n"
@@ -497,8 +497,8 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.55 — M03 campaign rehearsal controls"
-msgstr "Ontwikkelversie 0.1.0-alpha.55 — M03 bediening van testcampagnes"
+msgid "Development build 0.1.0-alpha.56 — M03 offline test email"
+msgstr "Ontwikkelversie 0.1.0-alpha.56 — M03 offline testmail"
 
 #: includes/class-admin.php:148
 msgid "Email delivery is disabled. The rehearsal queue uses test recipients only. There is no mailer or public subscription endpoint."
@@ -920,7 +920,7 @@ msgstr "Campagne voorbereiden"
 msgid "Saved newsletter"
 msgstr "Opgeslagen nieuwsbrief"
 
-#: includes/class-campaign-admin.php:176 includes/class-campaign-admin.php:230 includes/class-newsletter-preview.php:185
+#: includes/class-campaign-admin.php:176 includes/class-campaign-admin.php:230 includes/class-newsletter-preview.php:186
 msgid "Revision %d"
 msgstr "Revisie %d"
 
@@ -952,7 +952,7 @@ msgstr "Opgeslagen (UTC)"
 msgid "Campaign name"
 msgstr "Campagnenaam"
 
-#: includes/class-campaign-admin.php:197 includes/class-campaign-admin.php:228 includes/class-newsletter-preview.php:227
+#: includes/class-campaign-admin.php:197 includes/class-campaign-admin.php:228 includes/class-newsletter-preview.php:230
 msgid "Subject"
 msgstr "Onderwerp"
 
@@ -972,7 +972,7 @@ msgstr "Oudere campagnes"
 msgid "Back to campaigns"
 msgstr "Terug naar campagnes"
 
-#: includes/class-campaign-admin.php:228 includes/class-newsletter-preview.php:187
+#: includes/class-campaign-admin.php:228 includes/class-newsletter-preview.php:188
 msgid "From"
 msgstr "Van"
 
@@ -980,11 +980,11 @@ msgstr "Van"
 msgid "Images are not loaded in this frozen review because public image files may change. The original image references and fingerprints are retained."
 msgstr "Afbeeldingen worden in deze vastgelegde voorvertoning niet geladen, omdat openbare afbeeldingsbestanden kunnen veranderen. De oorspronkelijke verwijzingen en vingerafdrukken worden bewaard."
 
-#: includes/class-campaign-admin.php:233 includes/class-newsletter-preview.php:205
+#: includes/class-campaign-admin.php:233 includes/class-newsletter-preview.php:206
 msgid "HTML email preview"
 msgstr "Voorbeeld van de HTML-mail"
 
-#: includes/class-campaign-admin.php:235 includes/class-newsletter-preview.php:200
+#: includes/class-campaign-admin.php:235 includes/class-newsletter-preview.php:201
 msgid "Plain text"
 msgstr "Platte tekst"
 
@@ -2720,131 +2720,131 @@ msgstr "Afbeelding %d. Kies een openbare JPEG, PNG of statische GIF op volledige
 msgid "Image %d. Clear the display width or choose another image. Both display dimensions must be at least 16 pixels."
 msgstr "Afbeelding %d. Wis de weergavebreedte of kies een andere afbeelding. De weergegeven afbeelding moet minstens 16 pixels breed en hoog zijn."
 
-#: includes/class-newsletter-preview.php:87
+#: includes/class-newsletter-preview.php:88
 msgid "The saved newsletter or one of its images changed. Open Preview email again to see the latest version."
 msgstr "De opgeslagen nieuwsbrief of een van de afbeeldingen is gewijzigd. Open E-mailvoorbeeld opnieuw om de nieuwste versie te bekijken."
 
-#: includes/class-newsletter-preview.php:95 includes/class-newsletter-profile.php:67
+#: includes/class-newsletter-preview.php:96 includes/class-newsletter-profile.php:67
 msgid "The email settings are incomplete or contain unknown fields. Reopen the draft."
 msgstr "De e-mailinstellingen zijn onvolledig of bevatten onbekende velden. Open het concept opnieuw."
 
-#: includes/class-newsletter-preview.php:179
+#: includes/class-newsletter-preview.php:180
 msgid "Back to newsletters"
 msgstr "Terug naar nieuwsbrieven"
 
-#: includes/class-newsletter-preview.php:180
+#: includes/class-newsletter-preview.php:181
 msgid "Email preview"
 msgstr "E-mailvoorbeeld"
 
-#: includes/class-newsletter-preview.php:182
+#: includes/class-newsletter-preview.php:183
 msgid "Email settings saved."
 msgstr "E-mailinstellingen opgeslagen."
 
-#: includes/class-newsletter-preview.php:188 includes/class-newsletter-preview.php:230
+#: includes/class-newsletter-preview.php:189 includes/class-newsletter-preview.php:233
 msgid "Reply to"
 msgstr "Antwoord aan"
 
-#: includes/class-newsletter-preview.php:192
+#: includes/class-newsletter-preview.php:193
 msgid "Preview unavailable"
 msgstr "Voorbeeld niet beschikbaar"
 
-#: includes/class-newsletter-preview.php:198
+#: includes/class-newsletter-preview.php:199
 msgid "Only saved changes appear here. Links are disabled in the preview. No email is sent."
 msgstr "Je ziet alleen opgeslagen wijzigingen. De links in het voorbeeld zijn uitgeschakeld. Er wordt geen e-mail verzonden."
 
-#: includes/class-newsletter-preview.php:199
+#: includes/class-newsletter-preview.php:200
 msgid "Preview format"
 msgstr "Voorbeeldweergave"
 
-#: includes/class-newsletter-preview.php:200
+#: includes/class-newsletter-preview.php:201
 msgid "Desktop"
 msgstr "Desktop"
 
-#: includes/class-newsletter-preview.php:200
+#: includes/class-newsletter-preview.php:201
 msgid "Mobile"
 msgstr "Mobiel"
 
-#: includes/class-newsletter-preview.php:211
+#: includes/class-newsletter-preview.php:212
 msgid "Download HTML"
 msgstr "HTML downloaden"
 
-#: includes/class-newsletter-preview.php:212
+#: includes/class-newsletter-preview.php:213
 msgid "Download plain text"
 msgstr "Platte tekst downloaden"
 
-#: includes/class-newsletter-preview.php:213
+#: includes/class-newsletter-preview.php:214
 msgid "HTML size %s KiB"
 msgstr "HTML-grootte %s KiB"
 
-#: includes/class-newsletter-preview.php:214
+#: includes/class-newsletter-preview.php:215
 msgid "Downloads keep your article links. The unsubscribe links are placeholders. Keep these files private and do not send them."
 msgstr "De links in je artikelen blijven werken in de downloads. De afmeldlinks zijn tijdelijke aanduidingen. Houd deze bestanden privé en verstuur ze niet."
 
-#: includes/class-newsletter-preview.php:221
+#: includes/class-newsletter-preview.php:224
 msgid "Email settings"
 msgstr "E-mailinstellingen"
 
-#: includes/class-newsletter-preview.php:224
+#: includes/class-newsletter-preview.php:227
 msgid "Use test addresses ending in .invalid. Saving creates a new revision. Close the builder first to avoid editing an older version."
 msgstr "Gebruik testadressen die eindigen op .invalid. Bij het opslaan ontstaat een nieuwe revisie. Sluit eerst de bouwer om te voorkomen dat je een oudere versie bewerkt."
 
-#: includes/class-newsletter-preview.php:228
+#: includes/class-newsletter-preview.php:231
 msgid "Sender name"
 msgstr "Naam van de afzender"
 
-#: includes/class-newsletter-preview.php:229
+#: includes/class-newsletter-preview.php:232
 msgid "Sender email"
 msgstr "E-mailadres van de afzender"
 
-#: includes/class-newsletter-preview.php:231
+#: includes/class-newsletter-preview.php:234
 msgid "Footer contact"
 msgstr "Contactadres in de voettekst"
 
-#: includes/class-newsletter-preview.php:232
+#: includes/class-newsletter-preview.php:235
 msgid "Footer language"
 msgstr "Taal van de voettekst"
 
-#: includes/class-newsletter-preview.php:232
+#: includes/class-newsletter-preview.php:235
 msgid "English"
 msgstr "Engels"
 
-#: includes/class-newsletter-preview.php:232
+#: includes/class-newsletter-preview.php:235
 msgid "Dutch"
 msgstr "Nederlands"
 
-#: includes/class-newsletter-preview.php:233
+#: includes/class-newsletter-preview.php:236
 msgid "Reading direction"
 msgstr "Leesrichting"
 
-#: includes/class-newsletter-preview.php:233
+#: includes/class-newsletter-preview.php:236
 msgid "Left to right"
 msgstr "Van links naar rechts"
 
-#: includes/class-newsletter-preview.php:233
+#: includes/class-newsletter-preview.php:236
 msgid "Right to left"
 msgstr "Van rechts naar links"
 
-#: includes/class-newsletter-preview.php:234
+#: includes/class-newsletter-preview.php:237
 msgid "Font"
 msgstr "Lettertype"
 
-#: includes/class-newsletter-preview.php:235
+#: includes/class-newsletter-preview.php:238
 msgid "Email width in pixels"
 msgstr "Breedte van de e-mail in pixels"
 
-#: includes/class-newsletter-preview.php:236
+#: includes/class-newsletter-preview.php:239
 msgid "Section padding in pixels"
 msgstr "Binnenruimte van secties in pixels"
 
-#: includes/class-newsletter-preview.php:237
+#: includes/class-newsletter-preview.php:240
 msgid "Column gap in pixels"
 msgstr "Ruimte tussen kolommen in pixels"
 
-#: includes/class-newsletter-preview.php:238
+#: includes/class-newsletter-preview.php:241
 msgid "Link and button color"
 msgstr "Kleur van links en knoppen"
 
-#: includes/class-newsletter-preview.php:260
+#: includes/class-newsletter-preview.php:263
 msgid "Save email settings"
 msgstr "E-mailinstellingen opslaan"
 
@@ -4660,6 +4660,50 @@ msgstr "Abonneegegevens downloaden (JSON)"
 msgid "Subscriber action not completed."
 msgstr "De bewerking voor de abonnee is niet voltooid."
 
+#: includes/class-test-capture.php:29
+msgid "Test in a mail app (.eml)"
+msgstr "Testen in een mailprogramma (.eml)"
+
+#: includes/class-test-capture.php:30
+msgid "Open the downloaded file in a mail app to check the saved subject, sender and both versions of the message. No email is sent."
+msgstr "Open het gedownloade bestand in een mailprogramma om het opgeslagen onderwerp, de afzender en beide versies van het bericht te controleren. Er wordt geen e-mail verzonden."
+
+#: includes/class-test-capture.php:31
+msgid "Unsubscribe links are inactive. Your mail app may load images, and article links can open websites. Keep the file private."
+msgstr "Afmeldlinks werken niet. Je mailprogramma kan afbeeldingen laden en links naar artikelen kunnen websites openen. Houd het bestand privé."
+
+#: includes/class-test-capture.php:38
+msgid "Test recipient"
+msgstr "Testontvanger"
+
+#: includes/class-test-capture.php:43
+msgid "Use one fictional address ending in @example.invalid. To change it after downloading, reopen the preview."
+msgstr "Gebruik één fictief adres dat eindigt op @example.invalid. Open het voorbeeld opnieuw om het adres na het downloaden te wijzigen."
+
+#: includes/class-test-capture.php:44
+msgid "Download test email (.eml)"
+msgstr "Testmail downloaden (.eml)"
+
+#: includes/class-test-capture.php:46
+msgid "The test form is valid for 15 minutes. Each new test uses one rehearsal slot. The site allows up to 5 tests per minute and 50 per hour."
+msgstr "Het testformulier is 15 minuten geldig. Elke nieuwe test gebruikt één plek voor een simulatie. Op deze site zijn maximaal 5 tests per minuut en 50 per uur toegestaan."
+
+#: includes/class-test-capture.php:133
+msgid "This test preview has expired or changed. Reopen Preview email and check the saved version and test address."
+msgstr "Dit voorbeeld is verlopen of gewijzigd. Open het e-mailvoorbeeld opnieuw en controleer de opgeslagen versie en het testadres."
+
+#: includes/class-test-capture.php:134
+msgid "Enter one fictional email address ending in @example.invalid."
+msgstr "Vul één fictief e-mailadres in dat eindigt op @example.invalid."
+
+#: includes/class-test-capture.php:135
+msgid "The test or rehearsal limit has been reached. Wait before starting another test."
+msgstr "De limiet voor tests of simulaties is bereikt. Wacht even voordat je een nieuwe test start."
+
+#: includes/class-test-capture.php:136
+msgid "The test file is unavailable. Retry later or ask an administrator to check rehearsal storage."
+msgstr "Het testbestand is niet beschikbaar. Probeer het later opnieuw of vraag een beheerder de opslag van simulaties te controleren."
+
 #: includes/class-unsubscribe-page.php:32
 msgid "Unsubscribe — YT News test"
 msgstr "Afmelden — YT News-test"
@@ -4756,6 +4800,6 @@ msgstr "Je kunt alleen openbare, gepubliceerde pagina’s op deze site kiezen. E
 msgid "Save contact page"
 msgstr "Contactpagina opslaan"
 
-#: yt-news.php:95
+#: yt-news.php:98
 msgid "YT News is retired. Subscriber management and delivery are disabled. The retirement record and any protected key are retained."
 msgstr "YT News is buiten gebruik gesteld. Abonneebeheer en e-mailverzending zijn uitgeschakeld. De registratie van de buitengebruikstelling en de eventueel beveiligde sleutel blijven bewaard."

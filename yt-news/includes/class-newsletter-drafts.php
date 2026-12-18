@@ -154,7 +154,7 @@ final class NewsletterDrafts
     }
 
     /** Reject missing, duplicate, malformed and oversized histories rather than overwriting them. */
-    private static function read(int $id, bool $campaign = false): ?array
+    private static function read(int $id, bool $campaign = false, bool $lock = false): ?array
     {
         if ($id < 1 || !self::allowed($campaign)) { return null; }
         global $wpdb;
@@ -163,7 +163,7 @@ final class NewsletterDrafts
             $rows = $wpdb->get_results($wpdb->prepare(
                 "SELECT m.meta_id,m.meta_key,IF(OCTET_LENGTH(m.meta_value)<=%d,m.meta_value,NULL) AS history
                  FROM %i p INNER JOIN %i m ON m.post_id=p.ID
-                 WHERE p.ID=%d AND p.post_type=%s AND p.post_status='private' AND m.meta_key=%s LIMIT 2",
+                 WHERE p.ID=%d AND p.post_type=%s AND p.post_status='private' AND m.meta_key=%s LIMIT 2" . ($lock ? ' FOR UPDATE' : ''),
                 self::MAX_HISTORY, $wpdb->posts, $wpdb->postmeta, $id, self::TYPE, self::META
             ));
             if ($wpdb->last_error !== '' || !is_array($rows) || count($rows) !== 1) { return null; }
@@ -221,6 +221,13 @@ final class NewsletterDrafts
     {
         $record = self::read($id)['record'] ?? null;
         return $record ? self::display($record) : null;
+    }
+
+    /** Read the signed revision while holding its source row until the test receipt commits. */
+    public static function captureSource(int $id): ?array
+    {
+        if (!Access::can(Access::TEST)) { return null; }
+        return self::read($id, false, true)['record'] ?? null;
     }
 
     /** Internal read-only bridge; includes a storage fence, never return this in an HTTP response. */

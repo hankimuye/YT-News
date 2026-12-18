@@ -1,0 +1,117 @@
+<?php
+declare(strict_types=1);
+namespace YTNews;
+if (!defined('ABSPATH')) { exit; }
+
+/**
+ * One rolling allowance across campaign runs and local test captures.
+ * Writers hold the same site lock and transaction as RehearsalQueue.
+ * No address, newsletter body or live token belongs in the receipt window.
+ */
+final class RehearsalBudget
+{
+    public const COLUMNS = 'campaign_id,generation,request_id,actor_id,action,occurred_at,units,
+        IF(OCTET_LENGTH(payload)<=1024,payload,NULL) AS payload,digest';
+    private const RECEIPTS = 'yt_news_test_receipts_v1';
+    private const TEST_MINUTE = 5;
+    private const TEST_HOUR = 50;
+
+    /** A bounded, self-checking list. A damaged row must never restore capacity. */
+    private static function encode(array $rows): string
+    {
+        $data = json_encode($rows, JSON_THROW_ON_ERROR);
+        return hash('sha256', $data) . '.' . $data;
+    }
+
+    private static function receipts($db, int $now, bool $lock): ?array
+    {
+        $record = $db->get_row($db->prepare(
+            'SELECT option_name,autoload,IF(OCTET_LENGTH(option_value)<=8192,option_value,NULL) AS raw
+             FROM %i WHERE option_name=%s' . ($lock ? ' FOR UPDATE' : ''),
+            $db->options, self::RECEIPTS
+        ), ARRAY_A);
+        if ($db->last_error !== '') { return null; }
+        if ($record === null) { return []; }
+        if ($record['option_name'] !== self::RECEIPTS || $record['autoload'] !== 'no'
+            || !is_string($record['raw'])) { return null; }
+        $rows = json_decode(substr($record['raw'], 65), true, 4);
+        if (!is_array($rows) || !$rows || !array_is_list($rows) || count($rows) > self::TEST_HOUR) { return null; }
+        $last = 1;
+        $seen = [];
+        foreach ($rows as $row) {
+            if (!is_array($row) || !array_is_list($row) || count($row) !== 3
+                || !is_string($row[0]) || !Campaigns::validId($row[0]) || isset($seen[$row[0]])
+                || !is_int($row[1]) || $row[1] < $last || $row[1] > $now
+                || !CampaignAudiencePlan::hex($row[2])) { return null; }
+            $seen[$row[0]] = true;
+            $last = $row[1];
+        }
+        return hash_equals(self::encode($rows), $record['raw']) ? $rows : null;
+    }
+
+    private static function campaigns($db, int $now, bool $lock): ?array
+    {
+        $rows = $db->get_results($db->prepare(
+            'SELECT ' . self::COLUMNS . " FROM %i FORCE INDEX (budget)
+             WHERE occurred_at>%s AND (units>0 OR action IN ('run','tick')) ORDER BY occurred_at DESC LIMIT 1001"
+                . ($lock ? ' FOR UPDATE' : ''),
+            $db->prefix . 'yt_news_rehearsal_queue', gmdate('Y-m-d H:i:s', $now-3600)
+        ), ARRAY_A);
+        return is_array($rows) && $db->last_error === '' ? $rows : null;
+    }
+
+    /** Used for both the estimate shown on a form and the locked execution check. */
+    public static function remaining($db, string $now, bool $lock, ?string &$refresh = null): ?int
+    {
+        $at = strtotime($now . ' UTC');
+        if ($at === false) { return null; }
+        $tests = self::receipts($db, $at, $lock);
+        $campaigns = self::campaigns($db, $at, $lock);
+        if ($tests === null || $campaigns === null) { return null; }
+        return RehearsalLedger::allowance($campaigns, $now, $refresh, array_column($tests, 1));
+    }
+
+    /** Reserve once per signed preview. Only a byte-identical replay can reuse the receipt. */
+    public static function reserveTest($db, int $now, string $session, string $request, string $binding): int
+    {
+        if (!Campaigns::validId($request) || !CampaignAudiencePlan::hex($binding)) { return 503; }
+        $all = self::receipts($db, $now, true);
+        if ($all === null) { return 503; }
+        $rows = [];
+        $minute = 0;
+        foreach ($all as $row) {
+            if ($row[0] === $request) { return hash_equals($row[2], $binding) ? 200 : 409; }
+            if ($row[1] > $now-3600) { $rows[] = $row; }
+            if ($row[1] > $now-60) { ++$minute; }
+        }
+        if ($minute >= self::TEST_MINUTE || count($rows) >= self::TEST_HOUR) { return 429; }
+
+        $storage = new RehearsalStorage($db);
+        if (!$storage->absent()) {
+            if (!$storage->ready()) { return 503; }
+            $campaigns = self::campaigns($db, $now, true);
+            if ($campaigns === null) { return 503; }
+            $capacity = RehearsalLedger::allowance($campaigns, gmdate('Y-m-d H:i:s', $now),
+                $refresh, array_column($rows, 1));
+            if ($capacity === null) { return 503; }
+            if (!$capacity) { return 429; }
+        }
+
+        $rows[] = [$request, $now, $binding];
+        $value = self::encode($rows);
+        $fence = Retirement::session_condition($session);
+        $query = $all
+            ? $db->prepare("UPDATE %i SET option_value=%s WHERE option_name=%s AND BINARY option_value=%s AND $fence",
+                $db->options, $value, self::RECEIPTS, self::encode($all))
+            : $db->prepare("INSERT INTO %i (option_name,option_value,autoload) SELECT %s,%s,'no' WHERE $fence",
+                $db->options, self::RECEIPTS, $value);
+        if ($db->query($query) !== 1 || self::receipts($db, $now, true) !== $rows) { return 503; }
+        return 200;
+    }
+
+    public static function invalidate(): void
+    {
+        wp_cache_delete(self::RECEIPTS, 'options');
+        wp_cache_delete('notoptions', 'options');
+    }
+}

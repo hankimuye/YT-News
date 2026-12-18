@@ -1,13 +1,28 @@
 === YT News ===
-Version: 0.1.0-alpha.55
+Version: 0.1.0-alpha.56
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M03 · Campaign rehearsal controls
+M03 · Offline test email
 For isolated staging with synthetic data only. Back up the full site database
-and private keys before replacing alpha.54. Keep the existing plugin data and
+and private keys before replacing alpha.55. Keep the existing plugin data and
 leave outbound mail disabled. Use WordPress 7.0 and YOOtheme Pro 5.0.59.
+
+== Test a newsletter in a mail app ==
+Open Newsletters > Preview email > Test in a mail app (.eml). Keep the
+fictional address or use one ending in @example.invalid. Choose Download
+test email (.eml) and open the file locally. It contains the saved subject,
+sender, reply address and the HTML and plain-text versions of this revision.
+No email is sent. Keep the file private. Unsubscribe links are inactive.
+Your mail app may load external images and article links can open websites.
+
+Administrators with newsletter access can test. Delegated editors also need
+yt_news_test_transport. No new role or permission is assigned. Each new test
+uses one shared rehearsal slot, up to 5 tests per minute and 50 per hour per
+site. Repeating the same download within 15 minutes reuses its slot. Reopen
+the preview after changing an address, a draft or a picture, or after expiry.
+A test needs no campaign or subscriber. It does not check mail delivery.
 
 == Rename a newsletter or campaign ==
 In YT News > Newsletters or Campaigns, find the correct row by its reference
@@ -119,7 +134,7 @@ WP-Cron normally checks every minute. Each check looks at up to 20 campaign
 histories and shares up to 20 recipient checks among the campaigns due in that
 group. Older work gets the first turn. Small campaigns release spare places
 to larger ones. An excluded recipient uses one check and no simulated attempt.
-The minute and hour limits still include manual runs and retries.
+The minute and hour limits include manual runs, retries and new test files.
 
 On YT News > Campaigns, use Older campaigns and Newer campaigns to browse
 20 at a time. After queue setup, users with campaign control can see the
@@ -130,7 +145,7 @@ totals for the last automatic check.
 A blocked or interrupted check can leave some campaigns processed. Check
 their individual counts. The next check skips work already recorded.
 
-Replacing alpha.54 preserves existing queues and the current automatic setting.
+Replacing alpha.55 preserves existing queues and the current automatic setting.
 On slower sites the worker can shorten a scan to reserve time for processing.
 A check that runs out of time during a read leaves those recipients pending.
 The next check continues through the other campaigns before returning to them.

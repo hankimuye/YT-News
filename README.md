@@ -2,7 +2,13 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and campaign rehearsals.
 
-**0.1.0-alpha.55 is for isolated staging.** After approval you can queue the test audience, run a batch manually, pause, resume or stop. Administrators can opt in to automatic processing of all queued test campaigns. Email delivery remains disabled. Use fictional addresses ending in `.invalid` and keep outbound mail disabled.
+**0.1.0-alpha.56 is for isolated staging.** After approval you can queue the test audience, run a batch manually, pause, resume or stop. Administrators can opt in to automatic processing of all queued test campaigns. Email delivery remains disabled. Use fictional addresses ending in `.invalid` and keep outbound mail disabled.
+
+## Check a newsletter in a mail app
+
+Open **YT News → Newsletters → Preview email → Test in a mail app (.eml)**. Keep the fictional address or choose one ending in `@example.invalid`. Choose **Download test email (.eml)** and open the file in a mail app. The message uses your saved subject, sender, reply address and both versions of the email. No campaign or test subscriber is needed.
+
+The file is private. Article links can open websites and a mail app can load images. Unsubscribe links are inactive. Reopen the preview if you change the draft, picture or test address, or if the test form is over 15 minutes old.
 
 ## Rename a newsletter or campaign
 
@@ -40,6 +46,7 @@ For a new approved campaign, **Optional failure drill** lets an operator rehears
 - [Private newsletter and campaign names](docs/M03-alpha.53-private-names.md)
 - [Shared rehearsal batches and campaign navigation](docs/M03-alpha.54-shared-rehearsals.md)
 - [Manual batch limits, campaign navigation and scheduler recovery](docs/M03-alpha.55-rehearsal-controls.md)
+- [Offline test email and verification](docs/M03-alpha.56-offline-test-email.md)
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 

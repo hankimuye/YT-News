@@ -12,6 +12,7 @@ final class NewsletterPreview
 
     public static function register(): void
     {
+        TestCapture::register();
         add_action('admin_post_' . self::SAVE, [self::class,'save']);
         add_action('admin_post_' . self::GET_FILE, [self::class,'download']);
     }
@@ -212,7 +213,9 @@ final class NewsletterPreview
             . '</button> <button class="button" type="submit" name="format" value="text">' . esc_html__('Download plain text', 'yt-news')
             . '</button> <span>' . sprintf(esc_html__('HTML size %s KiB', 'yt-news'), esc_html(number_format_i18n($mail->bytes / 1024, 1))) . '</span>';
         echo '<p class="description">' . esc_html__('Downloads keep your article links. The unsubscribe links are placeholders. Keep these files private and do not send them.', 'yt-news')
-            . '</p></form></div>';
+            . '</p></form>';
+        TestCapture::panel($mail);
+        echo '</div>';
     }
 
     private static function settings(array $record): void

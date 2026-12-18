@@ -64,6 +64,13 @@ final class RehearsalStorage
         ] && Retirement::safe_table($this->db, $this->table);
     }
 
+    /** A newsletter test is also available on sites that have never initialized campaigns. */
+    public function absent(): bool
+    {
+        return $this->validName() && get_option(self::STATE, false) === false
+            && $this->meta() === null && $this->db->last_error === '';
+    }
+
     public function ready(): bool
     {
         if (!$this->validName() || get_option(self::STATE, false) !== self::READY) { return false; }

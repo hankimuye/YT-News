@@ -25,7 +25,8 @@ Use trusted plugin archives. Python assertions must be enabled. The isolated PHP
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.55.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.56.zip
+CAPTURE_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.55.zip
 LIMIT_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.54.zip
 FAIR_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.53.zip
 RENAME_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.52.zip
@@ -44,6 +45,9 @@ EARLIER=/absolute/path/to/YT_News_0.1.0-alpha.43.zip
 "$YT_NEWS_PHP" tests/editor/html.php
 "$YT_NEWS_PHP" tests/editor/text.php
 "$YT_NEWS_PHP" tests/editor/render.php
+"$YT_NEWS_PHP" tests/editor/test-message.php
+python3 tests/editor/test-capture.py "$ZIP" "$CAPTURE_PRIOR"
+python3 tests/editor/capture-worker.py "$ZIP"
 python3 tests/editor/storage.py "$ZIP"
 python3 tests/editor/roundtrip.py "$ZIP" 59 "$EARLIER"
 python3 tests/editor/email.py "$ZIP" 59 "$PRIOR"
@@ -68,7 +72,7 @@ python3 tests/editor/queue-window.py "$ZIP"
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 86 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.55 first and alpha.54 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.56 first and alpha.55 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
 
 ## Interpretation
 
@@ -103,3 +107,11 @@ The desktop run adds a new Image element, picks an existing local image via the 
 Run `python3 tests/editor/rename-browser.py "$ZIP"` with the same environment. The rename check uses the plugin screens in a minimal shell with WordPress admin styles, desktop Chromium and touch WebKit at 390 × 844. The handler must return a local 303 after a save. The harness follows the verified location through an intercepted page refresh to keep the browser offline. The test reloads each screen to verify the saved name.
 
 Run `python3 tests/editor/queue-browser.py "$ZIP"` to follow a second-page queue shortcut, refresh status, rename the campaign from its review screen and return to the same list row on each browser. This reuses the isolated admin shell and request interception from the rename test.
+
+## Offline test email
+
+The [alpha.56 checks](../../docs/M03-alpha.56-offline-test-email.md) use 34 PHP message assertions, 72 WordPress checks and 6 additional shared budget assertions. Start the capture upgrade on alpha.55, which creates an illustrated newsletter and approved synthetic campaign before the first queue is initialized. The runner advances a private UTC clock through a full window of 50 saved requests. Expect a few minutes for the isolated PHP processes. Keep assertions enabled and leave the test site disposable. The final case damages its own receipt value to check that both a new download and a new batch are blocked.
+
+The 11 scheduled competition checks use a separate 22-recipient campaign. The first receipt write fails deliberately in the test harness. Its retry and two more successful tests leave 17 slots for the scheduled callback. A subsequent callback with unreadable receipts must leave the journal untouched. The next healthy callback should finish the remaining five positions.
+
+Run `python3 tests/editor/capture-browser.py "$ZIP"` with the same browser environment as the navigation test. Expect six checks. English Chromium verifies downloaded bytes. Dutch WebKit uses touch input and verifies the attachment response and message through the intercepted POST. A physical phone and mail client are outside this fixture.

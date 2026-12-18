@@ -216,14 +216,17 @@ final class RehearsalLedger
     }
 
     /** Site-wide rolling windows. A full page or unverifiable reservation cannot grant extra capacity. */
-    public static function allowance(array $rows, string $now, ?string &$refresh = null): ?int
+    public static function allowance(array $rows, string $now, ?string &$refresh = null, array $captures = []): ?int
     {
         $refresh = null;
         if (!self::validTime($now)) { return null; }
         if (count($rows) > self::HOUR) { return 0; }
         $at = strtotime($now . ' UTC');
-        $minute = $hour = 0;
-        $minuteExpiry = $hourExpiry = PHP_INT_MAX;
+        $reservations = [];
+        foreach ($captures as $stamp) {
+            if (!is_int($stamp) || $stamp < 1 || $stamp > $at) { return null; }
+            $reservations[] = [$stamp, 1];
+        }
         foreach ($rows as $row) {
             $digest = $row['digest'] ?? null;
             unset($row['digest']);
@@ -234,7 +237,11 @@ final class RehearsalLedger
                 || (int) $row['units'] < 0 || (int) $row['units'] > self::BATCH) { return null; }
             $units = (int) $row['units'];
             if (!$units) { continue; }
-            $when = strtotime($row['occurred_at'] . ' UTC');
+            $reservations[] = [strtotime($row['occurred_at'] . ' UTC'), $units];
+        }
+        $minute = $hour = 0;
+        $minuteExpiry = $hourExpiry = PHP_INT_MAX;
+        foreach ($reservations as [$when, $units]) {
             if ($at - $when < 60) {
                 $minute += $units;
                 $minuteExpiry = min($minuteExpiry, $when + 60);
