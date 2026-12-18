@@ -1,12 +1,12 @@
 === YT News ===
-Version: 0.1.0-alpha.49
+Version: 0.1.0-alpha.50
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
 M03 · Private rehearsal approval
 For isolated staging with synthetic data only. Back up the full site database
-and private keys before replacing alpha.48. Keep the existing plugin data and
+and private keys before replacing alpha.49. Keep the existing plugin data and
 leave outbound mail disabled. Use WordPress 7.0 and YOOtheme Pro 5.0.59.
 
 == Prepare a campaign ==
@@ -77,6 +77,12 @@ two inactive markers, #yt-news-unsubscribe-list and #yt-news-unsubscribe-all.
 They contain no real unsubscribe tokens. Do not send these staging files.
 Refresh the preview after an edit or image replacement. Shorten the message
 if the HTML would exceed 100 KiB including space for both unsubscribe URLs.
+
+== Newsletter editor navigation ==
+Use the back arrow when editing an element to return to the newsletter.
+At the top level, use Close to return to the WordPress newsletter list.
+Save your layout first to keep changes. On a narrow phone screen, the
+Save Layout button may extend past the visible area. Use desktop for editing.
 
 == Supported edits ==
 Use one or more sections. Choose a full row, halves, or thirds split between

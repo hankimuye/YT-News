@@ -152,7 +152,7 @@ def previous_draft(site, archive):
     leaves(data)[1]['props']['content']='<p>Saved in the first editor.</p>'
     check(save(site,before,data).status==200,'R01 earlier draft saved in alpha.43')
     replace_existing(site,archive)
-    check(site.request('admin',after=version).body=='0.1.0-alpha.49','P10 replacement archive active')
+    check(site.request('admin',after=version).body=='0.1.0-alpha.50','P10 replacement archive active')
     again=start(site,data['id'])
     after=site.request('ajax',again.location)
     content=canvas(site,param(again.location,'site'),after).customizer['page']
@@ -207,6 +207,9 @@ if __name__ == '__main__':
         url = param(go.location,'site')
         check(shell.status==200 and 'admin/js/customizer.js' in shell.body and shell.customizer['version']==version, 'R01 installed native customizer')
         check(param(shell.config['route'],'action')=='yt_news_builder' and list(shell.customizer['sections'])==['builder'], 'R02 private route and toolbar')
+        check('yt-news-builder' in shell.customizer['sections']['builder']['cls']
+              and shell.body.count('id="yt-news-editor-navigation"')==1,
+              'R02 signed editor marks the newsletter root and loads the navigation rule once')
         check(not boot('styler',shell)['update'] and not shell.customizer['config']['style'], 'R02 no site style generation')
         elements = boot('builder',shell)['elements']
         check(sorted(elements)==sorted(['layout','section','row','column','headline','text','image','button','button_item','divider']), 'R01 scoped native elements')
@@ -301,6 +304,8 @@ if __name__ == '__main__':
             and 'icon' in ordinary_types['button_item']['fields'],'R04 standard editor catalog and controls unchanged')
         normalview=s.preview('/?page_id=2',normal.customizer['session'])
         check(normal.config['route']==base.config['route'] and 'layout' in normal.customizer['sections'] and len(boot('builder',normal)['elements'])>6, 'R02 normal editor keeps its own controls and routes')
+        check(all('yt-news-editor-navigation' not in r.body and 'yt-news-builder' not in json.dumps(r.customizer)
+                  for r in (base,normal)), 'R02 site builder navigation unchanged before and after editing')
         check(ordinary.customizer['page']==normalview.customizer['page'] and 'Changed headline' not in normalview.body, 'R02 original web page still opens unchanged')
         check('Private issue' not in normal.body and 'Changed headline' not in normal.body, 'R02 no draft data in website editing session')
         check(s.request('admin',after=r"""echo get_option(\YTNews\Foundation::STATE)['dispatch_inhibited']?'locked':'open';""").body=='locked','P17 dispatch stays inhibited')

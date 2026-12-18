@@ -144,7 +144,7 @@ final class Admin
         $readiness = $this->foundation->readiness();
         echo '<div class="wrap"><h1>YT News</h1>';
         $this->notice();
-        echo '<p>' . esc_html__('Development build 0.1.0-alpha.49 — M03 rehearsal approval', 'yt-news') . '</p>';
+        echo '<p>' . esc_html__('Development build 0.1.0-alpha.50 — M03 rehearsal approval', 'yt-news') . '</p>';
         echo '<div class="notice notice-info inline"><p>' . esc_html__('All email delivery is disabled. This build has no mailer, queue, subscriber verification or public subscription endpoint.', 'yt-news') . '</p></div>';
         echo '<div style="max-width:1100px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:20px 0">';
         $areas=[

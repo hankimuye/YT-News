@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and campaign rehearsals.
 
-**0.1.0-alpha.49 is for isolated staging.** A rehearsal records your decision and the intended time. It never schedules a WordPress event or sends mail. Use fictional addresses ending in `.invalid` and keep outbound mail disabled.
+**0.1.0-alpha.50 is for isolated staging.** A rehearsal records your decision and the intended time. It never schedules a WordPress event or sends mail. Use fictional addresses ending in `.invalid` and keep outbound mail disabled.
 
 ## Try a rehearsal
 
@@ -18,6 +18,7 @@ YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This developmen
 - [Private campaigns](docs/M03-alpha.47-campaign-preparation.md)
 - [Audience selection and privacy](docs/M03-alpha.48-audience-verification.md)
 - [Rehearsal approval and verification](docs/M03-alpha.49-rehearsal-approval.md)
+- [Newsletter editor navigation](docs/M03-alpha.50-editor-navigation.md)
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 

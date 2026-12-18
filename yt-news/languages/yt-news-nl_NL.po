@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.49\n"
+"Project-Id-Version: YT News 0.1.0-alpha.50\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-18 00:00+0000\n"
@@ -497,8 +497,8 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.49 — M03 rehearsal approval"
-msgstr "Ontwikkelversie 0.1.0-alpha.49 — M03 testcampagnes goedkeuren"
+msgid "Development build 0.1.0-alpha.50 — M03 rehearsal approval"
+msgstr "Ontwikkelversie 0.1.0-alpha.50 — M03 testcampagnes goedkeuren"
 
 #: includes/class-admin.php:148
 msgid "All email delivery is disabled. This build has no mailer, queue, subscriber verification or public subscription endpoint."
@@ -2516,39 +2516,39 @@ msgstr "Deze privésessie is niet beschikbaar. Open het concept opnieuw via YT N
 msgid "Newsletter"
 msgstr "Nieuwsbrief"
 
-#: includes/class-newsletter-editor.php:253
+#: includes/class-newsletter-editor.php:266
 msgid "Link (HTTPS)"
 msgstr "Link (HTTPS)"
 
-#: includes/class-newsletter-editor.php:258
+#: includes/class-newsletter-editor.php:271
 msgid "Choose a public JPEG, PNG or static GIF from this site’s Media Library. Use the full-size file."
 msgstr "Kies een openbare JPEG, PNG of statische GIF uit de mediabibliotheek van deze site. Gebruik het bestand op volledige grootte."
 
-#: includes/class-newsletter-editor.php:260
+#: includes/class-newsletter-editor.php:273
 msgid "Describe the image for readers who cannot see it. Required."
 msgstr "Beschrijf de afbeelding voor lezers die deze niet kunnen zien. Dit veld is verplicht."
 
-#: includes/class-newsletter-editor.php:262
+#: includes/class-newsletter-editor.php:275
 msgid "Display width in pixels (optional)"
 msgstr "Weergavebreedte in pixels (optioneel)"
 
-#: includes/class-newsletter-editor.php:266
+#: includes/class-newsletter-editor.php:279
 msgid "Buttons (one or two)"
 msgstr "Knoppen (één of twee)"
 
-#: includes/class-newsletter-editor.php:289
+#: includes/class-newsletter-editor.php:302
 msgid "Newsletter editor"
 msgstr "Nieuwsbriefeditor"
 
-#: includes/class-newsletter-editor.php:370
+#: includes/class-newsletter-editor.php:383
 msgid "Private newsletter draft"
 msgstr "Privéconcept van de nieuwsbrief"
 
-#: includes/class-newsletter-editor.php:377
+#: includes/class-newsletter-editor.php:390
 msgid "Preview saved email in a new tab"
 msgstr "Opgeslagen e-mail in een nieuw tabblad bekijken"
 
-#: includes/class-newsletter-editor.php:380
+#: includes/class-newsletter-editor.php:393
 msgid "Showing the last saved draft until you finish or undo this change."
 msgstr "Je ziet het laatst opgeslagen concept totdat je deze wijziging voltooit of ongedaan maakt."
 

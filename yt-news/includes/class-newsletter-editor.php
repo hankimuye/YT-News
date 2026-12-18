@@ -193,9 +193,22 @@ final class NewsletterEditor
             if (!is_array($panel)) { self::deny(); }
             unset($panel['parent']);
             $panel['title'] = __('Newsletter', 'yt-news');
+            $panel['cls'] = [$panel['cls'] ?? '', 'yt-news-builder'];
             $config->set('customizer.panels.builder', $panel);
             $config->set('customizer.sections', ['builder'=>$panel]);
         }, -100);
+        // YOOtheme 5.0.59 still inserts its Home panel above a parentless builder.
+        // Keep the header space for the native save bar. A nested element adds a
+        // sibling panel, so its Back link remains available through the usual UI.
+        add_action('admin_head-yootheme-customizer', static function (): void {
+            echo '<style id="yt-news-editor-navigation">
+                .yo-customizer > .yo-sidebar:has(> .yo-sidebar-content > .yt-news-builder):not(:has(> .yo-sidebar-content > .yt-news-builder ~ .yo-sidebar-section:not(.v-leave-active)))
+                > .yo-sidebar-header > .yo-sidebar-breadcrumb > a {
+                    visibility: hidden !important;
+                    pointer-events: none;
+                }
+            </style>';
+        });
         // Use the installed stylesheet in the private preview. Do not fetch or rebuild a site style.
         add_action('admin_footer', static function (): void {
             app(Config::class)->set('customizer.config.style', '');
