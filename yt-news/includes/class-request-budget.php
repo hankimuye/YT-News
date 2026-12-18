@@ -2,7 +2,7 @@
 namespace YTNews;
 if (!defined('ABSPATH')) { exit; }
 
-/** Bounded site-wide admission and short-lived keyed risk-slot budget; no public endpoint. */
+/** Bounded site-wide admission and short-lived keyed risk-slot budget. */
 final class RequestBudget {
     const STATE='yt_news_request_budget_schema';
     const MINUTE=30;
@@ -114,8 +114,9 @@ final class RequestBudget {
         return 1+hexdec(substr(hash_hmac('sha256',$material,wp_salt('nonce')),0,2));
     }
     /** Called before the subscriber transaction. Rejected/failed attempts still consume only bounded risk budget. */
-    public function begin() {
-        if(!$this->authorized()||$this->status()!=='ready'){return $this->error('budget_storage');}
+    public function begin(bool $verified_visitor=false) {
+        // Only LocalConsent's validated bearer path supplies the internal visitor flag.
+        if((!$verified_visitor&&!$this->authorized())||is_multisite()||$this->status()!=='ready'){return $this->error('budget_storage');}
         if(!$this->acquire()){return $this->error('budget_busy');}
         $now=time();
         if($this->db->query($this->db->prepare('DELETE FROM `'.$this->table.'` WHERE bucket>0 AND expires_at<=%s ORDER BY bucket LIMIT 64',gmdate('Y-m-d H:i:s',$now)))===false){return $this->error('budget_storage');}
