@@ -183,6 +183,10 @@ def main():
               and submit(site,settings(site,cid)['enable']).status==303
               and submit(site,capture['opening'](site,draft)).status==200 and apply(site,cid,'stage',0)=='ok',
               'Start with one queued recipient and one successful private test capture')
+        check(not list(Path(folder).glob('.ytnews-private-*/rehearsal-v1.marker'))
+              and submit(site,controls(site)['hold']).status==303
+              and submit(site,controls(site)['release']).status==303,
+              'Only an explicit backup hold creates a private marker')
         marker,=Path(folder).glob('.ytnews-private-*/rehearsal-v1.marker')
         marker_checks(site,marker,cid)
         interrupt_batch(site,marker,cid)

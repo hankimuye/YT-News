@@ -25,7 +25,7 @@ Use trusted plugin archives. Python assertions must be enabled. The isolated PHP
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.64.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.65.zip
 SINGLE_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.60.zip
 LOAD_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.59.zip
 WORKER_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.58.zip
@@ -97,7 +97,7 @@ python3 tests/editor/single-campaign.py "$ZIP" "$SINGLE_PRIOR"
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 86 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.64 first and alpha.63 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.65 first and alpha.64 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
 
 ## Interpretation
 
@@ -147,6 +147,10 @@ The [alpha.57 checks](../../docs/M03-alpha.57-confirmation-email.md) exercise th
 
 The 23 guard checks exercise the original signed POST, permission loss, lock contention, a failed receipt write, retry and competition with four newsletter downloads. The next scheduled callback has 15 places left for the 22-recipient campaign. Run `python3 tests/editor/confirmation-browser.py "$ZIP"` in the browser environment above for eight more checks, including a fresh GET after submitting the form. These checks never open a mail app or contact a mail service.
 
+## Shared hosting
+
+Run `python3 tests/editor/shared-hosting.py "$ZIP"` as an unprivileged user on a disposable site. The 18 checks cover fresh installations with traverse-only (0100) and read-only with traverse (0500) access to the folder above the web root. They exercise manual and scheduled batches, confirmations, test downloads and explicit restore holds. No private files should appear above the web root.
+
 ## Backup and restore
 
 Run the [restore tests](../../docs/M03-alpha.64-restore.md) on a disposable installation. The parent of the test web root must be private and writable. The browser test uses the same offline Chromium and WebKit setup as the navigation checks. Each script starts its own site. Discard its database and private marker files at the end.
@@ -159,7 +163,7 @@ python3 tests/editor/restore-snapshot.py "$ZIP"
 python3 tests/editor/restore-browser.py "$ZIP"
 ```
 
-Expect 22 access and queue checks, 16 attachment and confirmation checks, 24 fault checks, 8 database restore checks and 10 browser checks. The snapshot test copies and replaces rows in the disposable plugin tables, plugin options and cron only. It also reapplies a withdrawal recorded after backup. Never run these scripts against an existing installation.
+Expect 22 access and queue checks, 16 attachment and confirmation checks, 25 fault checks, 8 database restore checks and 10 browser checks. The snapshot test copies and replaces rows in the disposable plugin tables, plugin options and cron only. It also reapplies a withdrawal recorded after backup. Never run these scripts against an existing installation.
 
 The fairness, recovery and worker upgrade suites also check that the old scheduled callback cannot advance work and that explicit authorization replaces only the rehearsal event.
 

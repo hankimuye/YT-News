@@ -78,7 +78,7 @@ def main():
     if not __debug__ or len(sys.argv)!=2:
         raise SystemExit('python3 tests/editor/full-overlap.py CANDIDATE.zip')
     with Site(plugin=sys.argv[1], theme='59') as site:
-        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.64','Install the candidate on a fresh site')
+        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.65','Install the candidate on a fresh site')
         group=run(site, SETUP)
         check(group['total']==5000 and len(group['lists'])==10 and group['members']==50000
               and group['legacy']==group['consent']==10000,'Populate all ten lists with all 5,000 subscribers')

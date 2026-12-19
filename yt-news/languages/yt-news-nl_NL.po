@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.64\n"
+"Project-Id-Version: YT News 0.1.0-alpha.65\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-19 00:00+0000\n"
@@ -497,8 +497,8 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.64 — M03 backup and restore"
-msgstr "Ontwikkelversie 0.1.0-alpha.64 — M03 back-up en herstel"
+msgid "Development build 0.1.0-alpha.65 — M03 campaign rehearsals"
+msgstr "Ontwikkelversie 0.1.0-alpha.65 — M03 testcampagnes"
 
 #: includes/class-admin.php:148
 msgid "Email delivery is disabled. The rehearsal queue uses test recipients only. There is no mailer or public subscription endpoint."
@@ -5040,31 +5040,31 @@ msgstr "Back-up en herstel"
 msgid "Rehearsals are blocked. YT News cannot verify that the database matches this installation. Check the site and restore the matching data. Do not overwrite the recovery records."
 msgstr "Testcampagnes zijn geblokkeerd. YT News kan niet vaststellen of de database bij deze installatie hoort. Controleer de site en zet de bijbehorende gegevens terug. Overschrijf de herstelgegevens niet."
 
-#: includes/class-restore-admin.php:89
+#: includes/class-restore-admin.php:93
 msgid "Before making a backup, place a restore hold. This turns off automatic processing and pauses campaign rehearsals, queued confirmations and test email downloads."
 msgstr "Stel een herstelblokkade in voordat je een back-up maakt. Hiermee schakel je de automatische verwerking uit en pauzeer je testcampagnes, bevestigingen in de wachtrij en downloads van testmails."
 
-#: includes/class-restore-admin.php:92
+#: includes/class-restore-admin.php:96
 msgid "Restore hold active"
 msgstr "Herstelblokkade actief"
 
-#: includes/class-restore-admin.php:93
+#: includes/class-restore-admin.php:97
 msgid "Keep the hold in place if any records are missing. Releasing it leaves automatic processing off and all other holds in place."
 msgstr "Laat de blokkade staan als er gegevens ontbreken. Als je de blokkade opheft, blijft de automatische verwerking uitgeschakeld en blijven alle andere blokkades van kracht."
 
-#: includes/class-restore-admin.php:102
+#: includes/class-restore-admin.php:106
 msgid "I verified the complete record of attempts, including those with an uncertain outcome."
 msgstr "Ik heb alle geregistreerde pogingen gecontroleerd, ook die met een onzekere uitkomst, en vastgesteld dat het overzicht volledig is."
 
-#: includes/class-restore-admin.php:104
+#: includes/class-restore-admin.php:108
 msgid "I verified that all withdrawals and erasures since the backup have been reapplied."
 msgstr "Ik heb gecontroleerd of alle afmeldingen en verwijderingen sinds de back-up opnieuw zijn verwerkt."
 
-#: includes/class-restore-admin.php:107
+#: includes/class-restore-admin.php:111
 msgid "Place restore hold"
 msgstr "Herstelblokkade instellen"
 
-#: includes/class-restore-admin.php:107
+#: includes/class-restore-admin.php:111
 msgid "Release restore hold"
 msgstr "Herstelblokkade opheffen"
 
@@ -5080,10 +5080,10 @@ msgstr "Het privébestand hoort bij een geblokkeerde back-up. Houd de site tijde
 msgid "No matching held backup was found. Keep the external hold in place."
 msgstr "Geen bijpassende geblokkeerde back-up gevonden. Laat de externe blokkade staan."
 
-#: includes/class-restore-admin.php:91
+#: includes/class-restore-admin.php:95
 msgid "Preserve the matching private marker separately with this backup. Releasing the hold replaces the marker on this host."
 msgstr "Bewaar het bijbehorende privébestand apart bij deze back-up. Bij het opheffen van de blokkade wordt het bestand op deze server vervangen."
 
-#: includes/class-rehearsal-admin.php:201
-msgid "Enabling this schedule requires a private folder outside the public web root. YT News creates a site marker there to detect restored or copied schedules."
-msgstr "Voor automatische verwerking is een privémap buiten de openbare webmap nodig. YT News plaatst daar een herkenningsbestand om teruggezette of gekopieerde taken te herkennen."
+#: includes/class-restore-admin.php:88
+msgid "The optional backup hold needs private storage on this host. You can still run manual and automatic rehearsals."
+msgstr "Voor de optionele herstelblokkade is privéopslag op deze server nodig. Je kunt testcampagnes wel handmatig en automatisch uitvoeren."

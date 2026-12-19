@@ -1,14 +1,20 @@
 === YT News ===
-Version: 0.1.0-alpha.64
+Version: 0.1.0-alpha.65
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M03 · Backup and restore
+M03 · Campaign rehearsals
 For isolated testing with synthetic data only. Use WordPress 7.0 and
 YOOtheme Pro 5.0.59. Keep outbound mail disabled.
 
-== Backup and restore ==
+== Campaigns on shared hosting ==
+On a fresh site, manual and automatic campaigns use WordPress storage.
+No private folder or server setup is needed to run a batch. Automatic
+processing starts only when you enable it in Campaigns. Keep working
+with fictional test addresses. This version cannot send email.
+
+== Optional backup and restore ==
 Use YT News > Overview > Backup and restore before taking a backup.
 Place a restore hold and verify that it is active before copying data.
 Keep the site isolated. The hold disables automatic rehearsals and blocks
@@ -17,11 +23,11 @@ can still unsubscribe. Save the matching rehearsal-v1.marker from the
 private host directory separately with this held backup. Releasing the
 hold replaces the marker. Keep suppression keys in protected custody.
 
-Automatic rehearsals require a private folder above the public web root.
-The first opt-in creates a small random marker there. The site verifies it
-against a signed database record. A missing counterpart, wrong site or
-damaged record blocks processing. Do not reset the marker to
-override a mismatch. Older schedules need explicit administrator approval.
+The optional backup hold uses a private folder above the web root.
+Sites that already use a private marker, including alpha.64 schedules,
+continue to verify it. Preserve it when upgrading. A missing or mismatched
+marker on a protected site keeps the queue blocked. The separate key
+for protecting erased addresses still requires private storage.
 
 Before restoring or cloning, disable outbound traffic and set
 YT_NEWS_RESTORE_HOLD to true in wp-config.php outside the restored data.

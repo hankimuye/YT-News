@@ -27,7 +27,7 @@ final class SuppressionKeys {
     private function paths(): ?array {
         $raw=$_SERVER['DOCUMENT_ROOT']??'';if(!is_string($raw)||$raw===''){return null;}
         $root=@realpath($raw);$wp=@realpath(ABSPATH);if($root===false||$wp===false||$root==='/'||($wp!==$root&&!str_starts_with($wp,$root.DIRECTORY_SEPARATOR))){return null;}
-        $parent=dirname($root);if($parent===$root||!is_dir($parent)){return null;}
+        $parent=dirname($root);if($parent===$root||!@is_dir($parent)){return null;}
         $dir=$parent.DIRECTORY_SEPARATOR.'.ytnews-private-'.substr(hash('sha256',DB_NAME.':'.$this->people),0,20);
         return [$dir,$dir.DIRECTORY_SEPARATOR.'suppression-v1.key'];
     }

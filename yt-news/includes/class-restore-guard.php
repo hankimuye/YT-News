@@ -5,9 +5,9 @@ namespace YTNews;
 if (!defined('ABSPATH')) { exit; }
 
 /**
- * A backup must not carry its own permission to resume. Each transition replaces
- * a random marker outside the document root and the matching signed site record.
- * A torn transition or a mismatched restore is deliberately not repairable here.
+ * Ordinary scheduling uses a signed WordPress option. Only an explicit backup
+ * operation writes a private marker. Existing protected sites still require
+ * both halves of the record, including after an interrupted restore.
  */
 final class RestoreGuard
 {
@@ -27,14 +27,12 @@ final class RestoreGuard
             (string) realpath(ABSPATH), home_url('/'), site_url('/'), wp_get_environment_type()]);
     }
 
-    /** null means absent on a site that has never opted in. false means unsafe. */
+    /** No private marker is required for a normal WordPress schedule. */
     private static function marker(string $dir): string|false|null
     {
         $path = $dir . DIRECTORY_SEPARATOR . self::FILE;
         clearstatcache(true);
-        if (!@file_exists($dir) && !@is_link($dir)) {
-            return @is_readable(dirname($dir)) && @is_executable(dirname($dir)) ? null : false;
-        }
+        if (!@file_exists($dir) && !@is_link($dir)) { return null; }
         if (!SuppressionKeys::secureDirectory($dir)) { return false; }
         if (!@file_exists($path) && !@is_link($path)) { return null; }
         if (@is_link($path) || !@is_file($path) || @realpath($path) !== $path
@@ -57,20 +55,23 @@ final class RestoreGuard
     {
         if ((!$inspect && self::forced()) || is_multisite()) { return null; }
         $dir = (new SuppressionKeys($db))->privateDirectory();
-        if ($dir === null) { return null; }
         $rows = $db->get_results($db->prepare(
             'SELECT option_name,autoload,IF(OCTET_LENGTH(option_value)<=192,option_value,NULL) AS record
              FROM %i WHERE option_name=%s LOCK IN SHARE MODE', $db->options, self::OPTION
         ), ARRAY_A);
         if ($db->last_error !== '' || !is_array($rows) || count($rows)>1) { return null; }
-        $marker = self::marker($dir);
+        $marker = $dir === null ? null : self::marker($dir);
         if (!$rows && $marker === null) {
             return ['state'=>'open', 'revision'=>hash('sha256', self::site($db)), 'record'=>null, 'dir'=>$dir];
         }
         $row = $rows[0] ?? null;
         if (!$row || $row['option_name'] !== self::OPTION || $row['autoload'] !== 'no'
-            || !is_string($marker) || !is_string($row['record'])
-            || !preg_match('/\A((open|held)\|[1-9][0-9]{0,19}\|[1-9][0-9]{0,19}\|(-|[a-f0-9]{64}))\|([a-f0-9]{64})\z/', $row['record'], $parts)
+            || !is_string($row['record'])) { return null; }
+        // A missing file can never turn an existing file-backed record into a local one.
+        if ($marker === null && hash_equals(self::localRecord($db), $row['record'])) {
+            return ['state'=>'open', 'revision'=>hash('sha256', $row['record']), 'record'=>$row['record'], 'dir'=>$dir];
+        }
+        if (!is_string($marker) || !preg_match('/\A((open|held)\|[1-9][0-9]{0,19}\|[1-9][0-9]{0,19}\|(-|[a-f0-9]{64}))\|([a-f0-9]{64})\z/', $row['record'], $parts)
             || (($parts[2] === 'open') !== ($parts[3] === '-'))
             || !hash_equals(self::signature($db, $marker, $parts[1]), $parts[4])) { return null; }
         $index = null;
@@ -110,7 +111,12 @@ final class RestoreGuard
         return self::status($db)['state'] === 'open';
     }
 
-    /** Cron always requires an external marker, even when upgrading an old schedule. */
+    private static function localRecord($db): string
+    {
+        return 'local|' . self::signature($db, '', 'local');
+    }
+
+    /** Cron requires an explicit opt-in bound to the current installation. */
     public static function automatic($db): ?string
     {
         $value = self::read($db);
@@ -125,15 +131,26 @@ final class RestoreGuard
         if (!$keys->acquire()) { return false; }
         try {
             $current = self::read($db);
-            return $current && $current['state']==='open' && ($current['record'] !== null
-                || self::replace($db, $session, $current, 'open'));
+            if (!$current || $current['state'] !== 'open') { return false; }
+            if ($current['record'] !== null) { return true; }
+            return Retirement::safe_table($db, $db->options)
+                && self::save($db, $session, $current, self::localRecord($db));
         } finally { $keys->release(); }
+    }
+
+    /** The optional backup action must not disarm a schedule on a restricted host. */
+    public static function backupAvailable($db): bool
+    {
+        $dir = (new SuppressionKeys($db))->privateDirectory();
+        return $dir !== null && function_exists('fsync') && (@is_dir($dir)
+            ? SuppressionKeys::secureDirectory($dir) && @is_writable($dir)
+            : !@is_link($dir) && @is_writable(dirname($dir)));
     }
 
     public static function change(bool $hold, string $revision): bool
     {
         global $wpdb;
-        if (!self::canManage() || !CampaignAudiencePlan::hex($revision)) { return false; }
+        if (!self::canManage() || !CampaignAudiencePlan::hex($revision) || !self::backupAvailable($wpdb)) { return false; }
         $keys = new SuppressionKeys($wpdb);
         $old = $wpdb->suppress_errors(true);
         try {
@@ -284,7 +301,11 @@ final class RestoreGuard
             finally { fclose($handle); }
             if (!$ok || self::read($db) !== $current || !@rename($tmp, $path)) { return false; }
         } finally { if (@is_file($tmp)) { @unlink($tmp); } }
-        if (self::marker($dir) !== $marker) { return false; }
+        return self::marker($dir) === $marker && self::save($db, $session, $current, $record);
+    }
+
+    private static function save($db, string $session, array $current, string $record): bool
+    {
         $fence = Retirement::session_condition($session);
         $sql = $current['record'] === null
             ? $db->prepare("INSERT INTO %i (option_name,option_value,autoload) SELECT %s,%s,'no' WHERE $fence",

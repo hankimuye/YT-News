@@ -1,6 +1,6 @@
 # M03 completion review · 19 December 2026
 
-**Recommendation — make one shared-hosting fix before sign-off.** The offline campaign workflow passed. Ordinary queue operation still depends on access to a folder above the public web root. No live email was sent.
+**M03 complete in alpha.65.** A new site can run manual and scheduled campaign rehearsals using WordPress alone. Delivery remains disabled. No email was sent.
 
 ## What passed
 
@@ -13,22 +13,21 @@
 | Test messages and confirmations | Test requests shared the site limits. A simulated confirmation granted no consent. Controls required the right permissions. | [Confirmations](M03-alpha.63-confirmation-queue.md) · Q23–Q26, Q28 |
 | Restore a backup | A mismatched copy stayed blocked. After restoring the matching backup and reapplying a withdrawal, the completed campaign stayed complete. | [Restore](M03-alpha.64-restore.md) · Q27 |
 
-## One practical issue
+## Shared hosting
 
-On a fresh, disposable installation with one approved recipient and no restore hold, the review varied only the permissions on the folder above the web root.
+Alpha.64 needed a private folder to enable automatic batches. Alpha.65 stores the administrator’s opt-in in WordPress. The [shared-hosting test](../tests/editor/shared-hosting.py) ran on two new sites with restricted access above the web root.
 
-| PHP access to the parent folder | Manual batch | Automatic processing |
-|---|---|---|
-| Read and write | Passed | Passed |
-| Read and traverse, no write | One recipient processed | Enabling failed with HTTP 409 |
-| Traverse only | Blocked, queue unchanged | Enabling failed with HTTP 409 |
+| Parent folder access | Manual batch | Automatic batch and confirmation | Files created above web root |
+|---|---|---|---|
+| Read and traverse, no write | Passed | Passed | None |
+| Traverse only | Passed | Passed | None |
 
-Remove this dependency for ordinary rehearsals on a fresh site. Keep explicit restore holds and existing safeguards effective. Repeat the two restricted-folder checks before sign-off. No additional feature work is proposed.
+Both sites honored an explicit restore hold and ignored duplicate callbacks. The optional backup hold and the separate erasure key still need private storage. A protected alpha.64 schedule survived the update, stopped when its marker was removed and ran once when the marker was restored.
 
-## Review record
+## Verification
 
-Candidate [17aed32](https://github.com/hankimuye/YT-News/commit/17aed326c28904b547cc232da984c153b71672bd) on `m03-campaign-queue`. Verified all 73 files in `YT_News_0.1.0-alpha.64.zip` against Git. SHA-256 `b774ce80b7542f864be2eca10b4ed876c6e7c69c109aec2e7341d1d420746c32`.
+Alpha.65 passed 513 targeted checks, including all 18 shared-hosting checks, plus PHP syntax checks on 108 files. The [alpha.64 review](https://github.com/hankimuye/YT-News/blob/524a374faa0840c193f81afd5d253c4445bc71b4/docs/M03-completion-review.md) separately verified 3,780 checks. The agreed limits remain 5,000 subscribers per site and 1,000 unique recipients per campaign.
 
-The review verified the saved results of 3,780 passing checks and separately exercised the folder permissions above. The isolated setup used WordPress 7.0, PHP 8.4.29, MySQL 8.4.13 and YOOtheme Pro 5.0.59. The [controlled workload](M03-alpha.60-audience-workload.md) took 61 simulated minutes against a 65-minute target. Actual hosting speed and live delivery remain untested.
+The isolated setup used WordPress 7.0, PHP 8.4.29, MySQL 8.4.13 and YOOtheme Pro 5.0.59. All 73 files in `YT_News_0.1.0-alpha.65.zip` matched the plugin source on `m03-campaign-queue`. SHA-256 `7f18f5369dd4a1dfcc74a80fe4b76e637a5c9991009571aca661efe68b816605`.
 
-For rollback use the matching pre-upgrade backup with outbound mail disabled. M03 acceptance and permission to start M04 with local mail captures remain with the owner.
+M04 and live delivery remain outside this milestone.

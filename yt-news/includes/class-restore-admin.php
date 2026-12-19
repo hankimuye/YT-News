@@ -84,6 +84,10 @@ final class RestoreAdmin
                 . '</p></div></details>';
             return;
         }
+        if ($open && !RestoreGuard::backupAvailable($wpdb)) {
+            echo '<p>' . esc_html__('The optional backup hold needs private storage on this host. You can still run manual and automatic rehearsals.', 'yt-news') . '</p></details>';
+            return;
+        }
         $operation = $open ? 'hold' : 'release';
         if ($open) {
             echo '<p>' . esc_html__('Before making a backup, place a restore hold. This turns off automatic processing and pauses campaign rehearsals, queued confirmations and test email downloads.', 'yt-news') . '</p>';

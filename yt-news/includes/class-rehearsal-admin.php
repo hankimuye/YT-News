@@ -197,9 +197,6 @@ final class RehearsalAdmin
         echo '<hr><h3>' . esc_html__('Automatic rehearsals across this site', 'yt-news') . '</h3><p>'
             . esc_html__('WP-Cron checks for due batches about once a minute. Site traffic and hosting can delay a check.', 'yt-news') . ' '
             . esc_html__('Due campaigns share a limit of 20 recipient checks per run. No email is sent.', 'yt-news') . '</p>';
-        if (!$report['enabled'] || !$report['healthy']) {
-            echo '<p class="description">' . esc_html__('Enabling this schedule requires a private folder outside the public web root. YT News creates a site marker there to detect restored or copied schedules.', 'yt-news') . '</p>';
-        }
         if ($report['enabled'] && !$report['healthy']) {
             echo '<p><strong>' . esc_html__('Automatic processing needs attention. Check WP-Cron and the permissions of the administrator who enabled it.', 'yt-news') . '</strong></p>';
         }
