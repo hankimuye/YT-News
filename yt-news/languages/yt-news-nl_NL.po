@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.62\n"
+"Project-Id-Version: YT News 0.1.0-alpha.63\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-19 00:00+0000\n"
@@ -497,8 +497,8 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.62 — M03 subscriber and campaign limits"
-msgstr "Ontwikkelversie 0.1.0-alpha.62 — M03 limieten voor abonnees en campagnes"
+msgid "Development build 0.1.0-alpha.63 — M03 queued test confirmations"
+msgstr "Ontwikkelversie 0.1.0-alpha.63 — M03 testbevestigingen in de wachtrij"
 
 #: includes/class-admin.php:148
 msgid "Email delivery is disabled. The rehearsal queue uses test recipients only. There is no mailer or public subscription endpoint."
@@ -4959,3 +4959,59 @@ msgstr "Met deze nieuwe adressen komt de site boven de limiet van 5.000 abonnees
 #: includes/class-privacy-admin.php:117
 msgid "A correction keeps the old address suppressed and needs a new subscriber record. This site has reached its limit of 5,000 subscribers. Nothing was changed."
 msgstr "Bij een correctie blijft het oude adres geblokkeerd en wordt een nieuwe abonnee aangemaakt. Deze site heeft de limiet van 5.000 abonnees bereikt. Er is niets gewijzigd."
+
+#: includes/class-local-consent-admin.php:49
+msgid "Test confirmation queued. Save the private link now to try the visitor page later."
+msgstr "De testbevestiging staat in de wachtrij. Bewaar de privélink nu om de bezoekerspagina later te testen."
+
+#: includes/class-local-consent-admin.php:50
+msgid "Confirmation simulated. No email was sent and no consent was granted."
+msgstr "Bevestiging gesimuleerd. Er is geen e-mail verstuurd en er is geen toestemming gegeven."
+
+#: includes/class-local-consent-admin.php:51
+msgid "Confirmation skipped. The request no longer qualifies."
+msgstr "Bevestiging overgeslagen. Het verzoek voldoet niet meer aan de voorwaarden."
+
+#: includes/class-local-consent-admin.php:52
+msgid "The shared test limit has been reached. The confirmation stays queued."
+msgstr "De gezamenlijke testlimiet is bereikt. De bevestiging blijft in de wachtrij staan."
+
+#: includes/class-local-consent-admin.php:53
+msgid "This confirmation could not be simulated. Check the latest status before trying again."
+msgstr "De bevestiging kon niet worden gesimuleerd. Controleer de laatste status voordat je het opnieuw probeert."
+
+#: includes/class-activity-admin.php:102 includes/class-local-consent-admin.php:81
+msgid "Queued"
+msgstr "In de wachtrij"
+
+#: includes/class-activity-admin.php:102 includes/class-local-consent-admin.php:83 includes/class-purpose-import-admin.php:62 includes/class-rehearsal-admin.php:216
+msgid "Skipped"
+msgstr "Overgeslagen"
+
+#: includes/class-local-consent-admin.php:87
+msgid "Latest confirmation rehearsal"
+msgstr "Laatste testbevestiging"
+
+#: includes/class-local-consent-admin.php:95
+msgid "Simulate confirmation now"
+msgstr "Bevestiging nu simuleren"
+
+#: includes/class-local-consent-admin.php:96
+msgid "Run this check here or enable automatic rehearsals under Campaigns. Each automatic pass checks up to five queued confirmations first."
+msgstr "Voer de controle hier uit of schakel automatische verwerking in onder Campagnes. Bij elke automatische ronde worden eerst maximaal vijf bevestigingen in de wachtrij gecontroleerd."
+
+#: includes/class-local-consent-admin.php:228
+msgid "Queue test confirmation"
+msgstr "Testbevestiging in wachtrij zetten"
+
+#: includes/class-local-consent-admin.php:229
+msgid "Queueing creates a private link and adds a simulation to the queue. Each simulated confirmation uses one shared test slot. It sends no email and grants no consent."
+msgstr "Je krijgt een privélink en de simulatie komt in de wachtrij. Elke gesimuleerde bevestiging telt mee voor de gezamenlijke testlimiet. Er wordt geen e-mail verstuurd en er wordt geen toestemming gegeven."
+
+#: includes/class-activity-admin.php:111
+msgid "Test confirmation email"
+msgstr "Testbevestigingsmail"
+
+#: includes/class-rehearsal-admin.php:216
+msgid "Test confirmations simulated · %1$d · Skipped · %2$d"
+msgstr "Gesimuleerde testbevestigingen · %1$d · Overgeslagen · %2$d"

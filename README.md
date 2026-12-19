@@ -2,11 +2,17 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and campaign rehearsals.
 
-**0.1.0-alpha.62 is for isolated testing.** Use fictional addresses ending in `.invalid` and keep outbound mail disabled. You can approve and queue a rehearsal, run it manually or automatically, pause, resume or stop it. Delivery remains disabled.
+**0.1.0-alpha.63 is for isolated testing.** Use fictional addresses ending in `.invalid` and keep outbound mail disabled. You can approve and queue a rehearsal, run it manually or automatically, pause, resume or stop it. Delivery remains disabled.
 
 YT News supports **5,000 subscribers per site** and **1,000 unique eligible recipients per campaign**. Select up to ten active lists. Someone who qualifies on three lists gets one place. Suppressed and unverified addresses still occupy subscriber records. Erased addresses do not. If more than 1,000 people qualify, choose fewer lists and review again.
 
 See the [subscriber and campaign limits](docs/M03-alpha.62-limits.md) for examples and test coverage.
+
+## Queue a test confirmation
+
+In **YT News → Subscribers**, choose **Consent** for a test address. Select the agreement checkbox for one list, then **Queue test confirmation**. Save the private link from that page if you plan to confirm later. The queue keeps no copy of it.
+
+Choose **Simulate confirmation now** on the same screen, or let automatic rehearsals process it. Each automatic pass checks up to five queued confirmations before campaigns. A simulation leaves the request pending. Only the visitor can confirm it through the original link. See the [walkthrough and test results](docs/M03-alpha.63-confirmation-queue.md).
 
 ## Rehearse an interruption
 
@@ -68,6 +74,7 @@ For a new approved campaign, **Optional failure drill** lets an operator rehears
 - [Queue performance and consent timing](docs/M03-alpha.59-worker-and-consent.md)
 - [Audience and queue workload](docs/M03-alpha.60-audience-workload.md)
 - [Subscriber and campaign limits](docs/M03-alpha.62-limits.md)
+- [Queued test confirmations](docs/M03-alpha.63-confirmation-queue.md)
 - [Larger audiences in one campaign](docs/M03-alpha.61-single-campaign.md)
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)

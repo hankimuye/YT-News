@@ -75,9 +75,15 @@ final class RequestBudget {
         $this->locked=(string)$this->db->get_var($this->db->prepare('SELECT GET_LOCK(%s,0)',$this->lock))==='1';return $this->locked;
     }
     public function release(): void {if($this->locked){$this->db->get_var($this->db->prepare('SELECT RELEASE_LOCK(%s)',$this->lock));$this->locked=false;}}
-    private function write(int $bucket,array $times,int $expiry): bool {
+    private function write(int $bucket,array $times,int $expiry,?string $session=null): bool {
         if(!$this->locked||$bucket<0||$bucket>self::SLOTS||count($times)>($bucket===0?self::HOUR:self::RISK)){return false;}
         $json=wp_json_encode(array_values($times));if(!is_string($json)){return false;}
+        if($session!==null){
+            $until=gmdate('Y-m-d H:i:s',$expiry);
+            $sql='INSERT INTO %i (bucket,timestamps,expires_at) SELECT %d,%s,%s WHERE IS_USED_LOCK(%s)=CONNECTION_ID() AND '
+                .Retirement::session_condition($session).' ON DUPLICATE KEY UPDATE timestamps=%s,expires_at=%s';
+            return in_array($this->db->query($this->db->prepare($sql,$this->table,$bucket,$json,$until,$this->lock,$json,$until)),[1,2],true);
+        }
         return $this->db->query($this->db->prepare('INSERT INTO `'.$this->table.'` (bucket,timestamps,expires_at) VALUES (%d,%s,%s) ON DUPLICATE KEY UPDATE timestamps=%s,expires_at=%s',$bucket,$json,gmdate('Y-m-d H:i:s',$expiry),$json,gmdate('Y-m-d H:i:s',$expiry)))!==false;
     }
     public function initialize() {
@@ -126,11 +132,11 @@ final class RequestBudget {
         return $this->write($slot,$times,$now+600)?true:$this->error('budget_storage');
     }
     /** Called inside admission transaction. Failed intent write also rolls back the site reservation. */
-    public function reserve() {
+    public function reserve(?string $session=null) {
         if(!$this->locked){return $this->error('budget_storage');}$now=time();$times=$this->read(0,$now,3600);
         if($times===null){return $this->error('budget_storage');}
         $minute=count(array_filter($times,static fn(int $t):bool=>$t>$now-60));
         if(count($times)>=self::HOUR||$minute>=self::MINUTE){return $this->error('budget_site');}
-        $times[]=$now;return $this->write(0,$times,$now+3600)?true:$this->error('budget_storage');
+        $times[]=$now;return $this->write(0,$times,$now+3600,$session)?true:$this->error('budget_storage');
     }
 }

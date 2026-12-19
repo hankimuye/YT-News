@@ -51,7 +51,17 @@ namespace {
             [$sql,$a]=$q;$this->running_seen=$this->running_seen||M::running();$this->writes[]=[$sql,$a];
             if(str_contains($sql,'yt_news_privacy_requests')){if(!str_contains($sql,'SET status=%s,closed_at=%s,subject_key=%s WHERE status IN (%s,%s) AND expires_at<=%s')||!str_ends_with($sql,'LIMIT 100')||$a[0]!=='expired'||$a[2]!==''||$a[3]!=='pending'||$a[4]!=='verified'){throw new \RuntimeException('privacy scope');}if($this->fail==='privacy'){$this->last_error='private test error';return false;}return 4;}
             if(str_contains($sql,'yt_news_consent_test')){if(!str_contains($sql,'SET status=%s,token_digest=%s WHERE status=%s AND expires_at<=%s')||!str_ends_with($sql,'LIMIT 100')||$a[0]!=='expired'||$a[1]!==str_repeat('0',64)||$a[2]!=='pending'){throw new \RuntimeException('test scope');}return 2;}
-            if(str_contains($sql,'yt_news_local_consent')){if(!str_contains($sql,'WHERE kind=%s AND source=%s AND state=%s AND expires_at<=%s')||!str_ends_with($sql,'LIMIT 100')||array_slice($a,0,5)!==['expired','','intent','fixture','pending']){throw new \RuntimeException('local scope');}if($this->fail==='consent'){$this->last_error='private test error';return false;}return 5;}
+            if(str_contains($sql,'yt_news_local_consent')){
+                if(!str_contains($sql,'SET state=%s,digest=%s WHERE kind=%s AND source=%s AND state=%s AND expires_at<=%s')
+                    ||!str_ends_with($sql,'ORDER BY expires_at,id LIMIT 100')){throw new \RuntimeException('local scope');}
+                $action=match(array_slice($a,0,5)){
+                    ['expired','','intent','fixture','pending']=>'consent',
+                    ['skipped','','notice','fixture','queued']=>'notice',
+                    default=>throw new \RuntimeException('local operation')
+                };
+                if($this->fail===$action){$this->last_error='private test error';return false;}
+                return $action==='consent'?5:100;
+            }
             if(str_starts_with($sql,'DELETE FROM `test_yt_news_request_budget` WHERE bucket=%d AND expires_at<=%s')){if(!in_array($a[0],[1,3],true)){throw new \RuntimeException('risk bucket');}return 1;}
             throw new \RuntimeException('unexpected mutation');
         }
@@ -68,14 +78,21 @@ namespace {
     $GLOBALS['fail_schedule']=true;eq('schedule-fail',code(M::configure($wpdb,true)),'schedule');eq('schedule-fail-off',M::enabled(),false);$GLOBALS['fail_schedule']=false;$GLOBALS['fail_option']=M::OPTION;eq('setting-fail',code(M::configure($wpdb,true)),'setting');eq('setting-fail-unscheduled',$GLOBALS['next'],false);$GLOBALS['fail_option']='';eq('enable-success',post('POST','enable'),'enabled');eq('enabled',M::enabled(),true);eq('not-quiescent',M::quiescent(),false);eq('waiting',M::report()['state'],'waiting');$scheduled=$GLOBALS['scheduled_count'];eq('idempotent-enable',code(M::configure($wpdb,true)),true);eq('no-duplicate',$GLOBALS['scheduled_count'],$scheduled);
     $GLOBALS['caps']=[];M::run();eq('non-cron-denied',count($wpdb->writes),0);$GLOBALS['cron']=true;M::run();eq('wrong-hook-denied',count($wpdb->writes),0);$GLOBALS['cron']=false;
     $GLOBALS['cron']=true;$GLOBALS['action']=M::HOOK;$service=new P($wpdb,new Subscribers($wpdb,new Foundation($wpdb)));eq('cannot-call-expiry-outside-callback',code($service->close_expired()),'request_storage');eq('cannot-call-risk-direct',code((new B($wpdb))->cleanup_expired_risk()),'budget_storage');$GLOBALS['cron']=false;$GLOBALS['action']='';
-    run();$r=M::report();eq('run-state',$r['state'],'ready');eq('run-privacy',$r['last']['privacy'],4);eq('run-consent',$r['last']['consent'],7);eq('run-risk',$r['last']['risk'],2);eq('only-five-writes',count($wpdb->writes),5);eq('internal-privilege-during-callback',$wpdb->running_seen,true);eq('internal-privilege-released',M::running(),false);eq('transaction-boundaries',$wpdb->tx,['START TRANSACTION','COMMIT','START TRANSACTION','COMMIT']);eq('locks-released',$wpdb->locks,[]);eq('error-suppression-restored',$wpdb->suppressed,false);
+    run();$r=M::report();eq('run-state',$r['state'],'ready');eq('run-privacy',$r['last']['privacy'],4);eq('run-consent',$r['last']['consent'],7);eq('run-risk',$r['last']['risk'],2);eq('only-six-writes',count($wpdb->writes),6);eq('internal-privilege-during-callback',$wpdb->running_seen,true);eq('internal-privilege-released',M::running(),false);eq('transaction-boundaries',$wpdb->tx,['START TRANSACTION','COMMIT','START TRANSACTION','COMMIT']);eq('locks-released',$wpdb->locks,[]);eq('error-suppression-restored',$wpdb->suppressed,false);
+    eq('notice-expiry-shares-cutoff',$wpdb->writes[3][1],['skipped','','notice','fixture','queued',$wpdb->writes[2][1][5]]);
+    reset_fixture();enable();$wpdb->fail='notice';run();
+    eq('notice-failure-stops',count($wpdb->writes),4);
+    eq('notice-failure-rolls-back-intents',$wpdb->tx,['START TRANSACTION','ROLLBACK']);
+    eq('no-consent-count-on-notice-error',M::report()['last']['consent'],null);
+    eq('no-risk-after-notice-error',M::report()['last']['risk'],null);
+    eq('notice-failure-attention',M::report()['state'],'attention');
     reset_fixture();enable();$wpdb->fail='privacy';run();eq('privacy-failure-stops',count($wpdb->writes),1);eq('privacy-failure-no-count',M::report()['last']['privacy'],null);eq('privacy-failure-attention',M::report()['state'],'attention');eq('no-error-payload',str_contains(json_encode(M::report()),'private test error'),false);
     reset_fixture();enable();$wpdb->fail='consent';run();eq('consent-failure-stops',count($wpdb->writes),3);eq('privacy-committed',M::report()['last']['privacy'],4);eq('consent-rollback-count',M::report()['last']['consent'],null);eq('consent-rollback',$wpdb->tx,['START TRANSACTION','ROLLBACK']);eq('no-risk-after-consent-error',M::report()['last']['risk'],null);
-    reset_fixture();enable();$wpdb->risk_times=[time()];run();eq('live-risk-not-deleted',count($wpdb->writes),3);eq('risk-rollback',$wpdb->tx,['START TRANSACTION','COMMIT','START TRANSACTION','ROLLBACK']);eq('risk-attention',M::report()['state'],'attention');
+    reset_fixture();enable();$wpdb->risk_times=[time()];run();eq('live-risk-not-deleted',count($wpdb->writes),4);eq('risk-rollback',$wpdb->tx,['START TRANSACTION','COMMIT','START TRANSACTION','ROLLBACK']);eq('risk-attention',M::report()['state'],'attention');
     reset_fixture();enable();$GLOBALS['options'][P::STATE]=[];$GLOBALS['options'][B::STATE]=[];$GLOBALS['schema_meta']=false;$GLOBALS['test_table']=null;$GLOBALS['local_table']=null;run();eq('optional-empty-stores',M::report()['last']['privacy'],0);eq('optional-empty-consent',M::report()['last']['consent'],0);eq('optional-empty-risk',M::report()['last']['risk'],0);eq('no-uninitialized-data-writes',count($wpdb->writes),0);
     reset_fixture();enable();$GLOBALS['ready']=false;run();eq('readiness-fail-no-writes',count($wpdb->writes),0);eq('readiness-fail-attention',M::report()['state'],'attention');
     reset_fixture();enable();$wpdb->busy=true;run();eq('concurrent-no-writes',count($wpdb->writes),0);eq('concurrent-no-result',M::report()['last'],null);
     reset_fixture();enable();$GLOBALS['next']=false;eq('missing-schedule-attention',M::report()['state'],'attention');$GLOBALS['caps']=['setup','privacy'];eq('restore-schedule',code(M::configure($wpdb,true)),true);$GLOBALS['fail_clear']=true;eq('clear-failure',code(M::configure($wpdb,false)),'unschedule');eq('disarmed-even-if-unschedule-fails',M::enabled(),false);eq('orphan-schedule-attention',M::report()['state'],'attention');eq('orphan-not-quiescent',M::quiescent(),false);run();eq('orphan-no-writes',count($wpdb->writes),0);$GLOBALS['fail_clear']=false;eq('retry-disable',code(M::configure($wpdb,false)),true);eq('quiescent',M::quiescent(),true);
-    reset_fixture();enable();run();$GLOBALS['options'][M::LAST]['utc']='2020-01-01 00:00:00';eq('stale-attention',M::report()['state'],'attention');$GLOBALS['options'][M::LAST]['privacy']=999;eq('bad-report-not-exposed',M::report()['last'],null);M::deactivate();eq('deactivated-disarmed',M::enabled(),false);eq('deactivated-unscheduled',$GLOBALS['next'],false);eq('deactivated-no-data-writes',count($wpdb->writes),5);
+    reset_fixture();enable();run();$GLOBALS['options'][M::LAST]['utc']='2020-01-01 00:00:00';eq('stale-attention',M::report()['state'],'attention');$GLOBALS['options'][M::LAST]['privacy']=999;eq('bad-report-not-exposed',M::report()['last'],null);M::deactivate();eq('deactivated-disarmed',M::enabled(),false);eq('deactivated-unscheduled',$GLOBALS['next'],false);eq('deactivated-no-data-writes',count($wpdb->writes),6);
     echo "EXPIRY: $count checks, $failed failed\n";exit($failed?1:0);
 }

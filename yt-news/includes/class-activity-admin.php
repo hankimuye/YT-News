@@ -99,6 +99,7 @@ final class ActivityAdmin
             'revoked'=>__('Revoked','yt-news'),'expired'=>__('Expired','yt-news'),'cancelled'=>__('Cancelled','yt-news'),
             'recorded'=>__('Recorded','yt-news'),'reviewed'=>__('Reviewed','yt-news'),
             'visitor'=>__('Visitor link requested','yt-news'),
+            'queued'=>__('Queued','yt-news'),'simulated'=>__('Simulated','yt-news'),'skipped'=>__('Skipped','yt-news'),
             'objection'=>__('Objection block','yt-news'),'complaint'=>__('Complaint block','yt-news'),
             'provider_hold'=>__('Provider hold','yt-news'),'uncertain'=>__('Protective hold','yt-news')
         ];
@@ -107,6 +108,7 @@ final class ActivityAdmin
     private function local_label(string $kind): string {
         $labels=[
             'intent'=>__('Consent request','yt-news'),'assert'=>__('Simulated agreement','yt-news'),
+            'notice'=>__('Test confirmation email','yt-news'),
             'grant'=>__('Simulated confirmation','yt-news'),'withdraw'=>__('List withdrawal','yt-news'),
             'withdraw_all'=>__('Site-wide withdrawal','yt-news'),'hold'=>__('Protective block','yt-news'),
             'legacy_grant'=>__('Reviewed previous consent','yt-news')
@@ -157,7 +159,7 @@ final class ActivityAdmin
         $now=gmdate('Y-m-d H:i:s');
         foreach($rows as $row){
             $state=(string)$row['state'];
-            if(in_array($state,['pending','verified'],true)&&is_string($row['expires_at'])&&$row['expires_at']<=$now){$state='expired';}
+            if(in_array($state,['pending','verified','queued'],true)&&is_string($row['expires_at'])&&$row['expires_at']<=$now){$state='expired';}
             $label=match($type){
                 'local'=>$this->local_label((string)$row['kind']),
                 'privacy'=>$this->privacy_label((string)$row['kind']),

@@ -191,12 +191,20 @@ final class RehearsalWorker
         // Earlier versions and an interrupted claim have no aggregate counts.
         $keys = ['revision','last','campaign','result'];
         if (array_keys($raw) !== $keys) {
-            if (array_keys($raw) !== [...$keys,'campaigns','positions','attempts']
-                || !is_int($raw['campaigns']) || !is_int($raw['positions']) || !is_int($raw['attempts'])
-                || $raw['positions'] > RehearsalLedger::BATCH || $raw['campaigns'] < 0 || $raw['attempts'] < 0
+            $keys = [...$keys,'campaigns','positions','attempts'];
+            $notices = 0;
+            if (array_keys($raw) === [...$keys,'confirmations','skipped']) {
+                if (!is_int($raw['confirmations']) || !is_int($raw['skipped'])
+                    || $raw['confirmations']<0 || $raw['skipped']<0) { return null; }
+                $notices = $raw['confirmations']+$raw['skipped'];
+                if ($notices<1 || $notices>ConfirmationRehearsal::WINDOW) { return null; }
+            } elseif (array_keys($raw) !== $keys) { return null; }
+            if (!is_int($raw['campaigns']) || !is_int($raw['positions']) || !is_int($raw['attempts'])
+                || $raw['positions'] + ($raw['confirmations'] ?? 0) > RehearsalLedger::BATCH
+                || $raw['campaigns'] < 0 || $raw['attempts'] < 0
                 || $raw['campaigns'] > $raw['positions'] || $raw['attempts'] > $raw['positions']
                 || ($raw['campaigns'] === 0) !== ($raw['positions'] === 0)
-                || ($raw['result'] === 'processed') !== ($raw['positions'] > 0)
+                || ($raw['result'] === 'processed') !== ($raw['positions'] > 0 || $notices > 0)
                 || $raw['result'] === 'blocked') { return null; }
         }
         $at = \DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $raw['last'], new \DateTimeZone('UTC'));
@@ -220,7 +228,7 @@ final class RehearsalWorker
         return compact('enabled','revision','next','last','result','healthy') + [
             'campaigns'=>$beat['campaigns'] ?? null, 'positions'=>$beat['positions'] ?? null,
             'attempts'=>$beat['attempts'] ?? null,
-        ];
+        ] + (isset($beat['confirmations']) ? ['confirmations'=>$beat['confirmations'], 'skipped'=>$beat['skipped']] : []);
     }
 
     public function operator(): int { return $this->settings['actor']; }
@@ -231,6 +239,18 @@ final class RehearsalWorker
         if (self::$active !== $this || $campaign === '' || $campaign !== $this->campaign
             || $this->prefix !== $this->db->prefix || !wp_doing_cron() || !doing_action(self::HOOK)
             || hrtime(true)-$this->start >= self::BUDGET_NS) { return false; }
+        return $this->ownsOpportunity();
+    }
+
+    public function permitsNotices($db): bool
+    {
+        return self::$active === $this && $this->db === $db && $this->campaign === ''
+            && $this->prefix === $db->prefix && wp_doing_cron() && doing_action(self::HOOK)
+            && hrtime(true)-$this->start < self::PLAN_NS && $this->ownsOpportunity();
+    }
+
+    private function ownsOpportunity(): bool
+    {
         // Check the current lock owner and both authoritative options in one
         // locking read. Cached settings cannot preserve a revoked authorization.
         $db = $this->db;
@@ -292,10 +312,13 @@ final class RehearsalWorker
         if (!self::authorized($db, $this->settings) || !$foundation->readiness()['ready']
             || !(new RehearsalStorage($db))->ready() || !(new CampaignApprovalStorage($db))->ready()) { return 'blocked'; }
         if (RehearsalRecovery::current($db) !== null) { return 'blocked'; }
+        $this->prefix = $db->prefix;
+        $notices = ConfirmationRehearsal::automatic($db, $this);
+        if ($notices === null) { return 'blocked'; }
+        if (array_sum($notices)>0) { $this->totals += $notices; }
         $rows = $this->candidates($cursor);
         if ($rows === null) { return 'blocked'; }
         $campaigns = new Campaigns($db, $foundation);
-        $this->prefix = $db->prefix;
         $audience = $this->audience = new CampaignAudience($db, $foundation, $campaigns);
         $queue = new RehearsalQueue($db, $campaigns, $audience, new CampaignApprovals($db, $campaigns, $audience));
         $more = count($rows) > self::WINDOW;
@@ -332,7 +355,7 @@ final class RehearsalWorker
         $capacity = $queue->remaining($this->campaign, $now, $this);
         if ($capacity === null) { return 'blocked'; }
         if ($capacity === 0) { return 'rate'; }
-        $plan = RehearsalLedger::plan($demand, $capacity);
+        $plan = RehearsalLedger::plan($demand, min($capacity, RehearsalLedger::BATCH - $notices['confirmations']));
         if (!$plan) { return 'blocked'; }
 
         // Each share commits separately. A manual operation may change the
@@ -380,6 +403,9 @@ final class RehearsalWorker
             if (!self::owns($wpdb, $session) || !self::persist($wpdb, self::HEARTBEAT, $beat)) { return; }
             self::$active = new self($wpdb, $settings, $session, $start);
             $beat['result'] = self::$active->process($cursor);
+            if (isset(self::$active->totals['confirmations']) && $beat['result'] !== 'blocked') {
+                $beat['result'] = 'processed';
+            }
             $beat['campaign'] = $cursor;
             if ($beat['result'] !== 'blocked') { $beat += self::$active->totals; }
             if (self::owns($wpdb, $session) && self::current($wpdb, self::OPTION, $settings)) {

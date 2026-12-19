@@ -62,7 +62,15 @@ final class LocalConsent {
         }finally{if($locked){$this->db->get_var($this->db->prepare('SELECT RELEASE_LOCK(%s)',$lock));}$this->db->suppress_errors($p);}
     }
     private function synthetic($r): bool {return is_array($r)&&str_ends_with(strtolower($r['email']),'.invalid')&&Subscribers::canonical($r['email'])===$r['email'];}
-    private function append(string $id,int $list,int $version,string $kind,string $state,int $generation,int $ref,string $digest,string $at,?string $expires,?int $actor=null): int {
+    private function append(string $id,int $list,int $version,string $kind,string $state,int $generation,int $ref,string $digest,string $at,?string $expires,?int $actor=null,?string $session=null): int {
+        // A reconnected client must not replay part of a queued request in autocommit.
+        if($session!==null){
+            $sql='INSERT INTO %i (subscriber_id,list_id,version,kind,state,source,generation,ref_id,actor_id,digest,created_at,expires_at)
+                  SELECT %s,%d,%d,%s,%s,%s,%d,%d,%d,%s,%s,'.($expires===null?'NULL':'%s').' WHERE '.Retirement::session_condition($session);
+            $args=[$this->table,$id,$list,$version,$kind,$state,'fixture',$generation,$ref,$actor??get_current_user_id(),$digest,$at];
+            if($expires!==null){$args[]=$expires;}
+            return $this->db->query($this->db->prepare($sql,...$args))===1?(int)$this->db->insert_id:0;
+        }
         $r=$this->db->insert($this->table,['subscriber_id'=>$id,'list_id'=>$list,'version'=>$version,'kind'=>$kind,'state'=>$state,'source'=>'fixture','generation'=>$generation,'ref_id'=>$ref,'actor_id'=>$actor??get_current_user_id(),'digest'=>$digest,'created_at'=>$at,'expires_at'=>$expires],['%s','%d','%d','%s','%s','%s','%d','%d','%d','%s','%s','%s']);
         return $r===1?(int)$this->db->insert_id:0;
     }
@@ -113,7 +121,7 @@ final class LocalConsent {
             // if a withdrawal leaves the final eligible count unchanged.
             // Use the verified subscriber index even while statistics lag a bulk import.
             $rows=$this->db->get_results($this->db->prepare(
-                'SELECT id,list_id,version,kind,state,source,generation,ref_id,actor_id,digest,created_at,expires_at FROM %i FORCE INDEX (subscriber_scope) WHERE subscriber_id=%s AND list_id IN (0,%d) ORDER BY id LIMIT 201',
+                'SELECT id,list_id,version,kind,state,source,generation,ref_id,actor_id,digest,created_at,expires_at FROM %i FORCE INDEX (subscriber_scope) WHERE subscriber_id=%s AND list_id IN (0,%d) AND BINARY kind<>\'notice\' ORDER BY id LIMIT 201',
                 $this->table,$id,$list),ARRAY_A);
             if(!is_array($rows)||$this->db->last_error!==''){return null;}
             $readLegacy=function(int $ref)use($id,$list,$version,&$legacyTable): ?array {
@@ -261,10 +269,11 @@ final class LocalConsent {
             return ['email'=>$person['email'],'status'=>$person['status'],'choices'=>$options,'history'=>$history,'global'=>$global,'hold'=>$hold,'legacy_ready'=>is_string($legacy_table)?'ready':($legacy_table===null?'uninitialized':'blocked'),'legacy_records'=>$legacy_records,'budget_status'=>(new RequestBudget($this->db))->status()];
         }finally{$this->db->suppress_errors($p);}
     }
-    private function revoke(string $id,int $list): bool {
+    private function revoke(string $id,int $list,?string $session=null): bool {
         $sql='UPDATE `'.$this->table.'` SET state=%s,digest=%s WHERE subscriber_id=%s AND kind=%s AND state=%s AND source=%s';
         $args=['revoked','',$id,'intent','pending','fixture'];
         if($list>0){$sql.=' AND list_id=%d';$args[]=$list;}
+        if($session!==null){$sql.=' AND '.Retirement::session_condition($session);}
         return $this->db->query($this->db->prepare($sql,...$args))!==false;
     }
     private function unsubscribe_key(): string {
@@ -293,9 +302,56 @@ final class LocalConsent {
         return ConfirmationToken::key(DB_NAME.':'.$this->db->prefix.':'.home_url('/'));
     }
     /** Explicit operator capture of a synthetic visitor intent. No automatic delivery. */
-    public function issue_confirmation(string $id,int $list,int $version,bool $ack) {
+    public function issue_confirmation(string $id,int $list,int $version,bool $ack,bool $queue=false) {
         if(!Access::can(Access::SETUP)||!$this->allowed()||!$ack||is_multisite()||!is_ssl()||wp_parse_url(admin_url(),PHP_URL_SCHEME)!=='https'||!ConfirmationToken::available()){return $this->error('not_ready');}
-        return $this->perform_action('request',$id,$list,$version,true,'',0,'',false,true);
+        if($queue&&(!Access::can(Access::TEST)||Foundation::retired())){return $this->error('not_ready');}
+        return $this->perform_action('request',$id,$list,$version,true,'',0,'',false,true,null,$queue);
+    }
+
+    /** A notification is operational history. Only the original intent can confer consent. */
+    private function noticeBinding(string $id,int $list,int $version,int $generation,int $intent,int $actor,
+        string $email,string $created,string $expires,string $review): string {
+        return hash_hmac('sha256',serialize(['confirmation-rehearsal-v1',$id,$list,$version,$generation,
+            $intent,$actor,$email,$created,$expires,$review,admin_url('admin-post.php?action=yt_news_fixture_confirmation')]),
+            $this->confirmation_key());
+    }
+
+    /** Both the immediate download and queued simulation require the matching visitor assertion. */
+    private function visitorIntent(string $id,int $list,int $version,int $intent,int $actor): ?array {
+        $db=$this->db;
+        return $db->get_row($db->prepare(
+            "SELECT i.* FROM %i i INNER JOIN %i a ON a.id=i.ref_id AND a.subscriber_id=i.subscriber_id
+             AND a.list_id=i.list_id AND a.version=i.version AND a.generation=i.generation AND a.actor_id=i.actor_id
+             AND a.created_at=i.created_at AND a.source='fixture' AND a.kind='assert' AND a.state='visitor'
+             WHERE i.id=%d AND i.subscriber_id=%s AND i.list_id=%d AND i.version=%d AND i.kind='intent'
+             AND i.source='fixture' AND i.actor_id=%d AND i.ref_id<i.id FOR UPDATE",
+            $this->table,$this->table,$intent,$id,$list,$version,$actor),ARRAY_A);
+    }
+
+    /** The caller locks the subscriber and job before this check. Null indicates a failed read. */
+    public function noticeEligible(array $job,array $person): ?bool {
+        $id=$job['subscriber_id'];$list=(int)$job['list_id'];$version=(int)$job['version'];
+        $intent=(int)$job['ref_id'];$actor=(int)$job['actor_id'];$db=$this->db;
+        if(!$this->synthetic($person)||$person['status']!=='unverified'
+            ||$person['canonical_key']!==hash('sha256',$person['email'])
+            ||$person['folded_key']!==hash('sha256',strtolower($person['email']))
+            ||!self::intent_unexpired($job['expires_at'],gmdate('Y-m-d H:i:s'))){return false;}
+        $generation=$this->generation($id,$list);
+        $hold=$this->hold_record($id);
+        if($generation===null||is_wp_error($hold)){return null;}
+        if($hold!==null||$generation!==(int)$job['generation']){return false;}
+        if(!$this->scope($id,$list,$version)){return $db->last_error===''?false:null;}
+        $grant=$this->grant($id,$list,$version,$generation);
+        if($grant!==false){return $grant===null?null:false;}
+        $row=$this->visitorIntent($id,$list,$version,$intent,$actor);
+        if($db->last_error!==''){return null;}
+        if(!$row||$row['state']!=='pending'||(int)$row['generation']!==$generation
+            ||$row['created_at']!==$job['created_at']||$row['expires_at']!==$job['expires_at']
+            ||!CampaignAudiencePlan::hex($row['digest'])){return false;}
+        $notice=$this->review_notice($list,$version,$intent,$row['digest']);
+        if(is_wp_error($notice)){return $db->last_error===''?false:null;}
+        return hash_equals($this->noticeBinding($id,$list,$version,$generation,$intent,$actor,
+            $person['email'],$row['created_at'],$row['expires_at'],$notice['review']),$job['digest']);
     }
     /** Only a keyed commitment to the original mailbox and reviewed notice leaves the issuer. */
     private function captureBinding(string $email,string $token,string $issued,string $expires,array $notice): string {
@@ -325,14 +381,7 @@ final class LocalConsent {
         if($generation===null||$this->hold_record($id)!==null||!$this->scope($id,$list,$version)
             ||$this->grant($id,$list,$version,$generation)!==false){return null;}
 
-        // Require the matching visitor assertion as well as the pending, actor-bound intent.
-        $row=$db->get_row($db->prepare(
-            "SELECT i.* FROM %i i INNER JOIN %i a ON a.id=i.ref_id AND a.subscriber_id=i.subscriber_id
-             AND a.list_id=i.list_id AND a.version=i.version AND a.generation=i.generation AND a.actor_id=i.actor_id
-             AND a.created_at=i.created_at AND a.source='fixture' AND a.kind='assert' AND a.state='visitor'
-             WHERE i.id=%d AND i.subscriber_id=%s AND i.list_id=%d AND i.version=%d AND i.kind='intent'
-             AND i.source='fixture' AND i.actor_id=%d AND i.ref_id<i.id FOR UPDATE",
-            $this->table,$this->table,$intent,$id,$list,$version,get_current_user_id()),ARRAY_A);
+        $row=$this->visitorIntent($id,$list,$version,$intent,get_current_user_id());
         if($db->last_error!==''||!$row||$row['created_at']!==gmdate('Y-m-d H:i:s',$issued)
             ||self::pending_proof($row,$id,$list,$version,$generation,$raw,true,get_current_user_id(),false,gmdate('Y-m-d H:i:s'))!==''){return null;}
         $notice=$this->review_notice($list,$version,$intent,$row['digest']);
@@ -386,15 +435,19 @@ final class LocalConsent {
         if(!self::intent_unexpired($row['expires_at']??null,$now)){return 'local_expired';}
         return '';
     }
-    private function perform_action(string $op,string $id,int $list,int $version,bool $ack=false,string $token='',int $intent=0,string $reason='',bool $visitor=false,bool $visitor_request=false,?string $review=null) {
+    private function perform_action(string $op,string $id,int $list,int $version,bool $ack=false,string $token='',int $intent=0,string $reason='',bool $visitor=false,bool $visitor_request=false,?string $review=null,bool $queue=false) {
         if(!Subscribers::valid_id($id)||!in_array($op,['request','confirm','withdraw','withdraw_all','hold'],true)||(in_array($op,['withdraw_all','hold'],true)?$list!==0||$version!==0:$list<1)){return $this->error('not_ready');}
         if($op==='hold'&&(!$ack||!in_array($reason,self::HOLD_REASONS,true))){return $this->error('local_hold_reason');}
-        $p=$this->db->suppress_errors(true);$started=false;$done=false;$budget=null;
+        $p=$this->db->suppress_errors(true);$started=false;$done=false;$budget=null;$session=null;
         try{
             $preview=$visitor&&$op==='confirm'&&$review===null;
             if(!$preview&&in_array($op,['request','confirm'],true)){
                 $budget=new RequestBudget($this->db);$admission=$budget->begin($visitor&&$op==='confirm');
                 if(is_wp_error($admission)){return $admission;}
+            }
+            if($queue){
+                $session=(string)$this->db->get_var('SELECT CONNECTION_ID()');
+                if(!ctype_digit($session)||!Retirement::safe_table($this->db,$this->table)){return $this->error('local_write');}
             }
             if($this->db->query('START TRANSACTION')===false){return $this->error('local_write');}$started=true;
             // All local events and membership commands serialize on the same subscriber row.
@@ -443,24 +496,35 @@ final class LocalConsent {
                         $daily=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$this->table.'` WHERE subscriber_id=%s AND kind=%s AND source=%s AND created_at>%s',$id,'intent','fixture',$day));
                         if($daily===null||$this->db->last_error!==''){return $this->error('local_read');}
                         if((int)$recent>0||(int)$daily>=self::DAILY){return $this->error('local_rate');}
-                        $reservation=$budget->reserve();if(is_wp_error($reservation)){return $reservation;}
+                        $reservation=$budget->reserve($session);if(is_wp_error($reservation)){return $reservation;}
                         try{$raw=bin2hex(random_bytes(32));}catch(\Exception $e){return $this->error('local_write');}
                         // One UTC instant for the assertion, intent and its 48-hour lifetime.
                         $issued=time();$now=gmdate('Y-m-d H:i:s',$issued);
-                        $assert=$this->append($id,$list,$version,'assert',$visitor_request?'visitor':'recorded',$g,0,'',$now,null);
-                        if($assert<1||!$this->revoke($id,$list)){return $this->error('local_write');}
+                        $assert=$this->append($id,$list,$version,'assert',$visitor_request?'visitor':'recorded',$g,0,'',$now,null,null,$session);
+                        if($assert<1||!$this->revoke($id,$list,$session)){return $this->error('local_write');}
                         $expires=gmdate('Y-m-d H:i:s',$issued+self::TTL);
                         $digest=ConfirmationToken::digest($id,$list,$version,$g,$raw,$visitor_request);
-                        $iid=$this->append($id,$list,$version,'intent','pending',$g,$assert,$digest,$now,$expires);
+                        $iid=$this->append($id,$list,$version,'intent','pending',$g,$assert,$digest,$now,$expires,null,$session);
                         if($iid<1){return $this->error('local_write');}
                         if($visitor_request){
                             $link=ConfirmationToken::seal($id,$list,$version,$iid,$raw,$this->confirmation_key());
                             if(!is_string($link)){return $this->error('local_write');}
                             $notice=$this->review_notice($list,$version,$iid,$digest);
                             if(is_wp_error($notice)){return $notice;}
+                            if($queue){
+                                // Validate the actual message once. Store neither message bytes nor a recoverable link.
+                                $url=admin_url('admin-post.php?action=yt_news_fixture_confirmation').'#'.$link;
+                                $source=$notice+['email'=>$person['email'],'issued'=>$issued,'expires'=>$expires];
+                                if(ConfirmationMessage::build($source,$url,wp_generate_uuid4())===''){return $this->error('local_scope');}
+                                $proof=$this->noticeBinding($id,$list,$version,$g,$iid,get_current_user_id(),
+                                    $person['email'],$now,$expires,$notice['review']);
+                                if($this->append($id,$list,$version,'notice','queued',$g,$iid,$proof,$now,$expires,null,$session)<1
+                                    ||(string)$this->db->get_var('SELECT CONNECTION_ID()')!==$session){return $this->error('local_write');}
+                            }
                             $result=['state'=>'confirmation_link','confirmation_token'=>$link,'intent'=>$iid,'expires'=>$expires,
                                 'labels'=>['title'=>$notice['title'],'controller'=>$notice['controller']],
                                 'issued'=>$issued,'binding'=>$this->captureBinding($person['email'],$link,$now,$expires,$notice)];
+                            if($queue){$result['queued']=true;}
                         }else{$result=['state'=>'pending','token'=>$raw,'intent'=>$iid,'expires'=>$expires];}
                     }
                 }else{
@@ -483,7 +547,10 @@ final class LocalConsent {
                     $result=['state'=>'fixture_granted'];
                 }
             }
-            $done=$this->db->query('COMMIT')!==false;return $done?$result:$this->error('local_uncertain');
+            if($queue&&(string)$this->db->get_var('SELECT CONNECTION_ID()')!==$session){return $this->error('local_write');}
+            $done=$this->db->query('COMMIT')!==false;
+            if($queue&&(string)$this->db->get_var('SELECT CONNECTION_ID()')!==$session){return $this->error('local_uncertain');}
+            return $done?$result:$this->error('local_uncertain');
         }finally{if($started&&!$done){$this->db->query('ROLLBACK');}if($budget!==null){$budget->release();}$this->db->suppress_errors($p);}
     }
 }

@@ -69,7 +69,7 @@ final class CampaignApprovalLocks
             foreach ([0, ...$lists] as $list) {
                 $events = $read(
                     'SELECT kind,ref_id FROM %i FORCE INDEX (subscriber_scope)
-                     WHERE subscriber_id=%s AND list_id=%d LIMIT %d',
+                     WHERE subscriber_id=%s AND list_id=%d AND BINARY kind<>\'notice\' LIMIT %d',
                     $prefix . 'local_consent', $id, $list, 201 - $globalCount
                 );
                 if ($events === null || count($events) + $globalCount > 200) { return false; }

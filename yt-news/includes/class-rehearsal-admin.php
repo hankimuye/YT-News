@@ -211,6 +211,12 @@ final class RehearsalAdmin
                 default => __('Unavailable', 'yt-news'),
             };
             echo '<p>' . esc_html__('Last check', 'yt-news') . ' ' . esc_html($report['last']) . ' UTC · ' . esc_html($result) . '</p>';
+            if (isset($report['confirmations'], $report['skipped'])) {
+                echo '<p>' . sprintf(
+                    esc_html__('Test confirmations simulated · %1$d · Skipped · %2$d', 'yt-news'),
+                    $report['confirmations'], $report['skipped']
+                ) . '</p>';
+            }
             if (isset($report['campaigns'], $report['positions'], $report['attempts'])) {
                 echo '<p>' . sprintf(
                     esc_html__('Campaigns processed · %1$d · Recipients checked · %2$d · Simulated attempts · %3$d', 'yt-news'),

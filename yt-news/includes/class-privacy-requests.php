@@ -115,6 +115,10 @@ final class PrivacyRequests {
             if(is_string($local)){
                 $n=$this->db->query($this->db->prepare('UPDATE `'.$local.'` SET state=%s,digest=%s WHERE kind=%s AND source=%s AND state=%s AND expires_at<=%s ORDER BY expires_at,id LIMIT 100','expired','','intent','fixture','pending',$now));
                 if($n===false||$this->db->last_error!==''){return $this->error('request_uncertain');}$total+=(int)$n;
+                // Expired rehearsal work also needs cleanup when automatic rehearsals are off.
+                // A notification consumes no additional consent authorization.
+                $skipped=$this->db->query($this->db->prepare('UPDATE `'.$local.'` SET state=%s,digest=%s WHERE kind=%s AND source=%s AND state=%s AND expires_at<=%s ORDER BY expires_at,id LIMIT 100','skipped','','notice','fixture','queued',$now));
+                if($skipped===false||$this->db->last_error!==''){return $this->error('request_uncertain');}
             }
             $done=$this->db->query('COMMIT')!==false;
             return $done?$total:$this->error('request_uncertain');

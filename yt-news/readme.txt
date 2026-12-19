@@ -1,12 +1,26 @@
 === YT News ===
-Version: 0.1.0-alpha.62
+Version: 0.1.0-alpha.63
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M03 · Subscriber and campaign limits
+M03 · Queued test confirmations
 For isolated testing with synthetic data only. Use WordPress 7.0 and
 YOOtheme Pro 5.0.59. Keep outbound mail disabled.
+
+== Queue a test confirmation ==
+In YT News > Subscribers, open Consent for a fictional subscriber on a
+pending list with a published notice. Tick the agreement box and choose
+Queue test confirmation. Save the private link now if you want to test
+the visitor page. The queue retains no copy of that link.
+
+Choose Simulate confirmation now or enable automatic rehearsals under
+Campaigns. Each automatic pass checks up to five queued confirmations
+first. A successful simulation uses one shared test slot. Changed or
+expired requests are skipped. The subscriber must still confirm through
+the visitor page. No mail is sent.
+
+For an immediate .eml download, use Create test confirmation link instead.
 
 == Subscriber and campaign limits ==
 A site can store up to 5,000 subscribers. Each person uses one place

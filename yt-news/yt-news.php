@@ -2,7 +2,7 @@
 /**
  * Plugin Name: YT News
  * Description: Newsletter administration for WordPress and YOOtheme. M03 private campaign rehearsals. Sending disabled.
- * Version: 0.1.0-alpha.62
+ * Version: 0.1.0-alpha.63
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -76,6 +76,7 @@ require_once __DIR__ . '/includes/class-rehearsal-storage.php';
 require_once __DIR__ . '/includes/class-rehearsal-ledger.php';
 require_once __DIR__ . '/includes/class-rehearsal-recovery.php';
 require_once __DIR__ . '/includes/class-rehearsal-budget.php';
+require_once __DIR__ . '/includes/class-confirmation-rehearsal.php';
 require_once __DIR__ . '/includes/class-rehearsal-queue.php';
 require_once __DIR__ . '/includes/class-rehearsal-admin.php';
 require_once __DIR__ . '/includes/class-rehearsal-worker.php';
