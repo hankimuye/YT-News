@@ -20,7 +20,7 @@ final class RehearsalWorker
     private bool $tablesChecked = false;
     private string $prefix = '';
 
-    private function __construct(private $db, private array $settings, private string $session, private int $start) {}
+    private function __construct(private $db, private array $settings, private string $session, private int $start, private string $guard) {}
 
     public static function register(): void
     {
@@ -38,16 +38,18 @@ final class RehearsalWorker
             && Access::can(Access::PREPARE);
     }
 
-    private static function identity($db): string
+    private static function identity($db, string $guard = ''): string
     {
-        return hash_hmac('sha256', implode("\0", [DB_NAME, $db->prefix, home_url('/'), site_url('/')]), wp_salt('auth'));
+        return hash_hmac('sha256', implode("\0", [DB_NAME, $db->prefix, home_url('/'), site_url('/'), $guard]), wp_salt('auth'));
     }
 
-    private static function authorized($db, array $settings): bool
+    private static function authorized($db, array $settings, ?string $guard = null): bool
     {
+        $guard ??= RestoreGuard::automatic($db);
+        if ($guard === null) { return false; }
         $id = $settings['actor'];
         return $settings['enabled'] && is_ssl() && !is_multisite() && !Foundation::retired()
-            && hash_equals($settings['site'], self::identity($db))
+            && hash_equals($settings['site'], self::identity($db, $guard))
             && user_can($id, Access::SETUP) && user_can($id, Access::PREPARE)
             && user_can($id, Access::CONTROL) && user_can($id, Access::OPERATE);
     }
@@ -124,15 +126,18 @@ final class RehearsalWorker
             $raw = get_option(self::OPTION, false);
             $settings = self::settings($raw);
             if (!$settings || $settings['revision'] !== $revision || !self::current($wpdb, self::OPTION, $raw)) { return false; }
+            if ($enable && (!RehearsalQueue::canRun() || !(new RehearsalStorage($wpdb))->ready()
+                || !(new CampaignApprovalStorage($wpdb))->ready() || !RestoreGuard::enroll($wpdb, $session))) { return false; }
+            $guard = $enable ? RestoreGuard::automatic($wpdb) : '';
+            if ($guard === null) { return false; }
             $next = ['revision'=>wp_generate_uuid4(), 'enabled'=>$enable, 'actor'=>get_current_user_id(),
-                'site'=>self::identity($wpdb), 'since'=>time()];
+                'site'=>self::identity($wpdb, $guard), 'since'=>time()];
             if (!$enable) {
                 // Disarm before requesting cleanup. An orphaned event cannot execute.
                 if (!self::persist($wpdb, self::OPTION, $next)) { return false; }
                 return is_int(wp_clear_scheduled_hook(self::HOOK, [], true)) && !wp_next_scheduled(self::HOOK);
             }
-            if (!self::authorized($wpdb, $next) || !RehearsalQueue::canRun()
-                || !(new RehearsalStorage($wpdb))->ready() || !(new CampaignApprovalStorage($wpdb))->ready()) { return false; }
+            if (!self::authorized($wpdb, $next, $guard)) { return false; }
             // A damaged heartbeat without a valid revision cannot be superseded
             // by a new settings ID. Keep it in place until both the trigger and
             // new authorization are confirmed under the site lock.
@@ -155,6 +160,24 @@ final class RehearsalWorker
             if ($session) { self::release($wpdb); }
             $wpdb->suppress_errors($old);
         }
+    }
+
+    /** Also rotate the settings revision on release to fence every earlier opt-in form. */
+    public static function disarmForRestore(): bool
+    {
+        global $wpdb;
+        if (!RestoreGuard::canManage()) { return false; }
+        $raw = get_option(self::OPTION, false);
+        if ($raw === false && get_option(RehearsalStorage::STATE, false) === false
+            && self::current($wpdb, self::OPTION, false) && !wp_next_scheduled(self::HOOK)) { return true; }
+        $settings = self::settings($raw);
+        return $settings && self::configure(false, $settings['revision']);
+    }
+
+    /** Recheck the independent marker before committing each campaign or confirmation. */
+    public function currentGuard(): bool
+    {
+        return self::$active === $this && RestoreGuard::automatic($this->db) === $this->guard;
     }
 
     public static function deactivate(): void
@@ -266,7 +289,7 @@ final class RehearsalWorker
             $db->options, $db->options, Foundation::STATE, self::OPTION, self::lock($db)
         ), ARRAY_A);
         return $db->last_error === '' && $row && $row['settings'] === maybe_serialize($this->settings)
-            && $row['foundation'] === maybe_serialize($state) && self::authorized($db, $this->settings)
+            && $row['foundation'] === maybe_serialize($state) && self::authorized($db, $this->settings, $this->guard)
             && hrtime(true)-$this->start < self::BUDGET_NS;
     }
 
@@ -309,7 +332,7 @@ final class RehearsalWorker
     {
         $db = $this->db;
         $foundation = new Foundation($db);
-        if (!self::authorized($db, $this->settings) || !$foundation->readiness()['ready']
+        if (!self::authorized($db, $this->settings, $this->guard) || !$foundation->readiness()['ready']
             || !(new RehearsalStorage($db))->ready() || !(new CampaignApprovalStorage($db))->ready()) { return 'blocked'; }
         if (RehearsalRecovery::current($db) !== null) { return 'blocked'; }
         $this->prefix = $db->prefix;
@@ -392,6 +415,8 @@ final class RehearsalWorker
             if (!$session) { return; }
             $settings = self::settings(get_option(self::OPTION, false));
             if (!$settings || !$settings['enabled'] || !self::current($wpdb, self::OPTION, $settings) || !self::event()) { return; }
+            $guard = RestoreGuard::automatic($wpdb);
+            if ($guard === null || !hash_equals($settings['site'], self::identity($wpdb, $guard))) { return; }
             $raw = get_option(self::HEARTBEAT, false);
             $beat = self::heartbeat($raw, $settings['revision']);
             if (!$beat || !self::current($wpdb, self::HEARTBEAT, $raw)
@@ -401,7 +426,7 @@ final class RehearsalWorker
             // never a reason to replay an already committed journal event.
             $beat = ['revision'=>$settings['revision'], 'last'=>gmdate('Y-m-d H:i:s'), 'campaign'=>$cursor, 'result'=>'blocked'];
             if (!self::owns($wpdb, $session) || !self::persist($wpdb, self::HEARTBEAT, $beat)) { return; }
-            self::$active = new self($wpdb, $settings, $session, $start);
+            self::$active = new self($wpdb, $settings, $session, $start, $guard);
             $beat['result'] = self::$active->process($cursor);
             if (isset(self::$active->totals['confirmations']) && $beat['result'] !== 'blocked') {
                 $beat['result'] = 'processed';

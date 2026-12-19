@@ -37,7 +37,7 @@ final class RehearsalQueue
 
     public function initialize(string $campaign): bool
     {
-        return Access::can(Access::SETUP) && self::allowed() && is_array($this->approvals->history($campaign))
+        return Access::can(Access::SETUP) && self::allowed() && RestoreGuard::open($this->db) && is_array($this->approvals->history($campaign))
             && $this->storage->initialize();
     }
 
@@ -308,6 +308,8 @@ final class RehearsalQueue
                 || $db->query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ') === false
                 || $db->query('START TRANSACTION') === false) { return 'blocked'; }
             $started = true;
+            $protect = !in_array($action, ['pause','stop'], true);
+            if ($protect && !$worker && !RestoreGuard::open($db)) { return 'blocked'; }
             $ledger = $this->ledger($campaign, true);
             if (!$ledger) { return 'blocked'; }
             $prior = $db->get_row($db->prepare(
@@ -362,6 +364,7 @@ final class RehearsalQueue
                 || (string) $db->get_var('SELECT CONNECTION_ID()') !== $session
                 || (($interrupting || $action === 'recover') && !$this->authorized($campaign, $action, $actor, $worker))
                 || hrtime(true)-$start >= 20_000_000_000 || ($worker && !$worker->permits($campaign))
+                || ($protect && !($worker ? $worker->currentGuard() : RestoreGuard::open($db)))
                 || $db->query('COMMIT') === false) { return 'blocked'; }
             $started = false;
             if ((string) $db->get_var('SELECT CONNECTION_ID()') !== $session) { return 'blocked'; }

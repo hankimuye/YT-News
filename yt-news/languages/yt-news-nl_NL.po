@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.63\n"
+"Project-Id-Version: YT News 0.1.0-alpha.64\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-19 00:00+0000\n"
@@ -497,8 +497,8 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.63 — M03 queued test confirmations"
-msgstr "Ontwikkelversie 0.1.0-alpha.63 — M03 testbevestigingen in de wachtrij"
+msgid "Development build 0.1.0-alpha.64 — M03 backup and restore"
+msgstr "Ontwikkelversie 0.1.0-alpha.64 — M03 back-up en herstel"
 
 #: includes/class-admin.php:148
 msgid "Email delivery is disabled. The rehearsal queue uses test recipients only. There is no mailer or public subscription endpoint."
@@ -5015,3 +5015,75 @@ msgstr "Testbevestigingsmail"
 #: includes/class-rehearsal-admin.php:216
 msgid "Test confirmations simulated · %1$d · Skipped · %2$d"
 msgstr "Gesimuleerde testbevestigingen · %1$d · Overgeslagen · %2$d"
+
+#: includes/class-restore-admin.php:41
+msgid "Complete both checks before releasing the restore hold."
+msgstr "Bevestig beide controles voordat je de herstelblokkade opheft."
+
+#: includes/class-restore-admin.php:45
+msgid "The change could not be confirmed. Check the restore hold in YT News before continuing."
+msgstr "De wijziging kon niet worden bevestigd. Controleer de herstelblokkade in YT News voordat je verdergaat."
+
+#: includes/class-restore-admin.php:56
+msgid "Campaign rehearsals, queued confirmations and test email downloads are on hold for a restore review."
+msgstr "Testcampagnes, bevestigingen in de wachtrij en downloads van testmails zijn stilgezet voor een herstelcontrole."
+
+#: includes/class-restore-admin.php:58
+msgid "Review restore hold"
+msgstr "Herstelblokkade controleren"
+
+#: includes/class-restore-admin.php:72
+msgid "Backup and restore"
+msgstr "Back-up en herstel"
+
+#: includes/class-restore-admin.php:83
+msgid "Rehearsals are blocked. YT News cannot verify that the database matches this installation. Check the site and restore the matching data. Do not overwrite the recovery records."
+msgstr "Testcampagnes zijn geblokkeerd. YT News kan niet vaststellen of de database bij deze installatie hoort. Controleer de site en zet de bijbehorende gegevens terug. Overschrijf de herstelgegevens niet."
+
+#: includes/class-restore-admin.php:89
+msgid "Before making a backup, place a restore hold. This turns off automatic processing and pauses campaign rehearsals, queued confirmations and test email downloads."
+msgstr "Stel een herstelblokkade in voordat je een back-up maakt. Hiermee schakel je de automatische verwerking uit en pauzeer je testcampagnes, bevestigingen in de wachtrij en downloads van testmails."
+
+#: includes/class-restore-admin.php:92
+msgid "Restore hold active"
+msgstr "Herstelblokkade actief"
+
+#: includes/class-restore-admin.php:93
+msgid "Keep the hold in place if any records are missing. Releasing it leaves automatic processing off and all other holds in place."
+msgstr "Laat de blokkade staan als er gegevens ontbreken. Als je de blokkade opheft, blijft de automatische verwerking uitgeschakeld en blijven alle andere blokkades van kracht."
+
+#: includes/class-restore-admin.php:102
+msgid "I verified the complete record of attempts, including those with an uncertain outcome."
+msgstr "Ik heb alle geregistreerde pogingen gecontroleerd, ook die met een onzekere uitkomst, en vastgesteld dat het overzicht volledig is."
+
+#: includes/class-restore-admin.php:104
+msgid "I verified that all withdrawals and erasures since the backup have been reapplied."
+msgstr "Ik heb gecontroleerd of alle afmeldingen en verwijderingen sinds de back-up opnieuw zijn verwerkt."
+
+#: includes/class-restore-admin.php:107
+msgid "Place restore hold"
+msgstr "Herstelblokkade instellen"
+
+#: includes/class-restore-admin.php:107
+msgid "Release restore hold"
+msgstr "Herstelblokkade opheffen"
+
+#: includes/class-restore-admin.php:74
+msgid "The external restore hold is active. Processing and changes to this hold are disabled."
+msgstr "De externe herstelblokkade is actief. Verwerking is uitgeschakeld. Je kunt de blokkade hier niet wijzigen."
+
+#: includes/class-restore-admin.php:76
+msgid "The private marker matches a held backup. Keep the site isolated for review."
+msgstr "Het privébestand hoort bij een geblokkeerde back-up. Houd de site tijdens de controle geïsoleerd."
+
+#: includes/class-restore-admin.php:77
+msgid "No matching held backup was found. Keep the external hold in place."
+msgstr "Geen bijpassende geblokkeerde back-up gevonden. Laat de externe blokkade staan."
+
+#: includes/class-restore-admin.php:91
+msgid "Preserve the matching private marker separately with this backup. Releasing the hold replaces the marker on this host."
+msgstr "Bewaar het bijbehorende privébestand apart bij deze back-up. Bij het opheffen van de blokkade wordt het bestand op deze server vervangen."
+
+#: includes/class-rehearsal-admin.php:201
+msgid "Enabling this schedule requires a private folder outside the public web root. YT News creates a site marker there to detect restored or copied schedules."
+msgstr "Voor automatische verwerking is een privémap buiten de openbare webmap nodig. YT News plaatst daar een herkenningsbestand om teruggezette of gekopieerde taken te herkennen."

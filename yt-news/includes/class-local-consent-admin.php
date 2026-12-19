@@ -73,7 +73,7 @@ final class LocalConsentAdmin {
         wp_nonce_field('yt_news_local_'.$op.'_'.$id.'_'.$list.'_'.$version);
     }
     /** History is newest first. Show the original scope even after a notice revision. */
-    private function notice(string $id,int $list,array $history): void {
+    private function notice(string $id,int $list,array $history,bool $held): void {
         foreach($history as $row){
             if($row['kind']!=='notice'||(int)$row['list_id']!==$list){continue;}
             $intent=(int)$row['ref_id'];$version=(int)$row['version'];
@@ -88,7 +88,7 @@ final class LocalConsentAdmin {
                 esc_html__('Latest confirmation rehearsal','yt-news'),esc_html($status),esc_html__('Intent','yt-news'),$intent,$version);
             if($row['state']!=='queued'||$intent<1||$version<1){return;}
             printf('<p>%s %s</p>',esc_html__('Expires UTC','yt-news'),esc_html((string)$row['expires_at']));
-            if(!$this->canSimulate()){return;}
+            if($held||!$this->canSimulate()){return;}
             echo '<form id="yt-news-simulate-notice-'.$intent.'" method="post" action="'.esc_url($this->url($id)).'">';
             $this->hidden('op','simulate_notice');$this->hidden('list_id',(string)$list);
             $this->hidden('version',(string)$version);$this->hidden('intent',(string)$intent);
@@ -213,10 +213,11 @@ final class LocalConsentAdmin {
                 $this->form($id,0,0,'legacy_init');submit_button(__('Enable legacy evidence review','yt-news'),'secondary');echo '</form>';
             }else{echo '<p>'.esc_html__('Legacy evidence storage not ready.','yt-news').'</p>';}
         }
+        $held=$this->canSimulate()&&RestoreAdmin::warning();
         foreach($data['choices'] as $l){
             $list=(int)$l['id'];$version=(int)$l['purpose_version'];
             printf('<hr><h3>%s (#%d / v%d)</h3><p><strong>%s</strong></p>',esc_html($l['title']),$list,$version,esc_html($l['fixture_granted']?__('Fixture grant current','yt-news'):__('No current fixture grant','yt-news')));
-            $this->notice($id,$list,$data['history']);
+            $this->notice($id,$list,$data['history'],$held);
             if($l['available']){
                 echo '<p>'.nl2br(esc_html($l['notice'])).'</p>';
                 if(!$l['fixture_granted']){
@@ -225,7 +226,7 @@ final class LocalConsentAdmin {
                     echo '<label><input type="checkbox" name="ack" value="yes" required> '.esc_html__('Simulate agreeing to this notice and explicitly requesting or resuming only this selected list.','yt-news').'</label>';
                     if(Access::can(Access::SETUP)&&ConfirmationToken::available()&&is_ssl()&&wp_parse_url(admin_url(),PHP_URL_SCHEME)==='https'){
                         echo '<p><button class="button button-primary" name="visitor_link" value="yes">'.esc_html__('Create test confirmation link','yt-news').'</button>';
-                        if($this->canSimulate()){
+                        if(!$held&&$this->canSimulate()){
                             echo ' <button class="button" name="visitor_link" value="queue" style="max-width:100%;white-space:normal">'.esc_html__('Queue test confirmation','yt-news').'</button></p>'
                                 .'<p class="description">'.esc_html__('Queueing creates a private link and adds a simulation to the queue. Each simulated confirmation uses one shared test slot. It sends no email and grants no consent.','yt-news').'</p>';
                         }else{echo '</p>';}

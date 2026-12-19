@@ -144,7 +144,7 @@ final class Admin
         $readiness = $this->foundation->readiness();
         echo '<div class="wrap"><h1>YT News</h1>';
         $this->notice();
-        echo '<p>' . esc_html__('Development build 0.1.0-alpha.63 — M03 queued test confirmations', 'yt-news') . '</p>';
+        echo '<p>' . esc_html__('Development build 0.1.0-alpha.64 — M03 backup and restore', 'yt-news') . '</p>';
         echo '<div class="notice notice-info inline"><p>' . esc_html__('Email delivery is disabled. The rehearsal queue uses test recipients only. There is no mailer or public subscription endpoint.', 'yt-news') . '</p></div>';
         echo '<div style="max-width:1100px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:20px 0">';
         $areas=[
@@ -170,6 +170,7 @@ final class Admin
             echo '<p>'.esc_html__('Mailing-list storage is ready. Email delivery remains disabled.','yt-news').'</p>';
         }
         if($setup){
+        if ($readiness['ready']) { RestoreAdmin::panel(); }
         $checks=$this->foundation->platform();
         $theme=wp_get_theme();if($theme->parent()){$theme=$theme->parent();}
         echo '<details'.(!$readiness['ready']?' open':'').' style="max-width:1100px;margin:20px 0"><summary style="cursor:pointer;font-size:15px;font-weight:600">'.esc_html__('Installation details','yt-news').'</summary>';

@@ -41,7 +41,7 @@ final class ConfirmationCapture
     /** Only the original administrative POST has the sealed visitor link. */
     public static function panel(string $token, int $issued, string $binding, array $labels, string $email): void
     {
-        if (!self::allowed() || !self::fresh($issued)) { return; }
+        if (!self::allowed() || !self::fresh($issued) || RestoreAdmin::warning()) { return; }
         if (!ConfirmationMessage::labelsAllowed($labels, $email)) {
             echo '<p>' . esc_html__('The confirmation email needs plain text for the list and organization names, without links or the subscriber address. You can still use the test link above.', 'yt-news') . '</p>';
             return;
@@ -136,7 +136,7 @@ final class ConfirmationCapture
             if ($actor !== get_current_user_id() || !self::allowed()
                 || (string)$db->get_var('SELECT CONNECTION_ID()') !== $session) { return 503; }
             if (!self::fresh($issued) || !LocalConsent::intent_unexpired($source['expires'], gmdate('Y-m-d H:i:s'))) { return 409; }
-            if ($db->query('COMMIT') === false) { return 503; }
+            if (!RestoreGuard::open($db) || $db->query('COMMIT') === false) { return 503; }
             $started = false;
             RehearsalBudget::invalidate();
             if ((string)$db->get_var('SELECT CONNECTION_ID()') !== $session) { return 503; }

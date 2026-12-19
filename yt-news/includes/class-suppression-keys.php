@@ -31,11 +31,12 @@ final class SuppressionKeys {
         $dir=$parent.DIRECTORY_SEPARATOR.'.ytnews-private-'.substr(hash('sha256',DB_NAME.':'.$this->people),0,20);
         return [$dir,$dir.DIRECTORY_SEPARATOR.'suppression-v1.key'];
     }
-    private function secure_dir(string $dir): bool {clearstatcache(true,$dir);$mode=@fileperms($dir);return !@is_link($dir)&&@is_dir($dir)&&@realpath($dir)===$dir&&$mode!==false&&($mode&0777)===0700;}
+    public function privateDirectory(): ?string {return $this->paths()[0]??null;}
+    public static function secureDirectory(string $dir): bool {clearstatcache(true,$dir);$mode=@fileperms($dir);return !@is_link($dir)&&@is_dir($dir)&&@realpath($dir)===$dir&&$mode!==false&&($mode&0777)===0700;}
     private function key(): ?string {
         $p=$this->paths();if($p===null){return null;}[$dir,$file]=$p;
         clearstatcache(true,$file);$mode=@fileperms($file);$size=@filesize($file);
-        if(!$this->secure_dir($dir)||@is_link($file)||!@is_file($file)||@realpath($file)!==$file||$mode===false||($mode&0777)!==0600||$size!==64){return null;}
+        if(!self::secureDirectory($dir)||@is_link($file)||!@is_file($file)||@realpath($file)!==$file||$mode===false||($mode&0777)!==0600||$size!==64){return null;}
         $raw=@file_get_contents($file,false,null,0,65);return is_string($raw)&&preg_match('/^[a-f0-9]{64}$/D',$raw)?$raw:null;
     }
     private function fingerprint(string $key): string {return hash('sha256',hex2bin($key));}
@@ -60,7 +61,7 @@ final class SuppressionKeys {
         $p=$this->db->suppress_errors(true);try{
             if(!$this->acquire()){return new \WP_Error('marker_busy');}$s=$this->get_state_key()[0];if($s==='ready'){return true;}if($s!=='uninitialized'){return new \WP_Error('marker_storage');}
             $paths=$this->paths();if($paths===null){return new \WP_Error('marker_path');}[$dir,$file]=$paths;
-            if(!is_dir($dir)&&!@mkdir($dir,0700)){return new \WP_Error('marker_path');}if(!$this->secure_dir($dir)){return new \WP_Error('marker_path');}
+            if(!is_dir($dir)&&!@mkdir($dir,0700)){return new \WP_Error('marker_path');}if(!self::secureDirectory($dir)){return new \WP_Error('marker_path');}
             try{$key=bin2hex(random_bytes(32));}catch(\Exception $e){return new \WP_Error('marker_storage');}
             $mask=umask(0077);try{$f=@fopen($file,'xb');}finally{umask($mask);}if(!is_resource($f)){return new \WP_Error('marker_path');}
             try{$w=@fwrite($f,$key);$flushed=@fflush($f);}finally{fclose($f);}

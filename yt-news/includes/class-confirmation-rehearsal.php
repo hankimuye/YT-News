@@ -114,6 +114,7 @@ final class ConfirmationRehearsal
                 $table,$state,$job['id'],$job['digest']
             ))!==1 || !self::allowed($operator)
                 || ($worker ? !$worker->permitsNotices($db) : $operator!==get_current_user_id())
+                || !($worker ? $worker->currentGuard() : RestoreGuard::open($db))
                 || ($eligible && !LocalConsent::intent_unexpired($job['expires_at'],gmdate('Y-m-d H:i:s')))
                 || (string)$db->get_var('SELECT CONNECTION_ID()')!==$session
                 || $db->query('COMMIT')===false) { return $blocked; }

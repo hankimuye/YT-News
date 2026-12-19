@@ -22,7 +22,7 @@ final class TestCapture
 
     public static function panel(EmailArtifact $mail): void
     {
-        if (!Access::can(Access::TEST)) { return; }
+        if (!Access::can(Access::TEST) || RestoreAdmin::warning()) { return; }
         $request = wp_generate_uuid4();
         $issued = time();
         echo '<details class="yt-paper" id="yt-news-test-panel"><summary>'
@@ -115,7 +115,7 @@ final class TestCapture
             if ($status !== 200) { return $status; }
             if ($actor !== get_current_user_id() || !Access::can(Access::TEST) || !NewsletterEditor::allowed()
                 || (string)$db->get_var('SELECT CONNECTION_ID()') !== $session
-                || $db->query('COMMIT') === false) { return 503; }
+                || !RestoreGuard::open($db) || $db->query('COMMIT') === false) { return 503; }
             $started = false;
             RehearsalBudget::invalidate();
             if ((string)$db->get_var('SELECT CONNECTION_ID()') !== $session) { return 503; }

@@ -9,6 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 from approval import cron_hooks, saved as decisions
 from audience import Document, VERSION, rows as snapshots, run, screen, submit
 from campaigns import screen as campaigns
+from recovery import reauthorize
 from rehearsal import apply, args, counts, forms, journal, prepare, status
 from roundtrip import check, replace_existing, webstate
 from worker import WorkerSite, report, settings, tick, utc
@@ -233,10 +234,11 @@ def main():
         website, frozen, approvals = webstate(site), snapshots(site), decisions(site)
         replace_existing(site,sys.argv[1])
         current = report(site)
-        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.63' and current['enabled']
+        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.64' and current['enabled']
               and current['last']==old['last'] and totals(current)==(None,None,None)
               and journal(site)==prior and cron_hooks(site)==hooks,
-              'Upgrade preserves opt-in, history and schedule without inventing legacy totals')
+              'Upgrade preserves the old settings, history and schedule without inventing legacy totals')
+        renewed = reauthorize(site,cid,hooks)
         split_and_reuse(site,ids,data)
         exclusions(site,ids,data)
         rotate(site,ids)
@@ -246,9 +248,9 @@ def main():
               'Paused, stopped and scheduled campaigns stay untouched')
         reconcile(site,data)
         check(webstate(site)==website and snapshots(site)==frozen and decisions(site)==approvals
-              and cron_hooks(site)==hooks and run(site,r"""
+              and cron_hooks(site)==renewed and run(site,r"""
                   echo json_encode(get_option(\YTNews\Foundation::STATE)['dispatch_inhibited']===true);
-              """),'Website, original snapshots, approvals and schedule stay unchanged with sending locked')
+              """),'Website, original snapshots, approvals and renewed schedule stay unchanged with sending locked')
 
 
 if __name__=='__main__':

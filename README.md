@@ -2,11 +2,17 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and campaign rehearsals.
 
-**0.1.0-alpha.63 is for isolated testing.** Use fictional addresses ending in `.invalid` and keep outbound mail disabled. You can approve and queue a rehearsal, run it manually or automatically, pause, resume or stop it. Delivery remains disabled.
+**0.1.0-alpha.64 is for isolated testing.** Use fictional addresses ending in `.invalid` and keep outbound mail disabled. You can approve and queue a rehearsal, run it manually or automatically, pause, resume or stop it. Delivery remains disabled.
 
 YT News supports **5,000 subscribers per site** and **1,000 unique eligible recipients per campaign**. Select up to ten active lists. Someone who qualifies on three lists gets one place. Suppressed and unverified addresses still occupy subscriber records. Erased addresses do not. If more than 1,000 people qualify, choose fewer lists and review again.
 
 See the [subscriber and campaign limits](docs/M03-alpha.62-limits.md) for examples and test coverage.
+
+## Back up a rehearsal site
+
+Under **YT News → Overview → Backup and restore**, choose **Place restore hold** before copying the database. Keep the matching private marker with the protected backup, separate from the public site. The hold blocks campaign runs, confirmation rehearsals and test email downloads. Unsubscribe actions remain available.
+
+The [restore procedure](docs/M03-alpha.64-restore.md) explains how to keep a restored copy isolated and verify the recorded attempts and withdrawals. Releasing the hold leaves automatic processing off. Automatic rehearsals require a writable private folder above the web root. An earlier schedule needs explicit administrator authorization.
 
 ## Queue a test confirmation
 
@@ -75,6 +81,7 @@ For a new approved campaign, **Optional failure drill** lets an operator rehears
 - [Audience and queue workload](docs/M03-alpha.60-audience-workload.md)
 - [Subscriber and campaign limits](docs/M03-alpha.62-limits.md)
 - [Queued test confirmations](docs/M03-alpha.63-confirmation-queue.md)
+- [Backup and restore safeguards](docs/M03-alpha.64-restore.md)
 - [Larger audiences in one campaign](docs/M03-alpha.61-single-campaign.md)
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)

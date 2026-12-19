@@ -49,6 +49,13 @@ final class RehearsalBudget
         return hash_equals(self::encode($rows), $record['raw']) ? $rows : null;
     }
 
+    /** Include even expired receipts still on disk when checking a restored backup. */
+    public static function receiptProof($db): ?string
+    {
+        $rows = self::receipts($db, time(), false);
+        return $rows === null ? null : hash('sha256', self::encode($rows));
+    }
+
     private static function campaigns($db, int $now, bool $lock): ?array
     {
         $rows = $db->get_results($db->prepare(
@@ -81,7 +88,7 @@ final class RehearsalBudget
     /** Reserve once per signed preview. Only a byte-identical replay can reuse the receipt. */
     public static function reserveTest($db, int $now, string $session, string $request, string $binding): int
     {
-        if (!Campaigns::validId($request) || !CampaignAudiencePlan::hex($binding)) { return 503; }
+        if (!RestoreGuard::open($db) || !Campaigns::validId($request) || !CampaignAudiencePlan::hex($binding)) { return 503; }
         $all = self::receipts($db, $now, true);
         if ($all === null) { return 503; }
         $rows = [];

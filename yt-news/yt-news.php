@@ -2,7 +2,7 @@
 /**
  * Plugin Name: YT News
  * Description: Newsletter administration for WordPress and YOOtheme. M03 private campaign rehearsals. Sending disabled.
- * Version: 0.1.0-alpha.63
+ * Version: 0.1.0-alpha.64
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -72,6 +72,8 @@ require_once __DIR__ . '/includes/class-campaign-approval-locks.php';
 require_once __DIR__ . '/includes/class-campaign-approval-storage.php';
 require_once __DIR__ . '/includes/class-campaign-approvals.php';
 require_once __DIR__ . '/includes/class-campaign-approval-admin.php';
+require_once __DIR__ . '/includes/class-restore-guard.php';
+require_once __DIR__ . '/includes/class-restore-admin.php';
 require_once __DIR__ . '/includes/class-rehearsal-storage.php';
 require_once __DIR__ . '/includes/class-rehearsal-ledger.php';
 require_once __DIR__ . '/includes/class-rehearsal-recovery.php';
@@ -119,6 +121,7 @@ add_action('plugins_loaded', static function (): void {
         global $wpdb;
         $foundation = new Foundation($wpdb);
         (new Admin($foundation))->register();
+        RestoreAdmin::register();
         NewsletterAdmin::register();
         RecordNameAdmin::register();
         (new CampaignAdmin(new Campaigns($wpdb,$foundation)))->register();

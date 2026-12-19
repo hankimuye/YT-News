@@ -9,10 +9,26 @@ from campaigns import raw
 from rename import newsletters
 from rehearsal import apply, args, forms, journal, prepare, status
 from roundtrip import check, replace_existing
-from worker import WorkerSite, commands, delegated_approval, settings, tick, utc
+from worker import HOOK, WorkerSite, commands, delegated_approval, report, settings, tick, utc
 
 
 STARTS = {'claim', 'interrupt'}
+
+
+def reauthorize(site, cid, hooks):
+    """A pre-marker schedule stays visible but cannot process pending work."""
+    old, before = report(site), journal(site)
+    check(old['enabled'] and not old['healthy'] and tick(site) == old
+          and journal(site) == before and cron_hooks(site) == hooks,
+          'An inherited schedule cannot advance the heartbeat or process a due campaign')
+    enabled = submit(site, settings(site,cid)['enable'])
+    current, renewed = report(site), cron_hooks(site)
+    others = [event for event in hooks if event[0] != HOOK]
+    check(enabled.status == 303 and current['healthy'] and current['enabled']
+          and current['revision'] != old['revision'] and journal(site) == before
+          and len(others) == len(hooks)-1 and sorted(renewed) == sorted(others+[[HOOK,site.now+60,1]]),
+          'Explicit enrollment replaces only the rehearsal event and runs no batch')
+    return renewed
 
 
 def baseline(site, ids):
@@ -204,10 +220,11 @@ def main():
         delegated_approval(site,data)
         site.now = run(site,'echo json_encode(time()+90);')
         prior = baseline(site,ids)
-        frozen = decisions(site), snapshots(site), cron_hooks(site)
+        frozen, hooks = (decisions(site), snapshots(site)), cron_hooks(site)
         replace_existing(site,sys.argv[1])
-        check(site.request('admin',after=VERSION).body == '0.1.0-alpha.63' and journal(site) == prior,
+        check(site.request('admin',after=VERSION).body == '0.1.0-alpha.64' and journal(site) == prior,
               'Upgrade preserves every old event and introduces no interruption')
+        renewed = reauthorize(site,ids['bulk'],hooks)
         fresh = restricted(site,ids,delegate)
         interruption(site,ids,delegate,fresh,'claim')
         interruption(site,ids,delegate,forms(site,ids['bulk']),'interrupt')
@@ -215,9 +232,9 @@ def main():
         stopping(site,ids['overlap'])
         ineligible(site,ids['withdraw'],data)
         revoked(site,ids['zero'],delegate)
-        check((decisions(site),snapshots(site),cron_hooks(site)) == frozen and run(site,r"""
+        check((decisions(site),snapshots(site)) == frozen and cron_hooks(site) == renewed and run(site,r"""
             echo json_encode(get_option(\YTNews\Foundation::STATE)['dispatch_inhibited']===true);
-        """), 'Original approvals, audience snapshots, scheduler and dispatch gate remain intact')
+        """), 'Original approvals, audience snapshots, renewed scheduler and dispatch gate remain intact')
 
 
 if __name__ == '__main__':

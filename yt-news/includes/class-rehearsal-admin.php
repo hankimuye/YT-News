@@ -197,6 +197,9 @@ final class RehearsalAdmin
         echo '<hr><h3>' . esc_html__('Automatic rehearsals across this site', 'yt-news') . '</h3><p>'
             . esc_html__('WP-Cron checks for due batches about once a minute. Site traffic and hosting can delay a check.', 'yt-news') . ' '
             . esc_html__('Due campaigns share a limit of 20 recipient checks per run. No email is sent.', 'yt-news') . '</p>';
+        if (!$report['enabled'] || !$report['healthy']) {
+            echo '<p class="description">' . esc_html__('Enabling this schedule requires a private folder outside the public web root. YT News creates a site marker there to detect restored or copied schedules.', 'yt-news') . '</p>';
+        }
         if ($report['enabled'] && !$report['healthy']) {
             echo '<p><strong>' . esc_html__('Automatic processing needs attention. Check WP-Cron and the permissions of the administrator who enabled it.', 'yt-news') . '</strong></p>';
         }
@@ -267,14 +270,17 @@ final class RehearsalAdmin
             . 'style="max-width:980px;background:white;padding:20px;margin-bottom:16px;border:1px solid #dcdcde;scroll-margin-top:48px">'
             . '<h2 id="yt-news-queue-heading">' . esc_html__('Rehearsal queue', 'yt-news') . '</h2><p>'
             . esc_html__('This simulation never sends email.', 'yt-news') . '</p>';
-        if ($report) {
+        $restoring = RestoreAdmin::warning();
+        if ($report && !$restoring) {
             echo '<p><strong>' . esc_html($report['enabled']
                 ? __('Automatic processing is on for all queued test campaigns on this site.', 'yt-news')
                 : __('Automatic processing is off. Batches run only on request.', 'yt-news')) . '</strong></p>';
         }
         $hold = $this->interruptionNotice($campaign);
         if (is_array($status)) {
-            self::progress($campaign, $status, $hold);
+            self::progress($campaign, $status, $hold, $restoring);
+        } elseif ($restoring) {
+            // No initialization or new work until the restore review succeeds.
         } elseif (!$installed && Access::can(Access::SETUP)) {
             self::form($campaign, 'init', 0, __('Initialize rehearsal queue storage', 'yt-news'));
         } elseif ($installed && $status === null && $approved) {
@@ -289,7 +295,7 @@ final class RehearsalAdmin
         } elseif (!$installed || $status === false) {
             echo '<p>' . esc_html__('Rehearsal queue storage is unavailable.', 'yt-news') . '</p>';
         }
-        if ($report && ($status !== false || $report['enabled'])) { self::schedule($campaign, $report); }
+        if (!$restoring && $report && ($status !== false || $report['enabled'])) { self::schedule($campaign, $report); }
         echo '</section>';
     }
 
@@ -371,7 +377,7 @@ final class RehearsalAdmin
         if (!$stopping) { self::form($campaign, 'stop', $generation, __('Stop rehearsal', 'yt-news')); }
     }
 
-    private static function progress(string $campaign, array $status, string|false|null $hold): void
+    private static function progress(string $campaign, array $status, string|false|null $hold, bool $restoring): void
     {
         if ($status['drill']) { echo '<p><strong>' . esc_html__('Failure drill', 'yt-news') . '</strong></p>'; }
         echo '<p><strong>' . esc_html(self::state($status)) . '</strong> · ' . esc_html__('Approved time', 'yt-news') . ' '
@@ -397,13 +403,15 @@ final class RehearsalAdmin
             echo '<p>' . esc_html__('Next retry eligible from', 'yt-news') . ' ' . esc_html($status['next_retry']) . ' UTC</p>';
         }
         if ($status['recovery_kind'] !== null) {
-            self::recovery($campaign, $status, $hold === $campaign);
+            self::recovery($campaign, $status, !$restoring && $hold === $campaign);
             return;
         }
         if (!in_array($status['state'], ['ready','paused'], true)) { return; }
         $generation = $status['generation'];
         $ready = $status['state'] === 'ready';
-        if (!$status['available']) {
+        if ($restoring) {
+            $hold = false;
+        } elseif (!$status['available']) {
             echo '<p>' . esc_html__('The approval is unavailable. Pending work cannot run.', 'yt-news') . '</p>';
         } elseif ($ready && $status['stale']) {
             echo '<p>' . esc_html__('More than 24 hours have passed. Pause the rehearsal and review it before resuming.', 'yt-news') . '</p>';
@@ -424,7 +432,7 @@ final class RehearsalAdmin
                 self::form($campaign, 'run', $generation, sprintf(__('Simulate next batch (up to %d)', 'yt-news'), $limit), $limit);
             }
             self::form($campaign, 'pause', $generation, __('Pause rehearsal', 'yt-news'));
-        } elseif ($status['available']) {
+        } elseif (!$restoring && $status['available']) {
             self::form($campaign, 'resume', $generation, __('Resume rehearsal', 'yt-news'));
         }
         echo '<a href="' . esc_url(self::url($campaign)) . '">' . esc_html__('Refresh status', 'yt-news') . '</a></div><hr>';

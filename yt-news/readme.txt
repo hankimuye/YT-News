@@ -1,12 +1,40 @@
 === YT News ===
-Version: 0.1.0-alpha.63
+Version: 0.1.0-alpha.64
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M03 · Queued test confirmations
+M03 · Backup and restore
 For isolated testing with synthetic data only. Use WordPress 7.0 and
 YOOtheme Pro 5.0.59. Keep outbound mail disabled.
+
+== Backup and restore ==
+Use YT News > Overview > Backup and restore before taking a backup.
+Place a restore hold and verify that it is active before copying data.
+Keep the site isolated. The hold disables automatic rehearsals and blocks
+campaign attempts, queued confirmations and test email downloads. Visitors
+can still unsubscribe. Save the matching rehearsal-v1.marker from the
+private host directory separately with this held backup. Releasing the
+hold replaces the marker. Keep suppression keys in protected custody.
+
+Automatic rehearsals require a private folder above the public web root.
+The first opt-in creates a small random marker there. The site verifies it
+against a signed database record. A missing counterpart, wrong site or
+damaged record blocks processing. Do not reset the marker to
+override a mismatch. Older schedules need explicit administrator approval.
+
+Before restoring or cloning, disable outbound traffic and set
+YT_NEWS_RESTORE_HOLD to true in wp-config.php outside the restored data.
+Restore the matching held marker and database together in isolation.
+Leave the override on while reconciling all changes
+since the backup. A complete copy including the private marker can look
+identical to the source. Never rely on automatic detection alone.
+
+Only remove this external override on an isolated site with matching held
+records. Verify all attempts, uncertainty, withdrawals and erasures before
+releasing the hold in Overview. Missing evidence means keep the hold.
+Automatic rehearsals stay off until you opt in again under Campaigns.
+A campaign pause or interruption still needs its own review.
 
 == Queue a test confirmation ==
 In YT News > Subscribers, open Consent for a fictional subscriber on a

@@ -304,7 +304,7 @@ final class LocalConsent {
     /** Explicit operator capture of a synthetic visitor intent. No automatic delivery. */
     public function issue_confirmation(string $id,int $list,int $version,bool $ack,bool $queue=false) {
         if(!Access::can(Access::SETUP)||!$this->allowed()||!$ack||is_multisite()||!is_ssl()||wp_parse_url(admin_url(),PHP_URL_SCHEME)!=='https'||!ConfirmationToken::available()){return $this->error('not_ready');}
-        if($queue&&(!Access::can(Access::TEST)||Foundation::retired())){return $this->error('not_ready');}
+        if($queue&&(!Access::can(Access::TEST)||Foundation::retired()||!RestoreGuard::open($this->db))){return $this->error('not_ready');}
         return $this->perform_action('request',$id,$list,$version,true,'',0,'',false,true,null,$queue);
     }
 
@@ -439,7 +439,10 @@ final class LocalConsent {
         if(!Subscribers::valid_id($id)||!in_array($op,['request','confirm','withdraw','withdraw_all','hold'],true)||(in_array($op,['withdraw_all','hold'],true)?$list!==0||$version!==0:$list<1)){return $this->error('not_ready');}
         if($op==='hold'&&(!$ack||!in_array($reason,self::HOLD_REASONS,true))){return $this->error('local_hold_reason');}
         $p=$this->db->suppress_errors(true);$started=false;$done=false;$budget=null;$session=null;
+        $guard=$queue?new SuppressionKeys($this->db):null;
         try{
+            // Keep a newly queued intent on one side of the backup checkpoint.
+            if($guard&&!$guard->acquire()){return $this->error('local_write');}
             $preview=$visitor&&$op==='confirm'&&$review===null;
             if(!$preview&&in_array($op,['request','confirm'],true)){
                 $budget=new RequestBudget($this->db);$admission=$budget->begin($visitor&&$op==='confirm');
@@ -547,10 +550,10 @@ final class LocalConsent {
                     $result=['state'=>'fixture_granted'];
                 }
             }
-            if($queue&&(string)$this->db->get_var('SELECT CONNECTION_ID()')!==$session){return $this->error('local_write');}
+            if($queue&&(!RestoreGuard::open($this->db)||(string)$this->db->get_var('SELECT CONNECTION_ID()')!==$session)){return $this->error('local_write');}
             $done=$this->db->query('COMMIT')!==false;
             if($queue&&(string)$this->db->get_var('SELECT CONNECTION_ID()')!==$session){return $this->error('local_uncertain');}
             return $done?$result:$this->error('local_uncertain');
-        }finally{if($started&&!$done){$this->db->query('ROLLBACK');}if($budget!==null){$budget->release();}$this->db->suppress_errors($p);}
+        }finally{if($started&&!$done){$this->db->query('ROLLBACK');}if($budget!==null){$budget->release();}$guard?->release();$this->db->suppress_errors($p);}
     }
 }

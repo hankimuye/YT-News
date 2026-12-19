@@ -1,9 +1,9 @@
-"""Install alpha.63 while an alpha.58 interruption still holds the site."""
+"""Install alpha.64 while an alpha.58 interruption still holds the site."""
 import sys
 
 from approval import cron_hooks, saved as decisions
 from audience import VERSION, rows as snapshots, run, submit
-from recovery import completion
+from recovery import completion, reauthorize
 from rehearsal import apply, forms, journal, prepare, status
 from roundtrip import check, replace_existing
 from worker import WorkerSite, settings, tick
@@ -25,12 +25,12 @@ def main():
               'Interrupt the first of 22 positions with another campaign due')
         held = status(site, cid)
         before = journal(site)
-        frozen = decisions(site), snapshots(site), cron_hooks(site)
+        frozen, hooks = (decisions(site), snapshots(site)), cron_hooks(site)
         check(held['state'] == 'held' and held['in_progress'] == held['attempts'] == 1
               and held['pending'] == 21 and len(before) == 3, 'Record one attempt before replacement')
 
         replace_existing(site, sys.argv[1])
-        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.63'
+        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.64'
               and status(site, cid) == held and journal(site) == before,
               'Upgrade preserves the complete queue state, deadline and event history')
         tick(site, 119)
@@ -41,6 +41,7 @@ def main():
               and 'run' not in forms(site, other), 'Both campaigns still wait for review at 120 seconds')
         check(submit(site, forms(site, cid)['recover']).status == 303,
               'An administrator can resolve the inherited attempt')
+        renewed = reauthorize(site, other, hooks)
         tick(site)
         paused = status(site, cid)
         check(status(site, other)['simulated'] == 1 and paused['state'] == 'paused'
@@ -48,8 +49,8 @@ def main():
               'Only the other campaign proceeds before explicit resume')
         check(submit(site, forms(site, cid)['resume']).status == 303, 'Resume the remaining positions')
         completion(site, cid)
-        check((decisions(site), snapshots(site), cron_hooks(site)) == frozen,
-              'Approvals, audience records and scheduler remain unchanged')
+        check((decisions(site), snapshots(site)) == frozen and cron_hooks(site) == renewed,
+              'Approvals, audience records and renewed scheduler remain unchanged')
 
 
 if __name__ == '__main__':
