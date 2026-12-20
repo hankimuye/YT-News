@@ -1,12 +1,16 @@
 === YT News ===
-Version: 0.1.0-alpha.66
+Version: 0.1.0-alpha.67
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · WordPress mail capture
+M04 · WordPress and SMTP tests
 For isolated testing with synthetic data only. Use WordPress 7.0 and
 YOOtheme Pro 5.0.59. Keep outbound mail disabled.
+
+The dedicated SMTP adapter is limited to isolated developer tests with
+a fictional sender and a local capture server. There are no SMTP settings
+to enter. The plugin does not change how WordPress sends other mail.
 
 == Campaigns on shared hosting ==
 On a fresh site, manual and automatic campaigns use WordPress storage.

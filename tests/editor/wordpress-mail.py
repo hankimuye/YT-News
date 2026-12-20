@@ -22,7 +22,10 @@ def inspect(result):
     for label, passed in result['checks'].items():
         check(passed is True, label)
 
-    wire = base64.b64decode(result['wire'], validate=True)
+    inspect_message(result, base64.b64decode(result['wire'], validate=True))
+
+
+def inspect_message(result, wire):
     msg = BytesParser(policy=policy.default.clone(raise_on_defect=True)).parsebytes(wire)
     check(len(msg.get_all('To', [])) == 1 and str(msg['To']) == result['to']
           and result['to'].lower().endswith('@example.invalid') and len(msg['To'].addresses) == 1

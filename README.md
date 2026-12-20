@@ -2,9 +2,9 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and campaign rehearsals.
 
-**0.1.0-alpha.66 is for isolated testing.** Use fictional addresses ending in `.invalid` and keep outbound mail disabled. You can approve and queue a rehearsal, run it manually or automatically, pause, resume or stop it. Delivery remains disabled.
+**0.1.0-alpha.67 is for isolated testing.** Use fictional addresses ending in `.invalid` and keep outbound mail disabled. You can approve and queue a rehearsal, run it manually or automatically, pause, resume or stop it. Delivery remains disabled.
 
-The [first M04 check](docs/M04-alpha.66-wordpress-mail.md) runs WordPress mail in a disposable test site. It captures one message in memory. In the plugin, **Preview email → Test in a mail app** still downloads a private `.eml` file.
+M04 now tests [WordPress mail](docs/M04-alpha.66-wordpress-mail.md) and [dedicated SMTP](docs/M04-alpha.67-smtp.md) in isolation. Both tests capture a message locally. There are no SMTP credentials to enter. In the plugin, **Preview email → Test in a mail app** still downloads a private `.eml` file.
 
 YT News supports **5,000 subscribers per site** and **1,000 unique eligible recipients per campaign**. Select up to ten active lists. Someone who qualifies on three lists gets one place. Suppressed and unverified addresses still occupy subscriber records. Erased addresses do not. If more than 1,000 people qualify, choose fewer lists and review again.
 
@@ -90,4 +90,4 @@ For a new approved campaign, **Optional failure drill** lets an operator rehears
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 
-Live WordPress mail, dedicated SMTP and integration with the separate [Forms4YT project](https://github.com/hankimuye/Forms4YT) remain future work. Do not use the older M01 reset and recovery tools on campaign tables.
+Live WordPress and SMTP delivery and integration with the separate [Forms4YT project](https://github.com/hankimuye/Forms4YT) remain future work. Do not use the older M01 reset and recovery tools on campaign tables.

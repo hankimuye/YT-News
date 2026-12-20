@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.66\n"
+"Project-Id-Version: YT News 0.1.0-alpha.67\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-19 00:00+0000\n"
@@ -497,8 +497,8 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.66 — M04 WordPress mail capture"
-msgstr "Ontwikkelversie 0.1.0-alpha.66 — M04 WordPress-mailtest"
+msgid "Development build 0.1.0-alpha.67 — M04 WordPress and SMTP tests"
+msgstr "Ontwikkelversie 0.1.0-alpha.67 — M04 WordPress- en SMTP-tests"
 
 #: includes/class-admin.php:148
 msgid "Email delivery is disabled. Use fictional addresses only. You can download a test email from the newsletter preview."

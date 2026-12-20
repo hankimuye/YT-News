@@ -66,7 +66,7 @@ def main():
         campaign=data['campaign']; lists=data['lists']
         before=webstate(site)
         replace_existing(site,sys.argv[1])
-        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.66','Candidate replacement active')
+        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.67','Candidate replacement active')
         check(run(site,r'echo json_encode(get_option(\YTNews\CampaignAudience::STATE,false));') is False,'No automatic snapshot initialization')
         initialization=Document(screen(site,campaign).body).forms['yt-news-init-audience']
         check(submit(site,dict(initialization,_wpnonce='invalid')).status==403,'Initialization nonce rejected')
