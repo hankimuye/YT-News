@@ -144,8 +144,8 @@ final class Admin
         $readiness = $this->foundation->readiness();
         echo '<div class="wrap"><h1>YT News</h1>';
         $this->notice();
-        echo '<p>' . esc_html__('Development build 0.1.0-alpha.65 — M03 campaign rehearsals', 'yt-news') . '</p>';
-        echo '<div class="notice notice-info inline"><p>' . esc_html__('Email delivery is disabled. The rehearsal queue uses test recipients only. There is no mailer or public subscription endpoint.', 'yt-news') . '</p></div>';
+        echo '<p>' . esc_html__('Development build 0.1.0-alpha.66 — M04 WordPress mail capture', 'yt-news') . '</p>';
+        echo '<div class="notice notice-info inline"><p>' . esc_html__('Email delivery is disabled. Use fictional addresses only. You can download a test email from the newsletter preview.', 'yt-news') . '</p></div>';
         echo '<div style="max-width:1100px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:20px 0">';
         $areas=[
             [Access::PREPARE,'yt-news-campaigns',__('Campaigns','yt-news'),__('Review saved newsletters and prepare private campaign drafts.','yt-news'),__('Open campaigns','yt-news')],

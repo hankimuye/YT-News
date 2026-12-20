@@ -25,7 +25,7 @@ Use trusted plugin archives. Python assertions must be enabled. The isolated PHP
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.65.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.66.zip
 SINGLE_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.60.zip
 LOAD_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.59.zip
 WORKER_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.58.zip
@@ -51,6 +51,7 @@ EARLIER=/absolute/path/to/YT_News_0.1.0-alpha.43.zip
 "$YT_NEWS_PHP" tests/editor/text.php
 "$YT_NEWS_PHP" tests/editor/render.php
 "$YT_NEWS_PHP" tests/editor/test-message.php
+python3 tests/editor/wordpress-mail.py "$ZIP"
 python3 tests/editor/test-capture.py "$ZIP" "$CAPTURE_PRIOR"
 python3 tests/editor/capture-worker.py "$ZIP"
 "$YT_NEWS_PHP" tests/editor/confirmation-message.php
@@ -97,7 +98,7 @@ python3 tests/editor/single-campaign.py "$ZIP" "$SINGLE_PRIOR"
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 86 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.65 first and alpha.64 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.66 first and alpha.65 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
 
 ## Interpretation
 
@@ -132,6 +133,10 @@ The desktop run adds a new Image element, picks an existing local image via the 
 Run `python3 tests/editor/rename-browser.py "$ZIP"` with the same environment. The rename check uses the plugin screens in a minimal shell with WordPress admin styles, desktop Chromium and touch WebKit at 390 × 844. The handler must return a local 303 after a save. The harness follows the verified location through an intercepted page refresh to keep the browser offline. The test reloads each screen to verify the saved name.
 
 Run `python3 tests/editor/queue-browser.py "$ZIP"` to follow a second-page queue shortcut, refresh status, rename the campaign from its review screen and return to the same list row on each browser. This reuses the isolated admin shell and request interception from the rename test.
+
+## WordPress mail capture
+
+Run `python3 tests/editor/wordpress-mail.py "$ZIP"` on the isolated installation described above. Its PHP fixture calls WordPress `wp_mail()` with a test mailer that captures the MIME bytes in memory. The test guard rejects all other mailers. Native mail and network functions stay disabled. The 31 checks include a nested ordinary message, changes by other filters, uncertain outcomes and a byte comparison with the saved preview.
 
 ## Offline test email
 

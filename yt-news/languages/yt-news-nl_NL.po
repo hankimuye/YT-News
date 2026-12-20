@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.65\n"
+"Project-Id-Version: YT News 0.1.0-alpha.66\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-19 00:00+0000\n"
@@ -497,12 +497,12 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.65 — M03 campaign rehearsals"
-msgstr "Ontwikkelversie 0.1.0-alpha.65 — M03 testcampagnes"
+msgid "Development build 0.1.0-alpha.66 — M04 WordPress mail capture"
+msgstr "Ontwikkelversie 0.1.0-alpha.66 — M04 WordPress-mailtest"
 
 #: includes/class-admin.php:148
-msgid "Email delivery is disabled. The rehearsal queue uses test recipients only. There is no mailer or public subscription endpoint."
-msgstr "E-mailverzending is uitgeschakeld. De wachtrij voor testcampagnes bevat alleen testontvangers. Er is geen verzendfunctie of openbaar aanmeldpunt."
+msgid "Email delivery is disabled. Use fictional addresses only. You can download a test email from the newsletter preview."
+msgstr "E-mailverzending is uitgeschakeld. Gebruik alleen fictieve adressen. Je kunt vanuit het nieuwsbriefvoorbeeld een testmail downloaden."
 
 #: includes/class-admin.php:151 includes/class-campaign-admin.php:35 includes/class-campaign-admin.php:117
 msgid "Campaigns"

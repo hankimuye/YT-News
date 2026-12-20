@@ -1,10 +1,10 @@
 === YT News ===
-Version: 0.1.0-alpha.65
+Version: 0.1.0-alpha.66
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M03 · Campaign rehearsals
+M04 · WordPress mail capture
 For isolated testing with synthetic data only. Use WordPress 7.0 and
 YOOtheme Pro 5.0.59. Keep outbound mail disabled.
 

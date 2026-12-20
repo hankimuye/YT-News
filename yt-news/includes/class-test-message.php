@@ -29,21 +29,28 @@ final class TestMessage
         return implode("\r\n ", $words);
     }
 
-    public static function build(EmailArtifact $artifact, string $mailbox, string $request, int $timestamp): string
+    public static function valid(EmailArtifact $artifact, string $mailbox, string $request, int $timestamp): bool
     {
         $p = $artifact->profile;
         if (!self::validMailbox($mailbox) || $timestamp < 1 || $timestamp > 253402300799
             || !preg_match('/\A[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\z/', $request)
             || NewsletterProfile::issue($p) !== '') {
-            return '';
+            return false;
         }
         foreach (EmailArtifact::MARKERS as $marker) {
             if (substr_count($artifact->html, 'href="' . $marker . '"') !== 1
                 || substr_count($artifact->text, '(' . $marker . ')') !== 1) {
-                return '';
+                return false;
             }
         }
 
+        return true;
+    }
+
+    public static function build(EmailArtifact $artifact, string $mailbox, string $request, int $timestamp): string
+    {
+        if (!self::valid($artifact, $mailbox, $request, $timestamp)) { return ''; }
+        $p = $artifact->profile;
         // The separator contains characters outside the base64 alphabet of both bodies.
         $boundary = '=_yt_news_' . $request;
         $message = implode("\r\n", [
