@@ -1,16 +1,23 @@
 === YT News ===
-Version: 0.1.0-alpha.67
+Version: 0.1.0-alpha.68
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · WordPress and SMTP tests
+M04 · Delivery settings
 For isolated testing with synthetic data only. Use WordPress 7.0 and
 YOOtheme Pro 5.0.59. Keep outbound mail disabled.
 
-The dedicated SMTP adapter is limited to isolated developer tests with
-a fictional sender and a local capture server. There are no SMTP settings
-to enter. The plugin does not change how WordPress sends other mail.
+== Delivery settings ==
+In YT News > Settings, choose the default for new campaigns. Existing
+campaigns keep their saved choice. WordPress mail needs no SMTP key.
+
+Dedicated SMTP is for isolated tests only. Use fictional credentials.
+The host is fixed to smtp.example.invalid. The server must provide
+YT_NEWS_SMTP_KEY as a separate base64-encoded random 32-byte key.
+The username and password are encrypted together. To keep them, leave
+both fields empty. Re-enter both to change the port. Removing the login
+selects WordPress mail for new drafts. Saving never opens a connection.
 
 == Campaigns on shared hosting ==
 On a fresh site, manual and automatic campaigns use WordPress storage.

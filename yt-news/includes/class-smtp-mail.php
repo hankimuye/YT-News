@@ -9,13 +9,15 @@ if (!defined('ABSPATH')) { exit; }
 /** One isolated test submission. No site action supplies a connection or credentials. */
 final class SmtpMail
 {
+    public const HOST = 'smtp.example.invalid';
+
     /** The only authorized destination in this build is the offline fixture. */
     public static function test(
         EmailArtifact $mail, string $to, string $id, int $issued, string $host, int $port,
         string $username, #[\SensitiveParameter] string $password, \Closure $connect
     ): array {
         $blocked = ['status'=>'blocked', 'stage'=>'configuration'];
-        if ($host !== 'smtp.example.invalid' || !in_array($port, [465, 587], true)
+        if ($host !== self::HOST || !in_array($port, [465, 587], true)
             || $username === '' || $password === '' || preg_match('/[\r\n\x00]/', $username . $password)
             || !extension_loaded('openssl') || !TestMessage::valid($mail, $to, $id, $issued)) {
             return $blocked;

@@ -162,7 +162,10 @@ final class CampaignAdmin
             wp_nonce_field(self::nonce($request,$a->draft,$a->revision,$a->digest),'_wpnonce',false);
             echo '<p><label for="yt-campaign-route">'.esc_html__('Intended delivery route','yt-news').'</label> <select name="route" id="yt-campaign-route" required>'
                 .'<option value="">'.esc_html__('Choose a route','yt-news').'</option>';
-            foreach(['wordpress','smtp'] as $route){echo '<option value="'.$route.'">'.esc_html(self::route($route)).'</option>';}
+            $default = DeliverySettings::campaignDefault();
+            foreach(['wordpress','smtp'] as $route){
+                echo '<option value="'.$route.'"'.selected($default,$route,false).'>'.esc_html(self::route($route)).'</option>';
+            }
             echo '</select></p><p>'.esc_html__('The route choice is only a proposal. No transport is enabled.','yt-news').'</p>'
                 .'<button class="button button-primary">'.esc_html__('Create private campaign draft','yt-news').'</button></form></div>';
             return;

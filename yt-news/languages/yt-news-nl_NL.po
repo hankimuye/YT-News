@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.67\n"
+"Project-Id-Version: YT News 0.1.0-alpha.68\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
-"PO-Revision-Date: 2026-12-19 00:00+0000\n"
+"PO-Revision-Date: 2026-12-21 00:00+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -497,8 +497,8 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.67 — M04 WordPress and SMTP tests"
-msgstr "Ontwikkelversie 0.1.0-alpha.67 — M04 WordPress- en SMTP-tests"
+msgid "Development build 0.1.0-alpha.68 — M04 delivery settings"
+msgstr "Ontwikkelversie 0.1.0-alpha.68 — M04 verzendinstellingen"
 
 #: includes/class-admin.php:148
 msgid "Email delivery is disabled. Use fictional addresses only. You can download a test email from the newsletter preview."
@@ -589,8 +589,8 @@ msgid "Settings"
 msgstr "Instellingen"
 
 #: includes/class-admin.php:158
-msgid "Configure subscriber contact, retention review and expiry housekeeping."
-msgstr "Stel in hoe abonnees contact opnemen, wanneer je bewaartermijnen beoordeelt en hoe je verlopen gegevens opschoont."
+msgid "Choose delivery defaults and manage subscriber contact, retention and expiry."
+msgstr "Kies de standaardverzendmethode en beheer contactgegevens, bewaartermijnen en het opschonen van verlopen gegevens."
 
 #: includes/class-admin.php:158
 msgid "Open settings"
@@ -5087,3 +5087,91 @@ msgstr "Bewaar het bijbehorende privébestand apart bij deze back-up. Bij het op
 #: includes/class-restore-admin.php:88
 msgid "The optional backup hold needs private storage on this host. You can still run manual and automatic rehearsals."
 msgstr "Voor de optionele herstelblokkade is privéopslag op deze server nodig. Je kunt testcampagnes wel handmatig en automatisch uitvoeren."
+
+#: includes/class-delivery-settings.php:127
+msgid "Email delivery"
+msgstr "E-mailverzending"
+
+#: includes/class-delivery-settings.php:129
+msgid "Delivery settings are locked during a restore hold."
+msgstr "Tijdens een herstelblokkade kun je de verzendinstellingen niet wijzigen."
+
+#: includes/class-delivery-settings.php:133
+msgid "Delivery settings saved. Sending remains disabled."
+msgstr "Verzendinstellingen opgeslagen. Verzending blijft uitgeschakeld."
+
+#: includes/class-delivery-settings.php:134
+msgid "SMTP login removed. New campaigns default to WordPress mail."
+msgstr "SMTP-inloggegevens verwijderd. Nieuwe campagnes gebruiken standaard WordPress-mail."
+
+#: includes/class-delivery-settings.php:135
+msgid "SMTP login protected with the new key."
+msgstr "De SMTP-inloggegevens zijn met de nieuwe sleutel versleuteld."
+
+#: includes/class-delivery-settings.php:136
+msgid "Check the delivery method. To set up SMTP or change the port, enter both login fields."
+msgstr "Controleer de verzendmethode. Vul beide inlogvelden in om SMTP in te stellen of de poort te wijzigen."
+
+#: includes/class-delivery-settings.php:137
+msgid "Settings changed in another window. Review the current values and try again."
+msgstr "De instellingen zijn in een ander venster gewijzigd. Controleer de huidige waarden en probeer het opnieuw."
+
+#: includes/class-delivery-settings.php:138
+msgid "Settings could not be saved. Check the SMTP key and site storage."
+msgstr "De instellingen konden niet worden opgeslagen. Controleer de SMTP-sleutel en de opslag van de website."
+
+#: includes/class-delivery-settings.php:152
+msgid "Default for new campaigns"
+msgstr "Standaard voor nieuwe campagnes"
+
+#: includes/class-delivery-settings.php:156
+msgid "Existing campaigns keep their own choice. Sending is disabled. Saving makes no connection."
+msgstr "Bestaande campagnes behouden hun verzendmethode. Verzending is uitgeschakeld. Bij het opslaan wordt geen verbinding gemaakt."
+
+#: includes/class-delivery-settings.php:158
+msgid "SMTP test settings"
+msgstr "SMTP-testinstellingen"
+
+#: includes/class-delivery-settings.php:159
+msgid "Use fictional credentials only. The test server is %s."
+msgstr "Gebruik alleen fictieve inloggegevens. De testserver is %s."
+
+#: includes/class-delivery-settings.php:160
+msgid "Connection"
+msgstr "Verbinding"
+
+#: includes/class-delivery-settings.php:164
+msgid "SMTP requires OpenSSL and a separate YT_NEWS_SMTP_KEY in the server configuration. WordPress mail needs no SMTP key."
+msgstr "Voor SMTP zijn OpenSSL en een aparte YT_NEWS_SMTP_KEY in de serverconfiguratie nodig. Voor WordPress-mail heb je geen SMTP-sleutel nodig."
+
+#: includes/class-delivery-settings.php:166
+msgid "SMTP username"
+msgstr "SMTP-gebruikersnaam"
+
+#: includes/class-delivery-settings.php:168
+msgid "SMTP password"
+msgstr "SMTP-wachtwoord"
+
+#: includes/class-delivery-settings.php:173
+msgid "Login saved. Leave both fields blank to keep it. Changing ports requires a new login."
+msgstr "Inloggegevens opgeslagen. Laat beide velden leeg om ze te behouden. Vul beide velden opnieuw in als je de poort wijzigt."
+
+#: includes/class-delivery-settings.php:174
+msgid "The saved login still uses the previous key. Update its protection below."
+msgstr "De opgeslagen inloggegevens zijn nog met de vorige sleutel versleuteld. Werk de beveiliging hieronder bij."
+
+#: includes/class-delivery-settings.php:175
+msgid "The saved login cannot be opened. Restore its key, replace the login or remove it."
+msgstr "De opgeslagen inloggegevens kunnen niet worden ontsleuteld. Herstel de sleutel of vervang of verwijder de inloggegevens."
+
+#: includes/class-delivery-settings.php:180
+msgid "Save delivery settings"
+msgstr "Verzendinstellingen opslaan"
+
+#: includes/class-delivery-settings.php:184
+msgid "Protect login with new key"
+msgstr "Inloggegevens met de nieuwe sleutel versleutelen"
+
+#: includes/class-delivery-settings.php:190
+msgid "Remove SMTP login and use WordPress mail"
+msgstr "SMTP-inloggegevens verwijderen en WordPress-mail gebruiken"

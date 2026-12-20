@@ -65,6 +65,7 @@ final class VisitorContact {
         $id=self::selection();$url=$id!==null?self::page_url($id):null;
         $result=isset($_GET['contact_result'])&&is_string($_GET['contact_result'])?sanitize_key(wp_unslash($_GET['contact_result'])):'';
         echo '<div class="wrap"><h1>'.esc_html__('YT News settings','yt-news').'</h1>';
+        DeliverySettings::panel();
         if($result==='saved'){echo '<div class="notice notice-success"><p>'.esc_html__('Contact page setting saved.','yt-news').'</p></div>';}
         elseif(in_array($result,['invalid','failed'],true)){echo '<div class="notice notice-error"><p>'.esc_html__('Setting not saved. Choose a published, public page on this HTTPS website.','yt-news').'</p></div>';}
         echo '<section style="max-width:760px;background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin-top:16px"><h2 style="margin-top:0">'.esc_html__('Subscriber help and contact','yt-news').'</h2><p>'.esc_html__('Choose an existing contact page with instructions for people who need help subscribing or unsubscribing, including when a link no longer works.','yt-news').'</p>';

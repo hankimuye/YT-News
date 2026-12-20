@@ -11,6 +11,7 @@ final class Access
     const PREPARE='yt_news_prepare_campaigns';
     const CONTROL='yt_news_control_campaigns';
     const OPERATE='yt_news_operate_delivery';
+    const SECRETS='yt_news_manage_transport_secrets';
     const SETUP='yt_news_setup_site';
     const CONSENT='yt_news_review_consent';
     const PRIVACY='yt_news_manage_privacy';
@@ -25,7 +26,7 @@ final class Access
 
     /** Return primitive requirements. WordPress checks the returned capabilities. */
     public static function map(array $caps,string $cap,int $user_id,array $args): array {
-        if(!in_array($cap,[self::NEWSLETTERS,self::TEST,self::PREPARE,self::CONTROL,self::OPERATE,self::SETUP,self::CONSENT,self::PRIVACY,self::ACTIVITY,self::AUDIENCE,self::OVERVIEW,self::STATUS],true)){return $caps;}
+        if(!in_array($cap,[self::NEWSLETTERS,self::TEST,self::PREPARE,self::CONTROL,self::OPERATE,self::SECRETS,self::SETUP,self::CONSENT,self::PRIVACY,self::ACTIVITY,self::AUDIENCE,self::OVERVIEW,self::STATUS],true)){return $caps;}
         if($user_id<1||is_multisite()){return ['do_not_allow'];}
         if($cap===self::NEWSLETTERS||$cap===self::TEST){
             if(user_can($user_id,'manage_options')){return ['read','manage_options','edit_theme_options'];}
@@ -39,6 +40,11 @@ final class Access
         }
         if($cap===self::OPERATE){
             return user_can($user_id,'manage_options')?['read','manage_options']:['read',self::PREPARE,self::CONTROL,self::OPERATE];
+        }
+        if($cap===self::SECRETS){
+            $user=get_userdata($user_id);
+            return $user && in_array('administrator',$user->roles,true)
+                ? ['manage_options'] : ['manage_options',self::SECRETS];
         }
         if($cap===self::SETUP){return ['manage_options'];}
         if($cap===self::AUDIENCE){return ['read',self::AUDIENCE];}
@@ -58,6 +64,6 @@ final class Access
     }
 
     public static function can(string $cap): bool {
-        return in_array($cap,[self::NEWSLETTERS,self::TEST,self::PREPARE,self::CONTROL,self::OPERATE,self::SETUP,self::CONSENT,self::PRIVACY,self::ACTIVITY,self::AUDIENCE,self::OVERVIEW,self::STATUS],true)&&current_user_can($cap);
+        return in_array($cap,[self::NEWSLETTERS,self::TEST,self::PREPARE,self::CONTROL,self::OPERATE,self::SECRETS,self::SETUP,self::CONSENT,self::PRIVACY,self::ACTIVITY,self::AUDIENCE,self::OVERVIEW,self::STATUS],true)&&current_user_can($cap);
     }
 }

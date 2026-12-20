@@ -1,0 +1,194 @@
+<?php
+declare(strict_types=1);
+namespace YTNews;
+
+if (!defined('ABSPATH')) { exit; }
+
+/** Site-local defaults for new drafts. Saving never starts a connection or changes a campaign. */
+final class DeliverySettings
+{
+    private const OPTION = 'yt_news_delivery_v1';
+    private const ACTION = 'yt_news_save_delivery';
+
+    public static function register(): void
+    {
+        add_action('admin_post_' . self::ACTION, [self::class, 'save']);
+    }
+
+    private static function allowed(): bool
+    {
+        return is_ssl() && !Foundation::retired() && Access::can(Access::SETUP) && Access::can(Access::SECRETS);
+    }
+
+    public static function campaignDefault(): string
+    {
+        $route = get_option(self::OPTION, ['route'=>'wordpress'])['route'] ?? '';
+        return in_array($route, ['wordpress','smtp'], true) ? $route : '';
+    }
+
+    private static function current(): array
+    {
+        $value = get_option(self::OPTION, []);
+        return [
+            'route'=>self::campaignDefault(),
+            'smtp'=>is_array($value['smtp'] ?? null) ? $value['smtp'] : [],
+            'revision'=>hash('sha256', serialize($value)),
+        ];
+    }
+
+    private static function nonce(string $operation, string $revision): string
+    {
+        return implode('|', [self::ACTION, get_current_blog_id(), get_current_user_id(), $operation, $revision]);
+    }
+
+    private static function finish(string $result): never
+    {
+        $url = admin_url('admin.php?page=yt-news-settings');
+        wp_safe_redirect(add_query_arg('delivery_result', $result, $url) . '#yt-news-delivery-settings', 303);
+        exit;
+    }
+
+    public static function save(): never
+    {
+        global $wpdb;
+        NewsletterPreview::headers();
+        $operation = $_POST['operation'] ?? null;
+        $revision = $_POST['revision'] ?? null;
+        $nonce = $_POST['_wpnonce'] ?? null;
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || ($_POST['action'] ?? null) !== self::ACTION
+            || !self::allowed() || !in_array($operation, ['save','remove','rotate'], true)
+            || !CampaignAudiencePlan::hex($revision) || !is_string($nonce)
+            || !wp_verify_nonce($nonce, self::nonce($operation, $revision))) {
+            wp_die(esc_html__('Permission denied.', 'yt-news'), '', ['response'=>403]);
+            exit;
+        }
+        $fields = ['action','operation','revision','_wpnonce'];
+        if ($operation === 'save') { $fields = array_merge($fields, ['route','port','username','password']); }
+        if (array_diff(array_keys($_POST), $fields) || array_filter($_POST, 'is_array')) { self::finish('invalid'); }
+        if (!RestoreGuard::open($wpdb)) { self::finish('unavailable'); }
+        $current = self::current();
+        if (!hash_equals($current['revision'], $revision)) { self::finish('stale'); }
+
+        $profile = $current['smtp'];
+        $route = $current['route'];
+        if ($operation === 'remove') {
+            if (!$profile) { self::finish('stale'); }
+            $profile = [];
+            $route = 'wordpress';
+            $result = 'removed';
+        } elseif ($operation === 'rotate') {
+            $profile = SmtpCredentials::rotate($profile);
+            if (!$profile) { self::finish('unavailable'); }
+            $result = 'rotated';
+        } else {
+            $route = $_POST['route'] ?? '';
+            $port = $_POST['port'] ?? '';
+            $username = wp_unslash($_POST['username'] ?? '');
+            $password = wp_unslash($_POST['password'] ?? '');
+            if (!in_array($route, ['wordpress','smtp'], true) || !in_array($port, ['587','465'], true)) {
+                self::finish('invalid');
+            }
+            if ($username !== '' || $password !== '') {
+                if (!SmtpCredentials::available()) { self::finish('unavailable'); }
+                $profile = SmtpCredentials::seal((int)$port, $username, $password);
+                if (!$profile) { self::finish('invalid'); }
+            } elseif ($profile && (int)$port !== ($profile['port'] ?? null)) {
+                self::finish('invalid');
+            }
+            if ($route === 'smtp' && SmtpCredentials::state($profile) !== 'saved') {
+                self::finish($profile ? 'unavailable' : 'invalid');
+            }
+            $result = 'saved';
+        }
+
+        // A single option write replaces the selection and encrypted login together.
+        $next = ['route'=>$route, 'smtp'=>$profile, 'revision'=>wp_generate_uuid4()];
+        if (!update_option(self::OPTION, $next, false) || get_option(self::OPTION) !== $next) {
+            self::finish('unavailable');
+        }
+        self::finish($result);
+    }
+
+    private static function form(string $operation, string $revision): void
+    {
+        $suffix = $operation === 'save' ? '' : '-' . $operation;
+        echo '<form method="post" id="yt-news-delivery' . $suffix . '" action="' . esc_url(admin_url('admin-post.php')) . '">';
+        foreach (['action'=>self::ACTION,'operation'=>$operation,'revision'=>$revision] as $name=>$value) {
+            echo '<input type="hidden" name="' . $name . '" value="' . esc_attr($value) . '">';
+        }
+        wp_nonce_field(self::nonce($operation, $revision), '_wpnonce', false);
+    }
+
+    public static function panel(): void
+    {
+        global $wpdb;
+        if (!self::allowed()) { return; }
+        echo '<section id="yt-news-delivery-settings" style="max-width:760px;background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin-top:16px">'
+            . '<h2 style="margin-top:0">' . esc_html__('Email delivery', 'yt-news') . '</h2>';
+        if (!RestoreGuard::open($wpdb)) {
+            echo '<p>' . esc_html__('Delivery settings are locked during a restore hold.', 'yt-news') . '</p></section>';
+            return;
+        }
+        $notices = [
+            'saved'=>__('Delivery settings saved. Sending remains disabled.', 'yt-news'),
+            'removed'=>__('SMTP login removed. New campaigns default to WordPress mail.', 'yt-news'),
+            'rotated'=>__('SMTP login protected with the new key.', 'yt-news'),
+            'invalid'=>__('Check the delivery method. To set up SMTP or change the port, enter both login fields.', 'yt-news'),
+            'stale'=>__('Settings changed in another window. Review the current values and try again.', 'yt-news'),
+            'unavailable'=>__('Settings could not be saved. Check the SMTP key and site storage.', 'yt-news'),
+        ];
+        $result = $_GET['delivery_result'] ?? '';
+        if (is_string($result) && isset($notices[$result])) {
+            $type = in_array($result, ['saved','removed','rotated'], true) ? 'success' : 'error';
+            echo '<div class="notice notice-' . $type . ' inline"><p>' . esc_html($notices[$result]) . '</p></div>';
+        }
+
+        $current = self::current();
+        $profile = $current['smtp'];
+        $state = SmtpCredentials::state($profile);
+        $available = SmtpCredentials::available();
+        $port = $profile['port'] ?? 587;
+        self::form('save', $current['revision']);
+        echo '<p><label for="yt-news-route"><strong>' . esc_html__('Default for new campaigns', 'yt-news') . '</strong></label> '
+            . '<select id="yt-news-route" name="route"><option value="wordpress"' . selected($current['route'],'wordpress',false) . '>'
+            . esc_html__('WordPress mail', 'yt-news') . '</option><option value="smtp"' . selected($current['route'],'smtp',false)
+            . '>' . esc_html__('Dedicated SMTP', 'yt-news') . '</option></select></p>'
+            . '<p>' . esc_html__('Existing campaigns keep their own choice. Sending is disabled. Saving makes no connection.', 'yt-news') . '</p>';
+        echo '<details' . ($current['route'] === 'smtp' || $profile ? ' open' : '') . '><summary style="cursor:pointer">'
+            . esc_html__('SMTP test settings', 'yt-news') . '</summary><p>'
+            . sprintf(esc_html__('Use fictional credentials only. The test server is %s.', 'yt-news'), '<code>' . SmtpMail::HOST . '</code>') . '</p>'
+            . '<p><label for="yt-news-smtp-port">' . esc_html__('Connection', 'yt-news') . '</label> <select id="yt-news-smtp-port" name="port">'
+            . '<option value="587"' . selected($port,587,false) . '>STARTTLS (587)</option>'
+            . '<option value="465"' . selected($port,465,false) . '>TLS (465)</option></select></p>';
+        if (!$available) {
+            echo '<p>' . esc_html__('SMTP requires OpenSSL and a separate YT_NEWS_SMTP_KEY in the server configuration. WordPress mail needs no SMTP key.', 'yt-news') . '</p>';
+        } else {
+            echo '<p><label for="yt-news-smtp-user">' . esc_html__('SMTP username', 'yt-news') . '</label><br>'
+                . '<input type="text" class="regular-text" style="max-width:100%" id="yt-news-smtp-user" name="username" maxlength="254" autocomplete="off"></p>'
+                . '<p><label for="yt-news-smtp-password">' . esc_html__('SMTP password', 'yt-news') . '</label><br>'
+                . '<input type="password" class="regular-text" style="max-width:100%" id="yt-news-smtp-password" name="password" maxlength="1024" autocomplete="new-password"></p>';
+        }
+        if ($profile) {
+            $hint = match ($state) {
+                'saved'=>__('Login saved. Leave both fields blank to keep it. Changing ports requires a new login.', 'yt-news'),
+                'rotate'=>__('The saved login still uses the previous key. Update its protection below.', 'yt-news'),
+                default=>__('The saved login cannot be opened. Restore its key, replace the login or remove it.', 'yt-news'),
+            };
+            echo '<p class="description">' . esc_html($hint) . '</p>';
+        }
+        echo '</details>';
+        echo '<p><button class="button button-primary">' . esc_html__('Save delivery settings', 'yt-news') . '</button></p>';
+        echo '</form>';
+        if ($state === 'rotate') {
+            self::form('rotate', $current['revision']);
+            echo '<p><button class="button">' . esc_html__('Protect login with new key', 'yt-news') . '</button></p>';
+            echo '</form>';
+        }
+        if ($profile) {
+            self::form('remove', $current['revision']);
+            echo '<button type="submit" class="button-link-delete">'
+                . esc_html__('Remove SMTP login and use WordPress mail', 'yt-news') . '</button></form>';
+        }
+        echo '</section>';
+    }
+}
