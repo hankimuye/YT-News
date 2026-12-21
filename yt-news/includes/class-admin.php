@@ -144,8 +144,8 @@ final class Admin
         $readiness = $this->foundation->readiness();
         echo '<div class="wrap"><h1>YT News</h1>';
         $this->notice();
-        echo '<p>' . esc_html__('Development build 0.1.0-alpha.76 — M04 WordPress email preview', 'yt-news') . '</p>';
-        echo '<div class="notice notice-info inline"><p>' . esc_html__('Email delivery is disabled. Use fictional addresses only. You can download a test email from the newsletter preview.', 'yt-news') . '</p></div>';
+        echo '<p>' . esc_html__('Development build 0.1.0-alpha.77 — M04 one-time WordPress test', 'yt-news') . '</p>';
+        echo '<div class="notice notice-info inline"><p>' . esc_html__('Campaigns and confirmations cannot send email. In Settings, an administrator can review and send one WordPress test email.', 'yt-news') . '</p></div>';
         echo '<div style="max-width:1100px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:20px 0">';
         $areas=[
             [Access::PREPARE,'yt-news-campaigns',__('Campaigns','yt-news'),__('Review saved newsletters and prepare private campaign drafts.','yt-news'),__('Open campaigns','yt-news')],
@@ -167,7 +167,7 @@ final class Admin
         if(!$readiness['ready']){
             echo '<div class="notice notice-warning inline"><p>'.esc_html($setup?__('Mailing-list storage is not ready. Open Installation details below to review the setup.','yt-news'):__('Mailing-list storage is not ready. Contact your site administrator.','yt-news')).'</p></div>';
         }elseif(!$setup){
-            echo '<p>'.esc_html__('Mailing-list storage is ready. Email delivery remains disabled.','yt-news').'</p>';
+            echo '<p>'.esc_html__('Mailing-list storage is ready. Campaign delivery remains disabled.','yt-news').'</p>';
         }
         if($setup){
         if ($readiness['ready']) { RestoreAdmin::panel(); }

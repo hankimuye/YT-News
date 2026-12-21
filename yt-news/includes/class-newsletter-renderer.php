@@ -49,19 +49,20 @@ final class NewsletterRenderer
     }
 
     /** Only the built-in Settings sample can use a temporary sender address. */
-    public static function sample(?string $sender = null, ?string $from = null): ?EmailArtifact
+    public static function sample(?string $sender = null, ?string $from = null, bool $trial = false): ?EmailArtifact
     {
         if (($sender === null) !== ($from === null)
             || ($from !== null && !NewsletterProfile::previewAddress($from))) { return null; }
-        $profile = NewsletterProfile::defaults(__('This week in the garden', 'yt-news'), get_locale());
+        $subject = __('This week in the garden', 'yt-news');
+        $profile = NewsletterProfile::defaults($trial ? '[YT News test] ' . $subject : $subject, get_locale());
         if ($sender !== null) { $profile['sender'] = $sender; }
         return self::compose([
             'id'=>1, 'revision'=>1, 'theme'=>'5.0.59', 'layout'=>NewsletterLayout::sample('5.0.59'),
             'profile'=>$profile,
-        ], [], $from)['artifact'];
+        ], [], $from, $trial)['artifact'];
     }
 
-    private static function compose(array $record, array $images, ?string $sampleAddress): array
+    private static function compose(array $record, array $images, ?string $sampleAddress, bool $trial = false): array
     {
         $p = $record['profile'] ?? null;
         $version = $record['theme'] ?? null;
@@ -110,6 +111,11 @@ final class NewsletterRenderer
         }
 
         $footer = self::footer($p['lang']);
+        if ($trial) {
+            $footer['notice'] = $p['lang'] === 'nl'
+                ? 'Eenmalige testmail. Je bent nergens voor aangemeld. De afmeldlinks zijn inactief.'
+                : 'One-time test email. You have not been subscribed. The unsubscribe links are inactive.';
+        }
         try {
             $html = EmailHtml::render($sections, $p, $footer);
             $text = EmailText::render($sections, $p, $footer);

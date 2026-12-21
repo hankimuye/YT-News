@@ -110,25 +110,34 @@ final class DeliveryTest
         $route = $settings['route'];
         $binding = hash('sha256', $binding . '|' . $route . ($capture ? '|capture' : '|local'));
         $success = 'test_' . $route;
-        // Commit first. Even if the process stops immediately after capture, no replay can send again.
-        $initial = $capture ? 'test_uncertain' : $success;
-        $claim = self::transaction(static fn($db, $session) =>
-            RehearsalBudget::reserveTest($db, time(), $session, $request, $binding, $initial));
-        if (is_string($claim)) { return $claim; }
-        if ($claim !== 200) { return self::failure($claim); }
-        if (!$capture) { return $success; }
-
-        try {
+        if (!$capture) {
+            $claim = self::transaction(static fn($db, $session) =>
+                RehearsalBudget::reserveTest($db, time(), $session, $request, $binding, $success));
+            return is_string($claim) ? $claim : ($claim === 200 ? $success : self::failure($claim));
+        }
+        return self::once($request, $binding, static function () use (
+            $capture, $settings, $mail, $to, $request, $issued, $route, $success
+        ): string {
             $reply = $capture($settings, $mail, $to, $request, $issued);
             $status = $reply['status'] ?? '';
             if (($route === 'wordpress' && $status === 'captured')
                 || ($route === 'smtp' && $status === 'accepted' && ($reply['stage'] ?? '') === 'final')) {
-                $result = $success;
-            } elseif (in_array($status, ['blocked','transient','permanent'], true)) {
-                $result = 'test_failed';
-            } else {
-                return 'test_uncertain';
+                return $success;
             }
+            return in_array($status, ['blocked','transient','permanent'], true) ? 'test_failed' : 'test_uncertain';
+        });
+    }
+
+    /** Commit before calling any mailer. A lost result leaves an irreversible uncertain receipt. */
+    public static function once(string $request, string $binding, \Closure $attempt): string
+    {
+        $claim = self::transaction(static fn($db, $session) =>
+            RehearsalBudget::reserveTest($db, time(), $session, $request, $binding, 'test_uncertain'));
+        if (is_string($claim)) { return $claim; }
+        if ($claim !== 200) { return self::failure($claim); }
+        try {
+            $result = $attempt();
+            if ($result === 'test_uncertain') { return $result; }
             $saved = self::transaction(static fn($db, $session) =>
                 RehearsalBudget::finishTest($db, time(), $session, $request, $binding, $result));
             return $saved === 200 ? $result : 'test_uncertain';

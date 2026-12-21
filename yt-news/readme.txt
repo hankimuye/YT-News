@@ -1,32 +1,49 @@
 === YT News ===
-Version: 0.1.0-alpha.76
+Version: 0.1.0-alpha.77
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · WordPress email preview
-For isolated testing with synthetic data only. Use WordPress 7.0 and
-YOOtheme Pro 5.0.59. Keep outbound mail disabled.
+M04 · One-time WordPress test
+For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
+Use fictional subscribers. Campaigns, confirmations and dedicated SMTP
+cannot send mail. The manual test below can send one real message.
+
+== One-time WordPress email test ==
+In YT News > Settings > Email delivery, with WordPress mail selected,
+open One-time WordPress email test. Use an authorized sender and one
+mailbox you control. Review the site, sender, recipient and message.
+Only tick the approval box and choose Send one test email if you want
+WordPress to attempt a real send. The form expires after 15 minutes.
+Cancel or leave the review page to stop without sending.
+
+The test requires standard WordPress mail. A custom mail plugin can
+make this option unavailable. No fallback is attempted. A successful
+handoff does not establish inbox delivery. Check the recipient mailbox.
+If the result is uncertain, check the mailbox before considering a new
+test. Repeating the same confirmation never starts a second attempt.
+Keep the pre-upgrade backup. Earlier builds cannot read a receipt for
+an accepted WordPress handoff.
 
 == WordPress email preview ==
 In YT News > Settings > Email delivery, with WordPress mail selected,
 enter a sender name, sender email and one recipient under Preview a
 WordPress email. Download the private .eml to inspect both formats.
-The sender is also the reply and contact address. Only this download
-accepts ordinary addresses. No settings or subscriber lists change.
+The sender is also the reply and contact address. The file can show
+ordinary addresses. No settings or subscriber lists change.
 Reload Settings before changing an address after the first download.
 No mail is sent.
 
 == Duplicate test prevention ==
 Submitting the same Settings test again returns its recorded result.
 If the result is uncertain, YT News does not repeat the attempt.
-Private email downloads remain repeatable. Live sending is disabled.
+Private email downloads remain repeatable.
 
 == Confirmation email tests ==
 WordPress mail and dedicated SMTP can now capture a confirmation in
 isolated tests. The message has one recipient and the same review link
 in HTML and plain text. The subscription stays pending until the visitor
-confirms it. Live sending remains disabled.
+confirms it. Confirmation delivery remains disabled.
 
 == WordPress mail checks ==
 The isolated WordPress test compares mail plugins and delivery settings
@@ -43,7 +60,7 @@ screens do not perform DNS lookups or connect to a provider.
 == SMTP timing ==
 The local SMTP fixture now uses one 10-second limit across the entire
 attempt. An incomplete final reply leaves the result uncertain. The
-plugin does not retry or switch to WordPress mail. Live sending is off.
+plugin does not retry or switch to WordPress mail. Dedicated SMTP sending is off.
 
 == Delivery settings ==
 In YT News > Settings, choose the default for new campaigns. Existing
@@ -74,7 +91,7 @@ An SMTP campaign needs an accessible test login. No email is sent.
 On a fresh site, manual and automatic campaigns use WordPress storage.
 No private folder or server setup is needed to run a batch. Automatic
 processing starts only when you enable it in Campaigns. Keep working
-with fictional test addresses. This version cannot send email.
+with fictional test addresses. Campaigns cannot send email.
 
 == Optional backup and restore ==
 Use YT News > Overview > Backup and restore before taking a backup.
@@ -368,7 +385,7 @@ to edit newsletters and WordPress theme options, and an active installation of
 YOOtheme Pro 5.0.59 or later. YOOtheme is supplied by the site owner. Its source
 is not part of this package. The editor uses same-origin assets and navigation.
 The plugin does not add a website page. The canvas is an editing aid only.
-Campaign preparation is private only. There is no mail transport or connection to Forms4YT.
+Campaign preparation is private. Campaigns cannot send mail and there is no connection to Forms4YT.
 
 The 20 latest drafts are shown. Each private record is a WordPress post with
 an empty body and a protected revision history. Limits are 250 layout items,

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.76\n"
+"Project-Id-Version: YT News 0.1.0-alpha.77\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-21 00:00+0000\n"
@@ -497,12 +497,12 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.76 — M04 WordPress email preview"
-msgstr "Ontwikkelversie 0.1.0-alpha.76 — M04 voorbeeld van een WordPress-e-mail"
+msgid "Development build 0.1.0-alpha.77 — M04 one-time WordPress test"
+msgstr "Ontwikkelversie 0.1.0-alpha.77 — M04 eenmalige WordPress-test"
 
 #: includes/class-admin.php:148
-msgid "Email delivery is disabled. Use fictional addresses only. You can download a test email from the newsletter preview."
-msgstr "E-mailverzending is uitgeschakeld. Gebruik alleen fictieve adressen. Je kunt vanuit het nieuwsbriefvoorbeeld een testmail downloaden."
+msgid "Campaigns and confirmations cannot send email. In Settings, an administrator can review and send one WordPress test email."
+msgstr "Campagnes en bevestigingen kunnen geen e-mail verzenden. Via Instellingen kan een beheerder één WordPress-testmail controleren en verzenden."
 
 #: includes/class-admin.php:151 includes/class-campaign-admin.php:35 includes/class-campaign-admin.php:117
 msgid "Campaigns"
@@ -617,8 +617,8 @@ msgid "Mailing-list storage is not ready. Contact your site administrator."
 msgstr "De opslag voor mailinglijsten is nog niet gereed. Neem contact op met je sitebeheerder."
 
 #: includes/class-admin.php:170
-msgid "Mailing-list storage is ready. Email delivery remains disabled."
-msgstr "De opslag voor mailinglijsten is gereed. E-mailverzending blijft uitgeschakeld."
+msgid "Mailing-list storage is ready. Campaign delivery remains disabled."
+msgstr "De opslag voor mailinglijsten is gereed. De verzending van campagnes blijft uitgeschakeld."
 
 #: includes/class-admin.php:175
 msgid "Installation details"
@@ -5097,8 +5097,8 @@ msgid "Delivery settings are locked during a restore hold."
 msgstr "Tijdens een herstelblokkade kun je de verzendinstellingen niet wijzigen."
 
 #: includes/class-delivery-settings.php:133
-msgid "Delivery settings saved. Sending remains disabled."
-msgstr "Verzendinstellingen opgeslagen. Verzending blijft uitgeschakeld."
+msgid "Delivery settings saved. Campaign delivery remains disabled."
+msgstr "Verzendinstellingen opgeslagen. De verzending van campagnes blijft uitgeschakeld."
 
 #: includes/class-delivery-settings.php:134
 msgid "SMTP login removed. New campaigns default to WordPress mail."
@@ -5125,8 +5125,8 @@ msgid "Default for new campaigns"
 msgstr "Standaard voor nieuwe campagnes"
 
 #: includes/class-delivery-settings.php:156
-msgid "Existing campaigns keep their own choice. Sending is disabled. Saving makes no connection."
-msgstr "Bestaande campagnes behouden hun verzendmethode. Verzending is uitgeschakeld. Bij het opslaan wordt geen verbinding gemaakt."
+msgid "Existing campaigns keep their own choice. Campaign delivery is disabled. Saving makes no connection."
+msgstr "Bestaande campagnes behouden hun verzendmethode. De verzending van campagnes is uitgeschakeld. Bij het opslaan wordt geen verbinding gemaakt."
 
 #: includes/class-delivery-settings.php:158
 msgid "SMTP test settings"
@@ -5254,3 +5254,55 @@ msgstr "Laad de pagina Instellingen opnieuw voor een nieuw voorbeeld van een Wor
 #: includes/class-delivery-settings.php
 msgid "Enter a plain sender name, one sender email and one recipient email. Use a single address in each email field."
 msgstr "Vul de naam van de afzender in zonder opmaak en geef voor de afzender en de ontvanger elk één e-mailadres op."
+
+#: includes/class-wordpress-trial.php
+msgid "One-time WordPress email test"
+msgstr "Eenmalige WordPress-testmail"
+
+#: includes/class-wordpress-trial.php
+msgid "This test needs standard WordPress mail. The current mail setup is unavailable or has been customized. You can still download a preview."
+msgstr "Deze test vereist de standaard e-mailfunctie van WordPress. De huidige e-mailfunctie is niet beschikbaar of is aangepast. Je kunt wel een voorbeeld downloaden."
+
+#: includes/class-wordpress-trial.php
+msgid "Use an authorized sender and one mailbox you control. Review the details before sending. This test does not subscribe anyone or enable campaign delivery."
+msgstr "Gebruik een afzender die je mag gebruiken en één postvak dat je beheert. Controleer de gegevens voor je verzendt. Deze test meldt niemand aan en schakelt de verzending van campagnes niet in."
+
+#: includes/class-wordpress-trial.php
+msgid "Review test email"
+msgstr "Testmail controleren"
+
+#: includes/class-wordpress-trial.php
+msgid "This will send one real email through WordPress. The sender also receives replies."
+msgstr "Je verzendt hiermee één echte e-mail via WordPress. Antwoorden gaan naar de afzender."
+
+#: includes/class-wordpress-trial.php
+msgid "Site"
+msgstr "Website"
+
+#: includes/class-wordpress-trial.php
+msgid "Confirm before"
+msgstr "Bevestig vóór"
+
+#: includes/class-wordpress-trial.php
+msgid "Read the plain text"
+msgstr "Platte tekst lezen"
+
+#: includes/class-wordpress-trial.php
+msgid "I am authorized to use this sender and recipient. I approve one test email now."
+msgstr "Ik mag deze afzender en ontvanger gebruiken en geef toestemming om nu één testmail te verzenden."
+
+#: includes/class-wordpress-trial.php
+msgid "Send one test email"
+msgstr "Eén testmail verzenden"
+
+#: includes/class-delivery-settings.php
+msgid "WordPress accepted one test email. Check the recipient’s inbox and spam folder to confirm delivery."
+msgstr "WordPress heeft één testmail geaccepteerd. Controleer de inbox en de spammap van de ontvanger om te zien of de mail is aangekomen."
+
+#: includes/class-delivery-settings.php
+msgid "Enter a sender name and two valid email addresses. The preview placeholders cannot receive email."
+msgstr "Vul een afzendernaam en twee geldige e-mailadressen in. De fictieve adressen uit het voorbeeld kunnen geen e-mail ontvangen."
+
+#: includes/class-delivery-settings.php
+msgid "The test was blocked before sending. Check the WordPress mail setup and test storage. No other method was used."
+msgstr "De test is vóór verzending geblokkeerd. Controleer de e-mailinstellingen van WordPress en de opslag van testresultaten. Er is geen andere verzendmethode gebruikt."

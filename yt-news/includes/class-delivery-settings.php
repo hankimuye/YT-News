@@ -15,6 +15,7 @@ final class DeliverySettings
         add_action('admin_post_' . self::ACTION, [self::class, 'save']);
         add_action('admin_post_' . DeliveryTest::ACTION, [self::class, 'test'], 10, 0);
         add_action('admin_post_' . DeliveryTest::PREVIEW, [self::class, 'preview']);
+        add_action('admin_post_' . WordPressTrial::ACTION, [self::class, 'trial']);
     }
 
     private static function allowed(): bool
@@ -80,6 +81,29 @@ final class DeliverySettings
         $settings = self::current();
         $result = DeliveryTest::run($settings, $capture);
         // A bookmarked result URL cannot establish a successful test.
+        set_transient(self::noticeKey(), [$result, $settings['revision']], 60);
+        self::finish($result);
+    }
+
+    /** Recheck the committed option without a possibly stale WordPress object cache. */
+    public static function trialCurrent(string $revision): bool
+    {
+        global $wpdb;
+        if (!self::allowed() || !Access::can(Access::TEST)) { return false; }
+        $row = $wpdb->get_row($wpdb->prepare('SELECT option_value FROM %i WHERE option_name=%s',
+            $wpdb->options, self::OPTION), ARRAY_A);
+        return $wpdb->last_error === '' && hash_equals($revision, hash('sha256', $row['option_value'] ?? serialize([])));
+    }
+
+    public static function trial(): never
+    {
+        NewsletterPreview::headers();
+        if (!self::allowed()) {
+            wp_die(esc_html__('Permission denied.', 'yt-news'), '', ['response'=>403]);
+            exit;
+        }
+        $settings = self::current();
+        $result = WordPressTrial::handle($settings);
         set_transient(self::noticeKey(), [$result, $settings['revision']], 60);
         self::finish($result);
     }
@@ -189,6 +213,9 @@ final class DeliverySettings
             return;
         }
         $notices = [
+            'test_accepted'=>__('WordPress accepted one test email. Check the recipient’s inbox and spam folder to confirm delivery.', 'yt-news'),
+            'test_trial_address'=>__('Enter a sender name and two valid email addresses. The preview placeholders cannot receive email.', 'yt-news'),
+            'test_trial_blocked'=>__('The test was blocked before sending. Check the WordPress mail setup and test storage. No other method was used.', 'yt-news'),
             'test_wordpress'=>__('WordPress mail prepared the HTML and plain text locally. No email was sent.', 'yt-news'),
             'test_smtp'=>__('SMTP login unlocked and both message formats prepared locally. No email was sent. The server login was not tested.', 'yt-news'),
             'test_limit'=>__('The shared test limit has been reached. Wait before trying again.', 'yt-news'),
@@ -196,7 +223,7 @@ final class DeliverySettings
             'test_failed'=>__('The local test could not finish. Check the saved method and test storage.', 'yt-news'),
             'test_uncertain'=>__('The test result is uncertain. YT News will not repeat this request.', 'yt-news'),
             'test_address'=>__('Enter one fictional email address ending in @example.invalid.', 'yt-news'),
-            'saved'=>__('Delivery settings saved. Sending remains disabled.', 'yt-news'),
+            'saved'=>__('Delivery settings saved. Campaign delivery remains disabled.', 'yt-news'),
             'removed'=>__('SMTP login removed. New campaigns default to WordPress mail.', 'yt-news'),
             'rotated'=>__('SMTP login protected with the new key.', 'yt-news'),
             'invalid'=>__('Check the delivery method. To set up SMTP or change the port, enter both login fields.', 'yt-news'),
@@ -213,7 +240,7 @@ final class DeliverySettings
             }
         }
         if (is_string($result) && isset($notices[$result])) {
-            $type = in_array($result, ['saved','removed','rotated','test_wordpress','test_smtp'], true) ? 'success' : 'error';
+            $type = in_array($result, ['saved','removed','rotated','test_wordpress','test_smtp','test_accepted'], true) ? 'success' : 'error';
             echo '<div id="yt-news-delivery-result" class="notice notice-' . $type . ' inline"><p>' . esc_html($notices[$result]) . '</p></div>';
         }
 
@@ -226,7 +253,7 @@ final class DeliverySettings
             . '<select id="yt-news-route" name="route"><option value="wordpress"' . selected($current['route'],'wordpress',false) . '>'
             . esc_html__('WordPress mail', 'yt-news') . '</option><option value="smtp"' . selected($current['route'],'smtp',false)
             . '>' . esc_html__('Dedicated SMTP', 'yt-news') . '</option></select></p>'
-            . '<p>' . esc_html__('Existing campaigns keep their own choice. Sending is disabled. Saving makes no connection.', 'yt-news') . '</p>';
+            . '<p>' . esc_html__('Existing campaigns keep their own choice. Campaign delivery is disabled. Saving makes no connection.', 'yt-news') . '</p>';
         echo '<details' . ($current['route'] === 'smtp' || $profile ? ' open' : '') . '><summary style="cursor:pointer">'
             . esc_html__('SMTP test settings', 'yt-news') . '</summary><p>'
             . sprintf(esc_html__('Use fictional credentials only. The test server is %s.', 'yt-news'), '<code>' . SmtpMail::HOST . '</code>') . '</p>'
@@ -263,6 +290,7 @@ final class DeliverySettings
                 . esc_html__('Remove SMTP login and use WordPress mail', 'yt-news') . '</button></form>';
         }
         DeliveryTest::form($current, $state);
+        if ($current['route'] === 'wordpress') { WordPressTrial::form($current['revision']); }
         echo '</section>';
     }
 }

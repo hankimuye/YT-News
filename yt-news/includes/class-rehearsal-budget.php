@@ -15,7 +15,7 @@ final class RehearsalBudget
     private const RECEIPTS = 'yt_news_test_receipts_v1';
     private const TEST_MINUTE = 5;
     private const TEST_HOUR = 50;
-    private const RESULTS = ['test_wordpress', 'test_smtp', 'test_failed', 'test_uncertain'];
+    private const RESULTS = ['test_wordpress', 'test_smtp', 'test_failed', 'test_uncertain', 'test_accepted'];
 
     /** A bounded, self-checking list. A damaged row must never restore capacity. */
     private static function encode(array $rows): string

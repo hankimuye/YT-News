@@ -37,7 +37,7 @@ def main():
         frozen = (decisions(site), snapshots(site), cron_hooks(site))
         check('limit' not in legacy and 'up to 19' in screen(site, bulk).body, 'Capture the former 19-place button')
         replace_existing(site, sys.argv[1])
-        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.76'
+        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.77'
               and journal(site) == prior, 'Upgrade preserves the journal')
         check(submit(site, legacy).status == submit(site, dict(legacy, limit='19')).status == 403,
               'Pre-upgrade run forms must be refreshed, even if a limit is added')
