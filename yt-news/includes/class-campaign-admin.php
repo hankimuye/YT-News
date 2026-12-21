@@ -26,6 +26,7 @@ final class CampaignAdmin
         add_action('admin_menu',[$this,'menu'],13);
         add_action('admin_post_'.self::INITIALIZE,[$this,'initialize']);
         add_action('admin_post_'.self::PREPARE,[$this,'prepare']);
+        add_action('admin_post_'.DeliveryTest::CAMPAIGN,[$this,'downloadTest']);
         $this->audience->register();
         $this->approval->register();
         $this->queue->register();
@@ -111,6 +112,17 @@ final class CampaignAdmin
     {
         return match($route){'wordpress'=>__('WordPress mail','yt-news'),'smtp'=>__('Dedicated SMTP','yt-news'),default=>__('Unavailable','yt-news')};
     }
+    public function downloadTest(): never
+    {
+        NewsletterPreview::headers();
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !Access::can(Access::TEST)
+            || !Campaigns::canPrepare()) { self::deny(); }
+        $campaign = $this->campaigns->find(self::field('campaign'));
+        if (!$campaign || !($settings = DeliverySettings::forCampaign($campaign))) { self::deny(); }
+        $result = DeliveryTest::capture($settings, $campaign['artifact']);
+        if (is_int($result)) { TestCapture::stop($result, true); }
+        TestCapture::attachment($result, $campaign['artifact']->draft, $campaign['artifact']->revision);
+    }
     public function screen(): void
     {
         if(($_SERVER['REQUEST_METHOD']??'')!=='GET'||!Access::can(Access::PREPARE)||!is_ssl()||is_multisite()){self::deny();}
@@ -138,7 +150,8 @@ final class CampaignAdmin
                 .'<p>'.esc_html__('Prepared campaign draft','yt-news').' <bdi dir="ltr">#'.esc_html(substr($id,0,8)).'</bdi></p>';
             RecordNameAdmin::form('campaign',$id,$name['name'],$name['version'],true,$cursor);
             echo '<p>'.esc_html__('Stored content is independent of later newsletter edits. Audience candidates are reviewed separately.','yt-news').'</p>';
-            echo '<p>'.esc_html__('Intended route (not configured or qualified)','yt-news').': <strong>'.esc_html(self::route($r['route_intent'])).'</strong></p>';
+            echo '<p>'.esc_html__('Intended delivery route','yt-news').' — <strong>'.esc_html(self::route($r['route_intent'])).'</strong></p>';
+            DeliveryTest::campaignForm($r);
             self::artifact($r['artifact'],false);
             $approved=$this->approval->status($id,$cursor);
             $this->queue->screen($id,$approved);

@@ -37,6 +37,21 @@ final class DeliverySettings
         ];
     }
 
+    /** A campaign keeps its own route. Only an SMTP campaign depends on the saved login. */
+    public static function forCampaign(array $campaign): ?array
+    {
+        $route = $campaign['route_intent'];
+        $profile = [];
+        if ($route === 'smtp') {
+            if (!self::allowed()) { return null; }
+            $profile = self::current()['smtp'];
+        }
+        return [
+            'route'=>$route, 'smtp'=>$profile, 'campaign'=>$campaign['id'],
+            'revision'=>hash('sha256', serialize([$campaign['id'], $campaign['artifact_hash'], $route, $profile])),
+        ];
+    }
+
     private static function nonce(string $operation, string $revision): string
     {
         return implode('|', [self::ACTION, get_current_blog_id(), get_current_user_id(), $operation, $revision]);

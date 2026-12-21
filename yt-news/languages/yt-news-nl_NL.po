@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.69\n"
+"Project-Id-Version: YT News 0.1.0-alpha.70\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-21 00:00+0000\n"
@@ -497,8 +497,8 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.69 — M04 local delivery test"
-msgstr "Ontwikkelversie 0.1.0-alpha.69 — M04 lokale verzendtest"
+msgid "Development build 0.1.0-alpha.70 — M04 campaign test email"
+msgstr "Ontwikkelversie 0.1.0-alpha.70 — M04 testmail voor campagnes"
 
 #: includes/class-admin.php:148
 msgid "Email delivery is disabled. Use fictional addresses only. You can download a test email from the newsletter preview."
@@ -5211,3 +5211,19 @@ msgstr "Gebruik één fictief adres dat eindigt op @example.invalid. De website 
 #: includes/class-delivery-test.php:38
 msgid "Run local test"
 msgstr "Lokale test uitvoeren"
+
+#: includes/class-delivery-test.php:36
+msgid "This test needs a saved SMTP login."
+msgstr "Voor deze test zijn opgeslagen SMTP-inloggegevens nodig."
+
+#: includes/class-delivery-test.php:42
+msgid "Test this campaign"
+msgstr "Deze campagne testen"
+
+#: includes/class-delivery-test.php:43
+msgid "Open the saved campaign in a mail app. This test uses the campaign’s delivery method without sending email or contacting a mail server."
+msgstr "Open de opgeslagen campagne in een e-mailapp. Deze test gebruikt de verzendmethode van de campagne. Er wordt geen e-mail verzonden en er wordt geen verbinding gemaakt met een mailserver."
+
+#: includes/class-test-capture.php:139
+msgid "Reopen the campaign to test the current settings or change the test address."
+msgstr "Open de campagne opnieuw om de huidige instellingen te testen of het testadres te wijzigen."

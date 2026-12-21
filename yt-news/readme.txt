@@ -1,10 +1,10 @@
 === YT News ===
-Version: 0.1.0-alpha.69
+Version: 0.1.0-alpha.70
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Local delivery test
+M04 · Campaign test email
 For isolated testing with synthetic data only. Use WordPress 7.0 and
 YOOtheme Pro 5.0.59. Keep outbound mail disabled.
 
@@ -25,6 +25,13 @@ fictional address ending in @example.invalid and choose Run local test.
 The test prepares a sample in HTML and plain text and checks the saved
 login for SMTP. It never contacts a provider or sends email. It shares
 the same limit as test downloads (5 per minute and 50 per hour).
+
+== Test a saved campaign ==
+Open YT News > Campaigns, review a campaign and expand Test this campaign.
+Download the test email (.eml) and open it in a mail app. The download
+uses the campaign's saved message and delivery method. Later newsletter
+edits and changes to the site default do not change the campaign.
+An SMTP campaign needs an accessible test login. No email is sent.
 
 == Campaigns on shared hosting ==
 On a fresh site, manual and automatic campaigns use WordPress storage.

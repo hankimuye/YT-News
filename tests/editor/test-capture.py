@@ -200,7 +200,7 @@ def main():
         page = Document(newsletters(site,draft).body)
         form = page.forms[FORM]
         download = page.forms['yt-news-download']
-        check(site.request('admin',after=VERSION).body == '0.1.0-alpha.69'
+        check(site.request('admin',after=VERSION).body == '0.1.0-alpha.70'
               and prior['yt-news-download']['digest'] == form['digest'] == download['digest']
               and form['draft'] == str(draft) and form['revision'] == '2' and form['issued'] == str(site.now),
               'Upgrade preserves the exact saved preview and binds the capture to its revision')

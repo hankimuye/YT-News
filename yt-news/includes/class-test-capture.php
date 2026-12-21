@@ -76,6 +76,11 @@ final class TestCapture
         }
         $result = self::capture($id, $revision, $digest, $request, $issued, $mailbox);
         if (is_int($result)) { self::stop($result); }
+        self::attachment($result, $id, $revision);
+    }
+
+    public static function attachment(string $result, int $id, int $revision): never
+    {
         header('Content-Type: message/rfc822');
         header('Content-Disposition: attachment; filename="yt-news-test-' . $id . '-r' . $revision . '.eml"');
         header("Content-Security-Policy: sandbox; default-src 'none'; base-uri 'none'; form-action 'none'");
@@ -127,10 +132,12 @@ final class TestCapture
         }
     }
 
-    private static function stop(int $code): never
+    public static function stop(int $code, bool $campaign = false): never
     {
         $message = match ($code) {
-            409 => __('This test preview has expired or changed. Reopen Preview email and check the saved version and test address.', 'yt-news'),
+            409 => $campaign
+                ? __('Reopen the campaign to test the current settings or change the test address.', 'yt-news')
+                : __('This test preview has expired or changed. Reopen Preview email and check the saved version and test address.', 'yt-news'),
             422 => __('Enter one fictional email address ending in @example.invalid.', 'yt-news'),
             429 => __('The test or rehearsal limit has been reached. Wait before starting another test.', 'yt-news'),
             default => __('The test file is unavailable. Retry later or ask an administrator to check rehearsal storage.', 'yt-news'),

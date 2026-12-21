@@ -48,7 +48,7 @@ def main():
         check(isinstance(draft,int),'Saved newsletter with a real uploaded image in prior build')
         before=webstate(s)
         replace_existing(s,sys.argv[1])
-        check(s.request('admin',after=VERSION).body=='0.1.0-alpha.69','Candidate replacement active')
+        check(s.request('admin',after=VERSION).body=='0.1.0-alpha.70','Candidate replacement active')
         check(state(s)==[False,None,True],'No campaign storage automatically created; dispatch inhibited')
         init=Document(screen(s).body).forms['yt-news-initialize-campaigns']
         check(state(s)==[False,None,True],'Visiting page is non-mutating')

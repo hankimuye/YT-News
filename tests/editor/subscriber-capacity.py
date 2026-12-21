@@ -159,7 +159,7 @@ def main():
     # Keep both the installation and its private suppression key disposable.
     config = Site(plugin=sys.argv[1],theme='59')
     with TemporaryDirectory(dir=config.work.parent) as scratch, rooted(config,scratch) as site:
-        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.69','Install the subscriber candidate')
+        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.70','Install the subscriber candidate')
         first,second = run(site,SETUP)
         check(counts(site)==[4998,0,0],'Start with 4,998 independent subscribers on a fresh site')
         check(run(site,'echo json_encode($s->subscriber_count());',uid=0) is None,
