@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and campaign rehearsals.
 
-**0.1.0-alpha.80** brings the administration screens together under one WordPress sidebar entry. [The tabs](docs/M04-alpha.80-tabs.md) follow the current user’s permissions. Existing campaign and newsletter links still work.
+**0.1.0-alpha.81** adds [Help](docs/M04-alpha.81-help.md) to the [administration tabs](docs/M04-alpha.80-tabs.md). Browse step-by-step guides in English or Dutch, search on this page and open the relevant screen. The topics and links follow your permissions.
 
 | Tab | What you can do |
 | --- | --- |
@@ -13,6 +13,7 @@ YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This developmen
 | Reports | Review recorded test activity and the privacy journal. |
 | Settings | Choose **Email delivery**, **Contact** or **Retention**. |
 | Tools | Check installation, backup and access under **Maintenance**. Review diagnostics or run consent checks. |
+| Help | Find a question, expand the answer and follow the steps. |
 
 On a new installation open **Tools → Maintenance → Installation details**. On an existing site replace the plugin in place. No database update is needed.
 

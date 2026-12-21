@@ -12,7 +12,7 @@ from roundtrip import check
 
 ADMIN = BASE + '/wp-admin/admin.php?page='
 TABS = ['yt-news', 'yt-news-newsletters', 'yt-news-subscribers', 'yt-news-lists',
-        'yt-news-activity', 'yt-news-settings', 'yt-news-tools']
+        'yt-news-activity', 'yt-news-settings', 'yt-news-tools', 'yt-news-help']
 EARLY = """
     define('CONCATENATE_SCRIPTS', false);
     define('WP_NETWORK_ADMIN', false);
@@ -124,8 +124,8 @@ def exercise(browser, site, mobile, draft, campaign):
             check(labels[1:4] == ['Nieuwsbrieven', 'Abonnees', 'Mailinglijsten'] and labels[5] == 'Instellingen',
                   label + ' translates the tabs')
         else:
-            check(labels == ['Dashboard', 'Newsletters', 'Subscribers', 'Mailing lists', 'Reports', 'Settings', 'Tools'],
-                  label + ' shows seven named tabs in task order')
+            check(labels == ['Dashboard', 'Newsletters', 'Subscribers', 'Mailing lists', 'Reports', 'Settings', 'Tools', 'Help'],
+                  label + ' shows eight named tabs in task order')
         expect(page.locator('.ytn-metrics strong')).to_have_text(['1', '2', '1'])
         check(not page.locator('#yt-news-restore-hold').count() and not page.locator('#yt-news-installation').count(),
               label + ' reports draft, subscriber and active list counts without showing maintenance forms')
@@ -181,6 +181,7 @@ def exercise(browser, site, mobile, draft, campaign):
         shot('tools')
         for sub in ('yt-news-diagnostics', 'yt-news-consent-test', 'yt-news-local-consent'):
             follow(TABS[6], sub)
+        follow(TABS[7])
         follow(TABS[0])
         expect(page.locator('.ytn-metrics strong')).to_have_text(['1', '2', '1'])
         check(True, label + ' leaves all three counts unchanged after opening each tab')

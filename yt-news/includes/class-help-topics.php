@@ -1,0 +1,394 @@
+<?php
+declare(strict_types=1);
+namespace YTNews;
+
+if (!defined('ABSPATH')) { exit; }
+
+/** Loaded only on the Help screen. Keep the question IDs stable for links and access checks. */
+final class HelpTopics
+{
+    public static function all(): array
+    {
+        return [
+            'first-steps' => [
+                'group' => 'start',
+                'page' => 'yt-news-newsletters',
+                'title' => __('How do I try YT News for the first time?', 'yt-news'),
+                'steps' => [
+                    __('Start with Newsletters → New newsletter. Name your draft, choose a layout and open it in YOOtheme. You can start without a mailing list.', 'yt-news'),
+                    __('Change the headline and a paragraph, then save and close the editor. Open Drafts → Preview email to check the result.', 'yt-news'),
+                    __('If you also manage subscribers and campaigns, create a mailing list, save its consent notice and add a fictional subscriber. Use a test address such as reader@example.invalid.', 'yt-news'),
+                    __('Test the subscriber’s confirmation before selecting the list in Newsletters → Campaigns. A rehearsal sends no email.', 'yt-news'),
+                ],
+            ],
+            'setup' => [
+                'group' => 'start',
+                'page' => 'yt-news-tools',
+                'title' => __('How do I set up a new installation?', 'yt-news'),
+                'steps' => [
+                    __('On a new test site, use HTTPS and activate YOOtheme Pro 5.0.59 or later. Open Tools → Maintenance → Installation details.', 'yt-news'),
+                    __('Review the platform checks. If setup is required, choose Initialize and verify database. Leave existing tables in place when upgrading.', 'yt-news'),
+                    __('Return to the Dashboard. You can begin writing when New newsletter appears. Subscribers and Campaigns have their own setup prompts when you first use them.', 'yt-news'),
+                    __('If a check fails, open Tools → Diagnostics and review the warning before trying again.', 'yt-news'),
+                ],
+            ],
+            'dashboard' => [
+                'group' => 'start',
+                'page' => 'yt-news',
+                'title' => __('What do the numbers on the Dashboard mean?', 'yt-news'),
+                'steps' => [
+                    __('Choose Newsletter drafts to see saved newsletters. A campaign keeps a separate copy of a draft for a particular audience.', 'yt-news'),
+                    __('The Subscriber records count includes each stored address once, including pending and blocked addresses. The number of people who qualify for a campaign may be lower.', 'yt-news'),
+                    __('Active mailing lists shows how many lists are still in use. Archived lists are excluded. A dash means the count is unavailable. Check the setup message before adding records.', 'yt-news'),
+                ],
+            ],
+            'access' => [
+                'group' => 'start',
+                'page' => 'yt-news',
+                'title' => __('Why is a tab or button missing?', 'yt-news'),
+                'steps' => [
+                    __('YT News shows the tabs your WordPress account can use. If you have only one option in a section, it opens directly without a second row of tabs.', 'yt-news'),
+                    __('Check Your YT News access on the Dashboard. Administrators will find it in Tools → Maintenance.', 'yt-news'),
+                    __('If you cannot edit, check whether setup is complete and YOOtheme is active. Ask your site administrator about missing permissions or a restore hold.', 'yt-news'),
+                ],
+            ],
+            'create-newsletter' => [
+                'group' => 'newsletters',
+                'page' => 'yt-news-newsletters&new=1',
+                'title' => __('How do I create or edit a newsletter in YOOtheme?', 'yt-news'),
+                'steps' => [
+                    __('Open Newsletters → New newsletter. Give the draft a name you will recognize and choose a one-column or two-column layout.', 'yt-news'),
+                    __('Choose Create and open draft. To continue an existing newsletter, go to Drafts and choose Edit with YOOtheme.', 'yt-news'),
+                    __('Replace the example content. Use the back arrow to return from an element to the layout.', 'yt-news'),
+                    __('Save the layout before closing the editor. If the save button is out of reach on your phone, use a computer for editing.', 'yt-news'),
+                ],
+            ],
+            'images-links' => [
+                'group' => 'newsletters',
+                'page' => 'yt-news-newsletters',
+                'title' => __('How do I add images, buttons and links?', 'yt-news'),
+                'steps' => [
+                    __('In YOOtheme, use a separate Image element. Choose a public JPEG, PNG or static GIF from this site’s Media Library and describe it in Image Alt.', 'yt-news'),
+                    __('Use up to 10 MiB per image and 32 MiB in total. Keep the original files in the Media Library so the draft can reopen.', 'yt-news'),
+                    __('Add a link in Text or use a Button with one or two labeled items. Enter the complete web address starting with HTTPS.', 'yt-news'),
+                    __('Links are inactive in the editor and preview. To check a destination, open a private HTML or .eml download.', 'yt-news'),
+                ],
+            ],
+            'newsletter-subject' => [
+                'group' => 'newsletters',
+                'page' => 'yt-news-newsletters',
+                'title' => __('How do I change the name, email subject or sender?', 'yt-news'),
+                'steps' => [
+                    __('For an internal name, choose Rename under the draft or campaign name, then Save name. The email subject stays the same.', 'yt-news'),
+                    __('To change what readers see, save and close YOOtheme. In Drafts, open Preview email → Email settings.', 'yt-news'),
+                    __('Edit Subject and the sender details. Use test addresses ending in .invalid. You can also adjust the footer language, font, spacing and colors.', 'yt-news'),
+                    __('Choose Save email settings. This creates a new revision. Existing campaigns keep their original subject and content.', 'yt-news'),
+                ],
+            ],
+            'preview-newsletter' => [
+                'group' => 'newsletters',
+                'page' => 'yt-news-newsletters',
+                'title' => __('How do I check the mobile layout, HTML and plain text?', 'yt-news'),
+                'steps' => [
+                    __('Save in YOOtheme, then open Newsletters → Drafts → Preview email. Only saved changes appear.', 'yt-news'),
+                    __('Switch between Desktop and Mobile. Check whether the columns stack in the right order on a narrow screen.', 'yt-news'),
+                    __('Choose Plain text to check the reading order, web addresses and image descriptions.', 'yt-news'),
+                    __('Use Download HTML or Download plain text to keep a private copy. The unsubscribe links are inactive. Reopen the preview after editing.', 'yt-news'),
+                ],
+            ],
+            'newsletter-eml' => [
+                'group' => 'newsletters',
+                'page' => 'yt-news-newsletters',
+                'title' => __('Can I send my own draft to my inbox?', 'yt-news'),
+                'steps' => [
+                    __('Only the built-in garden sample can be sent from Settings. To see your own newsletter in a mail app, use a private .eml file.', 'yt-news'),
+                    __('In Drafts, open Preview email → Test in a mail app (.eml). Keep the suggested fictional recipient.', 'yt-news'),
+                    __('Choose Download test email (.eml) and open the file in a compatible mail app. It contains both HTML and plain text. Nothing is sent.', 'yt-news'),
+                    __('Keep the file private. The app may load images and the article links work. The unsubscribe links are inactive.', 'yt-news'),
+                ],
+            ],
+            'existing-mail' => [
+                'group' => 'delivery',
+                'page' => 'yt-news-settings',
+                'title' => __('How do I use WP Mail SMTP or another mail plugin?', 'yt-news'),
+                'steps' => [
+                    __('Leave the existing mail plugin active. In Settings → Email delivery, choose WordPress mail as the default for new campaigns.', 'yt-news'),
+                    __('Leave the separate SMTP login fields blank and choose Save delivery settings. Existing campaigns keep their original delivery method.', 'yt-news'),
+                    __('A compatible plugin may set the sender name or address. Check the sender on the review screen before approving a test. Read-only fields follow the mail plugin’s settings.', 'yt-news'),
+                ],
+            ],
+            'send-sample' => [
+                'group' => 'delivery',
+                'page' => 'yt-news-settings',
+                'title' => __('How do I send one real test email?', 'yt-news'),
+                'steps' => [
+                    __('In Settings → Email delivery, save the delivery method. Open the one-time WordPress or SMTP email test. It sends the garden sample to one mailbox.', 'yt-news'),
+                    __('Use an authorized sender and a real inbox you control. Choose Review test email. The review itself sends nothing.', 'yt-news'),
+                    __('Check the sender, recipient and delivery method. To proceed, tick the approval box and choose Send one test email. A mail logging plugin may save a copy.', 'yt-news'),
+                    __('Check the inbox and spam folder. Acceptance by the mail service means it took the message for processing. Inbox delivery can still fail.', 'yt-news'),
+                ],
+            ],
+            'mail-problems' => [
+                'group' => 'delivery',
+                'page' => 'yt-news-settings',
+                'title' => __('Why is the email test blocked or missing from my inbox?', 'yt-news'),
+                'steps' => [
+                    __('Open the one-time test and read Mail check. Some plugins replace or queue mail before YT News can verify a single recipient. Keep your site’s normal mail setup in place.', 'yt-news'),
+                    __('If a form expired or the settings changed, reopen Settings and review a fresh test. The form lasts 15 minutes. The shared limit is 5 tests per minute and 50 per hour.', 'yt-news'),
+                    __('If the result is uncertain, check the inbox, spam folder and any mail log before starting another test. YT News does not automatically retry.', 'yt-news'),
+                ],
+            ],
+            'offline' => [
+                'group' => 'delivery',
+                'page' => 'yt-news-settings',
+                'title' => __('How do I check a sample without sending anything?', 'yt-news'),
+                'steps' => [
+                    __('Open Settings → Email delivery → Offline checks and sample downloads. Leave preview@example.invalid in the test recipient field and choose Run local test.', 'yt-news'),
+                    __('The local test prepares HTML and plain text. It makes no connection to the mail server and cannot tell you whether the server will accept mail.', 'yt-news'),
+                    __('With WordPress mail selected, choose Download preview (.eml) to inspect the sample in a mail app. For your own draft, start in Newsletters instead.', 'yt-news'),
+                ],
+            ],
+            'separate-smtp' => [
+                'group' => 'delivery',
+                'page' => 'yt-news-settings',
+                'title' => __('When should I choose Dedicated SMTP?', 'yt-news'),
+                'steps' => [
+                    __('Choose this only if YT News needs a separate mail account. For an existing WordPress SMTP plugin, use WordPress mail.', 'yt-news'),
+                    __('Ask the site administrator to configure YT_NEWS_SMTP_KEY on the server. Keep that key private. Open Settings → Email delivery → SMTP test settings.', 'yt-news'),
+                    __('Enter the server name and login supplied by the provider. Choose STARTTLS on port 587 or TLS on port 465 as instructed by the provider. Save the settings.', 'yt-news'),
+                    __('Leave both login fields blank to keep an existing login. Enter both again if you change the server or port. Saving alone does not test the connection.', 'yt-news'),
+                ],
+            ],
+            'manage-lists' => [
+                'group' => 'lists',
+                'page' => 'yt-news-lists',
+                'title' => __('How do I create or change a mailing list?', 'yt-news'),
+                'steps' => [
+                    __('Open Mailing lists. Enter a title such as “Garden news”, add an optional description and choose Create list.', 'yt-news'),
+                    __('Use View subscribers to see who is on the list. This view also includes pending and blocked addresses.', 'yt-news'),
+                    __('Choose Edit to rename a list. Confirm that its purpose is unchanged and choose Save changes.', 'yt-news'),
+                    __('Choose Archive when you no longer want to use a list. Its records remain available for review.', 'yt-news'),
+                ],
+            ],
+            'consent-notice' => [
+                'group' => 'subscribers',
+                'page' => 'yt-news-consent',
+                'title' => __('How do I write the consent notice for a list?', 'yt-news'),
+                'steps' => [
+                    __('Open Subscribers → Consent & Import. If prompted, have an administrator initialize consent-purpose storage.', 'yt-news'),
+                    __('Select an active mailing list and choose Open list.', 'yt-news'),
+                    __('Enter the name of the responsible organization. Explain what readers will receive and how to unsubscribe. Select the language and choose Save notice version.', 'yt-news'),
+                    __('Saving records the wording. Each subscriber still needs to agree to that version for that list.', 'yt-news'),
+                ],
+            ],
+            'add-subscriber' => [
+                'group' => 'subscribers',
+                'page' => 'yt-news-subscribers',
+                'title' => __('How do I add a test subscriber to a list?', 'yt-news'),
+                'steps' => [
+                    __('Open Subscribers → All subscribers. If prompted, ask an administrator to choose Initialize subscriber storage.', 'yt-news'),
+                    __('Use a fictional address ending in .invalid, such as reader@example.invalid. Choose Add unverified subscriber.', 'yt-news'),
+                    __('Find the address with Filter, then choose Manage subscriber. Under Overview, select an active list and choose Add to list (pending consent).', 'yt-news'),
+                    __('The address stays pending until you test consent. One address uses one of the 5,000 subscriber slots, even on several lists.', 'yt-news'),
+                ],
+            ],
+            'import-csv' => [
+                'group' => 'subscribers',
+                'page' => 'yt-news-consent',
+                'title' => __('How do I import a CSV file?', 'yt-news'),
+                'steps' => [
+                    __('Create one column headed email. Put one fictional .invalid address per row. The file may contain up to 100 data rows and must fit within 64 KiB.', 'yt-news'),
+                    __('Under Subscribers → Consent & Import, select the list and choose Open list. Save a consent notice first if the list has none.', 'yt-news'),
+                    __('Select your file and choose Preview CSV. Check the result for each row. You can still cancel without saving anything.', 'yt-news'),
+                    __('Within 30 minutes, choose Confirm import of new unverified subscribers. Existing addresses are skipped. New subscribers still need to confirm.', 'yt-news'),
+                ],
+            ],
+            'confirm-subscription' => [
+                'group' => 'subscribers',
+                'page' => 'yt-news-subscribers',
+                'title' => __('How do I test double opt-in without sending email?', 'yt-news'),
+                'steps' => [
+                    __('In Subscribers, choose Manage subscriber → Consent for a test address on a pending list with a saved notice. If prompted, ask an administrator to initialize local consent storage and enable request protection.', 'yt-news'),
+                    __('Under the correct list, tick the agreement box and choose Create test confirmation link. Keep this link private. No email goes out.', 'yt-news'),
+                    __('Choose Open test confirmation page, read the notice and choose Confirm test subscription. The link works once for up to 48 hours.', 'yt-news'),
+                    __('Reopen Consent and look for Fixture grant current. This qualifies the list for a rehearsal only. You can request one link per list every 15 minutes and at most three per mailbox in 24 hours.', 'yt-news'),
+                ],
+            ],
+            'queue-confirmation' => [
+                'group' => 'subscribers',
+                'page' => 'yt-news-subscribers',
+                'title' => __('How do I rehearse a confirmation email?', 'yt-news'),
+                'steps' => [
+                    __('Open a pending test subscriber’s Consent tab. Select the agreement for a list with a current notice and choose Queue test confirmation.', 'yt-news'),
+                    __('Save the private link immediately. You cannot retrieve it later from the queue. Choose Simulate confirmation now to process the test without sending email.', 'yt-news'),
+                    __('The subscription stays pending until you open the private link and confirm. To inspect the email file on a different test, use Create test confirmation link and then Download confirmation email (.eml).', 'yt-news'),
+                ],
+            ],
+            'unsubscribe-or-block' => [
+                'group' => 'subscribers',
+                'page' => 'yt-news-subscribers',
+                'title' => __('How do I unsubscribe someone or block an address?', 'yt-news'),
+                'steps' => [
+                    __('Under Subscribers, choose Manage subscriber → Consent. If Create test unsubscribe link is available, choose it and then Open test unsubscribe page to try the visitor’s steps. Opening the page alone changes nothing.', 'yt-news'),
+                    __('To withdraw consent yourself, tick the confirmation box for the relevant list and choose Withdraw this list. Use Withdraw all only if the request covers every list.', 'yt-news'),
+                    __('For a permanent block, open Overview → Email block. Check the address, confirm the global block and choose Block subscriber. This cannot be undone. Existing records remain.', 'yt-news'),
+                ],
+            ],
+            'export-or-correct' => [
+                'group' => 'subscribers',
+                'page' => 'yt-news-subscribers',
+                'title' => __('How do I export a subscriber’s data or correct an email address?', 'yt-news'),
+                'steps' => [
+                    __('In Subscribers, choose Manage subscriber → Privacy → Open privacy requests. If prompted, ask an administrator to enable privacy requests. Corrections also require the privacy journal under Reports.', 'yt-news'),
+                    __('Choose Create data export request or, for an unverified address, Create correction request. In the request history, confirm the test identity and choose Verify test request.', 'yt-news'),
+                    __('For an export, choose Download private JSON (once). Keep the file private. The download authorization works only once.', 'yt-news'),
+                    __('For a correction, enter the new .invalid address, confirm the change and choose Apply correction. The old address is blocked. The new record starts without lists or consent.', 'yt-news'),
+                ],
+            ],
+            'erase-subscriber' => [
+                'group' => 'subscribers',
+                'page' => 'yt-news-subscribers',
+                'title' => __('How do I permanently erase a blocked test subscriber?', 'yt-news'),
+                'steps' => [
+                    __('Open Manage subscriber → Privacy for the blocked address. Ask an administrator to check re-import protection, back up the private key separately and enable the privacy journal in Reports.', 'yt-news'),
+                    __('Choose Open privacy requests → Create erasure request. Confirm the test identity and choose Verify test request. If a retention hold pauses removal, leave the hold in place.', 'yt-news'),
+                    __('Erasure removes the address, list associations and test consent history. Saved test audiences containing this subscriber become unusable. A fingerprint prevents re-import, and minimal request history remains.', 'yt-news'),
+                    __('Only after checking these consequences, tick the permanent removal box and choose Permanently erase test data. This cannot be undone.', 'yt-news'),
+                ],
+            ],
+            'prepare-campaign' => [
+                'group' => 'campaigns',
+                'page' => 'yt-news-campaigns',
+                'title' => __('How do I turn a saved newsletter into a campaign?', 'yt-news'),
+                'steps' => [
+                    __('Open Newsletters → Campaigns. If prompted, ask an administrator to initialize campaign storage once.', 'yt-news'),
+                    __('Select a saved newsletter and choose Review newsletter. Check the subject, sender, HTML and plain text.', 'yt-news'),
+                    __('Choose WordPress mail or Dedicated SMTP, then Create private campaign draft. This stores a copy for a rehearsal. No email is sent.', 'yt-news'),
+                    __('Later edits to the newsletter leave that copy unchanged. To use a newer version, create another campaign.', 'yt-news'),
+                ],
+            ],
+            'campaign-eml' => [
+                'group' => 'campaigns',
+                'page' => 'yt-news-campaigns',
+                'title' => __('How do I preview the exact copy saved in a campaign?', 'yt-news'),
+                'steps' => [
+                    __('In Newsletters → Campaigns, choose Review campaign draft and expand Test this campaign. You can do this before selecting an audience.', 'yt-news'),
+                    __('Keep the fictional test recipient. Choose Download test email (.eml) and open the file privately. The file uses the campaign’s original content and delivery method.', 'yt-news'),
+                    __('If the draft has changed, prepare a new campaign to include those edits. This download sends nothing.', 'yt-news'),
+                ],
+            ],
+            'campaign-audience' => [
+                'group' => 'campaigns',
+                'page' => 'yt-news-campaigns',
+                'title' => __('How do I choose lists and check who qualifies?', 'yt-news'),
+                'steps' => [
+                    __('Choose Review campaign draft and find Audience rehearsal. If storage is unavailable, ask an administrator to finish the setup shown there.', 'yt-news'),
+                    __('Select up to 10 active lists with published consent notices. Choose Review selected audience.', 'yt-news'),
+                    __('Check the exclusions and duplicates. Each eligible test subscriber counts once, up to 1,000 per campaign. List membership alone does not establish consent.', 'yt-news'),
+                    __('Choose Save audience candidate. If nobody qualifies, check the test subscribers’ consent for the current notice and review the lists again.', 'yt-news'),
+                ],
+            ],
+            'approve-campaign' => [
+                'group' => 'campaigns',
+                'page' => 'yt-news-campaigns',
+                'title' => __('How do I approve a rehearsal and choose a time?', 'yt-news'),
+                'steps' => [
+                    __('Open the campaign and select a saved audience with at least one eligible recipient. An administrator may need to initialize approval storage first.', 'yt-news'),
+                    __('Enter a future time in the site’s time zone, or leave the field blank for the time of approval. Choose Review rehearsal.', 'yt-news'),
+                    __('Check the message, warnings, sender, audience, delivery method and time. Tick the confirmation box and choose Approve rehearsal.', 'yt-news'),
+                    __('After approval, queue the audience separately. To change an approved decision, start a new campaign.', 'yt-news'),
+                ],
+            ],
+            'run-rehearsal' => [
+                'group' => 'campaigns',
+                'page' => 'yt-news-campaigns',
+                'title' => __('How do I run, pause or stop a rehearsal?', 'yt-news'),
+                'steps' => [
+                    __('Open the approved campaign. Under Rehearsal queue, choose Queue the approved test audience. An administrator can initialize the queue if prompted.', 'yt-news'),
+                    __('At or after the approved time, choose Simulate next batch and check the remaining count. No email is sent.', 'yt-news'),
+                    __('Processing is manual by default. If an administrator turns on automatic rehearsals, the setting applies to every queued test campaign on this site.', 'yt-news'),
+                    __('Pause rehearsal preserves pending work. Review it before choosing Resume rehearsal. Stop rehearsal permanently cancels the remaining work.', 'yt-news'),
+                ],
+            ],
+            'automatic' => [
+                'group' => 'campaigns',
+                'page' => 'yt-news-campaigns',
+                'title' => __('How do I run rehearsals automatically?', 'yt-news'),
+                'steps' => [
+                    __('After setting up the queue, open a campaign and find Automatic rehearsals across this site. Check all queued campaigns and test confirmations first. This setting applies to current and future queues across the site.', 'yt-news'),
+                    __('Confirm the scope and choose Turn on automatic rehearsals. You still need to queue each approved audience. No email goes out.', 'yt-news'),
+                    __('Check the last result and next planned check on the campaign page. WordPress runs these checks through WP-Cron. A quiet site may run them late.', 'yt-news'),
+                    __('Use Pause rehearsal for one campaign or Turn off automatic rehearsals to return the whole site to manual processing.', 'yt-news'),
+                ],
+            ],
+            'reports' => [
+                'group' => 'reports',
+                'page' => 'yt-news-activity',
+                'title' => __('What can I check in Reports?', 'yt-news'),
+                'steps' => [
+                    __('Open Reports for recent consent tests and privacy operations. The entries omit subscriber identities.', 'yt-news'),
+                    __('To see how a rehearsal is progressing, open the campaign under Newsletters → Campaigns and review its queue. A simulated result does not confirm delivery to a mailbox.', 'yt-news'),
+                ],
+            ],
+            'journal' => [
+                'group' => 'reports',
+                'page' => 'yt-news-activity',
+                'title' => __('When do I need the privacy journal?', 'yt-news'),
+                'steps' => [
+                    __('In Reports, open Privacy journal. If prompted, choose Enable privacy journal before correcting or erasing addresses or changing retention settings.', 'yt-news'),
+                    __('Check the recorded actions and the available space. If the journal is full, review any holds and outstanding requests before considering cleanup.', 'yt-news'),
+                ],
+            ],
+            'contact' => [
+                'group' => 'settings',
+                'page' => 'yt-news-settings&section=contact',
+                'title' => __('Where can subscribers get help with an expired link?', 'yt-news'),
+                'steps' => [
+                    __('Publish a public contact page on your site with instructions for subscribing, unsubscribing and requesting help when a link expires.', 'yt-news'),
+                    __('In Settings → Contact, select the page and choose Save contact page. Verify that visitors can open it without signing in.', 'yt-news'),
+                    __('If no suitable page is selected, visitor pages link to the site homepage.', 'yt-news'),
+                ],
+            ],
+            'retention' => [
+                'group' => 'settings',
+                'page' => 'yt-news-settings&section=retention',
+                'title' => __('How do I review older records and expired links?', 'yt-news'),
+                'steps' => [
+                    __('In Settings → Retention, set the review periods for unconfirmed profiles, withdrawals, blocks and closed requests. Check whether each field uses days or months.', 'yt-news'),
+                    __('Confirm and choose Save review periods. Choose Review old records to inspect the results. Saving these periods deletes nothing and leaves blocks in place.', 'yt-news'),
+                    __('Enable hourly housekeeping is optional. It clears expired codes and temporary records. Subscriber profiles and consent history remain in place.', 'yt-news'),
+                ],
+            ],
+            'diagnostics' => [
+                'group' => 'tools',
+                'page' => 'yt-news-diagnostics',
+                'title' => __('How do I investigate a setup warning?', 'yt-news'),
+                'steps' => [
+                    __('Open Tools → Diagnostics. “Not initialized” means that setup is incomplete. “Not checked” means the check could not run. Review any item marked “Needs attention”.', 'yt-news'),
+                    __('Check the affected tab for setup instructions. Choose Refresh checks after correcting a setting. Do not remove existing tables to clear a warning.', 'yt-news'),
+                    __('For support, choose Copy diagnostic report or View diagnostic report. Share the check results only. Keep passwords, private links and subscriber data to yourself.', 'yt-news'),
+                ],
+            ],
+            'consent-test' => [
+                'group' => 'tools',
+                'page' => 'yt-news-consent-test',
+                'title' => __('How do Consent Test and Local Consent differ?', 'yt-news'),
+                'steps' => [
+                    __('Consent Test is a separate practice exercise. Choose an unverified subscriber with a list and a consent notice. Under Overview, expand Development tools → Open consent test.', 'yt-news'),
+                    __('Tick the agreement box, choose Generate test confirmation token and copy the code. Paste it under the same list within 15 minutes and choose Simulate confirmation.', 'yt-news'),
+                    __('To try the visitor’s confirmation and unsubscribe pages, open the subscriber’s Consent tab. This uses Local Consent. Both exercises use fictional records.', 'yt-news'),
+                ],
+            ],
+            'restore' => [
+                'group' => 'tools',
+                'page' => 'yt-news-tools',
+                'title' => __('What does a restore hold do?', 'yt-news'),
+                'steps' => [
+                    __('Open Tools → Maintenance → Backup and restore. A hold pauses rehearsals, queued confirmations and test downloads. Visitors can still unsubscribe.', 'yt-news'),
+                    __('Before copying a site, have the administrator follow the backup procedure in the plugin readme. If the hold is available, choose Place restore hold first. Preserve the matching private marker with the backup.', 'yt-news'),
+                    __('Keep a restored site isolated while reviewing attempts, withdrawals and erasures. Leave the hold active if any evidence is missing. Release it only after completing both checks. Automatic rehearsals remain off.', 'yt-news'),
+                ],
+            ],
+        ];
+    }
+}

@@ -1,10 +1,10 @@
 === YT News ===
-Version: 0.1.0-alpha.80
+Version: 0.1.0-alpha.81
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Tabbed administration
+M04 · Help and administration
 For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
 Use fictional subscribers. Campaigns and subscription confirmations
 cannot send mail. The manual test below can send one real message.
@@ -25,6 +25,11 @@ Reports shows recorded activity and the privacy journal.
 Settings separates Email delivery, Contact and Retention.
 Tools contains Maintenance, Diagnostics, Consent Test and Local Consent.
 On a new site, open Tools > Maintenance > Installation details first.
+
+Open Help for step-by-step guides. Choose a topic or search for a word
+such as CSV or SMTP, then expand a question. The link below the steps
+opens the relevant screen. Guides follow your account permissions.
+Search runs in your browser. You can also browse without JavaScript.
 
 == One-time email test ==
 In YT News > Settings > Email delivery, choose WordPress mail for

@@ -15,6 +15,7 @@ final class AdminTabs
         'reports' => ['yt-news-activity'],
         'settings' => ['yt-news-settings'],
         'tools' => ['yt-news-tools', 'yt-news-diagnostics', 'yt-news-consent-test', 'yt-news-local-consent'],
+        'help' => ['yt-news-help'],
     ];
 
     public static function register(): void
@@ -43,7 +44,7 @@ final class AdminTabs
         if (!is_string($plugin_page) || !in_array($plugin_page, array_merge(...array_values(self::GROUPS)), true)
             || $hook !== get_plugin_page_hookname($plugin_page, 'yt-news')) { return; }
 
-        // WordPress drops a sole submenu pointing back to its parent for a dashboard-only user.
+        // Retain the dashboard when WordPress suppresses a redundant parent submenu entry.
         $available = Access::can(Access::OVERVIEW) ? ['yt-news'] : [];
         foreach ($submenu['yt-news'] ?? [] as $item) {
             if (current_user_can($item[1])) { $available[] = $item[2]; }
@@ -57,7 +58,8 @@ final class AdminTabs
             if (in_array($plugin_page, $allowed, true)) { $active = $group; }
         }
         if (!$active) { return; }
-        wp_enqueue_style('yt-news-tabs', plugins_url('assets/admin-tabs.css', dirname(__DIR__) . '/yt-news.php'), [], '0.1.0-alpha.80');
+        wp_enqueue_style('yt-news-tabs', plugins_url('assets/admin-tabs.css', dirname(__DIR__) . '/yt-news.php'), [], '0.1.0-alpha.81');
+        if ($plugin_page === 'yt-news-help') { HelpAdmin::prepare($available); }
         add_action($hook, static function () use ($groups, $active, $plugin_page): void {
             self::render($groups, $active, $plugin_page);
         }, 1);
@@ -79,6 +81,7 @@ final class AdminTabs
             'reports' => __('Reports', 'yt-news'),
             'settings' => __('Settings', 'yt-news'),
             'tools' => __('Tools', 'yt-news'),
+            'help' => __('Help', 'yt-news'),
         ];
         $sections = [
             'yt-news-newsletters' => __('Drafts', 'yt-news'),
@@ -92,8 +95,8 @@ final class AdminTabs
             'yt-news-local-consent' => __('Local Consent', 'yt-news'),
         ];
         echo '<div class="ytn-header"><div class="ytn-brand"><span class="dashicons dashicons-email-alt" aria-hidden="true"></span>'
-            . esc_html__('YT News', 'yt-news') . '<small>' . esc_html__('Alpha 80', 'yt-news') . '</small></div>';
-        echo '<nav class="ytn-tabs' . (count($groups) === 7 ? ' ytn-full' : '') . '" aria-label="' . esc_attr__('YT News', 'yt-news') . '">';
+            . esc_html__('YT News', 'yt-news') . '<small>' . esc_html__('Alpha 81', 'yt-news') . '</small></div>';
+        echo '<nav class="ytn-tabs' . (count($groups) === count(self::GROUPS) ? ' ytn-full' : '') . '" aria-label="' . esc_attr__('YT News', 'yt-news') . '">';
         foreach ($groups as $group => $pages) {
             self::link($pages[0], $labels[$group], $group === $active);
         }

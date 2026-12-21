@@ -29,6 +29,7 @@ final class Admin
         add_submenu_page('yt-news', __('Dashboard', 'yt-news'), __('Dashboard', 'yt-news'), Access::OVERVIEW, 'yt-news', [$this, 'overview']);
         add_submenu_page('yt-news', __('Mailing Lists', 'yt-news'), __('Mailing Lists', 'yt-news'), Foundation::CAP, 'yt-news-lists', [$this, 'list_page']);
         add_submenu_page('yt-news', __('Tools', 'yt-news'), __('Tools', 'yt-news'), Access::SETUP, 'yt-news-tools', [$this, 'tools']);
+        add_submenu_page('yt-news', __('Help', 'yt-news'), __('Help', 'yt-news'), Access::OVERVIEW, 'yt-news-help', [HelpAdmin::class, 'screen']);
     }
 
     private function field(string $name): string

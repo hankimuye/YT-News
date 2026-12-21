@@ -2,7 +2,7 @@
 /**
  * Plugin Name: YT News
  * Description: Create and preview newsletters in YOOtheme. Only the built-in sample can be emailed in this alpha.
- * Version: 0.1.0-alpha.80
+ * Version: 0.1.0-alpha.81
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -17,6 +17,7 @@ if (!defined('ABSPATH')) {
 require_once __DIR__ . '/includes/class-foundation.php';
 require_once __DIR__ . '/includes/class-access.php';
 require_once __DIR__ . '/includes/class-admin-tabs.php';
+require_once __DIR__ . '/includes/class-help-admin.php';
 require_once __DIR__ . '/includes/class-admin.php';
 require_once __DIR__ . '/includes/class-suppression-keys.php';
 require_once __DIR__ . '/includes/class-retention-hold.php';

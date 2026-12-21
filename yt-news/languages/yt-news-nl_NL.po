@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.80\n"
+"Project-Id-Version: YT News 0.1.0-alpha.81\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-21 00:00+0000\n"
@@ -497,8 +497,8 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.80 — M04 email delivery tests"
-msgstr "Ontwikkelversie 0.1.0-alpha.80 — M04 tests voor e-mailbezorging"
+msgid "Development build 0.1.0-alpha.81 — M04 email delivery tests"
+msgstr "Ontwikkelversie 0.1.0-alpha.81 — M04 tests voor e-mailbezorging"
 
 #: includes/class-admin.php:148
 msgid "Campaigns and confirmations cannot send email. In Settings, an administrator can review and send one test email using the saved method."
@@ -5501,8 +5501,8 @@ msgid "All subscribers"
 msgstr "Alle abonnees"
 
 #: includes/class-admin-tabs.php:95
-msgid "Alpha 80"
-msgstr "Alfa 80"
+msgid "Alpha 81"
+msgstr "Alfa 81"
 
 #: includes/class-admin.php:120
 msgid "Audience storage is not ready or permission is denied. Check the Dashboard."
@@ -5581,3 +5581,702 @@ msgstr "Hiermee stuur je de voorbeeldmail over tuinieren naar één adres. Open 
 #: includes/class-admin-tabs.php:81 includes/class-admin.php:31
 msgid "Tools"
 msgstr "Gereedschap"
+
+#: includes/class-help-admin.php:131
+#, php-format
+msgid "%d matching questions"
+msgstr "%d vragen gevonden"
+
+#: includes/class-help-topics.php:117
+msgid "A compatible plugin may set the sender name or address. Check the sender on the review screen before approving a test. Read-only fields follow the mail plugin’s settings."
+msgstr "Een geschikte plugin kan de naam of het adres van de afzender bepalen. Controleer de afzender voordat je een test goedkeurt. Alleen-lezenvelden volgen de instellingen van de mailplugin."
+
+#: includes/class-help-topics.php:42
+msgid "Active mailing lists shows how many lists are still in use. Archived lists are excluded. A dash means the count is unavailable. Check the setup message before adding records."
+msgstr "Bij Actieve mailinglijsten tellen gearchiveerde lijsten niet mee. Een streepje betekent dat het aantal onbekend is. Controleer eerst de melding over de installatie."
+
+#: includes/class-help-topics.php:73
+msgid "Add a link in Text or use a Button with one or two labeled items. Enter the complete web address starting with HTTPS."
+msgstr "Voeg een link toe in Tekst of gebruik een Knop met één of twee items met een eigen label. Vul het volledige webadres in, beginnend met HTTPS."
+
+#: includes/class-help-topics.php:299
+msgid "After approval, queue the audience separately. To change an approved decision, start a new campaign."
+msgstr "Na goedkeuring moet je de doelgroep nog apart in de wachtrij zetten. Wil je een goedgekeurde keuze wijzigen? Begin dan een nieuwe campagne."
+
+#: includes/class-help-topics.php:318
+msgid "After setting up the queue, open a campaign and find Automatic rehearsals across this site. Check all queued campaigns and test confirmations first. This setting applies to current and future queues across the site."
+msgstr "Open na het instellen van de wachtrij een campagne en ga naar Automatische verwerking van testcampagnes op deze site. Controleer eerst alle testcampagnes en bevestigingen in de wachtrij. De instelling geldt ook voor toekomstige wachtrijen op de hele site."
+
+#: includes/class-help-topics.php:157
+msgid "Ask the site administrator to configure YT_NEWS_SMTP_KEY on the server. Keep that key private. Open Settings → Email delivery → SMTP test settings."
+msgstr "Laat de beheerder YT_NEWS_SMTP_KEY op de server instellen. Houd die sleutel geheim. Open Instellingen → E-mailverzending → SMTP-testinstellingen."
+
+#: includes/class-help-topics.php:308
+msgid "At or after the approved time, choose Simulate next batch and check the remaining count. No email is sent."
+msgstr "Kies op of na het goedgekeurde tijdstip ‘Volgende batch simuleren’. Controleer hoeveel ontvangers nog over zijn. Er wordt geen e-mail verzonden."
+
+#: includes/class-help-admin.php:115
+msgid "Back to topics"
+msgstr "Terug naar de onderwerpen"
+
+#: includes/class-help-topics.php:388
+msgid "Before copying a site, have the administrator follow the backup procedure in the plugin readme. If the hold is available, choose Place restore hold first. Preserve the matching private marker with the backup."
+msgstr "Laat de beheerder vóór het kopiëren de back-upprocedure in het leesmij-bestand van de plugin volgen. Kies eerst Herstelblokkade instellen als die optie beschikbaar is. Bewaar het bijbehorende privébestand bij de back-up."
+
+#: includes/class-help-topics.php:102
+msgid "Can I send my own draft to my inbox?"
+msgstr "Kan ik mijn eigen concept naar mijn inbox sturen?"
+
+#: includes/class-help-topics.php:19
+msgid "Change the headline and a paragraph, then save and close the editor. Open Drafts → Preview email to check the result."
+msgstr "Wijzig een kop en een alinea. Sla je werk op en sluit de editor. Ga naar Concepten → E-mailvoorbeeld om het resultaat te bekijken."
+
+#: includes/class-help-topics.php:51
+msgid "Check Your YT News access on the Dashboard. Administrators will find it in Tools → Maintenance."
+msgstr "Kijk op het dashboard bij Je toegang tot YT News. Voor beheerders staat dit overzicht bij Gereedschap → Onderhoud."
+
+#: includes/class-help-topics.php:368
+msgid "Check the affected tab for setup instructions. Choose Refresh checks after correcting a setting. Do not remove existing tables to clear a warning."
+msgstr "Kijk op het betreffende tabblad hoe je het onderdeel instelt. Kies na een aanpassing Controles opnieuw uitvoeren. Verwijder geen bestaande tabellen om een waarschuwing te laten verdwijnen."
+
+#: includes/class-help-topics.php:287
+msgid "Check the exclusions and duplicates. Each eligible test subscriber counts once, up to 1,000 per campaign. List membership alone does not establish consent."
+msgstr "Controleer de uitgesloten en dubbele inschrijvingen. Elke toegelaten testabonnee telt één keer mee, tot maximaal 1.000 per campagne. Alleen lid zijn van een lijst geldt niet als toestemming."
+
+#: includes/class-help-topics.php:128
+msgid "Check the inbox and spam folder. Acceptance by the mail service means it took the message for processing. Inbox delivery can still fail."
+msgstr "Controleer de inbox en de spammap. Als de maildienst de mail heeft geaccepteerd, heeft die hem in behandeling genomen. De bezorging kan daarna nog mislukken."
+
+#: includes/class-help-topics.php:320
+msgid "Check the last result and next planned check on the campaign page. WordPress runs these checks through WP-Cron. A quiet site may run them late."
+msgstr "Bekijk op de campagnepagina het laatste resultaat en de volgende geplande controle. WordPress voert deze controles uit via WP-Cron. Op een site met weinig bezoekers kunnen ze later plaatsvinden."
+
+#: includes/class-help-topics.php:298
+msgid "Check the message, warnings, sender, audience, delivery method and time. Tick the confirmation box and choose Approve rehearsal."
+msgstr "Controleer de inhoud, waarschuwingen, afzender, doelgroep, verzendmethode en tijd. Vink de bevestiging aan en kies Testcampagne goedkeuren."
+
+#: includes/class-help-topics.php:339
+msgid "Check the recorded actions and the available space. If the journal is full, review any holds and outstanding requests before considering cleanup."
+msgstr "Controleer de vastgelegde handelingen en de beschikbare ruimte. Is het logboek vol? Controleer eerst of er bewaarblokkades of openstaande verzoeken zijn voordat je overweegt op te schonen."
+
+#: includes/class-help-topics.php:127
+msgid "Check the sender, recipient and delivery method. To proceed, tick the approval box and choose Send one test email. A mail logging plugin may save a copy."
+msgstr "Controleer de afzender, ontvanger en verzendmethode. Vink voor verzending het akkoord aan en kies Eén testmail verzenden. Een mailplugin kan een kopie in een logboek bewaren."
+
+#: includes/class-help-topics.php:170
+msgid "Choose Archive when you no longer want to use a list. Its records remain available for review."
+msgstr "Kies Archiveren als je een lijst niet meer wilt gebruiken. Je kunt de gegevens nog steeds bekijken."
+
+#: includes/class-help-topics.php:61
+msgid "Choose Create and open draft. To continue an existing newsletter, go to Drafts and choose Edit with YOOtheme."
+msgstr "Kies Concept maken en openen. Wil je verder met een bestaande nieuwsbrief? Ga naar Concepten en kies Bewerken met YOOtheme."
+
+#: includes/class-help-topics.php:243
+msgid "Choose Create data export request or, for an unverified address, Create correction request. In the request history, confirm the test identity and choose Verify test request."
+msgstr "Kies Gegevensexport aanvragen of, voor een ongeverifieerd adres, Correctieverzoek aanmaken. Bevestig in de verzoekgeschiedenis dat je de testidentiteit hebt gecontroleerd en kies Testverzoek verifiëren."
+
+#: includes/class-help-topics.php:106
+msgid "Choose Download test email (.eml) and open the file in a compatible mail app. It contains both HTML and plain text. Nothing is sent."
+msgstr "Kies Testmail downloaden (.eml) en open het bestand in een mailprogramma dat dit ondersteunt. Het bevat zowel HTML als platte tekst. Er wordt niets verzonden."
+
+#: includes/class-help-topics.php:169
+msgid "Choose Edit to rename a list. Confirm that its purpose is unchanged and choose Save changes."
+msgstr "Kies Bewerken om de naam te wijzigen. Bevestig dat het doel gelijk blijft en kies Wijzigingen opslaan."
+
+#: includes/class-help-topics.php:40
+msgid "Choose Newsletter drafts to see saved newsletters. A campaign keeps a separate copy of a draft for a particular audience."
+msgstr "Kies Conceptnieuwsbrieven om opgeslagen nieuwsbrieven te bekijken. Een campagne bewaart een aparte kopie van een concept voor een bepaalde doelgroep."
+
+#: includes/class-help-topics.php:254
+msgid "Choose Open privacy requests → Create erasure request. Confirm the test identity and choose Verify test request. If a retention hold pauses removal, leave the hold in place."
+msgstr "Kies Privacyverzoeken openen → Verzoek om gegevenswissing aanmaken. Bevestig de controle van de testidentiteit en kies Testverzoek verifiëren. Laat een eventuele bewaarblokkade staan."
+
+#: includes/class-help-topics.php:213
+msgid "Choose Open test confirmation page, read the notice and choose Confirm test subscription. The link works once for up to 48 hours."
+msgstr "Kies Testpagina voor bevestiging openen, lees de tekst en kies Testinschrijving bevestigen. De link werkt één keer en is maximaal 48 uur geldig."
+
+#: includes/class-help-topics.php:95
+msgid "Choose Plain text to check the reading order, web addresses and image descriptions."
+msgstr "Kies Platte tekst en controleer de leesvolgorde, webadressen en afbeeldingsbeschrijvingen."
+
+#: includes/class-help-topics.php:285
+msgid "Choose Review campaign draft and find Audience rehearsal. If storage is unavailable, ask an administrator to finish the setup shown there."
+msgstr "Kies Conceptcampagne bekijken en ga naar Testdoelgroep. Is de opslag nog niet beschikbaar? Vraag een beheerder de getoonde instellingen af te ronden."
+
+#: includes/class-help-topics.php:288
+msgid "Choose Save audience candidate. If nobody qualifies, check the test subscribers’ consent for the current notice and review the lists again."
+msgstr "Kies Conceptdoelgroep opslaan. Telt niemand mee? Controleer of de testabonnees toestemming hebben gegeven voor de huidige tekst en beoordeel de lijsten opnieuw."
+
+#: includes/class-help-topics.php:85
+msgid "Choose Save email settings. This creates a new revision. Existing campaigns keep their original subject and content."
+msgstr "Kies E-mailinstellingen opslaan. Zo maak je een nieuwe versie. Bestaande campagnes behouden hun oorspronkelijke onderwerp en inhoud."
+
+#: includes/class-help-topics.php:266
+msgid "Choose WordPress mail or Dedicated SMTP, then Create private campaign draft. This stores a copy for a rehearsal. No email is sent."
+msgstr "Kies WordPress-mail of Eigen SMTP-server en daarna Privéconceptcampagne aanmaken. Hiermee bewaar je een kopie voor een testcampagne. Er wordt geen e-mail verzonden."
+
+#: includes/class-help-admin.php:95
+msgid "Choose a question for step-by-step instructions. Only the built-in sample can be emailed in this version."
+msgstr "Kies een vraag voor uitleg in stappen. In deze versie kun je alleen de ingebouwde voorbeeldmail versturen."
+
+#: includes/class-help-topics.php:156
+msgid "Choose this only if YT News needs a separate mail account. For an existing WordPress SMTP plugin, use WordPress mail."
+msgstr "Kies dit alleen als YT News een afzonderlijk mailaccount nodig heeft. Gebruik WordPress-mail voor een bestaande SMTP-plugin van WordPress."
+
+#: includes/class-help-admin.php:127
+msgid "Clear search"
+msgstr "Zoekopdracht wissen"
+
+#: includes/class-help-topics.php:358
+msgid "Confirm and choose Save review periods. Choose Review old records to inspect the results. Saving these periods deletes nothing and leaves blocks in place."
+msgstr "Bevestig je keuze en kies Controletermijnen opslaan. Kies Oude gegevens controleren om de resultaten te bekijken. Opslaan verwijdert niets en laat blokkeringen intact."
+
+#: includes/class-help-topics.php:319
+msgid "Confirm the scope and choose Turn on automatic rehearsals. You still need to queue each approved audience. No email goes out."
+msgstr "Bevestig dat de instelling voor de hele site geldt en kies Automatische verwerking inschakelen. Je moet elke goedgekeurde doelgroep nog wel zelf in de wachtrij zetten. Er gaat geen e-mail uit."
+
+#: includes/class-help-topics.php:377
+msgid "Consent Test is a separate practice exercise. Choose an unverified subscriber with a list and a consent notice. Under Overview, expand Development tools → Open consent test."
+msgstr "Toestemmingstest is een aparte oefening. Kies een ongeverifieerde abonnee met een lijst en een toestemmingstekst. Ga bij Overzicht naar Ontwikkelhulpmiddelen → Toestemmingstest openen."
+
+#: includes/class-help-topics.php:200
+msgid "Create one column headed email. Put one fictional .invalid address per row. The file may contain up to 100 data rows and must fit within 64 KiB."
+msgstr "Maak één kolom met de kop email. Zet op elke rij één fictief adres dat eindigt op .invalid. Het bestand mag maximaal 100 gegevensrijen bevatten en 64 KiB groot zijn."
+
+#: includes/class-help-topics.php:84
+msgid "Edit Subject and the sender details. Use test addresses ending in .invalid. You can also adjust the footer language, font, spacing and colors."
+msgstr "Wijzig Onderwerp en de afzendergegevens. Gebruik testadressen die eindigen op .invalid. Hier kun je ook de taal van de voettekst, het lettertype, de tussenruimte en de kleuren aanpassen."
+
+#: includes/class-help-topics.php:359
+msgid "Enable hourly housekeeping is optional. It clears expired codes and temporary records. Subscriber profiles and consent history remain in place."
+msgstr "Elk uur automatisch opschonen is optioneel. Hiermee verwijder je verlopen codes en tijdelijke gegevens. Abonneeprofielen en de geschiedenis van de toestemming blijven bewaard."
+
+#: includes/class-help-topics.php:297
+msgid "Enter a future time in the site’s time zone, or leave the field blank for the time of approval. Choose Review rehearsal."
+msgstr "Vul een toekomstig tijdstip in de tijdzone van de site in of laat het veld leeg voor het moment van goedkeuring. Kies Testcampagne beoordelen."
+
+#: includes/class-help-topics.php:180
+msgid "Enter the name of the responsible organization. Explain what readers will receive and how to unsubscribe. Select the language and choose Save notice version."
+msgstr "Vul de naam van de verantwoordelijke organisatie in. Leg uit wat lezers ontvangen en hoe ze zich afmelden. Kies de taal en klik op Versie van de toestemmingstekst opslaan."
+
+#: includes/class-help-topics.php:158
+msgid "Enter the server name and login supplied by the provider. Choose STARTTLS on port 587 or TLS on port 465 as instructed by the provider. Save the settings."
+msgstr "Voer de servernaam en inloggegevens van de aanbieder in. Kies volgens diens instructies STARTTLS op poort 587 of TLS op poort 465. Sla de instellingen op."
+
+#: includes/class-help-topics.php:255
+msgid "Erasure removes the address, list associations and test consent history. Saved test audiences containing this subscriber become unusable. A fingerprint prevents re-import, and minimal request history remains."
+msgstr "Je wist het adres, de lijstkoppelingen en de geschiedenis van de testtoestemming. Opgeslagen testdoelgroepen met deze abonnee worden onbruikbaar. Een digitale vingerafdruk voorkomt herimport. Een beperkte verzoekgeschiedenis blijft bewaard."
+
+#: includes/class-help-topics.php:191
+msgid "Find the address with Filter, then choose Manage subscriber. Under Overview, select an active list and choose Add to list (pending consent)."
+msgstr "Zoek het adres met Filteren en kies Abonnee beheren. Selecteer in Overzicht een actieve lijst en kies Aan lijst toevoegen (in afwachting van toestemming)."
+
+#: includes/class-help-topics.php:245
+msgid "For a correction, enter the new .invalid address, confirm the change and choose Apply correction. The old address is blocked. The new record starts without lists or consent."
+msgstr "Vul voor een correctie het nieuwe .invalid-adres in, bevestig de wijziging en kies Correctie toepassen. Het oude adres wordt geblokkeerd. Het nieuwe adres begint zonder lijsten of toestemming."
+
+#: includes/class-help-topics.php:234
+msgid "For a permanent block, open Overview → Email block. Check the address, confirm the global block and choose Block subscriber. This cannot be undone. Existing records remain."
+msgstr "Voor een permanente blokkering open je Overzicht → E-mailadres blokkeren. Controleer het adres, bevestig de blokkering voor alle lijsten en kies Abonnee blokkeren. Dit is onomkeerbaar. De bestaande gegevens blijven bewaard."
+
+#: includes/class-help-topics.php:244
+msgid "For an export, choose Download private JSON (once). Keep the file private. The download authorization works only once."
+msgstr "Kies voor een export Privébestand downloaden (JSON, eenmalig). Bewaar het bestand op een veilige plek. Je kunt het maar één keer downloaden."
+
+#: includes/class-help-topics.php:82
+msgid "For an internal name, choose Rename under the draft or campaign name, then Save name. The email subject stays the same."
+msgstr "Kies Naam wijzigen onder de naam van het concept of de campagne en daarna Naam opslaan. Het onderwerp van de e-mail blijft gelijk."
+
+#: includes/class-help-topics.php:369
+msgid "For support, choose Copy diagnostic report or View diagnostic report. Share the check results only. Keep passwords, private links and subscriber data to yourself."
+msgstr "Kies voor ondersteuning Diagnoserapport kopiëren of Diagnoserapport bekijken. Deel alleen de controleresultaten. Houd wachtwoorden, privélinks en abonneegegevens voor jezelf."
+
+#: includes/class-help-admin.php:71
+msgid "Getting started"
+msgstr "Aan de slag"
+
+#: includes/class-help-admin.php:97
+msgid "Help topics"
+msgstr "Helponderwerpen"
+
+#: includes/class-admin-tabs.php:84 includes/class-admin.php:32
+#: includes/class-help-admin.php:94
+msgid "Help"
+msgstr "Help"
+
+#: includes/class-help-topics.php:375
+msgid "How do Consent Test and Local Consent differ?"
+msgstr "Wat is het verschil tussen Toestemmingstest en Lokale toestemming?"
+
+#: includes/class-help-topics.php:187
+msgid "How do I add a test subscriber to a list?"
+msgstr "Hoe voeg ik een testabonnee toe aan een lijst?"
+
+#: includes/class-help-topics.php:69
+msgid "How do I add images, buttons and links?"
+msgstr "Hoe voeg ik afbeeldingen, knoppen en links toe?"
+
+#: includes/class-help-topics.php:294
+msgid "How do I approve a rehearsal and choose a time?"
+msgstr "Hoe keur ik een testcampagne goed en kies ik een tijdstip?"
+
+#: includes/class-help-topics.php:80
+msgid "How do I change the name, email subject or sender?"
+msgstr "Hoe wijzig ik de naam, het onderwerp of de afzender?"
+
+#: includes/class-help-topics.php:144
+msgid "How do I check a sample without sending anything?"
+msgstr "Hoe controleer ik een voorbeeld zonder iets te versturen?"
+
+#: includes/class-help-topics.php:91
+msgid "How do I check the mobile layout, HTML and plain text?"
+msgstr "Hoe controleer ik de mobiele indeling, HTML en platte tekst?"
+
+#: includes/class-help-topics.php:283
+msgid "How do I choose lists and check who qualifies?"
+msgstr "Hoe kies ik lijsten en controleer ik wie meetelt?"
+
+#: includes/class-help-topics.php:165
+msgid "How do I create or change a mailing list?"
+msgstr "Hoe maak of wijzig ik een mailinglijst?"
+
+#: includes/class-help-topics.php:58
+msgid "How do I create or edit a newsletter in YOOtheme?"
+msgstr "Hoe maak of bewerk ik een nieuwsbrief in YOOtheme?"
+
+#: includes/class-help-topics.php:240
+msgid "How do I export a subscriber’s data or correct an email address?"
+msgstr "Hoe exporteer ik abonneegegevens of corrigeer ik een e-mailadres?"
+
+#: includes/class-help-topics.php:198
+msgid "How do I import a CSV file?"
+msgstr "Hoe importeer ik een CSV-bestand?"
+
+#: includes/class-help-topics.php:365
+msgid "How do I investigate a setup warning?"
+msgstr "Hoe onderzoek ik een waarschuwing over de installatie?"
+
+#: includes/class-help-topics.php:251
+msgid "How do I permanently erase a blocked test subscriber?"
+msgstr "Hoe wis ik de gegevens van een geblokkeerde testabonnee definitief?"
+
+#: includes/class-help-topics.php:273
+msgid "How do I preview the exact copy saved in a campaign?"
+msgstr "Hoe bekijk ik de versie die in een campagne is opgeslagen?"
+
+#: includes/class-help-topics.php:220
+msgid "How do I rehearse a confirmation email?"
+msgstr "Hoe test ik een bevestigingsmail?"
+
+#: includes/class-help-topics.php:355
+msgid "How do I review older records and expired links?"
+msgstr "Hoe controleer ik oudere gegevens en verlopen links?"
+
+#: includes/class-help-topics.php:316
+msgid "How do I run rehearsals automatically?"
+msgstr "Hoe laat ik testcampagnes automatisch verwerken?"
+
+#: includes/class-help-topics.php:305
+msgid "How do I run, pause or stop a rehearsal?"
+msgstr "Hoe start, pauzeer of stop ik een testcampagne?"
+
+#: includes/class-help-topics.php:123
+msgid "How do I send one real test email?"
+msgstr "Hoe verzend ik één echte testmail?"
+
+#: includes/class-help-topics.php:27
+msgid "How do I set up a new installation?"
+msgstr "Hoe stel ik een nieuwe installatie in?"
+
+#: includes/class-help-topics.php:209
+msgid "How do I test double opt-in without sending email?"
+msgstr "Hoe test ik dubbele bevestiging zonder e-mail te versturen?"
+
+#: includes/class-help-topics.php:16
+msgid "How do I try YT News for the first time?"
+msgstr "Hoe probeer ik YT News voor het eerst uit?"
+
+#: includes/class-help-topics.php:262
+msgid "How do I turn a saved newsletter into a campaign?"
+msgstr "Hoe maak ik van een opgeslagen nieuwsbrief een campagne?"
+
+#: includes/class-help-topics.php:230
+msgid "How do I unsubscribe someone or block an address?"
+msgstr "Hoe meld ik iemand af of blokkeer ik een adres?"
+
+#: includes/class-help-topics.php:113
+msgid "How do I use WP Mail SMTP or another mail plugin?"
+msgstr "Hoe gebruik ik WP Mail SMTP of een andere mailplugin?"
+
+#: includes/class-help-topics.php:176
+msgid "How do I write the consent notice for a list?"
+msgstr "Hoe stel ik de toestemmingstekst voor een lijst op?"
+
+#: includes/class-help-topics.php:32
+msgid "If a check fails, open Tools → Diagnostics and review the warning before trying again."
+msgstr "Mislukt een controle? Bekijk dan eerst de waarschuwing bij Gereedschap → Diagnose."
+
+#: includes/class-help-topics.php:137
+msgid "If a form expired or the settings changed, reopen Settings and review a fresh test. The form lasts 15 minutes. The shared limit is 5 tests per minute and 50 per hour."
+msgstr "Is het formulier verlopen of zijn de instellingen gewijzigd? Open Instellingen opnieuw en controleer een nieuwe test. Het formulier is 15 minuten geldig. De gedeelde limiet is 5 tests per minuut en 50 per uur."
+
+#: includes/class-help-topics.php:349
+msgid "If no suitable page is selected, visitor pages link to the site homepage."
+msgstr "Als je geen geschikte pagina hebt geselecteerd, verwijzen de bezoekerspagina’s naar de homepage."
+
+#: includes/class-help-topics.php:277
+msgid "If the draft has changed, prepare a new campaign to include those edits. This download sends nothing."
+msgstr "Maak een nieuwe campagne om latere wijzigingen in de nieuwsbrief mee te nemen. Bij deze download gaat er geen e-mail uit."
+
+#: includes/class-help-topics.php:138
+msgid "If the result is uncertain, check the inbox, spam folder and any mail log before starting another test. YT News does not automatically retry."
+msgstr "Is de uitkomst onzeker? Controleer de inbox, de spammap en het eventuele maillogboek voordat je een nieuwe test start. YT News probeert het niet automatisch opnieuw."
+
+#: includes/class-help-topics.php:20
+msgid "If you also manage subscribers and campaigns, create a mailing list, save its consent notice and add a fictional subscriber. Use a test address such as reader@example.invalid."
+msgstr "Beheer je ook abonnees en campagnes? Maak dan een mailinglijst, sla de toestemmingstekst op en voeg een fictieve abonnee toe. Gebruik een testadres zoals lezer@example.invalid."
+
+#: includes/class-help-topics.php:52
+msgid "If you cannot edit, check whether setup is complete and YOOtheme is active. Ask your site administrator about missing permissions or a restore hold."
+msgstr "Kun je niet bewerken? Controleer of de installatie klaar is en YOOtheme actief is. Vraag de beheerder naar ontbrekende rechten of een herstelblokkade."
+
+#: includes/class-help-topics.php:105
+msgid "In Drafts, open Preview email → Test in a mail app (.eml). Keep the suggested fictional recipient."
+msgstr "Open bij Concepten het E-mailvoorbeeld en kies Testen in een mailprogramma (.eml). Laat de voorgestelde fictieve ontvanger staan."
+
+#: includes/class-help-topics.php:275
+msgid "In Newsletters → Campaigns, choose Review campaign draft and expand Test this campaign. You can do this before selecting an audience."
+msgstr "Kies bij Nieuwsbrieven → Campagnes de optie Conceptcampagne bekijken en open Deze campagne testen. Je kunt dit al doen voordat je een doelgroep kiest."
+
+#: includes/class-help-topics.php:338
+msgid "In Reports, open Privacy journal. If prompted, choose Enable privacy journal before correcting or erasing addresses or changing retention settings."
+msgstr "Open Privacylogboek bij Rapporten. Kies zo nodig Privacylogboek inschakelen voordat je adressen corrigeert of wist of de bewaartermijnen wijzigt."
+
+#: includes/class-help-topics.php:348
+msgid "In Settings → Contact, select the page and choose Save contact page. Verify that visitors can open it without signing in."
+msgstr "Selecteer de pagina bij Instellingen → Contact en kies Contactpagina opslaan. Controleer of bezoekers de pagina zonder inloggen kunnen openen."
+
+#: includes/class-help-topics.php:125
+msgid "In Settings → Email delivery, save the delivery method. Open the one-time WordPress or SMTP email test. It sends the garden sample to one mailbox."
+msgstr "Sla bij Instellingen → E-mailverzending de verzendmethode op. Open Eenmalige WordPress-testmail of Eenmalige SMTP-testmail. Daarmee stuur je de voorbeeldmail over tuinieren naar één adres."
+
+#: includes/class-help-topics.php:357
+msgid "In Settings → Retention, set the review periods for unconfirmed profiles, withdrawals, blocks and closed requests. Check whether each field uses days or months."
+msgstr "Stel bij Instellingen → Bewaartermijnen de controletermijnen in voor onbevestigde profielen, ingetrokken toestemming, blokkeringen en gesloten verzoeken. Let per veld op dagen of maanden."
+
+#: includes/class-help-topics.php:211
+msgid "In Subscribers, choose Manage subscriber → Consent for a test address on a pending list with a saved notice. If prompted, ask an administrator to initialize local consent storage and enable request protection."
+msgstr "Kies bij Abonnees voor een testadres Abonnee beheren → Toestemming. De aanmelding moet nog in behandeling zijn en de lijst moet een toestemmingstekst hebben. Laat een beheerder zo nodig de lokale opslag en de beveiliging van verzoeken instellen."
+
+#: includes/class-help-topics.php:242
+msgid "In Subscribers, choose Manage subscriber → Privacy → Open privacy requests. If prompted, ask an administrator to enable privacy requests. Corrections also require the privacy journal under Reports."
+msgstr "Kies bij Abonnees voor Abonnee beheren → Privacy → Privacyverzoeken openen. Laat een beheerder zo nodig privacyverzoeken inschakelen. Voor correcties moet ook het privacylogboek bij Rapporten aanstaan."
+
+#: includes/class-help-topics.php:71
+msgid "In YOOtheme, use a separate Image element. Choose a public JPEG, PNG or static GIF from this site’s Media Library and describe it in Image Alt."
+msgstr "Gebruik in YOOtheme een apart element Afbeelding. Kies een openbare JPEG, PNG of niet-bewegende GIF uit de mediabibliotheek van deze site en vul de alternatieve tekst in."
+
+#: includes/class-help-topics.php:389
+msgid "Keep a restored site isolated while reviewing attempts, withdrawals and erasures. Leave the hold active if any evidence is missing. Release it only after completing both checks. Automatic rehearsals remain off."
+msgstr "Houd de herstelde site geïsoleerd terwijl je pogingen, afmeldingen en gewiste gegevens controleert. Laat de blokkade actief als er gegevens ontbreken. Hef de blokkade pas na beide controles op. Automatische testcampagnes blijven uitgeschakeld."
+
+#: includes/class-help-topics.php:276
+msgid "Keep the fictional test recipient. Choose Download test email (.eml) and open the file privately. The file uses the campaign’s original content and delivery method."
+msgstr "Laat de fictieve testontvanger staan. Kies Testmail downloaden (.eml) en open het bestand alleen voor jezelf. Het bevat de oorspronkelijke inhoud en gebruikt de verzendmethode van de campagne."
+
+#: includes/class-help-topics.php:107
+msgid "Keep the file private. The app may load images and the article links work. The unsubscribe links are inactive."
+msgstr "Houd het bestand privé. Het mailprogramma kan afbeeldingen laden en de artikellinks werken. De afmeldlinks zijn inactief."
+
+#: includes/class-help-topics.php:267
+msgid "Later edits to the newsletter leave that copy unchanged. To use a newer version, create another campaign."
+msgstr "Latere wijzigingen in de nieuwsbrief hebben geen invloed op die kopie. Maak een nieuwe campagne om een nieuwere versie te gebruiken."
+
+#: includes/class-help-topics.php:159
+msgid "Leave both login fields blank to keep an existing login. Enter both again if you change the server or port. Saving alone does not test the connection."
+msgstr "Laat beide inlogvelden leeg om de huidige gegevens te behouden. Vul beide opnieuw in als je de server of poort wijzigt. Bij het opslaan wordt de verbinding nog niet getest."
+
+#: includes/class-help-topics.php:115
+msgid "Leave the existing mail plugin active. In Settings → Email delivery, choose WordPress mail as the default for new campaigns."
+msgstr "Laat de bestaande mailplugin actief. Kies bij Instellingen → E-mailverzending de optie WordPress-mail als standaard voor nieuwe campagnes."
+
+#: includes/class-help-topics.php:116
+msgid "Leave the separate SMTP login fields blank and choose Save delivery settings. Existing campaigns keep their original delivery method."
+msgstr "Laat de aparte SMTP-inlogvelden leeg en kies Verzendinstellingen opslaan. Bestaande campagnes behouden hun oorspronkelijke verzendmethode."
+
+#: includes/class-help-topics.php:74
+msgid "Links are inactive in the editor and preview. To check a destination, open a private HTML or .eml download."
+msgstr "Links zijn uitgeschakeld in de editor en het voorbeeld. Open een gedownload HTML- of .eml-bestand om te controleren waar de link naartoe gaat."
+
+#: includes/class-help-admin.php:132
+msgid "No questions found. Try fewer words or clear the search to browse all topics."
+msgstr "Geen vragen gevonden. Gebruik minder woorden of wis de zoekopdracht om alle onderwerpen te bekijken."
+
+#: includes/class-help-topics.php:29
+msgid "On a new test site, use HTTPS and activate YOOtheme Pro 5.0.59 or later. Open Tools → Maintenance → Installation details."
+msgstr "Gebruik op een nieuwe testsite HTTPS en activeer YOOtheme Pro 5.0.59 of hoger. Open Gereedschap → Onderhoud → Installatiegegevens."
+
+#: includes/class-help-admin.php:129
+msgid "One matching question"
+msgstr "Eén vraag gevonden"
+
+#: includes/class-help-topics.php:256
+msgid "Only after checking these consequences, tick the permanent removal box and choose Permanently erase test data. This cannot be undone."
+msgstr "Controleer eerst de gevolgen. Vink daarna de bevestiging voor definitieve verwijdering aan en kies Testgegevens definitief wissen. Dit is onomkeerbaar."
+
+#: includes/class-help-topics.php:104
+msgid "Only the built-in garden sample can be sent from Settings. To see your own newsletter in a mail app, use a private .eml file."
+msgstr "Vanuit Instellingen kun je alleen de voorbeeldmail over tuinieren verzenden. Met een privébestand in .eml-formaat kun je je eigen nieuwsbrief in een mailprogramma bekijken."
+
+#: includes/class-help-admin.php:112
+#, php-format
+msgid "Open %s"
+msgstr "%s openen"
+
+#: includes/class-help-topics.php:167
+msgid "Open Mailing lists. Enter a title such as “Garden news”, add an optional description and choose Create list."
+msgstr "Open Mailinglijsten. Vul een titel in, bijvoorbeeld ‘Tuinnieuws’, voeg eventueel een beschrijving toe en kies Lijst aanmaken."
+
+#: includes/class-help-topics.php:253
+msgid "Open Manage subscriber → Privacy for the blocked address. Ask an administrator to check re-import protection, back up the private key separately and enable the privacy journal in Reports."
+msgstr "Open voor het geblokkeerde adres Abonnee beheren → Privacy. Laat een beheerder de beveiliging tegen opnieuw importeren controleren, de privésleutel apart opslaan als back-up en het privacylogboek bij Rapporten inschakelen."
+
+#: includes/class-help-topics.php:264
+msgid "Open Newsletters → Campaigns. If prompted, ask an administrator to initialize campaign storage once."
+msgstr "Open Nieuwsbrieven → Campagnes. Vraag een beheerder om de campagneopslag eenmalig te initialiseren als daarom wordt gevraagd."
+
+#: includes/class-help-topics.php:60
+msgid "Open Newsletters → New newsletter. Give the draft a name you will recognize and choose a one-column or two-column layout."
+msgstr "Open Nieuwsbrieven → Nieuwe nieuwsbrief. Geef het concept een herkenbare naam en kies een indeling met één of twee kolommen."
+
+#: includes/class-help-topics.php:329
+msgid "Open Reports for recent consent tests and privacy operations. The entries omit subscriber identities."
+msgstr "Open Rapporten voor recente toestemmingstests en privacyhandelingen. De gegevens van individuele abonnees zijn hier weggelaten."
+
+#: includes/class-help-topics.php:146
+msgid "Open Settings → Email delivery → Offline checks and sample downloads. Leave preview@example.invalid in the test recipient field and choose Run local test."
+msgstr "Open Instellingen → E-mailverzending → Offline controles en voorbeeldbestanden. Laat preview@example.invalid als testontvanger staan en kies Lokale test uitvoeren."
+
+#: includes/class-help-topics.php:189
+msgid "Open Subscribers → All subscribers. If prompted, ask an administrator to choose Initialize subscriber storage."
+msgstr "Open Abonnees → Alle abonnees. Vraag zo nodig een beheerder om Opslag voor abonnees instellen te kiezen."
+
+#: includes/class-help-topics.php:178
+msgid "Open Subscribers → Consent & Import. If prompted, have an administrator initialize consent-purpose storage."
+msgstr "Open Abonnees → Toestemming en import. Laat een beheerder zo nodig de opslag voor toestemmingsdoeleinden instellen."
+
+#: includes/class-help-topics.php:367
+msgid "Open Tools → Diagnostics. “Not initialized” means that setup is incomplete. “Not checked” means the check could not run. Review any item marked “Needs attention”."
+msgstr "Open Gereedschap → Diagnose. ‘Nog niet ingesteld’ betekent dat de installatie van dat onderdeel niet klaar is. Bij ‘Niet gecontroleerd’ kon de controle niet worden uitgevoerd. Bekijk de onderdelen met ‘Aandacht nodig’."
+
+#: includes/class-help-topics.php:387
+msgid "Open Tools → Maintenance → Backup and restore. A hold pauses rehearsals, queued confirmations and test downloads. Visitors can still unsubscribe."
+msgstr "Open Gereedschap → Onderhoud → Back-up en herstel. Een blokkade onderbreekt testcampagnes, bevestigingen in de wachtrij en testdownloads. Bezoekers kunnen zich nog steeds afmelden."
+
+#: includes/class-help-topics.php:222
+msgid "Open a pending test subscriber’s Consent tab. Select the agreement for a list with a current notice and choose Queue test confirmation."
+msgstr "Open het tabblad Toestemming van een testabonnee met een openstaande aanmelding. Vink de instemming aan bij een lijst met een actuele toestemmingstekst en kies Testbevestiging in wachtrij zetten."
+
+#: includes/class-help-topics.php:307
+msgid "Open the approved campaign. Under Rehearsal queue, choose Queue the approved test audience. An administrator can initialize the queue if prompted."
+msgstr "Open de goedgekeurde campagne. Kies onder Wachtrij voor testcampagnes de optie Goedgekeurde testdoelgroep in de wachtrij zetten. Een beheerder kan zo nodig eerst de wachtrij initialiseren."
+
+#: includes/class-help-topics.php:296
+msgid "Open the campaign and select a saved audience with at least one eligible recipient. An administrator may need to initialize approval storage first."
+msgstr "Open de campagne en kies een opgeslagen doelgroep met minimaal één toegelaten ontvanger. Mogelijk moet een beheerder eerst de opslag voor goedkeuringen initialiseren."
+
+#: includes/class-help-topics.php:136
+msgid "Open the one-time test and read Mail check. Some plugins replace or queue mail before YT News can verify a single recipient. Keep your site’s normal mail setup in place."
+msgstr "Open de eenmalige test en lees E-mailcontrole. Sommige plugins nemen de verzending over voordat YT News één ontvanger kan controleren. Laat de normale mailinstellingen van je site intact."
+
+#: includes/class-help-topics.php:310
+msgid "Pause rehearsal preserves pending work. Review it before choosing Resume rehearsal. Stop rehearsal permanently cancels the remaining work."
+msgstr "Met Testcampagne pauzeren bewaar je de resterende taken. Controleer ze voordat je Testcampagne hervatten kiest. Met Testcampagne stoppen annuleer je de resterende taken definitief."
+
+#: includes/class-help-topics.php:309
+msgid "Processing is manual by default. If an administrator turns on automatic rehearsals, the setting applies to every queued test campaign on this site."
+msgstr "Standaard start je elke batch zelf. Als een beheerder automatische verwerking inschakelt, geldt dat voor alle testcampagnes in de wachtrij op deze site."
+
+#: includes/class-help-topics.php:347
+msgid "Publish a public contact page on your site with instructions for subscribing, unsubscribing and requesting help when a link expires."
+msgstr "Publiceer op je site een openbare contactpagina. Leg uit hoe mensen zich aanmelden, zich afmelden en hulp vragen als een link is verlopen."
+
+#: includes/class-help-topics.php:214
+msgid "Reopen Consent and look for Fixture grant current. This qualifies the list for a rehearsal only. You can request one link per list every 15 minutes and at most three per mailbox in 24 hours."
+msgstr "Open Toestemming opnieuw en zoek naar Testtoestemming geldig. Dit geldt alleen voor een testcampagne. Je kunt per lijst elke 15 minuten één link aanvragen, met maximaal drie per adres in 24 uur."
+
+#: includes/class-help-topics.php:62
+msgid "Replace the example content. Use the back arrow to return from an element to the layout."
+msgstr "Vervang de voorbeeldinhoud. Met de pijl terug ga je vanuit een element terug naar de indeling."
+
+#: includes/class-help-topics.php:31
+msgid "Return to the Dashboard. You can begin writing when New newsletter appears. Subscribers and Campaigns have their own setup prompts when you first use them."
+msgstr "Ga terug naar het dashboard. Zodra Nieuwe nieuwsbrief verschijnt, kun je beginnen met schrijven. Bij het eerste gebruik van Abonnees en Campagnes kun je ook daar de opslag instellen."
+
+#: includes/class-help-topics.php:30
+msgid "Review the platform checks. If setup is required, choose Initialize and verify database. Leave existing tables in place when upgrading."
+msgstr "Controleer de systeemvereisten. Kies zo nodig Database initialiseren en controleren. Laat bestaande tabellen bij een update intact."
+
+#: includes/class-help-topics.php:93
+msgid "Save in YOOtheme, then open Newsletters → Drafts → Preview email. Only saved changes appear."
+msgstr "Sla je werk op in YOOtheme en open Nieuwsbrieven → Concepten → E-mailvoorbeeld. Je ziet alleen opgeslagen wijzigingen."
+
+#: includes/class-help-topics.php:63
+msgid "Save the layout before closing the editor. If the save button is out of reach on your phone, use a computer for editing."
+msgstr "Sla de indeling op voordat je de editor sluit. Kun je op je telefoon niet bij de knop voor opslaan? Bewerk de nieuwsbrief dan op een computer."
+
+#: includes/class-help-topics.php:223
+msgid "Save the private link immediately. You cannot retrieve it later from the queue. Choose Simulate confirmation now to process the test without sending email."
+msgstr "Bewaar de privélink meteen. Je kunt hem later niet uit de wachtrij halen. Kies Bevestiging nu simuleren om de test zonder e-mail te verwerken."
+
+#: includes/class-help-topics.php:181
+msgid "Saving records the wording. Each subscriber still needs to agree to that version for that list."
+msgstr "Je hebt nu de tekst vastgelegd. Elke abonnee moet nog met die versie voor die lijst instemmen."
+
+#: includes/class-help-admin.php:123 includes/class-help-admin.php:126
+msgid "Search help"
+msgstr "Zoeken in de help"
+
+#: includes/class-help-topics.php:265
+msgid "Select a saved newsletter and choose Review newsletter. Check the subject, sender, HTML and plain text."
+msgstr "Selecteer een opgeslagen nieuwsbrief en kies Nieuwsbrief bekijken. Controleer het onderwerp, de afzender, de HTML en de platte tekst."
+
+#: includes/class-help-topics.php:179
+msgid "Select an active mailing list and choose Open list."
+msgstr "Selecteer een actieve mailinglijst en kies Lijst openen."
+
+#: includes/class-help-topics.php:286
+msgid "Select up to 10 active lists with published consent notices. Choose Review selected audience."
+msgstr "Selecteer maximaal 10 actieve lijsten met een gepubliceerde toestemmingstekst. Kies Geselecteerde doelgroep bekijken."
+
+#: includes/class-help-topics.php:202
+msgid "Select your file and choose Preview CSV. Check the result for each row. You can still cancel without saving anything."
+msgstr "Selecteer je bestand en kies CSV-voorbeeld bekijken. Controleer het resultaat per rij. Je kunt nog annuleren zonder iets op te slaan."
+
+#: includes/class-help-topics.php:18
+msgid "Start with Newsletters → New newsletter. Name your draft, choose a layout and open it in YOOtheme. You can start without a mailing list."
+msgstr "Begin bij Nieuwsbrieven → Nieuwe nieuwsbrief. Geef je concept een naam, kies een indeling en open het in YOOtheme. Je kunt zonder mailinglijst beginnen."
+
+#: includes/class-help-topics.php:94
+msgid "Switch between Desktop and Mobile. Check whether the columns stack in the right order on a narrow screen."
+msgstr "Wissel tussen Desktop en Mobiel. Controleer of de kolommen op een smal scherm in de juiste volgorde onder elkaar staan."
+
+#: includes/class-help-topics.php:21
+msgid "Test the subscriber’s confirmation before selecting the list in Newsletters → Campaigns. A rehearsal sends no email."
+msgstr "Test de bevestiging van de aanmelding voordat je de lijst kiest bij Nieuwsbrieven → Campagnes. Bij een testcampagne gaat er geen e-mail uit."
+
+#: includes/class-help-topics.php:41
+msgid "The Subscriber records count includes each stored address once, including pending and blocked addresses. The number of people who qualify for a campaign may be lower."
+msgstr "Bij Abonneegegevens telt elk opgeslagen adres één keer mee, ook bij een openstaande aanmelding of blokkering. Voor een campagne kunnen minder mensen in aanmerking komen."
+
+#: includes/class-help-topics.php:192
+msgid "The address stays pending until you test consent. One address uses one of the 5,000 subscriber slots, even on several lists."
+msgstr "De aanmelding wacht nog op toestemming. Eén adres gebruikt één van de 5.000 plaatsen, ook als het op meerdere lijsten staat."
+
+#: includes/class-help-topics.php:147
+msgid "The local test prepares HTML and plain text. It makes no connection to the mail server and cannot tell you whether the server will accept mail."
+msgstr "De lokale test maakt HTML en platte tekst. Er is geen verbinding met de mailserver. Je weet dus nog niet of de server de mail zal accepteren."
+
+#: includes/class-help-topics.php:224
+msgid "The subscription stays pending until you open the private link and confirm. To inspect the email file on a different test, use Create test confirmation link and then Download confirmation email (.eml)."
+msgstr "De aanmelding blijft openstaan totdat je de privélink opent en bevestigt. Wil je bij een andere test het e-mailbestand bekijken? Kies Testlink voor bevestiging aanmaken en daarna Bevestigingsmail downloaden (.eml)."
+
+#: includes/class-help-topics.php:378
+msgid "Tick the agreement box, choose Generate test confirmation token and copy the code. Paste it under the same list within 15 minutes and choose Simulate confirmation."
+msgstr "Vink de instemming aan, kies Testtoken voor bevestiging aanmaken en kopieer de code. Plak die binnen 15 minuten bij dezelfde lijst en kies Bevestiging simuleren."
+
+#: includes/class-help-topics.php:83
+msgid "To change what readers see, save and close YOOtheme. In Drafts, open Preview email → Email settings."
+msgstr "Wil je aanpassen wat lezers zien? Sla de indeling op en sluit YOOtheme. Open bij Concepten het E-mailvoorbeeld en kies E-mailinstellingen."
+
+#: includes/class-help-topics.php:330
+msgid "To see how a rehearsal is progressing, open the campaign under Newsletters → Campaigns and review its queue. A simulated result does not confirm delivery to a mailbox."
+msgstr "Wil je de voortgang van een testcampagne zien? Open de campagne bij Nieuwsbrieven → Campagnes en bekijk de wachtrij. Een simulatie zegt niets over de bezorging in een mailbox."
+
+#: includes/class-help-topics.php:379
+msgid "To try the visitor’s confirmation and unsubscribe pages, open the subscriber’s Consent tab. This uses Local Consent. Both exercises use fictional records."
+msgstr "Wil je de bevestigingspagina en afmeldpagina voor bezoekers proberen? Open dan Toestemming bij de abonnee. Daar gebruik je Lokale toestemming. Beide oefeningen werken met fictieve gegevens."
+
+#: includes/class-help-topics.php:233
+msgid "To withdraw consent yourself, tick the confirmation box for the relevant list and choose Withdraw this list. Use Withdraw all only if the request covers every list."
+msgstr "Wil je de toestemming zelf intrekken? Vink bij de betreffende lijst het bevestigingsvakje aan en kies Toestemming voor deze lijst intrekken. Kies Alle toestemming intrekken alleen als het verzoek voor alle lijsten geldt."
+
+#: includes/class-help-topics.php:201
+msgid "Under Subscribers → Consent & Import, select the list and choose Open list. Save a consent notice first if the list has none."
+msgstr "Selecteer de lijst bij Abonnees → Toestemming en import en kies Lijst openen. Sla eerst een toestemmingstekst op als de lijst er nog geen heeft."
+
+#: includes/class-help-topics.php:232
+msgid "Under Subscribers, choose Manage subscriber → Consent. If Create test unsubscribe link is available, choose it and then Open test unsubscribe page to try the visitor’s steps. Opening the page alone changes nothing."
+msgstr "Kies bij Abonnees voor Abonnee beheren → Toestemming. Zie je Testlink voor afmelden maken? Kies die optie en daarna Testpagina voor afmelding openen om de stappen van een bezoeker te volgen. Alleen de pagina openen verandert niets."
+
+#: includes/class-help-topics.php:212
+msgid "Under the correct list, tick the agreement box and choose Create test confirmation link. Keep this link private. No email goes out."
+msgstr "Vink bij de juiste lijst het vakje voor instemming aan en kies Testlink voor bevestiging aanmaken. Houd de link privé. Er wordt geen e-mail verstuurd."
+
+#: includes/class-help-topics.php:96
+msgid "Use Download HTML or Download plain text to keep a private copy. The unsubscribe links are inactive. Reopen the preview after editing."
+msgstr "Kies HTML downloaden of Platte tekst downloaden voor een privékopie. De afmeldlinks zijn inactief. Open het voorbeeld opnieuw na een wijziging."
+
+#: includes/class-help-topics.php:321
+msgid "Use Pause rehearsal for one campaign or Turn off automatic rehearsals to return the whole site to manual processing."
+msgstr "Kies Testcampagne pauzeren voor één campagne of Automatische verwerking uitschakelen om de hele site weer handmatig te bedienen."
+
+#: includes/class-help-topics.php:168
+msgid "Use View subscribers to see who is on the list. This view also includes pending and blocked addresses."
+msgstr "Kies Abonnees bekijken om te zien wie op de lijst staat. Je ziet ook adressen die op toestemming wachten of geblokkeerd zijn."
+
+#: includes/class-help-topics.php:190
+msgid "Use a fictional address ending in .invalid, such as reader@example.invalid. Choose Add unverified subscriber."
+msgstr "Gebruik een fictief adres dat eindigt op .invalid, bijvoorbeeld lezer@example.invalid. Kies Ongeverifieerde abonnee toevoegen."
+
+#: includes/class-help-topics.php:126
+msgid "Use an authorized sender and a real inbox you control. Choose Review test email. The review itself sends nothing."
+msgstr "Gebruik een afzender waarvoor je toestemming hebt en een echt e-mailadres van jezelf. Kies Testmail controleren. Tijdens de controle wordt niets verstuurd."
+
+#: includes/class-help-topics.php:72
+msgid "Use up to 10 MiB per image and 32 MiB in total. Keep the original files in the Media Library so the draft can reopen."
+msgstr "Gebruik maximaal 10 MiB per afbeelding en 32 MiB in totaal. Bewaar de originele bestanden in de mediabibliotheek zodat je het concept weer kunt openen."
+
+#: includes/class-help-topics.php:327
+msgid "What can I check in Reports?"
+msgstr "Wat kan ik controleren bij Rapporten?"
+
+#: includes/class-help-topics.php:38
+msgid "What do the numbers on the Dashboard mean?"
+msgstr "Wat betekenen de aantallen op het dashboard?"
+
+#: includes/class-help-topics.php:385
+msgid "What does a restore hold do?"
+msgstr "Wat doet een herstelblokkade?"
+
+#: includes/class-help-topics.php:336
+msgid "When do I need the privacy journal?"
+msgstr "Wanneer heb ik het privacylogboek nodig?"
+
+#: includes/class-help-topics.php:154
+msgid "When should I choose Dedicated SMTP?"
+msgstr "Wanneer kies ik Eigen SMTP-server?"
+
+#: includes/class-help-topics.php:345
+msgid "Where can subscribers get help with an expired link?"
+msgstr "Waar kunnen abonnees terecht met een verlopen link?"
+
+#: includes/class-help-topics.php:48
+msgid "Why is a tab or button missing?"
+msgstr "Waarom ontbreekt een tabblad of knop?"
+
+#: includes/class-help-topics.php:134
+msgid "Why is the email test blocked or missing from my inbox?"
+msgstr "Waarom is de test geblokkeerd of ontvang ik geen testmail?"
+
+#: includes/class-help-topics.php:148
+msgid "With WordPress mail selected, choose Download preview (.eml) to inspect the sample in a mail app. For your own draft, start in Newsletters instead."
+msgstr "Als WordPress-mail is geselecteerd, kies je Voorbeeld downloaden (.eml) om de voorbeeldmail te bekijken. Voor je eigen concept begin je bij Nieuwsbrieven."
+
+#: includes/class-help-topics.php:203
+msgid "Within 30 minutes, choose Confirm import of new unverified subscribers. Existing addresses are skipped. New subscribers still need to confirm."
+msgstr "Kies binnen 30 minuten Import van nieuwe, ongeverifieerde abonnees bevestigen. Bestaande adressen worden overgeslagen. Nieuwe abonnees moeten hun aanmelding nog bevestigen."
+
+#: includes/class-help-topics.php:50
+msgid "YT News shows the tabs your WordPress account can use. If you have only one option in a section, it opens directly without a second row of tabs."
+msgstr "YT News toont de tabbladen waarvoor je WordPress-account toegang heeft. Als er maar één onderdeel beschikbaar is, opent het direct zonder tweede rij tabbladen."

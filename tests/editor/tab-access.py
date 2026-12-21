@@ -18,6 +18,7 @@ USERS = r"""
         'reports' => ['yt_news_view_activity'],
         'audience' => ['yt_news_manage_audience'],
         'review' => ['yt_news_manage_audience', 'yt_news_review_consent'],
+        'privacy' => ['yt_news_manage_audience', 'yt_news_manage_privacy'],
         'setup' => ['manage_options'],
         'reader' => [],
     ];
@@ -67,7 +68,7 @@ class Links(HTMLParser):
 
 def exercise(site):
     ids = site.request(after=USERS).json
-    dashboard, drafts, subscribers, lists, reports, settings, tools = shell['TABS']
+    dashboard, drafts, subscribers, lists, reports, settings, tools, help_tab = shell['TABS']
     campaigns, consent, local = 'yt-news-campaigns', 'yt-news-consent-test', 'yt-news-local-consent'
 
     def request(role, page):
@@ -77,7 +78,7 @@ def exercise(site):
     def visible(role, page, primary, secondary=()):
         reply = request(role, page)
         links = Links(reply.body)
-        check(reply.status == 200 and links.primary == primary and links.current == [page]
+        check(reply.status == 200 and links.primary == primary + [help_tab] and links.current == [page]
               and links.secondary == list(secondary), role + ' sees only permitted tabs on ' + page)
         return reply.body
 
@@ -86,11 +87,20 @@ def exercise(site):
         check(reply.status == 403 and not Links(reply.body).primary,
               role + ' cannot open ' + page + ' by entering its URL')
 
-    # Core removes the redundant submenu when Dashboard is the only destination.
+    # A user with status access gets the dashboard and general help only.
     visible('status', dashboard, [dashboard])
     denied('status', settings)
     denied('reader', dashboard)
+    denied('reader', help_tab)
+    help_html = visible('status', help_tab, [dashboard])
+    check('ytn-article' in help_html and 'page=yt-news-settings' not in help_html
+          and 'page=yt-news-subscribers' not in help_html and 'page=yt-news-tools' not in help_html,
+          'Status-only help contains no links to restricted areas')
     visible('prepare', campaigns, [dashboard, campaigns])
+    prep_help = visible('prepare', help_tab, [dashboard, campaigns])
+    check('ytn-guide-prepare-campaign' in prep_help and 'ytn-guide-approve-campaign' not in prep_help
+          and 'ytn-guide-automatic' not in prep_help and 'ytn-guide-run-rehearsal' not in prep_help,
+          'Preparation-only help omits approvals, operation and scheduling')
     denied('prepare', drafts)
     visible('edit', drafts, [dashboard, drafts])
     denied('edit', campaigns)
@@ -99,11 +109,21 @@ def exercise(site):
     visible('audience', subscribers, [dashboard, subscribers, lists], [subscribers, 'yt-news-consent'])
     denied('audience', 'yt-news-privacy')
     denied('audience', consent)
+    audience_help = visible('audience', help_tab, [dashboard, subscribers, lists])
+    privacy_help = visible('privacy', help_tab, [dashboard, subscribers, lists])
+    check('ytn-guide-export-or-correct' in privacy_help and 'ytn-guide-erase-subscriber' in privacy_help
+          and 'ytn-guide-journal' not in privacy_help and 'ytn-guide-export-or-correct' not in audience_help
+          and 'ytn-guide-erase-subscriber' not in audience_help,
+          'Privacy staff can find request guides without needing site setup permissions')
     visible('review', consent, [dashboard, subscribers, lists, consent], [consent, local])
     denied('review', tools)
     contact = visible('setup', settings, [dashboard, campaigns, settings, tools])
     check('id="yt-news-contact-page"' in contact and 'id="yt-news-delivery-settings"' not in contact
           and 'name="pending_days"' not in contact, 'Setup alone opens contact settings without mail or retention')
+    setup_help = visible('setup', help_tab, [dashboard, campaigns, settings, tools])
+    check('ytn-guide-contact' in setup_help and 'section=contact' in setup_help
+          and 'ytn-guide-existing-mail' not in setup_help and 'ytn-guide-send-sample' not in setup_help
+          and 'ytn-guide-retention' not in setup_help, 'Setup-only help links directly to the permitted contact panel')
     denied('setup', 'yt-news-diagnostics')
     denied('setup', subscribers)
 
