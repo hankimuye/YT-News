@@ -68,7 +68,7 @@ final class RehearsalAdmin
             self::fail(__('Permission denied.', 'yt-news'), 403);
         }
         if ($operation === 'enable' && self::field('ack') !== 'yes') {
-            self::fail(__('Confirm automatic processing for all queued test campaigns on this site.', 'yt-news'), 422, $campaign);
+            self::fail(__('Confirm automatic processing for all queued test mailings on this site.', 'yt-news'), 422, $campaign);
         }
         if (!RehearsalWorker::configure($operation === 'enable', $revision)) {
             self::fail(__('The schedule could not be confirmed. Refresh the queue and check the current settings.', 'yt-news'), 409, $campaign);
@@ -116,7 +116,7 @@ final class RehearsalAdmin
             self::fail(__('Confirm your choice for the interruption drill.', 'yt-news'), 422, $campaign);
         }
         if ($operation === 'drill' && self::field('ack') !== 'yes') {
-            self::fail(__('Confirm the failure drill before queuing this campaign.', 'yt-news'), 422, $campaign);
+            self::fail(__('Confirm the failure drill before queuing this mailing.', 'yt-news'), 422, $campaign);
         }
         if (in_array($operation, ['resume','stop'], true) && self::field('ack') !== 'yes') {
             self::fail(__('Confirm your choice before resuming or stopping the rehearsal.', 'yt-news'), 422, $campaign);
@@ -165,7 +165,7 @@ final class RehearsalAdmin
             'claim' => __('Hold all site rehearsals before the next attempt starts.', 'yt-news'),
             'interrupt' => __('Hold all site rehearsals and leave one attempt permanently uncertain.', 'yt-news'),
             'recover' => __('I reviewed the interruption. Release the site hold without retrying an uncertain attempt.', 'yt-news'),
-            'drill' => __('Use the failure drill for this campaign. This choice is permanent.', 'yt-news'),
+            'drill' => __('Use the failure drill for this mailing. This choice is permanent.', 'yt-news'),
             'resume' => __('I reviewed the approved time and the remaining work.', 'yt-news'),
             'stop' => __('Cancel all pending work and retries permanently. This rehearsal cannot resume.', 'yt-news'),
             default => '',
@@ -187,7 +187,7 @@ final class RehearsalAdmin
         ] + $cursor);
         if ($operation === 'enable') {
             echo '<p><label><input type="checkbox" name="ack" required value="yes"> '
-                . esc_html__('Automatically process all current and future queued test campaigns on this site.', 'yt-news') . '</label></p>';
+                . esc_html__('Automatically process all current and future queued test mailings on this site.', 'yt-news') . '</label></p>';
         }
         echo '<button type="submit" class="button">' . esc_html($label) . '</button></form>';
     }
@@ -196,14 +196,14 @@ final class RehearsalAdmin
     {
         echo '<hr><h3>' . esc_html__('Automatic rehearsals across this site', 'yt-news') . '</h3><p>'
             . esc_html__('WP-Cron checks for due batches about once a minute. Site traffic and hosting can delay a check.', 'yt-news') . ' '
-            . esc_html__('Due campaigns share a limit of 20 recipient checks per run. No email is sent.', 'yt-news') . '</p>';
+            . esc_html__('Mailings that are due share a limit of 20 recipient checks per run. No email is sent.', 'yt-news') . '</p>';
         if ($report['enabled'] && !$report['healthy']) {
             echo '<p><strong>' . esc_html__('Automatic processing needs attention. Check WP-Cron and the permissions of the administrator who enabled it.', 'yt-news') . '</strong></p>';
         }
         if ($report['last']) {
             $result = match ($report['result']) {
                 'idle' => __('No due work', 'yt-news'),
-                'scanning' => __('More campaigns to check on the next run', 'yt-news'),
+                'scanning' => __('More mailings to check on the next run', 'yt-news'),
                 'processed' => __('Batch processed', 'yt-news'),
                 'blocked' => __('Processing blocked', 'yt-news'),
                 'rate' => __('Site limit reached', 'yt-news'),
@@ -219,7 +219,7 @@ final class RehearsalAdmin
             }
             if (isset($report['campaigns'], $report['positions'], $report['attempts'])) {
                 echo '<p>' . sprintf(
-                    esc_html__('Campaigns processed · %1$d · Recipients checked · %2$d · Simulated attempts · %3$d', 'yt-news'),
+                    esc_html__('Mailings processed · %1$d · Recipients checked · %2$d · Simulated attempts · %3$d', 'yt-news'),
                     $report['campaigns'], $report['positions'], $report['attempts']
                 ) . '</p>';
                 if ($report['positions'] > $report['attempts']) {
@@ -248,7 +248,7 @@ final class RehearsalAdmin
         if ($hold === false) {
             echo '<p>' . esc_html__('The site hold could not be verified. New attempts are blocked. Check the rehearsal records.', 'yt-news') . '</p>';
         } elseif (is_string($hold) && $hold !== $campaign) {
-            echo '<p>' . esc_html__('A campaign interruption is blocking new attempts and test downloads across the site.', 'yt-news')
+            echo '<p>' . esc_html__('An interrupted mailing is blocking new attempts and test downloads across the site.', 'yt-news')
                 . ' <a href="' . esc_url(add_query_arg(['page'=>CampaignAdmin::SLUG, 'campaign'=>$hold], admin_url('admin.php')) . '#yt-news-queue')
                 . '">' . esc_html__('Review interruption', 'yt-news') . '</a></p>';
         }
@@ -270,7 +270,7 @@ final class RehearsalAdmin
         $restoring = RestoreAdmin::warning();
         if ($report && !$restoring) {
             echo '<p><strong>' . esc_html($report['enabled']
-                ? __('Automatic processing is on for all queued test campaigns on this site.', 'yt-news')
+                ? __('Automatic processing is on for all queued test mailings on this site.', 'yt-news')
                 : __('Automatic processing is off. Batches run only on request.', 'yt-news')) . '</strong></p>';
         }
         $hold = $this->interruptionNotice($campaign);
@@ -340,7 +340,7 @@ final class RehearsalAdmin
     {
         echo '<details id="yt-news-recovery-drill" style="margin:16px 0;max-width:42em"><summary>'
             . esc_html__('Optional interruption drill', 'yt-news') . '</summary><p>'
-            . esc_html__('Choose when to interrupt processing for the next test recipient. All campaigns and new test downloads on this site will wait for an administrator to review the interruption after two minutes.', 'yt-news')
+            . esc_html__('Choose when to interrupt processing for the next test recipient. All mailings and new test downloads on this site will wait for an administrator to review the interruption after two minutes.', 'yt-news')
             . '</p><p>' . esc_html__('Before an attempt, the recipient returns to pending after recovery. No test slot is used.', 'yt-news') . '</p>';
         self::form($campaign, 'claim', $generation, __('Interrupt before attempt', 'yt-news'));
         echo '<p>' . esc_html__('After an attempt starts, one slot is used. Recovery marks the result uncertain and skips this recipient permanently.', 'yt-news') . '</p>';
@@ -358,7 +358,7 @@ final class RehearsalAdmin
             . sprintf(esc_html__('Audience position %d', 'yt-news'), $status['position']) . ' · '
             . esc_html($claim ? __('No attempt started.', 'yt-news') : __('An attempt started without a result. It cannot be retried.', 'yt-news')) . '</p><p>';
         if ($stopping) {
-            echo esc_html__('This campaign will stay stopped. Recovery cancels an unstarted claim or marks a started attempt uncertain.', 'yt-news');
+            echo esc_html__('This mailing will stay stopped. Recovery cancels an unstarted claim or marks a started attempt uncertain.', 'yt-news');
         } elseif ($claim) {
             echo esc_html__('Recovery returns this recipient to pending. Review the remaining work before resuming.', 'yt-news');
         } else {

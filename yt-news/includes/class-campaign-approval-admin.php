@@ -67,7 +67,7 @@ final class CampaignApprovalAdmin
         $ack=self::post('ack')==='yes';
         if(!$ack){self::fail(__('Confirm the rehearsal before approving it.','yt-news'),422);}
         if(!$this->approvals->approve($fields,$ack)){
-            self::fail(__('Approval could not be confirmed. Reopen the campaign to check its status, audience, images and time before trying again.','yt-news'),409);
+            self::fail(__('Approval could not be confirmed. Reopen the mailing to check its status, recipients, images and time before trying again.','yt-news'),409);
         }
         self::redirect($fields,$cursor);
     }
@@ -89,7 +89,7 @@ final class CampaignApprovalAdmin
             .esc_html__('Recorded rehearsal time','yt-news').' · '.esc_html(self::when($saved['timing'])).'</p><p>'
             .'<a href="'.esc_url($url).'">'.esc_html__('Reviewed audience','yt-news').'</a> · '
             .esc_html__('Unique test recipients','yt-news').' ('.(int)$saved['unique'].')</p><p>'
-            .esc_html__('This decision only authorizes a local rehearsal. Prepare a new campaign to change it.','yt-news').'</p>';
+            .esc_html__('You approved a rehearsal only. To change it, select recipients again from the newsletter preview.','yt-news').'</p>';
         if($saved['timing']['zone']!==wp_timezone_string()){
             echo '<p><strong>'.esc_html__('The site time zone has changed. The recorded UTC time stays the same.','yt-news').'</strong></p>';
         }
@@ -145,7 +145,7 @@ final class CampaignApprovalAdmin
             if(count($choices)<2||$offset!==''){echo '<p>'.esc_html__('Choose a valid future time in the site time zone.','yt-news').'</p>';}
             self::timeForm($base+$cursor,$zone,strlen($local)<=16?$local:'',$choices);
         }elseif(!$this->approvals->current($campaign,$s)){
-            echo '<p>'.esc_html__('The audience or images have changed or cannot be verified. Review the campaign again.','yt-news').'</p>';
+            echo '<p>'.esc_html__('The recipients or images changed or could not be verified. Review the mailing again.','yt-news').'</p>';
         }else{
             $fields=$base+['digest'=>$s['digest'],'request_id'=>wp_generate_uuid4()]+$time;
             $change=add_query_arg(['page'=>CampaignAdmin::SLUG]+$base+$cursor,admin_url('admin.php'));

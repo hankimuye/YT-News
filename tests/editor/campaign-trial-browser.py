@@ -70,7 +70,7 @@ def exercise(browser, site, campaign, mobile):
         download = offline.locator('#yt-news-campaign-test')
         panel = page.locator('#yt-news-wordpress-trial-panel')
         summary = panel.locator('summary')
-        expect(summary).to_have_text('Testmail van deze campagne versturen' if mobile else 'Send a test of this campaign')
+        expect(summary).to_have_text('Testmail van deze mailing versturen' if mobile else 'Send a test of this mailing')
         form = panel.locator('#yt-news-wordpress-trial')
         expect(form).to_be_hidden()
         expect(download).to_be_hidden()

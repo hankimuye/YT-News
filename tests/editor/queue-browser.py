@@ -49,7 +49,7 @@ def exercise(browser, site, target, touch):
     key = 'yt-news-campaign-' + target
     row = page.locator('#' + key)
     expect(row).to_have_count(0)
-    follow(page.get_by_role('link', name='Older campaigns', exact=True))
+    follow(page.get_by_role('link', name='Older mailings', exact=True))
     expect(row).to_contain_text('22 remaining')
     listing = page.url
     assert 'older' in parse_qs(urlsplit(listing).query)
@@ -64,13 +64,13 @@ def exercise(browser, site, target, touch):
     expect(page.locator('#yt-news-queue-run input[name=limit]')).to_have_value('20')
     check(page.url.endswith('#yt-news-queue'), label + ' opens a queue on page two with the displayed limit')
     follow(page.get_by_role('link', name='Refresh status', exact=True))
-    follow(page.get_by_role('link', name='Back to campaigns', exact=True))
+    follow(page.get_by_role('link', name='Back to saved mailings', exact=True))
     expect(row).to_be_visible()
     check(page.url == listing + '#' + key, label + ' returns to the same row from queue status')
-    follow(row.get_by_role('link', name='Review campaign draft', exact=True))
+    follow(row.get_by_role('link', name='Open mailing', exact=True))
     name = label + ' issue'
     admin['rename'](page, 'campaign-' + target, name, touch)
-    follow(page.get_by_role('link', name='Back to campaigns', exact=True))
+    follow(page.get_by_role('link', name='Back to saved mailings', exact=True))
     expect(row.get_by_text(name, exact=True)).to_be_visible()
     check(page.url == listing + '#' + key, label + ' returns to the renamed campaign on page two')
     context.close()

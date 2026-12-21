@@ -63,8 +63,8 @@ final class DeliveryTest
             return;
         }
         echo '<details id="yt-news-campaign-test-panel" style="max-width:760px;margin:0 0 16px">'
-            . '<summary style="cursor:pointer"><strong>' . esc_html__('Download campaign preview (.eml)', 'yt-news') . '</strong></summary>'
-            . '<p>' . esc_html__('Open the saved campaign in a mail app. This test uses the campaign’s delivery method without sending email or contacting a mail server.', 'yt-news') . '</p>'
+            . '<summary style="cursor:pointer"><strong>' . esc_html__('Download preview (.eml)', 'yt-news') . '</strong></summary>'
+            . '<p>' . esc_html__('Open the saved newsletter in a mail app. The preview uses the saved method without sending email or contacting a mail server.', 'yt-news') . '</p>'
             . '<p>' . esc_html__('Unsubscribe links are inactive. Your mail app may load images, and article links can open websites. Keep the file private.', 'yt-news') . '</p>';
         self::fields($settings);
         echo '</details>';

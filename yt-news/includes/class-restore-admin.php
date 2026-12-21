@@ -53,7 +53,7 @@ final class RestoreAdmin
     {
         global $wpdb;
         if (RestoreGuard::status($wpdb)['state'] === 'open') { return false; }
-        echo '<p role="status">' . esc_html__('Campaign rehearsals, queued confirmations and test email downloads are on hold for a restore review.', 'yt-news');
+        echo '<p role="status">' . esc_html__('Rehearsals, queued confirmations and test email downloads are on hold for a restore review.', 'yt-news');
         if (RestoreGuard::canManage()) {
             echo ' <a href="' . esc_url(self::url()) . '">' . esc_html__('Review restore hold', 'yt-news') . '</a>';
         }
@@ -90,7 +90,7 @@ final class RestoreAdmin
         }
         $operation = $open ? 'hold' : 'release';
         if ($open) {
-            echo '<p>' . esc_html__('Before making a backup, place a restore hold. This turns off automatic processing and pauses campaign rehearsals, queued confirmations and test email downloads.', 'yt-news') . '</p>';
+            echo '<p>' . esc_html__('Before making a backup, place a restore hold. This turns off automatic processing and pauses rehearsals, queued confirmations and test email downloads.', 'yt-news') . '</p>';
         } else {
             echo '<p>' . esc_html__('Preserve the matching private marker separately with this backup. Releasing the hold replaces the marker on this host.', 'yt-news') . '</p>';
             echo '<div class="notice notice-warning inline"><p><strong>' . esc_html__('Restore hold active', 'yt-news') . '</strong> '

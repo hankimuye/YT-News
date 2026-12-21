@@ -62,74 +62,136 @@ final class CampaignAudienceAdmin
         $r=$this->audience->capture($campaign,$ids,$id,$digest);if(is_wp_error($r)){self::failure($r);}
         self::redirect($campaign,['snapshot'=>$id]+$cursor);
     }
-    public function screen(string $campaign,array $cursor=[]): void {
-        if(!Campaigns::canPrepare()||!Campaigns::validId($campaign)){return;}
-        echo '<section style="max-width:980px;background:white;padding:20px;margin-bottom:16px;border:1px solid #dcdcde"><h2>'.esc_html__('Audience rehearsal','yt-news').'</h2><p>'
-            .esc_html__('Only .invalid test addresses with confirmed local consent or reviewed legacy evidence can qualify. Saving an audience never approves or sends a campaign.','yt-news').'</p>';
-        if(!$this->audience->readiness()){
-            if(!$this->audience->consentReady()){
-                echo '<p>'.esc_html__('Initialize subscriber, purpose and local consent storage before preparing an audience.','yt-news').'</p>';
-            }else{
-                echo '<p>'.esc_html__('Audience snapshot storage is not ready.','yt-news').'</p>';
-                if(Access::can(Access::SETUP)&&get_option(CampaignAudience::STATE,false)===false){
-                    echo '<form id="yt-news-init-audience" method="post" action="'.esc_url(admin_url('admin-post.php')).'">'
-                        .'<input type="hidden" name="action" value="'.self::INITIALIZE.'"><input type="hidden" name="campaign" value="'.esc_attr($campaign).'">';
-                    self::hidden($cursor);
-                    wp_nonce_field(CampaignAdmin::scope(self::INITIALIZE.'|'.$campaign,$cursor),'_wpnonce',false);
-                    echo '<button class="button">'.esc_html__('Initialize audience snapshot storage','yt-news').'</button></form>';
+    public function screen(string $campaign, array $cursor = []): void
+    {
+        if (!Campaigns::canPrepare() || !Campaigns::validId($campaign)) { return; }
+        $saved = isset($_GET['snapshot']);
+        $review = ($_GET['audience_review'] ?? null) === '1';
+        $heading = match (true) {
+            $saved => __('Saved recipients', 'yt-news'),
+            $review => __('Review recipients', 'yt-news'),
+            default => __('Select recipients', 'yt-news'),
+        };
+        echo '<section id="yt-news-recipients" aria-labelledby="yt-news-recipients-heading"'
+            . ' style="max-width:980px;box-sizing:border-box;background:white;padding:16px;margin:16px 0;border:1px solid #dcdcde;border-radius:6px;overflow-wrap:anywhere">'
+            . '<h2 id="yt-news-recipients-heading" style="margin-top:0">' . esc_html($heading) . '</h2><p>'
+            . esc_html__('This rehearsal uses only fictional .invalid addresses with verified consent. No email will be sent.', 'yt-news') . '</p>';
+        if (!$this->audience->readiness()) {
+            $this->setup($campaign, $cursor);
+        } elseif ($saved || $review) {
+            if ($saved) {
+                $id = is_string($_GET['snapshot']) ? $_GET['snapshot'] : '';
+                $selection = $this->audience->find($campaign, $id);
+                if ($selection) {
+                    self::summary($selection);
+                    echo '<p>' . esc_html__('These counts reflect the selection when you saved it. Consent must be checked again before approval.', 'yt-news') . '</p>';
+                } else {
+                    echo '<p>' . esc_html__('Saved audience unavailable.', 'yt-news') . '</p>';
                 }
+            } else {
+                $this->review($campaign, $cursor);
             }
-            echo '</section>';return;
-        }
-        if(isset($_GET['snapshot'])){
-            $id=is_string($_GET['snapshot'])?$_GET['snapshot']:'';
-            $r=$this->audience->find($campaign,$id);
-            if(!$r){echo '<p>'.esc_html__('Saved audience unavailable.','yt-news').'</p>';}
-            else{echo '<h3>'.esc_html__('Saved audience candidate','yt-news').'</h3>';self::summary($r);
-                echo '<p>'.esc_html__('Historical counts shown here do not establish current eligibility. Consent must be rechecked before any future approval.','yt-news').'</p>';}
-            echo '<p><a href="'.esc_url(self::url($campaign,$cursor)).'">'.esc_html__('Choose lists again','yt-news').'</a></p></section>';return;
-        }
-        if(isset($_GET['audience_review'])&&$_GET['audience_review']==='1'){
-            $ids=self::selection($_GET['lists']??null);
-            $r=$ids?$this->audience->review($campaign,$ids):null;
-            if(!$r||is_wp_error($r)){
-                echo '<p>'.esc_html($r?$r->get_error_message():__('Choose up to 10 lists with no more than 1,000 unique eligible recipients.','yt-news')).'</p>';
-            }else{
-                echo '<h3>'.esc_html__('Review audience candidate','yt-news').'</h3>';self::summary($r);
-                if($r['counts']['unique']===0){echo '<p class="notice notice-warning inline">'.esc_html__('No test recipients qualify. This candidate cannot be approved for delivery.','yt-news').'</p>';}
-                $request=wp_generate_uuid4();$selected=implode(',',$ids);
-                echo '<form id="yt-news-capture-audience" method="post" action="'.esc_url(admin_url('admin-post.php')).'">';
-                self::hidden(['action'=>self::CAPTURE,'campaign'=>$campaign,'request_id'=>$request,'selection'=>$selected,'digest'=>$r['digest']]+$cursor);
-                wp_nonce_field(CampaignAdmin::scope(self::nonce($campaign,$request,$selected,$r['digest']),$cursor),'_wpnonce',false);
-                echo '<button class="button button-primary">'.esc_html__('Save audience candidate','yt-news').'</button></form>';
-            }
-            echo '<p><a href="'.esc_url(self::url($campaign,$cursor)).'">'.esc_html__('Choose lists again','yt-news').'</a></p></section>';return;
-        }
-        $choices=$this->audience->choices();
-        if($choices){
-            echo '<form id="yt-news-review-audience" method="get" action="'.esc_url(admin_url('admin.php')).'">';
-            self::hidden(['page'=>CampaignAdmin::SLUG,'campaign'=>$campaign,'audience_review'=>'1']+$cursor);
-            echo '<fieldset><legend>'
-                .esc_html__('Choose up to 10 active lists. Each eligible subscriber counts once toward the limit of 1,000 recipients.','yt-news').'</legend>';
-            foreach($choices as $l){
-                echo '<p><label><input type="checkbox" name="lists[]" value="'.(int)$l['id'].'"> '.esc_html($l['title']).' — '
-                    .sprintf(esc_html__('Purpose version %d','yt-news'),(int)$l['purpose_version']).'</label></p>';
-            }
-            echo '</fieldset><button class="button">'.esc_html__('Review selected audience','yt-news').'</button></form>';
-        }else{echo '<p>'.esc_html__('No active lists with published consent notices are available.','yt-news').'</p>';}
-        $recent=$this->audience->recent($campaign);
-        if($recent){
-            echo '<h3>'.esc_html__('Saved audience candidates','yt-news').'</h3><ul>';
-            foreach($recent as $r){echo '<li><a href="'.esc_url(self::url($campaign,['snapshot'=>$r['id']]+$cursor)).'">'.esc_html($r['date']).' — '
-                .esc_html__('Unique test recipients','yt-news').' ('.(int)$r['counts']['unique'].')'.'</a></li>';}echo '</ul>';
+            echo '<p><a class="button" href="' . esc_url(self::url($campaign, $cursor)) . '">'
+                . esc_html__('Change lists', 'yt-news') . '</a></p>';
+        } else {
+            $this->choose($campaign, $cursor);
         }
         echo '</section>';
     }
-    private static function summary(array $r): void {
-        echo '<ul>';foreach($r['lists'] as $l){echo '<li>'.esc_html($l['title']).' — '.sprintf(esc_html__('Purpose version %d','yt-news'),$l['version']).'</li>';}echo '</ul><dl>';
-        $labels=['selected'=>__('Selected memberships','yt-news'),'eligible_scopes'=>__('Eligible test memberships','yt-news'),
-            'unique'=>__('Unique test recipients','yt-news'),'duplicates'=>__('Duplicate eligible memberships removed','yt-news'),'excluded'=>__('Excluded or unresolved memberships','yt-news')];
-        foreach($labels as $k=>$label){echo '<dt>'.esc_html($label).'</dt><dd>'.(int)$r['counts'][$k].'</dd>';}echo '</dl><p><small>'
-            .esc_html__('Audience digest','yt-news').': <code>'.esc_html($r['digest']).'</code></small></p>';
+
+    private function setup(string $campaign, array $cursor): void
+    {
+        if (!$this->audience->consentReady()) {
+            echo '<p>' . esc_html__('An administrator needs to finish setting up subscriber records, consent notices and local consent first.', 'yt-news') . '</p>';
+        } elseif (Access::can(Access::SETUP) && get_option(CampaignAudience::STATE, false) === false) {
+            echo '<p>' . esc_html__('Set up storage once so you can save recipient selections for your newsletters.', 'yt-news') . '</p>'
+                . '<form id="yt-news-init-audience" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+            self::hidden(['action'=>self::INITIALIZE, 'campaign'=>$campaign] + $cursor);
+            wp_nonce_field(CampaignAdmin::scope(self::INITIALIZE . '|' . $campaign, $cursor), '_wpnonce', false);
+            echo '<button class="button button-primary">' . esc_html__('Set up recipient selection', 'yt-news') . '</button></form>';
+        } else {
+            echo '<p>' . esc_html__('Recipient selection is unavailable. Ask an administrator to check the setup.', 'yt-news') . '</p>';
+        }
+    }
+
+    private function choose(string $campaign, array $cursor): void
+    {
+        $choices = $this->audience->choices();
+        if ($choices) {
+            echo '<form id="yt-news-review-audience" method="get" action="' . esc_url(admin_url('admin.php')) . '">';
+            self::hidden(['page'=>CampaignAdmin::SLUG, 'campaign'=>$campaign, 'audience_review'=>'1'] + $cursor);
+            echo '<fieldset style="min-width:0;margin-bottom:12px"><legend style="max-width:100%">'
+                . esc_html__('Choose up to 10 mailing lists. Each person counts once, up to 1,000 recipients.', 'yt-news') . '</legend>';
+            foreach ($choices as $list) {
+                echo '<label style="display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 0;border-bottom:1px solid #dcdcde">'
+                    . '<input style="flex:none;margin:0" type="checkbox" name="lists[]" value="' . (int)$list['id'] . '">'
+                    . '<span style="min-width:0"><strong><bdi>' . esc_html($list['title']) . '</bdi></strong><br><span class="description">'
+                    . sprintf(esc_html__('Consent notice version %d', 'yt-news'), (int)$list['purpose_version']) . '</span></span></label>';
+            }
+            echo '</fieldset><button class="button button-primary">' . esc_html__('Review recipients', 'yt-news') . '</button></form>';
+        } else {
+            echo '<p>' . esc_html__('No lists are available yet. Each active mailing list needs a published consent notice.', 'yt-news') . '</p>';
+            if (Access::can(Access::AUDIENCE)) {
+                echo '<a class="button" href="' . esc_url(admin_url('admin.php?page=yt-news-lists')) . '">'
+                    . esc_html__('Mailing lists', 'yt-news') . '</a> ';
+            }
+            if (Access::can(Access::CONSENT)) {
+                echo '<a class="button" href="' . esc_url(admin_url('admin.php?page=yt-news-consent')) . '">'
+                    . esc_html__('Consent & Import', 'yt-news') . '</a>';
+            }
+        }
+        $recent = $this->audience->recent($campaign);
+        if ($recent) {
+            echo '<h3>' . esc_html__('Previous selections', 'yt-news') . '</h3><ul>';
+            foreach ($recent as $r) {
+                echo '<li><a style="display:block;padding:12px 0" href="' . esc_url(self::url($campaign, ['snapshot'=>$r['id']] + $cursor)) . '">'
+                    . esc_html($r['date']) . ' UTC · ' . esc_html__('Unique test recipients', 'yt-news') . ' (' . (int)$r['counts']['unique'] . ')'
+                    . '<br><bdi>' . esc_html(implode(', ', array_column($r['lists'], 'title'))) . '</bdi></a></li>';
+            }
+            echo '</ul>';
+        }
+    }
+
+    private function review(string $campaign, array $cursor): void
+    {
+        $ids = self::selection($_GET['lists'] ?? null);
+        $r = $ids ? $this->audience->review($campaign, $ids) : null;
+        if (!$r || is_wp_error($r)) {
+            echo '<p role="alert">' . esc_html($r ? $r->get_error_message() : __('Choose between 1 and 10 mailing lists.', 'yt-news')) . '</p>';
+            return;
+        }
+        self::summary($r);
+        if ($r['counts']['unique'] === 0) {
+            echo '<p class="notice notice-warning inline">' . esc_html__('No test recipients qualify. Check their consent for the selected lists before starting a rehearsal.', 'yt-news') . '</p>';
+        }
+        $request = wp_generate_uuid4();
+        $selected = implode(',', $ids);
+        echo '<form id="yt-news-capture-audience" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+        self::hidden(['action'=>self::CAPTURE, 'campaign'=>$campaign, 'request_id'=>$request, 'selection'=>$selected, 'digest'=>$r['digest']] + $cursor);
+        wp_nonce_field(CampaignAdmin::scope(self::nonce($campaign, $request, $selected, $r['digest']), $cursor), '_wpnonce', false);
+        echo '<button class="button button-primary">' . esc_html__('Save recipients', 'yt-news') . '</button></form>';
+    }
+
+    private static function summary(array $r): void
+    {
+        echo '<p style="font-size:16px"><strong>' . esc_html__('Unique test recipients', 'yt-news')
+            . ' (' . (int)$r['counts']['unique'] . ')</strong></p><ul>';
+        foreach ($r['lists'] as $list) {
+            echo '<li><bdi>' . esc_html($list['title']) . '</bdi> · '
+                . sprintf(esc_html__('Consent notice version %d', 'yt-news'), (int)$list['version']) . '</li>';
+        }
+        $labels = [
+            'selected'=>__('Total list entries', 'yt-news'),
+            'excluded'=>__('Excluded entries', 'yt-news'),
+            'eligible_scopes'=>__('Eligible entries', 'yt-news'),
+            'duplicates'=>__('Duplicates removed', 'yt-news'),
+        ];
+        echo '</ul><dl style="display:grid;grid-template-columns:1fr auto;gap:8px 12px">';
+        foreach ($labels as $key=>$label) {
+            echo '<dt>' . esc_html($label) . '</dt><dd style="margin:0;text-align:end">' . (int)$r['counts'][$key] . '</dd>';
+        }
+        echo '</dl><details style="margin-bottom:12px"><summary style="cursor:pointer">'
+            . esc_html__('Technical details', 'yt-news') . '</summary><p>' . esc_html__('Audience digest', 'yt-news')
+            . '<br><code dir="ltr" style="white-space:normal">' . esc_html($r['digest']) . '</code></p></details>';
     }
 }

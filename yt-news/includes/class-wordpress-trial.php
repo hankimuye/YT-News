@@ -150,8 +150,8 @@ final readonly class WordPressTrial
             if (!$preview || !Campaigns::canPrepare()) { return; }
             $source = ['campaign'=>$settings['campaign'], 'campaign_digest'=>$preview->digest] + $cursor;
             echo '<details id="yt-news-wordpress-trial-panel" style="max-width:760px;margin:12px 0;overflow-wrap:anywhere">'
-                . '<summary style="cursor:pointer"><strong>' . esc_html__('Send a test of this campaign', 'yt-news') . '</strong></summary>'
-                . '<p id="yt-news-trial-help">' . esc_html__('Use one inbox you control. The test uses the saved campaign and its delivery method. Later newsletter edits are excluded. Your audience and queue stay unchanged.', 'yt-news') . '</p>';
+                . '<summary style="cursor:pointer"><strong>' . esc_html__('Send a test of this mailing', 'yt-news') . '</strong></summary>'
+                . '<p id="yt-news-trial-help">' . esc_html__('Use one inbox you control. The test uses the saved copy and its mail method. Later edits, recipient selections and the queue are unaffected.', 'yt-news') . '</p>';
         } elseif ($preview) {
             $source = ['draft'=>$preview->draft, 'draft_revision'=>$preview->revision, 'draft_digest'=>$preview->digest];
             echo '<details class="yt-paper" id="yt-news-wordpress-trial-panel"><summary>'
@@ -189,7 +189,7 @@ final readonly class WordPressTrial
             echo '<p class="description">' . esc_html__('Mail logging plugins may store the recipient and a copy of the test message.', 'yt-news') . '</p>';
         }
         if (!$preview) {
-            echo '<p id="yt-news-trial-help">' . esc_html__('Use an authorized sender and one mailbox you control. Review the details before sending. This test does not subscribe anyone or enable campaign delivery.', 'yt-news') . '</p>';
+            echo '<p id="yt-news-trial-help">' . esc_html__('Use an authorized sender and one inbox you control. Review the details before sending. No one is subscribed and delivery to lists stays disabled.', 'yt-news') . '</p>';
         }
         self::start($source + ['revision'=>$settings['revision'], 'request'=>wp_generate_uuid4(), 'issued'=>time()], 'review');
         $sender = ($route['sender'] ?? '') ?: 'YT News';
@@ -235,7 +235,7 @@ final readonly class WordPressTrial
         if (isset($fields['draft']) || isset($fields['campaign'])) {
             if (isset($fields['campaign'])) {
                 $cancel = CampaignAdmin::reviewUrl($fields['campaign'], CampaignAdmin::cursor($fields));
-                $source = __('Saved campaign', 'yt-news') . ' #' . substr($fields['campaign'], 0, 8);
+                $source = __('Saved mailing', 'yt-news') . ' #' . substr($fields['campaign'], 0, 8);
                 echo '<p>' . esc_html__('This test uses the sender below for replies and the footer. No subscribers will be added to the test.', 'yt-news') . '</p>';
             } else {
                 $cancel = NewsletterPreview::url($mail->draft);

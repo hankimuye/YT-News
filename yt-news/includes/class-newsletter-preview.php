@@ -179,6 +179,7 @@ final class NewsletterPreview
         echo '<div class="wrap yt-proof"><p><a href="' . esc_url(NewsletterAdmin::url()) . '">'
             . esc_html__('Back to newsletters', 'yt-news') . '</a></p><h1>'
             . esc_html__('Email preview', 'yt-news') . '</h1>';
+        NewsletterAdmin::steps(2);
         if (($_GET['saved'] ?? null) === (string)$record['revision']) {
             echo '<div class="notice notice-success inline"><p>' . esc_html__('Email settings saved.', 'yt-news') . '</p></div>';
         }
@@ -197,6 +198,7 @@ final class NewsletterPreview
         }
         $mail = $result['artifact'];
         foreach ($mail->warnings as $warning) { echo '<div class="notice notice-warning inline"><p>' . esc_html($warning) . '</p></div>'; }
+        CampaignAdmin::nextStep($mail);
         echo '<p>' . esc_html__('This preview shows your last save. Links are inactive here. Opening the preview sends nothing.', 'yt-news') . '</p>';
         echo '<fieldset class="yt-views"><legend class="screen-reader-text">' . esc_html__('Preview format', 'yt-news') . '</legend>';
         foreach (['desktop'=>__('Desktop','yt-news'), 'mobile'=>__('Mobile','yt-news'), 'text'=>__('Plain text','yt-news')] as $key=>$label) {
@@ -267,7 +269,7 @@ final class NewsletterPreview
     private static function styles(): void
     {
         echo '<style>
-        .yt-proof{max-width:1060px;overflow-wrap:anywhere}
+        .yt-proof{max-width:980px;overflow-wrap:anywhere}
         .yt-proof .yt-paper{background:white;border:1px solid #c3c4c7;padding:18px 22px}
         .yt-proof .yt-paper h2{margin:0;font-size:19px;line-height:1.35}
         .yt-proof summary{cursor:pointer;color:#135e96;font-weight:600;display:list-item}

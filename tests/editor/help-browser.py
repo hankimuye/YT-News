@@ -63,6 +63,16 @@ def exercise(browser, site, mobile=False, javascript=True):
         check(articles.evaluate_all("""items => items.every(item =>
             item.querySelector('summary')?.textContent.trim() && item.querySelector('ol li')?.textContent.trim()
         )"""), label + ' presents questions with ordered instructions')
+        start = guide.locator('#ytn-guide-prepare-campaign')
+        review = guide.locator('#ytn-guide-campaign-audience')
+        check(('Opgeslagen mailings' if mobile else 'Saved mailings') in headings
+              and ('Instellen en ontvangers selecteren' if mobile else 'Set up and select recipients') in start.text_content()
+              and start.locator('a').get_attribute('href') == HOME + '-newsletters'
+              and review.locator('a').get_attribute('href') == HOME + '-campaigns'
+              and ('Ontvangers controleren' if mobile else 'Review recipients') in review.text_content()
+              and ('Ontvangers opslaan' if mobile else 'Save recipients') in review.text_content()
+              and ('campagne' if mobile else 'campaign') not in guide.text_content().lower(),
+              label + ' explains the path from the draft preview to saved recipients in newsletter terms')
         check(guide.evaluate("""root => {
             const links = [...root.querySelectorAll('a[href]')].map(a => new URL(a.href));
             return !root.querySelector('form[method="post" i], [name*="nonce" i], [type="password"]') &&

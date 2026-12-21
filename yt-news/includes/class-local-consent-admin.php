@@ -94,7 +94,7 @@ final class LocalConsentAdmin {
             $this->hidden('version',(string)$version);$this->hidden('intent',(string)$intent);
             wp_nonce_field('yt_news_local_simulate_notice_'.$id.'_'.$list.'_'.$version.'_'.$intent);
             echo '<button type="submit" class="button">'.esc_html__('Simulate confirmation now','yt-news').'</button>'
-                .'<p class="description">'.esc_html__('Run this check here or enable automatic rehearsals under Campaigns. Each automatic pass checks up to five queued confirmations first.','yt-news').'</p></form>';
+                .'<p class="description">'.esc_html__('Run this check here or enable automatic rehearsals under Saved mailings. Each run checks up to five queued confirmations first.','yt-news').'</p></form>';
             return;
         }
     }

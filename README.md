@@ -1,13 +1,13 @@
 # YT News
 
-YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and campaign rehearsals.
+YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and mailing rehearsals.
 
-**0.1.0-alpha.83** lets an administrator [send one test of a saved campaign](docs/M04-alpha.83-campaign-test.md) to a mailbox they control. The [Help tab](docs/M04-alpha.81-help.md) explains both the one-time email and offline download in English and Dutch.
+**0.1.0-alpha.84** adds [recipient selection from the newsletter preview](docs/M04-alpha.84-newsletter-workflow.md). Save a newsletter in YOOtheme, check it, then choose the lists to use for a rehearsal. The [Help tab](docs/M04-alpha.81-help.md) explains the steps in English and Dutch.
 
 | Tab | What you can do |
 | --- | --- |
 | Dashboard | See private draft, subscriber record and active mailing list counts. |
-| Newsletters | Open **Drafts**, start a **New newsletter** in YOOtheme or prepare **Campaigns**. |
+| Newsletters | Open **Drafts**, start a **New newsletter** in YOOtheme or reopen **Saved mailings**. |
 | Subscribers | Manage addresses, consent, imports and privacy requests. |
 | Mailing lists | Create and manage lists. |
 | Reports | Review recorded test activity and the privacy journal. |
@@ -17,9 +17,18 @@ YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This developmen
 
 On a new installation open **Tools → Maintenance → Installation details**. On an existing site replace the plugin in place. No database update is needed.
 
-## Test the saved campaign
+## From a draft to a rehearsal
 
-Open **Newsletters → Campaigns → Review campaign draft → Send a test of this campaign**. Enter one address and choose **Review test email**. Check the campaign reference, sender, recipient and subject. To send a copy, select the approval box and choose **Send one test email**. The saved campaign keeps its original content and mail method, even if the draft or site default changes. Images are checked again. The test leaves the audience, schedule and queue alone.
+1. Open **YT News → Newsletters → Drafts** and choose **Preview email**. Check the last saved revision, subject and message. An administrator can send a one-time test to a personal inbox.
+2. Choose **Select recipients**. On first use, an administrator may see **Set up and select recipients**. This saves the reviewed version with the displayed mail method. Nothing is sent.
+3. Choose up to ten mailing lists and select **Review recipients**. Check the unique count and exclusions, then choose **Save recipients**. Only eligible fictional test addresses can qualify.
+4. Return through **Newsletters → Saved mailings → Open mailing**. Use **Previous selections** to reopen a saved selection. Later edits to the newsletter stay in Drafts. To include those edits, start from the updated preview.
+
+**Send or schedule** is unavailable in this alpha. Rehearsals only simulate delivery.
+
+## Test a saved mailing
+
+Open **Newsletters → Saved mailings → Open mailing → Send a test of this mailing**. Enter one address and choose **Review test email**. Check the mailing reference, sender, recipient and subject. To send a copy, select the approval box and choose **Send one test email**. The saved mailing keeps its original content and mail method, even if the draft or site default changes. Images are checked again. The test leaves the audience, schedule and queue alone.
 
 ## Preview a newsletter or check delivery
 
@@ -37,11 +46,11 @@ Repeating a [Settings test](docs/M04-alpha.75-settings-test.md) reuses the saved
 
 The [confirmation email tests](docs/M04-alpha.74-confirmation.md) check both WordPress mail and dedicated SMTP. Each message contains the same private review link as the download. Opening the link leaves the subscription pending until the visitor chooses to confirm.
 
-To check a prepared campaign, open **YT News → Newsletters → Campaigns → Review campaign draft → Download campaign preview (.eml)**. Choose **Download test email (.eml)** to [open the saved message in your mail app](docs/M04-alpha.70-campaign-test.md). The file uses the campaign’s original content and delivery method. No audience selection is needed.
+To check a prepared mailing, open **YT News → Newsletters → Saved mailings → Open mailing → Download preview (.eml)**. Choose **Download test email (.eml)** to [open the saved message in your mail app](docs/M04-alpha.70-campaign-test.md). The file uses the mailing’s original content and delivery method. No audience selection is needed.
 
-In **YT News → Settings → Email delivery**, choose the default for new campaigns. Existing campaigns keep their own choice. WordPress mail needs no SMTP key. See [dedicated SMTP settings](docs/M04-alpha.78-mail-routes.md) for the separate login.
+In **YT News → Settings → Email delivery**, choose the default for new mailings. Existing mailings keep their own choice. WordPress mail needs no SMTP key. See [dedicated SMTP settings](docs/M04-alpha.78-mail-routes.md) for the separate login.
 
-Save the method, expand **Offline checks and sample downloads**, leave `preview@example.invalid` in the recipient field and choose **Run local test**. The [local test](docs/M04-alpha.69-local-test.md) checks a sample in HTML and plain text without contacting a mail server. No campaign is required.
+Save the method, expand **Offline checks and sample downloads**, leave `preview@example.invalid` in the recipient field and choose **Run local test**. The [local test](docs/M04-alpha.69-local-test.md) checks a sample in HTML and plain text without contacting a mail server. No mailing is required.
 
 [WordPress mail](docs/M04-alpha.66-wordpress-mail.md) and [dedicated SMTP](docs/M04-alpha.67-smtp.md) have each been tested in isolation. **Preview email → Test in a mail app** still downloads a private `.eml` file.
 
@@ -51,15 +60,15 @@ The [SMTP timing checks](docs/M04-alpha.71-smtp-timeout.md) cover one 10-second 
 
 The [SMTP server checks](docs/M04-alpha.72-smtp-server.md) use a temporary login saved through WordPress and a local mail server. The adapter checks every address returned by the simulated lookup and connects to one approved address. It still verifies the original server name. Saving settings and previewing a message never make a connection.
 
-YT News supports **5,000 subscribers per site** and **1,000 unique eligible recipients per campaign**. Select up to ten active lists. Someone who qualifies on three lists gets one place. Suppressed and unverified addresses still occupy subscriber records. Erased addresses do not. If more than 1,000 people qualify, choose fewer lists and review again.
+YT News supports **5,000 subscribers per site** and **1,000 unique eligible recipients per mailing**. Select up to ten active lists. Someone who qualifies on three lists gets one place. Suppressed and unverified addresses still occupy subscriber records. Erased addresses do not. If more than 1,000 people qualify, choose fewer lists and review again.
 
-See the [subscriber and campaign limits](docs/M03-alpha.62-limits.md) for examples and test coverage.
+See the [subscriber and mailing limits](docs/M03-alpha.62-limits.md) for examples and test coverage.
 
 Manual and automatic rehearsals work on a fresh site without a writable folder above the web root. An administrator can enable automatic batches in WordPress. See the [M03 completion review](docs/M03-completion-review.md).
 
 ## Optional backup protection
 
-Under **YT News → Tools → Maintenance → Backup and restore**, choose **Place restore hold** before copying the database. Keep the matching private marker with the protected backup, separate from the public site. The hold blocks campaign runs, confirmation rehearsals and test email downloads. Unsubscribe actions remain available.
+Under **YT News → Tools → Maintenance → Backup and restore**, choose **Place restore hold** before copying the database. Keep the matching private marker with the protected backup, separate from the public site. The hold blocks mailing runs, confirmation rehearsals and test email downloads. Unsubscribe actions remain available.
 
 The [restore procedure](docs/M03-alpha.64-restore.md) explains how to keep a restored copy isolated and verify the recorded attempts and withdrawals. Releasing the hold leaves automatic processing off. The backup hold needs private storage above the web root. If a site already has a backup marker, keep it in place. The separate key used to protect erased addresses also needs private storage.
 
@@ -67,11 +76,11 @@ The [restore procedure](docs/M03-alpha.64-restore.md) explains how to keep a res
 
 In **YT News → Subscribers**, choose **Consent** for a test address. Select the agreement checkbox for one list, then **Queue test confirmation**. Save the private link from that page if you plan to confirm later. The queue keeps no copy of it.
 
-Choose **Simulate confirmation now** on the same screen, or let automatic rehearsals process it. Each automatic pass checks up to five queued confirmations before campaigns. A simulation leaves the request pending. Only the visitor can confirm it through the original link. See the [walkthrough and test results](docs/M03-alpha.63-confirmation-queue.md).
+Choose **Simulate confirmation now** on the same screen, or let automatic rehearsals process it. Each automatic pass checks up to five queued confirmations before mailings. A simulation leaves the request pending. Only the visitor can confirm it through the original link. See the [walkthrough and test results](docs/M03-alpha.63-confirmation-queue.md).
 
 ## Rehearse an interruption
 
-On an isolated site, open **YT News → Newsletters → Campaigns → Rehearsal queue** for an ordinary campaign that is ready to run. An administrator can expand **Optional interruption drill** and interrupt one test recipient before or after the attempt starts. This holds new attempts and test downloads across the entire site.
+On an isolated site, open **YT News → Newsletters → Saved mailings → Rehearsal queue** for an ordinary mailing that is ready to run. An administrator can expand **Optional interruption drill** and interrupt one test recipient before or after the attempt starts. This holds new attempts and test downloads across the entire site.
 
 After two minutes select **Refresh status**, review the interruption, tick the confirmation box and choose **Release site hold**. A recipient whose attempt never started can return to pending. A started attempt without a result stays uncertain permanently. Use **Resume rehearsal** separately to continue any remaining work. See the [recovery guide](docs/M03-alpha.58-interruption-recovery.md) before testing or changing builds.
 
@@ -83,33 +92,33 @@ Keep the file private. Both versions of the message contain the original working
 
 ## Check a newsletter in a mail app
 
-Open **YT News → Newsletters → Preview email → Test in a mail app (.eml)**. Keep the fictional address or choose one ending in `@example.invalid`. Choose **Download test email (.eml)** and open the file in a mail app. The message uses your saved subject, sender, reply address and both versions of the email. No campaign or test subscriber is needed.
+Open **YT News → Newsletters → Preview email → Test in a mail app (.eml)**. Keep the fictional address or choose one ending in `@example.invalid`. Choose **Download test email (.eml)** and open the file in a mail app. The message uses your saved subject, sender, reply address and both versions of the email. No mailing or test subscriber is needed.
 
 The file is private. Article links can open websites and a mail app can load images. Unsubscribe links are inactive. Reopen the preview if you change the draft, picture or test address, or if the test form is over 15 minutes old.
 
-## Rename a newsletter or campaign
+## Rename a newsletter or mailing
 
-Open **YT News → Newsletters** or **YT News → Newsletters → Campaigns**. Use the reference and revision to distinguish identical titles. Choose **Rename** under the item, enter its internal name and choose **Save name**. You can also rename a campaign while reviewing it.
+Open **YT News → Newsletters** or **YT News → Newsletters → Saved mailings**. Use the reference and revision to distinguish identical titles. Choose **Rename** next to the name, enter its internal name and choose **Save name**. You can also rename a mailing while reviewing it.
 
-Readers see the email subject. To edit it on a newsletter, use **Preview email → Email settings**. A prepared campaign keeps the exact subject, content and audience it had before renaming.
+Readers see the email subject. To edit it on a newsletter, use **Preview email → Email settings**. A prepared mailing keeps the exact subject, content and audience it had before renaming.
 
 ## Try a rehearsal
 
 1. Back up the database, site files and private keys. Use a separate single-site WordPress 7.0 installation with HTTPS and YOOtheme Pro 5.0.59. The theme is supplied separately by its license holder.
 2. Install the plugin ZIP containing the `yt-news/` folder or replace the previous build in place. Keep existing records. See the [setup notes](yt-news/readme.txt).
-3. Save a newsletter, review its email output and create a private draft in **YT News → Newsletters → Campaigns**.
-4. Choose a list with a published notice and at least one test subscriber with confirmed local consent or reviewed legacy evidence. Review the totals and save the audience.
-5. Open the saved audience, initialize rehearsal approval storage once as an administrator, review the time and approve the rehearsal. Reopen the campaign to check the recorded decision.
+3. Save a newsletter and choose **Newsletters → Drafts → Preview email → Select recipients**.
+4. Choose a list with a published notice and at least one test subscriber with confirmed local consent or reviewed legacy evidence. Choose **Review recipients**, check the totals and select **Save recipients**.
+5. Open the saved audience, initialize rehearsal approval storage once as an administrator, review the time and approve the rehearsal. Reopen the mailing to check the recorded decision.
 6. Choose **Initialize rehearsal queue storage** once as an administrator and then **Queue the approved test audience**. At the approved time choose **Simulate next batch**. The number shown on the button is the maximum that click can check, even if you leave the page open. Refresh before using a run button from an earlier plugin version.
 7. Review the pending, simulated, excluded and cancelled counts. The site shares a rolling limit of 20 simulations per minute and 1,000 per hour. When the limit is reached, refresh at the indicated UTC time. Pause keeps the remaining work. Stop cancels it permanently.
 
-After queue setup, users with campaign control see the queue status and remaining count under **YT News → Newsletters → Campaigns**. Use **Older campaigns** to reach earlier work. **Rehearsal queue** opens that campaign’s totals and controls. **Back to campaigns** takes you to the original row, including after a rename, audience review or queue action. The automatic section reports site-wide totals for the last check, including any exclusions.
+After queue setup, users with mailing control see the queue status and remaining count under **YT News → Newsletters → Saved mailings**. Use **Older mailings** to reach earlier work. **Rehearsal queue** opens that mailing’s totals and controls. **Back to saved mailings** takes you to the original row, including after a rename, audience review or queue action. The automatic section reports site-wide totals for the last check, including any exclusions.
 
 ### Automatically rehearse or test failures
 
-After queue setup, **Turn on automatic rehearsals** enables one recurring WP-Cron event for the site. Each check scans up to 20 campaign histories and shares up to 20 recipient checks among due campaigns. For example, two large due campaigns can each use ten places in the same minute. Only explicitly queued campaigns participate. Manual operation stays available and shares the site's limits. Deactivation disarms automatic processing.
+After queue setup, **Turn on automatic rehearsals** enables one recurring WP-Cron event for the site. Each check scans up to 20 mailing histories and shares up to 20 recipient checks among due mailings. For example, two large due mailings can each use ten places in the same minute. Only explicitly queued mailings participate. Manual operation stays available and shares the site's limits. Deactivation disarms automatic processing.
 
-For a new approved campaign, **Optional failure drill** lets an operator rehearse failures. Use five eligible test recipients to see the full pattern. Safe temporary failures wait five minutes, then another 30 minutes before a final attempt. An uncertain result is held and cannot be retried. Ordinary queues retain their original behavior.
+For a new approved mailing, **Optional failure drill** lets an operator rehearse failures. Use five eligible test recipients to see the full pattern. Safe temporary failures wait five minutes, then another 30 minutes before a final attempt. An uncertain result is held and cannot be retried. Ordinary queues retain their original behavior.
 
 ## Project records
 

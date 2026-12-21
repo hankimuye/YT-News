@@ -48,7 +48,7 @@ def main():
         check(isinstance(draft,int),'Saved newsletter with a real uploaded image in prior build')
         before=webstate(s)
         replace_existing(s,sys.argv[1])
-        check(s.request('admin',after=VERSION).body=='0.1.0-alpha.83','Candidate replacement active')
+        check(s.request('admin',after=VERSION).body=='0.1.0-alpha.84','Candidate replacement active')
         check(state(s)==[False,None,True],'No campaign storage automatically created; dispatch inhibited')
         init=Document(screen(s).body).forms['yt-news-initialize-campaigns']
         check(state(s)==[False,None,True],'Visiting page is non-mutating')
@@ -133,7 +133,7 @@ def main():
         check(run(s,r'wp_delete_post('+str(draft)+r',true);echo json_encode($c->find("'+form['request_id']+r'")!==null);'),'Stored artifact remains independently readable after source deletion')
         # Corrupt only disposable test data and verify it is held rather than silently regenerated.
         check(run(s,r'$id="'+form['request_id']+r'";$wpdb->query($wpdb->prepare("UPDATE ".$wpdb->prefix."yt_news_campaigns SET artifact=CONCAT(artifact,%s) WHERE id=%s"," ",$id));echo json_encode($c->find($id)===null);'),'Envelope corruption detected')
-        check('Campaign draft unavailable' in screen(s,'&campaign='+form['request_id']).body,'Corrupted campaign is not displayed')
+        check('Mailing unavailable' in screen(s,'&campaign='+form['request_id']).body,'Corrupted campaign is not displayed')
         check(state(s)[2] and webstate(s)==before,'Dispatch remains inhibited and theme/site settings unchanged')
         check(run(s,r'update_option(\YTNews\Campaigns::STATE,["version"=>99,"phase"=>"ready"]);echo json_encode(!$c->readiness());'),'Unknown campaign schema held')
         print('M03a campaign preparation complete')

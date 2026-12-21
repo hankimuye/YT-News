@@ -25,7 +25,7 @@ Use trusted plugin archives. Python assertions must be enabled. The isolated PHP
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.83.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.84.zip
 PRIOR77=/absolute/path/to/YT_News_0.1.0-alpha.77.zip
 WPMS=/absolute/path/to/wp-mail-smtp.4.11.0.zip
 TRIAL_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.76.zip
@@ -103,7 +103,7 @@ python3 tests/editor/single-campaign.py "$ZIP" "$SINGLE_PRIOR"
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 95 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.83 first and alpha.82 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.84 first and alpha.83 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
 
 ## Administration tabs
 
@@ -245,6 +245,17 @@ python3 tests/editor/delivery-smtp.py "$ZIP"
 
 Both runners submit the signed Settings form. Only the disposable CLI process can supply a capture callback. The [WordPress fixture](delivery-wordpress-fixture.php) holds the message in memory. The [SMTP runner](delivery-smtp.py) passes the sample and encrypted login through a private temporary directory to the loopback fixture. The key stays outside the directory. A second WordPress process submits the same form before the first saves the result. See the [outcomes](../../docs/M04-alpha.75-settings-test.md).
 
+## Newsletter workflow
+
+Use the same isolated site and Chromium as the administration tab checks.
+
+```sh
+python3 tests/editor/newsletter-flow.py "$ZIP"
+python3 tests/editor/newsletter-flow-browser.py "$ZIP"
+```
+
+The [newsletter workflow](../../docs/M04-alpha.84-newsletter-workflow.md) checks signed setup and preparation, an unchanged draft and queue, duplicate submission, stale images and content, changed mail methods, permissions, recipient eligibility and saving. The browser test follows a saved draft through selecting a list, reviewing and saving recipients, then reopening the mailing on English desktop and Dutch touch layouts. It rejects mail and approval submissions.
+
 ## Campaign test email
 
 Use the same isolated environment and browser as the Settings checks.
@@ -252,13 +263,13 @@ Use the same isolated environment and browser as the Settings checks.
 ```sh
 python3 tests/editor/campaign-test.py "$ZIP"
 python3 tests/editor/campaign-test-browser.py "$ZIP"
-python3 tests/editor/campaign-trial.py "$ZIP" /absolute/path/to/YT_News_0.1.0-alpha.82.zip
+python3 tests/editor/campaign-trial.py "$ZIP" /absolute/path/to/YT_News_0.1.0-alpha.83.zip
 python3 tests/editor/campaign-trial-browser.py "$ZIP"
 ```
 
 The [campaign download](../../docs/M04-alpha.70-campaign-test.md) checks create campaigns for both methods, edit the original newsletter, change the default and compare the decoded messages with the saved campaigns. They also cover missing permissions, changed credentials, test limits and restore holds. The browser test opens the form and downloads one file per layout in English and Dutch.
 
-The [one-recipient campaign checks](../../docs/M04-alpha.83-campaign-test.md) open campaigns prepared in Alpha 82 and compare both recorded articles with the saved campaign after editing and deleting its source. They check approval, media, access, result notices, list position, replay and the state of a queued rehearsal. Browser checks use keyboard and touch, cancel at review and reject any submission that would send mail. The WP Mail SMTP and dedicated SMTP tests above also cover campaign approvals after a change to the default method.
+The [one-recipient campaign checks](../../docs/M04-alpha.83-campaign-test.md) open campaigns prepared in Alpha 82 or 83 and compare both recorded articles with the saved campaign after editing and deleting its source. They check approval, media, access, result notices, list position, replay and the state of a queued rehearsal. Browser checks use keyboard and touch, cancel at review and reject any submission that would send mail. The WP Mail SMTP and dedicated SMTP tests above also cover campaign approvals after a change to the default method.
 
 ## Dedicated SMTP capture
 

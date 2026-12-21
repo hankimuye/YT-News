@@ -38,11 +38,11 @@ final class Campaigns
     {
         return new \WP_Error($code,match($code){
             'campaign_stale'=>__('The newsletter or its images changed. Review the current revision again.','yt-news'),
-            'campaign_conflict'=>__('This preparation request was already used with different values. Review the campaign list.','yt-news'),
+            'campaign_conflict'=>__('This request was already used with different details. Check Saved mailings.','yt-news'),
             'campaign_invalid'=>__('Choose a valid newsletter and a direct delivery route.','yt-news'),
             'campaign_review'=>__('The saved newsletter cannot be rendered. Review its layout and images.','yt-news'),
-            'campaign_storage'=>__('Campaign storage could not be verified. No automatic repair or retry.','yt-news'),
-            default=>__('Campaign preparation is unavailable or permission is denied.','yt-news'),
+            'campaign_storage'=>__('The storage for saved mailings could not be verified. No automatic repair or retry was attempted.','yt-news'),
+            default=>__('Recipient selection is unavailable or you do not have permission.','yt-news'),
         });
     }
 

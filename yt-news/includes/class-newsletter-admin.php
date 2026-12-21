@@ -65,7 +65,6 @@ final class NewsletterAdmin
         echo '<div class="wrap"><h1>' . esc_html__('Newsletters', 'yt-news') . '</h1>';
         RecordNameAdmin::notice('newsletter');
         DeliverySettings::missingDraftNotice();
-        echo '<p>' . esc_html__('These drafts are private. Choose Preview email to check a saved newsletter or send a one-time test as an administrator.', 'yt-news') . '</p>';
         if (!$available) {
             echo '<div class="notice notice-warning inline"><p>'
                 . esc_html__('Editing requires an initialized YT News installation with delivery locked, HTTPS and the active YOOtheme Pro builder (5.0.59 or later). Existing drafts are preserved.', 'yt-news')
@@ -78,11 +77,30 @@ final class NewsletterAdmin
                 . '</p></div>';
         }
         if (self::creating()) {
+            self::steps(1);
             self::starter();
         } else {
+            echo '<p>' . (Access::can(Access::PREPARE)
+                ? esc_html__('Choose Preview email to check a newsletter, test it or select recipients. Subscriber delivery is disabled.', 'yt-news')
+                : esc_html__('Choose Preview email to check a saved newsletter. Your drafts are private.', 'yt-news')) . '</p>';
             self::listing($version);
         }
         echo '</div>';
+    }
+
+    /** A progress indicator only. Changing steps can require a signed form. */
+    public static function steps(int $current): void
+    {
+        if (!Access::can(Access::NEWSLETTERS) || !Access::can(Access::PREPARE)) { return; }
+        echo '<ol class="ytn-steps" aria-label="' . esc_attr__('Newsletter steps', 'yt-news') . '">';
+        foreach ([1=>__('Write', 'yt-news'), 2=>__('Preview & test', 'yt-news'),
+            3=>__('Recipients', 'yt-news'), 4=>__('Send or schedule', 'yt-news')] as $step=>$label) {
+            echo '<li' . ($current === $step ? ' aria-current="step"' : '') . '><span aria-hidden="true">'
+                . $step . '</span><div>' . esc_html($label)
+                . ($step === 4 ? '<small>' . esc_html__('Unavailable in this alpha', 'yt-news') . '</small>' : '')
+                . '</div></li>';
+        }
+        echo '</ol>';
     }
 
     private static function starter(): void

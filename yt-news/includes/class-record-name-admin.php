@@ -37,7 +37,7 @@ final class RecordNameAdmin
         }
         $form = 'yt-news-rename-' . $kind . '-' . $id;
         $view = $detail ? 'detail' : 'list';
-        $label = $kind === 'newsletter' ? __('Newsletter name', 'yt-news') : __('Campaign name', 'yt-news');
+        $label = $kind === 'newsletter' ? __('Newsletter name', 'yt-news') : __('Mailing name', 'yt-news');
         $fields = ['action'=>self::ACTION, 'kind'=>$kind, 'target'=>$id, 'version'=>$version, 'view'=>$view,
             'rename_nonce'=>wp_create_nonce(self::nonce($kind, $id, $version, $view, $cursor))] + $cursor;
         echo '<details class="yt-news-rename" style="margin:4px 0;max-width:100%">'
@@ -65,7 +65,7 @@ final class RecordNameAdmin
         $id = $_GET['renamed'] ?? null;
         if (!is_string($id) || !RecordNames::validTarget($kind, $id)) { return; }
         echo '<div class="notice notice-success inline"><p>'
-            . esc_html($kind === 'newsletter' ? __('Newsletter name saved.', 'yt-news') : __('Campaign name saved.', 'yt-news'))
+            . esc_html($kind === 'newsletter' ? __('Newsletter name saved.', 'yt-news') : __('Mailing name saved.', 'yt-news'))
             . '</p></div>';
     }
 

@@ -136,7 +136,7 @@ final class TestCapture
     {
         $message = match ($code) {
             409 => $campaign
-                ? __('Reopen the campaign to test the current settings or change the test address.', 'yt-news')
+                ? __('Reopen the mailing to test the current settings or change the test address.', 'yt-news')
                 : __('This test preview has expired or changed. Reopen Preview email and check the saved version and test address.', 'yt-news'),
             422 => __('Enter one fictional email address ending in @example.invalid.', 'yt-news'),
             429 => __('The test or rehearsal limit has been reached. Wait before starting another test.', 'yt-news'),

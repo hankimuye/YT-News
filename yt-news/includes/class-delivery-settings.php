@@ -141,7 +141,7 @@ final class DeliverySettings
         }
         $campaign = (new Campaigns($wpdb, new Foundation($wpdb)))->find($id);
         if (!$campaign || !($settings = self::forCampaign($campaign))) {
-            wp_die(esc_html__('Campaign draft unavailable.', 'yt-news'), '', ['response'=>403, 'back_link'=>true]);
+            wp_die(esc_html__('Mailing unavailable.', 'yt-news'), '', ['response'=>403, 'back_link'=>true]);
             exit;
         }
         $result = WordPressTrial::handle($settings, $campaign);
@@ -297,17 +297,17 @@ final class DeliverySettings
             'test_wordpress'=>__('WordPress mail prepared the HTML and plain text locally. No email was sent.', 'yt-news'),
             'test_smtp'=>__('SMTP login unlocked and both message formats prepared locally. No email was sent. The server login was not tested.', 'yt-news'),
             'test_limit'=>__('The shared test limit has been reached. Wait before trying again.', 'yt-news'),
-            'test_campaign_media'=>__('A campaign image changed or is missing. Restore the original image or prepare a new campaign. No test email was sent.', 'yt-news'),
+            'test_campaign_media'=>__('A mailing image changed or is missing. Restore the original image or save a new copy. No test email was sent.', 'yt-news'),
             'test_stale'=>match (true) {
-                is_string($source) => __('This test expired or the campaign or its mail settings changed. Review the saved campaign again.', 'yt-news'),
+                is_string($source) => __('This test expired or the mailing or its settings changed. Review the saved mailing again.', 'yt-news'),
                 $source > 0 => __('This test expired or the draft, images or mail settings changed. Check the latest preview and start a new review.', 'yt-news'),
                 default => __('This test form expired or the saved settings changed. Check the settings and run a new test.', 'yt-news'),
             },
             'test_failed'=>__('The local test could not finish. Check the saved method and test storage.', 'yt-news'),
             'test_uncertain'=>__('The test result is uncertain. YT News will not repeat this request.', 'yt-news'),
             'test_address'=>__('Enter one fictional email address ending in @example.invalid.', 'yt-news'),
-            'saved'=>__('Delivery settings saved. Campaign delivery remains disabled.', 'yt-news'),
-            'removed'=>__('SMTP login removed. New campaigns default to WordPress mail.', 'yt-news'),
+            'saved'=>__('Delivery settings saved. Subscriber delivery remains disabled.', 'yt-news'),
+            'removed'=>__('SMTP login removed. New mailings use WordPress mail by default.', 'yt-news'),
             'rotated'=>__('SMTP login protected with the new key.', 'yt-news'),
             'invalid'=>__('Check the delivery method and SMTP server name. Enter both login fields when setting up SMTP or changing the server or port.', 'yt-news'),
             'stale'=>__('Settings changed in another window. Review the current values and try again.', 'yt-news'),
@@ -346,12 +346,12 @@ final class DeliverySettings
         $port = $profile['port'] ?? 587;
         $host = is_string($profile['host'] ?? null) ? $profile['host'] : '';
         self::form('save', $current['revision']);
-        echo '<p><label for="yt-news-route"><strong>' . esc_html__('Default for new campaigns', 'yt-news') . '</strong></label> '
+        echo '<p><label for="yt-news-route"><strong>' . esc_html__('Default delivery method', 'yt-news') . '</strong></label> '
             . '<select id="yt-news-route" name="route"><option value="wordpress"' . selected($current['route'],'wordpress',false) . '>'
             . esc_html__('WordPress mail', 'yt-news') . '</option><option value="smtp"' . selected($current['route'],'smtp',false)
             . '>' . esc_html__('Dedicated SMTP', 'yt-news') . '</option></select></p>'
             . '<p>' . esc_html__('WordPress mail uses your site’s existing mail settings, including compatible SMTP and logging plugins. Leave the separate SMTP login fields blank.', 'yt-news') . '</p>'
-            . '<p>' . esc_html__('Existing campaigns keep their own choice. Campaign delivery is disabled. Saving makes no connection.', 'yt-news') . '</p>';
+            . '<p>' . esc_html__('Saved mailings keep their original method. Saving these settings makes no connection and sends nothing.', 'yt-news') . '</p>';
         echo '<details' . ($current['route'] === 'smtp' || $profile ? ' open' : '') . '><summary style="cursor:pointer">'
             . esc_html__('SMTP test settings', 'yt-news') . '</summary><p>'
             . esc_html__('Dedicated SMTP uses a separate login and encryption key for YT News.', 'yt-news') . '</p>'

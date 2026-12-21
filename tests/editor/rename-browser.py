@@ -81,7 +81,7 @@ def rename(page, key, name, mobile, old=None):
     field.fill(name)
     with page.expect_response(lambda r: r.request.method == 'GET' and r.url.startswith(ADMIN)):
         save.tap() if mobile else save.click()
-    message = 'Newsletter name saved.' if key.startswith('newsletter-') else 'Campaign name saved.'
+    message = 'Newsletter name saved.' if key.startswith('newsletter-') else 'Mailing name saved.'
     expect(page.get_by_text(message, exact=True)).to_be_visible()
     expect(field).to_have_value(name)
     page.reload()
@@ -124,7 +124,7 @@ def exercise(browser, site, mobile):
     row = page.locator('tr#yt-news-' + key)
     rename(page, key, 'December review', mobile)
     expect(row.get_by_text('December review', exact=True)).to_be_visible()
-    review = row.get_by_role('link', name='Review campaign draft')
+    review = row.get_by_role('link', name='Open mailing')
     review.tap() if mobile else review.click()
     rename(page, key, 'December final', mobile, 'December review')
     assert dict(parse_qsl(urlsplit(page.url).query)).get('campaign') == campaign

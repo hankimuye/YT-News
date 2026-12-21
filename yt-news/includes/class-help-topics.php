@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) { exit; }
 /** Loaded only on the Help screen. Keep the question IDs stable for links and access checks. */
 final class HelpTopics
 {
-    public static function all(): array
+    public static function all(bool $drafts, bool $mailings): array
     {
         return [
             'first-steps' => [
@@ -17,8 +17,10 @@ final class HelpTopics
                 'steps' => [
                     __('Start with Newsletters → New newsletter. Name your draft, choose a layout and open it in YOOtheme. You can start without a mailing list.', 'yt-news'),
                     __('Change the headline and a paragraph, then save and close the editor. Open Drafts → Preview email to check the result.', 'yt-news'),
-                    __('If you also manage subscribers and campaigns, create a mailing list, save its consent notice and add a fictional subscriber. Use a test address such as reader@example.invalid.', 'yt-news'),
-                    __('Test the subscriber’s confirmation before selecting the list in Newsletters → Campaigns. A rehearsal sends no email.', 'yt-news'),
+                    __('Check the subject and read the plain text. An administrator can also choose Send a test of this draft to send one copy to a real inbox.', 'yt-news'),
+                    $mailings
+                        ? __('Choose Select recipients to try the next step with test addresses. This version cannot send or schedule email to subscribers.', 'yt-news')
+                        : __('If you only edit newsletters, tell the person preparing the mailing which draft and revision to use.', 'yt-news'),
                 ],
             ],
             'setup' => [
@@ -28,7 +30,7 @@ final class HelpTopics
                 'steps' => [
                     __('On a new test site, use HTTPS and activate YOOtheme Pro 5.0.59 or later. Open Tools → Maintenance → Installation details.', 'yt-news'),
                     __('Review the platform checks. If setup is required, choose Initialize and verify database. Leave existing tables in place when upgrading.', 'yt-news'),
-                    __('Return to the Dashboard. You can begin writing when New newsletter appears. Subscribers and Campaigns have their own setup prompts when you first use them.', 'yt-news'),
+                    __('Return to the Dashboard. You can start writing as soon as New newsletter appears. Follow the setup prompts when you first add subscribers or select recipients.', 'yt-news'),
                     __('If a check fails, open Tools → Diagnostics and review the warning before trying again.', 'yt-news'),
                 ],
             ],
@@ -37,8 +39,8 @@ final class HelpTopics
                 'page' => 'yt-news',
                 'title' => __('What do the numbers on the Dashboard mean?', 'yt-news'),
                 'steps' => [
-                    __('Choose Newsletter drafts to see saved newsletters. A campaign keeps a separate copy of a draft for a particular audience.', 'yt-news'),
-                    __('The Subscriber records count includes each stored address once, including pending and blocked addresses. The number of people who qualify for a campaign may be lower.', 'yt-news'),
+                    __('Newsletter drafts counts the newsletters you can still edit. Opening a draft or choosing recipients does not increase this count.', 'yt-news'),
+                    __('Subscriber records counts each stored address once, including pending and blocked addresses. Fewer people may qualify for a mailing.', 'yt-news'),
                     __('Active mailing lists shows how many lists are still in use. Archived lists are excluded. A dash means the count is unavailable. Check the setup message before adding records.', 'yt-news'),
                 ],
             ],
@@ -79,10 +81,10 @@ final class HelpTopics
                 'page' => 'yt-news-newsletters',
                 'title' => __('How do I change the name, email subject or sender?', 'yt-news'),
                 'steps' => [
-                    __('For an internal name, choose Rename under the draft or campaign name, then Save name. The email subject stays the same.', 'yt-news'),
+                    __('Choose Rename under the draft title and then Save name. This changes the name you see in the list. The email subject stays the same.', 'yt-news'),
                     __('To change what readers see, save and close YOOtheme. In Drafts, open Preview email → Email settings.', 'yt-news'),
                     __('Edit Subject and the sender details. Use test addresses ending in .invalid. You can also adjust the footer language, font, spacing and colors.', 'yt-news'),
-                    __('Choose Save email settings. This creates a new revision. Existing campaigns keep their original subject and content.', 'yt-news'),
+                    __('Choose Save email settings. This creates a new revision. Saved mailings keep the subject and content they had when you selected recipients.', 'yt-news'),
                 ],
             ],
             'preview-newsletter' => [
@@ -122,8 +124,8 @@ final class HelpTopics
                 'page' => 'yt-news-settings',
                 'title' => __('How do I use WP Mail SMTP or another mail plugin?', 'yt-news'),
                 'steps' => [
-                    __('Leave the existing mail plugin active. In Settings → Email delivery, choose WordPress mail as the default for new campaigns.', 'yt-news'),
-                    __('Leave the separate SMTP login fields blank and choose Save delivery settings. Existing campaigns keep their original delivery method.', 'yt-news'),
+                    __('Leave your mail plugin active. Open Settings → Email delivery and select WordPress mail under Default delivery method.', 'yt-news'),
+                    __('Leave the separate SMTP login fields blank and choose Save delivery settings. Saved mailings keep their original delivery method.', 'yt-news'),
                     __('A compatible plugin may set the sender name or address. Check the sender on the review screen before approving a test. Read-only fields follow the mail plugin’s settings.', 'yt-news'),
                 ],
             ],
@@ -144,7 +146,7 @@ final class HelpTopics
                 'title' => __('Why is the email test blocked or missing from my inbox?', 'yt-news'),
                 'steps' => [
                     __('Open the one-time test and read Mail check. Some plugins replace or queue mail before YT News can verify a single recipient. Keep your site’s normal mail setup in place.', 'yt-news'),
-                    __('If the form expired or settings changed, reopen the campaign, draft preview or Settings and review a fresh test. The form lasts 15 minutes. The shared limit is 5 tests per minute and 50 per hour.', 'yt-news'),
+                    __('If the form expired or settings changed, reopen the draft preview, saved mailing or Settings and review a fresh test. The form lasts 15 minutes. The site allows 5 tests per minute and 50 per hour.', 'yt-news'),
                     __('If the result is uncertain, check the inbox, spam folder and any mail log before starting another test. YT News does not automatically retry.', 'yt-news'),
                 ],
             ],
@@ -269,33 +271,16 @@ final class HelpTopics
             'prepare-campaign' => [
                 'group' => 'campaigns',
                 'page' => 'yt-news-campaigns',
-                'title' => __('How do I turn a saved newsletter into a campaign?', 'yt-news'),
+                'title' => __('How do I go from a newsletter to selecting recipients?', 'yt-news'),
                 'steps' => [
-                    __('Open Newsletters → Campaigns. If prompted, ask an administrator to initialize campaign storage once.', 'yt-news'),
-                    __('Select a saved newsletter and choose Review newsletter. Check the subject, sender, HTML and plain text.', 'yt-news'),
-                    __('Choose WordPress mail or Dedicated SMTP, then Create private campaign draft. This stores a copy for a rehearsal. No email is sent.', 'yt-news'),
-                    __('Later edits to the newsletter leave that copy unchanged. To use a newer version, create another campaign.', 'yt-news'),
-                ],
-            ],
-            'send-campaign' => [
-                'group' => 'campaigns',
-                'page' => 'yt-news-campaigns',
-                'title' => __('How do I send myself a test of a saved campaign?', 'yt-news'),
-                'steps' => [
-                    __('Open Newsletters → Campaigns and choose Review campaign draft. Expand Send a test of this campaign. You do not need to select an audience.', 'yt-news'),
-                    __('Check the saved subject and delivery method. Later changes to the newsletter or the default mail method do not change this campaign.', 'yt-news'),
-                    __('Enter one address you control and choose Review test email. Check the campaign reference, sender, recipient and message. To proceed, tick the approval box and choose Send one test email.', 'yt-news'),
-                    __('Look for [YT News test] in your mailbox. The test leaves the audience and queue unchanged. To include later edits, prepare a new campaign.', 'yt-news'),
-                ],
-            ],
-            'campaign-eml' => [
-                'group' => 'campaigns',
-                'page' => 'yt-news-campaigns',
-                'title' => __('How do I preview the exact copy saved in a campaign?', 'yt-news'),
-                'steps' => [
-                    __('In Newsletters → Campaigns, choose Review campaign draft and expand Download campaign preview (.eml). You can do this before selecting an audience.', 'yt-news'),
-                    __('Keep the fictional test recipient. Choose Download test email (.eml) and open the file privately. The file uses the campaign’s original content and delivery method.', 'yt-news'),
-                    __('If the draft has changed, prepare a new campaign to include those edits. This download sends nothing.', 'yt-news'),
+                    $drafts
+                        ? __('Open Newsletters → Drafts and choose Preview email. Check the message, revision and delivery method. Sending yourself a test is optional.', 'yt-news')
+                        : __('Open Newsletters. Under Saved mailings, select the draft and choose Review newsletter. Check the subject and delivery method.', 'yt-news'),
+                    $drafts
+                        ? __('Choose Select recipients. On first use, an administrator may see Set up and select recipients instead.', 'yt-news')
+                        : __('Choose Select recipients. Ask an administrator to complete the setup if prompted.', 'yt-news'),
+                    __('YT News saves a private copy under Saved mailings. You can return to it later with Open mailing. No email goes out.', 'yt-news'),
+                    __('Edits to the draft leave that copy unchanged. To use a newer version, select recipients again from the updated newsletter.', 'yt-news'),
                 ],
             ],
             'campaign-audience' => [
@@ -303,10 +288,31 @@ final class HelpTopics
                 'page' => 'yt-news-campaigns',
                 'title' => __('How do I choose lists and check who qualifies?', 'yt-news'),
                 'steps' => [
-                    __('Choose Review campaign draft and find Audience rehearsal. If storage is unavailable, ask an administrator to finish the setup shown there.', 'yt-news'),
-                    __('Select up to 10 active lists with published consent notices. Choose Review selected audience.', 'yt-news'),
-                    __('Check the exclusions and duplicates. Each eligible test subscriber counts once, up to 1,000 per campaign. List membership alone does not establish consent.', 'yt-news'),
-                    __('Choose Save audience candidate. If nobody qualifies, check the test subscribers’ consent for the current notice and review the lists again.', 'yt-news'),
+                    __('Under Select recipients, choose up to 10 active lists with a published consent notice. If needed, ask an administrator to choose Set up recipient selection.', 'yt-news'),
+                    __('Choose Review recipients. Only eligible test addresses ending in .invalid count. An address on several lists counts once, up to 1,000 recipients in total.', 'yt-news'),
+                    __('Check the exclusions and duplicates. Choose Change lists to revise your selection. If nobody qualifies, check the test subscribers’ consent for the current notice.', 'yt-news'),
+                    __('Choose Save recipients to keep this selection for a rehearsal. You can reopen it under Previous selections. No email is sent or scheduled.', 'yt-news'),
+                ],
+            ],
+            'send-campaign' => [
+                'group' => 'campaigns',
+                'page' => 'yt-news-campaigns',
+                'title' => __('How do I send myself a test of a saved mailing?', 'yt-news'),
+                'steps' => [
+                    __('Open Newsletters → Saved mailings and choose Open mailing. Expand Send a test of this mailing. You can do this before choosing any lists.', 'yt-news'),
+                    __('Check the subject and delivery method. The test uses the saved copy, even if the draft or site default has changed.', 'yt-news'),
+                    __('Enter one address you control and choose Review test email. Check the sender, recipient and message. Tick the approval box and choose Send one test email.', 'yt-news'),
+                    __('Look for [YT News test] in your mailbox. The selected recipients and rehearsal queue stay unchanged.', 'yt-news'),
+                ],
+            ],
+            'campaign-eml' => [
+                'group' => 'campaigns',
+                'page' => 'yt-news-campaigns',
+                'title' => __('How do I open a saved mailing in my mail app?', 'yt-news'),
+                'steps' => [
+                    __('Go to Newsletters → Saved mailings, choose Open mailing and expand Download preview (.eml).', 'yt-news'),
+                    __('Keep the fictional test recipient. Choose Download test email (.eml) and open the file privately. This download sends nothing.', 'yt-news'),
+                    __('The file contains the saved copy. Later edits to the draft only appear if you select recipients again from the updated newsletter.', 'yt-news'),
                 ],
             ],
             'approve-campaign' => [
@@ -314,10 +320,10 @@ final class HelpTopics
                 'page' => 'yt-news-campaigns',
                 'title' => __('How do I approve a rehearsal and choose a time?', 'yt-news'),
                 'steps' => [
-                    __('Open the campaign and select a saved audience with at least one eligible recipient. An administrator may need to initialize approval storage first.', 'yt-news'),
+                    __('Open a saved mailing and choose a selection with at least one eligible test recipient. If prompted, ask an administrator to set up approvals.', 'yt-news'),
                     __('Enter a future time in the site’s time zone, or leave the field blank for the time of approval. Choose Review rehearsal.', 'yt-news'),
                     __('Check the message, warnings, sender, audience, delivery method and time. Tick the confirmation box and choose Approve rehearsal.', 'yt-news'),
-                    __('After approval, queue the audience separately. To change an approved decision, start a new campaign.', 'yt-news'),
+                    __('Approval only sets a rehearsal time. Queue the approved selection separately. To change an approved decision, start again from the newsletter.', 'yt-news'),
                 ],
             ],
             'run-rehearsal' => [
@@ -325,9 +331,9 @@ final class HelpTopics
                 'page' => 'yt-news-campaigns',
                 'title' => __('How do I run, pause or stop a rehearsal?', 'yt-news'),
                 'steps' => [
-                    __('Open the approved campaign. Under Rehearsal queue, choose Queue the approved test audience. An administrator can initialize the queue if prompted.', 'yt-news'),
+                    __('Open the approved mailing. Under Rehearsal queue, choose Queue the approved test audience. An administrator can set up the queue if needed.', 'yt-news'),
                     __('At or after the approved time, choose Simulate next batch and check the remaining count. No email is sent.', 'yt-news'),
-                    __('Processing is manual by default. If an administrator turns on automatic rehearsals, the setting applies to every queued test campaign on this site.', 'yt-news'),
+                    __('Processing is manual by default. If an administrator turns on automatic rehearsals, the setting applies to every queued mailing on this site.', 'yt-news'),
                     __('Pause rehearsal preserves pending work. Review it before choosing Resume rehearsal. Stop rehearsal permanently cancels the remaining work.', 'yt-news'),
                 ],
             ],
@@ -336,10 +342,10 @@ final class HelpTopics
                 'page' => 'yt-news-campaigns',
                 'title' => __('How do I run rehearsals automatically?', 'yt-news'),
                 'steps' => [
-                    __('After setting up the queue, open a campaign and find Automatic rehearsals across this site. Check all queued campaigns and test confirmations first. This setting applies to current and future queues across the site.', 'yt-news'),
+                    __('After setting up the queue, open a saved mailing and find Automatic rehearsals across this site. Check all queued mailings and test confirmations first. This setting also applies to future queues.', 'yt-news'),
                     __('Confirm the scope and choose Turn on automatic rehearsals. You still need to queue each approved audience. No email goes out.', 'yt-news'),
-                    __('Check the last result and next planned check on the campaign page. WordPress runs these checks through WP-Cron. A quiet site may run them late.', 'yt-news'),
-                    __('Use Pause rehearsal for one campaign or Turn off automatic rehearsals to return the whole site to manual processing.', 'yt-news'),
+                    __('Check the last result and next planned check in the saved mailing. WordPress runs these checks through WP-Cron. A quiet site may run them late.', 'yt-news'),
+                    __('Use Pause rehearsal for one mailing or Turn off automatic rehearsals to return the whole site to manual processing.', 'yt-news'),
                 ],
             ],
             'reports' => [
@@ -348,7 +354,7 @@ final class HelpTopics
                 'title' => __('What can I check in Reports?', 'yt-news'),
                 'steps' => [
                     __('Open Reports for recent consent tests and privacy operations. The entries omit subscriber identities.', 'yt-news'),
-                    __('To see how a rehearsal is progressing, open the campaign under Newsletters → Campaigns and review its queue. A simulated result does not confirm delivery to a mailbox.', 'yt-news'),
+                    __('To check a rehearsal, open Newsletters → Saved mailings, choose Open mailing and review the queue. A simulated result does not confirm delivery to a mailbox.', 'yt-news'),
                 ],
             ],
             'journal' => [

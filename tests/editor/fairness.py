@@ -84,7 +84,7 @@ def overview(site, ids, data):
           and parse_qs(link.query).get('campaign')==[ids['bulk']] for link in links),
           'Queue shortcut targets this campaign and the queue heading')
     detail = Document(screen(site,ids['bulk']).body)
-    check('Campaigns processed · 2 · Recipients checked · 20 · Simulated attempts · 20'
+    check('Mailings processed · 2 · Recipients checked · 20 · Simulated attempts · 20'
           in ' '.join(''.join(detail.text).split()), 'Detail reports the site totals after two campaigns shared a check')
     broken = site.request('admin',uri='/wp-admin/admin.php?page=yt-news-campaigns',after=args(ids['bulk'])+r"""
         global $wpdb;
@@ -234,7 +234,7 @@ def main():
         website, frozen, approvals = webstate(site), snapshots(site), decisions(site)
         replace_existing(site,sys.argv[1])
         current = report(site)
-        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.83' and current['enabled']
+        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.84' and current['enabled']
               and current['last']==old['last'] and totals(current)==(None,None,None)
               and journal(site)==prior and cron_hooks(site)==hooks,
               'Upgrade preserves the old settings, history and schedule without inventing legacy totals')

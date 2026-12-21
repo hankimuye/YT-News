@@ -159,7 +159,7 @@ final class Admin
         } else {
             RestoreAdmin::warning();
         }
-        echo '<p>' . esc_html__('Administrators can test a draft or campaign with one mailbox. No messages go to subscriber lists.', 'yt-news') . '</p>';
+        echo '<p>' . esc_html__('Administrators can send a test to one inbox. Subscriber delivery is disabled.', 'yt-news') . '</p>';
         $metrics = [];
         if ($ready && Access::can(Access::NEWSLETTERS)) {
             $metrics[] = ['yt-news-newsletters', __('Newsletter drafts', 'yt-news'), NewsletterDrafts::count()];
@@ -186,7 +186,7 @@ final class Admin
         }
         if ($ready && Access::can(Access::PREPARE)) {
             echo '<a class="button" href="' . esc_url(admin_url('admin.php?page=yt-news-campaigns')) . '">'
-                . esc_html__('Open campaigns', 'yt-news') . '</a>';
+                . esc_html__('Saved mailings', 'yt-news') . '</a>';
         }
         if (DeliverySettings::allowed()) {
             echo '<a class="button" href="' . esc_url(admin_url('admin.php?page=yt-news-settings')) . '">'
@@ -248,7 +248,7 @@ final class Admin
         echo '<details><summary>'.esc_html__('Your YT News access','yt-news').'</summary><table class="widefat striped" style="max-width:760px"><thead><tr><th scope="col">'.esc_html__('Area','yt-news').'</th><th scope="col">'.esc_html__('Permission','yt-news').'</th></tr></thead><tbody>';
         foreach([
             Access::OVERVIEW=>__('Dashboard','yt-news'),
-            Access::PREPARE=>__('Prepare campaigns','yt-news'),
+            Access::PREPARE=>__('Select recipients','yt-news'),
             Access::CONTROL=>__('Approve and manage rehearsals','yt-news'),
             Access::OPERATE=>__('Run simulated batches','yt-news'),
             Access::AUDIENCE=>__('Mailing lists and subscribers','yt-news'),
@@ -264,9 +264,9 @@ final class Admin
             echo '<details style="max-width:760px;margin-top:12px"><summary>'.esc_html__('Delegating access (advanced)','yt-news').'</summary><p>'.esc_html__('Use your existing WordPress capability management to assign only the permissions needed. All delegated accounts require the ordinary read capability. YT News does not assign roles or provide a role editor.','yt-news').'</p><table class="widefat striped"><thead><tr><th scope="col">'.esc_html__('Capability','yt-news').'</th><th scope="col">'.esc_html__('Access','yt-news').'</th></tr></thead><tbody>';
             foreach([
                 Access::STATUS=>__('Minimal dashboard','yt-news'),
-                Access::PREPARE=>__('Prepare campaigns','yt-news'),
-                Access::CONTROL=>__('Approve and manage rehearsals (requires campaign preparation)','yt-news'),
-                Access::OPERATE=>__('Run simulated batches (requires campaign preparation and rehearsal controls)','yt-news'),
+                Access::PREPARE=>__('Select recipients','yt-news'),
+                Access::CONTROL=>__('Approve and manage rehearsals (requires permission to select recipients)','yt-news'),
+                Access::OPERATE=>__('Run simulated batches (requires permission to select recipients and manage rehearsals)','yt-news'),
                 Access::AUDIENCE=>__('Mailing lists, subscribers and import','yt-news'),
                 Access::CONSENT=>__('Consent review (also requires audience)','yt-news'),
                 Access::PRIVACY=>__('Privacy requests (also requires audience)','yt-news'),

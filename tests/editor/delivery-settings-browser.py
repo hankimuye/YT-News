@@ -53,7 +53,7 @@ def exercise(browser, site, dutch, mobile):
         page.goto(URL)
         panel = page.locator('#yt-news-delivery-settings')
         form = panel.locator('#yt-news-delivery')
-        method = form.get_by_label('Standaard voor nieuwe campagnes' if dutch else 'Default for new campaigns')
+        method = form.get_by_label('Standaardverzendmethode' if dutch else 'Default delivery method')
         summary = form.locator('summary')
         save = form.get_by_role('button', name='Verzendinstellingen opslaan' if dutch else 'Save delivery settings')
         expect(panel.locator('h2')).to_have_text('E-mailverzending' if dutch else 'Email delivery')

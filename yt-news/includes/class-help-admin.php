@@ -14,8 +14,8 @@ final class HelpAdmin
     {
         self::$pages = $available;
         $url = plugins_url('assets/', dirname(__DIR__) . '/yt-news.php');
-        wp_enqueue_style('yt-news-help', $url . 'help.css', ['yt-news-tabs'], '0.1.0-alpha.83');
-        wp_enqueue_script('yt-news-help', $url . 'help.js', [], '0.1.0-alpha.83', true);
+        wp_enqueue_style('yt-news-help', $url . 'help.css', ['yt-news-tabs'], '0.1.0-alpha.84');
+        wp_enqueue_script('yt-news-help', $url . 'help.js', [], '0.1.0-alpha.84', true);
     }
 
     private static function destinations(): array
@@ -23,7 +23,7 @@ final class HelpAdmin
         $routes = [
             'yt-news' => __('Dashboard', 'yt-news'),
             'yt-news-newsletters' => __('Newsletters', 'yt-news'),
-            'yt-news-campaigns' => __('Campaigns', 'yt-news'),
+            'yt-news-campaigns' => __('Saved mailings', 'yt-news'),
             'yt-news-lists' => __('Mailing lists', 'yt-news'),
             'yt-news-subscribers' => __('Subscribers', 'yt-news'),
             'yt-news-consent' => __('Consent & Import', 'yt-news'),
@@ -75,20 +75,24 @@ final class HelpAdmin
             'delivery' => __('Email delivery', 'yt-news'),
             'lists' => __('Mailing lists', 'yt-news'),
             'subscribers' => __('Subscribers', 'yt-news'),
-            'campaigns' => __('Campaigns', 'yt-news'),
+            'campaigns' => __('Saved mailings', 'yt-news'),
             'reports' => __('Reports', 'yt-news'),
             'settings' => __('Settings', 'yt-news'),
             'tools' => __('Tools', 'yt-news'),
         ];
         $routes = self::destinations();
         $sections = [];
-        foreach (HelpTopics::all() as $id => $topic) {
+        $drafts = isset($routes['yt-news-newsletters']);
+        $mailings = isset($routes['yt-news-campaigns']);
+        foreach (HelpTopics::all($drafts, $mailings) as $id => $topic) {
             if (!self::permitted($id)) { continue; }
             $page = $topic['page'];
             if ($page === 'yt-news-newsletters&new=1' && !isset($routes[$page])) {
                 $page = 'yt-news-newsletters';
             }
             if (!isset($routes[$page])) { continue; }
+            // The first step starts at the draft preview unless the account can only prepare mailings.
+            if ($id === 'prepare-campaign' && $drafts) { $page = 'yt-news-newsletters'; }
             $topic['page'] = $page;
             $sections[$topic['group']][$id] = $topic;
         }

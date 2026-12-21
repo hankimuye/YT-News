@@ -10,12 +10,15 @@ final class CampaignAdmin
     const SLUG='yt-news-campaigns';
     const INITIALIZE='yt_news_initialize_campaigns';
     const PREPARE='yt_news_prepare_campaign';
+    private const SELECT='yt_news_select_recipients';
+    private CampaignAudience $selections;
     private CampaignAudienceAdmin $audience;
     private CampaignApprovalAdmin $approval;
     private RehearsalAdmin $queue;
     public function __construct(private Campaigns $campaigns,?CampaignAudience $audience=null){
         global $wpdb;
         $audience??=new CampaignAudience($wpdb,new Foundation($wpdb),$campaigns);
+        $this->selections = $audience;
         $this->audience=new CampaignAudienceAdmin($audience);
         $approvals=new CampaignApprovals($wpdb,$campaigns,$audience);
         $this->approval=new CampaignApprovalAdmin($approvals);
@@ -26,6 +29,7 @@ final class CampaignAdmin
         add_action('admin_menu',[$this,'menu'],13);
         add_action('admin_post_'.self::INITIALIZE,[$this,'initialize']);
         add_action('admin_post_'.self::PREPARE,[$this,'prepare']);
+        add_action('admin_post_'.self::SELECT,[$this,'selectRecipients']);
         add_action('admin_post_'.DeliveryTest::CAMPAIGN,[$this,'downloadTest']);
         $this->audience->register();
         $this->approval->register();
@@ -33,7 +37,7 @@ final class CampaignAdmin
     }
     public function menu(): void
     {
-        $title=__('Campaigns','yt-news');
+        $title=__('Saved mailings','yt-news');
         $hook=add_submenu_page('yt-news',$title,$title,Access::PREPARE,self::SLUG,[$this,'screen'],2);
         if($hook){add_action('load-'.$hook,[NewsletterPreview::class,'headers']);}
     }
@@ -117,6 +121,90 @@ final class CampaignAdmin
     {
         return match($route){'wordpress'=>__('WordPress mail','yt-news'),'smtp'=>__('Dedicated SMTP','yt-news'),default=>__('Unavailable','yt-news')};
     }
+
+    /** A preview is read-only. Only the explicit next step saves the reviewed copy. */
+    public static function nextStep(EmailArtifact $mail): void
+    {
+        global $wpdb;
+        if (!Campaigns::canPrepare() || !NewsletterEditor::allowed()) { return; }
+        $route = DeliverySettings::campaignDefault();
+        $foundation = new Foundation($wpdb);
+        $store = new Campaigns($wpdb, $foundation);
+        $first = get_option(Campaigns::STATE, false) === false;
+        $setup = $first || (Access::can(Access::SETUP) && get_option(CampaignAudience::STATE, false) === false
+            && (new CampaignAudience($wpdb, $foundation, $store))->consentReady());
+        if ($route === '' || !RestoreGuard::open($wpdb)
+            || ($first ? !Access::can(Access::SETUP) : !$store->readiness())) {
+            echo '<p class="notice notice-warning inline">' . esc_html__(
+                'Recipient selection is unavailable. Ask an administrator to check setup, the mail method and any restore hold.', 'yt-news'
+            ) . '</p>';
+            return;
+        }
+        $fields = [
+            'action'=>self::SELECT, 'request_id'=>wp_generate_uuid4(), 'draft'=>(string)$mail->draft,
+            'revision'=>(string)$mail->revision, 'digest'=>$mail->digest, 'route'=>$route, 'setup'=>$setup ? '1' : '0',
+        ];
+        echo '<form id="yt-news-select-recipients" class="ytn-next" method="post" action="'
+            . esc_url(admin_url('admin-post.php')) . '">';
+        foreach ($fields as $key=>$value) {
+            echo '<input type="hidden" name="' . esc_attr($key) . '" value="' . esc_attr($value) . '">';
+        }
+        wp_nonce_field(self::selectionNonce($fields), '_wpnonce', false);
+        echo '<div><strong>' . esc_html(self::route($route)) . '</strong><p id="ytn-copy-note">'
+            . esc_html__('Continuing saves a private copy of this revision. No email will be sent.', 'yt-news')
+            . '</p></div><button class="button button-primary" type="submit" aria-describedby="ytn-copy-note">'
+            . ($setup ? esc_html__('Set up and select recipients', 'yt-news') : esc_html__('Select recipients', 'yt-news'))
+            . '</button></form>';
+    }
+
+    private static function selectionNonce(array $fields): string
+    {
+        return implode('|', [self::SELECT, $fields['request_id'], $fields['draft'], $fields['revision'],
+            $fields['digest'], $fields['route'], $fields['setup']]);
+    }
+
+    public function selectRecipients(): never
+    {
+        global $wpdb;
+        NewsletterPreview::headers();
+        $keys = ['action','request_id','draft','revision','digest','route','setup','_wpnonce'];
+        if (array_diff(array_keys($_POST), $keys) || array_diff($keys, array_keys($_POST))
+            || !NewsletterEditor::allowed() || !Campaigns::canPrepare() || !RestoreGuard::open($wpdb)) { self::deny(); }
+        $fields = [];
+        foreach ($keys as $key) { $fields[$key] = self::field($key); }
+        $draft = self::positive($fields['draft']);
+        $revision = self::positive($fields['revision']);
+        $id = $fields['request_id'];
+        $setup = $fields['setup'] === '1';
+        if (!$draft || !$revision || !Campaigns::validId($id) || !CampaignAudiencePlan::hex($fields['digest'])
+            || !in_array($fields['setup'], ['0','1'], true) || ($setup && !Access::can(Access::SETUP))
+            || !in_array($fields['route'], ['wordpress','smtp'], true)) { self::deny(); }
+        self::post(self::SELECT, self::selectionNonce($fields));
+        if ($fields['route'] !== DeliverySettings::campaignDefault()) {
+            wp_die(esc_html__('The mail method changed. Reopen the preview to check it before selecting recipients.', 'yt-news'),
+                '', ['response'=>409,'back_link'=>true]);
+        }
+        if ($setup && (get_option(Campaigns::STATE, false) === false || get_option(CampaignAudience::STATE, false) === false)) {
+            // Do not initialize storage for an obsolete preview.
+            $source = NewsletterDrafts::campaignSource($draft);
+            $mail = $source ? NewsletterPreview::current($source['record'])['artifact'] : null;
+            if (!$mail || $mail->revision !== $revision || !hash_equals($fields['digest'], $mail->digest)) {
+                wp_die(esc_html__('The newsletter or its images changed. Review the current revision again.', 'yt-news'),
+                    '', ['response'=>409,'back_link'=>true]);
+            }
+            if (get_option(Campaigns::STATE, false) === false) {
+                $result = $this->campaigns->initialize();
+                if (is_wp_error($result)) { self::fail($result); }
+            }
+            if (get_option(CampaignAudience::STATE, false) === false && $this->selections->consentReady()) {
+                $result = $this->selections->initialize();
+                if (is_wp_error($result)) { self::fail($result); }
+            }
+        }
+        $result = $this->campaigns->prepare($id, $draft, $revision, $fields['digest'], $fields['route']);
+        if (is_wp_error($result)) { self::fail($result); }
+        self::redirect(['campaign'=>$id]);
+    }
     public function downloadTest(): never
     {
         NewsletterPreview::headers();
@@ -131,15 +219,19 @@ final class CampaignAdmin
     public function screen(): void
     {
         if(($_SERVER['REQUEST_METHOD']??'')!=='GET'||!Access::can(Access::PREPARE)||!is_ssl()||is_multisite()){self::deny();}
-        echo '<div class="wrap"><h1>'.esc_html__('Campaigns','yt-news').'</h1>';
+        echo '<div class="wrap"><h1>' . (isset($_GET['campaign']) ? esc_html__('Newsletter', 'yt-news')
+            : esc_html__('Saved mailings', 'yt-news')) . '</h1>';
         RecordNameAdmin::notice('campaign');
-        echo '<p>'.esc_html__('Campaigns are private. Rehearsals never email subscribers.','yt-news').'</p>';
+        if (!isset($_GET['campaign']) && !isset($_GET['draft']) && Access::can(Access::NEWSLETTERS)) {
+            echo '<p>' . esc_html__('Each mailing keeps the version you chose for your recipients. Later edits stay in Drafts.', 'yt-news')
+                . ' <a href="' . esc_url(NewsletterAdmin::url()) . '">' . esc_html__('Go to drafts', 'yt-news') . '</a></p>';
+        }
         if(!$this->campaigns->readiness()){
-            echo '<div class="notice notice-warning inline"><p>'.esc_html__('Campaign storage is not ready. Existing newsletter and audience records are unchanged.','yt-news').'</p></div>';
+            echo '<div class="notice notice-warning inline"><p>'.esc_html__('Storage for saved mailings is not ready. Existing newsletters and recipients are unchanged.','yt-news').'</p></div>';
             if(Access::can(Access::SETUP)&&Campaigns::canPrepare()&&get_option(Campaigns::STATE,false)===false){
                 echo '<form id="yt-news-initialize-campaigns" method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="'.self::INITIALIZE.'">';
                 wp_nonce_field(self::INITIALIZE,'_wpnonce',false);
-                echo '<button class="button button-primary">'.esc_html__('Initialize campaign storage','yt-news').'</button></form>';
+                echo '<button class="button button-primary">'.esc_html__('Set up saved mailings','yt-news').'</button></form>';
             }
             echo '</div>';return;
         }
@@ -147,22 +239,33 @@ final class CampaignAdmin
         if($cursor===false){self::back();echo '</div>';return;}
         if(isset($_GET['campaign'])){
             $id=is_string($_GET['campaign'])?$_GET['campaign']:'';
-            self::back($cursor,$id);
             $r=$this->campaigns->find($id);
-            if(!$r){echo '<p>'.esc_html__('Campaign draft unavailable.','yt-news').'</p></div>';return;}
+            if(!$r){self::back($cursor);echo '<p>'.esc_html__('Mailing unavailable.','yt-news').'</p></div>';return;}
+            NewsletterAdmin::steps(3);
             $name=RecordNames::read('campaign',$id,$r['subject']);
-            echo '<h2 style="overflow-wrap:anywhere"><bdi>'.self::literal($name['name']).'</bdi></h2>'
-                .'<p>'.esc_html__('Prepared campaign draft','yt-news').' <bdi dir="ltr">#'.esc_html(substr($id,0,8)).'</bdi></p>';
+            echo '<div class="ytn-mailing-heading"><h2><bdi>'.self::literal($name['name']).'</bdi></h2>';
             RecordNameAdmin::form('campaign',$id,$name['name'],$name['version'],true,$cursor);
-            echo '<p>'.esc_html__('Stored content is independent of later newsletter edits. Audience candidates are reviewed separately.','yt-news').'</p>';
-            echo '<p>'.esc_html__('Intended delivery route','yt-news').' — <strong>'.esc_html(self::route($r['route_intent'])).'</strong></p>';
+            echo '</div><p>';
+            if ($name['name'] !== $r['subject']) {
+                echo esc_html__('Subject', 'yt-news') . ' — <bdi>' . self::literal($r['subject']) . '</bdi><br>';
+            }
+            echo sprintf(esc_html__('Revision %d', 'yt-news'), $r['artifact']->revision)
+                . ' · ' . esc_html(self::route($r['route_intent'])) . ' · <bdi dir="ltr">#'
+                . esc_html(substr($id,0,8)) . '</bdi></p>';
+            $approved=$this->approval->status($id,$cursor);
+            $this->audience->screen($id,$cursor);
+            $review = ($_GET['approval_review'] ?? null) === '1';
+            echo '<details class="ytn-saved"' . ($review ? ' open' : '') . '><summary>'
+                . esc_html__('View saved email', 'yt-news') . '</summary>';
+            self::artifact($r['artifact'],false);
+            echo '</details>';
             DeliverySettings::campaignTrial($r, $cursor);
             DeliveryTest::campaignForm($r);
-            self::artifact($r['artifact'],false);
-            $approved=$this->approval->status($id,$cursor);
+            if(is_string($_GET['snapshot']??null)){
+                $this->approval->screen($r,$_GET['snapshot'],$cursor);
+            }
             $this->queue->screen($id,$approved);
-            $this->audience->screen($id,$cursor);
-            if(is_string($_GET['snapshot']??null)){$this->approval->screen($r,$_GET['snapshot'],$cursor);}
+            self::back($cursor,$id);
             echo '</div>';return;
         }
         if(isset($_GET['draft'])){
@@ -179,17 +282,18 @@ final class CampaignAdmin
                 .'<input type="hidden" name="draft" value="'.$a->draft.'"><input type="hidden" name="revision" value="'.$a->revision.'">'
                 .'<input type="hidden" name="digest" value="'.esc_attr($a->digest).'">';
             wp_nonce_field(self::nonce($request,$a->draft,$a->revision,$a->digest),'_wpnonce',false);
-            echo '<p><label for="yt-campaign-route">'.esc_html__('Intended delivery route','yt-news').'</label> <select name="route" id="yt-campaign-route" required>'
-                .'<option value="">'.esc_html__('Choose a route','yt-news').'</option>';
+            echo '<p><label for="yt-campaign-route">'.esc_html__('Delivery method','yt-news').'</label> <select name="route" id="yt-campaign-route" required>'
+                .'<option value="">'.esc_html__('Choose a mail method','yt-news').'</option>';
             $default = DeliverySettings::campaignDefault();
             foreach(['wordpress','smtp'] as $route){
                 echo '<option value="'.$route.'"'.selected($default,$route,false).'>'.esc_html(self::route($route)).'</option>';
             }
-            echo '</select></p><p>'.esc_html__('This campaign keeps the selected mail method for test emails. Creating the campaign sends nothing.','yt-news').'</p>'
-                .'<button class="button button-primary">'.esc_html__('Create private campaign draft','yt-news').'</button></form></div>';
+            echo '</select></p><p>'.esc_html__('This copy keeps the selected mail method for test emails. Selecting recipients sends nothing.','yt-news').'</p>'
+                .'<button class="button button-primary">'.esc_html__('Select recipients','yt-news').'</button></form></div>';
             return;
         }
-        echo '<h2>'.esc_html__('Prepare a campaign','yt-news').'</h2>';
+        echo '<details class="ytn-saved"' . (Access::can(Access::NEWSLETTERS) ? '' : ' open')
+            . '><summary>' . esc_html__('Choose a newsletter and mail method', 'yt-news') . '</summary>';
         $drafts=NewsletterDrafts::campaignRecent();
         if($drafts){
             echo '<form method="get" action="'.esc_url(admin_url('admin.php')).'"><input type="hidden" name="page" value="'.self::SLUG.'">'
@@ -199,17 +303,17 @@ final class CampaignAdmin
             }
             echo '</select> <button class="button button-primary">'.esc_html__('Review newsletter','yt-news').'</button></form>';
         }else{echo '<p>'.esc_html__('No saved newsletters are available.','yt-news').'</p>';}
-        echo '<h2>'.esc_html__('Private campaign drafts','yt-news').'</h2>';
+        echo '</details>';
         $page=$this->campaigns->page($cursor);
         if(!$page){self::back();echo '</div>';return;}
         $rows=$page['rows'];
-        if(!$rows){echo '<p>'.esc_html__('Your prepared campaigns will appear here.','yt-news').'</p></div>';return;}
+        if(!$rows){echo '<p>'.esc_html__('No saved mailings yet. Select recipients from a newsletter preview to save a copy here.','yt-news').'</p></div>';return;}
         $this->queue->interruptionNotice();
         $summaries=$this->queue->summaries(array_column($rows,'id'));
         $revision=__('Revision','yt-news');
-        $route=__('Intended delivery route','yt-news');
+        $route=__('Delivery method','yt-news');
         $saved=__('Saved (UTC)','yt-news');
-        NewsletterAdmin::tableHeader([__('Campaign name','yt-news'),$revision,$route,$saved,__('Action','yt-news')]);
+        NewsletterAdmin::tableHeader([__('Mailing name','yt-news'),$revision,$route,$saved,__('Action','yt-news')]);
         foreach($rows as $r){
             if($r['state']!=='draft'||!Campaigns::validId($r['id'])){continue;}
             $id=$r['id'];
@@ -222,18 +326,18 @@ final class CampaignAdmin
             NewsletterAdmin::tableField($route,self::route($r['route_intent']));
             NewsletterAdmin::tableField($saved,$r['created_at']);
             echo '<td role="cell"><a class="button" href="'.esc_url(self::url(['campaign'=>$id]+$cursor)).'">'
-                .esc_html__('Review campaign draft','yt-news').'</a>';
+                .esc_html__('Open mailing','yt-news').'</a>';
             if(array_key_exists($id,$summaries)){RehearsalAdmin::summary($id,$summaries[$id]);}
             echo '</td></tr>';
         }
         echo '</tbody></table>';
         if($page['newer']||$page['older']){
-            echo '<nav style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px" aria-label="'.esc_attr__('Private campaign drafts','yt-news').'">';
+            echo '<nav style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px" aria-label="'.esc_attr__('Saved mailings','yt-news').'">';
             if($page['newer']){
-                echo '<a class="button" href="'.esc_url(self::url(['newer'=>$rows[0]['id']])).'">'.esc_html__('Newer campaigns','yt-news').'</a>';
+                echo '<a class="button" href="'.esc_url(self::url(['newer'=>$rows[0]['id']])).'">'.esc_html__('Newer mailings','yt-news').'</a>';
             }
             if($page['older']){
-                echo '<a class="button" href="'.esc_url(self::url(['older'=>$rows[array_key_last($rows)]['id']])).'">'.esc_html__('Older campaigns','yt-news').'</a>';
+                echo '<a class="button" href="'.esc_url(self::url(['older'=>$rows[array_key_last($rows)]['id']])).'">'.esc_html__('Older mailings','yt-news').'</a>';
             }
             echo '</nav>';
         }
@@ -242,7 +346,7 @@ final class CampaignAdmin
     private static function back(array $cursor=[],string $id=''): void
     {
         $target=Campaigns::validId($id)?'#yt-news-campaign-'.$id:'';
-        echo '<p><a href="'.esc_url(self::url($cursor).$target).'">'.esc_html__('Back to campaigns','yt-news').'</a></p>';
+        echo '<p><a href="'.esc_url(self::url($cursor).$target).'">'.esc_html__('Back to saved mailings','yt-news').'</a></p>';
     }
     /** Both reviews use the exact artifact; frozen review intentionally does not load mutable images. */
     private static function artifact(EmailArtifact $a,bool $liveImages): void
