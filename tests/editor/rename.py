@@ -147,7 +147,7 @@ def main():
               and frozen['subject'] == sibling['subject'] == 'Rehearsal issue' and ledger and approvals and audiences,
               'Duplicate newsletter names and campaign subjects reproduce the ambiguous lists')
         replace_existing(site,sys.argv[1])
-        check(site.request('admin',after=VERSION).body == '0.1.0-alpha.77', 'Candidate replacement active')
+        check(site.request('admin',after=VERSION).body == '0.1.0-alpha.78', 'Candidate replacement active')
         check(newsletters(site,uid=preparer).status == 403 and campaigns(site,uid=editor).status == 403
               and campaigns(site,uid=data['users']['control']).status == 403,
               'Newsletter, preparation and control grants remain separate')

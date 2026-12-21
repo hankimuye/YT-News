@@ -1,0 +1,161 @@
+"""One reviewed test with the official WP Mail SMTP Lite 4.11.0 ZIP and no external connections."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+import zipfile
+
+HERE = Path(__file__).resolve().parent
+sys.path = [p for p in sys.path if Path(p).resolve() != HERE]
+from email import policy
+from email.parser import BytesParser
+sys.path.insert(0, str(HERE))
+
+from audience import Document
+from harness import Site
+from roundtrip import check, param
+
+PAGE = '/wp-admin/admin.php?page=yt-news-settings'
+FORM = 'yt-news-wordpress-trial'
+CONFIRM = 'yt-news-wordpress-confirm'
+PLUGIN_SHA = 'e4f9c34dabed372a3d8f1acf9835d9f187889e4a71e2bb73f321b30074cf1f41'
+FIXTURE = (HERE / 'wp-mail-smtp-fixture.php').read_text()
+BLOCKED = FIXTURE + "\ndefine('WPMS_DO_NOT_SEND', true);"
+NATIVE = (HERE / 'wordpress-trial-fixture.php').read_text() + """
+add_filter('option_active_plugins', static fn($paths)=>array_diff($paths, ['wp-mail-smtp/wp_mail_smtp.php']));
+"""
+FROM = 'garden@example.org'
+NAME = 'Sample Garden'
+TO = 'reader@example.net'
+
+
+def load(site, archive):
+    assert sha256(archive.read_bytes()).hexdigest() == PLUGIN_SHA, 'Expected official WP Mail SMTP Lite 4.11.0'
+    with zipfile.ZipFile(archive) as plugin:
+        assert all(name.startswith('wp-mail-smtp/') and '..' not in name.split('/') for name in plugin.namelist())
+        plugin.extractall(site.work / 'wp-content/plugins')
+    reply = site.request(early=FIXTURE, after="""
+        $status = activate_plugin('wp-mail-smtp/wp_mail_smtp.php');
+        delete_transient('wp_mail_smtp_activation_redirect');
+        echo json_encode($status);
+    """)
+    assert reply.status == 200 and reply.json is None
+    status = site.request(early=FIXTURE, after="""
+        echo json_encode([WPMS_PLUGIN_VER, wp_mail_smtp()->is_blocked(),
+            wp_mail_smtp()->get_connections_manager()->get_mail_connection()->get_mailer_slug(),
+            function_exists('mail'),function_exists('stream_socket_client')]);
+    """)
+    check(status.json == ['4.11.0', False, 'smtp', False, False],
+          'WP Mail SMTP 4.11.0 controls WordPress mail with native mail and sockets disabled')
+
+
+def captures(site):
+    path = site.work / 'wpms.jsonl'
+    return [json.loads(row) for row in path.read_text().splitlines()] if path.exists() else []
+
+
+def settings(site, fixture=FIXTURE):
+    reply = site.request('admin', PAGE, early=fixture, after=r'\YTNews\VisitorContact::settings();')
+    assert reply.status == 200 and 'WP Mail SMTP' in reply.body
+    assert 'offline-user' not in reply.body and 'offline-password' not in reply.body
+    return Document(reply.body).forms
+
+
+def submit(site, fields, fixture=FIXTURE):
+    reply = site.request('post', post=fields, early=fixture)
+    assert all(value not in str(reply.headers) for value in (FROM, TO, 'offline-user', 'offline-password'))
+    assert 'offline-user' not in reply.body and 'offline-password' not in reply.body
+    if reply.status == 200:
+        assert 'WP Mail SMTP' in reply.body and TO in reply.body and FROM in reply.body and NAME in reply.body
+        return Document(reply.body).forms[CONFIRM]
+    assert reply.status in (403, 303)
+    return 'denied' if reply.status == 403 else param(reply.location, 'delivery_result')
+
+
+def inspect(call, approval):
+    msg = BytesParser(policy=policy.default.clone(raise_on_defect=True)).parsebytes(call['wire'].encode())
+    check(call['from'] == FROM and call['to'] == [TO] and msg.get_all('To') == [TO]
+          and not any(h in msg for h in ('Cc', 'Bcc', 'List-Unsubscribe', 'List-Unsubscribe-Post', 'Resent-To'))
+          and msg.get_all('X-YT-News-Test') == ['single-recipient']
+          and msg.get_all('Message-ID') == ['<' + approval['request'] + '@example.org>'],
+          'The plugin hands one approved envelope and request identifier to SMTP')
+    check(str(msg['Subject']).startswith('[YT News test]') and len(msg['From'].addresses) == 1
+          and msg['From'].addresses[0].display_name == NAME and msg['From'].addresses[0].addr_spec == FROM
+          and msg.get_all('Reply-To') == [FROM] and 'WPMailSMTP/Mailer/smtp' in str(msg['X-Mailer']),
+          'The plugin controls the sender and return path while retaining the approved reply address')
+    parts = list(msg.iter_parts())
+    check(msg.get_content_type() == 'multipart/alternative'
+          and [part.get_content_type() for part in parts] == ['text/plain','text/html']
+          and all(part.get_content_charset() == 'utf-8' and not part.is_attachment()
+                  and 'One-time test email.' in part.get_content() and TO not in part.get_content() for part in parts),
+          'Both approved UTF-8 alternatives reach the SMTP recorder without attachments')
+
+
+def exercise(site):
+    forms = settings(site)
+    draft = forms[FORM] | {'mailbox':TO}
+    check(draft['from'] == FROM and draft['sender'] == NAME and 'yt-news-wordpress-preview' in forms,
+          'The trial uses the forced sender from WP Mail SMTP without requesting credentials')
+    approval = submit(site, draft)
+    check(approval['step'] == 'confirm' and approval['request'] == draft['request'] and not captures(site),
+          'Opening Settings and reviewing the plugin route produce no SMTP message')
+    check(FORM not in settings(site, BLOCKED) and submit(site, approval, BLOCKED) != 'test_accepted' and not captures(site),
+          'The WP Mail SMTP block setting prevents both the form and an earlier confirmation')
+    queued = FIXTURE + "\ndefine('WPMS_OPTIMIZED_EMAIL_SENDING_ENABLED', true);"
+    check(FORM not in settings(site, queued) and not captures(site),
+          'An active enqueue filter cannot be mistaken for an immediate handoff')
+    plain = FIXTURE.replace("'WPMS_SSL', 'tls'", "'WPMS_SSL', ''")
+    check(FORM not in settings(site, plain) and not captures(site),
+          'A connection without explicit encryption is left disabled')
+    check(submit(site, approval, NATIVE) != 'test_accepted' and not captures(site)
+          and json.loads((site.work / 'trial.json').read_text()) == [],
+          'Removing WP Mail SMTP after review cannot route a confirmation through native mail')
+    changed = FIXTURE.replace('smtp.example.org', 'other.example.org')
+    check(submit(site, approval, changed) != 'test_accepted' and not captures(site),
+          'Changing the plugin SMTP server invalidates the signed review')
+    account = FIXTURE.replace('offline-user', 'another-user')
+    check(submit(site, approval, account) != 'test_accepted' and not captures(site),
+          'Changing the plugin SMTP account invalidates the signed review')
+    check(submit(site, draft | {'from':'other@example.net'}) == 'test_stale' and not captures(site),
+          'Manual changes to a forced sender are rejected')
+    check(submit(site, approval | {'mailbox':'another@example.org'}) != 'test_accepted' and not captures(site),
+          'Recipient substitution is refused before SMTP')
+    check(submit(site, approval) == 'test_accepted' and len(captures(site)) == 1,
+          'An explicit confirmation reaches the real plugin and the offline SMTP recorder once')
+    inspect(captures(site)[0], approval)
+    check(submit(site, approval) == 'test_accepted' and len(captures(site)) == 1,
+          'A repeated confirmation reuses its receipt')
+    fail = submit(site, settings(site)[FORM] | {'mailbox':TO})
+    result = submit(site, fail, FIXTURE + "\ndefine('FIXTURE_REJECT', true);")
+    check(result in ('test_uncertain', 'test_trial_blocked') and len(captures(site)) == 2
+          and submit(site, fail) == result and len(captures(site)) == 2,
+          'A negative SMTP result cannot trigger a fallback or another attempt')
+    added = FIXTURE + """
+        add_action('wp_mail_smtp_mailcatcher_smtp_send_before', static function ($mailer) {
+            $mailer->addBCC('extra@example.net');
+        }, 20);
+    """
+    altered = submit(site, settings(site, added)[FORM] | {'mailbox':TO}, added)
+    check(submit(site, altered, added) in ('test_uncertain', 'test_trial_blocked') and len(captures(site)) == 2,
+          'An extra recipient introduced after MIME preparation prevents the SMTP transaction')
+    editable = FIXTURE.replace("'WPMS_MAIL_FROM_NAME_FORCE', true", "'WPMS_MAIL_FROM_NAME_FORCE', false")
+    editable = editable.replace("'WPMS_SET_RETURN_PATH', true", "'WPMS_SET_RETURN_PATH', false")
+    named = settings(site, editable)[FORM] | {'mailbox':TO, 'sender':'YT News'}
+    review = site.request('post', post=named, early=editable)
+    assert review.status == 200 and 'YT News' in review.body
+    named_approval = Document(review.body).forms[CONFIRM]
+    check(submit(site, named_approval, editable) == 'test_accepted' and len(captures(site)) == 3
+          and 'YT News' in captures(site)[-1]['wire'], 'An editable From name works without forcing Return-Path')
+    state = site.request(early=FIXTURE, after="""
+        echo json_encode([get_option('yt_news_delivery_v1', null), get_option('yt_news_test_receipts_v1','')]);
+    """).json
+    check(state[0] is None and all(x not in state[1] for x in (TO, FROM, NAME, 'offline-user', 'offline-password')),
+          'YT News keeps no duplicate SMTP login or message details in settings or receipts')
+
+
+if __name__ == '__main__':
+    if not __debug__ or len(sys.argv) != 3:
+        raise SystemExit('python3 tests/editor/wp-mail-smtp-trial.py CANDIDATE.zip wp-mail-smtp.4.11.0.zip')
+    with Site(plugin=sys.argv[1]) as site:
+        load(site, Path(sys.argv[2]))
+        exercise(site)

@@ -27,10 +27,10 @@ def certificate(name, issuer=None):
     return key, cert
 
 
-def tls_context(folder, case):
+def tls_context(folder, case, host):
     ca_key, ca = certificate('Test CA')
-    host = 'other.example.invalid' if case == 'bad_cert' else 'smtp.example.invalid'
-    key, leaf = certificate(host, (ca_key, ca.subject))
+    name = 'other.example.invalid' if case == 'bad_cert' else host
+    key, leaf = certificate(name, (ca_key, ca.subject))
     if case == 'untrusted':
         _, ca = certificate('Unrelated CA')
     pem = serialization.Encoding.PEM
@@ -46,7 +46,7 @@ def tls_context(folder, case):
 
 
 class Capture:
-    def __init__(self, mode, case):
+    def __init__(self, mode, case, host='smtp.example.invalid'):
         if mode not in ('starttls', 'implicit') or (mode == 'implicit' and case == 'missing_tls'):
             raise ValueError('Unsupported TLS mode or case')
         if case not in ('ok', 'missing_tls', 'bad_cert', 'untrusted', 'auth_fail',
@@ -56,6 +56,7 @@ class Capture:
             raise ValueError('Unsupported SMTP case')
         self.implicit = mode == 'implicit'
         self.case = case
+        self.host = host
         self.username, self.password = secrets.token_hex(8), secrets.token_hex(20)
         self.messages = []
         self.auth_count = self.connection_count = 0
@@ -154,7 +155,7 @@ class Capture:
     def __enter__(self):
         self.temp = tempfile.TemporaryDirectory()
         folder = Path(self.temp.name).resolve()
-        tls = tls_context(folder, self.case)
+        tls = tls_context(folder, self.case, self.host)
         self.ca = str(folder / 'ca.pem')
         self.loop = asyncio.new_event_loop()
 

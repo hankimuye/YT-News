@@ -2,9 +2,11 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and campaign rehearsals.
 
-**0.1.0-alpha.77 can send one real WordPress test email after explicit approval.** Campaigns, subscription confirmations and dedicated SMTP remain offline. Keep using fictional subscribers and addresses ending in `.invalid` for local tests.
+**0.1.0-alpha.78 supports three ways to send one approved test email.** Campaigns and subscription confirmations remain offline. Keep using fictional subscribers and addresses ending in `.invalid` for local tests.
 
-For the [one-time WordPress test](docs/M04-alpha.77-wordpress-test.md), open **YT News → Settings → Email delivery → One-time WordPress email test**. Enter an authorized sender and one mailbox you control. Choose **Review test email**. Check the site, message and addresses. Only the final **Send one test email** action with the approval box checked can attempt a send. The test requires the standard WordPress mail path. A site with a customized mail path can still use the preview below.
+In **YT News → Settings → Email delivery**, choose **WordPress mail** for either standard WordPress delivery or an existing WP Mail SMTP connection. Leave WP Mail SMTP active. YT News uses its configured SMTP account and shows any forced sender fields as read-only. For a separate server and login, choose **Dedicated SMTP**. See the [supported settings and test results](docs/M04-alpha.78-mail-routes.md).
+
+Expand the one-time test. Verify the displayed method and enter one mailbox you control. Choose **Review test email**. Check the site, delivery method, message and addresses. Only the final **Send one test email** action with the approval box checked can attempt a send.
 
 With WordPress mail selected in **YT News → Settings → Email delivery**, find **Preview a WordPress email**. Enter a sender name, sender email and one recipient, then choose **Download preview (.eml)**. This [private sample](docs/M04-alpha.76-wordpress-preview.md) accepts your own addresses for the file only. The sender email also appears as the reply and contact address. Reload Settings to change the details after a download.
 
@@ -14,7 +16,7 @@ The [confirmation email tests](docs/M04-alpha.74-confirmation.md) check both Wor
 
 To check a prepared campaign, open **YT News → Campaigns → Review campaign draft → Test this campaign**. Choose **Download test email (.eml)** to [open the saved message in your mail app](docs/M04-alpha.70-campaign-test.md). The file uses the campaign’s original content and delivery method. No audience selection is needed.
 
-In **YT News → Settings → Email delivery**, choose the default for new campaigns. Existing campaigns keep their own choice. WordPress mail needs no SMTP key. See [delivery settings](docs/M04-alpha.68-delivery-settings.md) for the optional test login.
+In **YT News → Settings → Email delivery**, choose the default for new campaigns. Existing campaigns keep their own choice. WordPress mail needs no SMTP key. See [dedicated SMTP settings](docs/M04-alpha.78-mail-routes.md) for the separate login.
 
 Save the method, leave `preview@example.invalid` in the recipient field and choose **Run local test**. The [local test](docs/M04-alpha.69-local-test.md) checks a sample in HTML and plain text without contacting a mail server. No campaign is required.
 
@@ -24,7 +26,7 @@ The [WordPress mail checks](docs/M04-alpha.73-wordpress-mail.md) compare the act
 
 The [SMTP timing checks](docs/M04-alpha.71-smtp-timeout.md) cover one 10-second limit across the entire attempt. If the server receives a message but its final reply is missing or incomplete, the outcome stays uncertain. YT News does not resend it.
 
-The [SMTP server checks](docs/M04-alpha.72-smtp-server.md) use a temporary login saved through WordPress and a local mail server. The adapter checks every address returned by the simulated lookup and connects to one approved address. It still verifies the original server name. The dedicated SMTP controls remain offline.
+The [SMTP server checks](docs/M04-alpha.72-smtp-server.md) use a temporary login saved through WordPress and a local mail server. The adapter checks every address returned by the simulated lookup and connects to one approved address. It still verifies the original server name. Saving settings and previewing a message never make a connection.
 
 YT News supports **5,000 subscribers per site** and **1,000 unique eligible recipients per campaign**. Select up to ten active lists. Someone who qualifies on three lists gets one place. Suppressed and unverified addresses still occupy subscriber records. Erased addresses do not. If more than 1,000 people qualify, choose fewer lists and review again.
 
@@ -110,4 +112,4 @@ For a new approved campaign, **Optional failure drill** lets an operator rehears
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 
-Campaign delivery, connected SMTP testing and integration with the separate [Forms4YT project](https://github.com/hankimuye/Forms4YT) remain future work. Do not use the older M01 reset and recovery tools on campaign tables.
+Campaign delivery, external SMTP qualification and integration with the separate [Forms4YT project](https://github.com/hankimuye/Forms4YT) remain future work. Do not use the older M01 reset and recovery tools on campaign tables.

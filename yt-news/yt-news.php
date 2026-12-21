@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: YT News
- * Description: Newsletter administration for WordPress and YOOtheme. M04 one-time WordPress test. Campaign delivery disabled.
- * Version: 0.1.0-alpha.77
+ * Description: Newsletter administration for WordPress and YOOtheme. M04 email delivery tests. Campaign delivery disabled.
+ * Version: 0.1.0-alpha.78
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -61,6 +61,7 @@ require_once __DIR__ . '/includes/class-newsletter-renderer.php';
 require_once __DIR__ . '/includes/class-newsletter-preview.php';
 require_once __DIR__ . '/includes/class-test-message.php';
 require_once __DIR__ . '/includes/class-wordpress-mail.php';
+require_once __DIR__ . '/includes/class-site-smtp.php';
 require_once __DIR__ . '/includes/class-wordpress-trial.php';
 require_once __DIR__ . '/includes/class-smtp-mail.php';
 require_once __DIR__ . '/includes/class-smtp-credentials.php';

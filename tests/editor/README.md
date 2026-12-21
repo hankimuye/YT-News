@@ -25,7 +25,9 @@ Use trusted plugin archives. Python assertions must be enabled. The isolated PHP
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.77.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.78.zip
+PRIOR77=/absolute/path/to/YT_News_0.1.0-alpha.77.zip
+WPMS=/absolute/path/to/wp-mail-smtp.4.11.0.zip
 TRIAL_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.76.zip
 PREVIEW_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.75.zip
 SETTINGS_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.74.zip
@@ -101,7 +103,7 @@ python3 tests/editor/single-campaign.py "$ZIP" "$SINGLE_PRIOR"
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 86 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.77 first and alpha.76 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.78 first and alpha.77 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
 
 ## Interpretation
 
@@ -158,6 +160,19 @@ python3 tests/editor/delivery-test-browser.py "$ZIP"
 ```
 
 The [local delivery test](../../docs/M04-alpha.69-local-test.md) checks both saved methods. The first script covers access, fictional recipients, stale forms, duplicate requests and shared limits. The browser script runs the English desktop and Dutch phone layouts, then reloads each result to check that it appears only once. No external mail service is involved.
+
+## SMTP delivery methods
+
+Use a disposable local site with native mail and external connections disabled. The two WP Mail SMTP tests take the [official Lite 4.11.0 installer](https://downloads.wordpress.org/plugin/wp-mail-smtp.4.11.0.zip) separately. They check its SHA-256, activate the plugin and replace only the external SMTP connection with a recorder. The browser check needs local Chromium.
+
+```sh
+python3 tests/editor/wp-mail-smtp-trial.py "$ZIP" "$WPMS"
+python3 tests/editor/wp-mail-smtp-browser.py "$ZIP" "$WPMS"
+python3 tests/editor/smtp-trial-settings.py "$ZIP" "$PRIOR77"
+python3 tests/editor/smtp-trial.py "$ZIP"
+```
+
+The dedicated SMTP Settings test replaces DNS and the socket opener with local functions and simulates a refusal. The protocol test uses a loopback TLS receiver with temporary keys and synthetic DNS. Neither requires live credentials. See [alpha.78 verification](../../docs/M04-alpha.78-mail-routes.md).
 
 ## One-time WordPress test
 

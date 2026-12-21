@@ -1,29 +1,38 @@
 === YT News ===
-Version: 0.1.0-alpha.77
+Version: 0.1.0-alpha.78
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · One-time WordPress test
+M04 · One-time email tests
 For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
-Use fictional subscribers. Campaigns, confirmations and dedicated SMTP
+Use fictional subscribers. Campaigns and subscription confirmations
 cannot send mail. The manual test below can send one real message.
 
-== One-time WordPress email test ==
-In YT News > Settings > Email delivery, with WordPress mail selected,
-open One-time WordPress email test. Use an authorized sender and one
-mailbox you control. Review the site, sender, recipient and message.
-Only tick the approval box and choose Send one test email if you want
-WordPress to attempt a real send. The form expires after 15 minutes.
-Cancel or leave the review page to stop without sending.
+== One-time email test ==
+In YT News > Settings > Email delivery, choose WordPress mail for
+standard WordPress delivery or for an existing WP Mail SMTP connection.
+Keep WP Mail SMTP enabled and leave the separate SMTP login fields
+blank. If the plugin enforces a sender address or name, YT News shows
+that value as read-only. This build supports WP Mail SMTP Lite 4.11.0
+using Other SMTP with TLS or SSL and immediate sending. A paused or
+queued connection, an API mailer or extra mail filters can prevent
+this test. The Mail check message explains why.
 
-The test requires standard WordPress mail. A custom mail plugin can
-make this option unavailable. No fallback is attempted. A successful
-handoff does not establish inbox delivery. Check the recipient mailbox.
-If the result is uncertain, check the mailbox before considering a new
-test. Repeating the same confirmation never starts a second attempt.
-Keep the pre-upgrade backup. Earlier builds cannot read a receipt for
-an accepted WordPress handoff.
+Choose Dedicated SMTP only for a separate, authorized connection.
+See Delivery settings below. Save your choice before opening a test.
+
+Expand the one-time test, verify the displayed delivery method and
+enter an authorized sender and one mailbox you control. Choose Review
+test email. Check the site, method, sender, recipient and message.
+Only tick the approval box and choose Send one test email if you want
+to send a real email. The form expires after 15 minutes. Cancel or
+leave the review page to stop without sending.
+
+The test never switches to another method. After acceptance or an
+uncertain result, check the mailbox and spam folder. Repeating the
+same confirmation never starts a second attempt. An uncertain result
+may mean the message already went through. Keep the pre-upgrade backup.
 
 == WordPress email preview ==
 In YT News > Settings > Email delivery, with WordPress mail selected,
@@ -54,24 +63,26 @@ delivery stays disabled. The Settings screen still prepares a local sample.
 == SMTP server checks ==
 The isolated SMTP test uses an encrypted login saved for the same site
 and port. It checks all simulated DNS answers, uses one numeric address
-and verifies the original server name during TLS. The administrator
-screens do not perform DNS lookups or connect to a provider.
+and verifies the original server name during TLS. Only the final
+confirmation of a dedicated SMTP test starts a provider connection.
 
 == SMTP timing ==
 The local SMTP fixture now uses one 10-second limit across the entire
 attempt. An incomplete final reply leaves the result uncertain. The
-plugin does not retry or switch to WordPress mail. Dedicated SMTP sending is off.
+plugin does not retry or switch to WordPress mail.
 
 == Delivery settings ==
 In YT News > Settings, choose the default for new campaigns. Existing
 campaigns keep their saved choice. WordPress mail needs no SMTP key.
 
-Dedicated SMTP is for isolated tests only. Use fictional credentials.
-The host is fixed to smtp.example.invalid. The server must provide
-YT_NEWS_SMTP_KEY as a separate base64-encoded random 32-byte key.
-The username and password are encrypted together. To keep them, leave
-both fields empty. Re-enter both to change the port. Removing the login
-selects WordPress mail for new drafts. Saving never opens a connection.
+For Dedicated SMTP, the server must provide YT_NEWS_SMTP_KEY as a
+separate base64-encoded random 32-byte key. Use a public DNS hostname,
+STARTTLS on port 587 or TLS on port 465, and an account that supports
+AUTH LOGIN. The username and password are encrypted together. To keep
+them, leave both fields blank. Enter both again to change the server
+or port. Removing the login selects WordPress mail for new drafts.
+Saving never opens a connection. A legacy offline login with no server
+can only run local checks. It cannot be reused for a real connection.
 
 == Run a local test ==
 In YT News > Settings, save the method you want to check. Enter one

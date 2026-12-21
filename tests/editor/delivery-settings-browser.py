@@ -71,6 +71,7 @@ def exercise(browser, site, dutch, mobile):
         form.locator('[name=port]').select_option('465')
         username = form.locator('[name=username]')
         secret = form.locator('input[type=password]')
+        form.locator('[name=host]').fill('smtp.example.org')
         username.fill(user)
         secret.fill(password)
         with page.expect_response(lambda r: r.request.method == 'GET' and r.url == saved):
@@ -79,6 +80,7 @@ def exercise(browser, site, dutch, mobile):
         page.reload()
         expect(method).to_have_value('smtp')
         expect(form.locator('[name=port]')).to_have_value('465')
+        expect(form.locator('[name=host]')).to_have_value('smtp.example.org')
         check(posts == ['smtp'] and not username.input_value() and not secret.input_value(),
               label + ' saves the new default once and reloads without the login')
 

@@ -146,8 +146,10 @@ final class DeliverySettings
             exit;
         }
         $fields = ['action','operation','revision','_wpnonce'];
-        if ($operation === 'save') { $fields = array_merge($fields, ['route','port','username','password']); }
-        if (array_diff(array_keys($_POST), $fields) || array_filter($_POST, 'is_array')) { self::finish('invalid'); }
+        if ($operation === 'save') { $fields = array_merge($fields, ['route','host','port','username','password']); }
+        if (array_diff(array_keys($_POST), $fields) || count(array_filter($_POST, 'is_string')) !== count($_POST)) {
+            self::finish('invalid');
+        }
         if (!RestoreGuard::open($wpdb)) { self::finish('unavailable'); }
         $current = self::current();
         if (!hash_equals($current['revision'], $revision)) { self::finish('stale'); }
@@ -166,16 +168,20 @@ final class DeliverySettings
         } else {
             $route = $_POST['route'] ?? '';
             $port = $_POST['port'] ?? '';
+            $host = strtolower(trim(wp_unslash($_POST['host'] ?? ''), " \t"));
             $username = wp_unslash($_POST['username'] ?? '');
             $password = wp_unslash($_POST['password'] ?? '');
-            if (!in_array($route, ['wordpress','smtp'], true) || !in_array($port, ['587','465'], true)) {
+            // Hostless logins from the offline build can never be reused against a real server.
+            if (!in_array($route, ['wordpress','smtp'], true) || !in_array($port, ['587','465'], true)
+                || ($host !== '' && !SmtpMail::validHost($host))
+                || ($host === '' && (array_key_exists('host', $profile) || ($profile['version'] ?? 1) !== 1))) {
                 self::finish('invalid');
             }
             if ($username !== '' || $password !== '') {
                 if (!SmtpCredentials::available()) { self::finish('unavailable'); }
-                $profile = SmtpCredentials::seal((int)$port, $username, $password);
+                $profile = SmtpCredentials::seal((int)$port, $username, $password, $host === '' ? SmtpMail::HOST : $host);
                 if (!$profile) { self::finish('invalid'); }
-            } elseif ($profile && (int)$port !== ($profile['port'] ?? null)) {
+            } elseif ($host !== ($profile['host'] ?? '') || ($profile && (int)$port !== ($profile['port'] ?? null))) {
                 self::finish('invalid');
             }
             if ($route === 'smtp' && SmtpCredentials::state($profile) !== 'saved') {
@@ -213,9 +219,9 @@ final class DeliverySettings
             return;
         }
         $notices = [
-            'test_accepted'=>__('WordPress accepted one test email. Check the recipient’s inbox and spam folder to confirm delivery.', 'yt-news'),
+            'test_accepted'=>__('The selected mail service accepted one test email. Check the recipient’s inbox and spam folder to confirm delivery.', 'yt-news'),
             'test_trial_address'=>__('Enter a sender name and two valid email addresses. The preview placeholders cannot receive email.', 'yt-news'),
-            'test_trial_blocked'=>__('The test was blocked before sending. Check the WordPress mail setup and test storage. No other method was used.', 'yt-news'),
+            'test_trial_blocked'=>__('The test could not be completed. Check the selected delivery method and its settings. YT News did not try another method.', 'yt-news'),
             'test_wordpress'=>__('WordPress mail prepared the HTML and plain text locally. No email was sent.', 'yt-news'),
             'test_smtp'=>__('SMTP login unlocked and both message formats prepared locally. No email was sent. The server login was not tested.', 'yt-news'),
             'test_limit'=>__('The shared test limit has been reached. Wait before trying again.', 'yt-news'),
@@ -226,7 +232,7 @@ final class DeliverySettings
             'saved'=>__('Delivery settings saved. Campaign delivery remains disabled.', 'yt-news'),
             'removed'=>__('SMTP login removed. New campaigns default to WordPress mail.', 'yt-news'),
             'rotated'=>__('SMTP login protected with the new key.', 'yt-news'),
-            'invalid'=>__('Check the delivery method. To set up SMTP or change the port, enter both login fields.', 'yt-news'),
+            'invalid'=>__('Check the delivery method and SMTP server name. Enter both login fields when setting up SMTP or changing the server or port.', 'yt-news'),
             'stale'=>__('Settings changed in another window. Review the current values and try again.', 'yt-news'),
             'unavailable'=>__('Settings could not be saved. Check the SMTP key and site storage.', 'yt-news'),
         ];
@@ -248,15 +254,23 @@ final class DeliverySettings
         $state = SmtpCredentials::state($profile);
         $available = SmtpCredentials::available();
         $port = $profile['port'] ?? 587;
+        $host = is_string($profile['host'] ?? null) ? $profile['host'] : '';
         self::form('save', $current['revision']);
         echo '<p><label for="yt-news-route"><strong>' . esc_html__('Default for new campaigns', 'yt-news') . '</strong></label> '
             . '<select id="yt-news-route" name="route"><option value="wordpress"' . selected($current['route'],'wordpress',false) . '>'
             . esc_html__('WordPress mail', 'yt-news') . '</option><option value="smtp"' . selected($current['route'],'smtp',false)
             . '>' . esc_html__('Dedicated SMTP', 'yt-news') . '</option></select></p>'
+            . '<p>' . esc_html__('Choose WordPress mail to use the site’s existing mail setup, including WP Mail SMTP. You can leave the SMTP login fields below blank.', 'yt-news') . '</p>'
             . '<p>' . esc_html__('Existing campaigns keep their own choice. Campaign delivery is disabled. Saving makes no connection.', 'yt-news') . '</p>';
         echo '<details' . ($current['route'] === 'smtp' || $profile ? ' open' : '') . '><summary style="cursor:pointer">'
             . esc_html__('SMTP test settings', 'yt-news') . '</summary><p>'
-            . sprintf(esc_html__('Use fictional credentials only. The test server is %s.', 'yt-news'), '<code>' . SmtpMail::HOST . '</code>') . '</p>'
+            . esc_html__('Dedicated SMTP uses a separate login and encryption key for YT News.', 'yt-news') . '</p>'
+            . '<p><label for="yt-news-smtp-host">' . esc_html__('SMTP server', 'yt-news') . '</label><br>'
+            . '<input type="text" class="regular-text" style="max-width:100%" id="yt-news-smtp-host" name="host"'
+            . ' value="' . esc_attr($host) . '" maxlength="253" autocapitalize="none" spellcheck="false" autocomplete="off"'
+            . ' aria-describedby="yt-news-smtp-host-help"></p>'
+            . '<p class="description" id="yt-news-smtp-host-help">'
+            . esc_html__('Enter the public hostname without a port. Leave it blank only for local tests with fictional credentials.', 'yt-news') . '</p>'
             . '<p><label for="yt-news-smtp-port">' . esc_html__('Connection', 'yt-news') . '</label> <select id="yt-news-smtp-port" name="port">'
             . '<option value="587"' . selected($port,587,false) . '>STARTTLS (587)</option>'
             . '<option value="465"' . selected($port,465,false) . '>TLS (465)</option></select></p>';
@@ -269,8 +283,11 @@ final class DeliverySettings
                 . '<input type="password" class="regular-text" style="max-width:100%" id="yt-news-smtp-password" name="password" maxlength="1024" autocomplete="new-password"></p>';
         }
         if ($profile) {
+            if (($profile['version'] ?? null) === 1 && $host === '') {
+                echo '<p><strong>' . esc_html__('This login is for local tests only. To send a test email, enter the SMTP server and both login fields, then save.', 'yt-news') . '</strong></p>';
+            }
             $hint = match ($state) {
-                'saved'=>__('Login saved. Leave both fields blank to keep it. Changing ports requires a new login.', 'yt-news'),
+                'saved'=>__('Leave the username and password blank to keep the saved login. Enter both again if you change the server or port.', 'yt-news'),
                 'rotate'=>__('The saved login still uses the previous key. Update its protection below.', 'yt-news'),
                 default=>__('The saved login cannot be opened. Restore its key, replace the login or remove it.', 'yt-news'),
             };
@@ -289,8 +306,8 @@ final class DeliverySettings
             echo '<button type="submit" class="button-link-delete">'
                 . esc_html__('Remove SMTP login and use WordPress mail', 'yt-news') . '</button></form>';
         }
+        WordPressTrial::form($current);
         DeliveryTest::form($current, $state);
-        if ($current['route'] === 'wordpress') { WordPressTrial::form($current['revision']); }
         echo '</section>';
     }
 }

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.77\n"
+"Project-Id-Version: YT News 0.1.0-alpha.78\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-21 00:00+0000\n"
@@ -497,12 +497,12 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.77 — M04 one-time WordPress test"
-msgstr "Ontwikkelversie 0.1.0-alpha.77 — M04 eenmalige WordPress-test"
+msgid "Development build 0.1.0-alpha.78 — M04 email delivery tests"
+msgstr "Ontwikkelversie 0.1.0-alpha.78 — M04 tests voor e-mailbezorging"
 
 #: includes/class-admin.php:148
-msgid "Campaigns and confirmations cannot send email. In Settings, an administrator can review and send one WordPress test email."
-msgstr "Campagnes en bevestigingen kunnen geen e-mail verzenden. Via Instellingen kan een beheerder één WordPress-testmail controleren en verzenden."
+msgid "Campaigns and confirmations cannot send email. In Settings, an administrator can review and send one test email using the saved method."
+msgstr "Campagnes en bevestigingen kunnen geen e-mail verzenden. Via Instellingen kan een beheerder één testmail controleren en met de opgeslagen methode verzenden."
 
 #: includes/class-admin.php:151 includes/class-campaign-admin.php:35 includes/class-campaign-admin.php:117
 msgid "Campaigns"
@@ -5306,3 +5306,152 @@ msgstr "Vul een afzendernaam en twee geldige e-mailadressen in. De fictieve adre
 #: includes/class-delivery-settings.php
 msgid "The test was blocked before sending. Check the WordPress mail setup and test storage. No other method was used."
 msgstr "De test is vóór verzending geblokkeerd. Controleer de e-mailinstellingen van WordPress en de opslag van testresultaten. Er is geen andere verzendmethode gebruikt."
+
+#: includes/class-wordpress-trial.php
+msgid "Mail check"
+msgstr "E-mailcontrole"
+
+#: includes/class-wordpress-trial.php
+msgid "Plugin"
+msgstr "Plugin"
+
+#: includes/class-wordpress-trial.php
+msgid "Must-use plugin"
+msgstr "Verplichte plugin"
+
+#: includes/class-wordpress-trial.php
+msgid "Theme"
+msgstr "Thema"
+
+#: includes/class-wordpress-trial.php
+msgid "WordPress core"
+msgstr "WordPress-kern"
+
+#: includes/class-wordpress-trial.php
+#, php-format
+msgid "YT News pauses this test when the %s hook is in use."
+msgstr "YT News blokkeert deze test als de hook %s in gebruik is."
+
+#: includes/class-wordpress-trial.php
+msgid "A custom function replaces WordPress wp_mail()."
+msgstr "Een aangepaste functie vervangt de WordPress-functie wp_mail()."
+
+#: includes/class-wordpress-trial.php
+msgid "PHP mail() is unavailable on this server."
+msgstr "De PHP-functie mail() is op deze server niet beschikbaar."
+
+#: includes/class-wordpress-trial.php
+msgid "WordPress wp_mail() is unavailable."
+msgstr "De WordPress-functie wp_mail() is niet beschikbaar."
+
+#: includes/class-wordpress-trial.php
+#, php-format
+msgid "WordPress cannot read %s."
+msgstr "WordPress kan %s niet lezen."
+
+#: includes/class-wordpress-trial.php
+#, php-format
+msgid "A different copy of the mail class in %s is loaded."
+msgstr "Er is een andere versie van de e-mailklasse uit %s geladen."
+
+#: includes/class-wordpress-trial.php
+#, php-format
+msgid "YT News could not verify %s."
+msgstr "YT News kon %s niet controleren."
+
+#: includes/class-wordpress-trial.php
+msgid "YT News could not verify the WordPress mail configuration."
+msgstr "YT News kon de e-mailconfiguratie van WordPress niet controleren."
+
+#: includes/class-wordpress-trial.php
+msgid "You can still download a preview. Leave your mail settings unchanged while troubleshooting."
+msgstr "Je kunt nog steeds een voorbeeld downloaden. Laat je e-mailinstellingen tijdens het onderzoek ongewijzigd."
+
+#: includes/class-wordpress-trial.php
+msgid "WP Mail SMTP has paused outgoing email. YT News respects that setting."
+msgstr "WP Mail SMTP heeft uitgaande e-mail gepauzeerd. YT News houdt rekening met die instelling."
+
+#: includes/class-wordpress-trial.php
+msgid "WP Mail SMTP queues messages. This one-time test requires immediate sending."
+msgstr "WP Mail SMTP plaatst berichten in een wachtrij. Deze eenmalige test vereist directe verzending."
+
+#: includes/class-wordpress-trial.php
+msgid "This test supports the Other SMTP mailer in WP Mail SMTP. The selected mailer is unsupported."
+msgstr "Deze test werkt met de verzendmethode Andere SMTP van WP Mail SMTP. De gekozen methode wordt niet ondersteund."
+
+#: includes/class-wordpress-trial.php
+msgid "This test requires a single SMTP host and TLS or SSL in WP Mail SMTP."
+msgstr "Voor deze test heeft WP Mail SMTP één SMTP-server met TLS of SSL nodig."
+
+#: includes/class-wordpress-trial.php
+msgid "Check the sender details enforced by WP Mail SMTP."
+msgstr "Controleer de afzendergegevens die WP Mail SMTP afdwingt."
+
+#: includes/class-wordpress-trial.php
+msgid "YT News could not verify the WP Mail SMTP integration."
+msgstr "YT News kon de koppeling met WP Mail SMTP niet controleren."
+
+#: includes/class-wordpress-trial.php
+#, php-format
+msgid "An additional callback on %s prevented the WP Mail SMTP test."
+msgstr "Een extra functie op %s verhindert de test via WP Mail SMTP."
+
+#: includes/class-wordpress-trial.php
+msgid "Save the dedicated SMTP server and login first. An offline test login cannot send email."
+msgstr "Sla eerst de eigen SMTP-server en inloggegevens op. Een offline testaccount kan geen e-mail verzenden."
+
+#: includes/class-wordpress-trial.php
+msgid "Check the SMTP key, WordPress mail libraries, DNS and secure socket support on this server."
+msgstr "Controleer de SMTP-sleutel, de e-mailbibliotheken van WordPress, DNS en de ondersteuning voor beveiligde verbindingen op deze server."
+
+#: includes/class-wordpress-trial.php
+msgid "One-time SMTP email test"
+msgstr "Eenmalige SMTP-testmail"
+
+#: includes/class-wordpress-trial.php
+msgid "WP Mail SMTP uses its saved connection. Sender fields enforced by that plugin are read-only here."
+msgstr "WP Mail SMTP gebruikt de opgeslagen verbinding. Afzendergegevens die deze plugin afdwingt, kun je hier alleen bekijken."
+
+#: includes/class-wordpress-trial.php
+msgid "Confirming sends one real email using the method below. Replies go to the sender."
+msgstr "Na bevestiging wordt één echte e-mail verzonden via de onderstaande methode. Antwoorden gaan naar de afzender."
+
+#: includes/class-wordpress-trial.php
+msgid "Delivery method"
+msgstr "Verzendmethode"
+
+#: includes/class-delivery-settings.php
+msgid "The selected mail service accepted one test email. Check the recipient’s inbox and spam folder to confirm delivery."
+msgstr "De gekozen e-maildienst heeft één testmail geaccepteerd. Controleer de inbox en de spammap van de ontvanger om de bezorging te bevestigen."
+
+#: includes/class-delivery-settings.php
+msgid "The test could not be completed. Check the selected delivery method and its settings. YT News did not try another method."
+msgstr "De test kon niet worden voltooid. Controleer de gekozen verzendmethode en de bijbehorende instellingen. YT News heeft geen andere methode geprobeerd."
+
+#: includes/class-delivery-settings.php
+msgid "Check the delivery method and SMTP server name. Enter both login fields when setting up SMTP or changing the server or port."
+msgstr "Controleer de verzendmethode en de naam van de SMTP-server. Vul beide inlogvelden in bij het instellen van SMTP en bij een wijziging van de server of poort."
+
+#: includes/class-delivery-settings.php
+msgid "Choose WordPress mail to use the site’s existing mail setup, including WP Mail SMTP. You can leave the SMTP login fields below blank."
+msgstr "Kies WordPress-mail om de bestaande e-mailinstellingen van de site te gebruiken, waaronder WP Mail SMTP. Je kunt de SMTP-inlogvelden hieronder leeg laten."
+
+#: includes/class-delivery-settings.php
+msgid "Dedicated SMTP uses a separate login and encryption key for YT News."
+msgstr "Eigen SMTP gebruikt aparte inloggegevens en een versleutelingssleutel voor YT News."
+
+#: includes/class-delivery-settings.php
+msgid "SMTP server"
+msgstr "SMTP-server"
+
+#: includes/class-delivery-settings.php
+msgid "Enter the public hostname without a port. Leave it blank only for local tests with fictional credentials."
+msgstr "Vul de openbare hostnaam zonder poortnummer in. Laat dit veld alleen leeg voor lokale tests met fictieve inloggegevens."
+
+#: includes/class-delivery-settings.php
+msgid "This login is for local tests only. To send a test email, enter the SMTP server and both login fields, then save."
+msgstr "Deze inloggegevens zijn alleen voor lokale tests. Vul de SMTP-server en beide inlogvelden in en sla ze op om een testmail te verzenden."
+
+#: includes/class-delivery-settings.php
+msgid "Leave the username and password blank to keep the saved login. Enter both again if you change the server or port."
+msgstr "Laat de gebruikersnaam en het wachtwoord leeg om de opgeslagen inloggegevens te behouden. Vul beide opnieuw in als je de server of poort wijzigt."

@@ -15,8 +15,37 @@ final class SmtpSession extends SMTP
     public function __construct(
         private readonly \Closure $resolve,
         private readonly \Closure $connect,
-        private readonly float $deadline
+        private readonly float $deadline,
+        private readonly string $host = SmtpMail::HOST
     ) {}
+
+    /** Use one DNS answer set. The socket receives only a validated numeric address. */
+    public static function submission(string $host, float $deadline): self
+    {
+        if (!SmtpMail::validHost($host)) { throw new \InvalidArgumentException('Invalid SMTP hostname.'); }
+        return new self(
+            static function (string $name): array {
+                // An absolute name prevents resolver search domains from changing the target.
+                $records = @dns_get_record($name . '.', DNS_A | DNS_AAAA);
+                if (!$records) { return []; }
+                $addresses = [];
+                foreach ($records as $record) {
+                    if (($record['type'] ?? '') === 'CNAME') { continue; }
+                    $addresses[] = match ($record['type'] ?? '') {
+                        'A' => $record['ip'] ?? null,
+                        'AAAA' => $record['ipv6'] ?? null,
+                        default => null,
+                    };
+                }
+                return $addresses;
+            },
+            static function (string $uri, float $timeout, array $options) {
+                return @stream_socket_client($uri, $code, $reason, $timeout,
+                    STREAM_CLIENT_CONNECT, stream_context_create($options));
+            },
+            $deadline, $host
+        );
+    }
 
     /** No new wait, partial reply or QUIT can renew the overall attempt. */
     private function limit(): float
@@ -66,9 +95,12 @@ final class SmtpSession extends SMTP
 
     protected function getSMTPConnection($host, $port = null, $timeout = 30, $options = [])
     {
-        $name = SmtpMail::HOST;
+        $name = $this->host;
         if (!in_array([$host, $port], [[$name, 587], ['ssl://' . $name, 465]], true)
-            || ($options['ssl']['peer_name'] ?? '') !== $name) { return false; }
+            || ($options['ssl']['peer_name'] ?? '') !== $name
+            || ($options['ssl']['verify_peer'] ?? null) !== true
+            || ($options['ssl']['verify_peer_name'] ?? null) !== true
+            || ($options['ssl']['allow_self_signed'] ?? null) !== false) { return false; }
 
         $this->stage = 'resolution';
         $limit = $this->limit();
