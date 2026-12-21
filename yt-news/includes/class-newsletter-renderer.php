@@ -45,6 +45,24 @@ final class NewsletterRenderer
     /** Neither serializer reads site options, runs a theme, resolves content dynamically or opens files. */
     public static function render(array $record, array $images): array
     {
+        return self::compose($record, $images, null);
+    }
+
+    /** Only the built-in Settings sample can use a temporary sender address. */
+    public static function sample(?string $sender = null, ?string $from = null): ?EmailArtifact
+    {
+        if (($sender === null) !== ($from === null)
+            || ($from !== null && !NewsletterProfile::previewAddress($from))) { return null; }
+        $profile = NewsletterProfile::defaults(__('This week in the garden', 'yt-news'), get_locale());
+        if ($sender !== null) { $profile['sender'] = $sender; }
+        return self::compose([
+            'id'=>1, 'revision'=>1, 'theme'=>'5.0.59', 'layout'=>NewsletterLayout::sample('5.0.59'),
+            'profile'=>$profile,
+        ], [], $from)['artifact'];
+    }
+
+    private static function compose(array $record, array $images, ?string $sampleAddress): array
+    {
         $p = $record['profile'] ?? null;
         $version = $record['theme'] ?? null;
         if (!is_string($version) || !preg_match('/\A[0-9]+\.[0-9]+\.[0-9]+\z/', $version)
@@ -56,6 +74,9 @@ final class NewsletterRenderer
         }
         $issue = NewsletterProfile::issue($p) ?: NewsletterLayout::issue($record['layout'] ?? null, $version);
         if ($issue !== '') { return self::failed($issue); }
+        if ($sampleAddress !== null) {
+            $p['from'] = $p['reply'] = $p['contact'] = $sampleAddress;
+        }
         $sections = [];
         $index = 0;
         $remaining = NewsletterMedia::MAX_TOTAL;

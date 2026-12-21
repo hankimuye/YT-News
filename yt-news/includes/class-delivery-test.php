@@ -9,10 +9,11 @@ final class DeliveryTest
 {
     public const ACTION = 'yt_news_delivery_test';
     public const CAMPAIGN = 'yt_news_campaign_test';
+    public const PREVIEW = 'yt_news_wordpress_preview';
 
-    private static function nonce(string $revision, string $request, int $issued, string $campaign): string
+    private static function nonce(string $action, string $revision, string $request, int $issued, string $campaign): string
     {
-        $action = $campaign === '' ? self::ACTION : self::CAMPAIGN . '|' . $campaign;
+        if ($campaign !== '') { $action .= '|' . $campaign; }
         return implode('|', [$action, get_current_blog_id(), get_current_user_id(), $revision, $request, $issued]);
     }
 
@@ -24,6 +25,28 @@ final class DeliveryTest
         echo '<hr><h3>' . sprintf(esc_html__('Test the saved method (%s)', 'yt-news'), esc_html($method)) . '</h3>'
             . '<p>' . esc_html__('Check a sample newsletter in HTML and plain text. This local test sends nothing and does not contact a mail server.', 'yt-news') . '</p>';
         self::fields($settings);
+        if ($route === 'wordpress') { self::previewForm($settings); }
+    }
+
+    private static function previewForm(array $settings): void
+    {
+        echo '<hr><h3>' . esc_html__('Preview a WordPress email', 'yt-news') . '</h3>'
+            . '<p id="yt-news-preview-help">' . esc_html__('Open a sample in your mail app. You can use your own addresses here. The sender email is also the reply address. Nothing is sent or added to your settings or subscriber lists.', 'yt-news') . '</p>';
+        self::openForm($settings, self::PREVIEW, 'yt-news-wordpress-preview');
+        foreach ([
+            'sender'=>[__('Sender name', 'yt-news'), 'YT News'],
+            'from'=>[__('Sender email', 'yt-news'), 'news@example.invalid'],
+            'mailbox'=>[__('Test recipient', 'yt-news'), 'preview@example.invalid'],
+        ] as $field=>[$label, $value]) {
+            $id = 'yt-news-preview-' . $field;
+            echo '<p><label for="' . $id . '">' . esc_html($label) . '</label><br>'
+                . '<input id="' . $id . '" name="' . $field . '" value="' . esc_attr($value) . '"'
+                . ($field === 'sender' ? ' type="text" maxlength="100"' : ' type="email" maxlength="254" autocapitalize="none"')
+                . ' required class="regular-text" style="max-width:100%" autocomplete="off" spellcheck="false" aria-describedby="yt-news-preview-help"></p>';
+        }
+        echo '<p><button class="button" type="submit">' . esc_html__('Download preview (.eml)', 'yt-news') . '</button></p>'
+            . '<p class="description">' . esc_html__('Keep the file private. Reload Settings to change the sender or recipient after downloading.', 'yt-news') . '</p>'
+            . '<p class="description">' . esc_html__('The test form is valid for 15 minutes. Each new test uses one rehearsal slot. The site allows up to 5 tests per minute and 50 per hour.', 'yt-news') . '</p></form>';
     }
 
     public static function campaignForm(array $campaign): void
@@ -46,23 +69,26 @@ final class DeliveryTest
         echo '</details>';
     }
 
-    private static function fields(array $settings): void
+    private static function openForm(array $settings, string $action, string $id): void
     {
         $campaign = $settings['campaign'] ?? '';
         $revision = $settings['revision'];
         $request = wp_generate_uuid4();
         $issued = time();
-        $fields = ['action'=>self::ACTION, 'revision'=>$revision, 'request'=>$request, 'issued'=>$issued];
-        if ($campaign !== '') {
-            $fields['action'] = self::CAMPAIGN;
-            $fields['campaign'] = $campaign;
-        }
-        $id = $campaign === '' ? 'yt-news-delivery-test' : 'yt-news-campaign-test';
+        $fields = ['action'=>$action, 'revision'=>$revision, 'request'=>$request, 'issued'=>$issued];
+        if ($campaign !== '') { $fields['campaign'] = $campaign; }
         echo '<form id="' . $id . '" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         foreach ($fields as $key=>$value) {
             echo '<input type="hidden" name="' . $key . '" value="' . esc_attr((string)$value) . '">';
         }
-        wp_nonce_field(self::nonce($revision, $request, $issued, $campaign), '_wpnonce', false);
+        wp_nonce_field(self::nonce($action, $revision, $request, $issued, $campaign), '_wpnonce', false);
+    }
+
+    private static function fields(array $settings): void
+    {
+        $campaign = $settings['campaign'] ?? '';
+        self::openForm($settings, $campaign === '' ? self::ACTION : self::CAMPAIGN,
+            $campaign === '' ? 'yt-news-delivery-test' : 'yt-news-campaign-test');
         echo '<label for="yt-news-delivery-mailbox">' . esc_html__('Test recipient', 'yt-news') . '</label><br>'
             . '<input type="email" name="mailbox" id="yt-news-delivery-mailbox" value="preview@example.invalid"'
             . ' maxlength="80" required autocomplete="off" autocapitalize="none" spellcheck="false" class="regular-text"'
@@ -128,38 +154,70 @@ final class DeliveryTest
         return $status === 200 ? $sample['wire'] : $status;
     }
 
-    private static function prepare(array $settings, ?EmailArtifact $mail): array|int
+    /** A download is repeatable only for the same signed form and exact message bytes. */
+    public static function preview(array $settings): string|int
+    {
+        $input = self::verify($settings, self::PREVIEW);
+        if (is_int($input)) { return $input; }
+        if ($settings['route'] !== 'wordpress') { return 409; }
+        $sender = $_POST['sender'] ?? null;
+        $from = $_POST['from'] ?? null;
+        if (!is_string($sender) || !NewsletterProfile::previewAddress($from)) { return 422; }
+        $sender = wp_unslash($sender);
+        if (!NewsletterProfile::senderName($sender)) { return 422; }
+        [$request, $issued, $revision, $to] = $input;
+        try {
+            $wire = TestMessage::wordpressPreview($sender, $from, $to, $request, $issued);
+            if ($wire === '') { return 503; }
+            $binding = hash_hmac('sha256', implode('|', [self::PREVIEW, get_current_blog_id(),
+                get_current_user_id(), $revision, hash('sha256', $wire)]), wp_salt('nonce'));
+            $status = self::transaction(static fn($db, $session) =>
+                RehearsalBudget::reserveTest($db, time(), $session, $request, $binding));
+            return $status === 200 ? $wire : $status;
+        } catch (\Throwable) {
+            return 503;
+        }
+    }
+
+    private static function verify(array $settings, string $action): array|int
     {
         $campaign = $settings['campaign'] ?? '';
-        $action = $mail ? self::CAMPAIGN : self::ACTION;
         $fields = ['action','revision','request','issued','_wpnonce','mailbox'];
-        if ($mail) { $fields[] = 'campaign'; }
+        if ($action === self::CAMPAIGN) { $fields[] = 'campaign'; }
+        if ($action === self::PREVIEW) { $fields[] = 'sender'; $fields[] = 'from'; }
         $request = $_POST['request'] ?? null;
         $issued = $_POST['issued'] ?? null;
         $revision = $_POST['revision'] ?? null;
         $nonce = $_POST['_wpnonce'] ?? null;
         $mailbox = $_POST['mailbox'] ?? null;
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || ($_POST['action'] ?? null) !== $action
-            || ($mail && ($_POST['campaign'] ?? null) !== $campaign)
+            || ($action === self::CAMPAIGN && ($_POST['campaign'] ?? null) !== $campaign)
             || !Access::can(Access::TEST) || !is_string($request) || !Campaigns::validId($request)
             || !is_string($issued) || !ctype_digit($issued) || (string)(int)$issued !== $issued
             || !CampaignAudiencePlan::hex($revision) || !is_string($nonce)
-            || !wp_verify_nonce($nonce, self::nonce($revision, $request, (int)$issued, $campaign))
+            || !wp_verify_nonce($nonce, self::nonce($action, $revision, $request, (int)$issued, $campaign))
             || array_diff(array_keys($_POST), $fields)) {
             wp_die(esc_html__('Permission denied.', 'yt-news'), '', ['response'=>403]);
             exit;
         }
-        if (!is_string($mailbox) || !TestMessage::validMailbox($mailbox)) { return 422; }
+        if (!is_string($mailbox) || !($action === self::PREVIEW
+            ? NewsletterProfile::previewAddress($mailbox) : TestMessage::validMailbox($mailbox))) { return 422; }
         $age = time() - (int)$issued;
         if ($age < 0 || $age >= 900 || !hash_equals($settings['revision'], $revision)) { return 409; }
 
         global $wpdb;
         if (!RestoreGuard::open($wpdb)) { return 503; }
+        return [$request, (int)$issued, $revision, $mailbox];
+    }
+
+    private static function prepare(array $settings, ?EmailArtifact $mail): array|int
+    {
+        $action = $mail ? self::CAMPAIGN : self::ACTION;
+        $input = self::verify($settings, $action);
+        if (is_int($input)) { return $input; }
+        [$request, $issued, $revision, $mailbox] = $input;
         try {
-            $mail ??= NewsletterRenderer::render([
-                'id'=>1, 'revision'=>1, 'theme'=>'5.0.59', 'layout'=>NewsletterLayout::sample('5.0.59'),
-                'profile'=>NewsletterProfile::defaults(__('This week in the garden', 'yt-news'), get_locale()),
-            ], [])['artifact'];
+            $mail ??= NewsletterRenderer::sample();
             if (!$mail) { return 503; }
             $wire = match ($settings['route']) {
                 'wordpress'=>WordPressMail::local($mail, $mailbox, $request, (int)$issued),

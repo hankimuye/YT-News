@@ -65,9 +65,7 @@ final class TestMessage
             return $artifact->matches($mailbox, $request, $timestamp);
         }
         $p = $artifact->profile;
-        if ($timestamp < 1 || $timestamp > 253402300799
-            || !preg_match('/\A[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\z/', $request)
-            || NewsletterProfile::issue($p) !== '') {
+        if (!self::validRequest($request, $timestamp) || NewsletterProfile::issue($p) !== '') {
             return false;
         }
         foreach (EmailArtifact::MARKERS as $marker) {
@@ -80,9 +78,28 @@ final class TestMessage
         return true;
     }
 
+    private static function validRequest(string $request, int $timestamp): bool
+    {
+        return $timestamp >= 1 && $timestamp <= 253402300799
+            && preg_match('/\A[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\z/', $request) === 1;
+    }
+
+    /** Serialize only the built-in sample. Ordinary addresses never enter a mail adapter. */
+    public static function wordpressPreview(string $sender, string $from, string $to, string $id, int $issued): string
+    {
+        if (!self::validRequest($id, $issued) || !NewsletterProfile::previewAddress($to)) { return ''; }
+        $sample = NewsletterRenderer::sample($sender, $from);
+        return $sample ? self::encode($sample, $to, $id, $issued) : '';
+    }
+
     public static function build(EmailArtifact $artifact, string $mailbox, string $request, int $timestamp): string
     {
         if (!self::valid($artifact, $mailbox, $request, $timestamp)) { return ''; }
+        return self::encode($artifact, $mailbox, $request, $timestamp);
+    }
+
+    private static function encode(EmailArtifact $artifact, string $mailbox, string $request, int $timestamp): string
+    {
         $p = $artifact->profile;
         // The separator contains characters outside the base64 alphabet of both bodies.
         $boundary = '=_yt_news_' . $request;

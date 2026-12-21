@@ -47,6 +47,19 @@ final class NewsletterProfile
             && filter_var($value, FILTER_VALIDATE_EMAIL) !== false;
     }
 
+    /** A private download may show an ordinary address. Stored profiles still require .invalid. */
+    public static function previewAddress(mixed $value): bool
+    {
+        return is_string($value) && strlen($value) <= 254
+            && preg_match('/\A[a-z0-9._+-]{1,64}@[a-z0-9.-]+\.[a-z]{2,63}\z/i', $value) === 1
+            && filter_var($value, FILTER_VALIDATE_EMAIL) !== false;
+    }
+
+    public static function senderName(mixed $value): bool
+    {
+        return self::label($value, 100);
+    }
+
     /** WCAG relative luminance, with the same contrast for links on white and white CTA labels. */
     private static function readable(mixed $accent): bool
     {
@@ -69,7 +82,7 @@ final class NewsletterProfile
         if (!self::label($p['subject'], 160)) {
             return __('Enter a plain subject of 1 to 160 characters on one line.', 'yt-news');
         }
-        if (!self::label($p['sender'], 100)) {
+        if (!self::senderName($p['sender'])) {
             return __('Enter a plain sender name of 1 to 100 characters on one line.', 'yt-news');
         }
         if (!self::address($p['from'])) {

@@ -1,12 +1,21 @@
 === YT News ===
-Version: 0.1.0-alpha.75
+Version: 0.1.0-alpha.76
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Duplicate test prevention
+M04 · WordPress email preview
 For isolated testing with synthetic data only. Use WordPress 7.0 and
 YOOtheme Pro 5.0.59. Keep outbound mail disabled.
+
+== WordPress email preview ==
+In YT News > Settings > Email delivery, with WordPress mail selected,
+enter a sender name, sender email and one recipient under Preview a
+WordPress email. Download the private .eml to inspect both formats.
+The sender is also the reply and contact address. Only this download
+accepts ordinary addresses. No settings or subscriber lists change.
+Reload Settings before changing an address after the first download.
+No mail is sent.
 
 == Duplicate test prevention ==
 Submitting the same Settings test again returns its recorded result.

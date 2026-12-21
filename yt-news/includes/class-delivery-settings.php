@@ -14,6 +14,7 @@ final class DeliverySettings
     {
         add_action('admin_post_' . self::ACTION, [self::class, 'save']);
         add_action('admin_post_' . DeliveryTest::ACTION, [self::class, 'test'], 10, 0);
+        add_action('admin_post_' . DeliveryTest::PREVIEW, [self::class, 'preview']);
     }
 
     private static function allowed(): bool
@@ -81,6 +82,29 @@ final class DeliverySettings
         // A bookmarked result URL cannot establish a successful test.
         set_transient(self::noticeKey(), [$result, $settings['revision']], 60);
         self::finish($result);
+    }
+
+    public static function preview(): never
+    {
+        NewsletterPreview::headers();
+        if (!self::allowed()) {
+            wp_die(esc_html__('Permission denied.', 'yt-news'), '', ['response'=>403]);
+            exit;
+        }
+        $result = DeliveryTest::preview(self::current());
+        if (is_int($result)) {
+            if (!in_array($result, [409, 422], true)) { TestCapture::stop($result); }
+            $message = $result === 409
+                ? __('Reload Settings to start a new WordPress email preview.', 'yt-news')
+                : __('Enter a plain sender name, one sender email and one recipient email. Use a single address in each email field.', 'yt-news');
+            wp_die(esc_html($message), '', ['response'=>$result, 'back_link'=>true]);
+            exit;
+        }
+        header('Content-Type: message/rfc822');
+        header('Content-Disposition: attachment; filename="yt-news-wordpress-preview.eml"');
+        header("Content-Security-Policy: sandbox; default-src 'none'; base-uri 'none'; form-action 'none'");
+        echo $result;
+        exit;
     }
 
     public static function save(): never

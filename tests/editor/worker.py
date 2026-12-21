@@ -416,7 +416,7 @@ def main():
         old_queues(site,ids)
         rows = journal(site)
         replace_existing(site,sys.argv[1])
-        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.75' and journal(site)==rows,
+        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.76' and journal(site)==rows,
               'In-place upgrade leaves alpha.51 history byte-identical')
         check(cron_hooks(site)==hooks and decisions(site)==prior, 'Upgrade creates no event and changes no approval')
         site.now = run(site,'echo json_encode(time()+90);')

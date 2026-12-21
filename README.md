@@ -2,7 +2,9 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and campaign rehearsals.
 
-**0.1.0-alpha.75 is for isolated testing.** Use fictional addresses ending in `.invalid` and keep outbound mail disabled. You can approve and queue a rehearsal, run it manually or automatically, pause, resume or stop it. Delivery remains disabled.
+**0.1.0-alpha.76 is for isolated testing.** Live sending and campaign delivery remain disabled. Keep outbound mail off. Use fictional addresses ending in `.invalid` for saved records and local mail tests.
+
+With WordPress mail selected in **YT News → Settings → Email delivery**, find **Preview a WordPress email**. Enter a sender name, sender email and one recipient, then choose **Download preview (.eml)**. This [private sample](docs/M04-alpha.76-wordpress-preview.md) accepts your own addresses for the file only. The sender email also appears as the reply and contact address. Reload Settings to change the details after a download.
 
 Repeating a [Settings test](docs/M04-alpha.75-settings-test.md) reuses the saved result and consumes one test slot in total. If the result is uncertain, YT News leaves the request alone. You can still download the same private email again.
 

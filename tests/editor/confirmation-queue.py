@@ -128,7 +128,7 @@ def main():
     if len(sys.argv)!=2 or not __debug__ or os.getenv('YT_NEWS_DISPOSABLE')!='yes':
         raise SystemExit('Use an isolated database and supply the candidate ZIP')
     with WorkerSite(plugin=sys.argv[1],theme='59') as site:
-        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.75','Install the confirmation queue candidate')
+        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.76','Install the confirmation queue candidate')
         cases=prepare(site)['cases']
         bulk,peer=cases['bulk'][0],cases['first'][0]
         site.now=run(site,'echo json_encode(time()+900);')

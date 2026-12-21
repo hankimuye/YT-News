@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.75\n"
+"Project-Id-Version: YT News 0.1.0-alpha.76\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-21 00:00+0000\n"
@@ -497,8 +497,8 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.75 — M04 duplicate test prevention"
-msgstr "Ontwikkelversie 0.1.0-alpha.75 — M04 dubbele tests voorkomen"
+msgid "Development build 0.1.0-alpha.76 — M04 WordPress email preview"
+msgstr "Ontwikkelversie 0.1.0-alpha.76 — M04 voorbeeld van een WordPress-e-mail"
 
 #: includes/class-admin.php:148
 msgid "Email delivery is disabled. Use fictional addresses only. You can download a test email from the newsletter preview."
@@ -5230,3 +5230,27 @@ msgstr "Open de campagne opnieuw om de huidige instellingen te testen of het tes
 
 msgid "The test result is uncertain. YT News will not repeat this request."
 msgstr "Het resultaat van de test is onzeker. YT News herhaalt dit verzoek niet."
+
+#: includes/class-delivery-test.php
+msgid "Preview a WordPress email"
+msgstr "Voorbeeld van een WordPress-e-mail"
+
+#: includes/class-delivery-test.php
+msgid "Open a sample in your mail app. You can use your own addresses here. The sender email is also the reply address. Nothing is sent or added to your settings or subscriber lists."
+msgstr "Open een voorbeeld in je e-mailapp. Je kunt hier je eigen adressen gebruiken. Het e-mailadres van de afzender is ook het antwoordadres. Er wordt niets verzonden en je instellingen en abonneelijsten blijven ongewijzigd."
+
+#: includes/class-delivery-test.php
+msgid "Keep the file private. Reload Settings to change the sender or recipient after downloading."
+msgstr "Houd het bestand privé. Laad de pagina Instellingen opnieuw als je na het downloaden de afzender of ontvanger wilt wijzigen."
+
+#: includes/class-delivery-test.php
+msgid "Download preview (.eml)"
+msgstr "Voorbeeld downloaden (.eml)"
+
+#: includes/class-delivery-settings.php
+msgid "Reload Settings to start a new WordPress email preview."
+msgstr "Laad de pagina Instellingen opnieuw voor een nieuw voorbeeld van een WordPress-e-mail."
+
+#: includes/class-delivery-settings.php
+msgid "Enter a plain sender name, one sender email and one recipient email. Use a single address in each email field."
+msgstr "Vul de naam van de afzender in zonder opmaak en geef voor de afzender en de ontvanger elk één e-mailadres op."
