@@ -11,7 +11,8 @@ final readonly class WordPressTrial
     private const LIFETIME = 900;
 
     private function __construct(
-        public EmailArtifact $mail, public string $to, public string $request, public string $path, public string $method
+        public EmailArtifact $mail, public string $to, public string $request, public string $path, public string $method,
+        public string $transport = ''
     ) {}
 
     private static function signature(array $fields, string $step, string $binding = ''): string
@@ -69,7 +70,9 @@ final readonly class WordPressTrial
         global $wp_filter;
         [$type, $detail] = array_pad(explode(':', $reason, 2), 2, '');
         if ($type === 'hook') {
-            $message = sprintf(__('YT News pauses this test when the %s hook is in use.', 'yt-news'), $detail);
+            $message = $detail === 'pre_wp_mail'
+                ? __('A plugin can take over delivery before YT News verifies the recipient (pre_wp_mail). Only the preview is available.', 'yt-news')
+                : sprintf(__('YT News pauses this test when the %s hook is in use.', 'yt-news'), $detail);
             foreach ($wp_filter[$detail]->callbacks ?? [] as $group) {
                 foreach ($group as $entry) {
                     $callback = $entry['function'] ?? null;
@@ -85,6 +88,7 @@ final readonly class WordPressTrial
             return __('A custom function replaces WordPress wp_mail().', 'yt-news') . ($source === '' ? '' : ' (' . $source . ')');
         }
         return match ($type) {
+            'custommailer' => __('A plugin has replaced the WordPress mailer. YT News cannot verify delivery or override a mail hold.', 'yt-news'),
             'paused' => __('WP Mail SMTP has paused outgoing email. YT News respects that setting.', 'yt-news'),
             'queue' => __('WP Mail SMTP queues messages. This one-time test requires immediate sending.', 'yt-news'),
             'provider' => __('This test supports the Other SMTP mailer in WP Mail SMTP. The selected mailer is unsupported.', 'yt-news'),
@@ -146,6 +150,12 @@ final readonly class WordPressTrial
         if ($route['method'] === 'plugin') {
             echo '<p>' . esc_html__('WP Mail SMTP uses its saved connection. Sender fields enforced by that plugin are read-only here.', 'yt-news') . '</p>';
         }
+        if ($route['method'] === 'wordpress' && (has_filter('phpmailer_init') || has_filter('wp_mail_from') || has_filter('wp_mail_from_name'))) {
+            echo '<p>' . esc_html__('Review shows the delivery method and sender your mail plugins select. Check both before you approve.', 'yt-news') . '</p>';
+        }
+        if (!$smtp) {
+            echo '<p class="description">' . esc_html__('Mail logging plugins may store the recipient and a copy of the test message.', 'yt-news') . '</p>';
+        }
         echo '<p id="yt-news-trial-help">' . esc_html__('Use an authorized sender and one mailbox you control. Review the details before sending. This test does not subscribe anyone or enable campaign delivery.', 'yt-news') . '</p>';
         self::start(['revision'=>$settings['revision'], 'request'=>wp_generate_uuid4(), 'issued'=>time()], 'review');
         foreach ([
@@ -163,7 +173,7 @@ final readonly class WordPressTrial
         echo '<p><button class="button" type="submit">' . esc_html__('Review test email', 'yt-news') . '</button></p></form></details>';
     }
 
-    private static function review(array $fields, EmailArtifact $mail, string $binding, string $label): never
+    private static function review(array $fields, EmailArtifact $mail, string $binding, string $label, bool $adjusted): never
     {
         header('Content-Type: text/html; charset=UTF-8');
         header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
@@ -177,7 +187,11 @@ final readonly class WordPressTrial
             . 'button{background:#135e96;color:white;border:0;border-radius:4px;padding:.7em 1em;font:inherit;cursor:pointer}'
             . 'details{margin:1em 0;white-space:pre-wrap}summary{cursor:pointer}label{display:block;margin:1.3em 0}input{width:18px;height:18px;vertical-align:middle}'
             . 'footer{display:flex;align-items:center;gap:1em;flex-wrap:wrap}</style></head><body><main><h1>' . $title . '</h1>'
-            . '<p>' . esc_html__('Confirming sends one real email using the method below. Replies go to the sender.', 'yt-news') . '</p><dl>';
+            . '<p>' . esc_html__('Confirming sends one real email using the method below. Replies go to the sender.', 'yt-news') . '</p>';
+        if ($adjusted) {
+            echo '<p><strong>' . esc_html__('Your WordPress mail settings changed the sender. Check the name and address below before approving.', 'yt-news') . '</strong></p>';
+        }
+        echo '<dl>';
         foreach ([
             [__('Site', 'yt-news'), site_url('/')],
             [__('Delivery method', 'yt-news'), $label],
@@ -218,7 +232,7 @@ final readonly class WordPressTrial
         $step = $_POST['step'] ?? '';
         $confirm = $step === 'confirm';
         $keys = ['action','step','request','issued','revision','_wpnonce','sender','from','mailbox'];
-        if ($confirm) { $keys[] = 'approve'; }
+        if ($confirm) { array_push($keys, 'approve', 'mail_path', 'transport'); }
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || ($_POST['action'] ?? '') !== self::ACTION
             || !in_array($step, ['review','confirm'], true) || !Access::can(Access::TEST)
             || !in_array('administrator', wp_get_current_user()->roles, true)
@@ -231,6 +245,7 @@ final readonly class WordPressTrial
         $issued = (int)$fields['issued'];
         if (!Campaigns::validId($fields['request']) || !CampaignAudiencePlan::hex($fields['revision'])
             || (string)$issued !== $fields['issued']
+            || ($confirm && (!CampaignAudiencePlan::hex($fields['mail_path']) || !CampaignAudiencePlan::hex($fields['transport'])))
             || (!$confirm && !wp_verify_nonce($nonce, self::signature($fields, $step)))) { self::denied(); }
         if ($settings['revision'] !== $fields['revision']
             || $issued > time() || $issued + self::LIFETIME <= time()) { return 'test_stale'; }
@@ -242,15 +257,30 @@ final readonly class WordPressTrial
         if ((($route['lockName'] ?? false) && $fields['sender'] !== $route['sender'])
             || (($route['lockFrom'] ?? false) && $fields['from'] !== $route['from'])) { return 'test_stale'; }
         $path = $route['path'];
+        $adjusted = false;
+        if (!$confirm) {
+            $fields['mail_path'] = $fields['transport'] = $path;
+            if ($route['method'] === 'wordpress') {
+                $configured = WordPressTrialMailer::inspect($fields['sender'], $fields['from'], $problem);
+                if (!$configured) { return $problem; }
+                if (!self::address($configured['from'])) { return 'test_trial_address'; }
+                $adjusted = $fields['sender'] !== $configured['sender'] || $fields['from'] !== $configured['from'];
+                $fields['sender'] = $configured['sender'];
+                $fields['from'] = $configured['from'];
+                $fields['transport'] = $configured['transport'];
+                $route['label'] = $configured['label'];
+            }
+        }
         $mail = NewsletterRenderer::sample($fields['sender'], $fields['from'], true);
         if (!$mail) { return 'test_trial_blocked'; }
         $binding = hash_hmac('sha256', serialize([self::ACTION, get_current_blog_id(), get_current_user_id(),
             site_url('/'), $route['method'], $fields['revision'], $fields['request'], $issued, $mail->digest,
-            $fields['mailbox'], $path]), wp_salt('nonce'));
-        if (!$confirm) { self::review($fields, $mail, $binding, $route['label']); }
+            $fields['mailbox'], $fields['mail_path'], $fields['transport']]), wp_salt('nonce'));
+        if (!$confirm) { self::review($fields, $mail, $binding, $route['label'], $adjusted); }
         if (!wp_verify_nonce($nonce, self::signature($fields, $step, $binding))) { self::denied(); }
 
-        $trial = new self($mail, $fields['mailbox'], $fields['request'], $path, $route['method']);
+        if (!hash_equals($fields['mail_path'], $path)) { return 'test_trial_blocked'; }
+        $trial = new self($mail, $fields['mailbox'], $fields['request'], $path, $route['method'], $fields['transport']);
         $result = DeliveryTest::once($trial->request, $binding, static function () use ($trial, $issued, $settings, $wpdb) {
             if ($issued + self::LIFETIME <= time() || !RestoreGuard::open($wpdb)
                 || !DeliverySettings::trialCurrent($settings['revision'])) { return 'test_failed'; }

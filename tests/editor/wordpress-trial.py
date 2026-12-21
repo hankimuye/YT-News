@@ -116,7 +116,7 @@ def exercise(site):
     blocked('Unchecked approval', approved | {'approve':'0'})
     blocked('Confirm with review signature', draft | {'step':'confirm','approve':'1'})
     for field, value in [('from','other@example.org'), ('mailbox','another@example.net'), ('sender','Other name'),
-                         ('request',fresh[PREVIEW]['request']), ('issued',str(site.now-1)),
+                         ('mail_path','a'*64),('transport','b'*64),('request',fresh[PREVIEW]['request']), ('issued',str(site.now-1)),
                          ('reply','other@example.net'), ('bcc','extra@example.net'), ('campaign','1'), ('route','smtp')]:
         blocked('Modified ' + field, approved | {field:value})
     for cap in ('yt_news_setup_site','yt_news_manage_transport_secrets','yt_news_test_transport'):
@@ -182,7 +182,7 @@ def upgrade(site, candidate):
     before = state(site)
     replace_existing(site,candidate)
     new = forms(site)
-    check(site.request('admin',after=VERSION).body == '0.1.0-alpha.78' and state(site) == before,
+    check(site.request('admin',after=VERSION).body == '0.1.0-alpha.79' and state(site) == before,
           'Upgrade preserves the old preview receipt')
     attempt = new[FORM] | IDENTITY | {'_wpnonce':previous[PREVIEW]['_wpnonce']}
     check(post(site,attempt)[:2] == ('denied',[]) and state(site) == before,

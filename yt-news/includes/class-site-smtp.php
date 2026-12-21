@@ -14,32 +14,33 @@ final class SiteSmtp
         return function_exists('wp_mail_smtp') || defined('WPMS_PLUGIN_VER');
     }
 
-    /** Do not assume that another plugin on the same hook is part of WP Mail SMTP. */
+    /** Other observers may coexist. Only this known pre_wp_mail callback can run before the guard. */
     private static function supportedHooks(object $processor, ?string &$reason): bool
     {
         global $wp_filter;
-        $expected = [
-            'all'=>[], 'wp_mail_content_type'=>[], 'wp_mail_charset'=>[], 'wp_mail_embed_args'=>[],
-            'wp_mail_failed'=>[], 'wp_mail_succeeded'=>[],
-            'wp_mail'=>[-PHP_INT_MAX=>'capture_early_wp_mail_filter_call', PHP_INT_MAX=>'capture_late_wp_mail_filter_call'],
-            'pre_wp_mail'=>[PHP_INT_MAX=>'restore_mail_catcher'],
-            'wp_mail_from'=>[PHP_INT_MAX=>'filter_mail_from_email'],
-            'wp_mail_from_name'=>[PHP_INT_MAX=>'filter_mail_from_name'],
-            'phpmailer_init'=>[10=>'phpmailer_init'],
-        ];
-        foreach ($expected as $name=>$required) {
-            foreach ($wp_filter[$name]->callbacks ?? [] as $priority=>$entries) {
-                foreach ($entries as $entry) {
-                    $fn = $entry['function'];
-                    if ($name === 'wp_mail' && $fn === 'wp_staticize_emoji_for_email') { continue; }
-                    if (!isset($required[$priority]) || $fn !== [$processor, $required[$priority]]) {
-                        $reason = 'extra:' . $name;
-                        return false;
-                    }
-                    unset($required[$priority]);
+        if (has_filter('all')) { $reason = 'hook:all'; return false; }
+        $mailer = $GLOBALS['phpmailer'] ?? null;
+        if (!is_object($mailer) || $mailer::class !== \WPMailSMTP\MailCatcherV6::class) {
+            $reason = 'custommailer';
+            return false;
+        }
+        foreach ($wp_filter['pre_wp_mail']->callbacks ?? [] as $priority=>$entries) {
+            foreach ($entries as $entry) {
+                if ($priority !== PHP_INT_MAX || $entry['function'] !== [$processor, 'restore_mail_catcher']) {
+                    $reason = 'extra:pre_wp_mail';
+                    return false;
                 }
             }
-            if ($required) { $reason = 'integration'; return false; }
+        }
+        foreach ([
+            ['wp_mail','capture_early_wp_mail_filter_call',-PHP_INT_MAX],
+            ['wp_mail','capture_late_wp_mail_filter_call',PHP_INT_MAX],
+            ['pre_wp_mail','restore_mail_catcher',PHP_INT_MAX],
+            ['wp_mail_from','filter_mail_from_email',PHP_INT_MAX],
+            ['wp_mail_from_name','filter_mail_from_name',PHP_INT_MAX],
+            ['phpmailer_init','phpmailer_init',10],
+        ] as [$hook,$method,$priority]) {
+            if (has_filter($hook, [$processor,$method]) !== $priority) { $reason = 'integration'; return false; }
         }
         return true;
     }

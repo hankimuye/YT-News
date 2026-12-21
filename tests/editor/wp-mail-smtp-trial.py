@@ -146,6 +146,14 @@ def exercise(site):
     named_approval = Document(review.body).forms[CONFIRM]
     check(submit(site, named_approval, editable) == 'test_accepted' and len(captures(site)) == 3
           and 'YT News' in captures(site)[-1]['wire'], 'An editable From name works without forcing Return-Path')
+    charset = FIXTURE + """
+        add_action('wp_mail_smtp_mailcatcher_smtp_pre_send_before', static function ($mailer) {
+            $mailer->CharSet = 'iso-8859-1';
+        });
+    """
+    changed_charset = submit(site, settings(site, charset)[FORM] | {'mailbox':TO}, charset)
+    check(submit(site, changed_charset, charset) in ('test_uncertain', 'test_trial_blocked') and len(captures(site)) == 3,
+          'Late encoding changes cannot pass the MIME preparation guard')
     state = site.request(early=FIXTURE, after="""
         echo json_encode([get_option('yt_news_delivery_v1', null), get_option('yt_news_test_receipts_v1','')]);
     """).json

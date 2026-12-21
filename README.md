@@ -2,11 +2,11 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and campaign rehearsals.
 
-**0.1.0-alpha.78 supports three ways to send one approved test email.** Campaigns and subscription confirmations remain offline. Keep using fictional subscribers and addresses ending in `.invalid` for local tests.
+**0.1.0-alpha.79 supports compatible WordPress mail plugins for one approved test email.** Campaigns and subscription confirmations remain offline. Keep using fictional subscribers and addresses ending in `.invalid` for local tests.
 
-In **YT News → Settings → Email delivery**, choose **WordPress mail** for either standard WordPress delivery or an existing WP Mail SMTP connection. Leave WP Mail SMTP active. YT News uses its configured SMTP account and shows any forced sender fields as read-only. For a separate server and login, choose **Dedicated SMTP**. See the [supported settings and test results](docs/M04-alpha.78-mail-routes.md).
+In **YT News → Settings → Email delivery**, keep **WordPress mail** selected to use your existing mail setup. Leave SMTP and logging plugins enabled. A compatible SMTP plugin can configure the standard WordPress mailer without a second copy of its login. Choose **Dedicated SMTP** only for an independent connection.
 
-Expand the one-time test. Verify the displayed method and enter one mailbox you control. Choose **Review test email**. Check the site, delivery method, message and addresses. Only the final **Send one test email** action with the approval box checked can attempt a send.
+Expand the one-time test, enter a sender and one mailbox you control, then choose **Review test email**. Check the effective sender, delivery method and recipient. The approval checkbox and **Send one test email** are required for an attempt. A site mail logger may store the recipient and message. See [plugin compatibility and verification](docs/M04-alpha.79-mail-plugins.md) for the tested combinations and limits.
 
 With WordPress mail selected in **YT News → Settings → Email delivery**, find **Preview a WordPress email**. Enter a sender name, sender email and one recipient, then choose **Download preview (.eml)**. This [private sample](docs/M04-alpha.76-wordpress-preview.md) accepts your own addresses for the file only. The sender email also appears as the reply and contact address. Reload Settings to change the details after a download.
 

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: YT News
  * Description: Newsletter administration for WordPress and YOOtheme. M04 email delivery tests. Campaign delivery disabled.
- * Version: 0.1.0-alpha.78
+ * Version: 0.1.0-alpha.79
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only

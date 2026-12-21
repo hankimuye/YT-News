@@ -221,7 +221,11 @@ final class DeliverySettings
         $notices = [
             'test_accepted'=>__('The selected mail service accepted one test email. Check the recipient’s inbox and spam folder to confirm delivery.', 'yt-news'),
             'test_trial_address'=>__('Enter a sender name and two valid email addresses. The preview placeholders cannot receive email.', 'yt-news'),
-            'test_trial_blocked'=>__('The test could not be completed. Check the selected delivery method and its settings. YT News did not try another method.', 'yt-news'),
+            'test_trial_setup'=>__('A mail plugin changed the review message or replaced the mailer. YT News could not verify a single recipient. No test email was sent.', 'yt-news'),
+            'test_trial_transport'=>__('This test needs standard WordPress mail or a single SMTP server with verified TLS. Check the active mail plugin. No test email was sent.', 'yt-news'),
+            'test_trial_blocked'=>self::campaignDefault() === 'wordpress'
+                ? __('YT News could not verify the WordPress mail setup, recipient or message. Check the one-time test panel and review the details again. No other method was used.', 'yt-news')
+                : __('The test could not be completed. Check the selected delivery method and its settings. YT News did not try another method.', 'yt-news'),
             'test_wordpress'=>__('WordPress mail prepared the HTML and plain text locally. No email was sent.', 'yt-news'),
             'test_smtp'=>__('SMTP login unlocked and both message formats prepared locally. No email was sent. The server login was not tested.', 'yt-news'),
             'test_limit'=>__('The shared test limit has been reached. Wait before trying again.', 'yt-news'),
@@ -260,7 +264,7 @@ final class DeliverySettings
             . '<select id="yt-news-route" name="route"><option value="wordpress"' . selected($current['route'],'wordpress',false) . '>'
             . esc_html__('WordPress mail', 'yt-news') . '</option><option value="smtp"' . selected($current['route'],'smtp',false)
             . '>' . esc_html__('Dedicated SMTP', 'yt-news') . '</option></select></p>'
-            . '<p>' . esc_html__('Choose WordPress mail to use the site’s existing mail setup, including WP Mail SMTP. You can leave the SMTP login fields below blank.', 'yt-news') . '</p>'
+            . '<p>' . esc_html__('WordPress mail uses your site’s existing mail settings, including compatible SMTP and logging plugins. Leave the separate SMTP login fields blank.', 'yt-news') . '</p>'
             . '<p>' . esc_html__('Existing campaigns keep their own choice. Campaign delivery is disabled. Saving makes no connection.', 'yt-news') . '</p>';
         echo '<details' . ($current['route'] === 'smtp' || $profile ? ' open' : '') . '><summary style="cursor:pointer">'
             . esc_html__('SMTP test settings', 'yt-news') . '</summary><p>'

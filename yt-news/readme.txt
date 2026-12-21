@@ -1,5 +1,5 @@
 === YT News ===
-Version: 0.1.0-alpha.78
+Version: 0.1.0-alpha.79
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
@@ -11,13 +11,21 @@ cannot send mail. The manual test below can send one real message.
 
 == One-time email test ==
 In YT News > Settings > Email delivery, choose WordPress mail for
-standard WordPress delivery or for an existing WP Mail SMTP connection.
-Keep WP Mail SMTP enabled and leave the separate SMTP login fields
-blank. If the plugin enforces a sender address or name, YT News shows
-that value as read-only. This build supports WP Mail SMTP Lite 4.11.0
-using Other SMTP with TLS or SSL and immediate sending. A paused or
-queued connection, an API mailer or extra mail filters can prevent
-this test. The Mail check message explains why.
+standard WordPress delivery or a compatible SMTP plugin. Keep the
+site plugin active and leave the separate SMTP login fields blank.
+
+This build checks how WordPress prepares the message. SMTP plugins
+that configure the standard mailer with one verified TLS connection
+can use that setup. Review shows the selected server and effective
+sender. Check both before confirming. The sample includes HTML and
+plain text for one recipient. Site logging plugins may store a copy.
+
+Tested with Simple SMTP Mailer 1.1.0, Simple SMTP 1.3.4.1 and WP Mail
+SMTP Lite 4.11.0 (Other SMTP), each with WP Mail Logging 1.17.1.
+WP Mail SMTP keeps its own sender controls. Earlier takeovers such as
+SMTP Mailer 1.1.27, unknown replacement mailers and unsupported queues
+can prevent the test. See Mail check in the one-time test panel.
+YT News never disables a plugin to deliver the sample.
 
 Choose Dedicated SMTP only for a separate, authorized connection.
 See Delivery settings below. Save your choice before opening a test.

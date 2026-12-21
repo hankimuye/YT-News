@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.78\n"
+"Project-Id-Version: YT News 0.1.0-alpha.79\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-21 00:00+0000\n"
@@ -497,8 +497,8 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.78 — M04 email delivery tests"
-msgstr "Ontwikkelversie 0.1.0-alpha.78 — M04 tests voor e-mailbezorging"
+msgid "Development build 0.1.0-alpha.79 — M04 email delivery tests"
+msgstr "Ontwikkelversie 0.1.0-alpha.79 — M04 tests voor e-mailbezorging"
 
 #: includes/class-admin.php:148
 msgid "Campaigns and confirmations cannot send email. In Settings, an administrator can review and send one test email using the saved method."
@@ -5455,3 +5455,39 @@ msgstr "Deze inloggegevens zijn alleen voor lokale tests. Vul de SMTP-server en 
 #: includes/class-delivery-settings.php
 msgid "Leave the username and password blank to keep the saved login. Enter both again if you change the server or port."
 msgstr "Laat de gebruikersnaam en het wachtwoord leeg om de opgeslagen inloggegevens te behouden. Vul beide opnieuw in als je de server of poort wijzigt."
+
+#: includes/class-wordpress-trial.php
+msgid "A plugin can take over delivery before YT News verifies the recipient (pre_wp_mail). Only the preview is available."
+msgstr "Een plugin kan de verzending overnemen voordat YT News de ontvanger controleert (pre_wp_mail). Alleen het voorbeeld is beschikbaar."
+
+#: includes/class-wordpress-trial.php
+msgid "A plugin has replaced the WordPress mailer. YT News cannot verify delivery or override a mail hold."
+msgstr "Een plugin heeft het e-mailprogramma van WordPress vervangen. YT News kan de verzending niet controleren of een verzendstop opheffen."
+
+#: includes/class-wordpress-trial.php
+msgid "Review shows the delivery method and sender your mail plugins select. Check both before you approve."
+msgstr "Bij het controleren zie je welke verzendmethode en afzender je e-mailplugins kiezen. Controleer beide voordat je toestemming geeft."
+
+#: includes/class-wordpress-trial.php
+msgid "Mail logging plugins may store the recipient and a copy of the test message."
+msgstr "Plugins voor e-maillogging kunnen de ontvanger en een kopie van het testbericht opslaan."
+
+#: includes/class-wordpress-trial.php
+msgid "Your WordPress mail settings changed the sender. Check the name and address below before approving."
+msgstr "Je e-mailinstellingen in WordPress hebben de afzender gewijzigd. Controleer de onderstaande naam en het e-mailadres voordat je toestemming geeft."
+
+#: includes/class-delivery-settings.php
+msgid "A mail plugin changed the review message or replaced the mailer. YT News could not verify a single recipient. No test email was sent."
+msgstr "Een e-mailplugin heeft het voorbeeldbericht gewijzigd of het e-mailprogramma vervangen. YT News kon niet vaststellen of er precies één ontvanger is. Er is geen testmail verzonden."
+
+#: includes/class-delivery-settings.php
+msgid "This test needs standard WordPress mail or a single SMTP server with verified TLS. Check the active mail plugin. No test email was sent."
+msgstr "Voor deze test is de standaard e-mailfunctie van WordPress of één SMTP-server met geverifieerde TLS nodig. Controleer de actieve e-mailplugin. Er is geen testmail verzonden."
+
+#: includes/class-delivery-settings.php
+msgid "YT News could not verify the WordPress mail setup, recipient or message. Check the one-time test panel and review the details again. No other method was used."
+msgstr "YT News kon de e-mailinstellingen van WordPress, de ontvanger of het bericht niet controleren. Open de eenmalige test en controleer de gegevens opnieuw. Er is geen andere methode gebruikt."
+
+#: includes/class-delivery-settings.php
+msgid "WordPress mail uses your site’s existing mail settings, including compatible SMTP and logging plugins. Leave the separate SMTP login fields blank."
+msgstr "WordPress-mail gebruikt de bestaande e-mailinstellingen van je site, inclusief compatibele plugins voor SMTP en e-maillogging. Laat de aparte SMTP-inlogvelden leeg."

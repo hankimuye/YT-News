@@ -42,7 +42,7 @@ final class WordPressMail
     }
 
     /** Compare the effective route after plugins run. Never read a site mail password or signing key. */
-    private static function route(PHPMailer $mailer, string $key): string
+    public static function route(PHPMailer $mailer, string $key): string
     {
         $tls = array_intersect_key($mailer->SMTPOptions['ssl'] ?? [], array_flip([
             'peer_name', 'verify_peer', 'verify_peer_name', 'allow_self_signed', 'crypto_method',
@@ -96,20 +96,19 @@ final class WordPressMail
     /** A preempting plugin could deliver before phpmailer_init. Never probe an unknown path with a real message. */
     public static function nativePath(?string &$reason = null): ?string
     {
-        global $wp_filter;
         $reason = null;
         try {
-            if (!function_exists('mail')) { $reason = 'php'; return null; }
             if (!function_exists('wp_mail')) { $reason = 'wordpress'; return null; }
-            foreach (['all','pre_wp_mail','wp_mail_from','wp_mail_from_name','wp_mail_content_type',
-                'wp_mail_charset','wp_mail_embed_args','phpmailer_init','wp_mail_failed','wp_mail_succeeded'] as $name) {
+            foreach (['all','pre_wp_mail'] as $name) {
                 if (has_filter($name)) { $reason = 'hook:' . $name; return null; }
             }
-            foreach ($wp_filter['wp_mail']->callbacks ?? [] as $callbacks) {
-                foreach ($callbacks as $callback) {
-                    if ($callback['function'] !== 'wp_staticize_emoji_for_email') { $reason = 'hook:wp_mail'; return null; }
-                }
+            // A replacement may implement a site-wide mail hold. Never substitute our own transport for it.
+            $current = $GLOBALS['phpmailer'] ?? null;
+            if ($current !== null && (!is_object($current) || get_class($current) !== \WP_PHPMailer::class)) {
+                $reason = 'custommailer';
+                return null;
             }
+            if (!function_exists('mail') && !has_filter('phpmailer_init')) { $reason = 'php'; return null; }
             $core = ABSPATH . WPINC . '/';
             if ((new \ReflectionFunction('wp_mail'))->getFileName() !== realpath($core . 'pluggable.php')) {
                 $reason = 'replaced';
@@ -117,7 +116,8 @@ final class WordPressMail
             }
             $files = [];
             foreach ([\PHPMailer\PHPMailer\Exception::class=>'PHPMailer/Exception.php',
-                PHPMailer::class=>'PHPMailer/PHPMailer.php', \WP_PHPMailer::class=>'class-wp-phpmailer.php'] as $class=>$file) {
+                PHPMailer::class=>'PHPMailer/PHPMailer.php', \PHPMailer\PHPMailer\SMTP::class=>'PHPMailer/SMTP.php',
+                \WP_PHPMailer::class=>'class-wp-phpmailer.php'] as $class=>$file) {
                 if (!is_readable($core . $file)) { $reason = 'unreadable:' . basename($file); return null; }
                 if (!class_exists($class, false)) { require_once $core . $file; }
                 if ((new \ReflectionClass($class))->getFileName() !== realpath($core . $file)) {
@@ -128,6 +128,7 @@ final class WordPressMail
                 if (!$digest) { $reason = 'digest:' . basename($file); return null; }
                 $files[] = $digest;
             }
+            require_once __DIR__ . '/class-wordpress-trial-mailer.php';
             $key = wp_salt('nonce');
             return hash_hmac('sha256', serialize([self::hooks($key), $files, PHP_VERSION,
                 ini_get('sendmail_path'), ini_get('sendmail_from'), ini_get('mail.force_extra_parameters'),
@@ -149,23 +150,10 @@ final class WordPressMail
             && $mailer->From === $mail->profile['from'] && $mailer->FromName === $mail->profile['sender']
             && $mailer->Subject === $mail->profile['subject'] && $mailer->AltBody === $mail->text
             && $mailer->Body === $mail->html && !$mailer->SingleTo
+            && strcasecmp($mailer->CharSet, 'UTF-8') === 0 && $mailer->Encoding === PHPMailer::ENCODING_BASE64
+            && in_array($mailer->ContentType, [PHPMailer::CONTENT_TYPE_TEXT_HTML, PHPMailer::CONTENT_TYPE_MULTIPART_ALTERNATIVE], true)
+            && $mailer->MessageID === '<' . $trial->request . '@' . explode('@', $mail->profile['from'], 2)[1] . '>'
             && $mailer->Ical === '' && $mailer->ConfirmReadingTo === '';
-    }
-
-    private static function nativeMailer(WordPressTrial $trial): PHPMailer
-    {
-        return new class($trial) extends \WP_PHPMailer {
-            private bool $used = false;
-            public function __construct(private readonly WordPressTrial $trial) { parent::__construct(true); }
-
-            public function postSend()
-            {
-                if ($this->used || $this->Mailer !== 'mail' || $this->Sender !== ''
-                    || !WordPressMail::envelope($this, $this->trial)) { return false; }
-                $this->used = true;
-                return parent::postSend();
-            }
-        };
     }
 
     /** Recheck the approved path. Never fall back to another transport or reuse the site's mailer. */
@@ -178,16 +166,23 @@ final class WordPressMail
         } elseif ($trial->method !== 'wordpress' || SiteSmtp::active() || self::nativePath() !== $trial->path) {
             return 'test_failed';
         }
+        if (!$plugin && (has_filter('phpmailer_init') || has_filter('wp_mail_from') || has_filter('wp_mail_from_name'))) {
+            // Recheck the approved route before wp_mail can expose the sample to an observer.
+            $p = $trial->mail->profile;
+            $review = WordPressTrialMailer::inspect($p['sender'], $p['from'], $problem);
+            if (!$review || self::nativePath() !== $trial->path || !hash_equals($trial->transport, $review['transport'])
+                || $review['sender'] !== $p['sender'] || $review['from'] !== $p['from']) { return 'test_failed'; }
+        }
         $hadMailer = array_key_exists('phpmailer', $GLOBALS);
         $previous = $GLOBALS['phpmailer'] ?? null;
         $validator = PHPMailer::$validator;
         try {
-            $target = $plugin ? SiteSmtp::mailer($trial, $plugin) : self::nativeMailer($trial);
+            $target = $plugin ? SiteSmtp::mailer($trial, $plugin) : new WordPressTrialMailer($trial);
             $GLOBALS['phpmailer'] = $target;
             if (!$plugin) { PHPMailer::$validator = static fn($address)=>(bool)is_email($address); }
             $reply = self::submit($trial->mail, $trial->to, $trial->request, time(), $target,
-                \Closure::fromCallable('wp_mail'), null, self::MAX_ATTEMPT_MS, true, $plugin);
-            if ($plugin && $reply['status'] === 'accepted' && !$target->accepted) { return 'test_uncertain'; }
+                \Closure::fromCallable('wp_mail'), null, self::MAX_ATTEMPT_MS, true, $plugin, $trial->transport);
+            if ($reply['status'] === 'accepted' && !$target->accepted) { return 'test_uncertain'; }
             return match ($reply['status']) {
                 'accepted'=>'test_accepted', 'blocked'=>'test_failed', default=>'test_uncertain',
             };
@@ -199,7 +194,8 @@ final class WordPressMail
 
     private static function submit(
         EmailArtifact|ConfirmationMessage $mail, string $to, string $id, int $issued, PHPMailer $target, \Closure $handoff,
-        ?array $expected, int $budgetMs, bool $trial, ?array $plugin = null
+        ?array $expected, int $budgetMs, bool $trial, ?array $plugin = null,
+        string $transport = ''
     ): array
     {
         global $phpmailer;
@@ -227,7 +223,7 @@ final class WordPressMail
         $blocked = false;
         $scope = [...($GLOBALS['wp_current_filter'] ?? []), 'phpmailer_init'];
         $configure = static function (&$mailer) use (
-            $target, $scope, $mail, $to, $p, $id, $issued, $key, $deadline, $expected, $labels, $trial, $plugin, &$route, &$blocked
+            $target, $scope, $mail, $to, $p, $id, $issued, $key, $deadline, $expected, $labels, $trial, $plugin, $transport, &$route, &$blocked
         ): void {
             // A nested wp_mail() can reuse the same object from a different hook.
             if ($GLOBALS['wp_current_filter'] !== $scope) { return; }
@@ -240,13 +236,14 @@ final class WordPressMail
                 || ($expected !== null && $expected['mailer'] !== $current)
                 || $mailer->getCustomHeaders() !== $labels
                 || ($plugin && !SiteSmtp::matches($mailer, $plugin, $p['from']))
-                || ($trial && ((!$plugin && ($mailer->Mailer !== 'mail' || $mailer->Sender !== '')) || $mailer->Ical !== ''
+                || ($trial && !$plugin && $current !== $transport)
+                || ($trial && ($mailer->Ical !== ''
                     || $mailer->ConfirmReadingTo !== '' || $mailer->SingleTo || $mailer->SMTPDebug))
                 || $mailer->getToAddresses() !== [[$to, '']] || $mailer->getCcAddresses() || $mailer->getBccAddresses()
                 || array_values($mailer->getReplyToAddresses()) !== ($p['reply'] === '' ? [] : [[$p['reply'], '']])
                 || $mailer->getAttachments()
                 || $mailer->From !== $p['from']
-                || $mailer->FromName !== (($plugin['lockName'] ?? false) ? $p['sender'] : trim(str_replace('"', '', $p['sender'])))
+                || ($mailer->FromName !== trim(str_replace('"', '', $p['sender'])) && $mailer->FromName !== $p['sender'])
                 || $mailer->Subject !== $p['subject'] || $mailer->Body !== $mail->text || $mailer->AltBody !== ''
                 || $mailer->ContentType !== 'text/plain' || strcasecmp($mailer->CharSet, 'UTF-8') !== 0) {
                 $blocked = true;
@@ -264,19 +261,37 @@ final class WordPressMail
         foreach (['FromName','Body','ContentType','AltBody','Encoding','MessageID','MessageDate'] as $field) {
             $prior[$field] = $target->$field;
         }
+        // A logger can observe wp_mail arguments. Stop altered arguments before WordPress parses them.
+        $preflight = static function ($result, $args) use ($target, $to, $p, $mail, $headers, $scope, &$blocked) {
+            if ($result !== null) { return $result; }
+            $stack = $scope;
+            $stack[count($stack) - 1] = 'pre_wp_mail';
+            // A nested notification has no approval to use this mailer. Its outcome is independent.
+            if ($GLOBALS['wp_current_filter'] !== $stack) { return false; }
+            if (($GLOBALS['phpmailer'] ?? null) !== $target
+                || ($args['to'] ?? null) !== [$to] || ($args['subject'] ?? null) !== $p['subject']
+                || ($args['message'] ?? null) !== $mail->text || ($args['headers'] ?? null) !== $headers
+                || !empty($args['attachments']) || !empty($args['embeds'])) {
+                $blocked = true;
+                return false;
+            }
+            return null;
+        };
+        if ($trial) { add_filter('pre_wp_mail', $preflight, PHP_INT_MAX, 2); }
         add_action('phpmailer_init', $configure, PHP_INT_MAX);
         try {
             if (hrtime(true) >= $deadline) { return self::BLOCKED; }
             // Give WordPress the plain alternative first. Its default HTML filter
             // would replace emoji with external images before our MIME check.
             $ok = $handoff([$to], $p['subject'], $mail->text, $headers);
-            if ($blocked) { return self::BLOCKED; }
+            if ($blocked) { return $trial && $target->accepted ? self::UNCERTAIN : self::BLOCKED; }
             if (!$route || $ok !== true || hrtime(true) >= $deadline) { return self::UNCERTAIN; }
             return ['status'=>$trial ? 'accepted' : 'captured', 'profile'=>['hooks'=>$hooks, 'mailer'=>$route]];
         } catch (\Throwable) {
-            return $blocked ? self::BLOCKED : self::UNCERTAIN;
+            return $blocked && (!$trial || !$target->accepted) ? self::BLOCKED : self::UNCERTAIN;
         } finally {
             remove_action('phpmailer_init', $configure, PHP_INT_MAX);
+            if ($trial) { remove_filter('pre_wp_mail', $preflight, PHP_INT_MAX); }
             $phpmailer = $target;
             foreach ($prior as $field=>$value) { $target->$field = $value; }
         }
