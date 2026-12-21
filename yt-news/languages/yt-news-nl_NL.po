@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.81\n"
+"Project-Id-Version: YT News 0.1.0-alpha.82\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-21 00:00+0000\n"
@@ -497,8 +497,8 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.81 — M04 email delivery tests"
-msgstr "Ontwikkelversie 0.1.0-alpha.81 — M04 tests voor e-mailbezorging"
+msgid "Development build 0.1.0-alpha.82 — M04 email delivery tests"
+msgstr "Ontwikkelversie 0.1.0-alpha.82 — M04 tests voor e-mailbezorging"
 
 #: includes/class-admin.php:148
 msgid "Campaigns and confirmations cannot send email. In Settings, an administrator can review and send one test email using the saved method."
@@ -2488,10 +2488,6 @@ msgstr "Bewerken met YOOtheme"
 msgid "Create and open draft"
 msgstr "Concept maken en openen"
 
-#: includes/class-newsletter-admin.php:57
-msgid "Private drafts only. Nothing here is published or emailed."
-msgstr "Alleen privéconcepten. Er wordt niets gepubliceerd of gemaild."
-
 #: includes/class-newsletter-admin.php:60
 msgid "Editing requires an initialized YT News installation with delivery locked, HTTPS and the active YOOtheme Pro builder (5.0.59 or later). Existing drafts are preserved."
 msgstr "Bewerken vereist een geïnitialiseerde YT News-installatie met geblokkeerde verzending, HTTPS en de actieve YOOtheme Pro-builder (5.0.59 of hoger). Bestaande concepten blijven bewaard."
@@ -2779,10 +2775,6 @@ msgstr "Antwoord aan"
 #: includes/class-newsletter-preview.php:193
 msgid "Preview unavailable"
 msgstr "Voorbeeld niet beschikbaar"
-
-#: includes/class-newsletter-preview.php:199
-msgid "Only saved changes appear here. Links are disabled in the preview. No email is sent."
-msgstr "Je ziet alleen opgeslagen wijzigingen. De links in het voorbeeld zijn uitgeschakeld. Er wordt geen e-mail verzonden."
 
 #: includes/class-newsletter-preview.php:200
 msgid "Preview format"
@@ -5501,8 +5493,8 @@ msgid "All subscribers"
 msgstr "Alle abonnees"
 
 #: includes/class-admin-tabs.php:95
-msgid "Alpha 81"
-msgstr "Alfa 81"
+msgid "Alpha 82"
+msgstr "Alfa 82"
 
 #: includes/class-admin.php:120
 msgid "Audience storage is not ready or permission is denied. Check the Dashboard."
@@ -5548,10 +5540,6 @@ msgstr "Conceptnieuwsbrieven"
 msgid "Offline checks and sample downloads"
 msgstr "Offline controles en voorbeeldbestanden"
 
-#: includes/class-admin.php:161
-msgid "Only the built-in sample can be emailed. Newsletters and subscription confirmations stay in test mode."
-msgstr "Je kunt alleen de ingebouwde voorbeeldmail verzenden. Nieuwsbrieven en inschrijfbevestigingen blijven in de testmodus."
-
 #: includes/class-diagnostics-admin.php:150
 #: includes/class-privacy-admin.php:141
 msgid "Open Reports"
@@ -5573,10 +5561,6 @@ msgstr "Bewaartermijnen"
 #: includes/class-admin.php:152
 msgid "Review the installation before creating a newsletter."
 msgstr "Controleer de installatie voordat je een nieuwsbrief maakt."
-
-#: includes/class-wordpress-trial.php:140
-msgid "This sends the built-in garden sample to one mailbox. To preview your own draft, open Newsletters."
-msgstr "Hiermee stuur je de voorbeeldmail over tuinieren naar één adres. Open Nieuwsbrieven om je eigen concept te bekijken."
 
 #: includes/class-admin-tabs.php:81 includes/class-admin.php:31
 msgid "Tools"
@@ -5714,10 +5698,6 @@ msgstr "Kies E-mailinstellingen opslaan. Zo maak je een nieuwe versie. Bestaande
 #: includes/class-help-topics.php:266
 msgid "Choose WordPress mail or Dedicated SMTP, then Create private campaign draft. This stores a copy for a rehearsal. No email is sent."
 msgstr "Kies WordPress-mail of Eigen SMTP-server en daarna Privéconceptcampagne aanmaken. Hiermee bewaar je een kopie voor een testcampagne. Er wordt geen e-mail verzonden."
-
-#: includes/class-help-admin.php:95
-msgid "Choose a question for step-by-step instructions. Only the built-in sample can be emailed in this version."
-msgstr "Kies een vraag voor uitleg in stappen. In deze versie kun je alleen de ingebouwde voorbeeldmail versturen."
 
 #: includes/class-help-topics.php:156
 msgid "Choose this only if YT News needs a separate mail account. For an existing WordPress SMTP plugin, use WordPress mail."
@@ -5880,10 +5860,6 @@ msgstr "Hoe laat ik testcampagnes automatisch verwerken?"
 msgid "How do I run, pause or stop a rehearsal?"
 msgstr "Hoe start, pauzeer of stop ik een testcampagne?"
 
-#: includes/class-help-topics.php:123
-msgid "How do I send one real test email?"
-msgstr "Hoe verzend ik één echte testmail?"
-
 #: includes/class-help-topics.php:27
 msgid "How do I set up a new installation?"
 msgstr "Hoe stel ik een nieuwe installatie in?"
@@ -5915,10 +5891,6 @@ msgstr "Hoe stel ik de toestemmingstekst voor een lijst op?"
 #: includes/class-help-topics.php:32
 msgid "If a check fails, open Tools → Diagnostics and review the warning before trying again."
 msgstr "Mislukt een controle? Bekijk dan eerst de waarschuwing bij Gereedschap → Diagnose."
-
-#: includes/class-help-topics.php:137
-msgid "If a form expired or the settings changed, reopen Settings and review a fresh test. The form lasts 15 minutes. The shared limit is 5 tests per minute and 50 per hour."
-msgstr "Is het formulier verlopen of zijn de instellingen gewijzigd? Open Instellingen opnieuw en controleer een nieuwe test. Het formulier is 15 minuten geldig. De gedeelde limiet is 5 tests per minuut en 50 per uur."
 
 #: includes/class-help-topics.php:349
 msgid "If no suitable page is selected, visitor pages link to the site homepage."
@@ -6023,10 +5995,6 @@ msgstr "Eén vraag gevonden"
 #: includes/class-help-topics.php:256
 msgid "Only after checking these consequences, tick the permanent removal box and choose Permanently erase test data. This cannot be undone."
 msgstr "Controleer eerst de gevolgen. Vink daarna de bevestiging voor definitieve verwijdering aan en kies Testgegevens definitief wissen. Dit is onomkeerbaar."
-
-#: includes/class-help-topics.php:104
-msgid "Only the built-in garden sample can be sent from Settings. To see your own newsletter in a mail app, use a private .eml file."
-msgstr "Vanuit Instellingen kun je alleen de voorbeeldmail over tuinieren verzenden. Met een privébestand in .eml-formaat kun je je eigen nieuwsbrief in een mailprogramma bekijken."
 
 #: includes/class-help-admin.php:112
 #, php-format
@@ -6280,3 +6248,75 @@ msgstr "Kies binnen 30 minuten Import van nieuwe, ongeverifieerde abonnees beves
 #: includes/class-help-topics.php:50
 msgid "YT News shows the tabs your WordPress account can use. If you have only one option in a section, it opens directly without a second row of tabs."
 msgstr "YT News toont de tabbladen waarvoor je WordPress-account toegang heeft. Als er maar één onderdeel beschikbaar is, opent het direct zonder tweede rij tabbladen."
+
+#: includes/class-admin.php:162
+msgid "Administrators can send a test of a saved draft to one mailbox. Campaigns and subscription confirmations remain offline."
+msgstr "Beheerders kunnen een testmail van een opgeslagen concept naar één adres sturen. Campagnes en inschrijfbevestigingen blijven offline."
+
+#: includes/class-wordpress-trial.php:224
+msgid "Article links work and your mail app may load images. Unsubscribe links are inactive."
+msgstr "De links naar artikelen werken en je mailprogramma kan afbeeldingen laden. De afmeldlinks zijn inactief."
+
+#: includes/class-help-topics.php:105
+msgid "Check the saved subject and delivery method. Use an authorized sender and one inbox you control. The sender also receives replies and appears in the footer of this test only."
+msgstr "Controleer het opgeslagen onderwerp en de verzendmethode. Gebruik een toegestane afzender en één postvak dat je zelf beheert. Alleen in deze testmail staat het afzenderadres ook in de voettekst en komen antwoorden bij die afzender terecht."
+
+#: includes/class-help-topics.php:106
+msgid "Choose Review test email. Check the recipient, revision, sender and text. To send one copy, tick the approval box and choose Send one test email."
+msgstr "Kies Testmail controleren. Controleer de ontvanger, de revisie, de afzender en de tekst. Wil je één exemplaar versturen? Vink dan het vakje aan en kies Eén testmail verzenden."
+
+#: includes/class-help-admin.php:97
+msgid "Choose a question for step-by-step instructions. Campaigns and subscription confirmations remain offline."
+msgstr "Kies een vraag voor uitleg in stappen. Campagnes en inschrijfbevestigingen blijven offline."
+
+#: includes/class-wordpress-trial.php:153
+msgid "Email delivery settings"
+msgstr "Instellingen voor e-mailverzending"
+
+#: includes/class-help-topics.php:113
+msgid "How do I open my newsletter in a mail app without sending it?"
+msgstr "Hoe open ik mijn nieuwsbrief in een mailprogramma zonder hem te versturen?"
+
+#: includes/class-help-topics.php:133
+msgid "How do I test delivery with the garden sample?"
+msgstr "Hoe test ik de verzending met de voorbeeldmail over tuinieren?"
+
+#: includes/class-help-topics.php:147
+msgid "If the form expired or the settings changed, reopen the draft preview or Settings and review a fresh test. The form lasts 15 minutes. The shared limit is 5 tests per minute and 50 per hour."
+msgstr "Is het formulier verlopen of zijn de instellingen gewijzigd? Open het e-mailvoorbeeld of Instellingen opnieuw en controleer een nieuwe test. Het formulier is 15 minuten geldig. De gedeelde limiet is 5 tests per minuut en 50 per uur."
+
+#: includes/class-help-topics.php:107
+msgid "Look for [YT News test] in your inbox or spam folder. If you change the draft, its images or the mail settings, open the preview again and review the new version."
+msgstr "Zoek naar [YT News test] in je inbox of spammap. Heb je het concept, de afbeeldingen of de mailinstellingen gewijzigd? Open het e-mailvoorbeeld opnieuw en controleer de nieuwe versie."
+
+#: includes/class-help-topics.php:104
+msgid "Save your changes in YOOtheme. In Newsletters → Drafts, choose Preview email for your newsletter and expand Send a test of this draft."
+msgstr "Sla je wijzigingen op in YOOtheme. Kies bij Nieuwsbrieven → Concepten voor E-mailvoorbeeld bij je nieuwsbrief. Klap Testmail van dit concept versturen uit."
+
+#: includes/class-wordpress-trial.php:143
+msgid "Send a test of this draft"
+msgstr "Testmail van dit concept versturen"
+
+#: includes/class-delivery-settings.php:226
+msgid "The draft is no longer available. Choose a saved newsletter to start a new review."
+msgstr "Het concept is niet meer beschikbaar. Kies een opgeslagen nieuwsbrief om opnieuw te beginnen."
+
+#: includes/class-newsletter-admin.php:68
+msgid "These drafts are private. Choose Preview email to check a saved newsletter or send a one-time test as an administrator."
+msgstr "Deze concepten zijn privé. Kies E-mailvoorbeeld om een opgeslagen nieuwsbrief te controleren. Als beheerder kun je daar ook een eenmalige testmail versturen."
+
+#: includes/class-newsletter-preview.php:200
+msgid "This preview shows your last save. Links are inactive here. Opening the preview sends nothing."
+msgstr "Je ziet hier de laatst opgeslagen versie. De links in het voorbeeld zijn inactief. Als je het voorbeeld opent, wordt er niets verstuurd."
+
+#: includes/class-delivery-settings.php:256
+msgid "This test expired or the draft, images or mail settings changed. Check the latest preview and start a new review."
+msgstr "De test is verlopen of het concept, de afbeeldingen of de mailinstellingen zijn gewijzigd. Controleer de nieuwste versie in het e-mailvoorbeeld en start de controle opnieuw."
+
+#: includes/class-wordpress-trial.php:148
+msgid "This test uses the garden sample. To test your own newsletter, open Preview email in Drafts."
+msgstr "Deze test gebruikt de voorbeeldmail over tuinieren. Wil je je eigen nieuwsbrief testen? Open dan E-mailvoorbeeld bij Concepten."
+
+#: includes/class-wordpress-trial.php:144
+msgid "Use one inbox you control. The sender receives replies and appears in the footer of this test only. Your draft stays unchanged."
+msgstr "Gebruik één postvak dat je zelf beheert. In deze testmail staat de afzender ook in de voettekst en ontvangt deze de antwoorden. Je concept blijft ongewijzigd."

@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and campaign rehearsals.
 
-**0.1.0-alpha.81** adds [Help](docs/M04-alpha.81-help.md) to the [administration tabs](docs/M04-alpha.80-tabs.md). Browse step-by-step guides in English or Dutch, search on this page and open the relevant screen. The topics and links follow your permissions.
+**0.1.0-alpha.82** lets an administrator [send one test of a saved draft](docs/M04-alpha.82-draft-test.md). The [Help tab](docs/M04-alpha.81-help.md) has English and Dutch instructions for both the inbox test and offline preview.
 
 | Tab | What you can do |
 | --- | --- |
@@ -19,11 +19,13 @@ On a new installation open **Tools → Maintenance → Installation details**. O
 
 ## Preview a newsletter or check delivery
 
-Open **Newsletters → Drafts → Preview email** to inspect saved content. The private download includes HTML and plain text. Only the built-in garden sample can be sent to a mailbox. Campaigns and subscription confirmations remain offline. Use fictional subscribers and addresses ending in `.invalid` for local tests.
+Save your changes in YOOtheme. Open **Newsletters → Drafts → Preview email → Send a test of this draft**. Enter one address you control, choose **Review test email** and check the revision, subject, sender, method and plain text. To proceed, select the approval box and choose **Send one test email**. The temporary sender also handles replies and appears in the footer. The saved draft stays unchanged.
+
+For an offline check, **Test in a mail app (.eml)** downloads HTML and plain text in one private file. Campaigns and subscription confirmations remain offline. Use fictional subscribers and addresses ending in `.invalid` for local tests.
 
 In **YT News → Settings → Email delivery**, keep **WordPress mail** selected to use your existing mail setup. Leave SMTP and logging plugins enabled. A compatible SMTP plugin can configure the standard WordPress mailer without a second copy of its login. Choose **Dedicated SMTP** only for an independent connection.
 
-Expand the one-time test, enter a sender and one mailbox you control, then choose **Review test email**. Check the effective sender, delivery method and recipient. The approval checkbox and **Send one test email** are required for an attempt. A site mail logger may store the recipient and message. See [plugin compatibility and verification](docs/M04-alpha.79-mail-plugins.md) for the tested combinations and limits.
+For a separate test of the garden sample, expand the one-time test in Settings, enter a sender and one mailbox you control, then choose **Review test email**. Check the effective sender, delivery method and recipient. The approval checkbox and **Send one test email** are required for an attempt. A site mail logger may store the recipient and message. See [plugin compatibility and verification](docs/M04-alpha.79-mail-plugins.md) for the tested combinations and limits.
 
 With WordPress mail selected in **YT News → Settings → Email delivery**, expand **Offline checks and sample downloads** and find **Preview a WordPress email**. Enter a sender name, sender email and one recipient, then choose **Download preview (.eml)**. This [private sample](docs/M04-alpha.76-wordpress-preview.md) accepts your own addresses for the file only. The sender email also appears as the reply and contact address. Reload Settings to change the details after a download.
 

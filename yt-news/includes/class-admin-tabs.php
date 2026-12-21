@@ -58,7 +58,7 @@ final class AdminTabs
             if (in_array($plugin_page, $allowed, true)) { $active = $group; }
         }
         if (!$active) { return; }
-        wp_enqueue_style('yt-news-tabs', plugins_url('assets/admin-tabs.css', dirname(__DIR__) . '/yt-news.php'), [], '0.1.0-alpha.81');
+        wp_enqueue_style('yt-news-tabs', plugins_url('assets/admin-tabs.css', dirname(__DIR__) . '/yt-news.php'), [], '0.1.0-alpha.82');
         if ($plugin_page === 'yt-news-help') { HelpAdmin::prepare($available); }
         add_action($hook, static function () use ($groups, $active, $plugin_page): void {
             self::render($groups, $active, $plugin_page);
@@ -95,7 +95,7 @@ final class AdminTabs
             'yt-news-local-consent' => __('Local Consent', 'yt-news'),
         ];
         echo '<div class="ytn-header"><div class="ytn-brand"><span class="dashicons dashicons-email-alt" aria-hidden="true"></span>'
-            . esc_html__('YT News', 'yt-news') . '<small>' . esc_html__('Alpha 81', 'yt-news') . '</small></div>';
+            . esc_html__('YT News', 'yt-news') . '<small>' . esc_html__('Alpha 82', 'yt-news') . '</small></div>';
         echo '<nav class="ytn-tabs' . (count($groups) === count(self::GROUPS) ? ' ytn-full' : '') . '" aria-label="' . esc_attr__('YT News', 'yt-news') . '">';
         foreach ($groups as $group => $pages) {
             self::link($pages[0], $labels[$group], $group === $active);

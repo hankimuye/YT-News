@@ -104,6 +104,15 @@ final class DeliverySettings
         }
         $settings = self::current();
         $result = WordPressTrial::handle($settings);
+        if (isset($_POST['draft'])) {
+            // The handler validates a positive ID. Never copy addresses or form values into a return URL.
+            $id = (int)$_POST['draft'];
+            $missing = $result === 'test_stale' && !NewsletterDrafts::find($id);
+            set_transient(self::noticeKey(), [$result, $settings['revision'], $missing ? 'missing' : $id], 60);
+            $url = add_query_arg('delivery_result', $result, $missing ? NewsletterAdmin::url() : NewsletterPreview::url($id));
+            wp_safe_redirect($url . '#yt-news-delivery-result', 303);
+            exit;
+        }
         set_transient(self::noticeKey(), [$result, $settings['revision']], 60);
         self::finish($result);
     }
@@ -208,16 +217,30 @@ final class DeliverySettings
         wp_nonce_field(self::nonce($operation, $revision), '_wpnonce', false);
     }
 
-    public static function panel(): void
+    public static function missingDraftNotice(): void
+    {
+        if (($_GET['delivery_result'] ?? '') !== 'test_stale' || !self::allowed() || !Access::can(Access::TEST)
+            || get_transient(self::noticeKey()) !== ['test_stale', self::current()['revision'], 'missing']) { return; }
+        delete_transient(self::noticeKey());
+        echo '<div id="yt-news-delivery-result" class="notice notice-warning inline"><p>'
+            . esc_html__('The draft is no longer available. Choose a saved newsletter to start a new review.', 'yt-news')
+            . '</p></div>';
+    }
+
+    public static function draftTrial(int $id, ?EmailArtifact $mail): void
     {
         global $wpdb;
-        if (!self::allowed()) { return; }
-        echo '<section id="yt-news-delivery-settings" style="max-width:760px;background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin-top:16px">'
-            . '<h2 style="margin-top:0">' . esc_html__('Email delivery', 'yt-news') . '</h2>';
-        if (!RestoreGuard::open($wpdb)) {
-            echo '<p>' . esc_html__('Delivery settings are locked during a restore hold.', 'yt-news') . '</p></section>';
-            return;
-        }
+        if (!self::allowed() || !Access::can(Access::TEST) || !in_array('administrator', wp_get_current_user()->roles, true)
+            || !RestoreGuard::open($wpdb)) { return; }
+        $current = self::current();
+        self::notice($current, $id);
+        if ($mail) { WordPressTrial::form($current, $mail); }
+    }
+
+    private static function notice(array $current, int $draft = 0): void
+    {
+        $result = $_GET['delivery_result'] ?? '';
+        if (!is_string($result) || $result === '' || ($draft && !str_starts_with($result, 'test_'))) { return; }
         $notices = [
             'test_accepted'=>__('The selected mail service accepted one test email. Check the recipient’s inbox and spam folder to confirm delivery.', 'yt-news'),
             'test_trial_address'=>__('Enter a sender name and two valid email addresses. The preview placeholders cannot receive email.', 'yt-news'),
@@ -229,7 +252,9 @@ final class DeliverySettings
             'test_wordpress'=>__('WordPress mail prepared the HTML and plain text locally. No email was sent.', 'yt-news'),
             'test_smtp'=>__('SMTP login unlocked and both message formats prepared locally. No email was sent. The server login was not tested.', 'yt-news'),
             'test_limit'=>__('The shared test limit has been reached. Wait before trying again.', 'yt-news'),
-            'test_stale'=>__('This test form expired or the saved settings changed. Check the settings and run a new test.', 'yt-news'),
+            'test_stale'=>$draft
+                ? __('This test expired or the draft, images or mail settings changed. Check the latest preview and start a new review.', 'yt-news')
+                : __('This test form expired or the saved settings changed. Check the settings and run a new test.', 'yt-news'),
             'test_failed'=>__('The local test could not finish. Check the saved method and test storage.', 'yt-news'),
             'test_uncertain'=>__('The test result is uncertain. YT News will not repeat this request.', 'yt-news'),
             'test_address'=>__('Enter one fictional email address ending in @example.invalid.', 'yt-news'),
@@ -240,20 +265,33 @@ final class DeliverySettings
             'stale'=>__('Settings changed in another window. Review the current values and try again.', 'yt-news'),
             'unavailable'=>__('Settings could not be saved. Check the SMTP key and site storage.', 'yt-news'),
         ];
-        $result = $_GET['delivery_result'] ?? '';
-        $current = self::current();
-        if (is_string($result) && str_starts_with($result, 'test_')) {
-            if (get_transient(self::noticeKey()) === [$result, $current['revision']] && Access::can(Access::TEST)) {
+        if (str_starts_with($result, 'test_')) {
+            $expected = [$result, $current['revision']];
+            if ($draft) { $expected[] = $draft; }
+            if (get_transient(self::noticeKey()) === $expected && Access::can(Access::TEST)) {
                 delete_transient(self::noticeKey());
             } else {
                 $result = '';
             }
         }
-        if (is_string($result) && isset($notices[$result])) {
+        if (isset($notices[$result])) {
             $type = in_array($result, ['saved','removed','rotated','test_wordpress','test_smtp','test_accepted'], true) ? 'success' : 'error';
             echo '<div id="yt-news-delivery-result" class="notice notice-' . $type . ' inline"><p>' . esc_html($notices[$result]) . '</p></div>';
         }
+    }
 
+    public static function panel(): void
+    {
+        global $wpdb;
+        if (!self::allowed()) { return; }
+        echo '<section id="yt-news-delivery-settings" style="max-width:760px;background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin-top:16px">'
+            . '<h2 style="margin-top:0">' . esc_html__('Email delivery', 'yt-news') . '</h2>';
+        if (!RestoreGuard::open($wpdb)) {
+            echo '<p>' . esc_html__('Delivery settings are locked during a restore hold.', 'yt-news') . '</p></section>';
+            return;
+        }
+        $current = self::current();
+        self::notice($current);
         $profile = $current['smtp'];
         $state = SmtpCredentials::state($profile);
         $available = SmtpCredentials::available();

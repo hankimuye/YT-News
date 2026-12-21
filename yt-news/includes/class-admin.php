@@ -159,7 +159,7 @@ final class Admin
         } else {
             RestoreAdmin::warning();
         }
-        echo '<p>' . esc_html__('Only the built-in sample can be emailed. Newsletters and subscription confirmations stay in test mode.', 'yt-news') . '</p>';
+        echo '<p>' . esc_html__('Administrators can send a test of a saved draft to one mailbox. Campaigns and subscription confirmations remain offline.', 'yt-news') . '</p>';
         $metrics = [];
         if ($ready && Access::can(Access::NEWSLETTERS)) {
             $metrics[] = ['yt-news-newsletters', __('Newsletter drafts', 'yt-news'), NewsletterDrafts::count()];

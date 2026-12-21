@@ -98,7 +98,15 @@ if ($case === 'legacy') {
 if (in_array($case, ['legacy','host_changed','port_changed','invalid_host'], true) && SmtpMail::path($profile)) {
     exit(116);
 }
-$mail = NewsletterRenderer::sample('Renée de Wit', 'garden+news@example.org', true);
+if (!empty($args['draft'])) {
+    $record = ['id'=>22, 'revision'=>3, 'theme'=>'5.0.59', 'layout'=>YTNews\NewsletterLayout::starter('5.0.59'),
+        'profile'=>YTNews\NewsletterProfile::defaults('Winter reading list')];
+    $record['layout']->children[0]->children[0]->children[0]->children[0]->props->content = 'After the snow';
+    $preview = NewsletterRenderer::render($record, [])['artifact'];
+    $mail = NewsletterRenderer::draftTrial($record, $preview, 'Renée de Wit', 'garden+news@example.org');
+} else {
+    $mail = NewsletterRenderer::sample('Renée de Wit', 'garden+news@example.org', true);
+}
 // Only this CLI transport fixture constructs a reviewed trial. WordPress tests exercise both signed POSTs.
 $class = new ReflectionClass(WordPressTrial::class);
 $trial = $class->newInstanceWithoutConstructor();

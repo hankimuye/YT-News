@@ -96,12 +96,22 @@ final class HelpTopics
                     __('Use Download HTML or Download plain text to keep a private copy. The unsubscribe links are inactive. Reopen the preview after editing.', 'yt-news'),
                 ],
             ],
-            'newsletter-eml' => [
+            'send-draft' => [
                 'group' => 'newsletters',
                 'page' => 'yt-news-newsletters',
                 'title' => __('Can I send my own draft to my inbox?', 'yt-news'),
                 'steps' => [
-                    __('Only the built-in garden sample can be sent from Settings. To see your own newsletter in a mail app, use a private .eml file.', 'yt-news'),
+                    __('Save your changes in YOOtheme. In Newsletters → Drafts, choose Preview email for your newsletter and expand Send a test of this draft.', 'yt-news'),
+                    __('Check the saved subject and delivery method. Use an authorized sender and one inbox you control. The sender also receives replies and appears in the footer of this test only.', 'yt-news'),
+                    __('Choose Review test email. Check the recipient, revision, sender and text. To send one copy, tick the approval box and choose Send one test email.', 'yt-news'),
+                    __('Look for [YT News test] in your inbox or spam folder. If you change the draft, its images or the mail settings, open the preview again and review the new version.', 'yt-news'),
+                ],
+            ],
+            'newsletter-eml' => [
+                'group' => 'newsletters',
+                'page' => 'yt-news-newsletters',
+                'title' => __('How do I open my newsletter in a mail app without sending it?', 'yt-news'),
+                'steps' => [
                     __('In Drafts, open Preview email → Test in a mail app (.eml). Keep the suggested fictional recipient.', 'yt-news'),
                     __('Choose Download test email (.eml) and open the file in a compatible mail app. It contains both HTML and plain text. Nothing is sent.', 'yt-news'),
                     __('Keep the file private. The app may load images and the article links work. The unsubscribe links are inactive.', 'yt-news'),
@@ -120,7 +130,7 @@ final class HelpTopics
             'send-sample' => [
                 'group' => 'delivery',
                 'page' => 'yt-news-settings',
-                'title' => __('How do I send one real test email?', 'yt-news'),
+                'title' => __('How do I test delivery with the garden sample?', 'yt-news'),
                 'steps' => [
                     __('In Settings → Email delivery, save the delivery method. Open the one-time WordPress or SMTP email test. It sends the garden sample to one mailbox.', 'yt-news'),
                     __('Use an authorized sender and a real inbox you control. Choose Review test email. The review itself sends nothing.', 'yt-news'),
@@ -134,7 +144,7 @@ final class HelpTopics
                 'title' => __('Why is the email test blocked or missing from my inbox?', 'yt-news'),
                 'steps' => [
                     __('Open the one-time test and read Mail check. Some plugins replace or queue mail before YT News can verify a single recipient. Keep your site’s normal mail setup in place.', 'yt-news'),
-                    __('If a form expired or the settings changed, reopen Settings and review a fresh test. The form lasts 15 minutes. The shared limit is 5 tests per minute and 50 per hour.', 'yt-news'),
+                    __('If the form expired or the settings changed, reopen the draft preview or Settings and review a fresh test. The form lasts 15 minutes. The shared limit is 5 tests per minute and 50 per hour.', 'yt-news'),
                     __('If the result is uncertain, check the inbox, spam folder and any mail log before starting another test. YT News does not automatically retry.', 'yt-news'),
                 ],
             ],

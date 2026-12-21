@@ -1,10 +1,10 @@
 === YT News ===
-Version: 0.1.0-alpha.81
+Version: 0.1.0-alpha.82
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Help and administration
+M04 · One-time testing of a saved newsletter
 For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
 Use fictional subscribers. Campaigns and subscription confirmations
 cannot send mail. The manual test below can send one real message.
@@ -16,7 +16,7 @@ on your permissions. Direct links to saved items continue to work.
 Dashboard shows draft, subscriber and active mailing list counts.
 Under Newsletters, use New newsletter to start in YOOtheme. Drafts
 opens your saved work. Preview email shows the saved version and can
-download a private .eml. Only the built-in sample can be sent by email.
+download a private .eml. Administrators can also send a one-time test.
 Campaigns contains the existing preparation and rehearsal controls.
 
 In Subscribers, open Consent & Import for CSV and consent notices or
@@ -30,6 +30,20 @@ Open Help for step-by-step guides. Choose a topic or search for a word
 such as CSV or SMTP, then expand a question. The link below the steps
 opens the relevant screen. Guides follow your account permissions.
 Search runs in your browser. You can also browse without JavaScript.
+
+== Test your own newsletter ==
+Save in YOOtheme and open Newsletters > Drafts > Preview email.
+Expand Send a test of this draft. Check the sender and delivery method,
+enter one address you control, then choose Review test email.
+Check the revision, subject, plain text, recipient and sender. Cancel
+returns to the same draft. To send a real test, select the approval
+checkbox and choose Send one test email.
+
+The subject starts with [YT News test]. This copy uses the reviewed
+sender as both the reply address and footer contact. The saved draft
+keeps its original settings. Article links work, remote images can load
+and unsubscribe links are inactive. A mail logging plugin may save a copy.
+After an edit or a changed image, reopen the preview for a fresh review.
 
 == One-time email test ==
 In YT News > Settings > Email delivery, choose WordPress mail for
@@ -52,7 +66,8 @@ YT News never disables a plugin to deliver the sample.
 Choose Dedicated SMTP only for a separate, authorized connection.
 See Delivery settings below. Save your choice before opening a test.
 
-Expand the one-time test, verify the displayed delivery method and
+To test the garden sample in Settings, expand the one-time test,
+verify the displayed delivery method and
 enter an authorized sender and one mailbox you control. Choose Review
 test email. Check the site, method, sender, recipient and message.
 Only tick the approval box and choose Send one test email if you want

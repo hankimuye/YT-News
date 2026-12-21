@@ -64,7 +64,8 @@ final class NewsletterAdmin
         $available = $version !== '' && $ready;
         echo '<div class="wrap"><h1>' . esc_html__('Newsletters', 'yt-news') . '</h1>';
         RecordNameAdmin::notice('newsletter');
-        echo '<p>' . esc_html__('Private drafts only. Nothing here is published or emailed.', 'yt-news') . '</p>';
+        DeliverySettings::missingDraftNotice();
+        echo '<p>' . esc_html__('These drafts are private. Choose Preview email to check a saved newsletter or send a one-time test as an administrator.', 'yt-news') . '</p>';
         if (!$available) {
             echo '<div class="notice notice-warning inline"><p>'
                 . esc_html__('Editing requires an initialized YT News installation with delivery locked, HTTPS and the active YOOtheme Pro builder (5.0.59 or later). Existing drafts are preserved.', 'yt-news')

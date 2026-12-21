@@ -167,7 +167,7 @@ final class WordPressMail
             return 'test_failed';
         }
         if (!$plugin && (has_filter('phpmailer_init') || has_filter('wp_mail_from') || has_filter('wp_mail_from_name'))) {
-            // Recheck the approved route before wp_mail can expose the sample to an observer.
+            // Recheck the approved route before wp_mail can expose the test message to an observer.
             $p = $trial->mail->profile;
             $review = WordPressTrialMailer::inspect($p['sender'], $p['from'], $problem);
             if (!$review || self::nativePath() !== $trial->path || !hash_equals($trial->transport, $review['transport'])

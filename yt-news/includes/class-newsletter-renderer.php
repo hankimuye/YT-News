@@ -48,13 +48,13 @@ final class NewsletterRenderer
         return self::compose($record, $images, null);
     }
 
-    /** Only the built-in Settings sample can use a temporary sender address. */
+    /** The Settings sample is independent of every saved newsletter. */
     public static function sample(?string $sender = null, ?string $from = null, bool $trial = false): ?EmailArtifact
     {
         if (($sender === null) !== ($from === null)
             || ($from !== null && !NewsletterProfile::previewAddress($from))) { return null; }
         $subject = __('This week in the garden', 'yt-news');
-        $profile = NewsletterProfile::defaults($trial ? '[YT News test] ' . $subject : $subject, get_locale());
+        $profile = NewsletterProfile::defaults($subject, get_locale());
         if ($sender !== null) { $profile['sender'] = $sender; }
         return self::compose([
             'id'=>1, 'revision'=>1, 'theme'=>'5.0.59', 'layout'=>NewsletterLayout::sample('5.0.59'),
@@ -62,7 +62,16 @@ final class NewsletterRenderer
         ], [], $from, $trial)['artifact'];
     }
 
-    private static function compose(array $record, array $images, ?string $sampleAddress, bool $trial = false): array
+    /** Use the approved envelope for this copy only. Never write a real address to the draft. */
+    public static function draftTrial(array $record, EmailArtifact $preview, string $sender, string $from): ?EmailArtifact
+    {
+        if ($record['id'] !== $preview->draft || $record['revision'] !== $preview->revision
+            || !NewsletterProfile::senderName($sender) || !NewsletterProfile::previewAddress($from)) { return null; }
+        $record['profile']['sender'] = $sender;
+        return self::compose($record, $preview->images, $from, true)['artifact'];
+    }
+
+    private static function compose(array $record, array $images, ?string $temporaryAddress, bool $trial = false): array
     {
         $p = $record['profile'] ?? null;
         $version = $record['theme'] ?? null;
@@ -75,9 +84,11 @@ final class NewsletterRenderer
         }
         $issue = NewsletterProfile::issue($p) ?: NewsletterLayout::issue($record['layout'] ?? null, $version);
         if ($issue !== '') { return self::failed($issue); }
-        if ($sampleAddress !== null) {
-            $p['from'] = $p['reply'] = $p['contact'] = $sampleAddress;
+        if ($temporaryAddress !== null) {
+            $p['from'] = $p['reply'] = $p['contact'] = $temporaryAddress;
         }
+        // Validate the entire saved subject before adding the mandatory test prefix.
+        if ($trial) { $p['subject'] = '[YT News test] ' . $p['subject']; }
         $sections = [];
         $index = 0;
         $remaining = NewsletterMedia::MAX_TOTAL;

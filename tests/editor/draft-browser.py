@@ -1,0 +1,112 @@
+"""Review and cancel a saved-draft test in offline WordPress with keyboard and touch."""
+import os
+from pathlib import Path
+from runpy import run_path
+import sys
+from urllib.parse import parse_qsl, urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+from harness import BASE, Site
+from navigation import intercept as asset
+from roundtrip import check
+
+HERE = Path(__file__).resolve().parent
+admin = run_path(str(HERE / 'admin-tabs.py'))
+trial = run_path(str(HERE / 'draft-trial.py'))
+
+
+def exercise(browser, site, draft, mobile):
+    label = 'Dutch mobile' if mobile else 'English desktop'
+    width = 390 if mobile else 1366
+    url = BASE + trial['NEWSLETTERS'] + '&preview=' + str(draft)
+    early = trial['FIXTURE'] + admin['EARLY'] + (admin['DUTCH'] if mobile else '')
+    posts = []
+
+    def intercept(route):
+        req = route.request
+        if req.method == 'GET' and req.url == url:
+            reply = site.request('admin', url, early=early, after=admin['SCREEN'])
+        elif req.method == 'POST' and req.url == BASE + '/wp-admin/admin-post.php':
+            fields = dict(parse_qsl(req.post_data or '', keep_blank_values=True))
+            posts.append(fields.get('step'))
+            # Reject any attempt to send. Only pass the review to the disposable CLI site.
+            assert posts == ['review'] and 'approve' not in fields
+            assert fields['action'] == 'yt_news_wordpress_trial' and fields['draft'] == str(draft)
+            assert all(fields[key] == value for key, value in trial['IDENTITY'].items())
+            reply = site.request('post', req.url, early=early, post=fields)
+            assert (site.work / 'trial.json').read_text() == '[]'
+        elif req.method == 'GET' and req.url.startswith(BASE + '/') and not urlsplit(req.url).path.endswith('.php'):
+            return asset(site, route)
+        else:
+            return route.abort()
+        assert reply.status == 200
+        headers = {key: reply.headers[key][-1].split(':', 1)[1].strip()
+                   for key in ('cache-control', 'content-security-policy', 'referrer-policy') if key in reply.headers}
+        return route.fulfill(content_type='text/html', headers=headers, body=reply.body)
+
+    def activate(control):
+        control.tap() if mobile else control.press('Enter')
+
+    def fits(container):
+        return container.evaluate("""(el, width) => {
+            const controls = [...el.querySelectorAll('summary, input:not([type=hidden]), button, a')];
+            return innerWidth === width && [el, ...controls].every(item => {
+                const r = item.getBoundingClientRect();
+                return r.left >= -1 && r.right <= innerWidth + 1 && r.width > 0 &&
+                    (!item.clientWidth || item.scrollWidth <= item.clientWidth + 1);
+            });
+        }""", width)
+
+    with browser.new_context(viewport={'width': width, 'height': 844}, is_mobile=mobile,
+                             has_touch=mobile, service_workers='block') as context:
+        context.route('**/*', intercept)
+        page = context.new_page()
+        page.set_default_timeout(12000)
+        page.goto(url)
+        panel = page.locator('#yt-news-wordpress-trial-panel')
+        summary = panel.locator('summary')
+        expect(summary).to_have_text('Testmail van dit concept versturen' if mobile else 'Send a test of this draft')
+        form = panel.locator('#yt-news-wordpress-trial')
+        expect(form).to_be_hidden()
+        activate(summary)
+        expect(form).to_be_visible()
+        check(fits(panel) and not posts, label + ' has an in-bounds test panel separate from the preview')
+        for key, value in trial['IDENTITY'].items():
+            form.locator('[name=' + key + ']').fill(value)
+        activate(form.get_by_role('button', name='Testmail controleren' if mobile else 'Review test email'))
+
+        main = page.locator('main')
+        approval = main.locator('#yt-news-wordpress-confirm [name=approve]')
+        expect(approval).to_be_visible()
+        expect(approval).not_to_be_checked()
+        expect(main).to_contain_text('[YT News test] ' + trial['SUBJECT'])
+        check(fits(main) and all(value in main.inner_text() for value in trial['IDENTITY'].values())
+              and approval.evaluate('el => el.required && el.validity.valueMissing'),
+              label + ' shows the marked subject, sender, recipient and unchecked approval within the viewport')
+        if os.environ.get('YTN_SHOTS'):
+            path = Path(os.environ['YTN_SHOTS'])
+            path.mkdir(exist_ok=True, parents=True)
+            page.screenshot(path=path / ('draft-mobile.png' if mobile else 'draft-desktop.png'), full_page=True)
+        activate(main.locator('details summary'))
+        check(trial['COPY'] in main.inner_text() and fits(main),
+              label + ' can read the saved plain text without horizontal scrolling')
+        activate(main.get_by_role('link', name='Annuleren' if mobile else 'Cancel'))
+        expect(page).to_have_url(url + '#yt-news-wordpress-trial-panel')
+        expect(summary).to_be_visible()
+        expect(page.locator('.yt-proof h2').first).to_have_text(trial['SUBJECT'])
+        check(posts == ['review'] and (site.work / 'trial.json').read_text() == '[]',
+              label + ' cancels back to this draft without submitting an approval or invoking mail')
+
+
+if __name__ == '__main__':
+    if not __debug__ or len(sys.argv) != 2 or os.getenv('YT_NEWS_DISPOSABLE') != 'yes':
+        raise SystemExit('python3 tests/editor/draft-browser.py CANDIDATE.zip')
+    with Site(plugin=sys.argv[1]) as site, sync_playwright() as pw:
+        draft, _, _ = trial['setup'](site)
+        browser = pw.chromium.launch(executable_path=os.getenv('YT_NEWS_CHROMIUM', '/usr/bin/chromium'))
+        try:
+            exercise(browser, site, draft, False)
+            exercise(browser, site, draft, True)
+        finally:
+            browser.close()

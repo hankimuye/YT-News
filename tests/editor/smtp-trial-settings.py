@@ -57,7 +57,7 @@ def exercise(site, zipfile):
     assert post(forms()[SETTINGS] | auth | dict(route='smtp',port='587')) == 'saved'
     replace_existing(site,zipfile)
     first = forms()
-    check(site.request(after=VERSION).body == '0.1.0-alpha.81' and FORM not in first and first[SETTINGS]['route']=='smtp',
+    check(site.request(after=VERSION).body == '0.1.0-alpha.82' and FORM not in first and first[SETTINGS]['route']=='smtp',
           'Upgrade preserves an offline SMTP login without granting it a real send')
     check(post(first[SETTINGS] | dict(host=HOST)) == 'invalid', 'A new host requires new credentials')
     check(post(first[SETTINGS] | auth | dict(host=' SMTP.Example.Org ')) == 'saved', 'A real hostname is normalized at save')
@@ -79,7 +79,25 @@ def exercise(site, zipfile):
     check(post(approval)=='test_trial_blocked' and read()=='lookup connect ',
           'One confirmed attempt reaches only the selected relay and stops on connection failure')
     check(post(approval)=='test_trial_blocked' and read()=='lookup connect ', 'A failed attempt is not repeated')
-    check(post(setting | dict(route='wordpress'))=='saved' and post(approval)=='test_stale' and read()=='lookup connect ',
+    saved = site.request(early=EARLY, after=r'''
+        global $wpdb;
+        if ((new \YTNews\Foundation($wpdb))->initialize() !== true) throw new RuntimeException('Setup failed');
+        $layout = \YTNews\NewsletterLayout::starter('5.0.59');
+        $draft = \YTNews\NewsletterDrafts::create('December issue', $layout, '5.0.59');
+        if (is_wp_error($draft)) throw new RuntimeException('Draft setup failed');
+        echo json_encode($draft['id']);
+    ''').json
+    page = site.request('admin', '/wp-admin/admin.php?page=yt-news-newsletters&preview=' + str(saved),
+                        early=EARLY, after=r'\YTNews\NewsletterAdmin::screen();')
+    fields = Document(page.body).forms[FORM] | dict(sender='Library', mailbox='reader@example.net',
+                                                   **{'from':'news@example.org'})
+    reviewed = post(fields)
+    check(reviewed['draft'] == str(saved) and reviewed['step'] == 'confirm' and read() == 'lookup connect ',
+          'The dedicated SMTP draft review uses the selected relay without connecting')
+    check(post(reviewed) == post(reviewed) == 'test_trial_blocked' and read() == 'lookup connect ' * 2,
+          'The approved draft makes one simulated connection with no WordPress fallback or repeat')
+    check(post(setting | dict(route='wordpress'))=='saved' and post(approval)=='test_stale'
+          and post(reviewed)=='test_stale' and read()=='lookup connect ' * 2,
           'Changing the saved method invalidates the previous approval')
 
 

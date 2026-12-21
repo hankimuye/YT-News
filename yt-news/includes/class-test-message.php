@@ -84,7 +84,7 @@ final class TestMessage
             && preg_match('/\A[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\z/', $request) === 1;
     }
 
-    /** Serialize only the built-in sample. Ordinary addresses never enter a mail adapter. */
+    /** Serialize the built-in sample for a private download without contacting a mail adapter. */
     public static function wordpressPreview(string $sender, string $from, string $to, string $id, int $issued): string
     {
         if (!self::validRequest($id, $issued) || !NewsletterProfile::previewAddress($to)) { return ''; }

@@ -1,4 +1,4 @@
-"""Install alpha.81 while an alpha.58 interruption still holds the site."""
+"""Install alpha.82 while an alpha.58 interruption still holds the site."""
 import sys
 
 from approval import cron_hooks, saved as decisions
@@ -30,7 +30,7 @@ def main():
               and held['pending'] == 21 and len(before) == 3, 'Record one attempt before replacement')
 
         replace_existing(site, sys.argv[1])
-        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.81'
+        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.82'
               and status(site, cid) == held and journal(site) == before,
               'Upgrade preserves the complete queue state, deadline and event history')
         tick(site, 119)

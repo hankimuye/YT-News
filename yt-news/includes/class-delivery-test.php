@@ -130,10 +130,19 @@ final class DeliveryTest
     }
 
     /** Commit before calling any mailer. A lost result leaves an irreversible uncertain receipt. */
-    public static function once(string $request, string $binding, \Closure $attempt): string
+    public static function once(string $request, string $binding, \Closure $attempt, ?EmailArtifact $preview = null): string
     {
-        $claim = self::transaction(static fn($db, $session) =>
-            RehearsalBudget::reserveTest($db, time(), $session, $request, $binding, 'test_uncertain'));
+        $claim = self::transaction(static function ($db, $session) use ($request, $binding, $preview) {
+            if ($preview) {
+                // Fence edits until the receipt commits. File bytes are checked outside this lock.
+                if (!Retirement::safe_table($db, $db->posts) || !Retirement::safe_table($db, $db->postmeta)) { return 503; }
+                $source = NewsletterDrafts::captureSource($preview->draft);
+                if (!$source || $source['revision'] !== $preview->revision) { return 409; }
+                $locked = NewsletterRenderer::render($source, $preview->images)['artifact'];
+                if (!$locked || !hash_equals($preview->digest, $locked->digest)) { return 409; }
+            }
+            return RehearsalBudget::reserveTest($db, time(), $session, $request, $binding, 'test_uncertain');
+        });
         if (is_string($claim)) { return $claim; }
         if ($claim !== 200) { return self::failure($claim); }
         try {

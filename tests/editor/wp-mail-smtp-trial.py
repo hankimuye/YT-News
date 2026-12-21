@@ -1,4 +1,4 @@
-"""One reviewed test with the official WP Mail SMTP Lite 4.11.0 ZIP and no external connections."""
+"""Reviewed sample and draft tests with WP Mail SMTP Lite 4.11.0 and no external connections."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -69,6 +69,9 @@ def submit(site, fields, fixture=FIXTURE):
         assert 'WP Mail SMTP' in reply.body and TO in reply.body and FROM in reply.body and NAME in reply.body
         return Document(reply.body).forms[CONFIRM]
     assert reply.status in (403, 303)
+    if reply.status == 303 and 'draft' in fields:
+        assert param(reply.location, 'page') == 'yt-news-newsletters'
+        assert param(reply.location, 'preview') == fields['draft']
     return 'denied' if reply.status == 403 else param(reply.location, 'delivery_result')
 
 
@@ -89,6 +92,43 @@ def inspect(call, approval):
           and all(part.get_content_charset() == 'utf-8' and not part.is_attachment()
                   and 'One-time test email.' in part.get_content() and TO not in part.get_content() for part in parts),
           'Both approved UTF-8 alternatives reach the SMTP recorder without attachments')
+    return msg
+
+
+def exercise_draft(site):
+    draft = site.request(early=FIXTURE, after=r"""
+        global $wpdb;
+        if ((new \YTNews\Foundation($wpdb))->initialize() !== true) throw new RuntimeException('Setup failed');
+        $layout = \YTNews\NewsletterLayout::starter('5.0.59');
+        $column = $layout->children[0]->children[0]->children[0];
+        $column->children[0]->props->content = 'Winter opening hours';
+        $column->children[1]->props->content = '<p>The reading room opens at ten.</p>';
+        $draft = \YTNews\NewsletterDrafts::create('December bulletin', $layout, '5.0.59');
+        if (is_wp_error($draft)) throw new RuntimeException('Draft setup failed');
+        echo json_encode($draft['id']);
+    """).json
+    url = '/wp-admin/admin.php?page=yt-news-newsletters&preview=' + str(draft)
+    page = site.request('admin', url, early=FIXTURE, after=r'\YTNews\NewsletterAdmin::screen();')
+    form = Document(page.body).forms[FORM] | {'mailbox': TO}
+    check(page.status == 200 and form['draft'] == str(draft) and form['draft_revision'] == '1'
+          and form['draft_digest'] and form['from'] == FROM and form['sender'] == NAME,
+          'The draft preview uses the sender enforced by WP Mail SMTP')
+    editable = FIXTURE.replace("'WPMS_MAIL_FROM_NAME_FORCE', true", "'WPMS_MAIL_FROM_NAME_FORCE', false")
+    page = site.request('admin', url, early=editable, after=r'\YTNews\NewsletterAdmin::screen();')
+    check(Document(page.body).forms[FORM]['sender'] == 'YT News',
+          'An editable sender name defaults to the saved draft name')
+    approval = submit(site, form)
+    check(approval['step'] == 'confirm' and approval['draft'] == str(draft) and not captures(site),
+          'Reviewing the saved draft does not contact the SMTP recorder')
+    check(submit(site, approval) == 'test_accepted' and len(captures(site)) == 1,
+          'One approved draft reaches the WP Mail SMTP recorder and returns to its preview')
+    msg = inspect(captures(site)[0], approval)
+    check(str(msg['Subject']) == '[YT News test] December bulletin' and all(
+          'Winter opening hours' in part.get_content() and 'The reading room opens at ten.' in part.get_content()
+          and 'news@example.invalid' not in part.get_content() for part in msg.iter_parts()),
+          'Both formats carry the saved content with the marked draft subject and no placeholder sender')
+    check(submit(site, approval) == 'test_accepted' and len(captures(site)) == 1,
+          'Repeating draft approval reuses the original receipt without a second SMTP handoff')
 
 
 def exercise(site):
@@ -167,3 +207,7 @@ if __name__ == '__main__':
     with Site(plugin=sys.argv[1]) as site:
         load(site, Path(sys.argv[2]))
         exercise(site)
+    # Keep the draft independent of the five sample attempts in the shared minute allowance.
+    with Site(plugin=sys.argv[1]) as site:
+        load(site, Path(sys.argv[2]))
+        exercise_draft(site)
