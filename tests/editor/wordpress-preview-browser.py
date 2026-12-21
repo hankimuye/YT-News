@@ -75,6 +75,8 @@ def exercise(browser, site, mobile):
             for field, value in zip(fields, ['YT News', 'news@example.invalid', 'preview@example.invalid']):
                 expect(field).to_have_value(value)
 
+        offline = page.locator('#yt-news-offline-checks > summary')
+        offline.tap() if mobile else offline.click()
         defaults()
         expect(button).to_be_visible()
         check(not captures and all(control.evaluate("""el => {

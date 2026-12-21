@@ -18,8 +18,8 @@ STATE = r'echo json_encode(\YTNews\RestoreGuard::status($wpdb)["state"]);'
 
 
 def controls(site, uid=1):
-    page = site.request('admin', '/wp-admin/admin.php?page=yt-news', uid=uid,
-                        after=SERVICE+r'(new \YTNews\Admin($f))->overview();')
+    page = site.request('admin', '/wp-admin/admin.php?page=yt-news-tools', uid=uid,
+                        after=SERVICE+r'(new \YTNews\Admin($f))->tools();')
     prefix = 'yt-news-restore-'
     return {key[len(prefix):]: form for key, form in Document(page.body).forms.items() if key.startswith(prefix)}
 
@@ -59,7 +59,7 @@ def hold(site, delegate):
               'A signed form cannot bypass revocation of '+cap)
     before = options(site)
     held = submit(site, form)
-    check(held.status == 303 and held.location.endswith('admin.php?page=yt-news#yt-news-restore')
+    check(held.status == 303 and held.location.endswith('admin.php?page=yt-news-tools#yt-news-restore')
           and run(site, STATE) == 'held' and not report(site)['enabled']
           and all(hook != HOOK for hook, _, _ in cron_hooks(site)),
           'The hold disarms automatic work and removes the recurring event')
@@ -103,7 +103,7 @@ def main():
         delegate = data['users']['both']
         first, bulk = ids['first'], ids['bulk']
         site.now = run(site, 'echo json_encode(time()+900);')
-        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.79'
+        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.80'
               and submit(site, forms(site, first)['init']).status == 303
               and submit(site, settings(site, first)['enable']).status == 303
               and all(apply(site, ids[k], 'stage', 0) == 'ok' for k in ('first','withdraw','expand','second')),

@@ -60,7 +60,7 @@ final class ExpiryMaintenance {
         $next=isset($_POST['expiry'])&&is_string($_POST['expiry'])?wp_unslash($_POST['expiry']):'';
         global $wpdb;
         $result=in_array($next,['enable','disable'],true)?self::configure($wpdb,$next==='enable'):self::error('invalid');
-        wp_safe_redirect(add_query_arg('expiry_result',is_wp_error($result)?$result->get_error_code():$next.'d',admin_url('admin.php?page=yt-news-settings')));exit;
+        wp_safe_redirect(add_query_arg('expiry_result',is_wp_error($result)?$result->get_error_code():$next.'d',admin_url('admin.php?page=yt-news-settings&section=retention')));exit;
     }
     /** No authorization changes outside the three fixed expiry operations and no email. */
     public static function run(): void {

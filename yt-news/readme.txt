@@ -1,13 +1,30 @@
 === YT News ===
-Version: 0.1.0-alpha.79
+Version: 0.1.0-alpha.80
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · One-time email tests
+M04 · Tabbed administration
 For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
 Use fictional subscribers. Campaigns and subscription confirmations
 cannot send mail. The manual test below can send one real message.
+
+== Using the tabs ==
+Open YT News once in the WordPress sidebar. The available tabs depend
+on your permissions. Direct links to saved items continue to work.
+
+Dashboard shows draft, subscriber and active mailing list counts.
+Under Newsletters, use New newsletter to start in YOOtheme. Drafts
+opens your saved work. Preview email shows the saved version and can
+download a private .eml. Only the built-in sample can be sent by email.
+Campaigns contains the existing preparation and rehearsal controls.
+
+In Subscribers, open Consent & Import for CSV and consent notices or
+Privacy requests for data requests. Mailing lists has its own tab.
+Reports shows recorded activity and the privacy journal.
+Settings separates Email delivery, Contact and Retention.
+Tools contains Maintenance, Diagnostics, Consent Test and Local Consent.
+On a new site, open Tools > Maintenance > Installation details first.
 
 == One-time email test ==
 In YT News > Settings > Email delivery, choose WordPress mail for
@@ -44,7 +61,8 @@ may mean the message already went through. Keep the pre-upgrade backup.
 
 == WordPress email preview ==
 In YT News > Settings > Email delivery, with WordPress mail selected,
-enter a sender name, sender email and one recipient under Preview a
+expand Offline checks and sample downloads. Enter a sender name,
+sender email and one recipient under Preview a
 WordPress email. Download the private .eml to inspect both formats.
 The sender is also the reply and contact address. The file can show
 ordinary addresses. No settings or subscriber lists change.
@@ -93,14 +111,15 @@ Saving never opens a connection. A legacy offline login with no server
 can only run local checks. It cannot be reused for a real connection.
 
 == Run a local test ==
-In YT News > Settings, save the method you want to check. Enter one
+In YT News > Settings, save the method you want to check. Expand
+Offline checks and sample downloads, then enter one
 fictional address ending in @example.invalid and choose Run local test.
 The test prepares a sample in HTML and plain text and checks the saved
 login for SMTP. It never contacts a provider or sends email. It shares
 the same limit as test downloads (5 per minute and 50 per hour).
 
 == Test a saved campaign ==
-Open YT News > Campaigns, review a campaign and expand Test this campaign.
+Open YT News > Newsletters > Campaigns, review a campaign and expand Test this campaign.
 Download the test email (.eml) and open it in a mail app. The download
 uses the campaign's saved message and delivery method. Later newsletter
 edits and changes to the site default do not change the campaign.
@@ -113,7 +132,7 @@ processing starts only when you enable it in Campaigns. Keep working
 with fictional test addresses. Campaigns cannot send email.
 
 == Optional backup and restore ==
-Use YT News > Overview > Backup and restore before taking a backup.
+Use YT News > Tools > Maintenance > Backup and restore before taking a backup.
 Place a restore hold and verify that it is active before copying data.
 Keep the site isolated. The hold disables automatic rehearsals and blocks
 campaign attempts, queued confirmations and test email downloads. Visitors
@@ -136,7 +155,7 @@ identical to the source. Never rely on automatic detection alone.
 
 Only remove this external override on an isolated site with matching held
 records. Verify all attempts, uncertainty, withdrawals and erasures before
-releasing the hold in Overview. Missing evidence means keep the hold.
+releasing the hold in Tools. Missing evidence means keep the hold.
 Automatic rehearsals stay off until you opt in again under Campaigns.
 A campaign pause or interruption still needs its own review.
 
@@ -174,7 +193,7 @@ work. Permissions, consent, saved content and images are still checked.
 The existing schedule, batch limits and administrator controls are unchanged.
 
 == Try an interruption on staging ==
-In YT News > Campaigns, open Rehearsal queue for an ordinary, due test
+In YT News > Newsletters > Campaigns, open Rehearsal queue for an ordinary, due test
 campaign. As an administrator, expand Optional interruption drill. Select one
 scenario and confirm it. All new attempts and test downloads on the site
 will be blocked until you review this interruption. No email is sent.
@@ -202,7 +221,7 @@ list and organization names. Both email tests share the limits below.
 Nothing is sent. No real consent or delivery eligibility is created.
 
 == Test a newsletter in a mail app ==
-Open Newsletters > Preview email > Test in a mail app (.eml). Keep the
+Open Newsletters > Drafts > Preview email > Test in a mail app (.eml). Keep the
 fictional address or use one ending in @example.invalid. Choose Download
 test email (.eml) and open the file locally. It contains the saved subject,
 sender, reply address and the HTML and plain-text versions of this revision.
@@ -217,7 +236,7 @@ the preview after changing an address, a draft or a picture, or after expiry.
 A test needs no campaign or subscriber. It does not check mail delivery.
 
 == Rename a newsletter or campaign ==
-In YT News > Newsletters or Campaigns, find the correct row by its reference
+In Newsletters > Drafts or Newsletters > Campaigns, find the correct row by its reference
 and revision. Choose Rename below the name, edit it and select Save name.
 Campaigns also have Rename on the review screen. The internal name is
 independent of the subject, email content, saved revisions and rehearsals.
@@ -227,7 +246,7 @@ Existing names are available immediately after the upgrade. Include WordPress
 options in backups to preserve renamed items.
 
 == Prepare a campaign ==
-Open YT News > Campaigns. A site administrator initializes campaign storage
+Open YT News > Newsletters > Campaigns. A site administrator initializes campaign storage
 once (additive private table). Choose a saved newsletter, review its HTML and
 plain text, select the intended direct route and click Create private campaign
 draft. Stored templates retain the exact reviewed HTML/text and source revision,
@@ -276,7 +295,7 @@ it. If the audience is later retired by erasure, the decision becomes
 unavailable. No new subscriber data is copied into the approval record.
 
 == Rehearse a batch ==
-Open an approved campaign under YT News > Campaigns. An administrator selects
+Open an approved campaign under YT News > Newsletters > Campaigns. An administrator selects
 Initialize rehearsal queue storage once. This adds one private table. Select
 Queue the approved test audience. Each approved recipient has one position,
 even when several lists qualified. Adding subscribers later cannot expand it.
@@ -328,7 +347,7 @@ group. Older work gets the first turn. Small campaigns release spare places
 to larger ones. An excluded recipient uses one check and no simulated attempt.
 The minute and hour limits include manual runs, retries and new test files.
 
-On YT News > Campaigns, use Older campaigns and Newer campaigns to browse
+On YT News > Newsletters > Campaigns, use Older campaigns and Newer campaigns to browse
 20 at a time. After queue setup, users with campaign control can see the
 status, remaining work (including retries) and a Rehearsal queue shortcut.
 Back to campaigns returns to the original row after review, renaming, audience

@@ -50,7 +50,24 @@ final class VisitorContact {
     public static function menu(): void {
         if(Access::can(Access::SETUP)){add_submenu_page('yt-news',__('Settings','yt-news'),__('Settings','yt-news'),Access::SETUP,'yt-news-settings',[self::class,'settings']);}
     }
-    private static function setting_url(): string {return admin_url('admin.php?page=yt-news-settings');}
+    private static function setting_url(): string {return admin_url('admin.php?page=yt-news-settings&section=contact');}
+
+    public static function sections(): array {
+        if (!Access::can(Access::SETUP)) { return []; }
+        $sections = [];
+        if (DeliverySettings::allowed()) { $sections['yt-news-settings'] = __('Email delivery', 'yt-news'); }
+        $sections['yt-news-settings&section=contact'] = __('Contact', 'yt-news');
+        if (Access::can(Access::PRIVACY)) { $sections['yt-news-settings&section=retention'] = __('Retention', 'yt-news'); }
+        return $sections;
+    }
+
+    public static function section(): string {
+        $sections = self::sections();
+        $name = $_GET['section'] ?? '';
+        $key = is_string($name) ? 'yt-news-settings&section=' . $name : '';
+        return isset($sections[$key]) ? $key : (array_key_first($sections) ?? '');
+    }
+
     public static function save(): void {
         if(($_SERVER['REQUEST_METHOD']??'')!=='POST'||!Access::can(Access::SETUP)){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
         check_admin_referer('yt_news_save_contact');
@@ -62,10 +79,26 @@ final class VisitorContact {
     }
     public static function settings(): void {
         if(!Access::can(Access::SETUP)){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
+        echo '<div class="wrap"><h1>'.esc_html__('Settings','yt-news').'</h1>';
+        switch (self::section()) {
+            case 'yt-news-settings':
+                DeliverySettings::panel();
+                break;
+            case 'yt-news-settings&section=contact':
+                self::contact();
+                break;
+            case 'yt-news-settings&section=retention':
+                global $wpdb;
+                RetentionPolicy::settings($wpdb);
+                ExpiryMaintenance::settings();
+                break;
+        }
+        echo '</div>';
+    }
+
+    private static function contact(): void {
         $id=self::selection();$url=$id!==null?self::page_url($id):null;
         $result=isset($_GET['contact_result'])&&is_string($_GET['contact_result'])?sanitize_key(wp_unslash($_GET['contact_result'])):'';
-        echo '<div class="wrap"><h1>'.esc_html__('YT News settings','yt-news').'</h1>';
-        DeliverySettings::panel();
         if($result==='saved'){echo '<div class="notice notice-success"><p>'.esc_html__('Contact page setting saved.','yt-news').'</p></div>';}
         elseif(in_array($result,['invalid','failed'],true)){echo '<div class="notice notice-error"><p>'.esc_html__('Setting not saved. Choose a published, public page on this HTTPS website.','yt-news').'</p></div>';}
         echo '<section style="max-width:760px;background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin-top:16px"><h2 style="margin-top:0">'.esc_html__('Subscriber help and contact','yt-news').'</h2><p>'.esc_html__('Choose an existing contact page with instructions for people who need help subscribing or unsubscribing, including when a link no longer works.','yt-news').'</p>';
@@ -81,9 +114,5 @@ final class VisitorContact {
         foreach($ids as $candidate){if(self::page_url($candidate)===null){continue;}$title=get_the_title($candidate);printf('<option value="%d"%s>%s</option>',$candidate,$id===$candidate?' selected':'',esc_html($title!==''?$title.' (#'.$candidate.')':'#'.$candidate));}
         echo '</select><p class="description">'.esc_html__('Only public, published pages on this site are eligible. No message is sent and no subscriber information is included in the contact link.','yt-news').'</p>';
         submit_button(__('Save contact page','yt-news'));echo '</form></section>';
-        ExpiryMaintenance::settings();
-        global $wpdb;
-        RetentionPolicy::settings($wpdb);
-        echo '</div>'; 
     }
 }

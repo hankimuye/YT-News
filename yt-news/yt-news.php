@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: YT News
- * Description: Newsletter administration for WordPress and YOOtheme. M04 email delivery tests. Campaign delivery disabled.
- * Version: 0.1.0-alpha.79
+ * Description: Create and preview newsletters in YOOtheme. Only the built-in sample can be emailed in this alpha.
+ * Version: 0.1.0-alpha.80
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -16,6 +16,7 @@ if (!defined('ABSPATH')) {
 }
 require_once __DIR__ . '/includes/class-foundation.php';
 require_once __DIR__ . '/includes/class-access.php';
+require_once __DIR__ . '/includes/class-admin-tabs.php';
 require_once __DIR__ . '/includes/class-admin.php';
 require_once __DIR__ . '/includes/class-suppression-keys.php';
 require_once __DIR__ . '/includes/class-retention-hold.php';
@@ -128,6 +129,7 @@ add_action('plugins_loaded', static function (): void {
         global $wpdb;
         $foundation = new Foundation($wpdb);
         (new Admin($foundation))->register();
+        AdminTabs::register();
         RestoreAdmin::register();
         NewsletterAdmin::register();
         RecordNameAdmin::register();

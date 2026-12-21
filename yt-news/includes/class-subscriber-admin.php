@@ -157,7 +157,7 @@ final class SubscriberAdmin
             echo '<p>'.esc_html__('Subscriber storage not ready.','yt-news').' <code>'.esc_html($ready['reason']).'</code></p>';
             if ($ready['reason']==='uninitialized' && Access::can(Access::SETUP)) {
                 $this->form('yt_news_sub_init'); wp_nonce_field('yt_news_sub_init'); submit_button(__('Initialize subscriber storage','yt-news')); echo '</form>';
-            } else { echo '<p>'.esc_html__('Check Overview or report the diagnostic; do not reset existing tables.','yt-news').'</p>'; }
+            } else { echo '<p>'.esc_html__('Check the Dashboard or report the diagnostic. Keep existing tables intact.','yt-news').'</p>'; }
             echo '</div>'; return;
         }
         $id=isset($_GET['subscriber'])&&is_string($_GET['subscriber'])?wp_unslash($_GET['subscriber']):'';

@@ -1,0 +1,81 @@
+/* Scoped to YT News admin screens. These are navigation links, including without JS. */
+.ytn-header {
+    --ytn-accent: var(--wp-admin-theme-color, #2271b1);
+    margin: 16px 20px 16px 0;
+    color: #1d2327;
+}
+.rtl .ytn-header { margin: 16px 0 16px 20px; }
+.ytn-brand { display: flex; align-items: center; gap: 9px; font-size: 19px; font-weight: 600; margin-bottom: 14px; }
+.ytn-brand .dashicons { color: #fff; background: var(--ytn-accent); padding: 5px; border-radius: 6px; }
+.ytn-brand small { font-size: 12px; font-weight: 400; color: #50575e; margin-inline-start: 2px; }
+.ytn-tabs, .ytn-subtabs { display: flex; flex-wrap: wrap; align-items: stretch; }
+.ytn-tabs { background: white; border: 1px solid #c3c4c7; border-radius: 5px; padding-inline: 5px; }
+.ytn-header nav a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    box-sizing: border-box;
+    padding: 6px clamp(10px, 1.4vw, 23px);
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.35;
+    font-weight: 500;
+    color: #2c3338;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+.ytn-header nav a:hover { background: #f0f6fc; color: #135e96; }
+.ytn-header nav a:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; box-shadow: none; }
+.ytn-tabs a[aria-current] { color: var(--ytn-accent); font-weight: 600; box-shadow: inset 0 -3px var(--ytn-accent); }
+.ytn-subtabs { margin-top: 8px; gap: 2px; }
+.ytn-header .ytn-subtabs a { min-height: 34px; font-size: 13px; padding-inline: 12px; color: #135e96; border-radius: 4px; }
+.ytn-header .ytn-subtabs a[aria-current] { color: #1d2327; font-weight: 600; background: #dfe3e7; }
+
+.ytn-dashboard, .ytn-maintenance { max-width: 1050px; }
+.ytn-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; margin: 18px 0; }
+.ytn-metrics a {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 66px;
+    padding: 14px 18px;
+    border: 1px solid #dcdcde;
+    border-radius: 6px;
+    background: white;
+    color: #2c3338;
+    font-size: 14px;
+    text-decoration: none;
+}
+.ytn-metrics a:hover { color: #135e96; border-color: #2271b1; }
+.ytn-metrics strong { font-size: 26px; line-height: 1.25; color: #1d2327; }
+.ytn-metrics .dashicons { margin-inline-start: auto; color: #2271b1; }
+.ytn-dashboard #yt-news-restore:not(:target) { display: none; }
+.ytn-dashboard .ytn-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-block: 18px; }
+.ytn-maintenance > details { padding: 4px 16px; background: #fff; border: 1px solid #dcdcde; border-radius: 5px; margin: 14px 0; }
+.ytn-maintenance > details[open] { padding-bottom: 16px; }
+.ytn-maintenance summary, .ytn-header ~ .wrap #yt-news-delivery-settings summary { padding-block: 12px; cursor: pointer; font-size: 14px; font-weight: 600; }
+.ytn-header ~ .wrap :is(th,td,p,code,summary) { overflow-wrap: anywhere; }
+.ytn-header ~ .wrap :is(.button, input, select, textarea) { box-sizing: border-box; max-width: 100%; }
+.ytn-header ~ .wrap .button { white-space: normal; height: auto; }
+@media (max-width: 782px) {
+    .ytn-header { margin: 12px 10px 12px 0; }
+    .rtl .ytn-header { margin: 12px 0 12px 10px; }
+    .ytn-brand { font-size: 17px; margin-bottom: 10px; }
+    .ytn-brand .dashicons { padding: 3px; }
+    .ytn-tabs { padding-inline: 0; }
+    .ytn-header nav a, .ytn-header .ytn-subtabs a { flex: 1 1 auto; min-height: 44px; padding: 6px; font-size: 13px; }
+    .ytn-metrics { gap: 8px; }
+    .ytn-metrics a { padding: 10px 14px; min-height: 38px; }
+    .ytn-header ~ .wrap :is(.button, input[type=text],input[type=email],select,summary) { min-height: 44px; box-sizing: border-box; }
+    .ytn-header ~ .wrap summary { padding-block: 12px; }
+}
+@media (max-width: 680px) {
+    .ytn-full { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .ytn-full a:nth-child(-n+3) { grid-column: span 4; border-bottom: 1px solid #e2e4e7; }
+    .ytn-full a:nth-child(n+4) { grid-column: span 3; }
+    .ytn-tabs a[aria-current] { background: #f0f6fc; }
+}
+@media (forced-colors: active) {
+    .ytn-header nav a[aria-current] { text-decoration: underline; text-underline-offset: 4px; }
+}

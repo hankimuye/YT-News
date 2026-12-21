@@ -22,10 +22,11 @@ final class DeliveryTest
         $route = $settings['route'];
         if (!Access::can(Access::TEST) || !$route || ($route === 'smtp' && $loginState !== 'saved')) { return; }
         $method = $route === 'wordpress' ? __('WordPress mail', 'yt-news') : __('Dedicated SMTP', 'yt-news');
-        echo '<hr><h3>' . sprintf(esc_html__('Test the saved method (%s)', 'yt-news'), esc_html($method)) . '</h3>'
+        echo '<hr><details id="yt-news-offline-checks"><summary>' . esc_html__('Offline checks and sample downloads', 'yt-news') . '</summary><h3>' . sprintf(esc_html__('Test the saved method (%s)', 'yt-news'), esc_html($method)) . '</h3>'
             . '<p>' . esc_html__('Check a sample newsletter in HTML and plain text. This local test sends nothing and does not contact a mail server.', 'yt-news') . '</p>';
         self::fields($settings);
         if ($route === 'wordpress') { self::previewForm($settings); }
+        echo '</details>';
     }
 
     private static function previewForm(array $settings): void

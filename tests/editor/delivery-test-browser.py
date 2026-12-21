@@ -71,6 +71,8 @@ def exercise(browser, site, mobile):
 
         def run(method, name):
             expect(config.locator('[name=route]')).to_have_value(method)
+            offline = page.locator('#yt-news-offline-checks > summary')
+            offline.tap() if mobile else offline.click()
             expect(field).to_have_value('preview@example.invalid')
             expect(button).to_be_visible()
             check(all(control.evaluate("""el => {

@@ -304,6 +304,19 @@ final class Foundation
         return current_user_can(self::CAP) && $this->readiness()['ready'];
     }
 
+    /** Count every active list, including records beyond the first page. */
+    public function activeListCount(): ?int
+    {
+        if (!$this->can_manage()) { return null; }
+        $previous = $this->db->suppress_errors(true);
+        try {
+            $count = $this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM %i WHERE status=%s', $this->table, 'active'));
+            return $this->db->last_error === '' && ctype_digit((string)$count) ? (int)$count : null;
+        } finally {
+            $this->db->suppress_errors($previous);
+        }
+    }
+
     public function lists()
     {
         if (!$this->can_manage()) {

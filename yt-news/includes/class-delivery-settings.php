@@ -18,7 +18,7 @@ final class DeliverySettings
         add_action('admin_post_' . WordPressTrial::ACTION, [self::class, 'trial']);
     }
 
-    private static function allowed(): bool
+    public static function allowed(): bool
     {
         return is_ssl() && !Foundation::retired() && Access::can(Access::SETUP) && Access::can(Access::SECRETS);
     }

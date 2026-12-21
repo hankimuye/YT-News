@@ -16,7 +16,7 @@ final class RestoreAdmin
 
     private static function url(): string
     {
-        return admin_url('admin.php?page=yt-news') . '#yt-news-restore';
+        return admin_url('admin.php?page=yt-news-tools') . '#yt-news-restore';
     }
 
     private static function nonce(string $operation, string $revision): string
@@ -68,7 +68,7 @@ final class RestoreAdmin
         $status = RestoreGuard::status($wpdb);
         $open = $status['state'] === 'open';
         echo '<details id="yt-news-restore"' . ($open ? '' : ' open')
-            . ' style="max-width:1100px;margin:20px 0;scroll-margin-top:48px"><summary style="cursor:pointer;font-size:15px;font-weight:600">'
+            . ' style="scroll-margin-top:48px"><summary>'
             . esc_html__('Backup and restore', 'yt-news') . '</summary>';
         if (RestoreGuard::forced()) {
             echo '<div class="notice notice-warning inline"><p>' . esc_html__('The external restore hold is active. Processing and changes to this hold are disabled.', 'yt-news') . '</p><p>'

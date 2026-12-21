@@ -22,8 +22,9 @@ def boot(name, reply):
     m = re.search(r'yootheme\.'+name+r'\s*=\s*(?=\{)', reply.body)
     return json.JSONDecoder().raw_decode(reply.body[m.end():])[0]
 
-def screen(site):
-    return site.request('admin',after=r'\YTNews\NewsletterAdmin::screen();')
+def screen(site, new=False):
+    uri = '/wp-admin/admin.php?page=yt-news-newsletters' + ('&new=1' if new else '')
+    return site.request('admin',uri,after=r'\YTNews\NewsletterAdmin::screen();')
 
 def visible_revisions(site):
     rows = re.findall(r'<tr\b[^>]*\bid="yt-news-newsletter-(\d+)"[^>]*>(.*?)</tr>', screen(site).body, re.S)
@@ -38,9 +39,11 @@ def visible_revisions(site):
     return revisions
 
 def start(site, draft=0, layout="simple"):
-    tokens = re.findall('name="_wpnonce" value="([^"]+)"', screen(site).body)
+    forms = re.findall(r'<form\b[^>]*>(.*?)</form>', screen(site, new=not draft).body, re.S)
+    form, = [f for f in forms if 'value="yt_news_start_draft"' in f and f'name="draft" value="{draft}"' in f]
+    nonce, = re.findall('name="_wpnonce" value="([^"]+)"', form)
     return site.request('post',post={'action':'yt_news_start_draft','draft':str(draft),
-        '_wpnonce':tokens[1 if draft else 0],'title':'Private issue','layout':layout})
+        '_wpnonce':nonce,'title':'Private issue','layout':layout})
 
 def canvas(site, url, shell, data=None, **kw):
     return site.request('ajax', url, post={'customizer_session':shell.customizer['session'],
@@ -76,7 +79,7 @@ def wp_image(site):
     ''').json
 
 def expanded(s):
-    check('name="layout" value="sample" checked' in screen(s).body,'R04 two-column starter offered')
+    check('name="layout" value="sample" checked' in screen(s, new=True).body,'R04 two-column starter offered')
     check(start(s,layout='unknown').status==403,'R04 unrecognized starter rejected')
     go=start(s,layout='sample')
     check(go.status==303,'R04 create two-column starter')
@@ -164,7 +167,7 @@ def previous_draft(site, archive):
     leaves(data)[1]['props']['content']='<p>Saved in the first editor.</p>'
     check(save(site,before,data).status==200,'R01 earlier draft saved in alpha.43')
     replace_existing(site,archive)
-    check(site.request('admin',after=version).body=='0.1.0-alpha.79','P10 replacement archive active')
+    check(site.request('admin',after=version).body=='0.1.0-alpha.80','P10 replacement archive active')
     again=start(site,data['id'])
     after=site.request('ajax',again.location)
     content=canvas(site,param(again.location,'site'),after).customizer['page']
@@ -178,7 +181,7 @@ if __name__ == '__main__':
     with Site(plugin=sys.argv[3] if len(sys.argv)>3 else sys.argv[1],theme=sys.argv[2]) as s:
         version = '5.0.'+sys.argv[2]
         print('M02 WordPress 7.0 / YOOtheme Pro', version)
-        check('Create and open draft' not in screen(s).body, 'P02 no draft form until installation ready')
+        check('Create and open draft' not in screen(s, new=True).body, 'P02 no draft form until installation ready')
         init = s.request('admin',after=r"""
             global $wpdb;
             $f=new \YTNews\Foundation($wpdb);
@@ -196,7 +199,7 @@ if __name__ == '__main__':
             echo json_encode($users);
         ''').json
         check(all(isinstance(actor,int) and actor>1 and not granted for actor,granted in roles.values()), 'R02 four ordinary WordPress roles denied')
-        limited=s.request('admin',uid=roles['subscriber'][0],after=r'''
+        limited=s.request('admin','/wp-admin/admin.php?page=yt-news-newsletters&new=1',uid=roles['subscriber'][0],after=r'''
             $user=wp_get_current_user();
             $user->add_cap('edit_theme_options');
             $user->add_cap(\YTNews\Access::NEWSLETTERS);
@@ -204,7 +207,7 @@ if __name__ == '__main__':
             $user->remove_cap(\YTNews\Access::NEWSLETTERS);
             $user->remove_cap('edit_theme_options');
         ''')
-        check('needs Media Library access' in limited.body and 'needs Media Library access' not in screen(s).body,
+        check('needs Media Library access' in limited.body and 'needs Media Library access' not in screen(s, new=True).body,
             'R04 editor without upload permission sees accurate image guidance')
         base = s.request('ajax')
         ordinary = s.preview('/?page_id=2',base.customizer['session'])

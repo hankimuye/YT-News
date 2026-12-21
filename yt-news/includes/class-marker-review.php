@@ -171,7 +171,7 @@ final class MarkerReview {
         printf('<p>%s</p>',esc_html(sprintf(__('Blocked or removed records in this review: %d.','yt-news'),$s['count'])));
         if ($s['last']!=='') { echo '<p>'.esc_html__('Last review (UTC)','yt-news').' '.esc_html($s['last']).'</p>'; }
         if (AuditTrail::status($db)!=='ready') {
-            echo '<p>'.esc_html__('Enable the privacy journal in Activity to record a review.','yt-news').'</p></section>';
+            echo '<p>'.esc_html__('Enable the privacy journal in Reports to record a review.','yt-news').'</p></section>';
             return;
         }
         if ($s['due']) {

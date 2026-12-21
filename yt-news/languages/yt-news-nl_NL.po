@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.79\n"
+"Project-Id-Version: YT News 0.1.0-alpha.80\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-21 00:00+0000\n"
@@ -497,8 +497,8 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.79 — M04 email delivery tests"
-msgstr "Ontwikkelversie 0.1.0-alpha.79 — M04 tests voor e-mailbezorging"
+msgid "Development build 0.1.0-alpha.80 — M04 email delivery tests"
+msgstr "Ontwikkelversie 0.1.0-alpha.80 — M04 tests voor e-mailbezorging"
 
 #: includes/class-admin.php:148
 msgid "Campaigns and confirmations cannot send email. In Settings, an administrator can review and send one test email using the saved method."
@@ -5491,3 +5491,93 @@ msgstr "YT News kon de e-mailinstellingen van WordPress, de ontvanger of het ber
 #: includes/class-delivery-settings.php
 msgid "WordPress mail uses your site’s existing mail settings, including compatible SMTP and logging plugins. Leave the separate SMTP login fields blank."
 msgstr "WordPress-mail gebruikt de bestaande e-mailinstellingen van je site, inclusief compatibele plugins voor SMTP en e-maillogging. Laat de aparte SMTP-inlogvelden leeg."
+
+#: includes/class-admin.php:170
+msgid "Active mailing lists"
+msgstr "Actieve mailinglijsten"
+
+#: includes/class-admin-tabs.php:86
+msgid "All subscribers"
+msgstr "Alle abonnees"
+
+#: includes/class-admin-tabs.php:95
+msgid "Alpha 80"
+msgstr "Alfa 80"
+
+#: includes/class-admin.php:120
+msgid "Audience storage is not ready or permission is denied. Check the Dashboard."
+msgstr "De opslag van abonnees is nog niet gereed of je hebt geen toegang. Kijk op het dashboard."
+
+#: includes/class-retention-policy.php:94
+msgid "Changes require an available privacy journal. Open Reports to enable it or review its capacity."
+msgstr "Voor wijzigingen is een privacylogboek nodig. Open Rapporten om het in te schakelen of de beschikbare ruimte te controleren."
+
+#: includes/class-purpose-import-admin.php:79
+msgid "Check Subscribers and the Dashboard. Report the diagnostic and keep existing records intact."
+msgstr "Controleer Abonnees en het dashboard. Meld de foutcode en laat bestaande gegevens intact."
+
+#: includes/class-subscriber-admin.php:160
+msgid "Check the Dashboard or report the diagnostic. Keep existing tables intact."
+msgstr "Controleer het dashboard of meld de foutcode. Laat de bestaande tabellen intact."
+
+#: includes/class-visitor-contact.php:59
+msgid "Contact"
+msgstr "Contact"
+
+#: includes/class-admin-tabs.php:84
+msgid "Drafts"
+msgstr "Concepten"
+
+#: includes/class-marker-review.php:174
+msgid "Enable the privacy journal in Reports to record a review."
+msgstr "Schakel het privacylogboek in bij Rapporten om een beoordeling vast te leggen."
+
+#: includes/class-privacy-admin.php:85
+msgid "Hold change was not confirmed. Enable the privacy journal in Reports or check its storage and capacity before retrying."
+msgstr "De wijziging van de blokkade is niet bevestigd. Schakel het privacylogboek in bij Rapporten of controleer de opslag en capaciteit voordat je het opnieuw probeert."
+
+#: includes/class-admin-tabs.php:89 includes/class-admin.php:210
+msgid "Maintenance"
+msgstr "Onderhoud"
+
+#: includes/class-admin.php:164
+msgid "Newsletter drafts"
+msgstr "Conceptnieuwsbrieven"
+
+#: includes/class-delivery-test.php:25
+msgid "Offline checks and sample downloads"
+msgstr "Offline controles en voorbeeldbestanden"
+
+#: includes/class-admin.php:161
+msgid "Only the built-in sample can be emailed. Newsletters and subscription confirmations stay in test mode."
+msgstr "Je kunt alleen de ingebouwde voorbeeldmail verzenden. Nieuwsbrieven en inschrijfbevestigingen blijven in de testmodus."
+
+#: includes/class-diagnostics-admin.php:150
+#: includes/class-privacy-admin.php:141
+msgid "Open Reports"
+msgstr "Rapporten openen"
+
+#: includes/class-diagnostics-admin.php:150
+msgid "Privacy journal is not enabled. Open Reports and select Enable privacy journal."
+msgstr "Het privacylogboek staat uit. Open Rapporten en kies Privacylogboek inschakelen."
+
+#: includes/class-activity-admin.php:90 includes/class-activity-admin.php:158
+#: includes/class-activity-admin.php:174 includes/class-admin-tabs.php:79
+msgid "Reports"
+msgstr "Rapporten"
+
+#: includes/class-visitor-contact.php:60
+msgid "Retention"
+msgstr "Bewaartermijnen"
+
+#: includes/class-admin.php:152
+msgid "Review the installation before creating a newsletter."
+msgstr "Controleer de installatie voordat je een nieuwsbrief maakt."
+
+#: includes/class-wordpress-trial.php:140
+msgid "This sends the built-in garden sample to one mailbox. To preview your own draft, open Newsletters."
+msgstr "Hiermee stuur je de voorbeeldmail over tuinieren naar één adres. Open Nieuwsbrieven om je eigen concept te bekijken."
+
+#: includes/class-admin-tabs.php:81 includes/class-admin.php:31
+msgid "Tools"
+msgstr "Gereedschap"

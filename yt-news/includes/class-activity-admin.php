@@ -87,7 +87,7 @@ final class ActivityAdmin
     }
     public function menu(): void {
         if(!$this->allowed()){return;}
-        $hook=add_submenu_page('yt-news',__('Activity','yt-news'),__('Activity','yt-news'),Access::ACTIVITY,'yt-news-activity',[$this,'page']);
+        $hook=add_submenu_page('yt-news',__('Reports','yt-news'),__('Reports','yt-news'),Access::ACTIVITY,'yt-news-activity',[$this,'page']);
         if(is_string($hook)){
             add_action('load-'.$hook,static function(): void {if(!headers_sent()){nocache_headers();header('Cache-Control: no-store, private, max-age=0');}});
         }
@@ -155,7 +155,7 @@ final class ActivityAdmin
         $rows=$this->rows($type);
         if($rows===false){echo '<p>'.esc_html__('Activity unavailable. Check storage readiness.','yt-news').'</p></section>';return;}
         if($rows===null||!$rows){echo '<p>'.esc_html__('No activity recorded yet.','yt-news').'</p></section>';return;}
-        echo '<table class="widefat striped"><thead><tr><th scope="col">'.esc_html__('Activity','yt-news').'</th><th scope="col">'.esc_html__('Recorded (UTC)','yt-news').'</th><th scope="col">'.esc_html__('Current status','yt-news').'</th></tr></thead><tbody>';
+        echo '<table class="widefat striped"><thead><tr><th scope="col">'.esc_html__('Reports','yt-news').'</th><th scope="col">'.esc_html__('Recorded (UTC)','yt-news').'</th><th scope="col">'.esc_html__('Current status','yt-news').'</th></tr></thead><tbody>';
         $now=gmdate('Y-m-d H:i:s');
         foreach($rows as $row){
             $state=(string)$row['state'];
@@ -171,9 +171,9 @@ final class ActivityAdmin
     }
     public function page(): void {
         if(!$this->allowed()){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
-        echo '<div class="wrap"><h1>'.esc_html__('Activity','yt-news').'</h1><p>'.esc_html__('Recent test activity and completed privacy operations, without subscriber identities.','yt-news').'</p>';
+        echo '<div class="wrap"><h1>'.esc_html__('Reports','yt-news').'</h1><p>'.esc_html__('Recent test activity and completed privacy operations, without subscriber identities.','yt-news').'</p>';
         if(!$this->sub->readiness()['ready']){
-            echo '<p>'.esc_html__('Subscriber storage is not ready.','yt-news').' <a href="'.esc_url(admin_url('admin.php?page=yt-news')).'">'.esc_html__('Overview','yt-news').'</a></p></div>';return;
+            echo '<p>'.esc_html__('Subscriber storage is not ready.','yt-news').' <a href="'.esc_url(admin_url('admin.php?page=yt-news')).'">'.esc_html__('Dashboard','yt-news').'</a></p></div>';return;
         }
         echo '<div style="max-width:1100px">';
         $this->journal();

@@ -76,7 +76,7 @@ final class PurposeImportAdmin {
         if(!$ready['ready']){
             echo '<p>'.esc_html__('Consent-purpose storage is not ready.','yt-news').' <code>'.esc_html($ready['reason']).'</code></p>';
             if($ready['reason']==='uninitialized'&&Access::can(Access::SETUP)){$this->action_form('yt_news_purpose_init');wp_nonce_field('yt_news_purpose_init');submit_button(__('Initialize consent-purpose storage','yt-news'));echo '</form>';}
-            else{echo '<p>'.esc_html__('Check Subscriber and Overview readiness; report the diagnostic. Do not reset storage.','yt-news').'</p>';}
+            else{echo '<p>'.esc_html__('Check Subscribers and the Dashboard. Report the diagnostic and keep existing records intact.','yt-news').'</p>';}
             echo '</div>';return;
         }
         if(($_SERVER['REQUEST_METHOD']??'')==='POST'){

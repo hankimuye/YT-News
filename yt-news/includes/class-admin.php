@@ -26,8 +26,9 @@ final class Admin
     public function menu(): void
     {
         add_menu_page(__('YT News', 'yt-news'), __('YT News', 'yt-news'), Access::OVERVIEW, 'yt-news', [$this, 'overview'], 'dashicons-email-alt');
-        add_submenu_page('yt-news', __('Overview', 'yt-news'), __('Overview', 'yt-news'), Access::OVERVIEW, 'yt-news', [$this, 'overview']);
+        add_submenu_page('yt-news', __('Dashboard', 'yt-news'), __('Dashboard', 'yt-news'), Access::OVERVIEW, 'yt-news', [$this, 'overview']);
         add_submenu_page('yt-news', __('Mailing Lists', 'yt-news'), __('Mailing Lists', 'yt-news'), Foundation::CAP, 'yt-news-lists', [$this, 'list_page']);
+        add_submenu_page('yt-news', __('Tools', 'yt-news'), __('Tools', 'yt-news'), Access::SETUP, 'yt-news-tools', [$this, 'tools']);
     }
 
     private function field(string $name): string
@@ -53,7 +54,7 @@ final class Admin
     {
         $this->require_post(Access::SETUP, 'yt_news_initialize');
         $result = $this->foundation->initialize();
-        $this->redirect('yt-news', is_wp_error($result) ? 'failed' : 'initialized');
+        $this->redirect('yt-news-tools', is_wp_error($result) ? 'failed' : 'initialized');
     }
 
     public function create_list(): void
@@ -116,7 +117,7 @@ final class Admin
             'created' => __('List created or already recorded.', 'yt-news'),
             'archived' => __('List archived.', 'yt-news'),
             'failed' => __('The action was not completed. Check readiness and the entered values; no automatic retry.', 'yt-news'),
-            'not_ready' => __('Audience storage is not ready or permission is denied. Check Overview.', 'yt-news'),
+            'not_ready' => __('Audience storage is not ready or permission is denied. Check the Dashboard.', 'yt-news'),
             'title_required' => __('Please enter a mailing-list title.', 'yt-news'),
             'text_length' => __('Title or description exceeds the allowed length in bytes.', 'yt-news'),
             'invalid_text' => __('Enter valid plain text without markup or control characters.', 'yt-news'),
@@ -140,40 +141,78 @@ final class Admin
         if (!Access::can(Access::OVERVIEW)) {
             wp_die(esc_html__('Permission denied.', 'yt-news'), '', ['response' => 403]);
         }
-        $setup=Access::can(Access::SETUP);
-        $readiness = $this->foundation->readiness();
-        echo '<div class="wrap"><h1>YT News</h1>';
+        global $wpdb;
+        $setup = Access::can(Access::SETUP);
+        $ready = $this->foundation->readiness()['ready'];
+        echo '<div class="wrap ytn-dashboard"><h1>' . esc_html__('Dashboard', 'yt-news') . '</h1>';
         $this->notice();
-        echo '<p>' . esc_html__('Development build 0.1.0-alpha.79 — M04 email delivery tests', 'yt-news') . '</p>';
-        echo '<div class="notice notice-info inline"><p>' . esc_html__('Campaigns and confirmations cannot send email. In Settings, an administrator can review and send one test email using the saved method.', 'yt-news') . '</p></div>';
-        echo '<div style="max-width:1100px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:20px 0">';
-        $areas=[
-            [Access::PREPARE,'yt-news-campaigns',__('Campaigns','yt-news'),__('Review saved newsletters and prepare private campaign drafts.','yt-news'),__('Open campaigns','yt-news')],
-            [Access::NEWSLETTERS,'yt-news-newsletters',__('Newsletters','yt-news'),__('Edit private newsletter drafts in YOOtheme.','yt-news'),__('Open newsletters','yt-news')],
-            [Access::AUDIENCE,'yt-news-lists',__('Mailing lists','yt-news'),__('Create, rename and archive your lists.','yt-news'),__('Manage lists','yt-news')],
-            [Access::AUDIENCE,'yt-news-subscribers',__('Subscribers','yt-news'),__('Add test subscribers, search addresses and manage list memberships.','yt-news'),__('Manage subscribers','yt-news')],
-            [Access::AUDIENCE,'yt-news-consent',__('Consent & Import','yt-news'),__('Manage consent notices and import a CSV of test addresses.','yt-news'),__('Open consent & import','yt-news')],
-            [Access::PRIVACY,'yt-news-privacy',__('Privacy','yt-news'),__('Review data requests and expired test records.','yt-news'),__('Open privacy tools','yt-news')],
-            [Access::ACTIVITY,'yt-news-activity',__('Activity','yt-news'),__('Review recent consent and privacy test activity.','yt-news'),__('View activity','yt-news')],
-            [Access::SETUP,'yt-news-settings',__('Settings','yt-news'),__('Choose delivery defaults and manage subscriber contact, retention and expiry.','yt-news'),__('Open settings','yt-news')],
-            [Access::ACTIVITY,'yt-news-diagnostics',__('Diagnostics','yt-news'),__('Check installation health and review stored data counts.','yt-news'),__('View diagnostics','yt-news')]
-        ];
-        foreach($areas as [$cap,$slug,$title,$description,$button]){
-            if(!Access::can($cap)||($slug==='yt-news-diagnostics'&&!$setup)){continue;}
-            echo '<section style="background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:18px;display:flex;flex-direction:column;align-items:flex-start"><h2 style="margin:0">'.esc_html($title).'</h2><p style="flex:1">'.esc_html($description).'</p>';
-            echo '<a class="button" href="'.esc_url(admin_url('admin.php?page='.$slug)).'">'.esc_html($button).'</a></section>';
+        if (!$ready) {
+            echo '<div class="notice notice-warning inline"><p>';
+            if ($setup) {
+                echo esc_html__('Review the installation before creating a newsletter.', 'yt-news') . ' <a href="'
+                    . esc_url(admin_url('admin.php?page=yt-news-tools#yt-news-installation')) . '">' . esc_html__('Installation details', 'yt-news') . '</a>';
+            } else {
+                echo esc_html__('Mailing-list storage is not ready. Contact your site administrator.', 'yt-news');
+            }
+            echo '</p></div>';
+        } else {
+            RestoreAdmin::warning();
+        }
+        echo '<p>' . esc_html__('Only the built-in sample can be emailed. Newsletters and subscription confirmations stay in test mode.', 'yt-news') . '</p>';
+        $metrics = [];
+        if ($ready && Access::can(Access::NEWSLETTERS)) {
+            $metrics[] = ['yt-news-newsletters', __('Newsletter drafts', 'yt-news'), NewsletterDrafts::count()];
+        }
+        if ($ready && Access::can(Access::AUDIENCE)) {
+            $subscribers = new Subscribers($wpdb, $this->foundation);
+            $total = $subscribers->readiness()['ready'] ? $subscribers->subscriber_count() : null;
+            $metrics[] = ['yt-news-subscribers', __('Subscriber records', 'yt-news'), $total];
+            $metrics[] = ['yt-news-lists', __('Active mailing lists', 'yt-news'), $this->foundation->activeListCount()];
+        }
+        if ($metrics) {
+            echo '<div class="ytn-metrics">';
+            foreach ($metrics as [$slug, $title, $number]) {
+                echo '<a href="' . esc_url(admin_url('admin.php?page=' . $slug)) . '"><strong>'
+                    . esc_html($number === null ? '—' : number_format_i18n($number)) . '</strong> ' . esc_html($title)
+                    . '<span class="dashicons dashicons-arrow-' . (is_rtl() ? 'left' : 'right') . '-alt2" aria-hidden="true"></span></a>';
+            }
+            echo '</div>';
+        }
+        echo '<div class="ytn-actions">';
+        if ($ready && NewsletterAdmin::canCreate()) {
+            echo '<a class="button button-primary" href="' . esc_url(NewsletterAdmin::url() . '&new=1') . '">'
+                . esc_html__('New newsletter', 'yt-news') . '</a>';
+        }
+        if ($ready && Access::can(Access::PREPARE)) {
+            echo '<a class="button" href="' . esc_url(admin_url('admin.php?page=yt-news-campaigns')) . '">'
+                . esc_html__('Open campaigns', 'yt-news') . '</a>';
+        }
+        if (DeliverySettings::allowed()) {
+            echo '<a class="button" href="' . esc_url(admin_url('admin.php?page=yt-news-settings')) . '">'
+                . esc_html__('Email delivery', 'yt-news') . '</a>';
         }
         echo '</div>';
-        if(!$readiness['ready']){
-            echo '<div class="notice notice-warning inline"><p>'.esc_html($setup?__('Mailing-list storage is not ready. Open Installation details below to review the setup.','yt-news'):__('Mailing-list storage is not ready. Contact your site administrator.','yt-news')).'</p></div>';
-        }elseif(!$setup){
-            echo '<p>'.esc_html__('Mailing-list storage is ready. Campaign delivery remains disabled.','yt-news').'</p>';
+        if (!$setup) { $this->permissions(false); }
+        if ($setup && $ready && RestoreGuard::canManage()) {
+            // Keep the earlier dashboard bookmark useful without a second copy of the controls.
+            echo '<p id="yt-news-restore"><a href="' . esc_url(admin_url('admin.php?page=yt-news-tools#yt-news-restore'))
+                . '">' . esc_html__('Backup and restore', 'yt-news') . '</a></p>';
         }
-        if($setup){
+        echo '</div>';
+    }
+
+    public function tools(): void
+    {
+        if (!Access::can(Access::SETUP)) {
+            wp_die(esc_html__('Permission denied.', 'yt-news'), '', ['response' => 403]);
+        }
+        $readiness = $this->foundation->readiness();
+        echo '<div class="wrap ytn-maintenance"><h1>' . esc_html__('Maintenance', 'yt-news') . '</h1>';
+        $this->notice();
         if ($readiness['ready']) { RestoreAdmin::panel(); }
         $checks=$this->foundation->platform();
         $theme=wp_get_theme();if($theme->parent()){$theme=$theme->parent();}
-        echo '<details'.(!$readiness['ready']?' open':'').' style="max-width:1100px;margin:20px 0"><summary style="cursor:pointer;font-size:15px;font-weight:600">'.esc_html__('Installation details','yt-news').'</summary>';
+        echo '<details id="yt-news-installation"'.(!$readiness['ready']?' open':'').'><summary>'.esc_html__('Installation details','yt-news').'</summary>';
         echo '<h2>' . esc_html__('Platform readiness', 'yt-news') . '</h2><table class="widefat striped"><thead><tr>';
         foreach ([__('Component', 'yt-news'), __('Detected', 'yt-news'), __('Status', 'yt-news')] as $column) {
             echo '<th scope="col">' . esc_html($column) . '</th>';
@@ -199,8 +238,13 @@ final class Admin
             }
         }
         echo '</details>';
-        }
-        echo '<h2>'.esc_html__('Your YT News access','yt-news').'</h2><table class="widefat striped" style="max-width:760px"><thead><tr><th scope="col">'.esc_html__('Area','yt-news').'</th><th scope="col">'.esc_html__('Permission','yt-news').'</th></tr></thead><tbody>';
+        $this->permissions(true);
+        echo '</div>';
+    }
+
+    private function permissions(bool $setup): void
+    {
+        echo '<details><summary>'.esc_html__('Your YT News access','yt-news').'</summary><table class="widefat striped" style="max-width:760px"><thead><tr><th scope="col">'.esc_html__('Area','yt-news').'</th><th scope="col">'.esc_html__('Permission','yt-news').'</th></tr></thead><tbody>';
         foreach([
             Access::OVERVIEW=>__('Dashboard','yt-news'),
             Access::PREPARE=>__('Prepare campaigns','yt-news'),
@@ -229,7 +273,7 @@ final class Admin
             ] as $cap=>$description){printf('<tr><th scope="row"><code>%s</code></th><td>%s</td></tr>',esc_html($cap),esc_html($description));}
             echo '</tbody></table><p>'.esc_html__('Site setup, installation diagnostics and private key setup remain restricted to authorized site administrators.','yt-news').'</p></details>';
         }
-        echo '</div>';
+        echo '</details>';
     }
 
     public function list_page(): void

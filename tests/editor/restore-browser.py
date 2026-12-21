@@ -1,4 +1,4 @@
-"""Verify the site-wide restore hold in the English and Dutch WordPress Overview."""
+"""Verify the site-wide restore hold in the English and Dutch WordPress Tools tab."""
 from html import escape
 import os
 from pathlib import Path
@@ -19,9 +19,9 @@ from worker import settings
 fixture = run_path(str(Path(__file__).with_name('recovery-browser.py')))
 admin = fixture['admin']
 rooted = run_path(str(Path(__file__).with_name('subscriber-capacity.py')))['rooted']
-URL = BASE + '/wp-admin/admin.php?page=yt-news'
+URL = BASE + '/wp-admin/admin.php?page=yt-news-tools'
 TARGET = URL + '#yt-news-restore'
-SCREEN = admin['HEAD'] + SERVICE + r'(new \YTNews\Admin($f))->overview();' + admin['END']
+SCREEN = admin['HEAD'] + SERVICE + r'(new \YTNews\Admin($f))->tools();' + admin['END']
 
 
 def state(site):

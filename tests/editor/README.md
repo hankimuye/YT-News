@@ -25,7 +25,7 @@ Use trusted plugin archives. Python assertions must be enabled. The isolated PHP
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.79.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.80.zip
 PRIOR77=/absolute/path/to/YT_News_0.1.0-alpha.77.zip
 WPMS=/absolute/path/to/wp-mail-smtp.4.11.0.zip
 TRIAL_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.76.zip
@@ -103,7 +103,20 @@ python3 tests/editor/single-campaign.py "$ZIP" "$SINGLE_PRIOR"
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 86 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.79 first and alpha.78 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.80 first and alpha.79 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+
+## Administration tabs
+
+Use the same isolated database and WordPress files. The browser test requires Playwright and a headless Chromium executable. Set `YT_NEWS_CHROMIUM` to its path. Every browser request stays inside the fixture. The CLI starts after authentication with a disposable user and loads the WordPress menu, permission checks, page hooks, header and footer.
+
+```sh
+python3 tests/editor/admin-tabs.py "$ZIP"
+python3 tests/editor/tab-access.py "$ZIP"
+python3 tests/editor/tab-forms.py "$ZIP"
+python3 tests/editor/roundtrip.py "$ZIP" 59
+```
+
+Check the sidebar, main and secondary tabs, translated controls, deep links, dashboard totals and draft creation separately from the YOOtheme round trip. The role tests request restricted URLs directly. The form tests check installation and settings redirects. Browser screenshots are optional and only use generated fixture data. Set `YTN_SHOTS` to a private scratch directory if needed.
 
 ## Interpretation
 

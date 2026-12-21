@@ -82,7 +82,7 @@ final class PrivacyAdmin {
             'hold_confirmation'=>__('Explicit confirmation is required to change the retention hold.','yt-news'),
             'hold_busy'=>__('Another privacy operation is in progress. Try again later.','yt-news'),
             'hold_changed'=>__('The retention hold changed. Review the current status before trying again.','yt-news'),
-            'hold_audit_unavailable'=>__('Hold change was not confirmed. Enable the privacy journal in Activity or check its storage and capacity before retrying.','yt-news'),
+            'hold_audit_unavailable'=>__('Hold change was not confirmed. Enable the privacy journal in Reports or check its storage and capacity before retrying.','yt-news'),
             'hold_uncertain'=>__('Hold change outcome uncertain. Review the current hold status and Activity before retrying.','yt-news'),
             'hold_storage'=>__('Retention hold status could not be confirmed. Do not remove records until reviewed.','yt-news'),
             'retention_hold'=>__('Removal paused by retention hold or unavailable hold status. Open Privacy.','yt-news'),
@@ -138,7 +138,7 @@ final class PrivacyAdmin {
         }
         if(AuditTrail::status($wpdb)!=='ready'){
             echo '<div class="notice notice-info"><p>'.esc_html__('Hold changes, email correction, test erasure and unused-profile removal require the privacy journal.','yt-news').' ';
-            if(Access::can(Access::ACTIVITY)){echo '<a href="'.esc_url(admin_url('admin.php?page=yt-news-activity')).'">'.esc_html__('Open Activity','yt-news').'</a>';}
+            if(Access::can(Access::ACTIVITY)){echo '<a href="'.esc_url(admin_url('admin.php?page=yt-news-activity')).'">'.esc_html__('Open Reports','yt-news').'</a>';}
             else{echo esc_html__('Ask the site administrator to enable it.','yt-news');}
             echo '</p></div>';
         }
@@ -283,7 +283,7 @@ final class PrivacyAdmin {
             echo '</tbody></table><p class="description">'.esc_html__('These timestamps are not a record of an annual review or a determination that retention is unnecessary. No records are altered.','yt-news').'</p>';
         }
         echo '<p><a class="button" href="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'">'.esc_html__('Review subscribers','yt-news').'</a>';
-        if(Access::can(Access::SETUP)){echo ' <a class="button" href="'.esc_url(admin_url('admin.php?page=yt-news-settings')).'">'.esc_html__('Change review periods','yt-news').'</a>';}echo '</p></section>';
+        if(Access::can(Access::SETUP)){echo ' <a class="button" href="'.esc_url(admin_url('admin.php?page=yt-news-settings&section=retention')).'">'.esc_html__('Change review periods','yt-news').'</a>';}echo '</p></section>';
         if(Access::can(Access::SETUP)){
             echo '<section style="background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Unused test addresses','yt-news').'</h2><p>'.esc_html__('Review a batch of up to 25 unverified .invalid addresses unchanged for at least the configured review period and with no list associations, consent or privacy request history. Blocked, removed, review-required and individually held addresses are excluded.','yt-news').'</p>';
             if($this->field('unused',$_GET)==='1'){

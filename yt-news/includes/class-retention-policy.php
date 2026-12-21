@@ -83,7 +83,7 @@ final class RetentionPolicy {
         $values=self::input(wp_unslash($_POST));$rev=isset($_POST['revision'])&&is_string($_POST['revision'])?wp_unslash($_POST['revision']):'';
         global $wpdb;
         $r=$values===null?self::error('policy_confirmation'):self::change($wpdb,$values,$rev,isset($_POST['ack'])&&$_POST['ack']==='yes');
-        wp_safe_redirect(add_query_arg('policy_result',is_wp_error($r)?$r->get_error_code():'saved',admin_url('admin.php?page=yt-news-settings')));exit;
+        wp_safe_redirect(add_query_arg('policy_result',is_wp_error($r)?$r->get_error_code():'saved',admin_url('admin.php?page=yt-news-settings&section=retention')));exit;
     }
     public static function settings($db): void {
         if(!self::allowed()){return;}
@@ -91,7 +91,7 @@ final class RetentionPolicy {
         echo '<section style="max-width:760px;background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin-top:16px"><h2 style="margin-top:0">'.esc_html__('Retention review periods','yt-news').'</h2>';
         if($result==='saved'){echo '<div class="notice notice-success inline"><p>'.esc_html__('Review periods saved. No records removed.','yt-news').'</p></div>';}
         elseif($result!==''){
-            $message=match($result){'policy_changed'=>__('The policy changed. Review the current values before saving again.','yt-news'),'policy_audit'=>__('Changes require an available privacy journal. Open Activity to enable it or review its capacity.','yt-news'),'policy_busy'=>__('Another privacy operation is in progress. Try again later.','yt-news'),default=>__('The settings could not be confirmed. Review the periods and storage before trying again.','yt-news')};
+            $message=match($result){'policy_changed'=>__('The policy changed. Review the current values before saving again.','yt-news'),'policy_audit'=>__('Changes require an available privacy journal. Open Reports to enable it or review its capacity.','yt-news'),'policy_busy'=>__('Another privacy operation is in progress. Try again later.','yt-news'),default=>__('The settings could not be confirmed. Review the periods and storage before trying again.','yt-news')};
             echo '<div class="notice notice-warning inline"><p>'.esc_html($message).'</p></div>';}
         echo '<p>'.esc_html__('These periods flag old test records for review. Only the unused-test-address preview uses its shorter age threshold for separately confirmed removal. Nothing is deleted by saving this form, and suppression is never automatically released.','yt-news').'</p>';
         if($s===null){echo '<p><strong>'.esc_html__('Policy unreadable. Review and unused-address removal are blocked; contact the site administrator.','yt-news').'</strong></p></section>';return;}

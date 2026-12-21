@@ -238,6 +238,24 @@ final class NewsletterDrafts
         return $source;
     }
 
+    /** Count private records without reading draft content or the bounded editor listing. */
+    public static function count(): ?int
+    {
+        if (!self::allowed()) { return null; }
+        global $wpdb;
+        $old = $wpdb->suppress_errors(true);
+        try {
+            $count = $wpdb->get_var($wpdb->prepare(
+                "SELECT COUNT(*) FROM %i p WHERE p.post_type=%s AND p.post_status='private'
+                 AND EXISTS (SELECT 1 FROM %i m WHERE m.post_id=p.ID AND m.meta_key=%s)",
+                $wpdb->posts, self::TYPE, $wpdb->postmeta, self::META
+            ));
+            return $wpdb->last_error === '' && ctype_digit((string)$count) ? (int)$count : null;
+        } finally {
+            $wpdb->suppress_errors($old);
+        }
+    }
+
     /** Latest 20 private draft handles, newest creation first. */
     public static function recent(): array
     {

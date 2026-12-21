@@ -115,7 +115,7 @@ final class DiagnosticsAdmin
         $labels=['ready'=>__('OK','yt-news'),'not_initialized'=>__('Not initialized','yt-news'),'attention'=>__('Needs attention','yt-news'),'not_checked'=>__('Not checked','yt-news')];
         $colors=['ready'=>'#008a20','not_initialized'=>'#646970','attention'=>'#b32d2e','not_checked'=>'#996800'];
         echo '<div class="wrap"><h1>'.esc_html__('Diagnostics','yt-news').'</h1><p>'.esc_html__('Read-only checks of this installation. No data is changed and no email is sent.','yt-news').'</p>';
-        $json=wp_json_encode(['format'=>'yt-news-diagnostics-v1','build'=>'0.1.0-alpha.79','recorded_utc'=>gmdate('Y-m-d H:i:s'),'checks'=>$checks],JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES);
+        $json=wp_json_encode(['format'=>'yt-news-diagnostics-v1','build'=>'0.1.0-alpha.80','recorded_utc'=>gmdate('Y-m-d H:i:s'),'checks'=>$checks],JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES);
         if(is_string($json)){
             echo '<section style="max-width:1000px;margin:16px 0"><button hidden class="button button-primary" type="button" id="yt-news-copy">'.esc_html__('Copy diagnostic report','yt-news').'</button> ';
             echo '<span id="yt-news-copied" role="status" aria-live="polite" data-ok="'.esc_attr__('Report copied. You can paste it into the chat.','yt-news').'" data-manual="'.esc_attr__('Select and copy the report below.','yt-news').'"></span>';
@@ -147,7 +147,7 @@ HTML;
         foreach($checks as $id=>$status){printf('<tr><th scope="row">%s</th><td><strong style="color:%s">%s</strong></td></tr>',esc_html($r['labels'][$id]),esc_attr($colors[$status]),esc_html($labels[$status]));}
         echo '</tbody></table><p>'.esc_html__('Not initialized means a feature has not been set up yet. A warning does not automatically repair or delete anything.','yt-news').'</p>';
         if($checks['privacy_audit']==='not_initialized'&&Access::can(Access::ACTIVITY)){
-            echo '<p>'.esc_html__('Privacy journal is not enabled. Open Activity and select Enable privacy journal.','yt-news').' <a href="'.esc_url(admin_url('admin.php?page=yt-news-activity')).'">'.esc_html__('Open Activity','yt-news').'</a></p>';
+            echo '<p>'.esc_html__('Privacy journal is not enabled. Open Reports and select Enable privacy journal.','yt-news').' <a href="'.esc_url(admin_url('admin.php?page=yt-news-activity')).'">'.esc_html__('Open Reports','yt-news').'</a></p>';
         }
         if($checks['test_addresses_only']==='attention'){
             echo '<p>'.esc_html__('At least one stored address does not end in .invalid. Keep existing records untouched and use only synthetic addresses for further testing.','yt-news').'</p>';

@@ -137,6 +137,7 @@ final readonly class WordPressTrial
         if (!$smtp && SiteSmtp::active()) { $title .= ' · WP Mail SMTP'; }
         echo '<hr><details id="yt-news-wordpress-trial-panel"><summary style="cursor:pointer"><strong>'
             . esc_html($title) . '</strong></summary>';
+        echo '<p>' . esc_html__('This sends the built-in garden sample to one mailbox. To preview your own draft, open Newsletters.', 'yt-news') . '</p>';
         if (!$route) {
             echo '<p id="yt-news-mail-check" style="overflow-wrap:anywhere"><strong>' . esc_html__('Mail check', 'yt-news')
                 . '</strong><br>' . esc_html(self::mailCheck($reason ?? '')) . '</p>';

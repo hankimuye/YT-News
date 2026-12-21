@@ -45,6 +45,16 @@ final class NewsletterAdmin
             : esc_html__('Create and open draft', 'yt-news')) . '</button></form>';
     }
 
+    public static function canCreate(): bool
+    {
+        return NewsletterEditor::allowed() && NewsletterEditor::version() !== '';
+    }
+
+    public static function creating(): bool
+    {
+        return !isset($_GET['preview']) && ($_GET['new'] ?? null) === '1' && self::canCreate();
+    }
+
     public static function screen(): void
     {
         if (!self::permitted()) { NewsletterEditor::deny(); }
@@ -66,9 +76,11 @@ final class NewsletterAdmin
                 . esc_html__('Draft upgraded. Its earlier revisions are preserved. You can now edit it.', 'yt-news')
                 . '</p></div>';
         }
-        if ($available) { self::starter(); }
-        echo '<h2>' . esc_html__('Private drafts', 'yt-news') . '</h2>';
-        self::listing($version);
+        if (self::creating()) {
+            self::starter();
+        } else {
+            self::listing($version);
+        }
         echo '</div>';
     }
 
@@ -123,6 +135,10 @@ final class NewsletterAdmin
         $rows = NewsletterDrafts::recent();
         if (!$rows) {
             echo '<p>' . esc_html__('Your drafts will appear here after you create one.', 'yt-news') . '</p>';
+            if (self::canCreate()) {
+                echo '<a class="button button-primary" href="' . esc_url(self::url() . '&new=1') . '">'
+                    . esc_html__('New newsletter', 'yt-news') . '</a>';
+            }
             return;
         }
         echo '<p>' . esc_html__('The 20 newest drafts appear here. Reopen a draft to check your saved changes.', 'yt-news') . '</p>';
