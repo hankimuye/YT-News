@@ -58,4 +58,24 @@ if __name__ == '__main__':
     with WorkerSite(plugin=sys.argv[1]) as site:
         campaign = prepare(site)['cases']['first'][0]
         draft = int(raw(site, campaign)['draft_id'])
-        inspect(run(site, f'$draft={draft};\n' + fixture))
+        script = f'$draft={draft};\n' + fixture
+        inspect(run(site, script))
+
+        def probe(mode, previous=None, code=script):
+            fields = dict(probe=mode)
+            if previous is not None:
+                fields['expected'] = previous
+            return site.request('admin', post=fields, after=code).json
+
+        initial, count, calls = probe('original')
+        profile = initial['profile']
+        check(initial['status'] == 'captured' and count == calls == 1
+              and probe('original', profile) == [initial, 1, 1],
+              'The same mail configuration compares equal across different WordPress requests')
+        blocked = dict(status='blocked', profile=None)
+        check(probe('changed', profile) == [blocked, 0, 1],
+              'A later request with a changed relay cannot use the original profile')
+        check(probe('original', profile, script + '\n// Simulate a mail plugin update\n') == [blocked, 0, 0],
+              'Changed mail plugin code invalidates the profile before its callback runs')
+        check(probe('slow', profile) == [dict(status='uncertain', profile=None), 1, 1],
+              'A WordPress hook that overruns the default 10 seconds leaves one uncertain attempt')

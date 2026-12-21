@@ -1,12 +1,18 @@
 === YT News ===
-Version: 0.1.0-alpha.72
+Version: 0.1.0-alpha.73
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · SMTP server checks
+M04 · WordPress mail checks
 For isolated testing with synthetic data only. Use WordPress 7.0 and
 YOOtheme Pro 5.0.59. Keep outbound mail disabled.
+
+== WordPress mail checks ==
+The isolated WordPress test compares mail plugins and delivery settings
+with a previous local capture. A changed setup requires a fresh check.
+A late response after handoff leaves the result uncertain. Automatic
+delivery stays disabled. The Settings screen still prepares a local sample.
 
 == SMTP server checks ==
 The isolated SMTP test uses an encrypted login saved for the same site

@@ -34,20 +34,37 @@ $to = 'garden+reader@example.invalid';
 $id = wp_generate_uuid4();
 $issued = time();
 $checks = [];
+$initialStack = $GLOBALS['wp_current_filter'];
 $plain = static fn()=>wp_mail('ordinary@example.invalid', 'Receipt', 'Normal WordPress message');
-$plain();
-
-$attempt = static function ($mailer, $destination, $work) use ($artifact, $id, $issued) {
+$test = static function ($mailer, $destination, $work, $expected = null, $budgetMs = 10000) use ($artifact, $id, $issued) {
     global $phpmailer;
     $before = $phpmailer;
     $phpmailer = $mailer;
     try {
-        return \YTNews\WordPressMail::test($artifact, $destination, $id, $issued, $mailer, $work);
+        return \YTNews\WordPressMail::test($artifact, $destination, $id, $issued, $mailer, $work, $expected, $budgetMs);
     } finally {
         $phpmailer = $before;
     }
 };
+$attempt = static fn($mailer, $destination, $work)=>$test($mailer, $destination, $work)['status'];
 $core = static fn(...$args)=>wp_mail(...$args);
+if (isset($_POST['probe'])) {
+    // Keep the callback definition identical across independent WordPress processes.
+    add_action('phpmailer_init', static function ($mailer) {
+        $mailer->isSMTP();
+        $mailer->Host = $_POST['probe'] === 'changed' ? 'new.example.invalid' : 'relay.example.invalid';
+        $mailer->Port = 587;
+        $mailer->SMTPSecure = 'tls';
+    });
+    add_action('wp_mail_succeeded', static function () {
+        if ($_POST['probe'] === 'slow') { usleep(10_100_000); }
+    });
+    $probe = new NewsCaptureMailer(true);
+    $result = $test($probe, $to, $core, $_POST['expected'] ?? null);
+    echo json_encode([$result, count($probe->messages), did_action('phpmailer_init')]);
+    exit;
+}
+$plain();
 $target = new NewsCaptureMailer(true);
 $nested = static function ($attributes) use ($plain) {
     if ($attributes['subject'] !== 'Receipt') { $plain(); }
@@ -104,6 +121,89 @@ $checks['All three ordinary messages, including the nested one, remain plain'] =
         && !str_contains($wire,'garden+reader'))) === 3;
 $checks['No News mail hook survives success, rejection, preemption or exception'] =
     !has_action('phpmailer_init') && $phpmailer === $ordinary;
+
+$probe = new NewsCaptureMailer(true);
+$replacement = new NewsCaptureMailer(true);
+$swap = static function (&$mailer) use ($replacement) { $mailer = $replacement; };
+add_action('phpmailer_init', $swap);
+$phpmailer = $probe;
+$result = \YTNews\WordPressMail::test($artifact, $to, $id, $issued, $probe, $core);
+$checks['A replacement mailer is blocked and the original object restored'] =
+    $result['status'] === 'blocked' && $result['profile'] === null && $phpmailer === $probe
+    && !$probe->messages && !$replacement->messages;
+$phpmailer = $ordinary;
+remove_action('phpmailer_init', $swap);
+$checks['Rejected mail leaves no active WordPress mail action'] =
+    !doing_action('phpmailer_init') && $GLOBALS['wp_current_filter'] === $initialStack;
+
+// Simulate a site mail plugin. Its callback stays installed while its settings change.
+$settings = ['Mailer'=>'smtp', 'Host'=>'relay.example.invalid', 'Port'=>587, 'SMTPSecure'=>'tls',
+    'SMTPAuth'=>true, 'Username'=>'test-user@example.invalid', 'Password'=>bin2hex(random_bytes(24)),
+    'SMTPOptions'=>['ssl'=>['verify_peer'=>true]], 'Sender'=>'return@example.invalid', 'Timeout'=>3];
+$delay = 0;
+$plugin = static function ($mailer) use (&$settings, &$delay) {
+    foreach ($settings as $key=>$value) { $mailer->$key = $value; }
+    if ($delay) { usleep($delay); }
+};
+add_action('phpmailer_init', $plugin);
+$probe = new NewsCaptureMailer(true);
+$initial = $test($probe, $to, $core);
+$profile = $initial['profile'];
+$checks['A site SMTP plugin can prepare a message on the WordPress path'] =
+    $initial['status'] === 'captured' && count($probe->messages) === 1 && $probe->Mailer === 'smtp';
+$checks['The captured profile contains only opaque hook and mailer identities'] =
+    count($profile) === 2 && preg_match('/\A[a-f0-9]{64}\z/', $profile['hooks'])
+    && preg_match('/\A[a-f0-9]{64}\z/', $profile['mailer'])
+    && !str_contains(json_encode($initial), $settings['Password']);
+add_filter('the_title', '__return_empty_string');
+$probe = new NewsCaptureMailer(true);
+$same = $test($probe, $to, $core, $profile);
+remove_filter('the_title', '__return_empty_string');
+$checks['An unrelated filter and a fresh mailer leave the profile valid'] =
+    $same === $initial && count($probe->messages) === 1;
+$blocked = static fn($result)=>$result['status'] === 'blocked' && $result['profile'] === null;
+foreach (['Mailer'=>'mail', 'Host'=>'other.example.invalid', 'Port'=>465, 'SMTPSecure'=>'ssl',
+          'Username'=>'different@example.invalid', 'SMTPOptions'=>['ssl'=>['verify_peer'=>false]],
+          'Sender'=>'elsewhere@example.invalid', 'Timeout'=>6] as $property=>$changed) {
+    $before = $settings[$property];
+    $settings[$property] = $changed;
+    $probe = new NewsCaptureMailer(true);
+    $checks['Block a changed ' . $property . ' before WordPress capture'] =
+        $blocked($test($probe, $to, $core, $profile)) && !$probe->messages;
+    $settings[$property] = $before;
+}
+$settings['Host'] = 'updated.example.invalid';
+$fresh = $test(new NewsCaptureMailer(true), $to, $core);
+$checks['A new explicit test can capture the changed setup'] = $fresh['status'] === 'captured'
+    && $fresh['profile']['mailer'] !== $profile['mailer'] && $fresh['profile']['hooks'] === $profile['hooks'];
+$profile = $fresh['profile'];
+$calls = 0;
+$counted = static function (...$args) use (&$calls) { ++$calls; return wp_mail(...$args); };
+add_filter('pre_wp_mail', $preempt);
+$checks['A new preemption hook stops the attempt before wp_mail'] =
+    $blocked($test(new NewsCaptureMailer(true), $to, $counted, $profile)) && !$calls;
+remove_filter('pre_wp_mail', $preempt);
+foreach ([0, 10001] as $budget) {
+    $checks['Reject a WordPress budget of ' . $budget . ' ms before invocation'] =
+        $blocked($test(new NewsCaptureMailer(true), $to, $counted, $profile, $budget)) && !$calls;
+}
+$delay = 120000;
+$probe = new NewsCaptureMailer(true);
+$checks['A slow mail plugin exhausts the budget before handoff'] =
+    $blocked($test($probe, $to, $counted, $profile, 75)) && $calls === 1 && !$probe->messages;
+$delay = 0;
+$late = static function (...$args) { $ok = wp_mail(...$args); usleep(120000); return $ok; };
+$probe = new NewsCaptureMailer(true);
+$result = $test($probe, $to, $late, $profile, 75);
+$checks['Late success is uncertain and captures only once'] =
+    $result['status'] === 'uncertain' && $result['profile'] === null && count($probe->messages) === 1;
+$checks['The site plugin still handles ordinary plain mail after a timeout'] =
+    $plain() && $ordinary->Host === $settings['Host'] && count($ordinary->messages) === 3
+    && !str_contains($ordinary->messages[2], 'X-YT-News') && !str_contains($ordinary->messages[2], 'multipart/alternative');
+remove_action('phpmailer_init', $plugin);
+$checks['Removing the site SMTP plugin blocks the old profile before wp_mail'] =
+    $blocked($test(new NewsCaptureMailer(true), $to, $counted, $profile)) && $calls === 1
+    && !has_action('phpmailer_init') && $phpmailer === $ordinary && $GLOBALS['wp_current_filter'] === $initialStack;
 $phpmailer = $original;
 echo json_encode(['checks'=>$checks, 'wire'=>base64_encode($target->messages[1] ?? ''),
     'html'=>base64_encode($artifact->html), 'text'=>base64_encode($artifact->text),
