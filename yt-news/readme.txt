@@ -1,12 +1,17 @@
 === YT News ===
-Version: 0.1.0-alpha.74
+Version: 0.1.0-alpha.75
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Confirmation email tests
+M04 · Duplicate test prevention
 For isolated testing with synthetic data only. Use WordPress 7.0 and
 YOOtheme Pro 5.0.59. Keep outbound mail disabled.
+
+== Duplicate test prevention ==
+Submitting the same Settings test again returns its recorded result.
+If the result is uncertain, YT News does not repeat the attempt.
+Private email downloads remain repeatable. Live sending is disabled.
 
 == Confirmation email tests ==
 WordPress mail and dedicated SMTP can now capture a confirmation in

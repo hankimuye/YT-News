@@ -15,6 +15,7 @@ final class RehearsalBudget
     private const RECEIPTS = 'yt_news_test_receipts_v1';
     private const TEST_MINUTE = 5;
     private const TEST_HOUR = 50;
+    private const RESULTS = ['test_wordpress', 'test_smtp', 'test_failed', 'test_uncertain'];
 
     /** A bounded, self-checking list. A damaged row must never restore capacity. */
     private static function encode(array $rows): string
@@ -39,7 +40,9 @@ final class RehearsalBudget
         $last = 1;
         $seen = [];
         foreach ($rows as $row) {
-            if (!is_array($row) || !array_is_list($row) || count($row) !== 3
+            // Download receipts and older builds use three fields. Settings tests also keep a safe result.
+            if (!is_array($row) || !array_is_list($row)
+                || !(count($row) === 3 || (count($row) === 4 && in_array($row[3], self::RESULTS, true)))
                 || !is_string($row[0]) || !Campaigns::validId($row[0]) || isset($seen[$row[0]])
                 || !is_int($row[1]) || $row[1] < $last || $row[1] > $now
                 || !CampaignAudiencePlan::hex($row[2])) { return null; }
@@ -85,16 +88,22 @@ final class RehearsalBudget
         return RehearsalLedger::allowance($campaigns, $now, $refresh, array_column($tests, 1));
     }
 
-    /** Reserve once per signed preview. Only a byte-identical replay can reuse the receipt. */
-    public static function reserveTest($db, int $now, string $session, string $request, string $binding): int
+    /** A repeated download may reuse its slot. A repeated Settings test returns only its saved result. */
+    public static function reserveTest($db, int $now, string $session, string $request, string $binding,
+        ?string $initial = null): int|string
     {
         if (!RestoreGuard::open($db) || !Campaigns::validId($request) || !CampaignAudiencePlan::hex($binding)) { return 503; }
+        if ($initial !== null && !in_array($initial, self::RESULTS, true)) { return 503; }
         $all = self::receipts($db, $now, true);
         if ($all === null) { return 503; }
         $rows = [];
         $minute = 0;
         foreach ($all as $row) {
-            if ($row[0] === $request) { return hash_equals($row[2], $binding) ? 200 : 409; }
+            if ($row[0] === $request) {
+                if (!hash_equals($row[2], $binding)) { return 409; }
+                if ($initial !== null) { return $row[3] ?? 409; }
+                return isset($row[3]) ? 409 : 200;
+            }
             if ($row[1] > $now-3600) { $rows[] = $row; }
             if ($row[1] > $now-60) { ++$minute; }
         }
@@ -114,7 +123,28 @@ final class RehearsalBudget
             if (!$capacity) { return 429; }
         }
 
-        $rows[] = [$request, $now, $binding];
+        $rows[] = $initial === null ? [$request, $now, $binding] : [$request, $now, $binding, $initial];
+        return self::store($db, $now, $session, $all, $rows);
+    }
+
+    /** Re-read under lock so completing one attempt cannot overwrite intervening reservations. */
+    public static function finishTest($db, int $now, string $session, string $request, string $binding,
+        string $result): int
+    {
+        if (!in_array($result, self::RESULTS, true)) { return 503; }
+        $all = self::receipts($db, $now, true);
+        foreach ($all ?? [] as $i=>$row) {
+            if ($row[0] !== $request) { continue; }
+            if (!hash_equals($row[2], $binding) || ($row[3] ?? '') !== 'test_uncertain') { return 409; }
+            $rows = $all;
+            $rows[$i][3] = $result;
+            return self::store($db, $now, $session, $all, $rows);
+        }
+        return 503;
+    }
+
+    private static function store($db, int $now, string $session, array $all, array $rows): int
+    {
         $value = self::encode($rows);
         $fence = Retirement::session_condition($session);
         $query = $all

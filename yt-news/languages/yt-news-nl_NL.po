@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.74\n"
+"Project-Id-Version: YT News 0.1.0-alpha.75\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-21 00:00+0000\n"
@@ -497,8 +497,8 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.74 — M04 confirmation email tests"
-msgstr "Ontwikkelversie 0.1.0-alpha.74 — M04 tests van bevestigingsmails"
+msgid "Development build 0.1.0-alpha.75 — M04 duplicate test prevention"
+msgstr "Ontwikkelversie 0.1.0-alpha.75 — M04 dubbele tests voorkomen"
 
 #: includes/class-admin.php:148
 msgid "Email delivery is disabled. Use fictional addresses only. You can download a test email from the newsletter preview."
@@ -5227,3 +5227,6 @@ msgstr "Open de opgeslagen campagne in een e-mailapp. Deze test gebruikt de verz
 #: includes/class-test-capture.php:139
 msgid "Reopen the campaign to test the current settings or change the test address."
 msgstr "Open de campagne opnieuw om de huidige instellingen te testen of het testadres te wijzigen."
+
+msgid "The test result is uncertain. YT News will not repeat this request."
+msgstr "Het resultaat van de test is onzeker. YT News herhaalt dit verzoek niet."

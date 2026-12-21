@@ -30,7 +30,17 @@ if (array_key_exists('profile', $args)) {
     $profile = YTNews\SmtpCredentials::seal($args['port'], $args['username'], $args['password']) ?? [];
 }
 unset($args['username'], $args['password'], $args['key'], $args['profile']);
-if (isset($args['confirmation'])) {
+if (isset($args['sample'])) {
+    // The Settings handler already rendered the sample. Preserve its exact revision and bytes.
+    $sample = $args['sample'];
+    $artifact = new YTNews\EmailArtifact($sample['draft'], $sample['revision'], $sample['theme'],
+        $sample['profile'], $sample['images'], $sample['html'], $sample['text'], $sample['warnings']);
+    if (!hash_equals($sample['digest'], $artifact->digest)) { throw new RuntimeException('Sample changed'); }
+    $id = $args['id'];
+    $issued = $args['issued'];
+    unset($args['sample']);
+    $preview = [];
+} elseif (isset($args['confirmation'])) {
     foreach (['subscribers','local-consent','confirmation-message'] as $name) {
         require_once $argv[1] . '/yt-news/includes/class-' . $name . '.php';
     }

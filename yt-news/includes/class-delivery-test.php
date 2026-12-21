@@ -74,17 +74,61 @@ final class DeliveryTest
             . '</button></p></form>';
     }
 
-    public static function run(array $settings): string
+    /** A web request only prepares the sample. The isolated CLI runner supplies the capture. */
+    public static function run(array $settings, ?\Closure $capture = null): string
     {
-        $result = self::capture($settings);
-        if (is_string($result)) { return 'test_' . $settings['route']; }
+        if ($capture && (PHP_SAPI !== 'cli' || getenv('YT_NEWS_DISPOSABLE') !== 'yes')) { return 'test_failed'; }
+        $sample = self::prepare($settings, null);
+        if (is_int($sample)) { return self::failure($sample); }
+        ['request'=>$request, 'binding'=>$binding, 'mail'=>$mail, 'mailbox'=>$to, 'issued'=>$issued] = $sample;
+        $route = $settings['route'];
+        $binding = hash('sha256', $binding . '|' . $route . ($capture ? '|capture' : '|local'));
+        $success = 'test_' . $route;
+        // Commit first. Even if the process stops immediately after capture, no replay can send again.
+        $initial = $capture ? 'test_uncertain' : $success;
+        $claim = self::transaction(static fn($db, $session) =>
+            RehearsalBudget::reserveTest($db, time(), $session, $request, $binding, $initial));
+        if (is_string($claim)) { return $claim; }
+        if ($claim !== 200) { return self::failure($claim); }
+        if (!$capture) { return $success; }
+
+        try {
+            $reply = $capture($settings, $mail, $to, $request, $issued);
+            $status = $reply['status'] ?? '';
+            if (($route === 'wordpress' && $status === 'captured')
+                || ($route === 'smtp' && $status === 'accepted' && ($reply['stage'] ?? '') === 'final')) {
+                $result = $success;
+            } elseif (in_array($status, ['blocked','transient','permanent'], true)) {
+                $result = 'test_failed';
+            } else {
+                return 'test_uncertain';
+            }
+            $saved = self::transaction(static fn($db, $session) =>
+                RehearsalBudget::finishTest($db, time(), $session, $request, $binding, $result));
+            return $saved === 200 ? $result : 'test_uncertain';
+        } catch (\Throwable) {
+            return 'test_uncertain';
+        }
+    }
+
+    private static function failure(int $result): string
+    {
         return match ($result) {
             409=>'test_stale', 422=>'test_address', 429=>'test_limit', default=>'test_failed',
         };
     }
 
     /** Return the captured message only after the shared test reservation succeeds. */
-    public static function capture(array $settings, ?EmailArtifact $mail = null): string|int
+    public static function capture(array $settings, EmailArtifact $mail): string|int
+    {
+        $sample = self::prepare($settings, $mail);
+        if (is_int($sample)) { return $sample; }
+        $status = self::transaction(static fn($db, $session) =>
+            RehearsalBudget::reserveTest($db, time(), $session, $sample['request'], $sample['binding']));
+        return $status === 200 ? $sample['wire'] : $status;
+    }
+
+    private static function prepare(array $settings, ?EmailArtifact $mail): array|int
     {
         $campaign = $settings['campaign'] ?? '';
         $action = $mail ? self::CAMPAIGN : self::ACTION;
@@ -128,15 +172,15 @@ final class DeliveryTest
                 || !str_contains($wire, chunk_split(base64_encode($mail->html)))) { return 503; }
             $binding = hash_hmac('sha256', implode('|', [$action, get_current_user_id(),
                 $revision, $issued, $mailbox, $mail->digest]), wp_salt('nonce'));
-            $status = self::reserve($request, $binding);
-            return $status === 200 ? $wire : $status;
+            return ['request'=>$request, 'binding'=>$binding, 'issued'=>(int)$issued,
+                'mailbox'=>$mailbox, 'mail'=>$mail, 'wire'=>$wire];
         } catch (\Throwable) {
             return 503;
         }
     }
 
-    /** Use the same receipt and lock as a downloaded test, including on a fresh site. */
-    private static function reserve(string $request, string $binding): int
+    /** Keep the site lock only for the receipt transaction, never for a mailer call. */
+    private static function transaction(\Closure $write): int|string
     {
         global $wpdb;
         $lock = new SuppressionKeys($wpdb);
@@ -146,13 +190,15 @@ final class DeliveryTest
             $session = (string)$wpdb->get_var('SELECT CONNECTION_ID()');
             if (!Retirement::safe_table($wpdb, $wpdb->options) || $wpdb->query('START TRANSACTION') === false) { return 503; }
             $started = true;
-            $result = RehearsalBudget::reserveTest($wpdb, time(), $session, $request, $binding);
+            $result = $write($wpdb, $session);
             if ($result !== 200) { return $result; }
             if ((string)$wpdb->get_var('SELECT CONNECTION_ID()') !== $session
                 || !RestoreGuard::open($wpdb) || $wpdb->query('COMMIT') === false) { return 503; }
             $started = false;
             RehearsalBudget::invalidate();
-            return 200;
+            return (string)$wpdb->get_var('SELECT CONNECTION_ID()') === $session ? 200 : 503;
+        } catch (\Throwable) {
+            return 503;
         } finally {
             if ($started) { $wpdb->query('ROLLBACK'); }
             $lock->release();

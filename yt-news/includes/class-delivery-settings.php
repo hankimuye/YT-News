@@ -13,7 +13,7 @@ final class DeliverySettings
     public static function register(): void
     {
         add_action('admin_post_' . self::ACTION, [self::class, 'save']);
-        add_action('admin_post_' . DeliveryTest::ACTION, [self::class, 'test']);
+        add_action('admin_post_' . DeliveryTest::ACTION, [self::class, 'test'], 10, 0);
     }
 
     private static function allowed(): bool
@@ -69,7 +69,7 @@ final class DeliverySettings
         return 'yt_news_delivery_test_' . get_current_user_id();
     }
 
-    public static function test(): never
+    public static function test(?\Closure $capture = null): never
     {
         NewsletterPreview::headers();
         if (!self::allowed()) {
@@ -77,7 +77,7 @@ final class DeliverySettings
             exit;
         }
         $settings = self::current();
-        $result = DeliveryTest::run($settings);
+        $result = DeliveryTest::run($settings, $capture);
         // A bookmarked result URL cannot establish a successful test.
         set_transient(self::noticeKey(), [$result, $settings['revision']], 60);
         self::finish($result);
@@ -170,6 +170,7 @@ final class DeliverySettings
             'test_limit'=>__('The shared test limit has been reached. Wait before trying again.', 'yt-news'),
             'test_stale'=>__('This test form expired or the saved settings changed. Check the settings and run a new test.', 'yt-news'),
             'test_failed'=>__('The local test could not finish. Check the saved method and test storage.', 'yt-news'),
+            'test_uncertain'=>__('The test result is uncertain. YT News will not repeat this request.', 'yt-news'),
             'test_address'=>__('Enter one fictional email address ending in @example.invalid.', 'yt-news'),
             'saved'=>__('Delivery settings saved. Sending remains disabled.', 'yt-news'),
             'removed'=>__('SMTP login removed. New campaigns default to WordPress mail.', 'yt-news'),
