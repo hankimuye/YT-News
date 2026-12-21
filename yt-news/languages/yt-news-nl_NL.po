@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.68\n"
+"Project-Id-Version: YT News 0.1.0-alpha.69\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-21 00:00+0000\n"
@@ -497,8 +497,8 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.68 — M04 delivery settings"
-msgstr "Ontwikkelversie 0.1.0-alpha.68 — M04 verzendinstellingen"
+msgid "Development build 0.1.0-alpha.69 — M04 local delivery test"
+msgstr "Ontwikkelversie 0.1.0-alpha.69 — M04 lokale verzendtest"
 
 #: includes/class-admin.php:148
 msgid "Email delivery is disabled. Use fictional addresses only. You can download a test email from the newsletter preview."
@@ -5175,3 +5175,39 @@ msgstr "Inloggegevens met de nieuwe sleutel versleutelen"
 #: includes/class-delivery-settings.php:190
 msgid "Remove SMTP login and use WordPress mail"
 msgstr "SMTP-inloggegevens verwijderen en WordPress-mail gebruiken"
+
+#: includes/class-delivery-settings.php:153
+msgid "WordPress mail prepared the HTML and plain text locally. No email was sent."
+msgstr "WordPress-mail heeft de HTML en platte tekst lokaal voorbereid. Er is geen e-mail verzonden."
+
+#: includes/class-delivery-settings.php:154
+msgid "SMTP login unlocked and both message formats prepared locally. No email was sent. The server login was not tested."
+msgstr "De SMTP-inloggegevens zijn ontsleuteld en beide berichtversies zijn lokaal voorbereid. Er is geen e-mail verzonden. Aanmelden bij de server is niet getest."
+
+#: includes/class-delivery-settings.php:155
+msgid "The shared test limit has been reached. Wait before trying again."
+msgstr "De gezamenlijke testlimiet is bereikt. Wacht even voordat je het opnieuw probeert."
+
+#: includes/class-delivery-settings.php:156
+msgid "This test form expired or the saved settings changed. Check the settings and run a new test."
+msgstr "Dit testformulier is verlopen of de opgeslagen instellingen zijn gewijzigd. Controleer de instellingen en voer een nieuwe test uit."
+
+#: includes/class-delivery-settings.php:157
+msgid "The local test could not finish. Check the saved method and test storage."
+msgstr "De lokale test kon niet worden voltooid. Controleer de opgeslagen verzendmethode en de opslag van testgegevens."
+
+#: includes/class-delivery-test.php:25
+msgid "Test the saved method (%s)"
+msgstr "Opgeslagen verzendmethode testen (%s)"
+
+#: includes/class-delivery-test.php:26
+msgid "Check a sample newsletter in HTML and plain text. This local test sends nothing and does not contact a mail server."
+msgstr "Controleer een voorbeeldnieuwsbrief in HTML en platte tekst. Deze lokale test verzendt niets en maakt geen verbinding met een mailserver."
+
+#: includes/class-delivery-test.php:37
+msgid "Use one fictional address ending in @example.invalid. The site allows 5 tests per minute and 50 per hour."
+msgstr "Gebruik één fictief adres dat eindigt op @example.invalid. De website staat 5 tests per minuut en 50 per uur toe."
+
+#: includes/class-delivery-test.php:38
+msgid "Run local test"
+msgstr "Lokale test uitvoeren"

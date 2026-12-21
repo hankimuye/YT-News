@@ -1,10 +1,10 @@
 === YT News ===
-Version: 0.1.0-alpha.68
+Version: 0.1.0-alpha.69
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Delivery settings
+M04 · Local delivery test
 For isolated testing with synthetic data only. Use WordPress 7.0 and
 YOOtheme Pro 5.0.59. Keep outbound mail disabled.
 
@@ -18,6 +18,13 @@ YT_NEWS_SMTP_KEY as a separate base64-encoded random 32-byte key.
 The username and password are encrypted together. To keep them, leave
 both fields empty. Re-enter both to change the port. Removing the login
 selects WordPress mail for new drafts. Saving never opens a connection.
+
+== Run a local test ==
+In YT News > Settings, save the method you want to check. Enter one
+fictional address ending in @example.invalid and choose Run local test.
+The test prepares a sample in HTML and plain text and checks the saved
+login for SMTP. It never contacts a provider or sends email. It shares
+the same limit as test downloads (5 per minute and 50 per hour).
 
 == Campaigns on shared hosting ==
 On a fresh site, manual and automatic campaigns use WordPress storage.

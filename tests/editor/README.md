@@ -25,7 +25,7 @@ Use trusted plugin archives. Python assertions must be enabled. The isolated PHP
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.68.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.69.zip
 SINGLE_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.60.zip
 LOAD_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.59.zip
 WORKER_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.58.zip
@@ -98,7 +98,7 @@ python3 tests/editor/single-campaign.py "$ZIP" "$SINGLE_PRIOR"
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 86 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.68 first and alpha.67 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.69 first and alpha.68 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
 
 ## Interpretation
 
@@ -144,6 +144,17 @@ python3 tests/editor/delivery-settings-browser.py "$ZIP"
 ```
 
 The first script checks administrator access, switching the default for new campaigns, encrypted storage, key rotation, redaction, restore holds and removal. The second needs Python Playwright and local Chromium. Set `YT_NEWS_CHROMIUM` to its executable if it is outside `/usr/bin/chromium`. It submits the WordPress forms in English and Dutch at desktop and mobile widths and checks that login fields stay blank after reload.
+
+## Local delivery test
+
+Run these checks in the same disposable environment. The second uses the Chromium setup above.
+
+```sh
+python3 tests/editor/delivery-test.py "$ZIP"
+python3 tests/editor/delivery-test-browser.py "$ZIP"
+```
+
+The [local delivery test](../../docs/M04-alpha.69-local-test.md) checks both saved methods. The first script covers access, fictional recipients, stale forms, duplicate requests and shared limits. The browser script runs the English desktop and Dutch phone layouts, then reloads each result to check that it appears only once. No external mail service is involved.
 
 ## Dedicated SMTP capture
 

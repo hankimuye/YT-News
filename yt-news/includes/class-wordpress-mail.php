@@ -9,6 +9,27 @@ if (!defined('ABSPATH')) { exit; }
 /** Synthetic WordPress mail adapter. Only the offline fixture supplies a capture. */
 final class WordPressMail
 {
+    private static function alternatives(PHPMailer $mailer, EmailArtifact $mail, string $id, int $issued): void
+    {
+        // WordPress removes quotes when it parses the From header.
+        $mailer->FromName = $mail->profile['sender'];
+        $mailer->AltBody = $mail->text;
+        $mailer->isHTML(true);
+        $mailer->Body = $mail->html;
+        $mailer->Encoding = PHPMailer::ENCODING_BASE64;
+        $mailer->MessageID = '<' . $id . '@example.invalid>';
+        $mailer->MessageDate = gmdate('D, d M Y H:i:s +0000', $issued);
+    }
+
+    /** Exercise message preparation without invoking site mail hooks or dispatch. */
+    public static function local(EmailArtifact $mail, string $to, string $id, int $issued): string
+    {
+        $mailer = TestMessage::mailer($mail, $to, $id, $issued);
+        $mailer->isMail();
+        self::alternatives($mailer, $mail, $id, $issued);
+        return $mailer->preSend() ? $mailer->getSentMIMEMessage() : '';
+    }
+
     /** No transport is registered with the site, the test download or the queue. */
     public static function test(
         EmailArtifact $mail, string $to, string $id, int $issued, PHPMailer $target, \Closure $capture
@@ -43,14 +64,7 @@ final class WordPressMail
                 $blocked = true;
                 throw new \RuntimeException('WordPress changed the test message.');
             }
-            // WordPress removes quotes when it parses the From header.
-            $mailer->FromName = $p['sender'];
-            $mailer->AltBody = $mail->text;
-            $mailer->isHTML(true);
-            $mailer->Body = $mail->html;
-            $mailer->Encoding = PHPMailer::ENCODING_BASE64;
-            $mailer->MessageID = '<' . $id . '@example.invalid>';
-            $mailer->MessageDate = gmdate('D, d M Y H:i:s +0000', $issued);
+            self::alternatives($mailer, $mail, $id, $issued);
             $prepared = true;
         };
 

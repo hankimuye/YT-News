@@ -13,6 +13,7 @@ final class DeliverySettings
     public static function register(): void
     {
         add_action('admin_post_' . self::ACTION, [self::class, 'save']);
+        add_action('admin_post_' . DeliveryTest::ACTION, [self::class, 'test']);
     }
 
     private static function allowed(): bool
@@ -46,6 +47,25 @@ final class DeliverySettings
         $url = admin_url('admin.php?page=yt-news-settings');
         wp_safe_redirect(add_query_arg('delivery_result', $result, $url) . '#yt-news-delivery-settings', 303);
         exit;
+    }
+
+    private static function noticeKey(): string
+    {
+        return 'yt_news_delivery_test_' . get_current_user_id();
+    }
+
+    public static function test(): never
+    {
+        NewsletterPreview::headers();
+        if (!self::allowed()) {
+            wp_die(esc_html__('Permission denied.', 'yt-news'), '', ['response'=>403]);
+            exit;
+        }
+        $settings = self::current();
+        $result = DeliveryTest::run($settings);
+        // A bookmarked result URL cannot establish a successful test.
+        set_transient(self::noticeKey(), [$result, $settings['revision']], 60);
+        self::finish($result);
     }
 
     public static function save(): never
@@ -130,6 +150,12 @@ final class DeliverySettings
             return;
         }
         $notices = [
+            'test_wordpress'=>__('WordPress mail prepared the HTML and plain text locally. No email was sent.', 'yt-news'),
+            'test_smtp'=>__('SMTP login unlocked and both message formats prepared locally. No email was sent. The server login was not tested.', 'yt-news'),
+            'test_limit'=>__('The shared test limit has been reached. Wait before trying again.', 'yt-news'),
+            'test_stale'=>__('This test form expired or the saved settings changed. Check the settings and run a new test.', 'yt-news'),
+            'test_failed'=>__('The local test could not finish. Check the saved method and test storage.', 'yt-news'),
+            'test_address'=>__('Enter one fictional email address ending in @example.invalid.', 'yt-news'),
             'saved'=>__('Delivery settings saved. Sending remains disabled.', 'yt-news'),
             'removed'=>__('SMTP login removed. New campaigns default to WordPress mail.', 'yt-news'),
             'rotated'=>__('SMTP login protected with the new key.', 'yt-news'),
@@ -138,12 +164,19 @@ final class DeliverySettings
             'unavailable'=>__('Settings could not be saved. Check the SMTP key and site storage.', 'yt-news'),
         ];
         $result = $_GET['delivery_result'] ?? '';
+        $current = self::current();
+        if (is_string($result) && str_starts_with($result, 'test_')) {
+            if (get_transient(self::noticeKey()) === [$result, $current['revision']] && Access::can(Access::TEST)) {
+                delete_transient(self::noticeKey());
+            } else {
+                $result = '';
+            }
+        }
         if (is_string($result) && isset($notices[$result])) {
-            $type = in_array($result, ['saved','removed','rotated'], true) ? 'success' : 'error';
-            echo '<div class="notice notice-' . $type . ' inline"><p>' . esc_html($notices[$result]) . '</p></div>';
+            $type = in_array($result, ['saved','removed','rotated','test_wordpress','test_smtp'], true) ? 'success' : 'error';
+            echo '<div id="yt-news-delivery-result" class="notice notice-' . $type . ' inline"><p>' . esc_html($notices[$result]) . '</p></div>';
         }
 
-        $current = self::current();
         $profile = $current['smtp'];
         $state = SmtpCredentials::state($profile);
         $available = SmtpCredentials::available();
@@ -189,6 +222,7 @@ final class DeliverySettings
             echo '<button type="submit" class="button-link-delete">'
                 . esc_html__('Remove SMTP login and use WordPress mail', 'yt-news') . '</button></form>';
         }
+        DeliveryTest::form($current, $state);
         echo '</section>';
     }
 }

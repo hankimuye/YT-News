@@ -2,6 +2,8 @@
 declare(strict_types=1);
 namespace YTNews;
 
+use PHPMailer\PHPMailer\PHPMailer;
+
 if (!defined('ABSPATH')) { exit; }
 
 /** A local .eml capture of the current preview. No transport, token substitution or storage. */
@@ -11,6 +13,26 @@ final class TestMessage
     {
         return preg_match('/\A[a-z0-9._+-]{1,64}@example\.invalid\z/i', $mailbox) === 1
             && filter_var($mailbox, FILTER_VALIDATE_EMAIL) !== false;
+    }
+
+    /** Build the envelope for a captured message. No connection or global mailer. */
+    public static function mailer(EmailArtifact $mail, string $to, string $id, int $issued): PHPMailer
+    {
+        if (!self::valid($mail, $to, $id, $issued)) { throw new \InvalidArgumentException('Invalid test message'); }
+        require_once ABSPATH . WPINC . '/PHPMailer/Exception.php';
+        require_once ABSPATH . WPINC . '/PHPMailer/PHPMailer.php';
+        $sender = new PHPMailer(true);
+        $p = $mail->profile;
+        $sender->CharSet = PHPMailer::CHARSET_UTF8;
+        $sender->Encoding = PHPMailer::ENCODING_BASE64;
+        $sender->setFrom($p['from'], $p['sender']);
+        $sender->addReplyTo($p['reply']);
+        $sender->addAddress($to);
+        $sender->Subject = $p['subject'];
+        $sender->MessageID = '<' . $id . '@example.invalid>';
+        $sender->MessageDate = gmdate('D, d M Y H:i:s +0000', $issued);
+        $sender->addCustomHeader('X-YT-News-Test', 'capture-only');
+        return $sender;
     }
 
     /** Fold RFC 2047 words between complete UTF-8 characters, including on hosts without mbstring. */
