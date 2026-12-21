@@ -8,7 +8,6 @@ if (!defined('ABSPATH')) { exit; }
 final class ConfirmationCapture
 {
     private const ACTION = 'yt_news_confirmation_capture';
-    private const LIFETIME = 900;
 
     public function __construct(private LocalConsent $consent) {}
 
@@ -41,7 +40,7 @@ final class ConfirmationCapture
     /** Only the original administrative POST has the sealed visitor link. */
     public static function panel(string $token, int $issued, string $binding, array $labels, string $email): void
     {
-        if (!self::allowed() || !self::fresh($issued) || RestoreAdmin::warning()) { return; }
+        if (!self::allowed() || !ConfirmationMessage::fresh($issued) || RestoreAdmin::warning()) { return; }
         if (!ConfirmationMessage::labelsAllowed($labels, $email)) {
             echo '<p>' . esc_html__('The confirmation email needs plain text for the list and organization names, without links or the subscriber address. You can still use the test link above.', 'yt-news') . '</p>';
             return;
@@ -61,12 +60,6 @@ final class ConfirmationCapture
         echo '<p><button type="submit" class="button" style="max-width:100%;white-space:normal;min-height:44px">'
             . esc_html__('Download confirmation email (.eml)', 'yt-news') . '</button></p>'
             . '<p class="description">' . esc_html__('Available here for 15 minutes. A new download uses one test slot. Downloading the same file again uses no extra slot.', 'yt-news') . '</p></form>';
-    }
-
-    private static function fresh(int $issued): bool
-    {
-        $now = time();
-        return $issued > 0 && $issued <= $now && $now - $issued < self::LIFETIME;
     }
 
     private static function stop(int $code): never
@@ -99,7 +92,7 @@ final class ConfirmationCapture
             || !wp_verify_nonce($_POST['_wpnonce'], self::nonce($token, $issued, $binding, $request))) {
             self::stop(403);
         }
-        if (!self::fresh($issued)) { self::stop(409); }
+        if (!ConfirmationMessage::fresh($issued)) { self::stop(409); }
         $result = $this->capture($token, $issued, $binding, $request);
         if (is_int($result)) { self::stop($result); }
         header('Content-Type: message/rfc822');
@@ -135,7 +128,7 @@ final class ConfirmationCapture
             if ($status !== 200) { return $status; }
             if ($actor !== get_current_user_id() || !self::allowed()
                 || (string)$db->get_var('SELECT CONNECTION_ID()') !== $session) { return 503; }
-            if (!self::fresh($issued) || !LocalConsent::intent_unexpired($source['expires'], gmdate('Y-m-d H:i:s'))) { return 409; }
+            if (!ConfirmationMessage::fresh($issued) || !LocalConsent::intent_unexpired($source['expires'], gmdate('Y-m-d H:i:s'))) { return 409; }
             if (!RestoreGuard::open($db) || $db->query('COMMIT') === false) { return 503; }
             $started = false;
             RehearsalBudget::invalidate();

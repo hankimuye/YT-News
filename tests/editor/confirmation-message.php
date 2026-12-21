@@ -3,10 +3,11 @@
 declare(strict_types=1);
 
 use YTNews\ConfirmationMessage;
+use YTNews\TestMessage;
 
 if (PHP_SAPI !== 'cli' || defined('ABSPATH')) { exit(2); }
 define('ABSPATH', __DIR__);
-foreach (['subscribers', 'local-consent', 'confirmation-message'] as $file) {
+foreach (['subscribers', 'local-consent', 'confirmation-message', 'test-message'] as $file) {
     require_once dirname(__DIR__, 2) . '/yt-news/includes/class-' . $file . '.php';
 }
 
@@ -101,5 +102,24 @@ foreach ([str_replace('https:', 'http:', $url), str_replace('https://', 'https:/
     str_replace('#', '&token=', $url), $prefix, $prefix . str_repeat('a', 79), $prefix . str_repeat('a', 385),
     $url . '"', $url . "\r\n", $url . '='] as $i=>$bad) {
     check_message(ConfirmationMessage::build($source, $bad, $request) === '', "reject bad review link case $i");
+}
+// Transport tests have a narrower recipient policy than a local download.
+$now = time();
+$to = 'subscriber+42@example.invalid';
+$prepare = static fn(string $email, int $issued, int $expires) => ConfirmationMessage::prepare(
+    array_replace($source, ['email'=>$email, 'issued'=>$issued, 'expires'=>gmdate('Y-m-d H:i:s', $expires)]),
+    $url, $request
+);
+$mail = $prepare($to, $now, $now + 3600);
+check_message(TestMessage::valid($mail, $to, $request, $now), 'accept the original confirmation envelope');
+check_message(!TestMessage::valid($mail, 'other@example.invalid', $request, $now), 'reject a different recipient');
+check_message(!TestMessage::valid($mail, $to, '23d72b25-5ad8-4cde-8644-d01835ddcb6b', $now), 'reject a different request ID');
+check_message(!TestMessage::valid($mail, $to, $request, $now - 1), 'reject a changed issue time');
+check_message(!TestMessage::valid($prepare($source['email'], $now, $now + 3600), $source['email'], $request, $now),
+    'restrict both mail tests to the example.invalid domain');
+foreach (['expired link'=>[-60,0], 'closed capture window'=>[-900,3600], 'future request'=>[60,3600]] as $case=>$times) {
+    [$start, $end] = $times;
+    check_message(!TestMessage::valid($prepare($to, $now + $start, $now + $end), $to, $request, $now + $start),
+        'reject ' . $case);
 }
 echo "CONFIRMATION MESSAGE: $count passed, 0 failed\n";

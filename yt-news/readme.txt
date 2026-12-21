@@ -1,12 +1,18 @@
 === YT News ===
-Version: 0.1.0-alpha.73
+Version: 0.1.0-alpha.74
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · WordPress mail checks
+M04 · Confirmation email tests
 For isolated testing with synthetic data only. Use WordPress 7.0 and
 YOOtheme Pro 5.0.59. Keep outbound mail disabled.
+
+== Confirmation email tests ==
+WordPress mail and dedicated SMTP can now capture a confirmation in
+isolated tests. The message has one recipient and the same review link
+in HTML and plain text. The subscription stays pending until the visitor
+confirms it. Live sending remains disabled.
 
 == WordPress mail checks ==
 The isolated WordPress test compares mail plugins and delivery settings

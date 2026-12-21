@@ -30,11 +30,26 @@ if (array_key_exists('profile', $args)) {
     $profile = YTNews\SmtpCredentials::seal($args['port'], $args['username'], $args['password']) ?? [];
 }
 unset($args['username'], $args['password'], $args['key'], $args['profile']);
-$p = YTNews\NewsletterProfile::defaults('Tulpen aan zee — vóór de zomer 🌷', 'nl');
-$p['sender'] = 'Tuinclub "De bij" • Édith';
-$artifact = YTNews\NewsletterRenderer::render(['id'=>4, 'revision'=>7, 'theme'=>'5.0.59',
-    'layout'=>YTNews\NewsletterLayout::sample('5.0.59'), 'profile'=>$p], [])['artifact'];
-$id = 'f7657204-8984-4304-bb57-e5ba3b4587df';
+if (isset($args['confirmation'])) {
+    foreach (['subscribers','local-consent','confirmation-message'] as $name) {
+        require_once $argv[1] . '/yt-news/includes/class-' . $name . '.php';
+    }
+    // Only the isolated runner provides the source already checked by WordPress.
+    $id = $args['id'];
+    $issued = $args['confirmation']['issued'];
+    $artifact = YTNews\ConfirmationMessage::prepare($args['confirmation'], $args['url'], $id);
+    unset($args['confirmation'], $args['url']);
+    $preview = [];
+} else {
+    $p = YTNews\NewsletterProfile::defaults('Tulpen aan zee — vóór de zomer 🌷', 'nl');
+    $p['sender'] = 'Tuinclub "De bij" • Édith';
+    $artifact = YTNews\NewsletterRenderer::render(['id'=>4, 'revision'=>7, 'theme'=>'5.0.59',
+        'layout'=>YTNews\NewsletterLayout::sample('5.0.59'), 'profile'=>$p], [])['artifact'];
+    $id = 'f7657204-8984-4304-bb57-e5ba3b4587df';
+    $issued = 1797595200;
+    $preview = ['html'=>base64_encode($artifact->html), 'text'=>base64_encode($artifact->text),
+        'id'=>$id, 'to'=>$args['to']] + array_intersect_key($p, array_flip(['subject','sender','from','reply']));
+}
 $local = $args['local'];
 $ca = $args['ca'];
 // Synthetic answers only. A second lookup would switch to a private destination.
@@ -63,10 +78,8 @@ $connect = static function ($uri, $timeout, $options) use (&$opens, $local, $ca,
 };
 $budget = isset($args['budget_ms']) ? [$args['budget_ms']] : [];
 $start = hrtime(true);
-$result = YTNews\SmtpCredentials::test($profile, $artifact, $args['to'], $id, 1797595200,
+$result = YTNews\SmtpCredentials::test($profile, $artifact, $args['to'], $id, $issued,
     $args['host'], $args['port'], $resolve, $connect, ...$budget);
 $elapsed = (hrtime(true) - $start) / 1_000_000;
 echo json_encode(['result'=>$result, 'elapsed_ms'=>$elapsed, 'opens'=>$opens, 'lookups'=>$lookups,
-    'unchanged'=>$wp_calls === 0 && $before === serialize($phpmailer),
-    'html'=>base64_encode($artifact->html), 'text'=>base64_encode($artifact->text), 'id'=>$id, 'to'=>$args['to']]
-    + array_intersect_key($p, array_flip(['subject','sender','from','reply'])), JSON_THROW_ON_ERROR);
+    'unchanged'=>$wp_calls === 0 && $before === serialize($phpmailer)] + $preview, JSON_THROW_ON_ERROR);

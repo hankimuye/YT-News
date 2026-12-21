@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: YT News
- * Description: Newsletter administration for WordPress and YOOtheme. M04 WordPress mail checks. Sending disabled.
- * Version: 0.1.0-alpha.73
+ * Description: Newsletter administration for WordPress and YOOtheme. M04 confirmation email tests. Sending disabled.
+ * Version: 0.1.0-alpha.74
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only

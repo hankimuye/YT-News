@@ -25,6 +25,30 @@ global $phpmailer;
 $original = $phpmailer;
 $ordinary = new NewsCaptureMailer(true);
 $phpmailer = $ordinary;
+if (isset($_POST['confirmation'])) {
+    // Read the same pending intent as the private download, then release the lock before wp_mail.
+    $form = $_POST['confirmation'];
+    $issued = (int)$form['issued'];
+    $keys = new \YTNews\SuppressionKeys($wpdb);
+    if (!$keys->acquire()) { throw new RuntimeException('Fixture lock'); }
+    try {
+        if ($wpdb->query('START TRANSACTION') === false) { throw new RuntimeException('Fixture read'); }
+        $source = $local->captureSource($form['token'], $issued, $form['binding']);
+        if ($source && $keys->match($source['email']) !== false) { $source = null; }
+    } finally {
+        $wpdb->query('ROLLBACK');
+        $keys->release();
+    }
+    $link = admin_url('admin-post.php?action=yt_news_fixture_confirmation') . '#' . $form['token'];
+    $message = $source ? \YTNews\ConfirmationMessage::prepare($source, $link, $form['request']) : null;
+    $status = $message ? \YTNews\WordPressMail::test($message, $_POST['to'], $form['request'], $issued,
+        $ordinary, \Closure::fromCallable('wp_mail'))['status'] : 'unavailable';
+    $phpmailer = $original;
+    echo json_encode(['status'=>$status, 'calls'=>did_action('phpmailer_init'),
+        'to'=>array_keys($ordinary->getAllRecipientAddresses()),
+        'wire'=>array_map('base64_encode', $ordinary->messages), 'source'=>$source], JSON_THROW_ON_ERROR);
+    exit;
+}
 // The CLI guard allows only this non-sending mailer in this one process.
 $source = \YTNews\NewsletterDrafts::captureSource($draft);
 $source['profile']['subject'] = 'Zomer aan zee — vóór de regen 🌿';

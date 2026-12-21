@@ -25,7 +25,7 @@ Use trusted plugin archives. Python assertions must be enabled. The isolated PHP
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.73.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.74.zip
 SINGLE_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.60.zip
 LOAD_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.59.zip
 WORKER_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.58.zip
@@ -98,7 +98,7 @@ python3 tests/editor/single-campaign.py "$ZIP" "$SINGLE_PRIOR"
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 86 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.73 first and alpha.72 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.74 first and alpha.73 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
 
 ## Interpretation
 
@@ -179,6 +179,10 @@ Run `python3 tests/editor/smtp-profile.py "$ZIP"` with the disposable WordPress 
 
 Run `python3 tests/editor/wordpress-mail.py "$ZIP"` on the isolated installation described above. Its PHP fixture calls WordPress `wp_mail()` with a test mailer that captures the MIME bytes in memory. The test guard rejects all other mailers. Native mail and network functions stay disabled. The 56 [WordPress checks](../../docs/M04-alpha.73-wordpress-mail.md) include ordinary and nested messages, changed settings and callbacks, hook cleanup, uncertain outcomes and a byte comparison with the saved preview. One successful capture deliberately delays the return from a WordPress hook by 10.1 seconds.
 
+## Subscription confirmation captures
+
+Run `python3 tests/editor/confirmation-mail.py "$ZIP"` with the disposable site and local SMTP setup above. The [22 checks](../../docs/M04-alpha.74-confirmation.md) compare each message with the same pending request’s private download. They cover English and Dutch, a changed request binding, a different recipient, SMTP rejection and the separate visitor decision. The WordPress process cannot open a socket. Only the SMTP fixture can connect to the loopback server. Keep the private link and message out of logs.
+
 ## Offline test email
 
 The [alpha.56 checks](../../docs/M03-alpha.56-offline-test-email.md) use 34 PHP message assertions, 72 WordPress checks and 6 additional shared budget assertions. Start the capture upgrade on alpha.55, which creates an illustrated newsletter and approved synthetic campaign before the first queue is initialized. The runner advances a private UTC clock through a full window of 50 saved requests. Expect a few minutes for the isolated PHP processes. Keep assertions enabled and leave the test site disposable. The final case damages its own receipt value to check that both a new download and a new batch are blocked.
@@ -189,9 +193,11 @@ Run `python3 tests/editor/capture-browser.py "$ZIP"` with the same browser envir
 
 ## Offline confirmation email
 
-The [alpha.57 checks](../../docs/M03-alpha.57-confirmation-email.md) exercise the saved notice language, the exact visitor link, a single pending intent and the shared test allowance. The PHP suite makes 76 message checks. The lifecycle runner starts with a pending link on alpha.56 and verifies that upgrading leaves the link usable. It advances a private clock to both the 15-minute download deadline and the 48-hour visitor deadline. Use only the disposable site. Never print the generated link or attachment.
+The [alpha.57 checks](../../docs/M03-alpha.57-confirmation-email.md) exercise the saved notice language, the exact visitor link, a single pending intent and the shared test allowance. The PHP suite now makes 84 message checks, including the recipient and time limits for the mail tests. The lifecycle runner starts with a pending link on alpha.56 and verifies that upgrading leaves the link usable. It advances a private clock to both the 15-minute download deadline and the 48-hour visitor deadline. Use only the disposable site. Never print the generated link or attachment.
 
 The 23 guard checks exercise the original signed POST, permission loss, lock contention, a failed receipt write, retry and competition with four newsletter downloads. The next scheduled callback has 15 places left for the 22-recipient campaign. Run `python3 tests/editor/confirmation-browser.py "$ZIP"` in the browser environment above for eight more checks, including a fresh GET after submitting the form. These checks never open a mail app or contact a mail service.
+
+The default confirmation browser run uses desktop Chromium and touch WebKit. For a Chromium-only installation, append `--touch-chromium` to exercise a 390-pixel touch viewport and verify the downloaded bytes. Record the engine used.
 
 ## Shared hosting
 

@@ -58,7 +58,7 @@ final class WordPressMail
         ]), $key);
     }
 
-    private static function alternatives(PHPMailer $mailer, EmailArtifact $mail, string $id, int $issued): void
+    private static function alternatives(PHPMailer $mailer, EmailArtifact|ConfirmationMessage $mail, string $id, int $issued): void
     {
         // WordPress removes quotes when it parses the From header.
         $mailer->FromName = $mail->profile['sender'];
@@ -81,7 +81,7 @@ final class WordPressMail
 
     /** A fresh isolated capture establishes a comparison profile. It never authorizes live mail. */
     public static function test(
-        EmailArtifact $mail, string $to, string $id, int $issued, PHPMailer $target, \Closure $capture,
+        EmailArtifact|ConfirmationMessage $mail, string $to, string $id, int $issued, PHPMailer $target, \Closure $capture,
         ?array $expected = null, int $budgetMs = self::MAX_ATTEMPT_MS
     ): array
     {
@@ -101,10 +101,10 @@ final class WordPressMail
         $p = $mail->profile;
         $headers = [
             'From: ' . $p['sender'] . ' <' . $p['from'] . '>',
-            'Reply-To: ' . $p['reply'],
             'Content-Type: text/plain; charset=UTF-8',
-            'X-YT-News-Test: capture-only',
         ];
+        if ($p['reply'] !== '') { $headers[] = 'Reply-To: ' . $p['reply']; }
+        foreach (TestMessage::labels($mail) as [$name, $value]) { $headers[] = $name . ': ' . $value; }
 
         // Match our single message after WordPress has applied the site's mail filters.
         $route = null;
@@ -122,9 +122,9 @@ final class WordPressMail
             }
             if ($route !== null || $current === null || hrtime(true) >= $deadline
                 || ($expected !== null && $expected['mailer'] !== $current)
-                || $mailer->getCustomHeaders() !== [['X-YT-News-Test', 'capture-only']]
+                || $mailer->getCustomHeaders() !== TestMessage::labels($mail)
                 || $mailer->getToAddresses() !== [[$to, '']] || $mailer->getCcAddresses() || $mailer->getBccAddresses()
-                || array_values($mailer->getReplyToAddresses()) !== [[$p['reply'], '']]
+                || array_values($mailer->getReplyToAddresses()) !== ($p['reply'] === '' ? [] : [[$p['reply'], '']])
                 || $mailer->getAttachments()
                 || $mailer->From !== $p['from'] || $mailer->FromName !== trim(str_replace('"', '', $p['sender']))
                 || $mailer->Subject !== $p['subject'] || $mailer->Body !== $mail->text || $mailer->AltBody !== ''

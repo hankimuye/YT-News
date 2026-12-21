@@ -78,7 +78,7 @@ final class SmtpCredentials
 
     /** Use the protected login only with its original site, server and port in the isolated test. */
     public static function test(
-        array $record, EmailArtifact $mail, string $to, string $id, int $issued, string $host, int $port,
+        array $record, EmailArtifact|ConfirmationMessage $mail, string $to, string $id, int $issued, string $host, int $port,
         \Closure $resolve, \Closure $connect, int $budgetMs = SmtpMail::MAX_ATTEMPT_MS
     ): array {
         $blocked = ['status'=>'blocked', 'stage'=>'configuration'];

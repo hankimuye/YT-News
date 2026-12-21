@@ -6,7 +6,7 @@ use PHPMailer\PHPMailer\PHPMailer;
 
 if (!defined('ABSPATH')) { exit; }
 
-/** A local .eml capture of the current preview. No transport, token substitution or storage. */
+/** Envelope checks for isolated captures and .eml downloads of newsletter previews. */
 final class TestMessage
 {
     public static function validMailbox(string $mailbox): bool
@@ -15,8 +15,15 @@ final class TestMessage
             && filter_var($mailbox, FILTER_VALIDATE_EMAIL) !== false;
     }
 
+    public static function labels(EmailArtifact|ConfirmationMessage $mail): array
+    {
+        $headers = [['X-YT-News-Test', 'capture-only']];
+        if ($mail instanceof ConfirmationMessage) { $headers[] = ['X-YT-News-Purpose', 'confirmation']; }
+        return $headers;
+    }
+
     /** Build the envelope for a captured message. No connection or global mailer. */
-    public static function mailer(EmailArtifact $mail, string $to, string $id, int $issued): PHPMailer
+    public static function mailer(EmailArtifact|ConfirmationMessage $mail, string $to, string $id, int $issued): PHPMailer
     {
         if (!self::valid($mail, $to, $id, $issued)) { throw new \InvalidArgumentException('Invalid test message'); }
         require_once ABSPATH . WPINC . '/PHPMailer/Exception.php';
@@ -26,12 +33,12 @@ final class TestMessage
         $sender->CharSet = PHPMailer::CHARSET_UTF8;
         $sender->Encoding = PHPMailer::ENCODING_BASE64;
         $sender->setFrom($p['from'], $p['sender']);
-        $sender->addReplyTo($p['reply']);
+        if ($p['reply'] !== '') { $sender->addReplyTo($p['reply']); }
         $sender->addAddress($to);
         $sender->Subject = $p['subject'];
         $sender->MessageID = '<' . $id . '@example.invalid>';
         $sender->MessageDate = gmdate('D, d M Y H:i:s +0000', $issued);
-        $sender->addCustomHeader('X-YT-News-Test', 'capture-only');
+        foreach (self::labels($mail) as [$key, $value]) { $sender->addCustomHeader($key, $value); }
         return $sender;
     }
 
@@ -51,10 +58,14 @@ final class TestMessage
         return implode("\r\n ", $words);
     }
 
-    public static function valid(EmailArtifact $artifact, string $mailbox, string $request, int $timestamp): bool
+    public static function valid(EmailArtifact|ConfirmationMessage $artifact, string $mailbox, string $request, int $timestamp): bool
     {
+        if (!self::validMailbox($mailbox)) { return false; }
+        if ($artifact instanceof ConfirmationMessage) {
+            return $artifact->matches($mailbox, $request, $timestamp);
+        }
         $p = $artifact->profile;
-        if (!self::validMailbox($mailbox) || $timestamp < 1 || $timestamp > 253402300799
+        if ($timestamp < 1 || $timestamp > 253402300799
             || !preg_match('/\A[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\z/', $request)
             || NewsletterProfile::issue($p) !== '') {
             return false;

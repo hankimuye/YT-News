@@ -14,7 +14,7 @@ def require(condition, message):
 
 
 here = Path(__file__).resolve().parent
-require(len(sys.argv) in (2,3), 'Supply verified candidate and optionally the alpha.72 baseline ZIP')
+require(len(sys.argv) in (2,3), 'Supply verified candidate and optionally the alpha.73 baseline ZIP')
 previous = Path(sys.argv[2]).resolve() if len(sys.argv)==3 else None
 src = Path(sys.argv[1]).resolve()
 require(os.environ.get('YT_NEWS_DISPOSABLE') == 'yes', 'Disposable fixture required')

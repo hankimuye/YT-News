@@ -12,7 +12,7 @@ final class SmtpMail
     public const HOST = 'smtp.example.invalid';
     public const MAX_ATTEMPT_MS = 10_000;
 
-    private static function message(EmailArtifact $mail, string $to, string $id, int $issued, int $port): PHPMailer
+    private static function message(EmailArtifact|ConfirmationMessage $mail, string $to, string $id, int $issued, int $port): PHPMailer
     {
         $sender = TestMessage::mailer($mail, $to, $id, $issued);
         $sender->isSMTP();
@@ -44,7 +44,7 @@ final class SmtpMail
 
     /** The isolated fixture supplies both the DNS answers and the TCP connection. */
     public static function test(
-        EmailArtifact $mail, string $to, string $id, int $issued, string $host, int $port,
+        EmailArtifact|ConfirmationMessage $mail, string $to, string $id, int $issued, string $host, int $port,
         #[\SensitiveParameter] string $username, #[\SensitiveParameter] string $password, \Closure $resolve, \Closure $connect,
         int $budgetMs = self::MAX_ATTEMPT_MS
     ): array {

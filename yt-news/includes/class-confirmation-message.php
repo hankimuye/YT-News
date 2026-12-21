@@ -5,8 +5,26 @@ namespace YTNews;
 if (!defined('ABSPATH')) { exit; }
 
 /** Offline confirmation for one existing test intent. The caller verifies the sealed link and its site. */
-final class ConfirmationMessage
+final readonly class ConfirmationMessage
 {
+    private function __construct(
+        private string $mailbox, private string $request, private int $issued, private string $expires,
+        public array $profile, public string $text, public string $html
+    ) {}
+
+    public static function fresh(int $issued): bool
+    {
+        $now = time();
+        return $issued > 0 && $issued <= $now && $now - $issued < 900;
+    }
+
+    /** A private review link must stay with its original recipient and capture request. */
+    public function matches(string $to, string $id, int $issued): bool
+    {
+        return $this->mailbox === $to && $this->request === $id && $this->issued === $issued
+            && self::fresh($issued) && LocalConsent::intent_unexpired($this->expires, gmdate('Y-m-d H:i:s'));
+    }
+
     public static function reviewUrl(string $url): bool
     {
         if (strlen($url) > 2048 || !filter_var($url, FILTER_VALIDATE_URL)) { return false; }
@@ -32,7 +50,7 @@ final class ConfirmationMessage
         return self::label($source['title'] ?? null, $email) && self::label($source['controller'] ?? null, $email);
     }
 
-    public static function build(array $source, string $url, string $request): string
+    public static function prepare(array $source, string $url, string $request): ?self
     {
         $email = $source['email'] ?? null;
         $locale = $source['locale'] ?? null;
@@ -44,7 +62,7 @@ final class ConfirmationMessage
             || !LocalConsent::intent_unexpired($expires, gmdate('Y-m-d H:i:s', $issued))
             || strtotime($expires . ' UTC') > $issued + LocalConsent::TTL || !self::reviewUrl($url)
             || !preg_match('/\A[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\z/', $request)) {
-            return '';
+            return null;
         }
 
         // The notice determines the language, regardless of the current administrator's locale.
@@ -83,20 +101,30 @@ final class ConfirmationMessage
             . ' href="' . $esc($url) . '">' . $action . '</a></p><p>' . $expiry . '</p>'
             . '<p style="color:#50575e">' . $ignore . '</p></div></body></html>';
 
+        return new self($email, $request, $issued, $expires, [
+            'sender'=>'YT News', 'from'=>'confirmation@example.invalid', 'reply'=>'', 'subject'=>$subject,
+        ], $text, $html);
+    }
+
+    public static function build(array $source, string $url, string $request): string
+    {
+        $mail = self::prepare($source, $url, $request);
+        if (!$mail) { return ''; }
+        $p = $mail->profile;
         $boundary = '=_yt_news_confirmation_' . $request;
         $message = implode("\r\n", [
-            'Date: ' . gmdate('D, d M Y H:i:s +0000', $issued),
+            'Date: ' . gmdate('D, d M Y H:i:s +0000', $mail->issued),
             'Message-ID: <' . $request . '@example.invalid>',
-            'From: YT News <confirmation@example.invalid>',
-            'To: ' . $email,
-            'Subject: ' . $subject,
+            'From: ' . $p['sender'] . ' <' . $p['from'] . '>',
+            'To: ' . $mail->mailbox,
+            'Subject: ' . $p['subject'],
             'X-YT-News-Test: capture-only',
             'X-YT-News-Purpose: confirmation',
             'MIME-Version: 1.0',
             'Content-Type: multipart/alternative;',
             ' boundary="' . $boundary . '"',
         ]) . "\r\n\r\n";
-        foreach (['plain'=>$text, 'html'=>$html] as $type=>$body) {
+        foreach (['plain'=>$mail->text, 'html'=>$mail->html] as $type=>$body) {
             $message .= "--$boundary\r\nContent-Type: text/$type; charset=UTF-8\r\n"
                 . "Content-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($body), 76, "\r\n");
         }

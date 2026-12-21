@@ -79,7 +79,10 @@ def pending(site, subject):
 
 def exercise(browser, site, subject, touch):
     lang = 'nl' if touch else 'en'
-    label = 'Touch WebKit (Dutch)' if touch else 'Desktop Chromium (English)'
+    webkit = browser.browser_type.name == 'webkit'
+    label = 'Desktop Chromium (English)'
+    if touch:
+        label = 'Touch WebKit (Dutch)' if webkit else 'Touch Chromium (Dutch)'
     early = DUTCH if touch else ''
     url = admin['ADMIN'] + 'local-consent&subscriber=' + subject
     screen = admin['HEAD'] + SERVICE + r'(new \YTNews\LocalConsentAdmin($local))->page();' + admin['END']
@@ -138,14 +141,14 @@ def exercise(browser, site, subject, touch):
     before = pending(site, subject)
     check(not captures, label + ' shows a localized download only after an explicit visitor request')
 
-    if touch:
+    if webkit:
         # WebKit exposes an intercepted attachment response but no download event.
         with page.expect_response(lambda r: r.request.method == 'POST' and r.url == POST) as response:
             submit.tap()
         assert response.value.status == 200 and FILE in response.value.headers['content-disposition']
     else:
         with page.expect_download() as download:
-            submit.click()
+            submit.tap() if touch else submit.click()
         assert download.value.suggested_filename == FILE and download.value.path().read_bytes() == captures[0]
     check(len(captures) == 1, label + ' requests one private confirmation attachment')
     message = BytesParser(policy=policy.default).parsebytes(captures[0])
@@ -164,12 +167,14 @@ def exercise(browser, site, subject, touch):
 
 
 def main():
-    if len(sys.argv) != 2 or not __debug__ or os.getenv('YT_NEWS_DISPOSABLE') != 'yes':
+    if (len(sys.argv) < 2 or sys.argv[2:] not in ([], ['--touch-chromium'])
+            or not __debug__ or os.getenv('YT_NEWS_DISPOSABLE') != 'yes'):
         raise SystemExit('Use a disposable installation and supply the candidate ZIP')
     with Site(plugin=sys.argv[1], theme='59') as site, sync_playwright() as pw:
         subjects = site.request('admin', after=SEED).json
-        for engine, touch in [(pw.chromium, False), (pw.webkit, True)]:
-            browser = engine.launch(executable_path=None if touch else os.getenv('YT_NEWS_CHROMIUM'))
+        mobile = pw.chromium if '--touch-chromium' in sys.argv[2:] else pw.webkit
+        for engine, touch in [(pw.chromium, False), (mobile, True)]:
+            browser = engine.launch(executable_path=os.getenv('YT_NEWS_CHROMIUM') if engine.name == 'chromium' else None)
             try:
                 exercise(browser, site, subjects['nl' if touch else 'en'], touch)
             finally:
