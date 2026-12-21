@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) { exit; }
 final class SmtpMail
 {
     public const HOST = 'smtp.example.invalid';
-    private const MAX_ATTEMPT_MS = 10_000;
+    public const MAX_ATTEMPT_MS = 10_000;
 
     private static function message(EmailArtifact $mail, string $to, string $id, int $issued, int $port): PHPMailer
     {
@@ -42,10 +42,11 @@ final class SmtpMail
         return $sender->preSend() ? $sender->getSentMIMEMessage() : '';
     }
 
-    /** The fixture opens a TCP socket within the supplied timeout. The session negotiates TLS. */
+    /** The isolated fixture supplies both the DNS answers and the TCP connection. */
     public static function test(
         EmailArtifact $mail, string $to, string $id, int $issued, string $host, int $port,
-        string $username, #[\SensitiveParameter] string $password, \Closure $connect, int $budgetMs = self::MAX_ATTEMPT_MS
+        #[\SensitiveParameter] string $username, #[\SensitiveParameter] string $password, \Closure $resolve, \Closure $connect,
+        int $budgetMs = self::MAX_ATTEMPT_MS
     ): array {
         $deadline = hrtime(true) / 1e9 + $budgetMs / 1000;
         $blocked = ['status'=>'blocked', 'stage'=>'configuration'];
@@ -62,7 +63,7 @@ final class SmtpMail
         require_once ABSPATH . WPINC . '/PHPMailer/SMTP.php';
         require_once __DIR__ . '/class-smtp-session.php';
 
-        $session = new SmtpSession($connect, $deadline);
+        $session = new SmtpSession($resolve, $connect, $deadline);
         try {
             $sender = self::message($mail, $to, $id, $issued, $port);
             $sender->setSMTPInstance($session);
@@ -73,7 +74,7 @@ final class SmtpMail
             // A library exception may contain a mailbox or a server transcript.
             // Only the recorded protocol outcome can establish acceptance.
         } finally {
-            if (isset($sender)) { $sender->Password = ''; }
+            if (isset($sender)) { $sender->Username = $sender->Password = ''; }
             $session->close();
         }
         return $session->result();

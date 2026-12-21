@@ -76,6 +76,20 @@ final class SmtpCredentials
         return self::open($record, self::key('YT_NEWS_SMTP_PREVIOUS_KEY')) !== null ? 'rotate' : 'locked';
     }
 
+    /** Use the protected login only with its original site, server and port in the isolated test. */
+    public static function test(
+        array $record, EmailArtifact $mail, string $to, string $id, int $issued, string $host, int $port,
+        \Closure $resolve, \Closure $connect, int $budgetMs = SmtpMail::MAX_ATTEMPT_MS
+    ): array {
+        $blocked = ['status'=>'blocked', 'stage'=>'configuration'];
+        if ($host !== SmtpMail::HOST || ($record['port'] ?? null) !== $port) { return $blocked; }
+        $login = self::open($record, self::key());
+        if ($login === null) { return $blocked; }
+        [$username, $password] = explode("\0", $login, 2);
+        return SmtpMail::test($mail, $to, $id, $issued, $host, $port, $username, $password,
+            $resolve, $connect, $budgetMs);
+    }
+
     /** Rewrap only after an administrator explicitly requests it. No intermediate database write. */
     public static function rotate(array $record): ?array
     {

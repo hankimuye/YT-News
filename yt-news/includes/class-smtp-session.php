@@ -12,7 +12,11 @@ final class SmtpSession extends SMTP
     private string $stage = 'configuration';
     private string $status = 'blocked';
 
-    public function __construct(private readonly \Closure $connect, private readonly float $deadline) {}
+    public function __construct(
+        private readonly \Closure $resolve,
+        private readonly \Closure $connect,
+        private readonly float $deadline
+    ) {}
 
     /** No new wait, partial reply or QUIT can renew the overall attempt. */
     private function limit(): float
@@ -38,10 +42,43 @@ final class SmtpSession extends SMTP
         }
     }
 
+    /** Reject the entire answer if any address is unsuitable for public SMTP. */
+    private static function destination(array $answers): ?string
+    {
+        if (!$answers || !array_is_list($answers)) { return null; }
+        foreach ($answers as $address) {
+            if (!is_string($address) || !filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE)) {
+                return null;
+            }
+            // The PHP global-range filter can admit multicast and translated addresses.
+            $bytes = inet_pton($address);
+            if (strlen($bytes) === 4) {
+                if (ord($bytes[0]) >= 224 || str_starts_with($address, '192.88.99.')) { return null; }
+            } else {
+                // Native IPv6 global unicast (2000::/3), excluding 3fff::/20 documentation addresses.
+                if ((ord($bytes[0]) & 0xe0) !== 0x20
+                    || (str_starts_with($bytes, "\x3f\xff") && ord($bytes[2]) < 0x10)) { return null; }
+            }
+        }
+        $ip = inet_ntop(inet_pton($answers[0]));
+        return str_contains($ip, ':') ? '[' . $ip . ']' : $ip;
+    }
+
     protected function getSMTPConnection($host, $port = null, $timeout = 30, $options = [])
     {
+        $name = SmtpMail::HOST;
+        if (!in_array([$host, $port], [[$name, 587], ['ssl://' . $name, 465]], true)
+            || ($options['ssl']['peer_name'] ?? '') !== $name) { return false; }
+
+        $this->stage = 'resolution';
+        $limit = $this->limit();
+        $address = self::destination(($this->resolve)($name, self::remaining($limit)));
+        if ($address === null) { return false; }
+        self::remaining($limit);
+
+        // The socket receives only a checked numeric address. TLS still verifies the original name.
         $this->stage = $port === 465 ? 'tls' : 'connect';
-        $this->smtp_conn = ($this->connect)($host, $port, min($timeout, self::remaining($this->deadline)), $options);
+        $this->smtp_conn = ($this->connect)("tcp://$address:$port", min($timeout, self::remaining($this->deadline)), $options);
         if (!is_resource($this->smtp_conn)) { return false; }
         if (!stream_set_blocking($this->smtp_conn, false)) { throw new \RuntimeException('SMTP socket unavailable.'); }
         // Implicit TLS starts before the server greeting. STARTTLS waits for the server's 220.

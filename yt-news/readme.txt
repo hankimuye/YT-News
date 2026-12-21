@@ -1,12 +1,18 @@
 === YT News ===
-Version: 0.1.0-alpha.71
+Version: 0.1.0-alpha.72
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · SMTP timeout
+M04 · SMTP server checks
 For isolated testing with synthetic data only. Use WordPress 7.0 and
 YOOtheme Pro 5.0.59. Keep outbound mail disabled.
+
+== SMTP server checks ==
+The isolated SMTP test uses an encrypted login saved for the same site
+and port. It checks all simulated DNS answers, uses one numeric address
+and verifies the original server name during TLS. The administrator
+screens do not perform DNS lookups or connect to a provider.
 
 == SMTP timing ==
 The local SMTP fixture now uses one 10-second limit across the entire
