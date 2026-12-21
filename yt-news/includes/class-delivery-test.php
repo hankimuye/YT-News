@@ -63,7 +63,7 @@ final class DeliveryTest
             return;
         }
         echo '<details id="yt-news-campaign-test-panel" style="max-width:760px;margin:0 0 16px">'
-            . '<summary style="cursor:pointer"><strong>' . esc_html__('Test this campaign', 'yt-news') . '</strong></summary>'
+            . '<summary style="cursor:pointer"><strong>' . esc_html__('Download campaign preview (.eml)', 'yt-news') . '</strong></summary>'
             . '<p>' . esc_html__('Open the saved campaign in a mail app. This test uses the campaign’s delivery method without sending email or contacting a mail server.', 'yt-news') . '</p>'
             . '<p>' . esc_html__('Unsubscribe links are inactive. Your mail app may load images, and article links can open websites. Keep the file private.', 'yt-news') . '</p>';
         self::fields($settings);
@@ -130,10 +130,14 @@ final class DeliveryTest
     }
 
     /** Commit before calling any mailer. A lost result leaves an irreversible uncertain receipt. */
-    public static function once(string $request, string $binding, \Closure $attempt, ?EmailArtifact $preview = null): string
+    public static function once(string $request, string $binding, \Closure $attempt,
+        ?EmailArtifact $preview = null, ?array $campaign = null): string
     {
-        $claim = self::transaction(static function ($db, $session) use ($request, $binding, $preview) {
-            if ($preview) {
+        $claim = self::transaction(static function ($db, $session) use ($request, $binding, $preview, $campaign) {
+            if ($campaign !== null) {
+                $store = new Campaigns($db, new Foundation($db));
+                if (!$store->lockForTest($campaign)) { return 409; }
+            } elseif ($preview) {
                 // Fence edits until the receipt commits. File bytes are checked outside this lock.
                 if (!Retirement::safe_table($db, $db->posts) || !Retirement::safe_table($db, $db->postmeta)) { return 503; }
                 $source = NewsletterDrafts::captureSource($preview->draft);

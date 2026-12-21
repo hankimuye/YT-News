@@ -99,6 +99,7 @@ def exercise(site):
     visible('prepare', campaigns, [dashboard, campaigns])
     prep_help = visible('prepare', help_tab, [dashboard, campaigns])
     check('ytn-guide-prepare-campaign' in prep_help and 'ytn-guide-approve-campaign' not in prep_help
+          and 'ytn-guide-send-campaign' not in prep_help
           and 'ytn-guide-automatic' not in prep_help and 'ytn-guide-run-rehearsal' not in prep_help,
           'Preparation-only help omits approvals, operation and scheduling')
     denied('prepare', drafts)

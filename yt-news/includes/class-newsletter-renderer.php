@@ -121,18 +121,39 @@ final class NewsletterRenderer
             return self::failed(__('The saved images changed. Reopen this draft and review its pictures.', 'yt-news'));
         }
 
-        $footer = self::footer($p['lang']);
-        if ($trial) {
-            $footer['notice'] = $p['lang'] === 'nl'
-                ? 'Eenmalige testmail. Je bent nergens voor aangemeld. De afmeldlinks zijn inactief.'
-                : 'One-time test email. You have not been subscribed. The unsubscribe links are inactive.';
-        }
+        $footer = self::footer($p['lang'], $trial);
         try {
             $html = EmailHtml::render($sections, $p, $footer);
             $text = EmailText::render($sections, $p, $footer);
         } catch (\InvalidArgumentException $e) {
             return self::failed(__('Review the links and formatting before previewing this draft.', 'yt-news'));
         }
+        return self::finish($record['id'], $record['revision'], $version, $p, $images, $html, $text);
+    }
+
+    /** Test the stored alternatives even when the editor or original newsletter is no longer available. */
+    public static function campaignTrial(EmailArtifact $saved, string $sender, string $from): ?EmailArtifact
+    {
+        if (!NewsletterProfile::senderName($sender) || !NewsletterProfile::previewAddress($from)
+            || NewsletterProfile::issue($saved->profile) !== '') { return null; }
+        $profile = $saved->profile;
+        $profile['subject'] = '[YT News test] ' . $profile['subject'];
+        $profile['sender'] = $sender;
+        $profile['from'] = $profile['reply'] = $profile['contact'] = $from;
+        $footer = self::footer($profile['lang']);
+        $testFooter = self::footer($profile['lang'], true);
+        $html = EmailHtml::campaignTrial($saved, $footer, $profile, $testFooter);
+        // Rendering no sections produces just the exact plain-text footer, including its separator.
+        $suffix = EmailText::render([], $saved->profile, $footer);
+        if ($html === null || !str_ends_with($saved->text, $suffix)) { return null; }
+        $text = substr($saved->text, 0, -strlen($suffix)) . EmailText::render([], $profile, $testFooter);
+        if (strlen($text) > 524288) { return null; }
+        return self::finish($saved->draft, $saved->revision, $saved->theme, $profile, $saved->images, $html, $text)['artifact'];
+    }
+
+    private static function finish(int $draft, int $revision, string $version, array $profile, array $images,
+        string $html, string $text): array
+    {
         $budget = strlen($html);
         foreach (EmailArtifact::MARKERS as $marker) {
             if (substr_count($html, 'href="' . $marker . '"') !== 1 || substr_count($text, '(' . $marker . ')') !== 1) {
@@ -151,7 +172,7 @@ final class NewsletterRenderer
         $warnings = $budget >= self::WARNING
             ? [__('The HTML is close to the size limit. Some email apps may cut the message short.', 'yt-news')] : [];
         return ['issue'=>'', 'artifact'=>new EmailArtifact(
-            $record['id'], $record['revision'], $version, $p, $images, $html, $text, $warnings
+            $draft, $revision, $version, $profile, $images, $html, $text, $warnings
         )];
     }
 
@@ -161,9 +182,9 @@ final class NewsletterRenderer
     }
 
     /** The language belongs to the saved email. Switching the admin language must never change its bytes. */
-    private static function footer(string $language): array
+    private static function footer(string $language, bool $trial = false): array
     {
-        return [
+        $footer = [
             'contact'=>'Contact',
             'list_url'=>EmailArtifact::MARKERS['list'], 'all_url'=>EmailArtifact::MARKERS['all'],
         ] + ($language === 'nl' ? [
@@ -173,6 +194,12 @@ final class NewsletterRenderer
             'list'=>'Unsubscribe from this list', 'all'=>'Unsubscribe from all lists',
             'notice'=>'Preview only. Unsubscribe links are inactive. Do not send this template.',
         ]);
+        if ($trial) {
+            $footer['notice'] = $language === 'nl'
+                ? 'Eenmalige testmail. Je bent nergens voor aangemeld. De afmeldlinks zijn inactief.'
+                : 'One-time test email. You have not been subscribed. The unsubscribe links are inactive.';
+        }
+        return $footer;
     }
 
     private static function project(object $node, string $start, array $images, int &$index, int &$remaining, int &$tokensLeft): array|string

@@ -68,6 +68,7 @@
     .ytn-metrics { gap: 8px; }
     .ytn-metrics a { padding: 10px 14px; min-height: 38px; }
     .ytn-header ~ .wrap :is(.button, input[type=text],input[type=email],select,summary) { min-height: 44px; box-sizing: border-box; }
+    .ytn-header ~ .wrap :is(#yt-news-campaign-test, #yt-news-wordpress-trial) input.regular-text { margin-inline: 0; }
     .ytn-header ~ .wrap summary { padding-block: 12px; }
 }
 @media (max-width: 680px) {

@@ -4,7 +4,7 @@ namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
 
-/** Ordinary private WordPress admin; preparation and private rehearsal only. */
+/** Ordinary private WordPress admin; preparation, one-time tests and private rehearsals. */
 final class CampaignAdmin
 {
     const SLUG='yt-news-campaigns';
@@ -41,6 +41,11 @@ final class CampaignAdmin
     {
         return add_query_arg(['page'=>self::SLUG]+$query,admin_url('admin.php'));
     }
+    public static function reviewUrl(string $id, array $cursor = []): string
+    {
+        return self::url(['campaign'=>$id] + $cursor);
+    }
+
     public static function cursor(array $input): array|false
     {
         $cursor=array_intersect_key($input,['older'=>true,'newer'=>true]);
@@ -128,7 +133,7 @@ final class CampaignAdmin
         if(($_SERVER['REQUEST_METHOD']??'')!=='GET'||!Access::can(Access::PREPARE)||!is_ssl()||is_multisite()){self::deny();}
         echo '<div class="wrap"><h1>'.esc_html__('Campaigns','yt-news').'</h1>';
         RecordNameAdmin::notice('campaign');
-        echo '<p>'.esc_html__('Review private campaigns and rehearse batches with test recipients. No email is sent.','yt-news').'</p>';
+        echo '<p>'.esc_html__('Campaigns are private. Rehearsals never email subscribers.','yt-news').'</p>';
         if(!$this->campaigns->readiness()){
             echo '<div class="notice notice-warning inline"><p>'.esc_html__('Campaign storage is not ready. Existing newsletter and audience records are unchanged.','yt-news').'</p></div>';
             if(Access::can(Access::SETUP)&&Campaigns::canPrepare()&&get_option(Campaigns::STATE,false)===false){
@@ -151,6 +156,7 @@ final class CampaignAdmin
             RecordNameAdmin::form('campaign',$id,$name['name'],$name['version'],true,$cursor);
             echo '<p>'.esc_html__('Stored content is independent of later newsletter edits. Audience candidates are reviewed separately.','yt-news').'</p>';
             echo '<p>'.esc_html__('Intended delivery route','yt-news').' — <strong>'.esc_html(self::route($r['route_intent'])).'</strong></p>';
+            DeliverySettings::campaignTrial($r, $cursor);
             DeliveryTest::campaignForm($r);
             self::artifact($r['artifact'],false);
             $approved=$this->approval->status($id,$cursor);
@@ -179,7 +185,7 @@ final class CampaignAdmin
             foreach(['wordpress','smtp'] as $route){
                 echo '<option value="'.$route.'"'.selected($default,$route,false).'>'.esc_html(self::route($route)).'</option>';
             }
-            echo '</select></p><p>'.esc_html__('The route choice is only a proposal. No transport is enabled.','yt-news').'</p>'
+            echo '</select></p><p>'.esc_html__('This campaign keeps the selected mail method for test emails. Creating the campaign sends nothing.','yt-news').'</p>'
                 .'<button class="button button-primary">'.esc_html__('Create private campaign draft','yt-news').'</button></form></div>';
             return;
         }

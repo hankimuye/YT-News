@@ -297,6 +297,10 @@ foreach ([80*1024-1, 80*1024, 100*1024, 100*1024+1] as $budget) {
         $result = render_fixture($large);
         verify_render(($result->warnings !== []) === ($budget >= 80*1024)
             && $result->bytes < $budget, "R19 exact budget of $budget bytes including both reserved URLs");
+        if ($budget === 100*1024) {
+            verify_render(NewsletterRenderer::campaignTrial($result, str_repeat('Q', 100), 'mail@example.org') === null,
+                'Campaign test checks the final size again after adding the sender and test notice');
+        }
     }
 }
 $body->props->content = 'Text';
@@ -305,5 +309,28 @@ blocked($large, [], 'R19 excessive nodes');
 $column->children = array_fill(0, 20, $body);
 $body->props->content = str_repeat('X', 30000);
 blocked($large, [], 'R19 excessive input size');
+foreach (['en', 'nl'] as $lang) {
+    $record = draft_fixture(NewsletterLayout::starter($v));
+    $record['profile']['lang'] = $lang;
+    $record['profile']['subject'] = str_repeat('X', 159) . 'é';
+    $literal = 'YT News news@example.invalid Preview only. Unsubscribe links are inactive. Do not send this template.';
+    $record['layout']->children[0]->children[0]->children[0]->children[1]->props->content = '<p>' . $literal . '</p>';
+    $saved = render_fixture($record);
+    $before = serialize($saved);
+    $test = NewsletterRenderer::campaignTrial($saved, 'Test & team', 'mail@example.org');
+    $baseline = NewsletterRenderer::draftTrial($record, $saved, 'Test & team', 'mail@example.org');
+    verify_render($test && $baseline && $test->digest === $baseline->digest
+        && $test->profile['subject'] === '[YT News test] ' . $record['profile']['subject'],
+        "Campaign test matches both formats of the original $lang newsletter with a full-length subject");
+    verify_render(serialize($saved) === $before && str_contains($test->html, $literal) && str_contains($test->text, $literal),
+        "Changing the $lang footer and sender leaves the saved campaign and matching words in the article alone");
+    foreach (['html', 'text'] as $broken) {
+        $damaged = new EmailArtifact($saved->draft, $saved->revision, $saved->theme, $saved->profile,
+            $saved->images, $saved->html . ($broken === 'html' ? '!' : ''),
+            $saved->text . ($broken === 'text' ? '!' : ''), $saved->warnings);
+        verify_render(NewsletterRenderer::campaignTrial($damaged, 'Test', 'mail@example.org') === null,
+            "Campaign test refuses an unrecognized $lang $broken footer");
+    }
+}
 restore_error_handler();
 echo "RENDER: $count passed, 0 failed\n";

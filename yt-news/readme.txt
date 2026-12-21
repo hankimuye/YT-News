@@ -1,13 +1,13 @@
 === YT News ===
-Version: 0.1.0-alpha.82
+Version: 0.1.0-alpha.83
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · One-time testing of a saved newsletter
+M04 · Test a saved campaign
 For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
-Use fictional subscribers. Campaigns and subscription confirmations
-cannot send mail. The manual test below can send one real message.
+Use fictional subscribers. Subscriber delivery and confirmation emails
+remain disabled. An approved one-time test can send one real message.
 
 == Using the tabs ==
 Open YT News once in the WordPress sidebar. The available tabs depend
@@ -17,7 +17,7 @@ Dashboard shows draft, subscriber and active mailing list counts.
 Under Newsletters, use New newsletter to start in YOOtheme. Drafts
 opens your saved work. Preview email shows the saved version and can
 download a private .eml. Administrators can also send a one-time test.
-Campaigns contains the existing preparation and rehearsal controls.
+Campaigns lets you prepare a saved copy, test it and rehearse batches.
 
 In Subscribers, open Consent & Import for CSV and consent notices or
 Privacy requests for data requests. Mailing lists has its own tab.
@@ -139,8 +139,22 @@ login for SMTP. It never contacts a provider or sends email. It shares
 the same limit as test downloads (5 per minute and 50 per hour).
 
 == Test a saved campaign ==
-Open YT News > Newsletters > Campaigns, review a campaign and expand Test this campaign.
-Download the test email (.eml) and open it in a mail app. The download
+Open YT News > Newsletters > Campaigns > Review campaign draft. Choose
+Send a test of this campaign to send one real email as an administrator.
+The test uses the saved campaign and its original delivery method.
+Later edits to the newsletter do not appear in the test. No audience
+is needed. No audience, schedule or queued work is changed.
+
+Enter one mailbox you control and choose Review test email. Check
+the campaign reference, sender, recipient and saved message. Cancel
+returns to the campaign. To proceed, tick the approval box and choose
+Send one test email. Look for [YT News test] in the subject. Replies
+and the footer use the approved sender address for this copy only.
+Unsubscribe links stay inactive. The test stops if a saved image
+changes or disappears. Restore the image or prepare a new campaign.
+
+For an offline check, expand Download campaign preview (.eml).
+Download the file and open it privately in a mail app. The download
 uses the campaign's saved message and delivery method. Later newsletter
 edits and changes to the site default do not change the campaign.
 An SMTP campaign needs an accessible test login. No email is sent.
@@ -149,7 +163,7 @@ An SMTP campaign needs an accessible test login. No email is sent.
 On a fresh site, manual and automatic campaigns use WordPress storage.
 No private folder or server setup is needed to run a batch. Automatic
 processing starts only when you enable it in Campaigns. Keep working
-with fictional test addresses. Campaigns cannot send email.
+with fictional test addresses. Batches cannot send email.
 
 == Optional backup and restore ==
 Use YT News > Tools > Maintenance > Backup and restore before taking a backup.
@@ -443,7 +457,7 @@ to edit newsletters and WordPress theme options, and an active installation of
 YOOtheme Pro 5.0.59 or later. YOOtheme is supplied by the site owner. Its source
 is not part of this package. The editor uses same-origin assets and navigation.
 The plugin does not add a website page. The canvas is an editing aid only.
-Campaign preparation is private. Campaigns cannot send mail and there is no connection to Forms4YT.
+Campaign preparation is private. Mailing lists stay offline and there is no connection to Forms4YT.
 
 The 20 latest drafts are shown. Each private record is a WordPress post with
 an empty body and a protected revision history. Limits are 250 layout items,

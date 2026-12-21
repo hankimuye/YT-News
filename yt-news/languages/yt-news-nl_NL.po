@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.82\n"
+"Project-Id-Version: YT News 0.1.0-alpha.83\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-21 00:00+0000\n"
@@ -497,8 +497,8 @@ msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
 #: includes/class-admin.php:147
-msgid "Development build 0.1.0-alpha.82 — M04 email delivery tests"
-msgstr "Ontwikkelversie 0.1.0-alpha.82 — M04 tests voor e-mailbezorging"
+msgid "Development build 0.1.0-alpha.83 — M04 email delivery tests"
+msgstr "Ontwikkelversie 0.1.0-alpha.83 — M04 tests voor e-mailbezorging"
 
 #: includes/class-admin.php:148
 msgid "Campaigns and confirmations cannot send email. In Settings, an administrator can review and send one test email using the saved method."
@@ -868,10 +868,6 @@ msgstr "Eigen SMTP-server"
 msgid "Unavailable"
 msgstr "Niet beschikbaar"
 
-#: includes/class-campaign-admin.php:119
-msgid "Review private campaigns and rehearse batches with test recipients. No email is sent."
-msgstr "Bekijk privécampagnes en test de verwerking in batches met testontvangers. Er wordt geen e-mail verzonden."
-
 #: includes/class-campaign-admin.php:121
 msgid "Campaign storage is not ready. Existing newsletter and audience records are unchanged."
 msgstr "Campagneopslag is niet gereed. Bestaande nieuwsbrieven en abonneebestanden blijven ongewijzigd."
@@ -903,10 +899,6 @@ msgstr "Beoogde verzendroute"
 #: includes/class-campaign-admin.php:164
 msgid "Choose a route"
 msgstr "Kies een route"
-
-#: includes/class-campaign-admin.php:166
-msgid "The route choice is only a proposal. No transport is enabled."
-msgstr "De routekeuze is alleen een voorstel. Er is geen verzendmethode ingeschakeld."
 
 #: includes/class-campaign-admin.php:167
 msgid "Create private campaign draft"
@@ -5208,10 +5200,6 @@ msgstr "Lokale test uitvoeren"
 msgid "This test needs a saved SMTP login."
 msgstr "Voor deze test zijn opgeslagen SMTP-inloggegevens nodig."
 
-#: includes/class-delivery-test.php:42
-msgid "Test this campaign"
-msgstr "Deze campagne testen"
-
 #: includes/class-delivery-test.php:43
 msgid "Open the saved campaign in a mail app. This test uses the campaign’s delivery method without sending email or contacting a mail server."
 msgstr "Open de opgeslagen campagne in een e-mailapp. Deze test gebruikt de verzendmethode van de campagne. Er wordt geen e-mail verzonden en er wordt geen verbinding gemaakt met een mailserver."
@@ -5493,8 +5481,8 @@ msgid "All subscribers"
 msgstr "Alle abonnees"
 
 #: includes/class-admin-tabs.php:95
-msgid "Alpha 82"
-msgstr "Alfa 82"
+msgid "Alpha 83"
+msgstr "Alfa 83"
 
 #: includes/class-admin.php:120
 msgid "Audience storage is not ready or permission is denied. Check the Dashboard."
@@ -5916,10 +5904,6 @@ msgstr "Kun je niet bewerken? Controleer of de installatie klaar is en YOOtheme 
 msgid "In Drafts, open Preview email → Test in a mail app (.eml). Keep the suggested fictional recipient."
 msgstr "Open bij Concepten het E-mailvoorbeeld en kies Testen in een mailprogramma (.eml). Laat de voorgestelde fictieve ontvanger staan."
 
-#: includes/class-help-topics.php:275
-msgid "In Newsletters → Campaigns, choose Review campaign draft and expand Test this campaign. You can do this before selecting an audience."
-msgstr "Kies bij Nieuwsbrieven → Campagnes de optie Conceptcampagne bekijken en open Deze campagne testen. Je kunt dit al doen voordat je een doelgroep kiest."
-
 #: includes/class-help-topics.php:338
 msgid "In Reports, open Privacy journal. If prompted, choose Enable privacy journal before correcting or erasing addresses or changing retention settings."
 msgstr "Open Privacylogboek bij Rapporten. Kies zo nodig Privacylogboek inschakelen voordat je adressen corrigeert of wist of de bewaartermijnen wijzigt."
@@ -6249,10 +6233,6 @@ msgstr "Kies binnen 30 minuten Import van nieuwe, ongeverifieerde abonnees beves
 msgid "YT News shows the tabs your WordPress account can use. If you have only one option in a section, it opens directly without a second row of tabs."
 msgstr "YT News toont de tabbladen waarvoor je WordPress-account toegang heeft. Als er maar één onderdeel beschikbaar is, opent het direct zonder tweede rij tabbladen."
 
-#: includes/class-admin.php:162
-msgid "Administrators can send a test of a saved draft to one mailbox. Campaigns and subscription confirmations remain offline."
-msgstr "Beheerders kunnen een testmail van een opgeslagen concept naar één adres sturen. Campagnes en inschrijfbevestigingen blijven offline."
-
 #: includes/class-wordpress-trial.php:224
 msgid "Article links work and your mail app may load images. Unsubscribe links are inactive."
 msgstr "De links naar artikelen werken en je mailprogramma kan afbeeldingen laden. De afmeldlinks zijn inactief."
@@ -6265,10 +6245,6 @@ msgstr "Controleer het opgeslagen onderwerp en de verzendmethode. Gebruik een to
 msgid "Choose Review test email. Check the recipient, revision, sender and text. To send one copy, tick the approval box and choose Send one test email."
 msgstr "Kies Testmail controleren. Controleer de ontvanger, de revisie, de afzender en de tekst. Wil je één exemplaar versturen? Vink dan het vakje aan en kies Eén testmail verzenden."
 
-#: includes/class-help-admin.php:97
-msgid "Choose a question for step-by-step instructions. Campaigns and subscription confirmations remain offline."
-msgstr "Kies een vraag voor uitleg in stappen. Campagnes en inschrijfbevestigingen blijven offline."
-
 #: includes/class-wordpress-trial.php:153
 msgid "Email delivery settings"
 msgstr "Instellingen voor e-mailverzending"
@@ -6280,10 +6256,6 @@ msgstr "Hoe open ik mijn nieuwsbrief in een mailprogramma zonder hem te versture
 #: includes/class-help-topics.php:133
 msgid "How do I test delivery with the garden sample?"
 msgstr "Hoe test ik de verzending met de voorbeeldmail over tuinieren?"
-
-#: includes/class-help-topics.php:147
-msgid "If the form expired or the settings changed, reopen the draft preview or Settings and review a fresh test. The form lasts 15 minutes. The shared limit is 5 tests per minute and 50 per hour."
-msgstr "Is het formulier verlopen of zijn de instellingen gewijzigd? Open het e-mailvoorbeeld of Instellingen opnieuw en controleer een nieuwe test. Het formulier is 15 minuten geldig. De gedeelde limiet is 5 tests per minuut en 50 per uur."
 
 #: includes/class-help-topics.php:107
 msgid "Look for [YT News test] in your inbox or spam folder. If you change the draft, its images or the mail settings, open the preview again and review the new version."
@@ -6320,3 +6292,75 @@ msgstr "Deze test gebruikt de voorbeeldmail over tuinieren. Wil je je eigen nieu
 #: includes/class-wordpress-trial.php:144
 msgid "Use one inbox you control. The sender receives replies and appears in the footer of this test only. Your draft stays unchanged."
 msgstr "Gebruik één postvak dat je zelf beheert. In deze testmail staat de afzender ook in de voettekst en ontvangt deze de antwoorden. Je concept blijft ongewijzigd."
+
+#: includes/class-delivery-settings.php:300
+msgid "A campaign image changed or is missing. Restore the original image or prepare a new campaign. No test email was sent."
+msgstr "Een campagneafbeelding is gewijzigd of ontbreekt. Herstel de oorspronkelijke afbeelding of maak een nieuwe campagne. Er is geen testmail verstuurd."
+
+#: includes/class-admin.php:162
+msgid "Administrators can test a draft or campaign with one mailbox. No messages go to subscriber lists."
+msgstr "Beheerders kunnen een concept of campagne testen met één e-mailadres. Er worden geen berichten naar mailinglijsten verstuurd."
+
+#: includes/class-campaign-admin.php:136
+msgid "Campaigns are private. Rehearsals never email subscribers."
+msgstr "Campagnes zijn privé. Bij een testcampagne ontvangen abonnees geen e-mail."
+
+#: includes/class-help-topics.php:286
+msgid "Check the saved subject and delivery method. Later changes to the newsletter or the default mail method do not change this campaign."
+msgstr "Controleer het opgeslagen onderwerp en de verzendmethode. Latere wijzigingen in de nieuwsbrief of de standaardverzendmethode hebben geen invloed op deze campagne."
+
+#: includes/class-help-admin.php:97
+msgid "Choose a question for step-by-step instructions. One-time tests never send to a mailing list."
+msgstr "Kies een vraag voor uitleg in stappen. Een eenmalige testmail gaat nooit naar een mailinglijst."
+
+#: includes/class-delivery-test.php:66
+msgid "Download campaign preview (.eml)"
+msgstr "Campagnevoorbeeld downloaden (.eml)"
+
+#: includes/class-help-topics.php:287
+msgid "Enter one address you control and choose Review test email. Check the campaign reference, sender, recipient and message. To proceed, tick the approval box and choose Send one test email."
+msgstr "Voer één adres in dat je zelf beheert en kies Testmail controleren. Controleer het campagnenummer, de afzender, de ontvanger en het bericht. Wil je doorgaan? Vink dan het vakje aan en kies Eén testmail verzenden."
+
+#: includes/class-help-topics.php:283
+msgid "How do I send myself a test of a saved campaign?"
+msgstr "Hoe stuur ik mezelf een testmail van een opgeslagen campagne?"
+
+#: includes/class-help-topics.php:147
+msgid "If the form expired or settings changed, reopen the campaign, draft preview or Settings and review a fresh test. The form lasts 15 minutes. The shared limit is 5 tests per minute and 50 per hour."
+msgstr "Is het formulier verlopen of zijn de instellingen gewijzigd? Open de campagne, het e-mailvoorbeeld of Instellingen opnieuw en controleer een nieuwe test. Het formulier is 15 minuten geldig. De gedeelde limiet is 5 tests per minuut en 50 per uur."
+
+#: includes/class-help-topics.php:296
+msgid "In Newsletters → Campaigns, choose Review campaign draft and expand Download campaign preview (.eml). You can do this before selecting an audience."
+msgstr "Kies bij Nieuwsbrieven → Campagnes de optie Conceptcampagne bekijken en open Campagnevoorbeeld downloaden (.eml). Je kunt dit al doen voordat je een doelgroep kiest."
+
+#: includes/class-help-topics.php:288
+msgid "Look for [YT News test] in your mailbox. The test leaves the audience and queue unchanged. To include later edits, prepare a new campaign."
+msgstr "Zoek naar [YT News test] in je postvak. De doelgroep en de wachtrij blijven ongewijzigd. Maak een nieuwe campagne als je latere wijzigingen wilt meenemen."
+
+#: includes/class-help-topics.php:285
+msgid "Open Newsletters → Campaigns and choose Review campaign draft. Expand Send a test of this campaign. You do not need to select an audience."
+msgstr "Open Nieuwsbrieven → Campagnes en kies Conceptcampagne bekijken. Klap Testmail van deze campagne versturen uit. Je hoeft geen doelgroep te kiezen."
+
+#: includes/class-wordpress-trial.php:238
+msgid "Saved campaign"
+msgstr "Opgeslagen campagne"
+
+#: includes/class-wordpress-trial.php:153
+msgid "Send a test of this campaign"
+msgstr "Testmail van deze campagne versturen"
+
+#: includes/class-campaign-admin.php:188
+msgid "This campaign keeps the selected mail method for test emails. Creating the campaign sends nothing."
+msgstr "De campagne gebruikt de gekozen verzendmethode voor testmails. Bij het aanmaken van de campagne wordt niets verzonden."
+
+#: includes/class-delivery-settings.php:302
+msgid "This test expired or the campaign or its mail settings changed. Review the saved campaign again."
+msgstr "De test is verlopen of de campagne of de mailinstellingen zijn gewijzigd. Controleer de opgeslagen campagne opnieuw."
+
+#: includes/class-wordpress-trial.php:239
+msgid "This test uses the sender below for replies and the footer. No subscribers will be added to the test."
+msgstr "Het afzenderadres hieronder staat in de voettekst en ontvangt de antwoorden op deze testmail. Er worden geen abonnees aan de test toegevoegd."
+
+#: includes/class-wordpress-trial.php:154
+msgid "Use one inbox you control. The test uses the saved campaign and its delivery method. Later newsletter edits are excluded. Your audience and queue stay unchanged."
+msgstr "Gebruik één postvak dat je zelf beheert. Deze test gebruikt de opgeslagen campagne en de bijbehorende verzendmethode. Latere wijzigingen in de nieuwsbrief gaan niet mee. De doelgroep en de wachtrij blijven ongewijzigd."

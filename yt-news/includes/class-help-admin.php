@@ -14,8 +14,8 @@ final class HelpAdmin
     {
         self::$pages = $available;
         $url = plugins_url('assets/', dirname(__DIR__) . '/yt-news.php');
-        wp_enqueue_style('yt-news-help', $url . 'help.css', ['yt-news-tabs'], '0.1.0-alpha.82');
-        wp_enqueue_script('yt-news-help', $url . 'help.js', [], '0.1.0-alpha.82', true);
+        wp_enqueue_style('yt-news-help', $url . 'help.css', ['yt-news-tabs'], '0.1.0-alpha.83');
+        wp_enqueue_script('yt-news-help', $url . 'help.js', [], '0.1.0-alpha.83', true);
     }
 
     private static function destinations(): array
@@ -46,7 +46,7 @@ final class HelpAdmin
     {
         return match ($id) {
             'newsletter-eml', 'campaign-eml', 'offline' => Access::can(Access::TEST),
-            'send-draft' => DeliverySettings::allowed() && Access::can(Access::TEST)
+            'send-draft', 'send-campaign' => DeliverySettings::allowed() && Access::can(Access::TEST)
                 && in_array('administrator', wp_get_current_user()->roles, true),
             'send-sample', 'mail-problems' => Access::can(Access::TEST)
                 && in_array('administrator', wp_get_current_user()->roles, true),
@@ -94,7 +94,7 @@ final class HelpAdmin
         }
         $headings = array_intersect_key($headings, $sections);
         echo '<div class="wrap ytn-help"><h1 id="ytn-help-top" tabindex="-1">' . esc_html__('Help', 'yt-news') . '</h1>'
-            . '<p class="ytn-help-intro">' . esc_html__('Choose a question for step-by-step instructions. Campaigns and subscription confirmations remain offline.', 'yt-news') . '</p>';
+            . '<p class="ytn-help-intro">' . esc_html__('Choose a question for step-by-step instructions. One-time tests never send to a mailing list.', 'yt-news') . '</p>';
         self::search();
         echo '<div class="ytn-help-content"><nav class="ytn-help-index" aria-label="' . esc_attr__('Help topics', 'yt-news') . '">';
         foreach ($headings as $group => $heading) {

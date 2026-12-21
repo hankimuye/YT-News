@@ -1,4 +1,4 @@
-"""Reviewed sample and draft tests with WP Mail SMTP Lite 4.11.0 and no external connections."""
+"""Sample, draft and campaign tests with WP Mail SMTP Lite 4.11.0 and no external connections."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -12,6 +12,7 @@ from email.parser import BytesParser
 sys.path.insert(0, str(HERE))
 
 from audience import Document
+from campaigns import SCREEN, SERVICE, URL
 from harness import Site
 from roundtrip import check, param
 
@@ -72,6 +73,9 @@ def submit(site, fields, fixture=FIXTURE):
     if reply.status == 303 and 'draft' in fields:
         assert param(reply.location, 'page') == 'yt-news-newsletters'
         assert param(reply.location, 'preview') == fields['draft']
+    if reply.status == 303 and 'campaign' in fields:
+        assert param(reply.location, 'page') == 'yt-news-campaigns'
+        assert param(reply.location, 'campaign') == fields['campaign']
     return 'denied' if reply.status == 403 else param(reply.location, 'delivery_result')
 
 
@@ -129,6 +133,41 @@ def exercise_draft(site):
           'Both formats carry the saved content with the marked draft subject and no placeholder sender')
     check(submit(site, approval) == 'test_accepted' and len(captures(site)) == 1,
           'Repeating draft approval reuses the original receipt without a second SMTP handoff')
+    return draft, msg
+
+
+def exercise_campaign(site, draft, original):
+    # Freeze precisely the version already captured above and change the default method afterwards.
+    cid = site.request(early=FIXTURE, after=SERVICE + '$draft=' + str(int(draft)) + r''';
+        if ($c->initialize() !== true) throw new RuntimeException('Campaign setup failed');
+        $a = $c->review($draft)['artifact'];
+        $id = wp_generate_uuid4();
+        if ($c->prepare($id, $draft, $a->revision, $a->digest, 'wordpress') !== true ||
+            !wp_delete_post($draft, true)) throw new RuntimeException('Freeze failed');
+        echo json_encode($id);
+    ''').json
+    keyed = FIXTURE + "\ndefine('YT_NEWS_SMTP_KEY', base64_encode(random_bytes(32)));"
+    change = settings(site, keyed)['yt-news-delivery'] | dict(route='smtp', port='587', host='',
+                                                              username='fixture', password='fixture-only')
+    assert submit(site, change, keyed) == 'saved'
+    assert site.request(early=FIXTURE, after=r'echo \YTNews\DeliverySettings::campaignDefault();').body == 'smtp'
+    page = site.request('admin', URL + '&campaign=' + cid, early=FIXTURE, after=SCREEN)
+    form = Document(page.body).forms[FORM] | {'mailbox': TO}
+    check(page.status == 200 and form['campaign'] == cid and form['campaign_digest'] and 'draft' not in form
+          and form['sender'] == NAME and form['from'] == FROM,
+          'A WordPress campaign keeps the site plugin sender after the default switches to dedicated SMTP')
+    approval = submit(site, form)
+    check(approval['step'] == 'confirm' and approval['campaign'] == cid and len(captures(site)) == 1,
+          'Reviewing the saved campaign requires no draft, audience or additional mail handoff')
+    check(submit(site, approval) == 'test_accepted' and len(captures(site)) == 2,
+          'One campaign test returns to the saved campaign after WP Mail SMTP accepts the message')
+    message = inspect(captures(site)[-1], approval)
+    check(str(message['Subject']) == str(original['Subject'])
+          and [part.get_payload(decode=True) for part in message.iter_parts()]
+          == [part.get_payload(decode=True) for part in original.iter_parts()],
+          'Both captured campaign bodies and the subject match the original draft test after source deletion')
+    check(submit(site, approval) == 'test_accepted' and len(captures(site)) == 2,
+          'Repeating campaign approval reuses the receipt without another SMTP handoff')
 
 
 def exercise(site):
@@ -210,4 +249,5 @@ if __name__ == '__main__':
     # Keep the draft independent of the five sample attempts in the shared minute allowance.
     with Site(plugin=sys.argv[1]) as site:
         load(site, Path(sys.argv[2]))
-        exercise_draft(site)
+        draft, original = exercise_draft(site)
+        exercise_campaign(site, draft, original)

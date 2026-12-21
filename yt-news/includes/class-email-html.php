@@ -46,8 +46,23 @@ final class EmailHtml
         $width = (int)$profile['width'];
         $pad = (int)$profile['padding'];
         $gap = (int)$profile['gap'];
-        $dir = $email->rtl ? 'rtl' : 'ltr';
-        $html = '<!doctype html><html lang="' . self::escape($profile['lang']) . '" dir="' . $dir . '">'
+        $html = $email->opening($profile);
+        foreach ($sections as $section) {
+            $html .= '<tr><td style="padding:' . $pad . 'px">' . self::FLUID;
+            foreach ($section['rows'] as $i=>$row) {
+                $html .= '<tr><td align="center" style="font-size:0;line-height:0;padding-top:' . ($i ? 24 : 0) . 'px">'
+                    . $email->row($row['columns'], $width - 2 * $pad, $gap) . '</td></tr>';
+            }
+            $html .= '</table></td></tr>';
+        }
+        return $html . $email->closing($profile, $footer);
+    }
+
+    private function opening(array $profile): string
+    {
+        $width = (int)$profile['width'];
+        $dir = $this->rtl ? 'rtl' : 'ltr';
+        return '<!doctype html><html lang="' . self::escape($profile['lang']) . '" dir="' . $dir . '">'
             . '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             . '<title>' . self::escape($profile['subject']) . '</title>'
             . '<style>@media only screen and (max-width:' . ($width - 1) . 'px){'
@@ -57,17 +72,25 @@ final class EmailHtml
             . self::FLUID . '<tr><td align="center">'
             . '<!--[if mso]>' . self::TABLE . ' width="' . $width . '"><tr><td><![endif]-->'
             . self::TABLE . ' width="100%" bgcolor="#FFFFFF" style="width:100%;max-width:' . $width
-            . 'px;table-layout:fixed;background-color:#FFFFFF;border-top:5px solid ' . $email->accent . '">';
-        foreach ($sections as $section) {
-            $html .= '<tr><td style="padding:' . $pad . 'px">' . self::FLUID;
-            foreach ($section['rows'] as $i=>$row) {
-                $html .= '<tr><td align="center" style="font-size:0;line-height:0;padding-top:' . ($i ? 24 : 0) . 'px">'
-                    . $email->row($row['columns'], $width - 2 * $pad, $gap) . '</td></tr>';
-            }
-            $html .= '</table></td></tr>';
-        }
-        return $html . $email->footer($profile, $footer) . '</table><!--[if mso]></td></tr></table><![endif]-->'
+            . 'px;table-layout:fixed;background-color:#FFFFFF;border-top:5px solid ' . $this->accent . '">';
+    }
+
+    private function closing(array $profile, array $footer): string
+    {
+        return $this->footer($profile, $footer) . '</table><!--[if mso]></td></tr></table><![endif]-->'
             . '</td></tr></table></body></html>';
+    }
+
+    /** Replace only known generated boundaries. Never search and replace inside the articles. */
+    public static function campaignTrial(EmailArtifact $saved, array $footer, array $profile, array $testFooter): ?string
+    {
+        $email = new self($saved->profile);
+        $start = $email->opening($saved->profile);
+        $end = $email->closing($saved->profile, $footer);
+        if (!str_starts_with($saved->html, $start) || !str_ends_with($saved->html, $end)
+            || strlen($saved->html) <= strlen($start) + strlen($end)) { return null; }
+        return $email->opening($profile) . substr($saved->html, strlen($start), -strlen($end))
+            . $email->closing($profile, $testFooter);
     }
 
     /** Fluid inline blocks wrap in reading order even without the narrow-screen enhancement. */

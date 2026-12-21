@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: YT News
- * Description: Create and preview newsletters in YOOtheme. Administrators can test a saved draft with one recipient. Campaigns remain offline.
- * Version: 0.1.0-alpha.82
+ * Description: Create and preview newsletters in YOOtheme. Administrators can test a draft or saved campaign with one recipient. Mailing lists stay offline.
+ * Version: 0.1.0-alpha.83
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only

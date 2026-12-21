@@ -5,6 +5,7 @@ import sys
 import harness
 from harness import Site
 from audience import Document, VERSION
+from campaigns import SCREEN, SERVICE, URL
 from roundtrip import check, param, replace_existing
 
 harness.DENY += ',dns_get_record'
@@ -49,15 +50,21 @@ def exercise(site, zipfile):
         assert all(s not in str(reply.headers)+reply.body for s in (KEY,USER,PASSWORD))
         if reply.status == 200:
             assert 'Dedicated SMTP' in reply.body and HOST+':587' in reply.body
+            if 'campaign' in data:
+                assert '[YT News test] December issue' in reply.body and 'Winter timetable' in reply.body
+                assert all(data[k] in reply.body for k in ('sender', 'from', 'mailbox'))
             return Document(reply.body).forms[CONFIRM]
         assert reply.status in (403,303)
+        if reply.status == 303 and 'campaign' in data:
+            assert param(reply.location, 'page') == 'yt-news-campaigns'
+            assert param(reply.location, 'campaign') == data['campaign']
         return 'denied' if reply.status == 403 else param(reply.location,'delivery_result')
     auth = dict(username=USER, password=PASSWORD)
     assert site.request(after=VERSION).body.startswith('0.1.0-alpha.77')
     assert post(forms()[SETTINGS] | auth | dict(route='smtp',port='587')) == 'saved'
     replace_existing(site,zipfile)
     first = forms()
-    check(site.request(after=VERSION).body == '0.1.0-alpha.82' and FORM not in first and first[SETTINGS]['route']=='smtp',
+    check(site.request(after=VERSION).body == '0.1.0-alpha.83' and FORM not in first and first[SETTINGS]['route']=='smtp',
           'Upgrade preserves an offline SMTP login without granting it a real send')
     check(post(first[SETTINGS] | dict(host=HOST)) == 'invalid', 'A new host requires new credentials')
     check(post(first[SETTINGS] | auth | dict(host=' SMTP.Example.Org ')) == 'saved', 'A real hostname is normalized at save')
@@ -83,6 +90,7 @@ def exercise(site, zipfile):
         global $wpdb;
         if ((new \YTNews\Foundation($wpdb))->initialize() !== true) throw new RuntimeException('Setup failed');
         $layout = \YTNews\NewsletterLayout::starter('5.0.59');
+        $layout->children[0]->children[0]->children[0]->children[0]->props->content = 'Winter timetable';
         $draft = \YTNews\NewsletterDrafts::create('December issue', $layout, '5.0.59');
         if (is_wp_error($draft)) throw new RuntimeException('Draft setup failed');
         echo json_encode($draft['id']);
@@ -96,9 +104,38 @@ def exercise(site, zipfile):
           'The dedicated SMTP draft review uses the selected relay without connecting')
     check(post(reviewed) == post(reviewed) == 'test_trial_blocked' and read() == 'lookup connect ' * 2,
           'The approved draft makes one simulated connection with no WordPress fallback or repeat')
+    cid = site.request(early=EARLY, after=SERVICE + '$draft=' + str(int(saved)) + r''';
+        if ($c->initialize() !== true) throw new RuntimeException('Campaign setup failed');
+        $a = $c->review($draft)['artifact'];
+        $id = wp_generate_uuid4();
+        if ($c->prepare($id, $draft, $a->revision, $a->digest, 'smtp') !== true) {
+            throw new RuntimeException('SMTP campaign preparation failed');
+        }
+        $profile = $a->profile;
+        $profile['subject'] = 'Later draft';
+        if (is_wp_error(\YTNews\NewsletterDrafts::saveProfile($draft, $a->revision, $profile))) {
+            throw new RuntimeException('Draft edit failed');
+        }
+        echo json_encode($id);
+    ''').json
     check(post(setting | dict(route='wordpress'))=='saved' and post(approval)=='test_stale'
           and post(reviewed)=='test_stale' and read()=='lookup connect ' * 2,
           'Changing the saved method invalidates the previous approval')
+    page = site.request('admin', URL + '&campaign=' + cid, early=EARLY, after=SCREEN)
+    test = Document(page.body).forms[FORM] | {k: fields[k] for k in ('sender', 'from', 'mailbox')}
+    assert page.status == 200 and test['campaign'] == cid and test['campaign_digest'] and 'draft' not in test
+    campaign = post(test)
+    check(campaign['step'] == 'confirm' and campaign['campaign'] == cid and read() == 'lookup connect ' * 2,
+          'The SMTP campaign review preserves its saved content and relay after WordPress becomes the default')
+    check(post(campaign) == 'test_trial_blocked' and read() == 'lookup connect ' * 3,
+          'The approved campaign reaches its dedicated SMTP stub once and never falls back to WordPress')
+    check(post(campaign) == 'test_trial_blocked' and read() == 'lookup connect ' * 3,
+          'A repeated campaign approval cannot retry the refused dedicated connection')
+    pending = Document(site.request('admin', URL + '&campaign=' + cid, early=EARLY, after=SCREEN).body).forms[FORM]
+    prior = post(pending | {k: fields[k] for k in ('sender', 'from', 'mailbox')})
+    assert post(forms()[SETTINGS] | dict(username=USER, password=secrets.token_hex(12))) == 'saved'
+    check(post(prior) in ('test_stale', 'test_trial_blocked', 'denied') and read() == 'lookup connect ' * 3,
+          'Replacing the saved SMTP login invalidates a campaign approval before any DNS lookup')
 
 
 if __name__ == '__main__':

@@ -144,12 +144,12 @@ final class Campaigns
         return ['title'=>$source['record']['title'],'artifact'=>$result['artifact']];
     }
 
-    private function row(string $id): ?array
+    private function row(string $id, bool $lock = false): ?array
     {
         if(!self::validId($id)){return null;}
         $row=$this->db->get_row($this->db->prepare(
             "SELECT id,state,draft_id,draft_revision,artifact_digest,artifact_hash,subject,route_intent,created_by,created_at,
-             IF(OCTET_LENGTH(artifact)<=%d,artifact,NULL) AS artifact FROM %i WHERE id=%s",
+             IF(OCTET_LENGTH(artifact)<=%d,artifact,NULL) AS artifact FROM %i WHERE id=%s" . ($lock ? " FOR UPDATE" : ""),
             CampaignArtifact::MAX_PAYLOAD,$this->table,$id),ARRAY_A);
         if($this->db->last_error!==''||!is_array($row)||$row['id']!==$id||$row['state']!=='draft'
             ||!in_array($row['route_intent'],self::ROUTES,true)||!is_string($row['artifact'])
@@ -159,6 +159,16 @@ final class Campaigns
             ||$a->profile['subject']!==$row['subject']||(int)$row['created_by']<1){return null;}
         $row['artifact']=$a;
         return $row;
+    }
+
+    /** Recheck the stored content and delivery method under the test receipt transaction. */
+    public function lockForTest(array $expected): bool
+    {
+        if (!Access::can(Access::TEST) || !$this->allowed()) { return false; }
+        $row = $this->row($expected['id'], true);
+        return $row && $row['route_intent'] === $expected['route_intent']
+            && hash_equals($expected['artifact_hash'], $row['artifact_hash'])
+            && hash_equals($expected['artifact_digest'], $row['artifact_digest']);
     }
 
     public function find(string $id, ?RehearsalWorker $worker=null): ?array

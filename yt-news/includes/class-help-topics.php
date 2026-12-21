@@ -144,7 +144,7 @@ final class HelpTopics
                 'title' => __('Why is the email test blocked or missing from my inbox?', 'yt-news'),
                 'steps' => [
                     __('Open the one-time test and read Mail check. Some plugins replace or queue mail before YT News can verify a single recipient. Keep your site’s normal mail setup in place.', 'yt-news'),
-                    __('If the form expired or the settings changed, reopen the draft preview or Settings and review a fresh test. The form lasts 15 minutes. The shared limit is 5 tests per minute and 50 per hour.', 'yt-news'),
+                    __('If the form expired or settings changed, reopen the campaign, draft preview or Settings and review a fresh test. The form lasts 15 minutes. The shared limit is 5 tests per minute and 50 per hour.', 'yt-news'),
                     __('If the result is uncertain, check the inbox, spam folder and any mail log before starting another test. YT News does not automatically retry.', 'yt-news'),
                 ],
             ],
@@ -277,12 +277,23 @@ final class HelpTopics
                     __('Later edits to the newsletter leave that copy unchanged. To use a newer version, create another campaign.', 'yt-news'),
                 ],
             ],
+            'send-campaign' => [
+                'group' => 'campaigns',
+                'page' => 'yt-news-campaigns',
+                'title' => __('How do I send myself a test of a saved campaign?', 'yt-news'),
+                'steps' => [
+                    __('Open Newsletters → Campaigns and choose Review campaign draft. Expand Send a test of this campaign. You do not need to select an audience.', 'yt-news'),
+                    __('Check the saved subject and delivery method. Later changes to the newsletter or the default mail method do not change this campaign.', 'yt-news'),
+                    __('Enter one address you control and choose Review test email. Check the campaign reference, sender, recipient and message. To proceed, tick the approval box and choose Send one test email.', 'yt-news'),
+                    __('Look for [YT News test] in your mailbox. The test leaves the audience and queue unchanged. To include later edits, prepare a new campaign.', 'yt-news'),
+                ],
+            ],
             'campaign-eml' => [
                 'group' => 'campaigns',
                 'page' => 'yt-news-campaigns',
                 'title' => __('How do I preview the exact copy saved in a campaign?', 'yt-news'),
                 'steps' => [
-                    __('In Newsletters → Campaigns, choose Review campaign draft and expand Test this campaign. You can do this before selecting an audience.', 'yt-news'),
+                    __('In Newsletters → Campaigns, choose Review campaign draft and expand Download campaign preview (.eml). You can do this before selecting an audience.', 'yt-news'),
                     __('Keep the fictional test recipient. Choose Download test email (.eml) and open the file privately. The file uses the campaign’s original content and delivery method.', 'yt-news'),
                     __('If the draft has changed, prepare a new campaign to include those edits. This download sends nothing.', 'yt-news'),
                 ],

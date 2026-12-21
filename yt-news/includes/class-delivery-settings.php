@@ -86,10 +86,19 @@ final class DeliverySettings
     }
 
     /** Recheck the committed option without a possibly stale WordPress object cache. */
-    public static function trialCurrent(string $revision): bool
+    public static function trialCurrent(array $settings): bool
     {
         global $wpdb;
         if (!self::allowed() || !Access::can(Access::TEST)) { return false; }
+        $revision = $settings['revision'];
+        if (isset($settings['campaign'])) {
+            // A campaign never follows the default for new campaigns. WordPress checks its own path.
+            if (!Campaigns::canPrepare()) { return false; }
+            if ($settings['route'] === 'wordpress') { return true; }
+            $current = self::current();
+            if ($settings['route'] !== 'smtp' || $current['smtp'] !== $settings['smtp']) { return false; }
+            $revision = $current['revision'];
+        }
         $row = $wpdb->get_row($wpdb->prepare('SELECT option_value FROM %i WHERE option_name=%s',
             $wpdb->options, self::OPTION), ARRAY_A);
         return $wpdb->last_error === '' && hash_equals($revision, hash('sha256', $row['option_value'] ?? serialize([])));
@@ -101,6 +110,9 @@ final class DeliverySettings
         if (!self::allowed()) {
             wp_die(esc_html__('Permission denied.', 'yt-news'), '', ['response'=>403]);
             exit;
+        }
+        if (array_key_exists('campaign', $_POST)) {
+            self::submitCampaign();
         }
         $settings = self::current();
         $result = WordPressTrial::handle($settings);
@@ -115,6 +127,28 @@ final class DeliverySettings
         }
         set_transient(self::noticeKey(), [$result, $settings['revision']], 60);
         self::finish($result);
+    }
+
+    private static function submitCampaign(): never
+    {
+        global $wpdb;
+        $id = $_POST['campaign'];
+        $cursor = CampaignAdmin::cursor($_POST);
+        if (!is_string($id) || !Campaigns::validId($id) || $cursor === false || !Campaigns::canPrepare()
+            || !Access::can(Access::TEST) || !in_array('administrator', wp_get_current_user()->roles, true)) {
+            wp_die(esc_html__('Permission denied.', 'yt-news'), '', ['response'=>403]);
+            exit;
+        }
+        $campaign = (new Campaigns($wpdb, new Foundation($wpdb)))->find($id);
+        if (!$campaign || !($settings = self::forCampaign($campaign))) {
+            wp_die(esc_html__('Campaign draft unavailable.', 'yt-news'), '', ['response'=>403, 'back_link'=>true]);
+            exit;
+        }
+        $result = WordPressTrial::handle($settings, $campaign);
+        set_transient(self::noticeKey(), [$result, $settings['revision'], $id], 60);
+        $url = add_query_arg('delivery_result', $result, CampaignAdmin::reviewUrl($id, $cursor));
+        wp_safe_redirect($url . '#yt-news-delivery-result', 303);
+        exit;
     }
 
     public static function preview(): never
@@ -237,24 +271,38 @@ final class DeliverySettings
         if ($mail) { WordPressTrial::form($current, $mail); }
     }
 
-    private static function notice(array $current, int $draft = 0): void
+    public static function campaignTrial(array $campaign, array $cursor): void
+    {
+        global $wpdb;
+        if (!self::allowed() || !Access::can(Access::TEST) || !in_array('administrator', wp_get_current_user()->roles, true)
+            || !RestoreGuard::open($wpdb)) { return; }
+        $current = self::forCampaign($campaign);
+        if (!$current) { return; }
+        self::notice($current, $campaign['id']);
+        WordPressTrial::form($current, $campaign['artifact'], $cursor);
+    }
+
+    private static function notice(array $current, int|string $source = 0): void
     {
         $result = $_GET['delivery_result'] ?? '';
-        if (!is_string($result) || $result === '' || ($draft && !str_starts_with($result, 'test_'))) { return; }
+        if (!is_string($result) || $result === '' || ($source && !str_starts_with($result, 'test_'))) { return; }
         $notices = [
             'test_accepted'=>__('The selected mail service accepted one test email. Check the recipient’s inbox and spam folder to confirm delivery.', 'yt-news'),
             'test_trial_address'=>__('Enter a sender name and two valid email addresses. The preview placeholders cannot receive email.', 'yt-news'),
             'test_trial_setup'=>__('A mail plugin changed the review message or replaced the mailer. YT News could not verify a single recipient. No test email was sent.', 'yt-news'),
             'test_trial_transport'=>__('This test needs standard WordPress mail or a single SMTP server with verified TLS. Check the active mail plugin. No test email was sent.', 'yt-news'),
-            'test_trial_blocked'=>self::campaignDefault() === 'wordpress'
+            'test_trial_blocked'=>$current['route'] === 'wordpress'
                 ? __('YT News could not verify the WordPress mail setup, recipient or message. Check the one-time test panel and review the details again. No other method was used.', 'yt-news')
                 : __('The test could not be completed. Check the selected delivery method and its settings. YT News did not try another method.', 'yt-news'),
             'test_wordpress'=>__('WordPress mail prepared the HTML and plain text locally. No email was sent.', 'yt-news'),
             'test_smtp'=>__('SMTP login unlocked and both message formats prepared locally. No email was sent. The server login was not tested.', 'yt-news'),
             'test_limit'=>__('The shared test limit has been reached. Wait before trying again.', 'yt-news'),
-            'test_stale'=>$draft
-                ? __('This test expired or the draft, images or mail settings changed. Check the latest preview and start a new review.', 'yt-news')
-                : __('This test form expired or the saved settings changed. Check the settings and run a new test.', 'yt-news'),
+            'test_campaign_media'=>__('A campaign image changed or is missing. Restore the original image or prepare a new campaign. No test email was sent.', 'yt-news'),
+            'test_stale'=>match (true) {
+                is_string($source) => __('This test expired or the campaign or its mail settings changed. Review the saved campaign again.', 'yt-news'),
+                $source > 0 => __('This test expired or the draft, images or mail settings changed. Check the latest preview and start a new review.', 'yt-news'),
+                default => __('This test form expired or the saved settings changed. Check the settings and run a new test.', 'yt-news'),
+            },
             'test_failed'=>__('The local test could not finish. Check the saved method and test storage.', 'yt-news'),
             'test_uncertain'=>__('The test result is uncertain. YT News will not repeat this request.', 'yt-news'),
             'test_address'=>__('Enter one fictional email address ending in @example.invalid.', 'yt-news'),
@@ -267,7 +315,7 @@ final class DeliverySettings
         ];
         if (str_starts_with($result, 'test_')) {
             $expected = [$result, $current['revision']];
-            if ($draft) { $expected[] = $draft; }
+            if ($source) { $expected[] = $source; }
             if (get_transient(self::noticeKey()) === $expected && Access::can(Access::TEST)) {
                 delete_transient(self::noticeKey());
             } else {

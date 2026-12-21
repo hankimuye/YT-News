@@ -59,11 +59,11 @@ def failures(root):
               'Dedicated SMTP stops without fallback for ' + case)
 
 
-def exercise(root, port, case, draft=False):
-    label = f'Dedicated SMTP {port} {case} '
+def exercise(root, port, case, source='sample'):
+    label = f'Dedicated SMTP {port} {source} {case} '
     mode = 'starttls' if port == 587 else 'implicit'
     with Capture(mode, case, host=HOST) as server:
-        args = dict(case=case, port=port, draft=draft, username=server.username, password=server.password,
+        args = dict(case=case, port=port, source=source, username=server.username, password=server.password,
                     local=server.port, ca=server.ca)
         result, raw = invoke(root, args)
         expected = {'ok':'test_accepted', 'lost_reply':'test_uncertain'}.get(case, 'test_failed')
@@ -80,7 +80,13 @@ def exercise(root, port, case, draft=False):
               label + 'no credentials in the message or result')
         if case == 'ok':
             inspect(result, *server.messages[0])
-            if draft:
+            if source == 'campaign':
+                msg = BytesParser(policy=policy.default).parsebytes(server.messages[0][2])
+                check(str(msg['Subject']) == '[YT News test] Winterpost — editie één'
+                      and all('After the snow' in part.get_content() and 'Eenmalige testmail' in part.get_content()
+                              for part in msg.iter_parts()),
+                      label + 'preserves the saved campaign subject, article and Dutch test notice in both versions')
+            elif source == 'draft':
                 msg = BytesParser(policy=policy.default).parsebytes(server.messages[0][2])
                 check(str(msg['Subject']) == '[YT News test] Winter reading list'
                       and all('After the snow' in part.get_content() for part in msg.iter_parts()),
@@ -95,7 +101,8 @@ if __name__ == '__main__':
             plugin.extractall(root)
         failures(root)
         for port in (587, 465):
-            exercise(root, port, 'ok', draft=True)
+            exercise(root, port, 'ok', source='draft')
+            exercise(root, port, 'ok', source='campaign')
             for case in ('ok', 'bad_cert', 'untrusted', 'auth_fail', 'rcpt_temp', 'data_perm', 'lost_reply'):
                 exercise(root, port, case)
         exercise(root, 587, 'missing_tls')

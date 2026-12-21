@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and campaign rehearsals.
 
-**0.1.0-alpha.82** lets an administrator [send one test of a saved draft](docs/M04-alpha.82-draft-test.md). The [Help tab](docs/M04-alpha.81-help.md) has English and Dutch instructions for both the inbox test and offline preview.
+**0.1.0-alpha.83** lets an administrator [send one test of a saved campaign](docs/M04-alpha.83-campaign-test.md) to a mailbox they control. The [Help tab](docs/M04-alpha.81-help.md) explains both the one-time email and offline download in English and Dutch.
 
 | Tab | What you can do |
 | --- | --- |
@@ -17,11 +17,15 @@ YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This developmen
 
 On a new installation open **Tools → Maintenance → Installation details**. On an existing site replace the plugin in place. No database update is needed.
 
+## Test the saved campaign
+
+Open **Newsletters → Campaigns → Review campaign draft → Send a test of this campaign**. Enter one address and choose **Review test email**. Check the campaign reference, sender, recipient and subject. To send a copy, select the approval box and choose **Send one test email**. The saved campaign keeps its original content and mail method, even if the draft or site default changes. Images are checked again. The test leaves the audience, schedule and queue alone.
+
 ## Preview a newsletter or check delivery
 
 Save your changes in YOOtheme. Open **Newsletters → Drafts → Preview email → Send a test of this draft**. Enter one address you control, choose **Review test email** and check the revision, subject, sender, method and plain text. To proceed, select the approval box and choose **Send one test email**. The temporary sender also handles replies and appears in the footer. The saved draft stays unchanged.
 
-For an offline check, **Test in a mail app (.eml)** downloads HTML and plain text in one private file. Campaigns and subscription confirmations remain offline. Use fictional subscribers and addresses ending in `.invalid` for local tests.
+For an offline check, **Test in a mail app (.eml)** downloads HTML and plain text in one private file. Subscriber delivery and subscription confirmations remain offline. Use fictional subscribers and addresses ending in `.invalid` for local tests.
 
 In **YT News → Settings → Email delivery**, keep **WordPress mail** selected to use your existing mail setup. Leave SMTP and logging plugins enabled. A compatible SMTP plugin can configure the standard WordPress mailer without a second copy of its login. Choose **Dedicated SMTP** only for an independent connection.
 
@@ -33,7 +37,7 @@ Repeating a [Settings test](docs/M04-alpha.75-settings-test.md) reuses the saved
 
 The [confirmation email tests](docs/M04-alpha.74-confirmation.md) check both WordPress mail and dedicated SMTP. Each message contains the same private review link as the download. Opening the link leaves the subscription pending until the visitor chooses to confirm.
 
-To check a prepared campaign, open **YT News → Newsletters → Campaigns → Review campaign draft → Test this campaign**. Choose **Download test email (.eml)** to [open the saved message in your mail app](docs/M04-alpha.70-campaign-test.md). The file uses the campaign’s original content and delivery method. No audience selection is needed.
+To check a prepared campaign, open **YT News → Newsletters → Campaigns → Review campaign draft → Download campaign preview (.eml)**. Choose **Download test email (.eml)** to [open the saved message in your mail app](docs/M04-alpha.70-campaign-test.md). The file uses the campaign’s original content and delivery method. No audience selection is needed.
 
 In **YT News → Settings → Email delivery**, choose the default for new campaigns. Existing campaigns keep their own choice. WordPress mail needs no SMTP key. See [dedicated SMTP settings](docs/M04-alpha.78-mail-routes.md) for the separate login.
 
@@ -131,4 +135,4 @@ For a new approved campaign, **Optional failure drill** lets an operator rehears
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 
-Campaign delivery, external SMTP qualification and integration with the separate [Forms4YT project](https://github.com/hankimuye/Forms4YT) remain future work. Do not use the older M01 reset and recovery tools on campaign tables.
+Subscriber delivery, external SMTP qualification and integration with the separate [Forms4YT project](https://github.com/hankimuye/Forms4YT) remain future work. Do not use the older M01 reset and recovery tools on campaign tables.

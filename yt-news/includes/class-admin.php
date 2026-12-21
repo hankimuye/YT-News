@@ -159,7 +159,7 @@ final class Admin
         } else {
             RestoreAdmin::warning();
         }
-        echo '<p>' . esc_html__('Administrators can send a test of a saved draft to one mailbox. Campaigns and subscription confirmations remain offline.', 'yt-news') . '</p>';
+        echo '<p>' . esc_html__('Administrators can test a draft or campaign with one mailbox. No messages go to subscriber lists.', 'yt-news') . '</p>';
         $metrics = [];
         if ($ready && Access::can(Access::NEWSLETTERS)) {
             $metrics[] = ['yt-news-newsletters', __('Newsletter drafts', 'yt-news'), NewsletterDrafts::count()];
