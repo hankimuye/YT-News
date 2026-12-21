@@ -1,12 +1,17 @@
 === YT News ===
-Version: 0.1.0-alpha.70
+Version: 0.1.0-alpha.71
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Campaign test email
+M04 · SMTP timeout
 For isolated testing with synthetic data only. Use WordPress 7.0 and
 YOOtheme Pro 5.0.59. Keep outbound mail disabled.
+
+== SMTP timing ==
+The local SMTP fixture now uses one 10-second limit across the entire
+attempt. An incomplete final reply leaves the result uncertain. The
+plugin does not retry or switch to WordPress mail. Live sending is off.
 
 == Delivery settings ==
 In YT News > Settings, choose the default for new campaigns. Existing

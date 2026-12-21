@@ -14,13 +14,20 @@ message = run_path(str(HERE / 'wordpress-mail.py'))
 inspect_message, check = message['inspect_message'], message['check']
 from smtp_capture import Capture
 
+DEADLINES = {
+    'slow_tls': ('blocked', 'tls'),
+    'cumulative': ('uncertain', 'final'), 'slow_rcpt': ('blocked', 'recipient'),
+    'partial_final': ('uncertain', 'final'), 'slow_quit': ('accepted', 'final'),
+}
 CASES = {
+    'split_reply': ('accepted', 'final'), 'full_budget': ('uncertain', 'final'),
     'ok': ('accepted', 'final'), 'missing_tls': ('blocked', 'tls'),
     'bad_cert': ('blocked', 'tls'), 'untrusted': ('blocked', 'tls'),
     'auth_fail': ('blocked', 'authentication'),
     'rcpt_temp': ('transient', 'recipient'), 'rcpt_perm': ('permanent', 'recipient'),
     'data_temp': ('transient', 'final'), 'data_perm': ('permanent', 'final'),
     'lost_reply': ('uncertain', 'final'), 'timeout': ('uncertain', 'final'),
+    **DEADLINES,
 }
 
 
@@ -28,7 +35,7 @@ def invoke(root, args):
     p = subprocess.run([os.environ['YT_NEWS_PHP'], '-d', 'disable_functions=mail,exec,system,fsockopen,curl_exec',
                         '-d', 'sendmail_path=/bin/false', '-d', 'allow_url_fopen=0', '-d', 'display_errors=stderr',
                         '-d', 'zend.exception_ignore_args=1', str(HERE / 'smtp-fixture.php'), root],
-                       capture_output=True, input=json.dumps(args).encode(), timeout=10)
+                       capture_output=True, input=json.dumps(args).encode(), timeout=14)
     if p.returncode or p.stderr:
         raise AssertionError('PHP fixture failed or emitted diagnostics, exit ' + str(p.returncode))
     return json.loads(p.stdout), p.stdout
@@ -40,7 +47,17 @@ def exercise(root, mode, case):
         args = dict(host='smtp.example.invalid', port=587 if mode == 'starttls' else 465,
                     to='reader+garden@example.invalid', username=server.username, password=server.password,
                     local=server.port, ca=server.ca)
+        if case in DEADLINES:
+            args['budget_ms'] = 1200
         result, raw = invoke(root, args)
+        if case in DEADLINES:
+            elapsed = result['elapsed_ms']
+            check(1100 <= elapsed <= 1500, f'{label} respects one 1200 ms budget ({elapsed:.0f} ms)')
+        if case == 'slow_tls':
+            check(server.handshake_seen, label + ' started the TLS handshake')
+        if case == 'full_budget':
+            elapsed = result['elapsed_ms']
+            check(9800 <= elapsed <= 10500, f'{label} stops after the default 10 s ({elapsed:.0f} ms)')
         status, stage = CASES[case]
         check(result['result'] == {'stage': stage, 'status': status}, label + ' reports ' + status + ' at ' + stage)
         check(result['unchanged'] and result['opens'] == server.connection_count == 1,
@@ -63,6 +80,7 @@ def invalid(root):
                           ('host list', {'host':'smtp.example.invalid;other.example.invalid'}),
                           ('private IP', {'host':'127.0.0.1'}), ('plaintext port', {'port':25}),
                           ('missing password', {'password':''}), ('real address', {'to':'reader@example.org'}),
+                          ('zero budget', {'budget_ms':0}), ('excessive budget', {'budget_ms':10001}),
                           ('extra header', {'to':'a@example.invalid\r\nBcc: other@example.invalid'})]:
         result, _ = invoke(root, args | change)
         check(result['result'] == {'status':'blocked', 'stage':'configuration'}
@@ -78,5 +96,5 @@ if __name__ == '__main__':
         invalid(root)
         for mode in ('starttls', 'implicit'):
             for case in CASES:
-                if case != 'missing_tls' or mode == 'starttls':
+                if case not in ('missing_tls', 'full_budget') or mode == 'starttls':
                     exercise(root, mode, case)

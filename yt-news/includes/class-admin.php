@@ -144,7 +144,7 @@ final class Admin
         $readiness = $this->foundation->readiness();
         echo '<div class="wrap"><h1>YT News</h1>';
         $this->notice();
-        echo '<p>' . esc_html__('Development build 0.1.0-alpha.70 — M04 campaign test email', 'yt-news') . '</p>';
+        echo '<p>' . esc_html__('Development build 0.1.0-alpha.71 — M04 SMTP timeout', 'yt-news') . '</p>';
         echo '<div class="notice notice-info inline"><p>' . esc_html__('Email delivery is disabled. Use fictional addresses only. You can download a test email from the newsletter preview.', 'yt-news') . '</p></div>';
         echo '<div style="max-width:1100px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:20px 0">';
         $areas=[

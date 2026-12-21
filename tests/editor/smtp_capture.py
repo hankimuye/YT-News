@@ -50,7 +50,9 @@ class Capture:
         if mode not in ('starttls', 'implicit') or (mode == 'implicit' and case == 'missing_tls'):
             raise ValueError('Unsupported TLS mode or case')
         if case not in ('ok', 'missing_tls', 'bad_cert', 'untrusted', 'auth_fail',
-                        'rcpt_temp', 'rcpt_perm', 'data_temp', 'data_perm', 'lost_reply', 'timeout'):
+                        'rcpt_temp', 'rcpt_perm', 'data_temp', 'data_perm', 'lost_reply', 'timeout',
+                        'cumulative', 'slow_rcpt', 'partial_final', 'slow_quit', 'slow_tls',
+                        'full_budget', 'split_reply'):
             raise ValueError('Unsupported SMTP case')
         self.implicit = mode == 'implicit'
         self.case = case
@@ -58,6 +60,31 @@ class Capture:
         self.messages = []
         self.auth_count = self.connection_count = 0
         self.encrypted = False
+        self.handshake_seen = False
+
+    async def stall_tls(self, reader, writer):
+        """Receive the first TLS record, but never send a server handshake."""
+        self.connection_count += 1
+        try:
+            if not self.implicit:
+                writer.write(b'220 smtp.example.invalid\r\n')
+                if not (await reader.readline()).startswith(b'EHLO '):
+                    return
+                writer.write(b'250-smtp.example.invalid\r\n250 STARTTLS\r\n')
+                if await reader.readline() != b'STARTTLS\r\n':
+                    return
+                writer.write(b'220 Begin TLS\r\n')
+            self.handshake_seen = await reader.read(1) == b'\x16'
+            await reader.read()
+        finally:
+            writer.close()
+
+    async def handle_EHLO(self, server, session, envelope, hostname, response):
+        session.host_name = hostname
+        if self.case == 'full_budget':
+            # STARTTLS requires a greeting on both sides of the TLS handshake.
+            await asyncio.sleep(2.2)
+        return response
 
     def authenticate(self, server, session, envelope, mechanism, credentials):
         self.auth_count += 1
@@ -69,10 +96,20 @@ class Capture:
     async def handle_MAIL(self, server, session, envelope, address, options):
         if not session.authenticated or not self.encrypted:
             return '530 Authentication required'
+        if self.case == 'cumulative':
+            await asyncio.sleep(0.35)
+        if self.case == 'full_budget':
+            await asyncio.sleep(2.2)
         envelope.mail_from = address
         return '250 OK'
 
     async def handle_RCPT(self, server, session, envelope, address, options):
+        if self.case == 'cumulative':
+            await asyncio.sleep(0.35)
+        if self.case == 'full_budget':
+            await asyncio.sleep(2.2)
+        if self.case == 'slow_rcpt':
+            await asyncio.sleep(2)
         if self.case == 'rcpt_temp':
             return '450 Temporary rejection'
         if self.case == 'rcpt_perm':
@@ -82,6 +119,21 @@ class Capture:
 
     async def handle_DATA(self, server, session, envelope):
         self.messages.append((envelope.mail_from, list(envelope.rcpt_tos), envelope.original_content))
+        if self.case == 'full_budget':
+            await asyncio.sleep(2.2)
+        if self.case == 'split_reply':
+            server.transport.write(b'250 Acc')
+            await asyncio.sleep(0.04)
+            return 'epted'
+        if self.case == 'cumulative':
+            # Each delay fits the 1.2 s budget individually, but together they take 1.75 s.
+            await asyncio.sleep(1.05)
+        if self.case == 'partial_final':
+            # An apparent success, without the terminating CRLF before the deadline.
+            for fragment in (b'250 ', b'Ac', b'ce', b'pt', b'ed'):
+                server.transport.write(fragment)
+                await asyncio.sleep(0.4)
+            return ' in memory'
         if self.case == 'timeout':
             # Leave the socket open beyond the client's final reply timeout.
             await asyncio.sleep(15)
@@ -93,6 +145,11 @@ class Capture:
         if self.case == 'data_perm':
             return '554 Permanent rejection'
         return '250 Accepted in memory'
+
+    async def handle_QUIT(self, server, session, envelope):
+        if self.case == 'slow_quit':
+            await asyncio.sleep(2)
+        return '221 Bye'
 
     def __enter__(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -110,8 +167,9 @@ class Capture:
                         auth_require_tls=not self.implicit, authenticator=self.authenticate,
                         auth_exclude_mechanism=['PLAIN'], timeout=10)
 
-        self.server = self.loop.run_until_complete(self.loop.create_server(
-            protocol, '127.0.0.1', 0, ssl=tls if self.implicit else None))
+        listener = (asyncio.start_server(self.stall_tls, '127.0.0.1', 0) if self.case == 'slow_tls'
+                    else self.loop.create_server(protocol, '127.0.0.1', 0, ssl=tls if self.implicit else None))
+        self.server = self.loop.run_until_complete(listener)
         self.port = self.server.sockets[0].getsockname()[1]
         self.was_disabled, log.disabled = log.disabled, True
         self.thread = threading.Thread(target=self.loop.run_forever, daemon=True)

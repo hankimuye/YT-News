@@ -35,12 +35,15 @@ $connect = static function ($host, $port, $timeout, $options) use (&$opens, $loc
         throw new RuntimeException('Unexpected connection');
     }
     $options['ssl']['cafile'] = $ca;
-    $uri = ($port === 465 ? 'ssl' : 'tcp') . '://127.0.0.1:' . $local;
-    // Negative certificate tests intentionally fail the implicit TLS handshake.
+    // The adapter negotiates TLS under its deadline, including before the implicit greeting.
+    $uri = 'tcp://127.0.0.1:' . $local;
     return @stream_socket_client($uri, $code, $reason, $timeout, STREAM_CLIENT_CONNECT, stream_context_create($options));
 };
+$budget = isset($args['budget_ms']) ? [$args['budget_ms']] : [];
+$start = hrtime(true);
 $result = YTNews\SmtpMail::test($artifact, $args['to'], $id, 1797595200, $args['host'], $args['port'],
-    $args['username'], $args['password'], $connect);
-echo json_encode(['result'=>$result, 'opens'=>$opens, 'unchanged'=>$wp_calls === 0 && $before === serialize($phpmailer),
+    $args['username'], $args['password'], $connect, ...$budget);
+$elapsed = (hrtime(true) - $start) / 1_000_000;
+echo json_encode(['result'=>$result, 'elapsed_ms'=>$elapsed, 'opens'=>$opens, 'unchanged'=>$wp_calls === 0 && $before === serialize($phpmailer),
     'html'=>base64_encode($artifact->html), 'text'=>base64_encode($artifact->text), 'id'=>$id, 'to'=>$args['to']]
     + array_intersect_key($p, array_flip(['subject','sender','from','reply'])), JSON_THROW_ON_ERROR);

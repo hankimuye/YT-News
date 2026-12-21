@@ -10,6 +10,7 @@ if (!defined('ABSPATH')) { exit; }
 final class SmtpMail
 {
     public const HOST = 'smtp.example.invalid';
+    private const MAX_ATTEMPT_MS = 10_000;
 
     private static function message(EmailArtifact $mail, string $to, string $id, int $issued, int $port): PHPMailer
     {
@@ -41,13 +42,15 @@ final class SmtpMail
         return $sender->preSend() ? $sender->getSentMIMEMessage() : '';
     }
 
-    /** The only authorized destination in this build is the offline fixture. */
+    /** The fixture opens a TCP socket within the supplied timeout. The session negotiates TLS. */
     public static function test(
         EmailArtifact $mail, string $to, string $id, int $issued, string $host, int $port,
-        string $username, #[\SensitiveParameter] string $password, \Closure $connect
+        string $username, #[\SensitiveParameter] string $password, \Closure $connect, int $budgetMs = self::MAX_ATTEMPT_MS
     ): array {
+        $deadline = hrtime(true) / 1e9 + $budgetMs / 1000;
         $blocked = ['status'=>'blocked', 'stage'=>'configuration'];
-        if ($host !== self::HOST || !in_array($port, [465, 587], true)
+        if ($budgetMs < 1 || $budgetMs > self::MAX_ATTEMPT_MS
+            || $host !== self::HOST || !in_array($port, [465, 587], true)
             || $username === '' || $password === '' || preg_match('/[\r\n\x00]/', $username . $password)
             || !extension_loaded('openssl') || !TestMessage::valid($mail, $to, $id, $issued)) {
             return $blocked;
@@ -59,7 +62,7 @@ final class SmtpMail
         require_once ABSPATH . WPINC . '/PHPMailer/SMTP.php';
         require_once __DIR__ . '/class-smtp-session.php';
 
-        $session = new SmtpSession($connect);
+        $session = new SmtpSession($connect, $deadline);
         try {
             $sender = self::message($mail, $to, $id, $issued, $port);
             $sender->setSMTPInstance($session);

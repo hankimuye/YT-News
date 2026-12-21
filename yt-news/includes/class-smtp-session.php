@@ -12,21 +12,107 @@ final class SmtpSession extends SMTP
     private string $stage = 'configuration';
     private string $status = 'blocked';
 
-    public function __construct(private readonly \Closure $connect)
+    public function __construct(private readonly \Closure $connect, private readonly float $deadline) {}
+
+    /** No new wait, partial reply or QUIT can renew the overall attempt. */
+    private function limit(): float
     {
-        $this->Timelimit = 3;
+        return min($this->deadline, hrtime(true) / 1e9 + $this->Timeout);
+    }
+
+    private static function remaining(float $limit): float
+    {
+        $left = $limit - hrtime(true) / 1e9;
+        if ($left <= 0) { throw new \RuntimeException('SMTP deadline reached.'); }
+        return $left;
+    }
+
+    private function wait(float $limit, bool $writing = false): void
+    {
+        $read = $writing ? [] : [$this->smtp_conn];
+        $write = $writing ? [$this->smtp_conn] : [];
+        $except = [];
+        $us = (int) (self::remaining($limit) * 1_000_000);
+        if (feof($this->smtp_conn) || @stream_select($read, $write, $except, intdiv($us, 1_000_000), $us % 1_000_000) !== 1) {
+            throw new \RuntimeException('SMTP stream unavailable.');
+        }
     }
 
     protected function getSMTPConnection($host, $port = null, $timeout = 30, $options = [])
     {
         $this->stage = $port === 465 ? 'tls' : 'connect';
-        return ($this->connect)($host, $port, $timeout, $options);
+        $this->smtp_conn = ($this->connect)($host, $port, min($timeout, self::remaining($this->deadline)), $options);
+        if (!is_resource($this->smtp_conn)) { return false; }
+        if (!stream_set_blocking($this->smtp_conn, false)) { throw new \RuntimeException('SMTP socket unavailable.'); }
+        // Implicit TLS starts before the server greeting. STARTTLS waits for the server's 220.
+        if ($port === 465) { $this->encrypt(); }
+        return $this->smtp_conn;
     }
 
     public function startTLS()
     {
         $this->stage = 'tls';
-        return parent::startTLS();
+        if (!$this->sendCommand('STARTTLS', 'STARTTLS', 220)) { return false; }
+        $this->encrypt();
+        return true;
+    }
+
+    private function encrypt(): void
+    {
+        $limit = $this->limit();
+        $methods = STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT | STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT;
+        do {
+            self::remaining($limit);
+            $ok = @stream_socket_enable_crypto($this->smtp_conn, true, $methods);
+            if ($ok === false) { throw new \RuntimeException('SMTP TLS unavailable.'); }
+            if ($ok === 0) { $this->wait($limit); }
+        } while ($ok === 0);
+    }
+
+    /** PHPMailer may ignore a short write during DATA. Finish the line or abort the attempt. */
+    public function client_send(#[\SensitiveParameter] $data, $command = '')
+    {
+        $limit = $this->limit();
+        $length = strlen($data);
+        $offset = 0;
+        while ($offset < $length) {
+            self::remaining($limit);
+            $bytes = @fwrite($this->smtp_conn, substr($data, $offset));
+            if ($bytes === false) { throw new \RuntimeException('SMTP write failed.'); }
+            if ($bytes === 0) { $this->wait($limit, true); }
+            $offset += $bytes;
+        }
+        return $length;
+    }
+
+    /** Read buffered TLS data first. A partial "250" is never evidence of acceptance. */
+    protected function get_lines()
+    {
+        $limit = $this->limit();
+        $reply = $line = '';
+        while (true) {
+            self::remaining($limit);
+            $part = @fgets($this->smtp_conn, self::MAX_REPLY_LENGTH + 1);
+            if ($part === false || $part === '') {
+                $this->wait($limit);
+                continue;
+            }
+            $line .= $part;
+            if (strlen($line) > self::MAX_REPLY_LENGTH || strlen($reply) > 65536) {
+                throw new \RuntimeException('SMTP reply too long.');
+            }
+            if (!str_ends_with($line, "\n")) { continue; }
+            if (!preg_match('/\A(\d{3})(?:([ -])[^\r\n]*)?\r\n\z/', $line, $match)
+                || ($reply !== '' && !str_starts_with($reply, $match[1]))) {
+                throw new \RuntimeException('Incomplete SMTP reply.');
+            }
+            $reply .= $line;
+            if (($match[2] ?? '') !== '-') {
+                self::remaining($limit);
+                return $reply;
+            }
+            $line = '';
+        }
     }
 
     public function authenticate($username, #[\SensitiveParameter] $password, $authtype = null, $OAuth = null)

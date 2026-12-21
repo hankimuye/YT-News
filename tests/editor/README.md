@@ -25,7 +25,7 @@ Use trusted plugin archives. Python assertions must be enabled. The isolated PHP
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.70.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.71.zip
 SINGLE_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.60.zip
 LOAD_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.59.zip
 WORKER_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.58.zip
@@ -98,7 +98,7 @@ python3 tests/editor/single-campaign.py "$ZIP" "$SINGLE_PRIOR"
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 86 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.70 first and alpha.69 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.71 first and alpha.70 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
 
 ## Interpretation
 
@@ -171,7 +171,7 @@ The [campaign download](../../docs/M04-alpha.70-campaign-test.md) checks create 
 
 With the PHP and WordPress paths set as above, run `python3 tests/editor/smtp-mail.py "$ZIP"` in the disposable environment. Use the Python test dependencies `aiosmtpd==1.4.6` and `cryptography==50.0.0`. These stay outside the plugin. PHP needs OpenSSL. This check uses the packaged adapter and the WordPress copy of PHPMailer. It needs no database, WordPress account, external network or real credentials.
 
-The [fixture](smtp-fixture.php) connects only to a server on 127.0.0.1 on an ephemeral port. The [server](smtp_capture.py) creates a temporary certificate authority and short-lived credentials for each case. Its messages stay in memory. The 109 checks include both TLS modes, the decoded message, negative certificate and login tests, explicit rejection and missing final replies. The two deliberate timeouts take several seconds each.
+The [fixture](smtp-fixture.php) connects only to a server on 127.0.0.1 on an ephemeral port. The [server](smtp_capture.py) creates a temporary certificate authority and short-lived credentials for each case. Its messages stay in memory. The 176 checks cover both TLS modes, exact message content, certificate and login errors, explicit rejection, stalled handshakes, partial replies and slow disconnects. The [timing tests](../../docs/M04-alpha.71-smtp-timeout.md) include a full 10-second attempt and shorter 1.2-second attempts. Allow about half a minute for this suite.
 
 ## WordPress mail capture
 
