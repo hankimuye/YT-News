@@ -1,10 +1,10 @@
 === YT News ===
-Version: 0.1.0-alpha.85
+Version: 0.1.0-alpha.86
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Rehearse a newsletter
+M04 · Rehearsal results
 For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
 Use fictional subscribers. Subscriber delivery and confirmation emails
 remain disabled. An approved one-time test can send one real message.
@@ -23,7 +23,7 @@ step 4, Rehearse. No list will receive a message.
 
 In Subscribers, open Consent & Import for CSV and consent notices or
 Privacy requests for data requests. Mailing lists has its own tab.
-Reports shows recorded activity and the privacy journal.
+Reports shows rehearsal results, consent activity and the privacy journal.
 Settings separates Email delivery, Contact and Retention.
 Tools contains Maintenance, Diagnostics, Consent Test and Local Consent.
 On a new site, open Tools > Maintenance > Installation details first.
@@ -368,6 +368,21 @@ mailing to see the saved counts. A repeated request cannot run a second batch.
 
 Delegated operators need yt_news_operate_delivery in addition to the mailing
 preparation and control permissions. This release assigns no new roles.
+
+== Rehearsal results ==
+Open YT News > Reports > Rehearsal results. You can also choose View
+report in a mailing's rehearsal queue. Only queued rehearsals appear.
+The newest ten appear first. Choose Older rehearsals to see earlier work.
+
+View report shows one mailing. Each test recipient counts once.
+The attempt count includes retries. For example, one test recipient who
+needs a second attempt still counts as one recipient. Excluded means the
+recipient no longer qualified when checked again. All times are UTC.
+
+Open rehearsal returns to the matching queue. Reading the report never
+runs a batch. Results omit recipient addresses and do not prove delivery.
+Viewing these results requires permission to view activity, prepare
+mailings and control rehearsals. No additional permission is granted.
 
 == Optional failure drill ==
 On a fresh site, expand Set up a failure drill instead and choose Set up the

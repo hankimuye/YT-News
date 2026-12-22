@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and mailing rehearsals.
 
-**0.1.0-alpha.85** adds [a guided rehearsal](docs/M04-alpha.85-rehearse.md) after you save recipients. Check the newsletter, approve a rehearsal and see how many test recipients would qualify. The [Help tab](docs/M04-alpha.81-help.md) explains the steps in English and Dutch.
+**0.1.0-alpha.86** adds [rehearsal results in Reports](docs/M04-alpha.86-rehearsal-reports.md). See how many test recipients were simulated, excluded or are still waiting. Open a single report to check retries and return to its queue. The [Help tab](docs/M04-alpha.81-help.md) explains the steps in English and Dutch.
 
 | Tab | What you can do |
 | --- | --- |
@@ -10,7 +10,7 @@ YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This developmen
 | Newsletters | Open **Drafts**, start a **New newsletter** in YOOtheme or reopen **Saved mailings**. |
 | Subscribers | Manage addresses, consent, imports and privacy requests. |
 | Mailing lists | Create and manage lists. |
-| Reports | Review recorded test activity and the privacy journal. |
+| Reports | Check rehearsal results, consent activity and the privacy journal. |
 | Settings | Choose **Email delivery**, **Contact** or **Retention**. |
 | Tools | Check installation, backup and access under **Maintenance**. Review diagnostics or run consent checks. |
 | Help | Find a question, expand the answer and follow the steps. |
@@ -22,9 +22,15 @@ On a new installation open **Tools → Maintenance → Installation details**. O
 1. Open **YT News → Newsletters → Drafts** and choose **Preview email**. Check the last saved revision, subject and message. An administrator can send a one-time test to a personal inbox.
 2. Choose **Select recipients**. On first use, an administrator may see **Set up and select recipients**. This saves the reviewed version with the displayed mail method. Nothing is sent.
 3. Choose up to ten mailing lists and select **Review recipients**. Check the unique count and exclusions, then choose **Save recipients**. Only eligible fictional test addresses can qualify.
-4. In **Rehearse**, choose **Set up and review rehearsal** on first use or **Review rehearsal** once configured. Check the saved content, recipient count, method and time. Approval and queuing are separate actions. See [Try a rehearsal](#try-a-rehearsal) for the steps.
+4. In [**Rehearse**](docs/M04-alpha.85-rehearse.md), choose **Set up and review rehearsal** on first use or **Review rehearsal** once configured. Check the saved content, recipient count, method and time. Approval and queuing are separate actions. See [Try a rehearsal](#try-a-rehearsal) for the steps.
 
 Return through **Newsletters → Saved mailings → Open mailing**. Open **Previous selections** for an undecided mailing. Approved mailings reopen at the queue. To include later edits, start from the updated newsletter preview. Subscriber delivery and live scheduling remain disabled.
+
+## Read rehearsal results
+
+Open **YT News → Reports → Rehearsal results**. Choose **View report** for a queued mailing, or use the same link in its rehearsal queue. Each test recipient counts once, even after several attempts. A recipient who no longer qualifies when checked again appears under **Excluded**. Times are in UTC.
+
+**Open rehearsal** returns to the matching queue. **All rehearsals** returns to the most recently queued mailings. Reports show totals without subscriber addresses. Reading a report leaves the queue unchanged. You need permission to view activity, prepare mailings and control rehearsals.
 
 ## Test a saved mailing
 

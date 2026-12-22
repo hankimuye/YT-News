@@ -171,11 +171,16 @@ final class ActivityAdmin
     }
     public function page(): void {
         if(!$this->allowed()){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
-        echo '<div class="wrap"><h1>'.esc_html__('Reports','yt-news').'</h1><p>'.esc_html__('Recent test activity and completed privacy operations, without subscriber identities.','yt-news').'</p>';
+        echo '<div class="wrap"><h1>'.esc_html__('Reports','yt-news').'</h1>';
         if(!$this->sub->readiness()['ready']){
             echo '<p>'.esc_html__('Subscriber storage is not ready.','yt-news').' <a href="'.esc_url(admin_url('admin.php?page=yt-news')).'">'.esc_html__('Dashboard','yt-news').'</a></p></div>';return;
         }
         echo '<div style="max-width:1100px">';
+        if (Access::can(Access::CONTROL) && RehearsalReports::screen($this->db, $_GET)) {
+            echo '</div></div>';
+            return;
+        }
+        echo '<p>'.esc_html__('Recent test activity and completed privacy operations, without subscriber identities.','yt-news').'</p>';
         $this->journal();
         $this->section('local',__('Consent lifecycle','yt-news'),__('Latest 50 fixture events by creation order; statuses can change after the recorded time.','yt-news'));
         $this->section('privacy',__('Privacy requests','yt-news'),__('Latest 50 test requests by their most recent recorded lifecycle timestamp.','yt-news'));

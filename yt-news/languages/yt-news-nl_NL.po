@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.85\n"
+"Project-Id-Version: YT News 0.1.0-alpha.86\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-22 00:00+0000\n"
@@ -4977,8 +4977,8 @@ msgid "All subscribers"
 msgstr "Alle abonnees"
 
 #: includes/class-admin-tabs.php:95
-msgid "Alpha 85"
-msgstr "Alfa 85"
+msgid "Alpha 86"
+msgstr "Alfa 86"
 
 #: includes/class-admin.php:120
 msgid "Audience storage is not ready or permission is denied. Check the Dashboard."
@@ -6047,10 +6047,6 @@ msgstr "Bekijk in de opgeslagen mailing het laatste resultaat en de volgende gep
 msgid "Use Pause rehearsal for one mailing or Turn off automatic rehearsals to return the whole site to manual processing."
 msgstr "Kies Proefverzending pauzeren voor één mailing of Automatische verwerking uitschakelen om de hele site weer handmatig te bedienen."
 
-#: includes/class-help-topics.php:357
-msgid "To check a rehearsal, open Newsletters → Saved mailings, choose Open mailing and review the queue. A simulated result does not confirm delivery to a mailbox."
-msgstr "Ga voor de voortgang van een proefverzending naar Nieuwsbrieven → Opgeslagen mailings. Kies Mailing openen en bekijk de wachtrij. Een simulatie zegt niets over de bezorging in een mailbox."
-
 #: includes/class-local-consent-admin.php:97
 msgid "Run this check here or enable automatic rehearsals under Saved mailings. Each run checks up to five queued confirmations first."
 msgstr "Voer deze controle hier uit of schakel automatische proefverzendingen in bij Opgeslagen mailings. Elke ronde controleert eerst maximaal vijf bevestigingen in de wachtrij."
@@ -6297,3 +6293,65 @@ msgstr "Proefverzending in de wachtrij zetten"
 #: includes/class-rehearsal-admin.php:437
 msgid "Refresh the status at the approved time to see whether a batch is ready."
 msgstr "Vernieuw de status op het goedgekeurde tijdstip om te zien of er een batch klaarstaat."
+
+#: includes/class-help-topics.php:358
+msgid "Under Rehearsal results, choose View report for a queued mailing. The recipient total counts each person once. Simulated attempts include retries. Excluded recipients no longer qualified when checked again."
+msgstr "Kies onder Resultaten van proefverzendingen voor Rapport bekijken bij een mailing in de wachtrij. Elke ontvanger telt één keer mee. Het aantal gesimuleerde pogingen is inclusief nieuwe pogingen. Uitgesloten ontvangers voldeden bij de volgende controle niet meer aan de voorwaarden."
+
+#: includes/class-help-topics.php:359
+msgid "To see rehearsal results, you also need permission to prepare mailings and approve rehearsals."
+msgstr "Om resultaten te zien moet je ook mailings mogen voorbereiden en proefverzendingen mogen goedkeuren."
+
+#: includes/class-help-topics.php:360
+msgid "A rehearsal sends no email. Open rehearsal takes you back to its queue. From there, View report returns to the results."
+msgstr "Bij een proefverzending wordt geen e-mail verstuurd. Kies Proefverzending openen om terug te gaan naar de wachtrij. Met Rapport bekijken ga je weer naar de resultaten."
+
+#: includes/class-rehearsal-admin.php:417
+#: includes/class-rehearsal-reports.php:158
+msgid "View report"
+msgstr "Rapport bekijken"
+
+#: includes/class-rehearsal-reports.php:82
+#: includes/class-rehearsal-reports.php:103
+msgid "Rehearsal results"
+msgstr "Resultaten van proefverzendingen"
+
+#: includes/class-rehearsal-reports.php:84
+msgid "All rehearsals"
+msgstr "Alle proefverzendingen"
+
+#: includes/class-rehearsal-reports.php:88
+msgid "These results are unavailable. Check the mailing under Saved mailings."
+msgstr "Deze resultaten zijn niet beschikbaar. Controleer de mailing onder Opgeslagen mailings."
+
+#: includes/class-rehearsal-reports.php:90
+msgid "No rehearsals queued yet. Approve a saved selection and add it to the queue to see results here."
+msgstr "Er staan nog geen proefverzendingen in de wachtrij. Keur een opgeslagen selectie goed en zet deze in de wachtrij om hier de resultaten te zien."
+
+#: includes/class-rehearsal-reports.php:96
+msgid "These counts describe a simulation. No email was sent to subscribers."
+msgstr "Deze aantallen horen bij een simulatie. Er is geen e-mail naar abonnees verstuurd."
+
+#: includes/class-rehearsal-reports.php:106
+msgid "Newer rehearsals"
+msgstr "Nieuwere proefverzendingen"
+
+#: includes/class-rehearsal-reports.php:110
+msgid "Older rehearsals"
+msgstr "Oudere proefverzendingen"
+
+#: includes/class-rehearsal-reports.php:137
+msgid "Test recipients"
+msgstr "Testontvangers"
+
+#: includes/class-rehearsal-reports.php:147
+msgid "A retry adds an attempt without adding another recipient."
+msgstr "Een nieuwe poging telt mee als extra poging voor dezelfde ontvanger."
+
+#: includes/class-rehearsal-reports.php:150
+msgid "Excluded recipients qualified at approval but no longer qualified when checked again."
+msgstr "Uitgesloten ontvangers voldeden bij goedkeuring aan de voorwaarden, maar bij de volgende controle niet meer."
+
+#: includes/class-rehearsal-reports.php:161
+msgid "Open rehearsal"
+msgstr "Proefverzending openen"

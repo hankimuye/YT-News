@@ -354,7 +354,10 @@ final class HelpTopics
                 'title' => __('What can I check in Reports?', 'yt-news'),
                 'steps' => [
                     __('Open Reports for recent consent tests and privacy operations. The entries omit subscriber identities.', 'yt-news'),
-                    __('To check a rehearsal, open Newsletters → Saved mailings, choose Open mailing and review the queue. A simulated result does not confirm delivery to a mailbox.', 'yt-news'),
+                    $mailings && Access::can(Access::CONTROL)
+                        ? __('Under Rehearsal results, choose View report for a queued mailing. The recipient total counts each person once. Simulated attempts include retries. Excluded recipients no longer qualified when checked again.', 'yt-news')
+                        : __('To see rehearsal results, you also need permission to prepare mailings and approve rehearsals.', 'yt-news'),
+                    __('A rehearsal sends no email. Open rehearsal takes you back to its queue. From there, View report returns to the results.', 'yt-news'),
                 ],
             ],
             'journal' => [

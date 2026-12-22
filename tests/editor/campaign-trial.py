@@ -73,13 +73,13 @@ def exercise(site, upgrade=None):
     assert rows[first]['artifact'] == rows[twin]['artifact']
     if upgrade:
         version = site.request('admin', after=VERSION).body
-        check(version in ('0.1.0-alpha.82', '0.1.0-alpha.83', '0.1.0-alpha.84')
+        check(version in ('0.1.0-alpha.82', '0.1.0-alpha.83', '0.1.0-alpha.84', '0.1.0-alpha.85')
               and (FORM in controls(site, first)) == (version != '0.1.0-alpha.82'),
               'The prior installation stored all three mailings and exposes the correct test controls')
         replace_existing(site, upgrade)
-        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.85'
+        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.86'
               and all(raw(site, cid) == row for cid, row in rows.items()),
-              'Alpha 85 opens all three existing campaigns without modifying them')
+              'Alpha 86 opens all three existing campaigns without modifying them')
     prepare = site.request('admin', URL + '&draft=' + str(source), early=FIXTURE, after=SCREEN)
     check(prepare.status == 200 and 'keeps the selected mail method for test emails' in prepare.body,
           'Campaign preparation explains the effect of the saved method before creation')

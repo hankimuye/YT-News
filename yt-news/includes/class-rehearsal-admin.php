@@ -337,7 +337,7 @@ final class RehearsalAdmin
         echo '</div>';
     }
 
-    private static function state(array $status): string
+    public static function state(array $status): string
     {
         return match ($status['state']) {
             'ready' => match (true) {
@@ -395,12 +395,9 @@ final class RehearsalAdmin
         if (!$stopping) { self::form($campaign, 'stop', $generation, __('Stop rehearsal', 'yt-news')); }
     }
 
-    private static function progress(string $campaign, array $status, string|false|null $hold, bool $restoring): void
+    /** One label per recipient state, shared by the queue and read-only reports. */
+    public static function countLabels(array $status): array
     {
-        if ($status['drill']) { echo '<p><strong>' . esc_html__('Failure drill', 'yt-news') . '</strong></p>'; }
-        echo '<p><strong>' . esc_html(self::state($status)) . '</strong> · ' . esc_html__('Approved time', 'yt-news') . ' '
-            . esc_html($status['due']) . ' UTC</p><table class="widefat striped" style="max-width:480px">'
-            . '<caption class="screen-reader-text">' . esc_html__('Test recipients by status', 'yt-news') . '</caption><tbody>';
         $labels = ['pending'=>__('Pending', 'yt-news'), 'simulated'=>__('Simulated', 'yt-news'),
             'excluded'=>__('Excluded', 'yt-news'), 'cancelled'=>__('Cancelled', 'yt-news')];
         if ($status['drill']) {
@@ -410,6 +407,20 @@ final class RehearsalAdmin
         if ($status['claimed']) { $labels['claimed'] = __('Claimed', 'yt-news'); }
         if ($status['in_progress']) { $labels['in_progress'] = __('In progress', 'yt-news'); }
         if ($status['uncertain']) { $labels['uncertain'] = __('Uncertain', 'yt-news'); }
+        return $labels;
+    }
+
+    private static function progress(string $campaign, array $status, string|false|null $hold, bool $restoring): void
+    {
+        if (Access::can(Access::ACTIVITY)) {
+            echo '<p><a class="button" href="' . esc_url(RehearsalReports::url(['rehearsal'=>$campaign])) . '">'
+                . esc_html__('View report', 'yt-news') . '</a></p>';
+        }
+        if ($status['drill']) { echo '<p><strong>' . esc_html__('Failure drill', 'yt-news') . '</strong></p>'; }
+        echo '<p><strong>' . esc_html(self::state($status)) . '</strong> · ' . esc_html__('Approved time', 'yt-news') . ' '
+            . esc_html($status['due']) . ' UTC</p><table class="widefat striped" style="max-width:480px">'
+            . '<caption class="screen-reader-text">' . esc_html__('Test recipients by status', 'yt-news') . '</caption><tbody>';
+        $labels = self::countLabels($status);
         foreach ($labels as $key => $label) {
             echo '<tr><th scope="row">' . esc_html($label) . '</th><td>' . (int)$status[$key] . '</td></tr>';
         }

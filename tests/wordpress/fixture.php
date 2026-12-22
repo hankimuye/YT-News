@@ -101,12 +101,12 @@ if($phase==='setup'){
 if($phase==='before_upgrade' || $phase==='after_upgrade'){
     $prior=$phase==='before_upgrade';
     $build=get_file_data(WP_PLUGIN_DIR.'/'.$slug,['version'=>'Version'])['version'];
-    verify_m01('P10 verified '.($prior?'alpha.84 source':'alpha.85 replacement').' and dispatch gate',
-        $build===($prior?'0.1.0-alpha.84':'0.1.0-alpha.85')&&get_option(F::STATE)['dispatch_inhibited']===true);
+    verify_m01('P10 verified '.($prior?'alpha.85 source':'alpha.86 replacement').' and dispatch gate',
+        $build===($prior?'0.1.0-alpha.85':'0.1.0-alpha.86')&&get_option(F::STATE)['dispatch_inhibited']===true);
     if($prior){
         $s->create('blocked@example.invalid');
         $blocked=$wpdb->get_var($wpdb->prepare("SELECT id FROM `{$wpdb->prefix}yt_news_subscribers` WHERE email=%s",'blocked@example.invalid'));
-        verify_m01('P10 blocked record and pending membership seeded on alpha.84',$blocked&&$s->suppress($blocked)===true&&count($s->detail($who)['members'])===1);
+        verify_m01('P10 blocked record and pending membership seeded on alpha.85',$blocked&&$s->suppress($blocked)===true&&count($s->detail($who)['members'])===1);
     }else{
         $replay=$s->create('BLOCKED@example.invalid');
         verify_m01('P10 pending association, notice and suppression survive upgrade',
