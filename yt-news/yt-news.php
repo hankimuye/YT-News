@@ -2,7 +2,7 @@
 /**
  * Plugin Name: YT News
  * Description: Create and preview newsletters in YOOtheme. Review a saved version, test it with one recipient and select mailing lists for a rehearsal.
- * Version: 0.1.0-alpha.95
+ * Version: 0.1.0-alpha.96
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -89,6 +89,8 @@ require_once __DIR__ . '/includes/class-campaign-approval-locks.php';
 require_once __DIR__ . '/includes/class-campaign-approval-storage.php';
 require_once __DIR__ . '/includes/class-campaign-approvals.php';
 require_once __DIR__ . '/includes/class-campaign-approval-admin.php';
+require_once __DIR__ . '/includes/class-newsletter-approvals.php';
+require_once __DIR__ . '/includes/class-newsletter-approval-admin.php';
 require_once __DIR__ . '/includes/class-restore-guard.php';
 require_once __DIR__ . '/includes/class-restore-admin.php';
 require_once __DIR__ . '/includes/class-rehearsal-storage.php';

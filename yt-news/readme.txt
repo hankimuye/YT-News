@@ -1,13 +1,29 @@
 === YT News ===
-Version: 0.1.0-alpha.95
+Version: 0.1.0-alpha.96
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Save and recheck subscriber selections
+M04 · Final newsletter review and approval
 For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
 An administrator can approve one requested confirmation email or one
 test email. Newsletter delivery to subscribers remains disabled.
+
+== Final newsletter review ==
+Open a saved subscriber selection and choose Final review. Check the
+subject, sender, reply address, footer contact, delivery method and lists.
+Read the saved newsletter and expand Plain text. If your mail plugin
+changes the sender, the From line shows the identity being approved.
+
+Use real addresses in the email settings and publish a contact page.
+On first use an administrator can choose Set up newsletter approvals.
+Tick the confirmation box and choose Approve newsletter. YT News checks
+the group again, including changes to consent and unsubscribes.
+This records the approval. Nothing is sent, scheduled or queued.
+
+Open the mailing under Saved mailings to check its receipt. A change to
+recipients, sender or message can make the approval outdated. To prepare
+a new one, return to the draft preview and select recipients again.
 
 == Check subscribers before sending ==
 In Newsletters > Drafts, open Preview email > Select recipients. Choose

@@ -25,7 +25,8 @@ Use trusted plugin archives. Python assertions must be enabled. The isolated PHP
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.95.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.96.zip
+PRIOR95=/absolute/path/to/YT_News_0.1.0-alpha.95.zip
 PRIOR94=/absolute/path/to/YT_News_0.1.0-alpha.94.zip
 PRIOR93=/absolute/path/to/YT_News_0.1.0-alpha.93.zip
 PRIOR92=/absolute/path/to/YT_News_0.1.0-alpha.92.zip
@@ -107,7 +108,21 @@ python3 tests/editor/single-campaign.py "$ZIP" "$SINGLE_PRIOR"
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 95 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.95 first and alpha.94 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.96 first and alpha.95 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+
+## Newsletter approval
+
+Run the [final review checks](../../docs/M04-alpha.96-newsletter-approval.md) with the same disposable database and network restrictions. Use the unmodified WP Mail SMTP Lite 4.11.0 archive for the forced sender checks. The dedicated SMTP test uses a fictional relay and credentials.
+
+```sh
+python3 tests/editor/newsletter-approval.py "$ZIP" "$WPMS"
+python3 tests/editor/newsletter-approval.py "$ZIP" --full-overlap
+python3 tests/editor/newsletter-approval-browser.py "$ZIP"
+python3 tests/editor/newsletter-approval-smtp.py "$ZIP"
+python3 tests/editor/newsletter-approval-upgrade.py "$ZIP" "$PRIOR95"
+```
+
+The upgrade check creates a real selection on the previous build with reserved addresses. It replaces the plugin in place, checks the approval, uses the original unsubscribe link and verifies erasure. The capacity case covers 50,000 memberships and 1,000 readers with overlapping permissions. The browser check exercises English keyboard and Dutch mobile touch controls. The rehearsal approval tests also check that a pending newsletter setup leaves existing rehearsal controls available.
 
 ## Saved subscriber selections
 

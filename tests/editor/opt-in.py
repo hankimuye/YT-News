@@ -233,8 +233,8 @@ if __name__ == '__main__':
         if len(sys.argv)==4:
             assert site.request(after=VERSION).body=='0.1.0-alpha.91'
             replace_existing(site,sys.argv[1])
-            check(site.request(after=VERSION).body=='0.1.0-alpha.95' and events(site,data)==[],
-                  'An upgrade to Alpha 95 preserves a pending Alpha 91 subscriber without requesting confirmation')
+            check(site.request(after=VERSION).body=='0.1.0-alpha.96' and events(site,data)==[],
+                  'An upgrade to Alpha 96 preserves a pending Alpha 91 subscriber without requesting confirmation')
         exercise(site,data)
         changed(site)
         limits(site)

@@ -228,7 +228,14 @@ final class CampaignAudienceAdmin
                 . (int)($key==='saved' ? $saved['counts']['unique'] : $result[$key]) . '</dd></div>';
         }
         echo '</dl><p>' . esc_html__('New subscribers stay outside this selection. To include them, review the current subscribers and save a new selection.', 'yt-news')
-            . '</p><div class="ytn-review-actions"><a class="button button-primary" data-review-current href="'
+            . '</p><div class="ytn-review-actions">';
+        $final=$result['unchanged'] && NewsletterApprovals::allowed();
+        if ($final) {
+            echo '<a class="button button-primary" data-final-review href="'
+                . esc_url(self::url($campaign,$cursor+['subscriber_selection'=>$id,'newsletter_review'=>'1'])) . '">'
+                . esc_html__('Final review','yt-news') . '</a>';
+        }
+        echo '<a class="button' . ($final?'':' button-primary') . '" data-review-current href="'
             . esc_url(self::url($campaign,$cursor+['subscriber_review'=>'1','lists'=>$ids])) . '">'
             . esc_html__('Review current subscribers','yt-news') . '</a><a class="button" data-recheck href="'
             . esc_url(self::url($campaign,$cursor+['subscriber_selection'=>$id])) . '">'

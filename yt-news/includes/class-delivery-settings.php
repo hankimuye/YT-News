@@ -64,6 +64,20 @@ final class DeliverySettings
         ];
     }
 
+    /** Keep the reviewed dedicated SMTP account stable while recording an approval.
+     * An unrelated change to the default route for new newsletters is harmless.
+     */
+    public static function approvalMatchesLocked(array $campaign,string $revision): bool
+    {
+        global $wpdb;
+        if ($campaign['route_intent']==='wordpress') { return true; }
+        $settings=self::forCampaign($campaign);
+        if (!$settings || $settings['route']!=='smtp' || !hash_equals($revision,$settings['revision'])) { return false; }
+        $raw=$wpdb->get_var($wpdb->prepare('SELECT option_value FROM %i WHERE option_name=%s FOR UPDATE',
+            $wpdb->options,self::OPTION));
+        return is_string($raw) && $wpdb->last_error==='' && hash_equals(self::current()['revision'],hash('sha256',$raw));
+    }
+
     private static function nonce(string $operation, string $revision): string
     {
         return implode('|', [self::ACTION, get_current_blog_id(), get_current_user_id(), $operation, $revision]);

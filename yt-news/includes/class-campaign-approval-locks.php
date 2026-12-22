@@ -22,7 +22,13 @@ final class CampaignApprovalLocks
      */
     public static function acquire($db, array $ids): bool
     {
-        if (CampaignAudiencePlan::ids($ids) !== $ids) { return false; }
+        $members = self::memberships($db, $ids);
+        return $members !== null && self::evidence($db, $members);
+    }
+
+    private static function memberships($db, array $ids): ?array
+    {
+        if (CampaignAudiencePlan::ids($ids) !== $ids) { return null; }
         $prefix = $db->prefix . 'yt_news_';
         $read = self::reader($db);
 
@@ -33,7 +39,7 @@ final class CampaignApprovalLocks
                  WHERE l.id=%d AND l.status='active' AND l.purpose_version>0",
                 $prefix . 'lists', $prefix . 'purposes', $list
             );
-            if ($purpose === null || count($purpose) !== 1) { return false; }
+            if ($purpose === null || count($purpose) !== 1) { return null; }
 
             // Exhaust each nonunique list_id range, including an empty one.
             // Each subscriber has at most one membership per list. Count
@@ -42,15 +48,60 @@ final class CampaignApprovalLocks
                 'SELECT subscriber_id FROM %i FORCE INDEX (list_id) WHERE list_id=%d LIMIT %d',
                 $prefix . 'memberships', $list, Subscribers::MAX_SUBSCRIBERS + 1
             );
-            if ($rows === null || count($rows) > Subscribers::MAX_SUBSCRIBERS) { return false; }
+            if ($rows === null || count($rows) > Subscribers::MAX_SUBSCRIBERS) { return null; }
             foreach ($rows as $row) {
                 $id = $row['subscriber_id'] ?? null;
-                if (!is_string($id) || !Subscribers::valid_id($id)) { return false; }
+                if (!is_string($id) || !Subscribers::valid_id($id)) { return null; }
                 $members[$id][] = $list;
             }
         }
 
-        return self::evidence($db, $members);
+        return $members;
+    }
+
+    /**
+     * Lock all inputs to SubscriberReview before the first consistent read.
+     * A hold on another list can affect the decision. Exhaust the complete
+     * subscriber_scope range for each identity, including gaps and list zero.
+     */
+    public static function subscribers($db, array $ids): bool
+    {
+        $members = self::memberships($db, $ids);
+        if (!$members) { return false; }
+        $people = array_keys($members);
+        unset($members);
+        sort($people, SORT_STRING);
+        $prefix = $db->prefix . 'yt_news_';
+        $read = self::reader($db);
+        $pageSize = 1000;
+        foreach (array_chunk($people, 100) as $batch) {
+            $slots = implode(',', array_fill(0, count($batch), '%s'));
+            $locked = $read(
+                "SELECT id FROM %i FORCE INDEX (PRIMARY) WHERE id IN ($slots) ORDER BY id",
+                $prefix . 'subscribers', ...$batch
+            );
+            if ($locked === null || array_column($locked, 'id') !== $batch) { return false; }
+
+            $after = [];
+            do {
+                $cursor = $after
+                    ? ' AND (subscriber_id,list_id,id) > (%s,CAST(%s AS UNSIGNED),CAST(%s AS UNSIGNED))'
+                    : '';
+                $events = $read(
+                    "SELECT subscriber_id,list_id,id FROM %i FORCE INDEX (subscriber_scope)
+                     WHERE subscriber_id IN ($slots)$cursor ORDER BY subscriber_id,list_id,id LIMIT %d",
+                    $prefix . 'local_consent', ...[...$batch, ...$after, $pageSize]
+                );
+                if ($events === null) { return false; }
+                if (count($events) < $pageSize) { break; }
+                $last = end($events);
+                $next = [$last['subscriber_id'] ?? '', $last['list_id'] ?? '', $last['id'] ?? ''];
+                if (!in_array($next[0], $batch, true) || !ctype_digit((string)$next[1])
+                    || !ctype_digit((string)$next[2]) || $next <= $after) { return false; }
+                $after = $next;
+            } while (true);
+        }
+        return true;
     }
 
     /** Lock consent for the caller's already locked list and membership pairs. */

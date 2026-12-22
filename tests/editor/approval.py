@@ -1,4 +1,4 @@
-"""M03c. Upgrade disposable WordPress from alpha.48 or alpha.84 through alpha.90 to alpha.95 with YOOtheme 5.0.59."""
+"""M03c. Upgrade disposable WordPress from alpha.48 or alpha.84 through alpha.90 to alpha.96 with YOOtheme 5.0.59."""
 import calendar
 import datetime
 import hashlib
@@ -209,6 +209,24 @@ def history_rejects(site, case, scenario):
     """)
 
 
+def interrupted_newsletter_setup(site, campaign):
+    """An incomplete real approval setup must leave an existing rehearsal accessible."""
+    before = saved(site)
+    assert run(site, r"""
+        echo json_encode(add_option('yt_news_newsletter_approval_schema',
+            ['version'=>0,'phase'=>'initializing'],'',false));
+    """)
+    try:
+        response = screen(site, campaign)
+        forms = Document(response.body).forms
+        check(response.status == 200 and 'Rehearsal approved' in response.body
+              and 'yt-news-queue-setup-stage' in forms and APPROVE not in forms
+              and 'yt-news-approve-newsletter' not in forms and saved(site) == before,
+              'Interrupted newsletter setup leaves the approved rehearsal and its queue controls available')
+    finally:
+        assert run(site, r"""echo json_encode(delete_option('yt_news_newsletter_approval_schema'));""")
+
+
 def cron_hooks(site):
     return run(site, r"""
         $hooks=[];
@@ -234,7 +252,7 @@ def main():
         check(len(prior_rows) == 6 and main_case[0] == cases['competing'][0]
               and main_case[1] != cases['competing'][1], 'Two eligible plans of one campaign, other independent cases')
         replace_existing(site, sys.argv[1])
-        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.95', 'In-place alpha.95 replacement')
+        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.96', 'In-place alpha.96 replacement')
         init = Document(page(site, main_case).body).forms[INIT]
         check(run(site, r"""echo json_encode($wpdb->get_var($wpdb->prepare(
             'SHOW TABLES LIKE %s',$wpdb->esc_like($wpdb->prefix.'yt_news_rehearsal_approvals')))===null);"""),
@@ -351,6 +369,7 @@ def main():
         reopened = Document(screen(site, main_case[0]).body)
         check('yt-news-queue-setup-stage' in reopened.forms and 'yt-news-review-audience' not in reopened.forms,
               'An approved mailing reopens at the queue without offering a new selection')
+        interrupted_newsletter_setup(site, main_case[0])
         check(len(first_rows) == 1, 'Exactly one approval for this campaign')
         verify_record(first_rows[0], scheduled, 1)
         check(submit(site, scheduled).status == 303 and saved(site) == first_rows,

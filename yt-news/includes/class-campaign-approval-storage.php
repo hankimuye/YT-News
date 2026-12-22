@@ -3,16 +3,19 @@ declare(strict_types=1);
 namespace YTNews;
 if (!defined('ABSPATH')) { exit; }
 
-/** Explicit, site-local storage for a single rehearsal approval per campaign. */
+/** Explicit, site-local storage for one decision per mailing, in physically separate tables. */
 final class CampaignApprovalStorage
 {
     public const STATE = 'yt_news_rehearsal_approval_schema';
+    public const NEWSLETTER_STATE = 'yt_news_newsletter_approval_schema';
+    private readonly string $state;
     private const READY = ['version'=>1, 'phase'=>'ready'];
     private readonly string $table;
 
-    public function __construct(private $db)
+    public function __construct(private $db, bool $newsletter=false)
     {
-        $this->table = $db->prefix . 'yt_news_rehearsal_approvals';
+        $this->table = $db->prefix . ($newsletter ? 'yt_news_newsletter_approvals' : 'yt_news_rehearsal_approvals');
+        $this->state = $newsletter ? self::NEWSLETTER_STATE : self::STATE;
     }
 
     private function validName(): bool
@@ -57,9 +60,15 @@ final class CampaignApprovalStorage
         return $keys === ['PRIMARY'=>'campaign_id','request_id'=>'request_id'] && Retirement::safe_table($this->db, $this->table);
     }
 
+    public function absent(): bool
+    {
+        return $this->validName() && get_option($this->state,false)===false
+            && $this->meta()===null && $this->db->last_error==='';
+    }
+
     public function ready(): bool
     {
-        if (!$this->validName() || get_option(self::STATE, false) !== self::READY) { return false; }
+        if (!$this->validName() || get_option($this->state, false) !== self::READY) { return false; }
         $old = $this->db->suppress_errors(true);
         try { return $this->verified(); }
         finally { $this->db->suppress_errors($old); }
@@ -78,9 +87,9 @@ final class CampaignApprovalStorage
             if (!$locked || (string) $this->db->get_var('SELECT CONNECTION_ID()') !== $session) { return false; }
             if ($this->ready()) { return true; }
             // Leave any existing, interrupted or unknown schema untouched.
-            if (get_option(self::STATE, false) !== false || $this->meta() !== null || $this->db->last_error !== '') { return false; }
+            if (get_option($this->state, false) !== false || $this->meta() !== null || $this->db->last_error !== '') { return false; }
             $initial = ['version'=>0, 'phase'=>'initializing'];
-            if (!add_option(self::STATE, $initial, '', false) || get_option(self::STATE, false) !== $initial) { return false; }
+            if (!add_option($this->state, $initial, '', false) || get_option($this->state, false) !== $initial) { return false; }
             $sql = 'CREATE TABLE `' . $this->table . '` (
                 campaign_id char(36) NOT NULL, snapshot_id char(36) NOT NULL, request_id char(36) NOT NULL,
                 actor_id bigint unsigned NOT NULL, approved_at datetime NOT NULL,
@@ -100,7 +109,7 @@ final class CampaignApprovalStorage
             }
             if ($inserted !== 1 || !$rolled || (string) $this->db->get_var('SELECT COUNT(*) FROM `' . $this->table . '`') !== '0'
                 || $this->db->last_error !== '' || (string) $this->db->get_var('SELECT CONNECTION_ID()') !== $session) { return false; }
-            update_option(self::STATE, self::READY, false);
+            update_option($this->state, self::READY, false);
             return $this->ready();
         } finally {
             if ($locked) { $this->db->get_var($this->db->prepare('SELECT RELEASE_LOCK(%s)', $lock)); }

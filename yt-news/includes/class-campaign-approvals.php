@@ -101,7 +101,8 @@ final class CampaignApprovals
 
     public function candidate(string $campaign,string $snapshot): ?array
     {
-        return self::allowed()?$this->audience->find($campaign,$snapshot):null;
+        return self::allowed()&&NewsletterApprovals::open($this->db,$campaign)
+            ?$this->audience->find($campaign,$snapshot):null;
     }
 
     /** Read-only eligibility check for the final review. Publication repeats it under locks. */

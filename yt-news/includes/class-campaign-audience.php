@@ -204,7 +204,8 @@ final class CampaignAudience
             }
             $started=true;
             $parent=$this->campaigns->find($campaign);
-            if (!$parent || (get_option(CampaignApprovalStorage::STATE,false)!==false
+            if (!$parent || (!$check && !NewsletterApprovals::open($db,$campaign))
+                || (get_option(CampaignApprovalStorage::STATE,false)!==false
                 && (new CampaignApprovals($db,$this->campaigns,$this))->history($campaign)!==null)) {
                 return $this->error('subscriber_review');
             }
@@ -220,25 +221,9 @@ final class CampaignAudience
                 // A retried POST only identifies the original copy. Opening it always runs a fresh check.
                 return self::summary($request,$record);
             }
-            $notices=[];
-            $lists=$this->scopes($ids,false,$notices);
-            if (!$lists || array_column($lists,'id')!==$ids) { return $this->error('audience_invalid'); }
-            $original=$check ? array_fill_keys(array_column($record['plan']['recipients'],'id'),true) : null;
-            $review=new SubscriberReview($db,$notices,$campaign,$original);
-            $after=null;
-            $remaining=Subscribers::MAX_SUBSCRIBERS*count($ids);
-            if (!in_array($keys->status(),['ready','uninitialized'],true)) { return $this->error('subscriber_review'); }
-            do {
-                $rows=$this->memberships($ids,null,$after);
-                if ($rows===null || count($rows)>$remaining || !$review->consume($rows,$keys)) {
-                    return $this->error('subscriber_review');
-                }
-                $remaining-=count($rows);
-                if ($rows) {
-                    $last=end($rows);
-                    $after=[$last['subscriber_id'],(int)$last['list_id']];
-                }
-            } while (count($rows)===self::PAGE_SIZE);
+            $original=$check ? $record['plan'] : null;
+            $review=$this->subscriberReview($campaign,$ids,$keys,$original,$lists);
+            if (is_wp_error($review)) { return $review; }
             $result=$review->result($filter,$page);
             if ((string)$db->get_var('SELECT CONNECTION_ID()')!==$session || $db->last_error!==''
                 || !SubscriberReview::allowed() || $actor!==get_current_user_id()) { return $this->error('subscriber_review'); }
@@ -266,6 +251,46 @@ final class CampaignAudience
             $keys->release();
             $db->suppress_errors($old);
         }
+    }
+
+    /** Both the read-only review and the approval use the same subscriber and consent checks. */
+    private function subscriberReview(string $campaign,array $ids,SuppressionKeys $keys,
+        ?array $plan,?array &$lists): SubscriberReview|\WP_Error
+    {
+        $notices=[];
+        $lists=$this->scopes($ids,false,$notices);
+        if (!$lists || array_column($lists,'id')!==$ids) { return $this->error('audience_invalid'); }
+        $original=$plan ? array_fill_keys(array_column($plan['recipients'],'id'),true) : null;
+        $review=new SubscriberReview($this->db,$notices,$campaign,$original);
+        $after=null;
+        $remaining=Subscribers::MAX_SUBSCRIBERS*count($ids);
+        if (!in_array($keys->status(),['ready','uninitialized'],true)) { return $this->error('subscriber_review'); }
+        do {
+            $rows=$this->memberships($ids,null,$after);
+            if ($rows===null || count($rows)>$remaining || !$review->consume($rows,$keys)) {
+                return $this->error('subscriber_review');
+            }
+            $remaining-=count($rows);
+            if ($rows) {
+                $last=end($rows);
+                $after=[$last['subscriber_id'],(int)$last['list_id']];
+            }
+        } while (count($rows)===self::PAGE_SIZE);
+        return $review;
+    }
+
+    /** Caller holds the campaign, selection, all list and consent ranges, and the marker lock. */
+    public function subscribersMatchLocked(array $parent,array $summary,SuppressionKeys $keys): bool
+    {
+        $record=$this->stored($summary['id'],true,true);
+        if (!$record || !self::parentMatches($record['plan'],$parent)
+            || self::summary($summary['id'],$record)!==$summary) { return false; }
+        $plan=$record['plan'];
+        $ids=array_column($plan['lists'],'id');
+        $review=$this->subscriberReview($parent['id'],$ids,$keys,$plan,$lists);
+        if (is_wp_error($review)) { return false; }
+        $counts=$review->result('all',1)['counts'];
+        return $review->compare($plan,$lists,$counts['unique'])['unchanged'];
     }
 
     private static function campaignKey(string $campaign): string
@@ -505,7 +530,7 @@ final class CampaignAudience
 
     /** A fresh DB snapshot for each review and capture, with no network I/O. */
     private function process(string $campaign,array $ids,?string $request,?string $digest): array|\WP_Error {
-        if(!$this->readiness()||!Campaigns::validId($campaign)){return $this->error('audience_storage');}
+        if(!$this->readiness()||!Campaigns::validId($campaign)||!NewsletterApprovals::open($this->db,$campaign)){return $this->error('audience_storage');}
         $ids=CampaignAudiencePlan::ids($ids);
         if($ids===null){return $this->error('audience_limit');}
         if($request!==null&&(!Campaigns::validId($request)||!CampaignAudiencePlan::hex($digest))){return $this->error('audience_invalid');}
@@ -518,6 +543,7 @@ final class CampaignAudience
                 ||$this->db->query('START TRANSACTION WITH CONSISTENT SNAPSHOT')===false){return $this->error('audience_storage');}
             $started=true;
             if($request!==null){
+                if(!NewsletterApprovals::open($this->db,$campaign)){return $this->error('audience_conflict');}
                 $saved=$this->stored($request);
                 if($saved){$parent=$this->campaigns->find($campaign);return $parent&&self::parentMatches($saved['plan'],$parent)&&$saved['actor']===$actor&&hash_equals($saved['digest'],$digest)
                     &&array_column($saved['plan']['lists'],'id')===$ids?CampaignAudiencePlan::summary($saved['plan'],$digest):$this->error('audience_conflict');}

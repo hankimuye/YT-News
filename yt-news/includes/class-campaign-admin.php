@@ -14,6 +14,7 @@ final class CampaignAdmin
     private CampaignAudience $selections;
     private CampaignAudienceAdmin $audience;
     private CampaignApprovalAdmin $approval;
+    private NewsletterApprovalAdmin $newsletter;
     private RehearsalAdmin $queue;
     public function __construct(private Campaigns $campaigns,?CampaignAudience $audience=null){
         global $wpdb;
@@ -22,6 +23,7 @@ final class CampaignAdmin
         $this->audience=new CampaignAudienceAdmin($audience);
         $approvals=new CampaignApprovals($wpdb,$campaigns,$audience);
         $this->approval=new CampaignApprovalAdmin($approvals);
+        $this->newsletter=new NewsletterApprovalAdmin(new NewsletterApprovals($wpdb,$campaigns,$audience));
         $this->queue=new RehearsalAdmin(new RehearsalQueue($wpdb,$campaigns,$audience,$approvals));
     }
     public function register(): void
@@ -33,6 +35,7 @@ final class CampaignAdmin
         add_action('admin_post_'.DeliveryTest::CAMPAIGN,[$this,'downloadTest']);
         $this->audience->register();
         $this->approval->register();
+        $this->newsletter->register();
         $this->queue->register();
     }
     public function menu(): void
@@ -220,6 +223,8 @@ final class CampaignAdmin
     {
         if(($_SERVER['REQUEST_METHOD']??'')!=='GET'||!Access::can(Access::PREPARE)||!is_ssl()||is_multisite()){self::deny();}
         $savedSubscribers = isset($_GET['subscriber_selection']);
+        $final = isset($_GET['newsletter_review']);
+        if ($final && (!$savedSubscribers || $_GET['newsletter_review']!=='1' || !NewsletterApprovals::allowed())) { self::deny(); }
         $subscribers = isset($_GET['subscriber_review']) || $savedSubscribers;
         $validSubscriberPage = $savedSubscribers
             ? is_string($_GET['subscriber_selection']) && Campaigns::validId($_GET['subscriber_selection'])
@@ -251,15 +256,18 @@ final class CampaignAdmin
             $id=is_string($_GET['campaign'])?$_GET['campaign']:'';
             $r=$this->campaigns->find($id);
             if(!$r){self::back($cursor);echo '<p>'.esc_html__('Mailing unavailable.','yt-news').'</p></div>';return;}
+            global $wpdb;
             $decision = $this->approval->decision($id);
             $approved = is_array($decision);
+            // Preserve controls for an existing rehearsal if the separate newsletter table needs repair.
+            $closed = !$approved && !NewsletterApprovals::open($wpdb,$id);
             $snapshot = is_string($_GET['snapshot'] ?? null) ? $_GET['snapshot'] : '';
             $selection = Campaigns::validId($snapshot) ? $this->selections->find($id, $snapshot) : null;
             $rehearse = $approved || ($selection && $selection['counts']['unique'] > 0 && Access::can(Access::CONTROL));
-            NewsletterAdmin::steps($rehearse ? 4 : 3);
+            NewsletterAdmin::steps(($closed || $final || $rehearse) ? 4 : 3,$closed || $subscribers);
             $name=RecordNames::read('campaign',$id,$r['subject']);
             echo '<div class="ytn-mailing-heading"><h2><bdi>'.self::literal($name['name']).'</bdi></h2>';
-            if (!$subscribers) { RecordNameAdmin::form('campaign',$id,$name['name'],$name['version'],true,$cursor); }
+            if (!$subscribers && !$closed) { RecordNameAdmin::form('campaign',$id,$name['name'],$name['version'],true,$cursor); }
             echo '</div><p>';
             if ($name['name'] !== $r['subject']) {
                 echo esc_html__('Subject', 'yt-news') . ' — <bdi>' . self::literal($r['subject']) . '</bdi><br>';
@@ -267,8 +275,16 @@ final class CampaignAdmin
             echo sprintf(esc_html__('Revision %d', 'yt-news'), $r['artifact']->revision)
                 . ' · ' . esc_html(self::route($r['route_intent'])) . ' · <bdi dir="ltr">#'
                 . esc_html(substr($id,0,8)) . '</bdi></p>';
+            if ($closed) {
+                $this->newsletter->receipt($id);
+                self::back($cursor,$id);
+                echo '</div>';
+                return;
+            }
             if ($subscribers) {
-                if ($decision===null && $savedSubscribers) {
+                if ($decision===null && $final) {
+                    $this->newsletter->review($id,$_GET['subscriber_selection'],$cursor);
+                } elseif ($decision===null && $savedSubscribers) {
                     $this->audience->savedSubscribers($id,$_GET['subscriber_selection'],$cursor);
                 } elseif ($decision===null) { $this->audience->subscriberReview($id,$cursor); }
                 else { echo '<p>' . esc_html__('Open an unapproved mailing to review subscribers.', 'yt-news') . '</p>'; }

@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and rehearse a mailing.
 
-**0.1.0-alpha.95** lets you [save a reviewed subscriber selection](docs/M04-alpha.95-subscriber-selection.md) and check what has changed since you saved it. An administrator can still approve a [confirmation email](docs/M04-alpha.92-double-opt-in.md) or an individual test. Newsletter delivery remains disabled. The [Help tab](docs/M04-alpha.81-help.md) explains the steps in English and Dutch.
+**0.1.0-alpha.96** adds [final newsletter approval](docs/M04-alpha.96-newsletter-approval.md). Review the saved message, sender and subscribers together. YT News checks consent again when you approve. An administrator can still approve a [confirmation email](docs/M04-alpha.92-double-opt-in.md) or an individual test. Newsletter delivery remains disabled. The [Help tab](docs/M04-alpha.81-help.md) explains the steps in English and Dutch.
 
 | Tab | What you can do |
 | --- | --- |
@@ -15,7 +15,7 @@ YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private
 | Tools | Check installation, backup and access under **Maintenance**. Review diagnostics or run consent checks. |
 | Help | Find a question, expand the answer and follow the steps. |
 
-On a new installation open **Tools → Maintenance → Installation details**. On an existing site replace the plugin in place. No database update is needed.
+On a new installation open **Tools → Maintenance → Installation details**. On an existing site replace the plugin in place. The first newsletter approval offers a separate, one-time setup for an administrator. This adds one table and leaves earlier selections and rehearsals in place.
 
 ## Prepare addresses without sending
 
@@ -57,6 +57,15 @@ If someone already confirmed in Alpha 92 or has lost the email, verify their req
 
 The review requires access to prepare mailings, manage subscribers and review consent. Saving stores subscriber references and evidence of consent. It saves no email address in the selection and sends nothing. Confirmations made in Alpha 92 or 93 can become unverifiable after a list rename. See the [walkthrough and compatibility notes](docs/M04-alpha.94-subscriber-review.md).
 
+## Approve a newsletter
+
+1. Under **Newsletters → Saved mailings → Open mailing**, choose a group under **Saved subscriber selections**. If the selection is unchanged, choose **Final review**. You need permission to control mailings as well as review subscribers.
+2. Check the subject, From line, reply address, footer contact, delivery method, lists and unique recipient count. Leave your usual WordPress mail plugin enabled. The review shows any sender override YT News can verify. Read the HTML preview and expand **Plain text**.
+3. On first use, an administrator chooses **Set up newsletter approvals**. The review opens again. Tick the confirmation box and choose **Approve newsletter**. YT News checks the recipients and their consent again before recording your decision.
+4. Reopen the mailing to see the approval time, recipient count and newsletter revision. If the approval is out of date, return to **Drafts → Preview email → Select recipients** to prepare a new copy.
+
+Approval requires real sender, reply and footer contact addresses, a published page under **Settings → Contact** and a verifiable mail setup. Each saved mailing can have one newsletter approval or one rehearsal approval. Approval sends nothing, schedules nothing and gives no permission to send automatically later.
+
 ## From a draft to a rehearsal
 
 1. Open **YT News → Newsletters → Drafts** and choose **Preview email**. Check the last saved revision, subject and message. An administrator can send a one-time test to a personal inbox.
@@ -64,7 +73,7 @@ The review requires access to prepare mailings, manage subscribers and review co
 3. Choose up to ten mailing lists and select **Review test recipients**. Check the unique count and exclusions, then choose **Save recipients**. Only eligible fictional test addresses can qualify.
 4. In [**Rehearse**](docs/M04-alpha.85-rehearse.md), choose **Set up and review rehearsal** on first use or **Review rehearsal** once configured. Check the saved content, recipient count, method and time. Approval and queuing are separate actions. See [Try a rehearsal](#try-a-rehearsal) for the steps.
 
-Return through **Newsletters → Saved mailings → Open mailing**. Open **Previous selections** for an undecided mailing. Approved mailings reopen at the queue. To include later edits, start from the updated newsletter preview. Subscriber delivery and live scheduling remain disabled.
+Return through **Newsletters → Saved mailings → Open mailing**. Open **Previous selections** for an undecided mailing. Approved rehearsals reopen at the queue. Approved newsletters reopen at the receipt. To include later edits, start from the updated newsletter preview. Subscriber delivery and live scheduling remain disabled.
 
 ## Check a recent email test
 
@@ -86,7 +95,7 @@ Leave the approval box unchecked and choose **Cancel** to return without sending
 
 ## Test a saved mailing
 
-Open **Newsletters → Saved mailings → Open mailing → Send a test of this mailing**. Enter one address and choose **Review test email**. Check the mailing reference, sender, recipient and subject. Use **HTML** and **Plain text** to check the saved copy. To send a copy, select the approval box and choose **Send one test email**. The saved mailing keeps its original content and mail method, even if the draft or site default changes. Images are checked again. The test leaves the audience, schedule and queue alone.
+Before approving your newsletter, open **Newsletters → Saved mailings → Open mailing → Send a test of this mailing**. Enter one address and choose **Review test email**. Check the mailing reference, sender, recipient and subject. Use **HTML** and **Plain text** to check the saved copy. To send a copy, select the approval box and choose **Send one test email**. The saved mailing keeps its original content and mail method, even if the draft or site default changes. Images are checked again. The test leaves the audience, schedule and queue alone.
 
 ## Preview a newsletter or check delivery
 
@@ -178,7 +187,7 @@ After queue setup, users with mailing control see the queue status and remaining
 
 After queue setup, **Turn on automatic rehearsals** enables one recurring WP-Cron event for the site. Each check scans up to 20 mailing histories and shares up to 20 recipient checks among due mailings. For example, two large due mailings can each use ten places in the same minute. Only explicitly queued mailings participate. Manual operation stays available and shares the site's limits. Deactivation disarms automatic processing.
 
-For a new approved mailing, **Optional failure drill** lets an operator rehearse failures. Use five eligible test recipients to see the full pattern. Safe temporary failures wait five minutes, then another 30 minutes before a final attempt. An uncertain result is held and cannot be retried. Ordinary queues retain their original behavior.
+For a newly approved rehearsal, **Optional failure drill** lets an operator rehearse failures. Use five eligible test recipients to see the full pattern. Safe temporary failures wait five minutes, then another 30 minutes before a final attempt. An uncertain result is held and cannot be retried. Ordinary queues retain their original behavior.
 
 ## Project records
 
