@@ -69,12 +69,17 @@ final class RehearsalReports
         ];
     }
 
+    public static function filters(array $input): array
+    {
+        return array_intersect_key($input, ['older'=>true, 'newer'=>true, 'rehearsal'=>true]);
+    }
+
     /** A filtered report has its own view, separate from the site's unrelated journal controls. */
     public static function screen($db, array $input): bool
     {
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET' || !Access::can(Access::ACTIVITY)
             || !RehearsalQueue::allowed()) { return false; }
-        $query = array_intersect_key($input, ['older'=>true, 'newer'=>true, 'rehearsal'=>true]);
+        $query = self::filters($input);
         $old = $db->suppress_errors(true);
         try { $page = self::page($db, $query); }
         finally { $db->suppress_errors($old); }

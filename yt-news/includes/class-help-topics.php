@@ -147,7 +147,7 @@ final class HelpTopics
                 'steps' => [
                     __('Open Settings → Email delivery. Read the reason under Saved default. You can also expand the other method’s status. Checking it leaves your saved method unchanged.', 'yt-news'),
                     __('If the form expired or settings changed, reopen the draft preview, saved mailing or Settings and review a fresh test. The form lasts 15 minutes. The site allows 5 tests per minute and 50 per hour.', 'yt-news'),
-                    __('If the result is uncertain, check the inbox, spam folder and any mail log before starting another test. YT News does not automatically retry.', 'yt-news'),
+                    __('Choose Recent email tests to check the last hour. For an uncertain result, check the inbox, spam folder and mail logs before starting another test. YT News does not automatically retry.', 'yt-news'),
                 ],
             ],
             'offline' => [
@@ -354,6 +354,7 @@ final class HelpTopics
                 'title' => __('What can I check in Reports?', 'yt-news'),
                 'steps' => [
                     __('Open Reports for recent consent tests and privacy operations. The entries omit subscriber identities.', 'yt-news'),
+                    __('Administrators can open Recent email tests → View test history to check the past hour. Accepted means the mail service took the message for processing. Local checks send nothing.', 'yt-news'),
                     $mailings && Access::can(Access::CONTROL)
                         ? __('Under Rehearsal results, choose View report for a queued mailing. The recipient total counts each person once. Simulated attempts include retries. Excluded recipients no longer qualified when checked again.', 'yt-news')
                         : __('To see rehearsal results, you also need permission to prepare mailings and approve rehearsals.', 'yt-news'),

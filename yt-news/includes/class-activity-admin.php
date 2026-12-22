@@ -172,6 +172,7 @@ final class ActivityAdmin
     public function page(): void {
         if(!$this->allowed()){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
         echo '<div class="wrap"><h1>'.esc_html__('Reports','yt-news').'</h1>';
+        if (!RehearsalReports::filters($_GET)) { EmailTestReports::screen($this->db); }
         if(!$this->sub->readiness()['ready']){
             echo '<p>'.esc_html__('Subscriber storage is not ready.','yt-news').' <a href="'.esc_url(admin_url('admin.php?page=yt-news')).'">'.esc_html__('Dashboard','yt-news').'</a></p></div>';return;
         }

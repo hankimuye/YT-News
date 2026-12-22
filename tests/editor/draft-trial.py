@@ -127,8 +127,10 @@ def exercise(site):
 
     notice = 'id="yt-news-delivery-result"'
     check(notice not in follow(NEWSLETTERS + '&preview=' + str(other) + '&delivery_result=test_accepted')
-          and 'accepted one test email' in follow(response.location) and notice not in follow(response.location),
+          and 'accepted one test email' in (message := follow(response.location)) and notice not in follow(response.location),
           'An acceptance notice appears only once and only on the matching draft')
+    check('id="yt-news-email-results-link"' in message and 'page=yt-news-activity#yt-news-email-results' in message,
+          'The draft notice links to recent email tests without identifying the draft')
     pending = preview(site, draft)[FORM] | IDENTITY
     approved = trial['review'](site, pending)
     image = site.work / 'wp-content/uploads/2026/12/garden.png'

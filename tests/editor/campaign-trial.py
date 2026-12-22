@@ -73,13 +73,13 @@ def exercise(site, upgrade=None):
     assert rows[first]['artifact'] == rows[twin]['artifact']
     if upgrade:
         version = site.request('admin', after=VERSION).body
-        check(version in ('0.1.0-alpha.82', '0.1.0-alpha.83', '0.1.0-alpha.84', '0.1.0-alpha.85', '0.1.0-alpha.86')
+        check(version in ('0.1.0-alpha.82', '0.1.0-alpha.83', '0.1.0-alpha.84', '0.1.0-alpha.85', '0.1.0-alpha.86', '0.1.0-alpha.87')
               and (FORM in controls(site, first)) == (version != '0.1.0-alpha.82'),
               'The prior installation stored all three mailings and exposes the correct test controls')
         replace_existing(site, upgrade)
-        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.87'
+        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.88'
               and all(raw(site, cid) == row for cid, row in rows.items()),
-              'Alpha 87 opens all three existing campaigns without modifying them')
+              'Alpha 88 opens all three existing campaigns without modifying them')
     prepare = site.request('admin', URL + '&draft=' + str(source), early=FIXTURE, after=SCREEN)
     check(prepare.status == 200 and 'keeps the selected mail method for test emails' in prepare.body,
           'Campaign preparation explains the effect of the saved method before creation')
@@ -156,8 +156,10 @@ def exercise(site, upgrade=None):
     check(result == 'test_accepted' and len(calls) == 1 and param(reply.location, 'campaign') == first
           and param(reply.location, 'page') == 'yt-news-campaigns' and param(reply.location, 'older') == twin,
           'The approved copy reaches only the recorder and returns to the campaign and original list position')
-    check(notice not in follow(reply.location.replace(first, twin)) and 'accepted one test email' in follow(reply.location)
+    check(notice not in follow(reply.location.replace(first, twin)) and 'accepted one test email' in (message := follow(reply.location))
           and notice not in follow(reply.location), 'Only the reviewed campaign shows the acceptance notice, once')
+    check('id="yt-news-email-results-link"' in message and 'page=yt-news-activity#yt-news-email-results' in message,
+          'The saved mailing notice links to recent email tests without a mailing ID')
     inspect(calls[0], approval, json.loads(rows[first]['artifact']), review)
     after = state(site)
     check(post(site, approval)[:2] == ('test_accepted', []) and len(after[1]) == 1 and state(site) == after

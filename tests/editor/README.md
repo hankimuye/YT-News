@@ -25,8 +25,8 @@ Use trusted plugin archives. Python assertions must be enabled. The isolated PHP
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.87.zip
-PRIOR86=/absolute/path/to/YT_News_0.1.0-alpha.86.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.88.zip
+PRIOR87=/absolute/path/to/YT_News_0.1.0-alpha.87.zip
 WPMS=/absolute/path/to/wp-mail-smtp.4.11.0.zip
 TRIAL_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.76.zip
 PREVIEW_PRIOR=/absolute/path/to/YT_News_0.1.0-alpha.75.zip
@@ -103,7 +103,7 @@ python3 tests/editor/single-campaign.py "$ZIP" "$SINGLE_PRIOR"
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 95 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.87 first and alpha.86 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.88 first and alpha.87 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
 
 ## Administration tabs
 
@@ -186,6 +186,17 @@ python3 tests/editor/mail-hooks-trial.py "$ZIP"
 
 The first runner checks actual plugin integration and logging. The second injects changes during preparation and after review, including a recipient redirect, extra recipients, a changed SMTP host and an attempted switch to PHP mail.
 
+## Recent email tests
+
+Use a disposable site with the candidate ZIP, the Alpha 87 installer and the existing Chromium setup. The [report checks](../../docs/M04-alpha.88-email-results.md) use local mail recorders and a controlled clock.
+
+```sh
+python3 tests/editor/email-results.py "$ZIP" "$PRIOR87"
+python3 tests/editor/email-results-browser.py "$ZIP"
+```
+
+The upgrade test creates sample results under Alpha 87, replaces the plugin, checks equal timestamps and verifies the one-minute and one-hour limits. It covers duplicate requests, both local methods, hidden or damaged history and read-only access. The browser test uses the WordPress site time zone for Kathmandu and verifies the underlying UTC times, the links in both directions and the mobile layout. Set `YTN_SHOTS` to a private directory for optional screenshots. The WP Mail SMTP, draft and saved mailing tests below also check the new report or its links.
+
 ## Email test status
 
 Run the [Alpha 87 checks](../../docs/M04-alpha.87-mail-status.md) with the same disposable site and Chromium setup. The first check takes the official WP Mail SMTP Lite 4.11.0 installer described below.
@@ -204,11 +215,11 @@ Use a disposable local site with native mail and external connections disabled. 
 ```sh
 python3 tests/editor/wp-mail-smtp-trial.py "$ZIP" "$WPMS"
 python3 tests/editor/wp-mail-smtp-browser.py "$ZIP" "$WPMS"
-python3 tests/editor/smtp-trial-settings.py "$ZIP" "$PRIOR86"
+python3 tests/editor/smtp-trial-settings.py "$ZIP" "$PRIOR87"
 python3 tests/editor/smtp-trial.py "$ZIP"
 ```
 
-The dedicated SMTP Settings test upgrades Alpha 86 or the earlier Alpha 77 fixture. It replaces DNS and the socket opener with local functions and simulates a refusal. The protocol test uses a loopback TLS receiver with temporary keys and synthetic DNS. Neither requires live credentials. See [alpha.78 verification](../../docs/M04-alpha.78-mail-routes.md).
+The dedicated SMTP Settings test upgrades the Alpha 87 fixture and also accepts Alpha 77 or 86. It replaces DNS and the socket opener with local functions and simulates a refusal. The protocol test uses a loopback TLS receiver with temporary keys and synthetic DNS. Neither requires live credentials. See [alpha.78 verification](../../docs/M04-alpha.78-mail-routes.md).
 
 ## Saved newsletter test
 
@@ -272,7 +283,7 @@ The [newsletter workflow](../../docs/M04-alpha.84-newsletter-workflow.md) checks
 Use the [Alpha 85 rehearsal](../../docs/M04-alpha.85-rehearse.md) controls with the same disposable database, theme and Chromium fixture.
 
 ```sh
-python3 tests/editor/approval.py "$ZIP" /absolute/path/to/YT_News_0.1.0-alpha.86.zip
+python3 tests/editor/approval.py "$ZIP" /absolute/path/to/YT_News_0.1.0-alpha.87.zip
 python3 tests/editor/queue-setup.py "$ZIP"
 python3 tests/editor/rehearsal-flow-browser.py "$ZIP"
 ```
@@ -281,19 +292,19 @@ The checks exercise first-use setup, local times and daylight saving transitions
 
 ## Rehearsal results
 
-Use the same disposable site and Chromium setup as the rehearsal checks. The upgrade test takes Alpha 86 as its second archive.
+Use the same disposable site and Chromium setup as the rehearsal checks. The upgrade test takes Alpha 87 as its second archive.
 
 ```sh
 python3 tests/editor/rehearsal-reports.py "$ZIP"
 python3 tests/editor/rehearsal-reports-browser.py "$ZIP"
-python3 tests/editor/report-outcomes.py "$ZIP" /absolute/path/to/YT_News_0.1.0-alpha.86.zip
+python3 tests/editor/report-outcomes.py "$ZIP" /absolute/path/to/YT_News_0.1.0-alpha.87.zip
 php tests/editor/rehearsal-ledger.php
 php tests/editor/rehearsal-plan.php
 php tests/editor/rehearsal-outcomes.php
 php tests/editor/rehearsal-recovery.php
 ```
 
-The [reports checks](../../docs/M04-alpha.86-rehearsal-reports.md) page through 21 equal timestamps, restrict access, isolate one invalid event and compare the saved records before and after reading. Chromium opens the matching queue in English and Dutch. The upgrade fixture stages four rehearsals in Alpha 86 and finishes a 22-recipient failure drill in the new release. It expects 35 attempts, including retries, and no attempt for a separate recipient who withdrew consent.
+The [reports checks](../../docs/M04-alpha.86-rehearsal-reports.md) page through 21 equal timestamps, restrict access, isolate one invalid event and compare the saved records before and after reading. Chromium opens the matching queue in English and Dutch. The upgrade fixture stages four rehearsals in Alpha 87 and finishes a 22-recipient failure drill in the new release. It expects 35 attempts, including retries, and no attempt for a separate recipient who withdrew consent.
 
 ## Campaign test email
 
@@ -302,13 +313,13 @@ Use the same isolated environment and browser as the Settings checks.
 ```sh
 python3 tests/editor/campaign-test.py "$ZIP"
 python3 tests/editor/campaign-test-browser.py "$ZIP"
-python3 tests/editor/campaign-trial.py "$ZIP" /absolute/path/to/YT_News_0.1.0-alpha.86.zip
+python3 tests/editor/campaign-trial.py "$ZIP" /absolute/path/to/YT_News_0.1.0-alpha.87.zip
 python3 tests/editor/campaign-trial-browser.py "$ZIP"
 ```
 
 The [campaign download](../../docs/M04-alpha.70-campaign-test.md) checks create campaigns for both methods, edit the original newsletter, change the default and compare the decoded messages with the saved campaigns. They also cover missing permissions, changed credentials, test limits and restore holds. The browser test opens the form and downloads one file per layout in English and Dutch.
 
-The [one-recipient campaign checks](../../docs/M04-alpha.83-campaign-test.md) open campaigns prepared in Alpha 82 through 86 and compare both recorded articles with the saved campaign after editing and deleting its source. They check approval, media, access, result notices, list position, replay and the state of a queued rehearsal. Browser checks use keyboard and touch, cancel at review and reject any submission that would send mail. The WP Mail SMTP and dedicated SMTP tests above also cover campaign approvals after a change to the default method.
+The [one-recipient campaign checks](../../docs/M04-alpha.83-campaign-test.md) open campaigns prepared in Alpha 82 through 87 and compare both recorded articles with the saved campaign after editing and deleting its source. They check approval, media, access, result notices, list position, replay and the state of a queued rehearsal. Browser checks use keyboard and touch, cancel at review and reject any submission that would send mail. The WP Mail SMTP and dedicated SMTP tests above also cover campaign approvals after a change to the default method.
 
 ## Dedicated SMTP capture
 

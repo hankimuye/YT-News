@@ -52,6 +52,33 @@ final class RehearsalBudget
         return hash_equals(self::encode($rows), $record['raw']) ? $rows : null;
     }
 
+    /** Return only times, outcomes and slot usage. Reading does not expire or reserve a slot. */
+    public static function testActivity($db): ?array
+    {
+        $now = time();
+        $old = $db->suppress_errors(true);
+        try { $rows = self::receipts($db, $now, false); }
+        finally { $db->suppress_errors($old); }
+        if ($rows === null) { return null; }
+
+        $minute = $hour = 0;
+        $entries = [];
+        foreach (array_reverse($rows) as $row) {
+            if ($row[1] <= $now - 3600) { break; }
+            ++$hour;
+            if ($row[1] > $now - 60) { ++$minute; }
+            // A download or a confirmation rehearsal has no recorded mail result.
+            if (!isset($row[3])) { continue; }
+            $result = match ($row[3]) {
+                'test_accepted'=>'accepted', 'test_failed'=>'failed', 'test_uncertain'=>'uncertain',
+                'test_wordpress'=>'local-wordpress', 'test_smtp'=>'local-smtp',
+            };
+            $entries[] = ['time'=>$row[1], 'result'=>$result];
+        }
+        return ['entries'=>$entries, 'minute'=>$minute, 'hour'=>$hour,
+            'minute_limit'=>self::TEST_MINUTE, 'hour_limit'=>self::TEST_HOUR];
+    }
+
     /** Include even expired receipts still on disk when checking a restored backup. */
     public static function receiptProof($db): ?string
     {

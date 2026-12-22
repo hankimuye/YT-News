@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.87\n"
+"Project-Id-Version: YT News 0.1.0-alpha.88\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-22 00:00+0000\n"
@@ -4973,8 +4973,8 @@ msgid "All subscribers"
 msgstr "Alle abonnees"
 
 #: includes/class-admin-tabs.php:95
-msgid "Alpha 87"
-msgstr "Alfa 87"
+msgid "Alpha 88"
+msgstr "Alfa 88"
 
 #: includes/class-admin.php:120
 msgid "Audience storage is not ready or permission is denied. Check the Dashboard."
@@ -5311,10 +5311,6 @@ msgstr "Mislukt een controle? Bekijk dan eerst de waarschuwing bij Gereedschap �
 #: includes/class-help-topics.php:349
 msgid "If no suitable page is selected, visitor pages link to the site homepage."
 msgstr "Als je geen geschikte pagina hebt geselecteerd, verwijzen de bezoekerspagina’s naar de homepage."
-
-#: includes/class-help-topics.php:138
-msgid "If the result is uncertain, check the inbox, spam folder and any mail log before starting another test. YT News does not automatically retry."
-msgstr "Is de uitkomst onzeker? Controleer de inbox, de spammap en het eventuele maillogboek voordat je een nieuwe test start. YT News probeert het niet automatisch opnieuw."
 
 #: includes/class-help-topics.php:52
 msgid "If you cannot edit, check whether setup is complete and YOOtheme is active. Ask your site administrator about missing permissions or a restore hold."
@@ -6423,3 +6419,86 @@ msgstr "Status van WordPress-mail"
 #: includes/class-wordpress-trial.php:201
 msgid "This check makes no connection. Subscriber delivery remains off."
 msgstr "Deze controle maakt geen verbinding. Verzending naar abonnees blijft uitgeschakeld."
+
+#: includes/class-email-test-reports.php:22
+#: includes/class-email-test-reports.php:32
+msgid "Recent email tests"
+msgstr "Recente e-mailtests"
+
+#: includes/class-email-test-reports.php:36
+msgid "Test history is unavailable. Check your inbox and mail logs before trying again."
+msgstr "De testgeschiedenis is niet beschikbaar. Controleer je inbox en de maillogboeken voordat je het opnieuw probeert."
+
+#: includes/class-email-test-reports.php:41
+msgid "No email test results recorded in the last hour."
+msgstr "Het afgelopen uur zijn er geen resultaten van e-mailtests vastgelegd."
+
+#: includes/class-email-test-reports.php:45
+#, php-format
+msgid "This site used %1$d of %2$d test slots in the last minute and %3$d of %4$d in the last hour."
+msgstr "Deze site gebruikte %1$d van de %2$d testplekken in de afgelopen minuut en %3$d van de %4$d in het afgelopen uur."
+
+#: includes/class-email-test-reports.php:49
+msgid "Downloads and confirmation rehearsals also use slots."
+msgstr "Downloads en simulaties van bevestigingsmails tellen ook mee."
+
+#: includes/class-email-test-reports.php:60
+msgid "Accepted"
+msgstr "Geaccepteerd"
+
+#: includes/class-email-test-reports.php:61
+msgid "Failed"
+msgstr "Mislukt"
+
+#: includes/class-email-test-reports.php:63
+msgid "Local checks"
+msgstr "Lokale controles"
+
+#: includes/class-email-test-reports.php:67
+msgid "Site-wide results from the last hour"
+msgstr "Resultaten van de hele site in het afgelopen uur"
+
+#: includes/class-email-test-reports.php:74
+msgid "An uncertain test may still be running or may have gone through. Check the inbox and mail logs before starting another test."
+msgstr "Bij een onzekere uitkomst kan de verzending nog bezig zijn of al zijn gelukt. Controleer de inbox en de maillogboeken voordat je opnieuw test."
+
+#: includes/class-email-test-reports.php:77
+msgid "Accepted means the mail service took the message for processing. Check the inbox or spam folder to confirm delivery."
+msgstr "Geaccepteerd betekent dat de maildienst het bericht in behandeling heeft genomen. Controleer de inbox of de spammap om te zien of het is bezorgd."
+
+#: includes/class-email-test-reports.php:80
+msgid "For a failed test, check the saved delivery method and mail settings."
+msgstr "Is een test mislukt? Controleer de opgeslagen verzendmethode en de e-mailinstellingen."
+
+#: includes/class-email-test-reports.php:82
+msgid "Local check · WordPress mail"
+msgstr "Lokale controle · WordPress-mail"
+
+#: includes/class-email-test-reports.php:83
+msgid "Local check · Dedicated SMTP"
+msgstr "Lokale controle · Eigen SMTP-server"
+
+#: includes/class-email-test-reports.php:85
+msgid "View test history"
+msgstr "Testgeschiedenis bekijken"
+
+#: includes/class-email-test-reports.php:87
+msgid "Local checks prepare a sample without sending email."
+msgstr "Bij een lokale controle wordt een voorbeeld gemaakt zonder een e-mail te versturen."
+
+#: includes/class-email-test-reports.php:90
+#, php-format
+msgid "Start times in the site time zone (%s)"
+msgstr "Starttijden in de tijdzone van de site (%s)"
+
+#: includes/class-email-test-reports.php:91
+msgid "Started"
+msgstr "Gestart"
+
+#: includes/class-help-topics.php:150
+msgid "Choose Recent email tests to check the last hour. For an uncertain result, check the inbox, spam folder and mail logs before starting another test. YT News does not automatically retry."
+msgstr "Kies Recente e-mailtests voor de resultaten van het afgelopen uur. Controleer bij een onzekere uitkomst eerst de inbox, de spammap en de maillogboeken. YT News probeert het niet automatisch opnieuw."
+
+#: includes/class-help-topics.php:357
+msgid "Administrators can open Recent email tests → View test history to check the past hour. Accepted means the mail service took the message for processing. Local checks send nothing."
+msgstr "Beheerders kunnen via Recente e-mailtests → Testgeschiedenis bekijken het afgelopen uur controleren. Geaccepteerd betekent dat de maildienst het bericht in behandeling heeft genomen. Lokale controles versturen niets."

@@ -150,7 +150,7 @@
 #yt-news-queue summary { cursor: pointer; }
 
 /* Read-only rehearsal results */
-#yt-news-rehearsals {
+#yt-news-rehearsals, #yt-news-email-results {
     margin: 16px 0 24px;
     padding: 18px 20px;
     border: 1px solid #dcdcde;
@@ -166,7 +166,7 @@
     gap: 6px 20px;
 }
 .ytn-results-heading, #yt-news-rehearsals nav { justify-content: space-between; }
-#yt-news-rehearsals h2, .ytn-result h3 { min-width: 0; margin: 0; line-height: 1.4; }
+#yt-news-rehearsals h2, #yt-news-email-results h2, .ytn-result h3 { min-width: 0; margin: 0; line-height: 1.4; }
 .ytn-result { padding: 18px 0 10px; border-top: 1px solid #dcdcde; }
 .ytn-result .description { margin-top: 6px; }
 .ytn-result-status { font-size: 13px; color: #135e96; }
@@ -184,7 +184,7 @@
 .ytn-result-links a, .ytn-results-heading a { display: inline-block; padding: 12px 0; line-height: 20px; }
 #yt-news-rehearsals nav { border-top: 1px solid #dcdcde; padding-top: 16px; }
 @media (max-width: 680px) {
-    #yt-news-rehearsals { padding: 16px 14px; }
+    #yt-news-rehearsals, #yt-news-email-results { padding: 16px 14px; }
     .ytn-result-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ytn-result-links { gap: 0 16px; }
 }
@@ -214,3 +214,12 @@
 #yt-news-mail-status [data-default=no] { background: #f6f7f7; border-inline-start-color: #c3c4c7; }
 #yt-news-mail-status > .description { margin: 4px 0; }
 #yt-news-delivery-settings #yt-news-delivery { border-top: 1px solid #dcdcde; margin-top: 10px; padding-top: 3px; }
+
+#yt-news-email-results { max-width: 1100px; box-sizing: border-box; }
+#yt-news-email-results .ytn-test-warning { border-inline-start: 4px solid #c48b11; background: #fcf9e8; padding: 10px 12px; }
+#yt-news-email-results .ytn-test-slots { margin: 8px 0 0; }
+#yt-news-test-history > summary { font-weight: 600; color: #135e96; cursor: pointer; padding-block: 12px; }
+#yt-news-test-history table { table-layout: fixed; }
+#yt-news-test-history caption { text-align: start; padding: 0 0 10px; }
+#yt-news-test-history time { font-variant-numeric: tabular-nums; }
+#yt-news-test-history [data-result=uncertain] td:last-child { color: #714e00; font-weight: 600; }

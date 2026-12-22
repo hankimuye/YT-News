@@ -204,6 +204,13 @@ def exercise(site):
     inspect(captures(site)[0], approval)
     check(submit(site, approval) == 'test_accepted' and len(captures(site)) == 1,
           'A repeated confirmation reuses its receipt')
+    report = site.request('admin', '/wp-admin/admin.php?page=yt-news-activity', early=FIXTURE, after=r'''
+        global $wpdb;
+        (new \YTNews\ActivityAdmin($wpdb, new \YTNews\Subscribers($wpdb, new \YTNews\Foundation($wpdb))))->page();
+    ''')
+    check(report.status == 200 and report.body.count('data-result="accepted"') == 1
+          and all(item not in report.body for item in [TO, FROM, NAME, approval['request'], 'offline-user', 'offline-password'])
+          and len(captures(site)) == 1, 'One accepted WP Mail SMTP result survives replay and stays private')
     fail = submit(site, settings(site)[FORM] | {'mailbox':TO})
     result = submit(site, fail, FIXTURE + "\ndefine('FIXTURE_REJECT', true);")
     check(result in ('test_uncertain', 'test_trial_blocked') and len(captures(site)) == 2

@@ -324,7 +324,12 @@ final class DeliverySettings
         }
         if (isset($notices[$result])) {
             $type = in_array($result, ['saved','removed','rotated','test_wordpress','test_smtp','test_accepted'], true) ? 'success' : 'error';
-            echo '<div id="yt-news-delivery-result" class="notice notice-' . $type . ' inline"><p>' . esc_html($notices[$result]) . '</p></div>';
+            echo '<div id="yt-news-delivery-result" class="notice notice-' . $type . ' inline"><p>' . esc_html($notices[$result]);
+            if ($source && in_array($result, ['test_accepted', 'test_uncertain', 'test_trial_blocked', 'test_limit'], true)) {
+                echo ' ';
+                EmailTestReports::link();
+            }
+            echo '</p></div>';
         }
     }
 
@@ -333,11 +338,13 @@ final class DeliverySettings
         global $wpdb;
         if (!self::allowed()) { return; }
         echo '<section id="yt-news-delivery-settings" style="max-width:760px;background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin-top:16px">'
-            . '<h2 style="margin-top:0">' . esc_html__('Email delivery', 'yt-news') . '</h2>';
+            . '<div class="ytn-results-heading"><h2 style="margin:0">' . esc_html__('Email delivery', 'yt-news') . '</h2>';
         if (!RestoreGuard::open($wpdb)) {
-            echo '<p>' . esc_html__('Delivery settings are locked during a restore hold.', 'yt-news') . '</p></section>';
+            echo '</div><p>' . esc_html__('Delivery settings are locked during a restore hold.', 'yt-news') . '</p></section>';
             return;
         }
+        EmailTestReports::link();
+        echo '</div>';
         $current = self::current();
         self::notice($current);
         WordPressTrial::form($current);

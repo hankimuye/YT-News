@@ -1,10 +1,10 @@
 === YT News ===
-Version: 0.1.0-alpha.87
+Version: 0.1.0-alpha.88
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Email test status
+M04 · Recent email tests
 For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
 Use fictional subscribers. Subscriber delivery and confirmation emails
 remain disabled. An approved one-time test can send one real message.
@@ -23,7 +23,7 @@ step 4, Rehearse. No list will receive a message.
 
 In Subscribers, open Consent & Import for CSV and consent notices or
 Privacy requests for data requests. Mailing lists has its own tab.
-Reports shows rehearsal results, consent activity and the privacy journal.
+Reports shows email tests, rehearsal results, consent activity and the privacy journal.
 Settings separates Email delivery, Contact and Retention.
 Tools contains Maintenance, Diagnostics, Consent Test and Local Consent.
 On a new site, open Tools > Maintenance > Installation details first.
@@ -100,6 +100,21 @@ The sender is also the reply and contact address. The file can show
 ordinary addresses. No settings or subscriber lists change.
 Reload Settings before changing an address after the first download.
 No mail is sent.
+
+== Recent email tests ==
+Open YT News > Reports > Recent email tests. You can also follow the link
+from Settings > Email delivery. Choose View test history for start times
+in the site time zone. The report covers the past hour across this site.
+
+Accepted means the mail service accepted the message for processing.
+Check the mailbox to confirm delivery. For an uncertain result, check
+the inbox and mail logs before starting another test. A local check
+prepares a sample without sending it. Downloads and confirmation
+rehearsals use test slots but have no email result.
+
+The report uses existing records and omits names, addresses, subjects
+and message content. Only administrators with activity, configuration,
+credential and test access can view it. Reading it sends nothing.
 
 == Duplicate test prevention ==
 Submitting the same Settings test again returns its recorded result.

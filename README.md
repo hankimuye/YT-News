@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and mailing rehearsals.
 
-**0.1.0-alpha.87** shows [email test status](docs/M04-alpha.87-mail-status.md) under **Settings → Email delivery**. Check the saved method, see which sender fields WP Mail SMTP controls, and find out why a test is unavailable. You can inspect both methods without changing the default or starting a connection. The [Help tab](docs/M04-alpha.81-help.md) covers these steps in English and Dutch.
+**0.1.0-alpha.88** adds [recent email tests](docs/M04-alpha.88-email-results.md) to **Reports**. Check the past hour’s test results after the notice disappears. You can also see how many test slots the site used. The [Help tab](docs/M04-alpha.81-help.md) covers these steps in English and Dutch.
 
 | Tab | What you can do |
 | --- | --- |
@@ -10,7 +10,7 @@ YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This developmen
 | Newsletters | Open **Drafts**, start a **New newsletter** in YOOtheme or reopen **Saved mailings**. |
 | Subscribers | Manage addresses, consent, imports and privacy requests. |
 | Mailing lists | Create and manage lists. |
-| Reports | Check rehearsal results, consent activity and the privacy journal. |
+| Reports | Check email tests, rehearsal results, consent activity and the privacy journal. |
 | Settings | Choose **Email delivery**, **Contact** or **Retention**. |
 | Tools | Check installation, backup and access under **Maintenance**. Review diagnostics or run consent checks. |
 | Help | Find a question, expand the answer and follow the steps. |
@@ -25,6 +25,12 @@ On a new installation open **Tools → Maintenance → Installation details**. O
 4. In [**Rehearse**](docs/M04-alpha.85-rehearse.md), choose **Set up and review rehearsal** on first use or **Review rehearsal** once configured. Check the saved content, recipient count, method and time. Approval and queuing are separate actions. See [Try a rehearsal](#try-a-rehearsal) for the steps.
 
 Return through **Newsletters → Saved mailings → Open mailing**. Open **Previous selections** for an undecided mailing. Approved mailings reopen at the queue. To include later edits, start from the updated newsletter preview. Subscriber delivery and live scheduling remain disabled.
+
+## Check a recent email test
+
+As an administrator, open **YT News → Reports → Recent email tests → View test history**. The newest test appears first. Start times use the WordPress site time zone. You can also open the report from **Settings → Email delivery**.
+
+**Accepted** means the mail service took the message for processing. Check the inbox to confirm delivery. If a result is **Uncertain**, check the mailbox and logs before starting another test. **Local checks** prepare samples without sending. Downloads and confirmation simulations use test slots but have no email result.
 
 ## Read rehearsal results
 
@@ -42,7 +48,7 @@ Save your changes in YOOtheme. Open **Newsletters → Drafts → Preview email �
 
 For an offline check, **Test in a mail app (.eml)** downloads HTML and plain text in one private file. Subscriber delivery and subscription confirmations remain offline. Use fictional subscribers and addresses ending in `.invalid` for local tests.
 
-In **YT News → Settings → Email delivery**, look under **Saved default**. **Test form available** means you can open a review for one mailbox. **Test unavailable** includes a reason. The other method has its own status. Opening it leaves your saved choice in place.
+In **YT News → Settings → Email delivery**, check [**Saved default**](docs/M04-alpha.87-mail-status.md). **Test form available** means you can open a review for one mailbox. **Test unavailable** includes a reason. The other method has its own status. Opening it leaves your saved choice in place.
 
 Keep **WordPress mail** selected to use your existing mail setup. Leave SMTP and logging plugins enabled. A compatible SMTP plugin can configure the standard WordPress mailer without a second copy of its login. Choose **Dedicated SMTP** only for an independent connection.
 

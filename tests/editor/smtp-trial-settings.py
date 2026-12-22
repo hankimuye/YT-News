@@ -61,11 +61,11 @@ def exercise(site, zipfile):
         return 'denied' if reply.status == 403 else param(reply.location,'delivery_result')
     auth = dict(username=USER, password=PASSWORD)
     previous = site.request(after=VERSION).body
-    assert previous.startswith('0.1.0-alpha.77') or previous == '0.1.0-alpha.86'
+    assert previous.startswith('0.1.0-alpha.77') or previous in ('0.1.0-alpha.86', '0.1.0-alpha.87')
     assert post(forms()[SETTINGS] | auth | dict(route='smtp',port='587')) == 'saved'
     replace_existing(site,zipfile)
     first = forms()
-    check(site.request(after=VERSION).body == '0.1.0-alpha.87' and FORM not in first and first[SETTINGS]['route']=='smtp',
+    check(site.request(after=VERSION).body == '0.1.0-alpha.88' and FORM not in first and first[SETTINGS]['route']=='smtp',
           'Upgrade preserves an offline SMTP login without granting it a real send')
     check(post(first[SETTINGS] | dict(host=HOST)) == 'invalid', 'A new host requires new credentials')
     check(post(first[SETTINGS] | auth | dict(host=' SMTP.Example.Org ')) == 'saved', 'A real hostname is normalized at save')
