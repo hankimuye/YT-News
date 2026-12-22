@@ -5,7 +5,7 @@ from pathlib import Path
 from runpy import run_path
 import sys
 
-from audience import AUDIENCE
+from audience import AUDIENCE, run
 from opt_in_site import OptInSite, trial
 from rehearsal import args
 from roundtrip import check
@@ -69,10 +69,13 @@ def exercise(site):
     initial=request(REPORT)
     first=initial['revision']
     baseline=state(site)
+    options=messages['option_proof'](site,exclude_budget=True)
+    budget=r'\YTNews\DeliveryBudget::status($wpdb)'
+    start=request(budget)
     assert counts(initial,2,0,0,0) and evidence()=={}
     check(request(CLOSE,first) is False
           and request(f'[{SIMULATE},$lost]',first,before=interrupt(1))==[False,True]
-          and request(REPORT)==initial and state(site)==baseline,
+          and request(REPORT)==initial and state(site)==baseline and request(budget)==start,
           'Refusing the intent commit leaves both readers untouched and no attempt to close')
 
     # One intent reached disk. The simulated result was written but its transaction failed.
@@ -80,7 +83,9 @@ def exercise(site):
     unresolved=request(REPORT)
     second=unresolved['revision']
     logged=evidence()
-    check(counts(unresolved,1,0,1,0) and second!=first and set(logged)=={1001},
+    one=request(budget)
+    check(counts(unresolved,1,0,1,0) and second!=first and set(logged)=={1001}
+          and one['hour']==start['hour']+1,
           'A lost result leaves one durable intent unresolved and the next reader waiting')
     frozen=state(site)
     check(request(SIMULATE,first) is False and request(SIMULATE,second) is False
@@ -118,7 +123,8 @@ def exercise(site):
     closed=request(REPORT)
     third=closed['revision']
     history=evidence()
-    check(counts(closed,1,0,0,1) and third!=second and history[1001]==row and 2001 in history,
+    check(counts(closed,1,0,0,1) and third!=second and history[1001]==row and 2001 in history
+          and request(budget)['hour']==one['hour'],
           'Closure appends a result without replacing the intent or counting it as simulated')
     frozen=state(site)
     check(request(CLOSE,second) is False and request(CLOSE,third) is False
@@ -139,7 +145,8 @@ def exercise(site):
           'Neither an old form nor the latest revision can repeat a recorded attempt')
     private=approval['private'](data)+list(approval['PROFILE'].values())+['yt_news_unsubscribe','<html']
     check(not any(item in json.dumps([all_rows,final]) for item in private)
-          and baseline[0][1:]==frozen[0][1:] and baseline[1]==frozen[1],
+          and baseline[0][1:]==frozen[0][1:] and options==messages['option_proof'](site,exclude_budget=True)
+          and request(budget)['hour']==start['hour']+2,
           'The evidence contains no addresses, personal links or messages and schedules no mail')
     assert request('$wpdb->delete($table,["ordinal"=>2002])')==1
     damaged=state(site)
@@ -156,6 +163,8 @@ def withdraw_in_gap(site):
     initial=queue['call'](site,data,'status')
     args1=args(data['campaign'],data['digest'],initial['revision'],data['placeholder'])
     before=state(site)
+    usage=r'echo json_encode(\YTNews\DeliveryBudget::status($wpdb));'
+    used=run(site,usage)['hour']
     change=args(data['first']['id']).replace('$args','$member')+r"""
         add_filter('query',static function ($sql) use ($wpdb,$member) {
             static $starts=0;
@@ -177,8 +186,8 @@ def withdraw_in_gap(site):
           and status['attempted']==status['skipped']==1
           and [row['state'] for row in rows]==['paused','skipped','intent','cancelled']
           and [int(row['scope_mask']) for row in rows]==[0,0,3,0]
-          and state(site)[0][1:]==before[0][1:],
-          'Withdrawal after durable intent cancels the private copy and keeps the original evidence')
+          and state(site)[0][1:]==before[0][1:] and run(site,usage)['hour']==used+1,
+          'Withdrawal after durable intent cancels the private copy and keeps the evidence and charged attempt')
     assert queue['call'](site,data,'check')
     check(queue['entries'](site,data)[1:]==rows[1:],
           'A later consent review cannot erase the recorded cancellation')

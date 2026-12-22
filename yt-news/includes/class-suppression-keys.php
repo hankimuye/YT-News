@@ -12,7 +12,10 @@ final class SuppressionKeys {
     public function acquire(): bool {$this->locked=(string)$this->db->get_var($this->db->prepare('SELECT GET_LOCK(%s,0)',$this->lock))==='1';return $this->locked;}
     /** Include the original connection and site lock in a guarded query. */
     public function lockCondition(string $session): string {
-        if (!$this->locked) { return '0=1'; }
+        return $this->locked ? $this->sessionLockCondition($session) : '0=1';
+    }
+    /** Also used by shared reservations within the owning caller's transaction. */
+    public function sessionLockCondition(string $session): string {
         return $this->db->prepare('IS_USED_LOCK(%s)=CONNECTION_ID() AND '.Retirement::session_condition($session),$this->lock);
     }
     public function ownsLock(string $session): bool {

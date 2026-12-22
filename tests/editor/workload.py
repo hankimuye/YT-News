@@ -146,5 +146,5 @@ if __name__ == '__main__':
     if not __debug__ or len(sys.argv)!=3:
         raise SystemExit('python3 tests/editor/workload.py CANDIDATE.zip ALPHA59.zip')
     before = boundary(sys.argv[2], '0.1.0-alpha.59')
-    after = boundary(sys.argv[1], '0.1.0-alpha.101')
+    after = boundary(sys.argv[1], '0.1.0-alpha.102')
     check(all(b > a for b,a in zip(before,after)), 'Fewer queries at all three measured boundaries')

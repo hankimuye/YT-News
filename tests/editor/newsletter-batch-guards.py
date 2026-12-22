@@ -138,7 +138,11 @@ def exercise(site):
           and request(REPORT)==prior and state(site)==before,
           'An interrupted commit rolls back the first intent and leaves both entries untouched with their original revision available')
 
+    options=messages['option_proof'](site,exclude_budget=True)
+    budget=r'\YTNews\DeliveryBudget::status($wpdb)'
+    start=request(budget)
     compete(site,request,prior)
+    end=request(budget)
     done = request(REPORT)
     rows = queue['entries'](site,data)
     check(done['count']==done['simulated']==2 and done['held']==done['skipped']==0
@@ -151,9 +155,11 @@ def exercise(site):
     changed = [key for key in tables if tables[key]!=next_tables.get(key)]
     sensitive = approval['private'](data)+list(approval['PROFILE'].values())+['yt_news_unsubscribe','<html']
     check(tables.keys()==next_tables.keys() and len(changed)==1 and changed[0].endswith('yt_news_newsletter_queue')
-          and (receipts,hooks,mail,before[1])==(next_receipts,next_hooks,next_mail,after[1])
+          and (receipts,hooks,mail)==(next_receipts,next_hooks,next_mail)
+          and options==messages['option_proof'](site,exclude_budget=True)
+          and end['minute']==start['minute']+2 and end['hour']==start['hour']+2
           and not any(token in json.dumps([rows,done]) for token in sensitive),
-          'Simulation changes only queue bookkeeping and stores no mailbox, subscription token, message or scheduled task')
+          'Two attempts change only the queue and shared allowance without storing a message or scheduling a task')
     check(request(SIMULATE) is False and request(REPORT)==done and state(site)==after,
           'Repeating a committed request leaves the original batch result intact')
     revision = done['revision']

@@ -114,7 +114,7 @@ def upgrade(site,candidate):
     before=messages['state'](site)
     old=entries(site,data)
     replace_existing(site,candidate)
-    assert site.request(after=VERSION).body=='0.1.0-alpha.101'
+    assert site.request(after=VERSION).body=='0.1.0-alpha.102'
     initial=call(site,data,'status')
     check((initial['held'],initial['simulated'],initial['skipped'])==(1,0,1)
           and messages['state'](site)==before and old==entries(site,data),
@@ -156,7 +156,9 @@ def capacity(site):
     suppress(21)
     metrics=[]
     for step in range(50):
-        site.now+=1
+        # One simulated minute between manual batches. No sleeping or change
+        # to WordPress, the database clock or the plugin under test.
+        site.now+=60
         if step==49:
             assert last=='20000000-0000-4000-8000-0000000003e8'
             suppress(1000)

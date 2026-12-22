@@ -13,6 +13,11 @@ final class NewsletterQueue
     public const BATCH_SIZE=20;
     private const BUDGET_SECONDS=20;
     private readonly NewsletterQueueStorage $storage;
+    private bool $throttled=false;
+
+    public function throttled(): bool { return $this->throttled; }
+
+    public function allowance(): ?array { return DeliveryBudget::status($this->db); }
 
     public function __construct(private $db,private NewsletterApprovals $approvals,
         private Campaigns $campaigns,private CampaignAudience $audience)
@@ -89,6 +94,7 @@ final class NewsletterQueue
     /** One explicit request can advance only the batch the operator saw. */
     public function simulate(string $campaign,string $digest,string $revision): bool
     {
+        $this->throttled=false;
         return CampaignAudiencePlan::hex($revision) && Access::can(Access::OPERATE)
             && $this->apply($campaign,$digest,true,$revision);
     }
@@ -213,6 +219,7 @@ final class NewsletterQueue
         $sink=new NewsletterSimulation();
         $committed=NewsletterLedger::rows($receipt,$snapshot);
         $first=true;
+        $progress=false;
         foreach ($positions as $i=>$prior) {
             foreach ([false,true] as $finish) {
                 if (!$started) {
@@ -237,6 +244,14 @@ final class NewsletterQueue
                 if (!$finish) {
                     $event=0;
                     if ($mask) {
+                        // The reservation and intent become durable together. The
+                        // result never takes another slot, even after interruption.
+                        $wait=DeliveryBudget::reserve($this->db,$session);
+                        if ($wait===null) { return false; }
+                        if ($wait>0) {
+                            $this->throttled=true;
+                            return $progress; // finally rolls back this reader only
+                        }
                         $snapshot['completed'][$i]='uncertain';
                         $event=NewsletterLedger::INTENT;
                     }
@@ -252,6 +267,7 @@ final class NewsletterQueue
                     $started,false,$committed,$last)) {
                     return false;
                 }
+                $progress=true;
                 if (!$mask) { break; }
             }
         }

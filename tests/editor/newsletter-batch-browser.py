@@ -30,6 +30,10 @@ def exercise(browser, site, mobile):
     label = 'Dutch mobile' if mobile else 'English desktop'
     width = 390 if mobile else 1366
     early = approval['CORE'] + admin['EARLY'] + (admin['DUTCH'] if mobile else '')
+    # The fixture records four confirmation handoffs at the same instant.
+    # Use those attempts to fill a lower host limit, without fabricating a queue row.
+    early += "define('YT_NEWS_ATTEMPTS_PER_MINUTE', 4);"
+    early += "add_filter('pre_option_show_avatars', '__return_zero');"  # Keep Gravatar offline.
     denied = trial['DENY'].replace('CAP', 'yt_news_operate_delivery')
     data = approval['setup'](site)
     campaign = data['campaign']
@@ -41,6 +45,7 @@ def exercise(browser, site, mobile):
     private = approval['private'](data) + ['yt_news_unsubscribe#', 'yt_news_confirm_subscription#']
     url = history + '&campaign=' + campaign
     posts = []
+    external = []
 
     def safe(value):
         decoded = unquote_plus(unescape(value))
@@ -49,6 +54,9 @@ def exercise(browser, site, mobile):
     def intercept(route):
         req = route.request
         assert safe(req.url) and safe(req.post_data or ''), 'Reader data in browser request'
+        if not req.url.startswith(BASE + '/'):
+            external.append(req.resource_type)
+            return route.abort()
         if req.method == 'POST' and req.url == BASE + '/wp-admin/admin-post.php':
             fields = dict(parse_qsl(req.post_data, keep_blank_values=True))
             assert fields['action'] == ('yt_news_check_newsletter_queue' if posts else ACTION)
@@ -60,7 +68,7 @@ def exercise(browser, site, mobile):
             assert safe(str(reply.headers)) and safe(reply.body)
             refresh = '<meta http-equiv="refresh" content="0;url=' + escape(reply.location) + '">'
             return route.fulfill(content_type='text/html', body=refresh)
-        if req.method != 'GET' or not req.url.startswith(BASE + '/'):
+        if req.method != 'GET':
             assert not req.is_navigation_request()
             return route.abort()
         if req.url.split('&', 1)[0] == history:
@@ -78,13 +86,14 @@ def exercise(browser, site, mobile):
         page = context.new_page()
         page.set_default_timeout(15000)
         before = storage(site)
-        page.goto(url)
+        prepared = site.now
+        page.goto(url + PANEL)
         panel = page.locator('#yt-news-newsletter-receipt').locator(PANEL)
         batch = panel.locator(FORM)
         done = panel.locator('[data-simulation-complete]')
 
-        def totals(held, simulated, skipped):
-            expect(panel).to_have_attribute('data-checked-at', utc(site.now))
+        def totals(held, simulated, skipped, checked=None):
+            expect(panel).to_have_attribute('data-checked-at', utc(site.now if checked is None else checked))
             counts = dict(count=2, held=held, simulated=simulated, skipped=skipped)
             for name, value in counts.items():
                 expect(panel).to_have_attribute('data-' + name, str(value))
@@ -92,21 +101,48 @@ def exercise(browser, site, mobile):
             assert safe(page.content()) and approval['approvals'](site) == [decision]
             assert (site.work/'approval-trial.json').read_text() == '[]'
             assert panel.evaluate("""(root, width) => innerWidth === width &&
-                [root, ...root.querySelectorAll('button, p, dt, dd, strong')].every(el => {
+                document.documentElement.scrollWidth <= width + 1 &&
+                [root, ...root.querySelectorAll('button, p, dt, dd, strong, a')].every(el => {
                     const r = el.getBoundingClientRect();
                     return !r.width || (r.left + scrollX >= -1 && r.right + scrollX <= width + 1 &&
                         (!el.clientWidth || el.scrollWidth <= el.clientWidth + 1));
                 })""", width), 'Simulation overflows the viewport'
 
-        totals(2, 0, 0)
+        wait = panel.locator('[data-delivery-wait]')
+        refresh = panel.locator('a[data-delivery-refresh]')
+        update = panel.locator('#yt-news-check-newsletter-queue button')
+        for elapsed in (0, 59):
+            if elapsed:
+                site.now = prepared + elapsed
+                page.reload()
+            totals(2, 0, 0, prepared)
+            expect(wait).to_be_visible()
+            expect(wait).to_have_attribute('data-delivery-wait', str(60 - elapsed))
+            expect(wait).to_contain_text('Probeer het opnieuw vanaf' if mobile else 'Try again at')
+            expect(refresh).to_be_visible()
+            expect(update).to_be_enabled()
+            expect(update).to_be_visible()
+            expect(batch).to_have_count(0)
+            expect(done).to_have_count(0)
+        target = refresh.evaluate('link => link.href')
+        check(target.startswith(history + '&') and target.endswith(PANEL) and param(target, 'campaign') == campaign
+              and safe(target) and not external and not posts and before == storage(site),
+              label + ' shows the retry time and keeps Check queue available throughout the pause')
+
+        site.now = prepared + 60
+        refresh.tap() if mobile else refresh.press('Enter')
         button = batch.get_by_role('button', name='Volgende batch simuleren' if mobile else 'Simulate next batch',
                                    exact=True)
         expect(button).to_be_visible()
+        expect(wait).to_have_count(0)
+        expect(refresh).to_have_count(0)
         expect(done).to_have_count(0)
+        totals(2, 0, 0, prepared)
         fields = batch.evaluate('form => Object.fromEntries(new FormData(form))')
         check(set(fields) == {'action', 'campaign', 'digest', 'revision', '_wpnonce'}
               and re.fullmatch('[a-f0-9]{64}', fields['revision']) and fields['action'] == ACTION
-              and not posts and before == storage(site), label + ' offers one signed batch without running it')
+              and not external and not posts and before == storage(site),
+              label + ' refresh at 60 seconds restores one signed batch without running it')
         blocked = site.request('admin', url, early=early + denied, after=admin['SCREEN'])
         modified = ('0' if fields['revision'][0] != '0' else '1') + fields['revision'][1:]
         check(blocked.status == 200 and FORM[1:] not in blocked.body
@@ -138,12 +174,11 @@ def exercise(browser, site, mobile):
         fixture['unsubscribe'](site, data['tokens'][1], 'list')
         withdrawn = storage(site)
         site.now += 60
-        update = panel.locator('#yt-news-check-newsletter-queue button')
         update.tap() if mobile else update.press('Enter')
         totals(0, 1, 1)
         expect(batch).to_have_count(0)
         expect(done).to_be_visible()
-        check(len(posts) == 2 and withdrawn[1:] == storage(site)[1:],
+        check(len(posts) == 2 and not external and withdrawn[1:] == storage(site)[1:],
               label + ' preserves simulation history after the last permission is withdrawn')
 
 

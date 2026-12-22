@@ -34,7 +34,7 @@ def selection(site):
         echo json_encode(\YTNews\VisitorContact::status()==='ready');
     """)
     campaign,_=approval['mailing'](site)
-    return {'campaign':campaign,'selection':approval['save'](site,campaign,lists,expected=22)},last
+    return {'campaign':campaign,'lists':lists,'selection':approval['save'](site,campaign,lists,expected=22)},last
 
 
 def rows(site,data):
@@ -62,7 +62,7 @@ def exercise(site,candidate):
           'Alpha 99 completes its first 20 readers and leaves two waiting in the same queue')
 
     replace_existing(site,candidate)
-    assert site.request(after=VERSION).body=='0.1.0-alpha.101'
+    assert site.request(after=VERSION).body=='0.1.0-alpha.102'
     current=call(site,data,'status')
     check(all(current[key]==partial[key] for key in ('held','simulated','skipped','count','checked_at'))
           and not any(current.get(key,0) for key in ('attempted','closed','uncertain'))

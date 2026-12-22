@@ -145,7 +145,15 @@ final class DeliveryTest
                 $locked = NewsletterRenderer::render($source, $preview->images)['artifact'];
                 if (!$locked || !hash_equals($preview->digest, $locked->digest)) { return 409; }
             }
-            return RehearsalBudget::reserveTest($db, time(), $session, $request, $binding, $initial);
+            $receipt = RehearsalBudget::reserveTest($db, time(), $session, $request, $binding, $initial);
+            // Files and replayed results never start a mailer call. A refused
+            // handoff rolls back the provisional test receipt in this transaction.
+            if ($initial === null || $receipt !== 200) { return $receipt; }
+            return match (DeliveryBudget::reserve($db, $session)) {
+                0 => 200,
+                null => 'test_delivery_unavailable',
+                default => 'test_delivery_limit',
+            };
         });
     }
 
@@ -295,8 +303,8 @@ final class DeliveryTest
             $started = true;
             $result = $write($wpdb, $session);
             if ($result !== 200) { return $result; }
-            if ((string)$wpdb->get_var('SELECT CONNECTION_ID()') !== $session
-                || !RestoreGuard::open($wpdb) || $wpdb->query('COMMIT') === false) { return 503; }
+            if (!RestoreGuard::open($wpdb) || !$lock->ownsLock($session)
+                || $wpdb->query('COMMIT') === false) { return 503; }
             $started = false;
             RehearsalBudget::invalidate();
             return (string)$wpdb->get_var('SELECT CONNECTION_ID()') === $session ? 200 : 503;

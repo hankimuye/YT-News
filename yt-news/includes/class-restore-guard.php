@@ -245,7 +245,10 @@ final class RestoreGuard
     {
         if (!self::notices($db, $index, $capture)) { return null; }
         $receipts = RehearsalBudget::receiptProof($db);
-        if ($receipts === null) { return null; }
+        $delivery = DeliveryBudget::proof($db);
+        if ($receipts === null || $delivery === null) { return null; }
+        // Preserve existing holds when no delivery budget has been created.
+        if ($delivery !== '') { $receipts .= '|attempts|' . $delivery; }
         $storage = new RehearsalStorage($db);
         if ($storage->absent()) {
             return RehearsalRecovery::unmarked($db, false) ? hash('sha256', 'absent|' . $receipts) : null;

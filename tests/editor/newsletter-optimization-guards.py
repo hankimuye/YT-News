@@ -4,7 +4,7 @@ from pathlib import Path
 from runpy import run_path
 import sys
 
-from audience import AUDIENCE
+from audience import AUDIENCE, run
 from opt_in_site import OptInSite
 from rehearsal import args
 from roundtrip import check
@@ -48,6 +48,7 @@ FAULT=r"""
 def exercise(site):
     data,_=sample['selection'](site)
     simulation['prepare'](site,data)
+    site.now=run(site,'echo json_encode(time());')+1
     hooks=simulation['fixture']['cron_hooks'](site)
     previous=sample['call'](site,data,'status')
     original=sample['rows'](site,data)
@@ -77,6 +78,10 @@ def exercise(site):
         assert sample['batch'](site,data,previous)[:2]==[False,current] and sample['rows'](site,data)==rows,case
         previous,original=current,rows
 
+    # All six committed attempts count even though a guard stopped each call.
+    usage=run(site,r'echo json_encode(\YTNews\DeliveryBudget::status($wpdb));')
+    assert usage['minute']==usage['hour']==len(cases)
+    site.now+=60
     ok,done,_=sample['batch'](site,data,previous)
     final=sample['rows'](site,data)
     check(ok and done['held']==0 and done['simulated']==done['attempted']==22

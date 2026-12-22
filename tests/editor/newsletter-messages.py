@@ -22,15 +22,20 @@ SERVICE = r"""$service=new \YTNews\NewsletterApprovals($wpdb,$c,$a);"""
 LINK = re.compile(re.escape(UNSUBSCRIBE) + r'#([A-Za-z0-9_-]{80,256})')
 
 
-def state(site):
-    """Cover both the plugin tables and WordPress options including temporary records."""
-    options = run(site, r"""
+def option_proof(site, *, exclude_budget=False):
+    """A successful attempt may change the one shared allowance. All other options stay covered."""
+    return run(site, args(exclude_budget) + r"""
         $options=$wpdb->get_results("SELECT option_name,option_value FROM {$wpdb->options}
-            WHERE option_name LIKE '%yt_news%' ORDER BY option_name",ARRAY_N);
+            WHERE option_name LIKE '%yt_news%'".
+            ($args[0] ? " AND option_name <> 'yt_news_delivery_budget_v1'" : "")." ORDER BY option_name",ARRAY_N);
         if (!is_array($options) || $wpdb->last_error!=='') throw new RuntimeException('fixture options');
         echo json_encode(hash('sha256',serialize($options)));
     """)
-    return approval['storage'](site),options
+
+
+def state(site):
+    """Cover both the plugin tables and WordPress options including temporary records."""
+    return approval['storage'](site),option_proof(site)
 
 
 def approve(site,data):
@@ -284,7 +289,7 @@ def upgrade(site,candidate):
     digest=approve(site,data)
     before=state(site)
     replace_existing(site,candidate)
-    assert site.request(after=VERSION).body=='0.1.0-alpha.101'
+    assert site.request(after=VERSION).body=='0.1.0-alpha.102'
     screen=approval['page'](site,data).body
     check(approval['receipt'](screen,True) and FORM in Document(screen).forms and before==state(site),
           'An Alpha 96 approval reopens in place with no new decision, table or scheduled job')

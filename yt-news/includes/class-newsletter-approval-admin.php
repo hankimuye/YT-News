@@ -230,7 +230,8 @@ final class NewsletterApprovalAdmin
             self::SIMULATE=>$queue->simulate($campaign,$digest,$fields['revision']),
             self::CLOSE_ATTEMPTS=>$queue->closeUncertain($campaign,$digest,$fields['revision']),
         };
-        if (!$ok) {
+        // A form may have been opened before a different mailing used the last slot.
+        if (!$ok && !($action===self::SIMULATE && $queue->throttled())) {
             self::stop(match ($action) {
                 self::INIT_QUEUE=>__('Could not set up the delivery queue. Reopen the mailing and check the site setup.','yt-news'),
                 self::PREPARE_QUEUE=>__('Could not prepare the queue. Reopen the mailing and check the approval and individual emails. Nothing was sent.','yt-news'),
@@ -274,6 +275,30 @@ final class NewsletterApprovalAdmin
         }
         self::receiptForm(self::CHECK,__('Check individual emails','yt-news'),$fields,$cursor);
         echo '</div>';
+    }
+
+    /** Show the current window without reserving an attempt or polling the server. */
+    private static function ratePanel(NewsletterQueue $queue,string $campaign,array $cursor): bool
+    {
+        $state=$queue->allowance();
+        if ($state===null) {
+            echo '<p role="alert">'.esc_html__('YT News could not verify the sending limit. Ask an administrator to check the site configuration and database.','yt-news').'</p>';
+            return false;
+        }
+        /* translators: 1 and 2 are used attempts and minute limit, 3 and 4 are used attempts and hour limit. */
+        echo '<p data-delivery-usage>'.sprintf(esc_html__('Across all YT News mailings, tests and confirmations, this site used %1$d of %2$d attempts in the last minute and %3$d of %4$d in the last hour.','yt-news'),
+            $state['minute'],DeliveryBudget::minuteLimit(),$state['hour'],DeliveryBudget::hourLimit()).'</p>';
+        if (!$state['wait']) { return true; }
+        $url=CampaignAdmin::reviewUrl($campaign,$cursor);
+        // Alternate the harmless flag so refresh always loads the current state, even at this anchor.
+        if (!isset($_GET['yt_news_refresh'])) { $url=add_query_arg('yt_news_refresh','1',$url); }
+        $when=wp_date('j M Y, H:i:s \U\T\CP',time()+$state['wait'],wp_timezone());
+        echo '<p role="status" data-delivery-wait="'.(int)$state['wait'].'"><strong>'
+            .esc_html__('Sending limit reached for this site.','yt-news').'</strong> '
+            .sprintf(esc_html__('Try again at %s or later. Refresh to see whether you can continue.','yt-news'),esc_html($when))
+            .'</p><p><a data-delivery-refresh href="'.esc_url($url.'#yt-news-delivery-queue').'">'
+            .esc_html__('Refresh availability','yt-news').'</a></p>';
+        return false;
     }
 
     /** A saved queue stays visible after withdrawals. Reading totals never refreshes them. */
@@ -337,6 +362,7 @@ final class NewsletterApprovalAdmin
                 echo '<p role="status" data-simulation-complete><strong>'
                     .esc_html__('Queue complete. No emails were sent or scheduled.','yt-news').'</strong></p>';
             } elseif ($simulate) {
+                $simulate=self::ratePanel($queue,$decision['campaign'],$cursor);
                 echo '<p>'.esc_html__('Each batch covers up to 20 readers on hold. YT News checks consent again for each reader and skips anyone who no longer qualifies. No email goes out.','yt-news').'</p>';
             } else {
                 echo '<p>'.esc_html__('You can check consent for readers on hold. Only users with permission to run batches can start a simulation.','yt-news').'</p>';

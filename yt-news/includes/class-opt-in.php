@@ -176,7 +176,8 @@ final class OptIn
             if (!$started) { return new \WP_Error('blocked'); }
             $result = $work($session,$budget);
             if (is_wp_error($result)) { return $result; }
-            if ((string)$db->get_var('SELECT CONNECTION_ID()') !== $session || $db->query('COMMIT') === false) {
+            if ($request && !RestoreGuard::open($db)) { return new \WP_Error('blocked'); }
+            if (!$keys->ownsLock($session) || $db->query('COMMIT') === false) {
                 return new \WP_Error('uncertain');
             }
             $done = true;
@@ -226,6 +227,10 @@ final class OptIn
             if ((int)$usage['replayed']) { return new \WP_Error('repeated'); }
             if ((int)$usage['recent'] || (int)$usage['daily']>=LocalConsent::DAILY) { return new \WP_Error('limited'); }
             if (is_wp_error($budget->reserve($session))) { return new \WP_Error('limited'); }
+            // Reserve before superseding any earlier proof. A refusal rolls
+            // back the site request slot and leaves the earlier link usable.
+            $wait=DeliveryBudget::reserve($db,$session);
+            if ($wait!==0) { return new \WP_Error($wait===null?'delivery_unavailable':'delivery_limit'); }
             $count=$db->query($db->prepare(
                 "UPDATE %i SET state='superseded',digest='' WHERE subscriber_id=%s AND list_id=%d
                  AND source=%s AND kind='intent' AND state='pending' AND ".Retirement::session_condition($session),

@@ -69,6 +69,7 @@ final class OptInAdmin
             'uncertain'=>__('Delivery is uncertain. Check the inbox and mail logs before requesting another link.','yt-news'),
             'repeated'=>__('This approval was already used. No second email was sent.','yt-news'),
             'limited'=>__('Wait 15 minutes between requests for one list. Each address can receive up to three requests in 24 hours across all lists. Site limits also apply.','yt-news'),
+            'delivery_limit','delivery_unavailable'=>DeliverySettings::deliveryNotice($code),
             'expired'=>__('The review expired. Start a new review.','yt-news'),
             'changed'=>__('The recipient, list, consent notice or mail settings changed. Review the current details.','yt-news'),
             'unavailable'=>__('Check the sender and delivery settings. A confirmation needs a valid address, a current notice and a supported mail method.','yt-news'),

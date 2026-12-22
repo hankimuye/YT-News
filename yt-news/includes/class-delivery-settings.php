@@ -306,6 +306,24 @@ final class DeliverySettings
         WordPressTrial::form($current, $campaign['artifact'], $cursor);
     }
 
+    /** A refusal creates no handoff. Recalculate the next opening when the notice is displayed. */
+    public static function deliveryNotice(string $code): string
+    {
+        global $wpdb;
+        if ($code === 'delivery_limit' || $code === 'test_delivery_limit') {
+            $wait = DeliveryBudget::status($wpdb)['wait'] ?? null;
+            if ($wait === 0) {
+                return __('YT News reached the sending limit for this site. No email was sent. You can review the email again now.', 'yt-news');
+            }
+            if ($wait !== null) {
+                /* translators: %s is the earliest retry time in the WordPress site time zone. */
+                return sprintf(__('YT News reached the sending limit for this site. No email was sent. Try again at %s or later.', 'yt-news'),
+                    wp_date('j M Y, H:i:s \U\T\CP', time() + $wait, wp_timezone()));
+            }
+        }
+        return __('YT News could not verify the sending limit for this site. No email was sent. Check the site configuration and database before trying again.', 'yt-news');
+    }
+
     private static function notice(array $current, int|string $source = 0): void
     {
         $result = $_GET['delivery_result'] ?? '';
@@ -345,6 +363,9 @@ final class DeliverySettings
             } else {
                 $result = '';
             }
+        }
+        if (in_array($result, ['test_delivery_limit', 'test_delivery_unavailable'], true)) {
+            $notices[$result] = self::deliveryNotice($result);
         }
         if (isset($notices[$result])) {
             $type = in_array($result, ['saved','removed','rotated','test_wordpress','test_smtp','test_accepted'], true) ? 'success' : 'error';
