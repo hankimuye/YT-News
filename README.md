@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and rehearse a mailing.
 
-**0.1.0-alpha.91** adds [saved sender details and real subscriber records](docs/M04-alpha.91-sender-subscribers.md). An administrator can still send an explicitly approved one-time test. Subscriber delivery and automatic confirmation emails remain disabled. The [Help tab](docs/M04-alpha.81-help.md) explains the steps in English and Dutch.
+**0.1.0-alpha.92** adds [double opt-in by email](docs/M04-alpha.92-double-opt-in.md) for individual requests. An administrator can approve one confirmation or an individual test. Automatic confirmation and newsletter delivery to subscribers remain disabled. The [Help tab](docs/M04-alpha.81-help.md) explains the steps in English and Dutch.
 
 | Tab | What you can do |
 | --- | --- |
@@ -23,7 +23,17 @@ On a new installation open **Tools → Maintenance → Installation details**. O
 2. Open **Subscribers → All subscribers**. Add an address you have permission to store. The subscriber opens at **Overview**. Pick a list and choose **Add to list (pending consent)**. Use **Address type** to find real or test addresses.
 3. For a CSV, use **Subscribers → Consent & Import**. Check the list, notice, addresses and labels before confirming. Importing creates only new unverified records. The **Privacy** tab provides verified requests for export, correction and erasure.
 
-Use your own inboxes for this alpha. Only `.invalid` addresses qualify for consent simulations and rehearsals. A saved real address cannot receive a newsletter or a confirmation in this build.
+Use your own inboxes for this alpha. Only `.invalid` addresses qualify for consent simulations and rehearsals. Adding or importing a record sends nothing. See [saved sender details and subscriber records](docs/M04-alpha.91-sender-subscribers.md).
+
+## Confirm one requested subscription
+
+1. Save a notice under **Subscribers → Consent & Import** and check **Settings → Contact**. Keep the usual mail plugin enabled. The site needs HTTPS and a published contact page.
+2. Open **Subscribers → All subscribers → Manage subscriber**. Add the requested list if necessary. Under **Confirm a subscription**, choose **Set up confirmations** if prompted.
+3. Enter the sender name and email address. Choose **Review confirmation email**. Check the recipient, effective sender, delivery method and notice. You can cancel here without sending.
+4. Only for a person who requested that subscription, check the approval box and choose **Send confirmation email**. This sends a real message. The mail service accepting it leaves the subscription pending.
+5. The recipient follows **Review subscription**, reads the notice and chooses **Confirm my subscription**. Reopen the record to see **Confirmed** beside that list. Verification applies to that list and notice version only.
+
+A link works once for up to 48 hours. A new request replaces the old link. Wait 15 minutes per list and observe the three-request limit per mailbox in 24 hours. Never share the link. A mail plugin or provider may retain the message.
 
 ## From a draft to a rehearsal
 
@@ -60,7 +70,7 @@ Open **Newsletters → Saved mailings → Open mailing → Send a test of this m
 
 Save your changes in YOOtheme. Open **Newsletters → Drafts → Preview email → Send a test of this draft**. Enter one address you control, choose **Review test email** and check the revision, subject, sender and method. Switch between **HTML** and **Plain text** to check the message. The review replaces images with descriptions and disables links. **Cancel** returns to the draft without sending. To send a test, select the approval box and choose **Send one test email**. If the draft uses .invalid addresses, the temporary sender also handles replies and appears in the footer. A real sender profile keeps its own reply address and footer contact even if the mail plugin changes the sender. The saved draft stays unchanged.
 
-For an offline check, **Test in a mail app (.eml)** downloads HTML and plain text in one private file. Subscriber delivery and subscription confirmations remain offline. Use fictional subscribers and addresses ending in `.invalid` for local tests.
+For an offline check, **Test in a mail app (.eml)** downloads HTML and plain text in one private file. Subscriber newsletter delivery remains disabled. The individual confirmation workflow is separate. Use fictional subscribers and addresses ending in `.invalid` for local tests.
 
 In **YT News → Settings → Email delivery**, check [**Saved default**](docs/M04-alpha.87-mail-status.md). **Test form available** means you can open a review for one mailbox. **Test unavailable** includes a reason. The other method has its own status. Opening it leaves your saved choice in place.
 
@@ -96,7 +106,7 @@ Manual and automatic rehearsals work on a fresh site without a writable folder a
 
 ## Optional backup protection
 
-Under **YT News → Tools → Maintenance → Backup and restore**, choose **Place restore hold** before copying the database. Keep the matching private marker with the protected backup, separate from the public site. The hold blocks mailing runs, confirmation rehearsals and test email downloads. Unsubscribe actions remain available.
+Under **YT News → Tools → Maintenance → Backup and restore**, choose **Place restore hold** before copying the database. Keep the matching private marker with the protected backup, separate from the public site. The hold blocks mailing runs, subscription confirmations, confirmation rehearsals and test email downloads. Unsubscribe actions remain available.
 
 The [restore procedure](docs/M03-alpha.64-restore.md) explains how to keep a restored copy isolated and verify the recorded attempts and withdrawals. Releasing the hold leaves automatic processing off. The backup hold needs private storage above the web root. If a site already has a backup marker, keep it in place. The separate key used to protect erased addresses also needs private storage.
 

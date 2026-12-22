@@ -243,6 +243,15 @@
 .ytn-directory td { vertical-align: middle; }
 .ytn-directory td:first-child a { font-weight: 600; }
 .ytn-subscribers table { table-layout: fixed; }
+.ytn-subscribers .ytn-profile form[id^="yt-news-opt-in-"] label {
+    display: block;
+    width: min(100%, 28rem);
+}
+.ytn-subscribers .ytn-profile form[id^="yt-news-opt-in-"] input.regular-text {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 4px 0 0;
+}
 @media (max-width: 782px) {
     .ytn-subscriber-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .ytn-subscriber-filters > div { grid-column: 1 / -1; }

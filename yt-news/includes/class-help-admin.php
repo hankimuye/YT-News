@@ -14,8 +14,8 @@ final class HelpAdmin
     {
         self::$pages = $available;
         $url = plugins_url('assets/', dirname(__DIR__) . '/yt-news.php');
-        wp_enqueue_style('yt-news-help', $url . 'help.css', ['yt-news-tabs'], '0.1.0-alpha.91');
-        wp_enqueue_script('yt-news-help', $url . 'help.js', [], '0.1.0-alpha.91', true);
+        wp_enqueue_style('yt-news-help', $url . 'help.css', ['yt-news-tabs'], '0.1.0-alpha.92');
+        wp_enqueue_script('yt-news-help', $url . 'help.js', [], '0.1.0-alpha.92', true);
     }
 
     private static function destinations(): array
@@ -53,6 +53,7 @@ final class HelpAdmin
             'approve-campaign' => Access::can(Access::CONTROL),
             'run-rehearsal' => Access::can(Access::OPERATE),
             'automatic' => RehearsalWorker::canManage(),
+            'request-confirmation' => OptIn::allowed(),
             'confirm-subscription' => Access::can(Access::CONSENT) && Access::can(Access::SETUP),
             'queue-confirmation' => Access::can(Access::CONSENT) && Access::can(Access::SETUP) && Access::can(Access::TEST),
             'unsubscribe-or-block' => Access::can(Access::CONSENT),

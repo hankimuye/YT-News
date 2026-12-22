@@ -1,0 +1,318 @@
+<?php
+declare(strict_types=1);
+namespace YTNews;
+
+if (!defined('ABSPATH')) { exit; }
+
+/**
+ * Explicit single-address confirmations. Only this source can issue or consume
+ * live proofs. The rehearsal queue and its grants always use source "fixture".
+ */
+final class OptIn
+{
+    private const SOURCE = 'double_opt_in';
+    private string $events;
+    private LocalConsent $local;
+
+    public function __construct(private $db)
+    {
+        $this->events = $db->prefix . 'yt_news_local_consent';
+        $s = new Subscribers($db, new Foundation($db));
+        $this->local = new LocalConsent($db, $s, new PurposeImport($db, $s));
+    }
+
+    public static function allowed(): bool
+    {
+        return DeliverySettings::allowed() && Access::can(Access::CONSENT) && Access::can(Access::AUDIENCE)
+            && Access::can(Access::TEST) && in_array('administrator', wp_get_current_user()->roles, true);
+    }
+
+    private static function url(): string
+    {
+        return admin_url('admin-post.php?action=yt_news_confirm_subscription');
+    }
+
+    private function key(): string
+    {
+        return hash_hmac('sha256', "yt-news:double-opt-in:v1\0" . $this->events . "\0" . self::url(), wp_salt('auth'), true);
+    }
+
+    public function setup(): bool
+    {
+        return self::allowed() && RestoreGuard::open($this->db)
+            && $this->local->initialize() === true && $this->local->initialize_budget() === true;
+    }
+
+    public function readiness(): string
+    {
+        if (is_multisite() || !is_ssl() || !VisitorContact::same_site_https(self::url()) || !ConfirmationToken::available()
+            || Foundation::retired() || !RestoreGuard::open($this->db)) { return 'unavailable'; }
+        $local = $this->local->readiness();
+        $budget = (new RequestBudget($this->db))->status();
+        if ((!$local['ready'] && $local['reason'] !== 'uninitialized') || !in_array($budget, ['ready','uninitialized'], true)) {
+            return 'unavailable';
+        }
+        return $local['ready'] && $budget === 'ready' ? 'ready' : 'setup';
+    }
+
+    /** Evidence is scoped to the current list and notice version. Never expose token or request digests. */
+    public function statuses(string $id): array
+    {
+        if (!Access::can(Access::AUDIENCE) || !Subscribers::valid_id($id)
+            || !is_string(LocalConsent::privacy_table($this->db))) { return []; }
+        $rows = $this->db->get_results($this->db->prepare(
+            "SELECT e.list_id,e.kind,e.state,e.created_at,e.expires_at,d.state AS result
+             FROM %i e JOIN %i l ON l.id=e.list_id AND l.purpose_version=e.version
+             JOIN %i m ON m.list_id=e.list_id AND m.subscriber_id=e.subscriber_id
+             LEFT JOIN %i d ON d.subscriber_id=e.subscriber_id AND d.list_id=e.list_id AND d.source=e.source
+                 AND d.version=e.version AND d.kind='dispatch' AND d.ref_id=e.id
+             WHERE e.subscriber_id=%s AND e.source=%s AND e.kind IN ('intent','grant')
+                 AND l.status='active' AND m.status='pending'
+             ORDER BY e.id DESC LIMIT 1000",
+            $this->events, $this->db->prefix.'yt_news_lists', $this->db->prefix.'yt_news_memberships',
+            $this->events, $id, self::SOURCE
+        ), ARRAY_A);
+        if (!is_array($rows) || $this->db->last_error !== '') { return []; }
+        $byList = [];
+        foreach ($rows as $row) {
+            $list = (int)$row['list_id'];
+            if (isset($byList[$list])) { continue; }
+            $byList[$list] = match (true) {
+                $row['kind'] === 'grant' && $row['state'] === 'recorded' => 'confirmed',
+                in_array($row['result'], ['blocked','rejected'], true) => 'failed',
+                $row['expires_at'] <= gmdate('Y-m-d H:i:s') => 'expired',
+                $row['result'] === 'accepted' && $row['state'] === 'pending' => 'awaiting',
+                default => 'uncertain',
+            };
+        }
+        return $byList;
+    }
+
+    /** A fresh scope is read again inside each decision. Membership alone never authorizes delivery. */
+    private function scope(string $id, int $list, int $version, bool $lock): ?array
+    {
+        if (!Subscribers::valid_id($id) || min($list,$version) < 1) { return null; }
+        $db = $this->db;
+        $suffix = $lock ? ' FOR UPDATE' : '';
+        $person = $db->get_row($db->prepare(
+            "SELECT email,canonical_key,folded_key FROM %i WHERE id=%s AND status='unverified'".$suffix,
+            $db->prefix.'yt_news_subscribers', $id
+        ), ARRAY_A);
+        $email = $person['email'] ?? '';
+        if ($db->last_error !== '' || !NewsletterProfile::mailAddress($email) || Subscribers::canonical($email) !== $email
+            || !hash_equals(hash('sha256',$email),$person['canonical_key'])
+            || !hash_equals(hash('sha256',strtolower($email)),$person['folded_key'])
+            || (new SuppressionKeys($db))->match($email) !== false) { return null; }
+        $notice = $db->get_row($db->prepare(
+            "SELECT l.title,p.controller,p.notice,p.locale FROM %i l
+             JOIN %i p ON p.list_id=l.id AND p.version=l.purpose_version
+             JOIN %i m ON m.list_id=l.id AND m.subscriber_id=%s
+             WHERE l.id=%d AND l.purpose_version=%d AND l.status='active' AND m.status='pending'".$suffix,
+            $db->prefix.'yt_news_lists', $db->prefix.'yt_news_purposes', $db->prefix.'yt_news_memberships', $id,$list,$version
+        ), ARRAY_A);
+        if (!is_array($notice) || $db->last_error !== '' || !in_array($notice['locale'], ['en','nl'], true)) { return null; }
+        foreach (['title','controller','notice'] as $name) {
+            if (trim($notice[$name]) === '' || !preg_match('//u',$notice[$name])) { return null; }
+        }
+        $notice += ['list'=>$list, 'version'=>$version];
+        $denied = $db->get_var($db->prepare(
+            "SELECT COUNT(*) FROM %i WHERE subscriber_id=%s AND (source<>%s OR kind IN ('withdraw_all','hold')
+                OR (list_id=%d AND (kind IN ('withdraw','withdrawal') OR (version=%d AND kind='grant'))))",
+            $this->events, $id, self::SOURCE, $list,$version
+        ));
+        if ((string)$denied !== '0' || $db->last_error !== '') { return null; }
+        return compact('email','notice');
+    }
+
+    private function signature(array $data): string
+    {
+        return hash_hmac('sha256', json_encode($data, JSON_THROW_ON_ERROR), $this->key());
+    }
+
+    /** Reviewing a message never creates a token, a mail attempt or a grant. */
+    public function review(array $form): ?array
+    {
+        if (!self::allowed() || $this->readiness() !== 'ready' || VisitorContact::status() !== 'ready') { return null; }
+        $scope = $this->scope($form['subscriber'], (int)$form['list'], (int)$form['version'], false);
+        if (!$scope) { return null; }
+        $route = OptInMail::review($scope['email'],$form['sender'],$form['from'],$scope['notice']);
+        if (!$route) { return null; }
+        return $scope + ['route'=>$route, 'binding'=>$this->signature(['approval',$scope,$route['binding']])];
+    }
+
+    /** Keep every mutation in one guarded transaction, including a wpdb reconnect. No mail inside the transaction. */
+    private function transaction(callable $work, bool $request = false): mixed
+    {
+        $db = $this->db;
+        $previous = $db->suppress_errors(true);
+        $keys = new SuppressionKeys($db);
+        $budget = $request ? new RequestBudget($db) : null;
+        $started = $done = false;
+        try {
+            if (!$keys->acquire() || $this->readiness() !== 'ready' || !Retirement::safe_table($db,$this->events)) {
+                return new \WP_Error('unavailable');
+            }
+            $session = (string)$db->get_var('SELECT CONNECTION_ID()');
+            if (!ctype_digit($session)) { return new \WP_Error('blocked'); }
+            if ($budget && is_wp_error($admission=$budget->begin())) {
+                return new \WP_Error(in_array($admission->get_error_code(),['budget_risk','budget_site'],true) ? 'limited' : 'blocked');
+            }
+            $started = $db->query('START TRANSACTION') !== false;
+            if (!$started) { return new \WP_Error('blocked'); }
+            $result = $work($session,$budget);
+            if (is_wp_error($result)) { return $result; }
+            if ((string)$db->get_var('SELECT CONNECTION_ID()') !== $session || $db->query('COMMIT') === false) {
+                return new \WP_Error('uncertain');
+            }
+            $done = true;
+            return (string)$db->get_var('SELECT CONNECTION_ID()') === $session ? $result : new \WP_Error('uncertain');
+        } catch (\Throwable) {
+            return new \WP_Error('uncertain');
+        } finally {
+            if ($started && !$done) { $db->query('ROLLBACK'); }
+            $budget?->release();
+            $keys->release();
+            $db->suppress_errors($previous);
+        }
+    }
+
+    private function append(string $session,string $id,int $list,int $version,string $kind,string $state,
+        int $ref,string $digest,int $actor,int $now): int
+    {
+        $expiry = $kind === 'intent' ? ' %s' : ' NULL';
+        $args = [$this->events,$id,$list,$version,$kind,$state,self::SOURCE,$ref,$actor,$digest,gmdate('Y-m-d H:i:s',$now)];
+        if ($kind === 'intent') { $args[]=gmdate('Y-m-d H:i:s',$now+LocalConsent::TTL); }
+        $sql = 'INSERT INTO %i (subscriber_id,list_id,version,kind,state,source,generation,ref_id,actor_id,digest,created_at,expires_at)
+            SELECT %s,%d,%d,%s,%s,%s,0,%d,%d,%s,%s,'.$expiry.' WHERE '.Retirement::session_condition($session);
+        return $this->db->query($this->db->prepare($sql,...$args)) === 1 ? (int)$this->db->insert_id : 0;
+    }
+
+    /** Commit a one-use request before transport. Replays and concurrent requests cannot retry an interrupted call. */
+    private function reserve(array $form,array $review): mixed
+    {
+        return $this->transaction(function(string $session,RequestBudget $budget) use ($form,$review) {
+            $db=$this->db;
+            $id=$form['subscriber']; $list=(int)$form['list']; $version=(int)$form['version'];
+            $scope=$this->scope($id,$list,$version,true);
+            if (!$scope || $scope['email']!==$review['email'] || $scope['notice']!==$review['notice']) {
+                return new \WP_Error('changed');
+            }
+            $request=$this->signature(['request',$form['request']]);
+            $now=time();
+            $usage=$db->get_row($db->prepare(
+                "SELECT COUNT(*) AS total,
+                  COUNT(CASE WHEN kind='dispatch' AND digest=%s THEN 1 END) AS replayed,
+                  COUNT(CASE WHEN kind='intent' AND created_at>%s THEN 1 END) AS daily,
+                  COUNT(CASE WHEN kind='intent' AND list_id=%d AND created_at>%s THEN 1 END) AS recent
+                 FROM %i WHERE subscriber_id=%s AND source=%s", $request,gmdate('Y-m-d H:i:s',$now-DAY_IN_SECONDS),
+                $list,gmdate('Y-m-d H:i:s',$now-LocalConsent::COOLDOWN),$this->events,$id,self::SOURCE
+            ),ARRAY_A);
+            if (!$usage || $db->last_error!=='' || (int)$usage['total']>997) { return new \WP_Error('blocked'); }
+            if ((int)$usage['replayed']) { return new \WP_Error('repeated'); }
+            if ((int)$usage['recent'] || (int)$usage['daily']>=LocalConsent::DAILY) { return new \WP_Error('limited'); }
+            if (is_wp_error($budget->reserve($session))) { return new \WP_Error('limited'); }
+            $count=$db->query($db->prepare(
+                "UPDATE %i SET state='superseded',digest='' WHERE subscriber_id=%s AND list_id=%d
+                 AND source=%s AND kind='intent' AND state='pending' AND ".Retirement::session_condition($session),
+                $this->events,$id,$list,self::SOURCE
+            ));
+            if ($count===false) { return new \WP_Error('blocked'); }
+            $actor=get_current_user_id();
+            $raw=bin2hex(random_bytes(32));
+            $intent=$this->append($session,$id,$list,$version,'intent','pending',0,
+                $this->signature(['proof',$id,$scope,$raw]),$actor,$now);
+            if (!$intent) { return new \WP_Error('blocked'); }
+            $token=ConfirmationToken::seal($id,$list,$version,$intent,$raw,$this->key());
+            if (!$token || !$this->append($session,$id,$list,$version,'dispatch','sending',$intent,$request,$actor,$now)) {
+                return new \WP_Error('blocked');
+            }
+            return compact('intent','token','request');
+        },true);
+    }
+
+    public function send(array $form): string
+    {
+        $review=$this->review($form);
+        if (!$review || !hash_equals($review['binding'],$form['binding'])) { return 'changed'; }
+        $job=$this->reserve($form,$review);
+        if (is_wp_error($job)) { return $job->get_error_code(); }
+        $status='blocked';
+        try {
+            // Validate the committed proof immediately before handing it to the selected mailer.
+            if (self::allowed() && VisitorContact::status()==='ready' && !is_wp_error($this->preview($job['token']))) {
+                $status=OptInMail::send($review['email'],$form['sender'],$form['from'],$review['notice'],
+                    $review['route']['binding'],self::url().'#'.$job['token'],$form['request']);
+            }
+        } catch (\Throwable) { $status='uncertain'; }
+        if (!in_array($status,['accepted','blocked','rejected','uncertain'],true)) { $status='uncertain'; }
+        $result=$this->transaction(function(string $session) use ($job,$status,$form) {
+            $changed=$this->db->query($this->db->prepare(
+                "UPDATE %i SET state=%s WHERE subscriber_id=%s AND source=%s AND kind='dispatch'
+                    AND ref_id=%d AND digest=%s AND state='sending' AND ".Retirement::session_condition($session),
+                $this->events,$status,$form['subscriber'],self::SOURCE,$job['intent'],$job['request']
+            ));
+            if ($changed!==1) { return new \WP_Error('uncertain'); }
+            if (in_array($status,['blocked','rejected'],true)) {
+                $n=$this->db->query($this->db->prepare(
+                    "UPDATE %i SET state='cancelled',digest='' WHERE id=%d AND source=%s AND kind='intent'
+                        AND state='pending' AND ".Retirement::session_condition($session),
+                    $this->events,$job['intent'],self::SOURCE
+                ));
+                if ($n!==1) { return new \WP_Error('uncertain'); }
+            }
+            return $status;
+        });
+        return is_wp_error($result) ? 'uncertain' : $result;
+    }
+
+    private function proof(array $claim,bool $lock): array|\WP_Error
+    {
+        $id=$claim['id']; $list=$claim['list']; $version=$claim['version']; $intent=$claim['intent'];
+        $scope=$this->scope($id,$list,$version,$lock);
+        if (!$scope) { return new \WP_Error('invalid'); }
+        $db=$this->db;
+        $row=$db->get_row($db->prepare(
+            "SELECT i.digest,i.created_at,i.expires_at FROM %i i JOIN %i d ON d.subscriber_id=i.subscriber_id
+                AND d.list_id=i.list_id AND d.version=i.version AND d.source=i.source AND d.ref_id=i.id
+                AND d.kind='dispatch' AND d.state IN ('sending','accepted','uncertain')
+             WHERE i.id=%d AND i.subscriber_id=%s AND i.list_id=%d AND i.version=%d AND i.source=%s
+                AND i.kind='intent' AND i.state='pending'".($lock?' FOR UPDATE':''),
+            $this->events,$this->events,$intent,$id,$list,$version,self::SOURCE
+        ),ARRAY_A);
+        $now=gmdate('Y-m-d H:i:s');
+        if (!$row || $db->last_error!=='' || $row['created_at']>$now || $row['expires_at']<=$now
+            || $row['created_at']<=gmdate('Y-m-d H:i:s',time()-LocalConsent::TTL)
+            || !hash_equals($this->signature(['proof',$id,$scope,$claim['raw']]),$row['digest'])) {
+            return new \WP_Error('invalid');
+        }
+        return $scope['notice'] + ['review'=>$this->signature(['review',$intent,$row['digest']])];
+    }
+
+    public function preview(string $token): array|\WP_Error
+    {
+        $claim=ConfirmationToken::open($token,$this->key());
+        if (!$claim || $this->readiness()!=='ready') { return new \WP_Error('invalid'); }
+        return $this->proof($claim,false);
+    }
+
+    public function confirm(string $token,string $review): true|\WP_Error
+    {
+        $claim=ConfirmationToken::open($token,$this->key());
+        if (!$claim || !preg_match('/\A[a-f0-9]{64}\z/',$review)) { return new \WP_Error('invalid'); }
+        return $this->transaction(function(string $session) use ($claim,$review) {
+            $view=$this->proof($claim,true);
+            if (is_wp_error($view) || !hash_equals($view['review'],$review)) { return new \WP_Error('invalid'); }
+            $id=$claim['id']; $list=$claim['list']; $version=$claim['version']; $intent=$claim['intent'];
+            $now=time();
+            $n=$this->db->query($this->db->prepare(
+                "UPDATE %i SET state='consumed',digest='' WHERE id=%d AND subscriber_id=%s AND source=%s
+                 AND kind='intent' AND state='pending' AND expires_at>%s AND ".Retirement::session_condition($session),
+                $this->events,$intent,$id,self::SOURCE,gmdate('Y-m-d H:i:s',$now)
+            ));
+            unset($view['review']);
+            if ($n!==1 || !$this->append($session,$id,$list,$version,'grant','recorded',$intent,
+                $this->signature(['notice',$view]),0,$now)) { return new \WP_Error('invalid'); }
+            return true;
+        });
+    }
+}

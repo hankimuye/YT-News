@@ -256,7 +256,7 @@ final class Subscribers
         try {
             $row=$this->db->get_row($this->db->prepare('SELECT id,email,status,updated_at FROM `'.$this->people.'` WHERE id=%s',$id),ARRAY_A);
             if (!is_array($row)) { return $this->error('subscriber_read'); }
-            $members=$this->db->get_results($this->db->prepare('SELECT m.list_id,m.status AS membership,l.title,l.status AS list_status FROM `'.$this->members.'` m LEFT JOIN `'.$this->lists.'` l ON l.id=m.list_id WHERE m.subscriber_id=%s ORDER BY m.list_id LIMIT 100',$id),ARRAY_A);
+            $members=$this->db->get_results($this->db->prepare('SELECT m.list_id,m.status AS membership,l.title,l.purpose_version,l.status AS list_status FROM `'.$this->members.'` m LEFT JOIN `'.$this->lists.'` l ON l.id=m.list_id WHERE m.subscriber_id=%s ORDER BY m.list_id LIMIT 100',$id),ARRAY_A);
             if (!is_array($members) || $this->db->last_error!=='') { return $this->error('subscriber_read'); }
             $lists=$this->db->get_results('SELECT id,title FROM `'.$this->lists.'` WHERE status=\'active\' ORDER BY id DESC LIMIT 100',ARRAY_A);
             if (!is_array($members) || !is_array($lists) || $this->db->last_error!=='') { return $this->error('subscriber_read'); }
@@ -397,10 +397,13 @@ final class Subscribers
             if ($row['status']==='erased') { $row['email']=null; $row['created_at']=null; }
             if ($ordinary) {
                 // A real profile cannot have rehearsal evidence. Do not mix histories or return an incomplete file.
-                if ($candidates || $tests || $local_events || $legacy_records) { return $this->error('privacy_read'); }
+                if ($candidates || $tests || $legacy_records) { return $this->error('privacy_read'); }
+                foreach ($local_events as $event) {
+                    if ($event['source']!=='double_opt_in') { return $this->error('privacy_read'); }
+                }
                 return [
                     'format'=>'yt-news-subscriber-v1','timestamps'=>'UTC','subscriber'=>$row,
-                    'list_associations'=>$members,'privacy_requests'=>$requests,'consent_evidence'=>[],
+                    'list_associations'=>$members,'privacy_requests'=>$requests,'consent_evidence'=>$local_events,
                     'delivery_eligible'=>false,'suppression_fingerprint_retained'=>$row['status']==='suppressed',
                     'scope'=>'Local YT News subscriber data. Internal matching digests are excluded.'
                 ];

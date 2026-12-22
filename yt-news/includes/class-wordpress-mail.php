@@ -6,7 +6,7 @@ use PHPMailer\PHPMailer\PHPMailer;
 
 if (!defined('ABSPATH')) { exit; }
 
-/** Isolated captures and an explicitly confirmed one-recipient test of core WordPress mail. */
+/** Isolated captures and approved one-recipient messages through WordPress mail. */
 final class WordPressMail
 {
     private const MAX_ATTEMPT_MS = 10_000;
@@ -58,7 +58,7 @@ final class WordPressMail
         ]), $key);
     }
 
-    private static function alternatives(PHPMailer $mailer, EmailArtifact|ConfirmationMessage $mail, string $id,
+    private static function alternatives(PHPMailer $mailer, EmailArtifact|ConfirmationMessage|OptInMail $mail, string $id,
         int $issued, bool $trial = false): void
     {
         // WordPress removes quotes when it parses the From header.
@@ -139,6 +139,11 @@ final class WordPressMail
         }
     }
 
+    private static function singleHeaders(EmailArtifact|OptInMail $mail): array
+    {
+        return $mail instanceof OptInMail ? [] : [['X-YT-News-Test', 'single-recipient']];
+    }
+
     /** Check the completed two-part message again immediately before transport. */
     public static function envelope(PHPMailer $mailer, WordPressTrial $trial): bool
     {
@@ -146,7 +151,7 @@ final class WordPressMail
         return $mailer->getToAddresses() === [[$trial->to, '']] && !$mailer->getCcAddresses()
             && !$mailer->getBccAddresses() && !$mailer->getAttachments()
             && array_values($mailer->getReplyToAddresses()) === [[$mail->profile['reply'], '']]
-            && $mailer->getCustomHeaders() === [['X-YT-News-Test', 'single-recipient']]
+            && $mailer->getCustomHeaders() === self::singleHeaders($mail)
             && $mailer->From === $mail->profile['from'] && $mailer->FromName === $mail->profile['sender']
             && $mailer->Subject === $mail->profile['subject'] && $mailer->AltBody === $mail->text
             && $mailer->Body === $mail->html && !$mailer->SingleTo
@@ -193,7 +198,7 @@ final class WordPressMail
     }
 
     private static function submit(
-        EmailArtifact|ConfirmationMessage $mail, string $to, string $id, int $issued, PHPMailer $target, \Closure $handoff,
+        EmailArtifact|ConfirmationMessage|OptInMail $mail, string $to, string $id, int $issued, PHPMailer $target, \Closure $handoff,
         ?array $expected, int $budgetMs, bool $trial, ?array $plugin = null,
         string $transport = ''
     ): array
@@ -215,15 +220,18 @@ final class WordPressMail
             'Content-Type: text/plain; charset=UTF-8',
         ];
         if ($p['reply'] !== '') { $headers[] = 'Reply-To: ' . $p['reply']; }
-        $labels = $trial ? [['X-YT-News-Test', 'single-recipient']] : TestMessage::labels($mail);
+        $labels = $trial ? self::singleHeaders($mail) : TestMessage::labels($mail);
         foreach ($labels as [$name, $value]) { $headers[] = $name . ': ' . $value; }
 
+        // Keep private confirmation links out of the wp_mail arguments seen by loggers and status hooks.
+        // The checked mailer receives both real bodies together, immediately before the final envelope check.
+        $input = $mail instanceof OptInMail ? $p['subject'] : $mail->text;
         // Match our single message after WordPress has applied the site's mail filters.
         $route = null;
         $blocked = false;
         $scope = [...($GLOBALS['wp_current_filter'] ?? []), 'phpmailer_init'];
         $configure = static function (&$mailer) use (
-            $target, $scope, $mail, $to, $p, $id, $issued, $key, $deadline, $expected, $labels, $trial, $plugin, $transport, &$route, &$blocked
+            $target, $scope, $mail, $input, $to, $p, $id, $issued, $key, $deadline, $expected, $labels, $trial, $plugin, $transport, &$route, &$blocked
         ): void {
             // A nested wp_mail() can reuse the same object from a different hook.
             if ($GLOBALS['wp_current_filter'] !== $scope) { return; }
@@ -244,7 +252,7 @@ final class WordPressMail
                 || $mailer->getAttachments()
                 || $mailer->From !== $p['from']
                 || ($mailer->FromName !== trim(str_replace('"', '', $p['sender'])) && $mailer->FromName !== $p['sender'])
-                || $mailer->Subject !== $p['subject'] || $mailer->Body !== $mail->text || $mailer->AltBody !== ''
+                || $mailer->Subject !== $p['subject'] || $mailer->Body !== $input || $mailer->AltBody !== ''
                 || $mailer->ContentType !== 'text/plain' || strcasecmp($mailer->CharSet, 'UTF-8') !== 0) {
                 $blocked = true;
                 // Let WordPress unwind phpmailer_init before stopping this call to send().
@@ -262,7 +270,7 @@ final class WordPressMail
             $prior[$field] = $target->$field;
         }
         // A logger can observe wp_mail arguments. Stop altered arguments before WordPress parses them.
-        $preflight = static function ($result, $args) use ($target, $to, $p, $mail, $headers, $scope, &$blocked) {
+        $preflight = static function ($result, $args) use ($target, $to, $p, $input, $headers, $scope, &$blocked) {
             if ($result !== null) { return $result; }
             $stack = $scope;
             $stack[count($stack) - 1] = 'pre_wp_mail';
@@ -270,7 +278,7 @@ final class WordPressMail
             if ($GLOBALS['wp_current_filter'] !== $stack) { return false; }
             if (($GLOBALS['phpmailer'] ?? null) !== $target
                 || ($args['to'] ?? null) !== [$to] || ($args['subject'] ?? null) !== $p['subject']
-                || ($args['message'] ?? null) !== $mail->text || ($args['headers'] ?? null) !== $headers
+                || ($args['message'] ?? null) !== $input || ($args['headers'] ?? null) !== $headers
                 || !empty($args['attachments']) || !empty($args['embeds'])) {
                 $blocked = true;
                 return false;
@@ -283,7 +291,7 @@ final class WordPressMail
             if (hrtime(true) >= $deadline) { return self::BLOCKED; }
             // Give WordPress the plain alternative first. Its default HTML filter
             // would replace emoji with external images before our MIME check.
-            $ok = $handoff([$to], $p['subject'], $mail->text, $headers);
+            $ok = $handoff([$to], $p['subject'], $input, $headers);
             if ($blocked) { return $trial && $target->accepted ? self::UNCERTAIN : self::BLOCKED; }
             if (!$route || $ok !== true || hrtime(true) >= $deadline) { return self::UNCERTAIN; }
             return ['status'=>$trial ? 'accepted' : 'captured', 'profile'=>['hooks'=>$hooks, 'mailer'=>$route]];

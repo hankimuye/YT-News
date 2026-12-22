@@ -39,6 +39,16 @@ final class DeliverySettings
         ];
     }
 
+    /** A single, manually approved confirmation follows the reviewed site default. */
+    public static function forConfirmation(): ?array
+    {
+        global $wpdb;
+        if (!self::allowed() || !Access::can(Access::CONSENT)
+            || !in_array('administrator', wp_get_current_user()->roles, true)) { return null; }
+        $settings = self::current();
+        return self::trialCurrent($settings) && RestoreGuard::open($wpdb) ? $settings : null;
+    }
+
     /** A campaign keeps its own route. Only an SMTP campaign depends on the saved login. */
     public static function forCampaign(array $campaign): ?array
     {

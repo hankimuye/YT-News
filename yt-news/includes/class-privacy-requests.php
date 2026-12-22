@@ -93,7 +93,7 @@ final class PrivacyRequests {
                 if($n===null||$this->db->last_error!==''){return $this->error('request_storage');}$total+=(int)$n;
             }
             if(is_string($local)){
-                $n=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$local.'` WHERE kind=%s AND source=%s AND state=%s AND expires_at<=%s','intent','fixture','pending',$now));
+                $n=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$local.'` WHERE kind=%s AND source IN (%s,%s) AND state=%s AND expires_at<=%s','intent','fixture','double_opt_in','pending',$now));
                 if($n===null||$this->db->last_error!==''){return $this->error('request_storage');}$total+=(int)$n;
             }
             return $total;
@@ -113,7 +113,7 @@ final class PrivacyRequests {
                 if($n===false||$this->db->last_error!==''){return $this->error('request_uncertain');}$total+=(int)$n;
             }
             if(is_string($local)){
-                $n=$this->db->query($this->db->prepare('UPDATE `'.$local.'` SET state=%s,digest=%s WHERE kind=%s AND source=%s AND state=%s AND expires_at<=%s ORDER BY expires_at,id LIMIT 100','expired','','intent','fixture','pending',$now));
+                $n=$this->db->query($this->db->prepare('UPDATE `'.$local.'` SET state=%s,digest=%s WHERE kind=%s AND source IN (%s,%s) AND state=%s AND expires_at<=%s ORDER BY expires_at,id LIMIT 100','expired','','intent','fixture','double_opt_in','pending',$now));
                 if($n===false||$this->db->last_error!==''){return $this->error('request_uncertain');}$total+=(int)$n;
                 // Expired rehearsal work also needs cleanup when automatic rehearsals are off.
                 // A notification consumes no additional consent authorization.

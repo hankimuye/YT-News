@@ -47,7 +47,7 @@ final class SmtpMail
     }
 
     private static function configure(
-        PHPMailer $sender, EmailArtifact|ConfirmationMessage $mail, string $host, int $port, string $helo
+        PHPMailer $sender, EmailArtifact|ConfirmationMessage|OptInMail $mail, string $host, int $port, string $helo
     ): PHPMailer
     {
         $sender->isSMTP();
@@ -95,7 +95,7 @@ final class SmtpMail
         $sender->addAddress($trial->to);
         $sender->Subject = $p['subject'];
         $sender->MessageID = '<' . $trial->request . '@' . $domain . '>';
-        $sender->addCustomHeader('X-YT-News-Test', 'single-recipient');
+        if ($mail instanceof EmailArtifact) { $sender->addCustomHeader('X-YT-News-Test', 'single-recipient'); }
         return self::configure($sender, $mail, $profile['host'], $profile['port'], $domain);
     }
 

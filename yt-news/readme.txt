@@ -1,13 +1,27 @@
 === YT News ===
-Version: 0.1.0-alpha.91
+Version: 0.1.0-alpha.92
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Save sender and subscriber addresses
+M04 · Confirm a subscription by email
 For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
-Subscriber delivery and confirmation emails remain disabled. An approved
-one-time test can send one real message.
+An administrator can approve one requested confirmation email or one
+test email. Newsletter delivery to subscribers remains disabled.
+
+== Confirm a subscription ==
+Test with an inbox you control. Save the list notice in Consent & Import.
+Set a published contact page under Settings > Contact. Open a subscriber
+and assign the requested list. Select Set up confirmations if prompted.
+Under Confirm a subscription, enter the sender name and address. Review
+the recipient, sender, method and notice. Approve only a requested signup.
+
+In the email, open Review subscription. Read the notice and choose
+Confirm my subscription. Reopen the subscriber to see Confirmed next to
+the list. Opening the link alone grants no permission. A replacement
+invalidates the old link. Each link works once for up to 48 hours.
+Wait 15 minutes per list and allow three requests per address in 24 hours.
+A mail plugin or provider may retain the message and private link.
 
 == Save a sender and prepare a list ==
 Open Newsletters > Drafts > Preview email > Email settings. Save a sender
@@ -172,7 +186,7 @@ Private email downloads remain repeatable.
 WordPress mail and dedicated SMTP can now capture a confirmation in
 isolated tests. The message has one recipient and the same review link
 in HTML and plain text. The subscription stays pending until the visitor
-confirms it. Confirmation delivery remains disabled.
+confirms it. These simulations use test addresses only.
 
 == WordPress mail checks ==
 The isolated WordPress test compares mail plugins and delivery settings

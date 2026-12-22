@@ -52,10 +52,11 @@ namespace {
             if(str_contains($sql,'yt_news_privacy_requests')){if(!str_contains($sql,'SET status=%s,closed_at=%s,subject_key=%s WHERE status IN (%s,%s) AND expires_at<=%s')||!str_ends_with($sql,'LIMIT 100')||$a[0]!=='expired'||$a[2]!==''||$a[3]!=='pending'||$a[4]!=='verified'){throw new \RuntimeException('privacy scope');}if($this->fail==='privacy'){$this->last_error='private test error';return false;}return 4;}
             if(str_contains($sql,'yt_news_consent_test')){if(!str_contains($sql,'SET status=%s,token_digest=%s WHERE status=%s AND expires_at<=%s')||!str_ends_with($sql,'LIMIT 100')||$a[0]!=='expired'||$a[1]!==str_repeat('0',64)||$a[2]!=='pending'){throw new \RuntimeException('test scope');}return 2;}
             if(str_contains($sql,'yt_news_local_consent')){
-                if(!str_contains($sql,'SET state=%s,digest=%s WHERE kind=%s AND source=%s AND state=%s AND expires_at<=%s')
+                $source=$a[2]==='intent'?'source IN (%s,%s)':'source=%s';
+                if(!str_contains($sql,'SET state=%s,digest=%s WHERE kind=%s AND '.$source.' AND state=%s AND expires_at<=%s')
                     ||!str_ends_with($sql,'ORDER BY expires_at,id LIMIT 100')){throw new \RuntimeException('local scope');}
-                $action=match(array_slice($a,0,5)){
-                    ['expired','','intent','fixture','pending']=>'consent',
+                $action=match(array_slice($a,0,-1)){
+                    ['expired','','intent','fixture','double_opt_in','pending']=>'consent',
                     ['skipped','','notice','fixture','queued']=>'notice',
                     default=>throw new \RuntimeException('local operation')
                 };
@@ -79,7 +80,7 @@ namespace {
     $GLOBALS['caps']=[];M::run();eq('non-cron-denied',count($wpdb->writes),0);$GLOBALS['cron']=true;M::run();eq('wrong-hook-denied',count($wpdb->writes),0);$GLOBALS['cron']=false;
     $GLOBALS['cron']=true;$GLOBALS['action']=M::HOOK;$service=new P($wpdb,new Subscribers($wpdb,new Foundation($wpdb)));eq('cannot-call-expiry-outside-callback',code($service->close_expired()),'request_storage');eq('cannot-call-risk-direct',code((new B($wpdb))->cleanup_expired_risk()),'budget_storage');$GLOBALS['cron']=false;$GLOBALS['action']='';
     run();$r=M::report();eq('run-state',$r['state'],'ready');eq('run-privacy',$r['last']['privacy'],4);eq('run-consent',$r['last']['consent'],7);eq('run-risk',$r['last']['risk'],2);eq('only-six-writes',count($wpdb->writes),6);eq('internal-privilege-during-callback',$wpdb->running_seen,true);eq('internal-privilege-released',M::running(),false);eq('transaction-boundaries',$wpdb->tx,['START TRANSACTION','COMMIT','START TRANSACTION','COMMIT']);eq('locks-released',$wpdb->locks,[]);eq('error-suppression-restored',$wpdb->suppressed,false);
-    eq('notice-expiry-shares-cutoff',$wpdb->writes[3][1],['skipped','','notice','fixture','queued',$wpdb->writes[2][1][5]]);
+    eq('notice-expiry-shares-cutoff',$wpdb->writes[3][1],['skipped','','notice','fixture','queued',$wpdb->writes[2][1][6]]);
     reset_fixture();enable();$wpdb->fail='notice';run();
     eq('notice-failure-stops',count($wpdb->writes),4);
     eq('notice-failure-rolls-back-intents',$wpdb->tx,['START TRANSACTION','ROLLBACK']);

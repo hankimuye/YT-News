@@ -4,14 +4,14 @@ namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
 
-/** One reviewed test of a sample, saved draft or stored campaign. No account, list, campaign or general sending permission is created. */
+/** One reviewed envelope. Subscription confirmations have their own message type and approval. */
 final readonly class WordPressTrial
 {
     public const ACTION = 'yt_news_wordpress_trial';
     private const LIFETIME = 900;
 
     private function __construct(
-        public EmailArtifact $mail, public string $to, public string $request, public string $path, public string $method,
+        public EmailArtifact|OptInMail $mail, public string $to, public string $request, public string $path, public string $method,
         public string $transport = ''
     ) {}
 
@@ -140,6 +140,49 @@ final readonly class WordPressTrial
         }
         $path = WordPressMail::nativePath($reason);
         return $path ? ['method'=>'wordpress', 'path'=>$path, 'label'=>__('WordPress mail', 'yt-news')] : null;
+    }
+
+    /** Resolve the forced identity before displaying a confirmation offer. No mailbox or link reaches mail hooks. */
+    public static function confirmationRoute(array $settings, string $sender, string $from): ?array
+    {
+        $route = self::route($settings);
+        if (!$route) { return null; }
+        $method = $route['method'];
+        $path = $transport = $route['path'];
+        $label = $route['label'];
+        if (!empty($route['lockName'])) { $sender = $route['sender']; }
+        if (!empty($route['lockFrom'])) { $from = $route['from']; }
+        if ($method === 'wordpress') {
+            $effective = WordPressTrialMailer::inspect($sender, $from, $problem);
+            if (!$effective) { return null; }
+            $sender = $effective['sender'];
+            $from = $effective['from'];
+            $label = $effective['label'];
+            $transport = $effective['transport'];
+        }
+        if (!NewsletterProfile::senderName($sender) || !NewsletterProfile::mailAddress($from)) { return null; }
+        return compact('method', 'path', 'transport', 'label', 'sender', 'from');
+    }
+
+    /** Only the immutable message can supply its recipient, identifier and reviewed transport. */
+    public static function sendConfirmation(#[\SensitiveParameter] OptInMail $mail): string
+    {
+        $settings = DeliverySettings::forConfirmation();
+        if (!$settings || $settings['revision'] !== $mail->revision) { return 'blocked'; }
+        $route = $mail->route;
+        $trial = new self($mail, $mail->to, $mail->request, $route['path'], $route['method'], $route['transport']);
+        if ($trial->method === 'smtp') {
+            $reply = SmtpCredentials::submit($trial, $settings['smtp']);
+            return match ($reply['status']) {
+                'accepted' => $reply['stage'] === 'final' ? 'accepted' : 'uncertain',
+                'blocked' => 'blocked',
+                'transient', 'permanent' => 'rejected',
+                default => 'uncertain',
+            };
+        }
+        return match (WordPressMail::single($trial)) {
+            'test_accepted' => 'accepted', 'test_failed' => 'blocked', default => 'uncertain',
+        };
     }
 
     /** Summarize what can be reviewed without exposing an account or probing a server. */

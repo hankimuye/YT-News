@@ -2,7 +2,7 @@
 /**
  * Plugin Name: YT News
  * Description: Create and preview newsletters in YOOtheme. Review a saved version, test it with one recipient and select mailing lists for a rehearsal.
- * Version: 0.1.0-alpha.91
+ * Version: 0.1.0-alpha.92
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -36,6 +36,10 @@ require_once __DIR__ . '/includes/class-unsubscribe-token.php';
 require_once __DIR__ . '/includes/class-confirmation-token.php';
 require_once __DIR__ . '/includes/class-visitor-contact.php';
 require_once __DIR__ . '/includes/class-confirmation-page.php';
+require_once __DIR__ . '/includes/class-opt-in.php';
+require_once __DIR__ . '/includes/class-opt-in-page.php';
+require_once __DIR__ . '/includes/class-opt-in-admin.php';
+require_once __DIR__ . '/includes/class-opt-in-mail.php';
 require_once __DIR__ . '/includes/class-confirmation-message.php';
 require_once __DIR__ . '/includes/class-confirmation-capture.php';
 require_once __DIR__ . '/includes/class-unsubscribe-page.php';
@@ -151,6 +155,9 @@ add_action('plugins_loaded', static function (): void {
         (new LocalConsentAdmin($local))->register();
         (new UnsubscribePage($local))->register();
         (new ConfirmationPage($local))->register();
+        $optIn = new OptIn($wpdb);
+        (new OptInPage($optIn))->register();
+        (new OptInAdmin($optIn))->register();
         (new ConfirmationCapture($local))->register();
     }
 });

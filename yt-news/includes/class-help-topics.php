@@ -204,7 +204,7 @@ final class HelpTopics
                     __('Open Subscribers → All subscribers. If prompted, ask an administrator to choose Initialize subscriber storage.', 'yt-news'),
                     __('Enter an address you may store. Choose Add unverified subscriber to open its record. Only addresses ending in .invalid can take part in rehearsals.', 'yt-news'),
                     __('Under Overview, select an active list and choose Add to list (pending consent). To find the record again, filter by email, address type, status or list.', 'yt-news'),
-                    __('Real addresses stay unverified. Adding one sends no confirmation or newsletter. Each address counts once toward the 5,000 limit, even on several lists.', 'yt-news'),
+                    __('Adding an address sends nothing. Confirm each subscription separately. One address counts once toward the 5,000 limit across all lists.', 'yt-news'),
                 ],
             ],
             'import-csv' => [
@@ -216,6 +216,19 @@ final class HelpTopics
                     __('Under Subscribers → Consent & Import, select the list and choose Open list. Save a consent notice first if the list has none.', 'yt-news'),
                     __('Select your file and choose Preview CSV. Check the result for each row. You can still cancel without saving anything.', 'yt-news'),
                     __('Within 30 minutes, choose Confirm import of new unverified subscribers. Existing addresses stay unchanged. Importing grants no consent and sends no email.', 'yt-news'),
+                ],
+            ],
+            'request-confirmation' => [
+                'group' => 'subscribers',
+                'page' => 'yt-news-subscribers',
+                'title' => __('How do I send a real confirmation email?', 'yt-news'),
+                'steps' => [
+                    __('Start with your own inbox. Save the list notice under Consent & Import and select a published page under Settings → Contact.', 'yt-news'),
+                    __('Open Subscribers → All subscribers → Manage subscriber. Add the address to the requested list. Choose Set up confirmations if prompted.', 'yt-news'),
+                    __('Under Confirm a subscription, open the list. Enter the sender name and email address. Choose Review confirmation email and check the actual sender, recipient and notice.', 'yt-news'),
+                    __('Only if the person asked to join, tick the approval box and choose Send confirmation email. The link expires in 48 hours. Opening it alone leaves the subscription pending.', 'yt-news'),
+                    __('The recipient reads the notice and chooses Confirm my subscription. Reopen the record to see Confirmed beside that list. Newsletter delivery remains disabled.', 'yt-news'),
+                    __('Check spam and mail logs before trying again. A new request replaces the old link. Wait 15 minutes per list and allow up to three requests per address in 24 hours.', 'yt-news'),
                 ],
             ],
             'confirm-subscription' => [
