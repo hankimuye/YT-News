@@ -389,7 +389,7 @@ if __name__ == '__main__':
             assert site.request(after=VERSION).body=='0.1.0-alpha.93'
             before = storage(site)
             replace_existing(site,sys.argv[1])
-            check(site.request(after=VERSION).body=='0.1.0-alpha.97' and before==storage(site),
+            check(site.request(after=VERSION).body=='0.1.0-alpha.98' and before==storage(site),
                   'Upgrading Alpha 93 preserves the saved newsletter and existing subscriptions without mail')
         changes(site,data,review_checks(site,data))
     with OptInSite(plugin=sys.argv[1]) as site:

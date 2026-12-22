@@ -1,13 +1,26 @@
 === YT News ===
-Version: 0.1.0-alpha.97
+Version: 0.1.0-alpha.98
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Check individual newsletter emails
+M04 · Prepare the delivery queue
 For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
 An administrator can approve one requested confirmation email or one
 test email. Newsletter delivery to subscribers remains disabled.
+
+== Prepare the delivery queue ==
+Open an approved newsletter under Newsletters > Saved mailings.
+An administrator chooses Set up delivery queue once per site. This adds
+one private database table. Choose Prepare delivery queue to check every
+message and save one held entry per reader. Repeat clicks cannot create
+a second entry for the same reader in this mailing.
+
+Use Check queue to update the counts. Readers who leave one selected
+list can still qualify through another list they originally confirmed.
+Readers with no remaining permission are skipped. Later signups stay
+outside this mailing. The totals describe the last successful check.
+This version cannot send a queued newsletter or schedule it for later.
 
 == Check individual emails ==
 Under Newsletters > Saved mailings, open a currently approved newsletter.

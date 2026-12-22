@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and rehearse a mailing.
 
-**0.1.0-alpha.97** lets you [check individual emails](docs/M04-alpha.97-individual-emails.md) after approval. Each reader gets a single private copy in memory with two unsubscribe links. One covers every list that qualified the reader for this issue. The other covers all newsletters on this site. YT News checks both HTML and plain text and discards the copy. An administrator can still approve a [confirmation email](docs/M04-alpha.92-double-opt-in.md) or an individual test. Newsletter delivery remains disabled. The [Help tab](docs/M04-alpha.81-help.md) explains the steps in English and Dutch.
+**0.1.0-alpha.98** adds a [paused delivery queue](docs/M04-alpha.98-delivery-queue.md) to each approved newsletter. You can prepare a mailing, close WordPress and return later to check which readers still qualify. YT News keeps one entry per reader. **Newsletter delivery remains disabled.** Only a separately approved [confirmation](docs/M04-alpha.92-double-opt-in.md) or test email can go out. The [Help tab](docs/M04-alpha.81-help.md) includes English and Dutch instructions.
 
 | Tab | What you can do |
 | --- | --- |
@@ -74,6 +74,14 @@ Approval requires real sender, reply and footer contact addresses, a published p
 4. The preview keeps its links inactive. In a prepared email, the first link opens a review of the lists that qualified this reader. The second offers to stop all newsletters on the site. Either action requires a separate confirmation.
 
 This check runs only when requested. It saves no personalised files or links, schedules no work and contacts no mail server. The result is temporary. Reopen the mailing or repeat the check whenever needed. If the approval is out of date, prepare a new copy from the draft preview.
+
+## Prepare the delivery queue
+
+1. Open a currently approved newsletter under **Newsletters → Saved mailings → Open mailing**. The first time, an administrator chooses **Set up delivery queue**. This creates one site-wide table without adding recipients.
+2. Choose **Prepare delivery queue**. This includes the [individual email checks](docs/M04-alpha.97-individual-emails.md). When the checks pass, YT News saves one held entry per approved reader. Repeating the request cannot add a second job for the same reader.
+3. Reopen the mailing and choose **Check queue** to refresh the totals. **Held** counts readers who still qualified at the last check. **Skipped** counts readers who have lost their original permissions or whose address changed. Someone who unsubscribes from one list may still qualify through another list on this mailing. New signups never join it.
+
+The time above the totals tells you when the check ran. Opening the page leaves the results unchanged. A skipped reader cannot rejoin this mailing. The queue stays paused, even if automatic rehearsals are enabled. See [the queue walkthrough](docs/M04-alpha.98-delivery-queue.md) for examples and limits.
 
 ## From a draft to a rehearsal
 

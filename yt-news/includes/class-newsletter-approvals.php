@@ -17,6 +17,11 @@ final class NewsletterApprovals
         $this->table=$db->prefix.'yt_news_newsletter_approvals';
     }
 
+    public function queue(): NewsletterQueue
+    {
+        return new NewsletterQueue($this->db,$this,$this->campaigns,$this->audience);
+    }
+
     public static function allowed(): bool
     {
         return SubscriberReview::allowed() && Access::can(Access::CONTROL);
@@ -55,15 +60,26 @@ final class NewsletterApprovals
         return $this->inspect($campaign,$selection,false);
     }
 
-    private function inspect(string $campaign,string $selection,bool $forMessages): array|string
+    /** Rebind the immutable inputs. The queue checks each original grant under lock. */
+    public function queueView(string $campaign,string $selection): array|string
+    {
+        return $this->inspect($campaign,$selection,false,true);
+    }
+
+    private function inspect(string $campaign,string $selection,bool $forMessages,bool $queue=false): array|string
     {
         if (!self::allowed() || !RestoreGuard::open($this->db)) { return 'access'; }
         try {
             $parent=$this->campaigns->find($campaign);
             if (!$parent) { return 'mailing'; }
-            $check=$this->audience->checkSubscribers($campaign,$selection,$forMessages);
-            if (is_wp_error($check) || !$check['unchanged']) { return 'selection'; }
-            $saved=$check['saved'];
+            if ($queue) {
+                $saved=$this->audience->queueSelection($parent,$selection);
+                if (!$saved) { return 'selection'; }
+            } else {
+                $check=$this->audience->checkSubscribers($campaign,$selection,$forMessages);
+                if (is_wp_error($check) || !$check['unchanged']) { return 'selection'; }
+                $saved=$check['saved'];
+            }
             $mail=$parent['artifact'];
             $p=$mail->profile;
             foreach (['from','reply','contact'] as $field) {
@@ -159,7 +175,7 @@ final class NewsletterApprovals
     }
 
     /** Establish the read view only after all recipient ranges and mutable parents are locked. */
-    private function lockInputs(array $view): bool
+    public function lockInputs(array $view,bool $recheck=false): bool
     {
         $db=$this->db;
         $saved=$view['saved'];
@@ -174,7 +190,7 @@ final class NewsletterApprovals
         $post=$db->get_var($db->prepare("SELECT ID FROM %i WHERE ID=%d AND post_type='page'
             AND post_status='publish' AND post_password='' FOR UPDATE",$db->posts,$view['page']));
         return $post===$contact && $db->last_error==='' &&
-            CampaignApprovalLocks::subscribers($db,array_column($saved['lists'],'id'));
+            CampaignApprovalLocks::subscribers($db,array_column($saved['lists'],'id'),$recheck);
     }
 
     public function approve(string $campaign,string $selection,string $request,string $digest,bool $ack): bool

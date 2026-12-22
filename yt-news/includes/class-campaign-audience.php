@@ -261,16 +261,19 @@ final class CampaignAudience
 
     /** Both the read-only review and the approval use the same subscriber and consent checks. */
     private function subscriberReview(string $campaign,array $ids,SuppressionKeys $keys,
-        ?array $plan,?array &$lists): SubscriberReview|\WP_Error
+        ?array $plan,?array &$lists,bool $recheck=false): SubscriberReview|\WP_Error
     {
         $notices=[];
         $lists=$this->scopes($ids,false,$notices);
-        if (!$lists || array_column($lists,'id')!==$ids) { return $this->error('audience_invalid'); }
+        if ($lists===null || (!$recheck && array_column($lists,'id')!==$ids)) { return $this->error('audience_invalid'); }
+        // Archived lists may only drop out of an already prepared queue.
+        if ($recheck) { $ids=array_column($lists,'id'); }
         $original=$plan ? array_fill_keys(array_column($plan['recipients'],'id'),true) : null;
         $review=new SubscriberReview($this->db,$notices,$campaign,$original);
         $after=null;
         $remaining=Subscribers::MAX_SUBSCRIBERS*count($ids);
         if (!in_array($keys->status(),['ready','uninitialized'],true)) { return $this->error('subscriber_review'); }
+        if (!$ids) { return $review; }
         do {
             $rows=$this->memberships($ids,null,$after);
             if ($rows===null || count($rows)>$remaining || !$review->consume($rows,$keys)) {
@@ -288,15 +291,32 @@ final class CampaignAudience
     /** Caller holds the campaign, selection, all list and consent ranges, and the marker lock. */
     public function subscribersMatchLocked(array $parent,array $summary,SuppressionKeys $keys): bool
     {
+        return $this->queueMasksLocked($parent,$summary,$keys,false)!==null;
+    }
+
+    /** Retrieve only the original selection metadata for a signed approval. */
+    public function queueSelection(array $parent,string $id): ?array
+    {
+        if (!NewsletterApprovals::allowed() || !$this->readiness() || !RestoreGuard::open($this->db)) { return null; }
+        $record=$this->stored($id,false,true);
+        return $record && self::parentMatches($record['plan'],$parent) ? self::summary($id,$record) : null;
+    }
+
+    /** The caller holds all consent ranges. No address or grant leaves this service. */
+    public function queueMasksLocked(array $parent,array $summary,SuppressionKeys $keys,bool $recheck): ?array
+    {
         $record=$this->stored($summary['id'],true,true);
         if (!$record || !self::parentMatches($record['plan'],$parent)
-            || self::summary($summary['id'],$record)!==$summary) { return false; }
+            || self::summary($summary['id'],$record)!==$summary) { return null; }
         $plan=$record['plan'];
         $ids=array_column($plan['lists'],'id');
-        $review=$this->subscriberReview($parent['id'],$ids,$keys,$plan,$lists);
-        if (is_wp_error($review)) { return false; }
-        $counts=$review->result('all',1)['counts'];
-        return $review->compare($plan,$lists,$counts['unique'])['unchanged'];
+        $review=$this->subscriberReview($parent['id'],$ids,$keys,$plan,$lists,$recheck);
+        if (is_wp_error($review)) { return null; }
+        if (!$recheck) {
+            $count=$review->result('all',1)['counts']['unique'];
+            if (!$review->compare($plan,$lists,$count)['unchanged']) { return null; }
+        }
+        return $review->queueMasks($plan,$lists);
     }
 
     private static function campaignKey(string $campaign): string

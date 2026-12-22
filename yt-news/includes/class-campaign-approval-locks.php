@@ -26,7 +26,7 @@ final class CampaignApprovalLocks
         return $members !== null && self::evidence($db, $members);
     }
 
-    private static function memberships($db, array $ids): ?array
+    private static function memberships($db, array $ids, bool $recheck=false): ?array
     {
         if (CampaignAudiencePlan::ids($ids) !== $ids) { return null; }
         $prefix = $db->prefix . 'yt_news_';
@@ -34,9 +34,10 @@ final class CampaignApprovalLocks
 
         $members = [];
         foreach ($ids as $list) {
+            $active = $recheck ? "l.status IN ('active','archived')" : "l.status='active'";
             $purpose = $read(
                 "SELECT l.id, p.version FROM %i l JOIN %i p ON p.list_id=l.id AND p.version=l.purpose_version
-                 WHERE l.id=%d AND l.status='active' AND l.purpose_version>0",
+                 WHERE l.id=%d AND $active AND l.purpose_version>0",
                 $prefix . 'lists', $prefix . 'purposes', $list
             );
             if ($purpose === null || count($purpose) !== 1) { return null; }
@@ -64,10 +65,10 @@ final class CampaignApprovalLocks
      * A hold on another list can affect the decision. Exhaust the complete
      * subscriber_scope range for each identity, including gaps and list zero.
      */
-    public static function subscribers($db, array $ids): bool
+    public static function subscribers($db, array $ids, bool $recheck=false): bool
     {
-        $members = self::memberships($db, $ids);
-        if (!$members) { return false; }
+        $members = self::memberships($db, $ids, $recheck);
+        if ($members===null || (!$members && !$recheck)) { return false; }
         $people = array_keys($members);
         unset($members);
         sort($people, SORT_STRING);

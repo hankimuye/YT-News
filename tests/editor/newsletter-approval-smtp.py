@@ -103,8 +103,19 @@ def exercise(site):
     check(messages(EARLY)==[{'count':1,'permissions':2,'links':2},1] and after==approval['storage'](site)
           and not (site.work/'attempts').exists(),
           'The dedicated SMTP check prepares a private copy without looking up or connecting to the relay')
+
+    def queue(early,action):
+        return site.request('admin',early=early,after=AUDIENCE+args(data['campaign'],fresh['digest'])+r"""
+            $queue=(new \YTNews\NewsletterApprovals($wpdb,$c,$a))->queue();
+            echo json_encode($queue->ACTION(...$args));
+        """.replace('ACTION',action)).json
+    check(queue(EARLY,'initialize') and queue(EARLY,'prepare') and queue(EARLY,'check')
+          and not (site.work/'attempts').exists(),
+          'A dedicated SMTP newsletter can be held and rechecked without contacting the relay')
     assert run(site,r"""echo json_encode(update_option('fixture_reviewed_delivery',get_option('yt_news_delivery_v1')));""")
     settings(site,secrets.token_hex(12))
+    check(not queue(EARLY,'check') and not queue(stale,'check') and not (site.work/'attempts').exists(),
+          'A changed SMTP account blocks queue checks even when the previous settings are cached')
     check(messages(EARLY)==[None,0] and messages(stale)==[None,0] and not (site.work/'attempts').exists(),
           'A changed SMTP password blocks preparation even if a cached approval still appears current')
     check(approval['receipt'](approval['page'](site,data,EARLY).body,False)

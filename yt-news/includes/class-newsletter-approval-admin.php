@@ -10,6 +10,9 @@ final class NewsletterApprovalAdmin
     private const INIT='yt_news_init_newsletter_approvals';
     private const CHECK='yt_news_check_messages';
     private const APPROVE='yt_news_approve_newsletter';
+    private const INIT_QUEUE='yt_news_init_newsletter_queue';
+    private const PREPARE_QUEUE='yt_news_prepare_newsletter_queue';
+    private const CHECK_QUEUE='yt_news_check_newsletter_queue';
 
     public function __construct(private NewsletterApprovals $approvals) {}
 
@@ -18,6 +21,9 @@ final class NewsletterApprovalAdmin
         add_action('admin_post_'.self::CHECK,[$this,'check']);
         add_action('admin_post_'.self::INIT,fn()=>$this->submit(true));
         add_action('admin_post_'.self::APPROVE,fn()=>$this->submit(false));
+        foreach ([self::INIT_QUEUE,self::PREPARE_QUEUE,self::CHECK_QUEUE] as $action) {
+            add_action('admin_post_'.$action,fn()=>$this->submitQueue($action));
+        }
     }
 
     private static function stop(string $message,int $status): never
@@ -171,7 +177,8 @@ final class NewsletterApprovalAdmin
         return $age>=0 && $age<=600 && wp_verify_nonce($parts[2],self::resultKey($fields,$when))!==false;
     }
 
-    public function check(): never
+    /** A receipt form is valid for just one operation on this approved copy. */
+    private static function receiptPost(string $action): array
     {
         global $wpdb;
         NewsletterPreview::headers();
@@ -180,13 +187,20 @@ final class NewsletterApprovalAdmin
         foreach (['campaign','digest'] as $name) {
             $fields[$name]=is_string($_POST[$name]??null) ? wp_unslash($_POST[$name]) : '';
         }
-        if (($_SERVER['REQUEST_METHOD']??'')!=='POST' || ($_POST['action']??null)!==self::CHECK
+        if (($_SERVER['REQUEST_METHOD']??'')!=='POST' || ($_POST['action']??null)!==$action
+            || ($action===self::INIT_QUEUE && !Access::can(Access::SETUP))
             || !NewsletterApprovals::allowed() || !RestoreGuard::open($wpdb) || $cursor===false
             || !Campaigns::validId($fields['campaign']) || !CampaignAudiencePlan::hex($fields['digest'])
             || !is_string($_POST['_wpnonce']??null)
-            || !wp_verify_nonce(wp_unslash($_POST['_wpnonce']),self::nonce(self::CHECK,$fields,$cursor))) {
+            || !wp_verify_nonce(wp_unslash($_POST['_wpnonce']),self::nonce($action,$fields,$cursor))) {
             self::stop(__('Permission denied.','yt-news'),403);
         }
+        return [$fields,$cursor];
+    }
+
+    public function check(): never
+    {
+        [$fields,$cursor]=self::receiptPost(self::CHECK);
         if (!$this->approvals->checkMessages($fields['campaign'],$fields['digest'])) {
             self::stop(__('The individual emails could not be verified. Check the approval, sender and recipients. If the newsletter is close to 100 KiB, shorten it and try a new mailing. Nothing was sent.','yt-news'),409);
         }
@@ -195,6 +209,39 @@ final class NewsletterApprovalAdmin
         $url=CampaignAdmin::reviewUrl($fields['campaign'],['message_check'=>$result]+$cursor);
         if (!wp_safe_redirect($url.'#yt-news-message-result',303)) { self::stop(__('Permission denied.','yt-news'),403); }
         exit;
+    }
+
+    private function submitQueue(string $action): never
+    {
+        [$fields,$cursor]=self::receiptPost($action);
+        $queue=$this->approvals->queue();
+        $campaign=$fields['campaign'];
+        $digest=$fields['digest'];
+        $ok=match ($action) {
+            self::INIT_QUEUE=>$queue->initialize($campaign,$digest),
+            self::PREPARE_QUEUE=>$queue->prepare($campaign,$digest),
+            self::CHECK_QUEUE=>$queue->check($campaign,$digest),
+        };
+        if (!$ok) {
+            self::stop(match ($action) {
+                self::INIT_QUEUE=>__('Could not set up the delivery queue. Reopen the mailing and check the site setup.','yt-news'),
+                self::PREPARE_QUEUE=>__('Could not prepare the queue. Reopen the mailing and check the approval and individual emails. Nothing was sent.','yt-news'),
+                self::CHECK_QUEUE=>__('Could not verify the queue. Check the sender, delivery method and saved selection. The last counts may be out of date. Nothing was sent.','yt-news'),
+            },409);
+        }
+        $url=CampaignAdmin::reviewUrl($campaign,$cursor);
+        if (!wp_safe_redirect($url.'#yt-news-delivery-queue',303)) { self::stop(__('Permission denied.','yt-news'),403); }
+        exit;
+    }
+
+    private static function receiptForm(string $action,string $label,array $fields,array $cursor): void
+    {
+        echo '<form id="'.esc_attr(str_replace('_','-',$action)).'" method="post" action="'.esc_url(admin_url('admin-post.php')).'">';
+        foreach (['action'=>$action]+$fields+$cursor as $name=>$value) {
+            echo '<input type="hidden" name="'.esc_attr($name).'" value="'.esc_attr($value).'">';
+        }
+        wp_nonce_field(self::nonce($action,$fields,$cursor),'_wpnonce',false);
+        echo '<button type="submit" class="button'.($action===self::CHECK?'':' button-primary').'">'.esc_html($label).'</button></form>';
     }
 
     private static function checkForm(array $decision,array $view,array $cursor): void
@@ -209,18 +256,50 @@ final class NewsletterApprovalAdmin
                 .'<strong>'.esc_html__('Check complete','yt-news').'</strong>'
                 .'<dl><div><dt>'.esc_html__('Emails checked','yt-news').'</dt><dd>'.$count.'</dd></div>'
                 .'<div><dt>'.esc_html__('Personal unsubscribe links','yt-news').'</dt><dd>'.(2*$count).'</dd></div></dl>'
-                .'<p>'.esc_html__('Both HTML and plain text passed. The private copies were discarded. No email was sent or queued.','yt-news').'</p>';
+                .'<p>'.esc_html__('Both HTML and plain text passed. The private copies were discarded. This check leaves the queue unchanged.','yt-news').'</p>';
         } else {
             echo '><strong>'.esc_html__('Approved. No email was sent or scheduled.','yt-news').'</strong>'
                 .'<p>'.esc_html__('Check one email per reader with two private links to leave the lists used for this newsletter or all newsletters. The preview keeps both links inactive.','yt-news').'</p>';
         }
-        echo '<form id="yt-news-check-messages" method="post" action="'.esc_url(admin_url('admin-post.php')).'">';
-        foreach (['action'=>self::CHECK]+$fields+$cursor as $name=>$value) {
-            echo '<input type="hidden" name="'.esc_attr($name).'" value="'.esc_attr($value).'">';
+        self::receiptForm(self::CHECK,__('Check individual emails','yt-news'),$fields,$cursor);
+        echo '</div>';
+    }
+
+    /** A saved queue stays visible after withdrawals. Reading totals never refreshes them. */
+    private function queuePanel(array $decision,bool $current,array $cursor): void
+    {
+        $queue=$this->approvals->queue();
+        $fields=['campaign'=>$decision['campaign'],'digest'=>$decision['digest']];
+        $setup=$queue->needsSetup();
+        $status=$setup ? null : $queue->status($decision['campaign']);
+        if (!$current && $status===null) { return; }
+        echo '<section id="yt-news-delivery-queue" class="ytn-queue-summary" tabindex="-1" aria-labelledby="yt-news-queue-heading"';
+        if (is_array($status)) {
+            echo ' data-count="'.(int)$status['count'].'" data-held="'.(int)$status['held'].'" data-skipped="'.(int)$status['skipped']
+                .'" data-checked-at="'.esc_attr($status['checked_at']).'"';
         }
-        wp_nonce_field(self::nonce(self::CHECK,$fields,$cursor),'_wpnonce',false);
-        echo '<button type="submit" class="button'.($checked?'':' button-primary').'">'
-            .esc_html__('Check individual emails','yt-news').'</button></form></div>';
+        echo '><h3 id="yt-news-queue-heading">'.esc_html__('Delivery queue','yt-news').'</h3>';
+        if ($status===false) {
+            echo '<p role="alert">'.esc_html__('Queue status unavailable. Ask an administrator to check the site setup.','yt-news').'</p>';
+        } elseif ($setup) {
+            if (Access::can(Access::SETUP)) {
+                echo '<p>'.esc_html__('Set up queue storage once for this site. You can then prepare this mailing without sending it.','yt-news').'</p>';
+                self::receiptForm(self::INIT_QUEUE,__('Set up delivery queue','yt-news'),$fields,$cursor);
+            } else {
+                echo '<p>'.esc_html__('Ask an administrator to set up the delivery queue.','yt-news').'</p>';
+            }
+        } elseif ($status===null) {
+            echo '<p>'.esc_html__('YT News checks every email and saves one entry per reader, even across several lists. All entries stay on hold. Nothing will go out automatically.','yt-news').'</p>';
+            self::receiptForm(self::PREPARE_QUEUE,__('Prepare delivery queue','yt-news'),$fields,$cursor);
+        } else {
+            echo '<p>'.sprintf(esc_html__('Last checked on %s UTC','yt-news'),esc_html($status['checked_at'])).'</p>'
+                .'<dl class="ytn-totals"><div><dt>'.esc_html__('Total','yt-news').'</dt><dd>'.(int)$status['count'].'</dd></div>'
+                .'<div><dt>'.esc_html__('Held','yt-news').'</dt><dd>'.(int)$status['held'].'</dd></div>'
+                .'<div><dt>'.esc_html__('Skipped','yt-news').'</dt><dd>'.(int)$status['skipped'].'</dd></div></dl>'
+                .'<p>'.esc_html__('Check the queue to update these counts. Readers who still qualify stay on hold. Everyone else is skipped. No emails will be sent or scheduled.','yt-news').'</p>';
+            self::receiptForm(self::CHECK_QUEUE,__('Check queue','yt-news'),$fields,$cursor);
+        }
+        echo '</section>';
     }
 
     /** Show the historical decision even if the group has since changed or was retired by an erasure. */
@@ -236,13 +315,14 @@ final class NewsletterApprovalAdmin
                 esc_html($decision['date']),$decision['count'],$decision['revision']).'</p>';
         if ($current) {
             self::checkForm($decision,$view,$cursor);
-            self::overview($view);
         } else {
             echo '<div class="ytn-check-status" role="status"><strong>'
                 .esc_html__('This approval is no longer current. No email was sent or scheduled.','yt-news').'</strong></div>';
             if (is_string($view)) { echo '<p>'.esc_html(self::blocked($view)).'</p>'; }
-            echo '<p>'.esc_html__('The original approval is kept for reference. Review the latest draft and select recipients again to prepare a new mailing.','yt-news').'</p>';
+            echo '<p>'.esc_html__('If you already prepared the queue, choose Check queue to review the remaining permissions. To prepare a new mailing, review the draft and select recipients again.','yt-news').'</p>';
         }
+        $this->queuePanel($decision,$current,$cursor);
+        if ($current) { self::overview($view); }
         echo '</section>';
     }
 }

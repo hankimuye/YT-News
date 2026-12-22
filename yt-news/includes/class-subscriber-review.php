@@ -203,6 +203,34 @@ final class SubscriberReview
         return compact('unchanged','remaining','removed','added','changed','listsChanged');
     }
 
+    /**
+     * The bit positions follow the approved list order. Match the exact mailbox and grant,
+     * so a later permission, another identity or a changed purpose cannot fill a gap.
+     */
+    public function queueMasks(array $plan,array $lists): array
+    {
+        $current=array_column($lists,null,'id');
+        $positions=[];
+        foreach ($plan['lists'] as $index=>$list) {
+            if (($current[$list['id']]??null)===$list) { $positions[$list['id']]=1<<$index; }
+        }
+        $masks=[];
+        foreach ($plan['recipients'] as $index=>$person) {
+            $id=$person['id'];
+            $mask=0;
+            if (isset($this->proofs[$id])) {
+                $now=$this->recipient($id);
+                if (hash_equals($person['address'],$now['address']) && hash_equals($person['folded'],$now['folded'])) {
+                    foreach ($person['origins'] as $origin) {
+                        if (in_array($origin,$now['origins'],true)) { $mask|=$positions[$origin['list']]??0; }
+                    }
+                }
+            }
+            $masks[$index+1]=$mask;
+        }
+        return $masks;
+    }
+
     /** Only consume after compare() has matched every saved address and every grant. */
     public function messageRecipients(): \Generator
     {

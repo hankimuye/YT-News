@@ -77,7 +77,7 @@ def exercise(site, upgrade=None):
               and (FORM in controls(site, first)) == (version != '0.1.0-alpha.82'),
               'The prior installation stored all three mailings and exposes the correct test controls')
         replace_existing(site, upgrade)
-        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.97'
+        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.98'
               and all(raw(site, cid) == row for cid, row in rows.items()),
               'Alpha 96 opens all three existing campaigns without modifying them')
     prepare = site.request('admin', URL + '&draft=' + str(source), early=FIXTURE, after=SCREEN)

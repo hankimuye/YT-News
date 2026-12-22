@@ -58,8 +58,8 @@ def exercise(browser, site, mobile=False, javascript=True):
 
         articles = guide.locator('details.ytn-article')
         total = articles.count()
-        check(total == 39 and len(headings) == 9 and len(set(articles.locator('summary').all_inner_texts())) == total,
-              label + ' offers an administrator 39 distinct questions in nine sections')
+        check(total == 40 and len(headings) == 9 and len(set(articles.locator('summary').all_inner_texts())) == total,
+              label + ' offers an administrator 40 distinct questions in nine sections')
         check(articles.evaluate_all("""items => items.every(item =>
             item.querySelector('summary')?.textContent.trim() && item.querySelector('ol li')?.textContent.trim()
         )"""), label + ' presents questions with ordered instructions')
@@ -73,6 +73,12 @@ def exercise(browser, site, mobile=False, javascript=True):
               label + ' explains the reviewed mail file for the sample, a draft and a saved mailing')
         start = guide.locator('#ytn-guide-prepare-campaign')
         review = guide.locator('#ytn-guide-campaign-audience')
+        queue = guide.locator('#ytn-guide-delivery-queue')
+        check(queue.locator('a').get_attribute('href') == HOME + '-campaigns' and
+              all(term in queue.text_content() for term in
+                  (('Verzendwachtrij instellen', 'Verzendwachtrij voorbereiden', 'Wachtrij controleren', 'overgeslagen')
+                   if mobile else ('Set up delivery queue', 'Prepare delivery queue', 'Check queue', 'skipped'))),
+              label + ' explains the held queue and the effect of unsubscribing from overlapping lists')
         check(('Opgeslagen mailings' if mobile else 'Saved mailings') in headings
               and ('Instellen en ontvangers selecteren' if mobile else 'Set up and select recipients') in start.text_content()
               and start.locator('a').get_attribute('href') == HOME + '-newsletters'

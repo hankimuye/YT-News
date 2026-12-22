@@ -25,7 +25,8 @@ Use trusted plugin archives. Python assertions must be enabled. The isolated PHP
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.97.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.98.zip
+PRIOR97=/absolute/path/to/YT_News_0.1.0-alpha.97.zip
 PRIOR96=/absolute/path/to/YT_News_0.1.0-alpha.96.zip
 PRIOR95=/absolute/path/to/YT_News_0.1.0-alpha.95.zip
 PRIOR94=/absolute/path/to/YT_News_0.1.0-alpha.94.zip
@@ -109,7 +110,21 @@ python3 tests/editor/single-campaign.py "$ZIP" "$SINGLE_PRIOR"
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 95 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.97 first and alpha.96 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.98 first and alpha.97 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+
+## Paused newsletter queue
+
+Run the [queue checks](../../docs/M04-alpha.98-delivery-queue.md) in the disposable environment. Only these test sites should use synthetic proof records, pause a transaction or simulate a damaged table.
+
+```sh
+python3 tests/editor/newsletter-queue.py "$ZIP"
+python3 tests/editor/newsletter-queue.py "$ZIP" "$PRIOR97"
+python3 tests/editor/newsletter-queue.py "$ZIP" --full-overlap
+python3 tests/editor/newsletter-queue-guards.py "$ZIP"
+python3 tests/editor/newsletter-queue-browser.py "$ZIP"
+```
+
+These cover competing WordPress requests, in-place upgrade, one-time setup, stale consent, archived lists, address changes, erasure, lost permissions, atomic publication at capacity and damaged records. The browser test covers the English desktop and Dutch touch workflows. Run the approval tests below to check forced sender and dedicated SMTP changes. No queue action can dispatch email.
 
 ## Individual newsletter emails
 

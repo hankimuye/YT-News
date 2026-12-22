@@ -14,8 +14,8 @@ final class HelpAdmin
     {
         self::$pages = $available;
         $url = plugins_url('assets/', dirname(__DIR__) . '/yt-news.php');
-        wp_enqueue_style('yt-news-help', $url . 'help.css', ['yt-news-tabs'], '0.1.0-alpha.97');
-        wp_enqueue_script('yt-news-help', $url . 'help.js', [], '0.1.0-alpha.97', true);
+        wp_enqueue_style('yt-news-help', $url . 'help.css', ['yt-news-tabs'], '0.1.0-alpha.98');
+        wp_enqueue_script('yt-news-help', $url . 'help.js', [], '0.1.0-alpha.98', true);
     }
 
     private static function destinations(): array
@@ -51,6 +51,9 @@ final class HelpAdmin
             'send-sample', 'mail-problems' => Access::can(Access::TEST)
                 && in_array('administrator', wp_get_current_user()->roles, true),
             'approve-campaign' => Access::can(Access::CONTROL),
+            // Explain setup before installation. Only the receipt actions need a ready database.
+            'delivery-queue' => Access::can(Access::PREPARE) && Access::can(Access::CONTROL)
+                && Access::can(Access::AUDIENCE) && Access::can(Access::CONSENT),
             'run-rehearsal' => Access::can(Access::OPERATE),
             'automatic' => RehearsalWorker::canManage(),
             'request-confirmation' => OptIn::allowed(),

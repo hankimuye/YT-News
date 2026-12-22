@@ -58,7 +58,7 @@ def main():
     if not __debug__ or len(sys.argv)!=2:
         raise SystemExit('python3 tests/editor/large-scope.py CANDIDATE.zip')
     with WorkerSite(plugin=sys.argv[1],theme='59') as site:
-        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.97', 'Install the large audience candidate')
+        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.98', 'Install the large audience candidate')
         cid = seed(site)
         inputs = [g for start in (11,14,17) for g in groups(site,cid,range(start,start+3))]
         lists = [key for group in inputs for key in group['lists']]

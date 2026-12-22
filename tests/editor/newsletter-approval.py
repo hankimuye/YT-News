@@ -321,9 +321,19 @@ def plugin(site,archive):
     check(copies(changed)==[None,[]] and not smtp['captures'](site),
           'Changing a forced From address after approval prevents individual preparation')
 
+    def queue(context,action):
+        return site.request('admin',early=context,after=AUDIENCE+args(data['campaign'],fields['digest'])+r"""
+            $queue=(new \YTNews\NewsletterApprovals($wpdb,$c,$a))->queue();
+            echo json_encode($queue->ACTION(...$args));
+        """.replace('ACTION',action)).json
+    check(queue(early,'initialize') and queue(early,'prepare') and queue(early,'check')
+          and not smtp['captures'](site),
+          'WP Mail SMTP can remain active throughout queue setup, preparation and consent checks')
+    check(not queue(changed,'check') and not smtp['captures'](site),
+          'A changed forced sender blocks a later queue check before any SMTP handoff')
 
-def full_overlap(site):
-    """The first ten 100-person batches each have 3,000 events, spanning several locking reads."""
+
+def overlap_fixture(site):
     bulk=fixture['BULK']
     for original,replacement in [
         ('if ($i!==1 && $i%5!==0) continue;', 'if ($i>1000) continue;'),
@@ -339,6 +349,12 @@ def full_overlap(site):
         update_option(\YTNews\VisitorContact::OPTION,$page,false);
         echo json_encode(\YTNews\VisitorContact::status()==='ready');
     """)
+    return lists,last
+
+
+def full_overlap(site):
+    """The first ten 100-person batches each have 3,000 events, spanning several locking reads."""
+    lists,last=overlap_fixture(site)
     campaigns=[]
     for _ in range(2):
         campaign,_draft=mailing(site)
