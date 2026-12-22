@@ -319,6 +319,52 @@ final class CampaignAudience
         return $review->queueMasks($plan,$lists);
     }
 
+    /**
+     * The queue already holds the receipt, mailing, selection, queue and marker lock.
+     * Only the next bounded set of readers can reach the local message builder.
+     * Acquire every range before the first consistent read of consent evidence.
+     */
+    public function simulateLocked(array $view,array $positions,SuppressionKeys $keys,
+        NewsletterLinks $issuer,float $deadline): ?array
+    {
+        if (!$positions || count($positions)>NewsletterQueue::BATCH_SIZE || hrtime(true)>=$deadline) { return null; }
+        $summary=$view['saved'];
+        $record=$this->stored($summary['id'],true,true);
+        if (!$record || !self::parentMatches($record['plan'],$view['parent'])
+            || self::summary($summary['id'],$record)!==$summary) { return null; }
+        $plan=$record['plan'];
+        $notices=[];
+        $lists=$this->scopes(array_column($plan['lists'],'id'),true,$notices);
+        if ($lists===null) { return null; }
+        $active=array_column($lists,'id');
+        $rows=[];
+        foreach ($positions as $ordinal=>$prior) {
+            $person=$plan['recipients'][$ordinal-1]??null;
+            if (!$person || $prior<1 || hrtime(true)>=$deadline) { return null; }
+            $id=$person['id'];
+            $members=$active ? $this->memberships($active,$id) : [];
+            if ($members===null || count($members)>count($active) || isset($rows[$id])) { return null; }
+            $rows[$id]=$members;
+        }
+        if (!CampaignApprovalLocks::people($this->db,array_keys($rows))
+            || !in_array($keys->status(),['ready','uninitialized'],true)) { return null; }
+
+        $results=[];
+        foreach ($positions as $ordinal=>$prior) {
+            if (hrtime(true)>=$deadline) { return null; }
+            $person=$plan['recipients'][$ordinal-1];
+            $id=$person['id'];
+            $review=new SubscriberReview($this->db,$notices,$plan['campaign'],[$id=>true]);
+            if (!$review->consume($rows[$id],$keys)) { return null; }
+            $single=['lists'=>$plan['lists'],'recipients'=>[$person]];
+            $mask=$prior & $review->queueMasks($single,$lists)[1];
+            if ($mask && !$review->simulateCopy($person,$plan['lists'],$mask,$view['parent']['artifact'],
+                $view['route'],$issuer)) { return null; }
+            $results[$ordinal]=$mask;
+        }
+        return $results;
+    }
+
     private static function campaignKey(string $campaign): string
     {
         return hash_hmac('sha256',"yt-news:fixture-audience:v2\0".$campaign,wp_salt('auth'),true);

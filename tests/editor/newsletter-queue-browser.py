@@ -80,7 +80,10 @@ def exercise(browser, site, mobile):
         panel = receipt.locator(QUEUE)
 
         def control(step):
-            expect(panel.locator('form')).to_have_count(1)
+            expect(panel.locator(f'#yt-news-{step}-newsletter-queue')).to_be_visible()
+            pending = step == 'check' and panel.get_attribute('data-held') == '1'
+            expect(panel.locator('form')).to_have_count(2 if pending else 1)
+            expect(panel.locator('#yt-news-simulate-newsletter-batch')).to_have_count(int(pending))
             button = panel.locator(f'#yt-news-{step}-newsletter-queue').get_by_role(
                 'button', name=BUTTONS[step][int(mobile)], exact=True)
             expect(button).to_be_visible()
@@ -98,8 +101,8 @@ def exercise(browser, site, mobile):
 
         def totals(held):
             expect(panel).to_have_attribute('data-checked-at', utc(site.now))
-            expect(panel.locator('dl dd')).to_have_text(['1', str(held), str(1 - held)])
-            for key, value in {'count': 1, 'held': held, 'skipped': 1 - held}.items():
+            expect(panel.locator('dl dd')).to_have_text(['1', str(held), '0', str(1 - held)])
+            for key, value in {'count': 1, 'held': held, 'simulated': 0, 'skipped': 1 - held}.items():
                 expect(panel).to_have_attribute('data-' + key, str(value))
             control('check')
             assert safe(page.content()) and approval['approvals'](site) == [decision]
@@ -134,7 +137,7 @@ def exercise(browser, site, mobile):
             changed = storage(site)
             page.reload()
             expect(receipt).to_have_attribute('data-current', 'no')
-            expect(panel.locator('dl dd')).to_have_text(['1', '1', '0'])
+            expect(panel.locator('dl dd')).to_have_text(['1', '1', '0', '0'])
             assert storage(site) == changed
             site.now += 60
             submit('check')

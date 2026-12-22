@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and rehearse a mailing.
 
-**0.1.0-alpha.98** adds a [paused delivery queue](docs/M04-alpha.98-delivery-queue.md) to each approved newsletter. You can prepare a mailing, close WordPress and return later to check which readers still qualify. YT News keeps one entry per reader. **Newsletter delivery remains disabled.** Only a separately approved [confirmation](docs/M04-alpha.92-double-opt-in.md) or test email can go out. The [Help tab](docs/M04-alpha.81-help.md) includes English and Dutch instructions.
+**0.1.0-alpha.99** lets you [simulate a batch](docs/M04-alpha.99-batch-simulation.md) of up to 20 readers from a prepared newsletter. Each reader’s original permissions are checked again before the plugin builds and discards the email. You can close the page and continue later. **Newsletter delivery remains disabled.** Only a separately approved [confirmation](docs/M04-alpha.92-double-opt-in.md) or test email can go out. Help is available in English and Dutch.
 
 | Tab | What you can do |
 | --- | --- |
@@ -79,9 +79,18 @@ This check runs only when requested. It saves no personalised files or links, sc
 
 1. Open a currently approved newsletter under **Newsletters → Saved mailings → Open mailing**. The first time, an administrator chooses **Set up delivery queue**. This creates one site-wide table without adding recipients.
 2. Choose **Prepare delivery queue**. This includes the [individual email checks](docs/M04-alpha.97-individual-emails.md). When the checks pass, YT News saves one held entry per approved reader. Repeating the request cannot add a second job for the same reader.
-3. Reopen the mailing and choose **Check queue** to refresh the totals. **Held** counts readers who still qualified at the last check. **Skipped** counts readers who have lost their original permissions or whose address changed. Someone who unsubscribes from one list may still qualify through another list on this mailing. New signups never join it.
+3. Choose **Check queue** whenever you want to review the waiting readers without starting a batch. Anyone who leaves one list may still qualify through another list in the original selection. New subscribers stay outside this queue.
 
-The time above the totals tells you when the check ran. Opening the page leaves the results unchanged. A skipped reader cannot rejoin this mailing. The queue stays paused, even if automatic rehearsals are enabled. See [the queue walkthrough](docs/M04-alpha.98-delivery-queue.md) for examples and limits.
+The [queue walkthrough](docs/M04-alpha.98-delivery-queue.md) covers setup and consent changes. Queues prepared in Alpha 98 can be used as they are.
+
+## Simulate a batch
+
+1. Open **Newsletters → Saved mailings → Open mailing** and look under **Delivery queue**. You need permission to operate delivery in addition to the permissions for newsletter approval.
+2. Choose **Simulate next batch**. This checks up to 20 waiting readers and privately builds both email formats for each reader who still qualifies. It makes no contact with the mail service.
+3. Check the totals. **Held** counts readers waiting for a turn. **Simulated** counts readers whose email passed. **Skipped** counts readers who lost eligibility before their turn. Together these add up to the original total.
+4. Continue until **Held** reaches zero. If you lose your connection, reopen the mailing to see which batches were saved. Refreshing or resubmitting an old form cannot start another batch.
+
+The [simulation](docs/M04-alpha.99-batch-simulation.md) keeps the results of completed entries. It stores no private email copy or unsubscribe link. It never sends a newsletter or creates a send schedule. The automatic rehearsal setting applies only to the separate rehearsal workflow below.
 
 ## From a draft to a rehearsal
 

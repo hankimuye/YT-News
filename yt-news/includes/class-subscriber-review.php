@@ -231,6 +231,22 @@ final class SubscriberReview
         return $masks;
     }
 
+    /** Build both alternatives from the remaining original grants and immediately discard them. */
+    public function simulateCopy(#[\SensitiveParameter] array $person,array $lists,int $mask,
+        EmailArtifact $mail,array $route,NewsletterLinks $issuer): bool
+    {
+        $id=$person['id'];
+        $titles=[];
+        foreach ($lists as $position=>$list) {
+            if (($mask & (1<<$position))===0) { continue; }
+            $key=$list['id'];
+            if (!isset($this->proofs[$id][$key])) { return false; }
+            $titles[$key]=$this->notices[$key]['title'];
+        }
+        if (!$titles || !($links=$issuer($id,$titles))) { return false; }
+        return NewsletterMessage::prepare($mail,$this->people[$id]['email'],$route,$links,$id,$issuer,$titles)!==null;
+    }
+
     /** Only consume after compare() has matched every saved address and every grant. */
     public function messageRecipients(): \Generator
     {

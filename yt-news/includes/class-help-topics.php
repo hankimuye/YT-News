@@ -327,13 +327,15 @@ final class HelpTopics
             'delivery-queue' => [
                 'group' => 'campaigns',
                 'page' => 'yt-news-campaigns',
-                'title' => __('How do I prepare the delivery queue and check for unsubscribes?', 'yt-news'),
+                'title' => __('How do I check for unsubscribes and simulate a batch?', 'yt-news'),
                 'steps' => [
                     __('Open Newsletters → Saved mailings → Open mailing and find the approval. On first use, an administrator chooses Set up delivery queue for this site.', 'yt-news'),
                     __('Choose Prepare delivery queue while the approval is current. This includes the individual email checks. Each reader gets one entry, even if several lists overlap.', 'yt-news'),
-                    __('Held means the reader still qualified at the last check. Delivery is disabled. Preparing the queue never schedules a send, and automatic rehearsals do not process these entries.', 'yt-news'),
-                    __('Choose Check queue to update the counts after someone unsubscribes. Reopening the mailing shows the last check. New subscribers stay outside this queue.', 'yt-news'),
-                    __('For example, a reader on two original lists can leave one and still qualify through the other. If they leave both, the next check counts them as skipped.', 'yt-news'),
+                    __('Held counts the readers waiting for a simulation. Choose Check queue to review their consent without starting a batch. New subscribers stay outside this queue.', 'yt-news'),
+                    __('A reader can leave one list and still qualify through another list in the original selection. If they leave both before their turn, they are skipped.', 'yt-news'),
+                    __('Choose Simulate next batch to process up to 20 waiting readers. YT News checks consent again for each one. No email is sent or scheduled. You need permission to run batches.', 'yt-news'),
+                    __('Simulated counts the emails that passed the simulation. Skipped counts readers who no longer qualified. Both results stay on record. Only readers still on hold can enter the next batch.', 'yt-news'),
+                    __('If you lose your connection, reopen the mailing and check the totals. Continue until Held reaches zero. Automatic rehearsals do not advance this queue.', 'yt-news'),
                 ],
             ],
             'send-campaign' => [

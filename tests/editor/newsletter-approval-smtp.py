@@ -107,6 +107,7 @@ def exercise(site):
     def queue(early,action):
         return site.request('admin',early=early,after=AUDIENCE+args(data['campaign'],fresh['digest'])+r"""
             $queue=(new \YTNews\NewsletterApprovals($wpdb,$c,$a))->queue();
+            if ('ACTION'==='simulate') $args[]=$queue->status($args[0])['revision'];
             echo json_encode($queue->ACTION(...$args));
         """.replace('ACTION',action)).json
     check(queue(EARLY,'initialize') and queue(EARLY,'prepare') and queue(EARLY,'check')
@@ -114,6 +115,8 @@ def exercise(site):
           'A dedicated SMTP newsletter can be held and rechecked without contacting the relay')
     assert run(site,r"""echo json_encode(update_option('fixture_reviewed_delivery',get_option('yt_news_delivery_v1')));""")
     settings(site,secrets.token_hex(12))
+    check(not queue(EARLY,'simulate') and not queue(stale,'simulate') and not (site.work/'attempts').exists(),
+          'A stale dedicated SMTP account blocks a batch without contacting the relay')
     check(not queue(EARLY,'check') and not queue(stale,'check') and not (site.work/'attempts').exists(),
           'A changed SMTP account blocks queue checks even when the previous settings are cached')
     check(messages(EARLY)==[None,0] and messages(stale)==[None,0] and not (site.work/'attempts').exists(),
@@ -121,6 +124,12 @@ def exercise(site):
     check(approval['receipt'](approval['page'](site,data,EARLY).body,False)
           and approval['approvals'](site)==[record] and not (site.work/'attempts').exists(),
           'A later dedicated SMTP login change makes the receipt historical without modifying it')
+
+    # Restore the exact approved encrypted option in the disposable site only.
+    assert run(site,r"""echo json_encode(update_option('yt_news_delivery_v1',get_option('fixture_reviewed_delivery')));""")
+    check(queue(EARLY,'simulate') and not (site.work/'attempts').exists()
+          and approval['approvals'](site)==[record],
+          'The approved dedicated SMTP queue completes its pending simulation without any relay request')
 
 
 if __name__=='__main__':

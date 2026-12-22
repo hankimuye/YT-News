@@ -324,6 +324,7 @@ def plugin(site,archive):
     def queue(context,action):
         return site.request('admin',early=context,after=AUDIENCE+args(data['campaign'],fields['digest'])+r"""
             $queue=(new \YTNews\NewsletterApprovals($wpdb,$c,$a))->queue();
+            if ('ACTION'==='simulate') $args[]=$queue->status($args[0])['revision'];
             echo json_encode($queue->ACTION(...$args));
         """.replace('ACTION',action)).json
     check(queue(early,'initialize') and queue(early,'prepare') and queue(early,'check')
@@ -331,6 +332,9 @@ def plugin(site,archive):
           'WP Mail SMTP can remain active throughout queue setup, preparation and consent checks')
     check(not queue(changed,'check') and not smtp['captures'](site),
           'A changed forced sender blocks a later queue check before any SMTP handoff')
+
+    check(not queue(changed,'simulate') and queue(early,'simulate') and not smtp['captures'](site),
+          'A simulated batch respects WP Mail SMTP sender overrides without starting a transport')
 
 
 def overlap_fixture(site):

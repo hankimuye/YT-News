@@ -1,13 +1,28 @@
 === YT News ===
-Version: 0.1.0-alpha.98
+Version: 0.1.0-alpha.99
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Prepare the delivery queue
+M04 · Simulate a newsletter batch
 For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
 An administrator can approve one requested confirmation email or one
 test email. Newsletter delivery to subscribers remains disabled.
+
+== Simulate a batch ==
+Open a prepared mailing under Newsletters > Saved mailings.
+Choose Simulate next batch to check up to 20 waiting readers. For each
+reader YT News checks current consent and prepares both formats using
+only the remaining original lists. It discards the email straight away.
+
+Held means waiting. Simulated means the individual email passed the
+check. Skipped means the reader no longer qualified before their turn.
+These totals add up to the original queue size. Completed entries stay
+in the history. No newsletter is sent or scheduled.
+
+If the page closes during processing, reopen the mailing and check the
+totals. An interrupted save leaves the previous batch intact. Continue
+with the next available batch until the queue is complete.
 
 == Prepare the delivery queue ==
 Open an approved newsletter under Newsletters > Saved mailings.
@@ -16,7 +31,7 @@ one private database table. Choose Prepare delivery queue to check every
 message and save one held entry per reader. Repeat clicks cannot create
 a second entry for the same reader in this mailing.
 
-Use Check queue to update the counts. Readers who leave one selected
+Use Check queue to review waiting readers. Readers who leave one selected
 list can still qualify through another list they originally confirmed.
 Readers with no remaining permission are skipped. Later signups stay
 outside this mailing. The totals describe the last successful check.

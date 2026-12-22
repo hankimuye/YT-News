@@ -177,6 +177,13 @@ final class NewsletterApprovals
     /** Establish the read view only after all recipient ranges and mutable parents are locked. */
     public function lockInputs(array $view,bool $recheck=false): bool
     {
+        return $this->lockMailing($view)
+            && CampaignApprovalLocks::subscribers($this->db,array_column($view['saved']['lists'],'id'),$recheck);
+    }
+
+    /** The caller must also lock the relevant audience ranges before using a consistent read. */
+    public function lockMailing(array $view): bool
+    {
         $db=$this->db;
         $saved=$view['saved'];
         foreach (['campaigns'=>$saved['campaign'],'audience_snapshots'=>$saved['id']] as $suffix=>$id) {
@@ -189,8 +196,7 @@ final class NewsletterApprovals
         if ($contact!==(string)$view['page'] || $db->last_error!=='') { return false; }
         $post=$db->get_var($db->prepare("SELECT ID FROM %i WHERE ID=%d AND post_type='page'
             AND post_status='publish' AND post_password='' FOR UPDATE",$db->posts,$view['page']));
-        return $post===$contact && $db->last_error==='' &&
-            CampaignApprovalLocks::subscribers($db,array_column($saved['lists'],'id'),$recheck);
+        return $post===$contact && $db->last_error==='';
     }
 
     public function approve(string $campaign,string $selection,string $request,string $digest,bool $ack): bool

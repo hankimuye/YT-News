@@ -69,8 +69,12 @@ final class CampaignApprovalLocks
     {
         $members = self::memberships($db, $ids, $recheck);
         if ($members===null || (!$members && !$recheck)) { return false; }
-        $people = array_keys($members);
-        unset($members);
+        return self::people($db,array_keys($members));
+    }
+
+    /** Lock every consent range for the selected people, including off-list holds. */
+    public static function people($db,array $people): bool
+    {
         sort($people, SORT_STRING);
         $prefix = $db->prefix . 'yt_news_';
         $read = self::reader($db);
