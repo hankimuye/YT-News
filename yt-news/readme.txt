@@ -1,18 +1,31 @@
 === YT News ===
-Version: 0.1.0-alpha.103
+Version: 0.1.0-alpha.104
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Automatic newsletter simulation
+M04 · Delivery readiness
 For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
 An administrator can approve one requested confirmation email or one
 test email. Newsletter delivery to subscribers remains disabled.
 
-== Upgrade from Alpha 102 ==
-Install the ZIP over the existing plugin. No database update or new
-setting is required. Saved approvals and partial queues stay in place,
-including interrupted attempts. You can leave WP Mail SMTP active.
+== Upgrade from Alpha 103 ==
+Install the ZIP over the existing plugin. Keep your mail plugin active.
+No table migration is needed. Existing approvals, queues, attempts,
+sending limits and automatic simulation schedules stay in place.
+
+== Check delivery readiness ==
+Open Newsletters > Saved mailings > Open mailing. After approval, choose
+Check delivery readiness. You need permission to run batches. The report
+covers approval, consent, content and sender, both email formats and
+unsubscribe links, simulation results, automatic runs and sending limits.
+
+A pass requires a complete simulation for the current approved audience
+and an available sending slot. A full allowance means you must wait.
+The report uses no slots and sends no mail. Corrections and withdrawals
+can change the outcome. The check link works in your session for ten
+minutes and runs the checks again when opened. Use a separate test email
+to check actual inbox delivery. See Help for instructions.
 
 == Automatic simulation ==
 Open Newsletters > Saved mailings > Open mailing. In a prepared queue,

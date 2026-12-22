@@ -77,6 +77,15 @@ def complete(site, data, original):
             and approval['approvals'](site) == original[1] and worker['usage'](site)['hour'] == original[2]['hour'] + 1)
 
 
+def readiness(site, data, expected):
+    h = run_path(str(HERE / 'newsletter-readiness.py'))
+    original = h['state'](site)
+    fields = h['screen'](site, data).forms[h['FORM']]
+    location = h['request'](site, data, fields)
+    report = h['screen'](site, data, location)
+    return h['result'](report, expected, delivery='pass' if expected == 'passed' else 'changed') and original == h['state'](site)
+
+
 def plugin(site, archive):
     data = approval['setup'](site)
     site.now = None
@@ -89,9 +98,11 @@ def plugin(site, archive):
     assert site.route != reviewed
     check(blocked(site, data, token, original),
           'A different WP Mail SMTP forced sender at Cron time pauses the queue without consuming an attempt')
+    check(readiness(site, data, 'attention'), 'Readiness flags the changed WP Mail SMTP sender without a mail handoff')
     site.route = reviewed
     check(complete(site, data, original),
           'With the reviewed WP Mail SMTP sender restored, anonymous Cron simulates one reader without handing off mail')
+    check(readiness(site, data, 'passed'), 'The restored WP Mail SMTP sender passes the complete local check')
 
 
 def relay(site):
@@ -114,6 +125,7 @@ def relay(site):
     dedicated['settings'](site, dedicated['NEW_PASSWORD'])
     check(blocked(site, data, token, original),
           'Changing the dedicated SMTP password before Cron pauses the queue without using the relay or an attempt')
+    check(readiness(site, data, 'attention'), 'Readiness flags a changed SMTP login without contacting the relay')
     assert run(site, r"""echo json_encode(update_option('yt_news_delivery_v1',get_option('fixture_delivery')));""")
     token = worker['start'](site, data)
     denied = trial['DENY'].replace('CAP', 'yt_news_manage_transport_secrets')
@@ -121,6 +133,7 @@ def relay(site):
           'Anonymous Cron pauses when the authorizing operator loses permission to manage the dedicated SMTP login')
     check(complete(site, data, original),
           'With the reviewed dedicated SMTP profile and operator restored, Cron finishes without DNS, sockets or mail')
+    check(readiness(site, data, 'passed'), 'The reviewed dedicated SMTP route passes without a socket or mail handoff')
 
 
 if __name__ == '__main__':

@@ -29,6 +29,29 @@ def progress(site, data, token):
     return reply.json
 
 
+def inspect(site, data, full):
+    php = AUDIENCE + simulation['messages']['SERVICE'] + args(data['campaign']) + r"""
+        $receipt=$service->history($args[0]);
+        $start=hrtime(true);
+        $result=\YTNews\NewsletterReadiness::inspect($service,$receipt);
+        echo json_encode([$result,round((hrtime(true)-$start)/1e6),memory_get_peak_usage(true)]);
+    """
+    reply = site.request('admin', early=worker['CORE'], after=php)
+    assert reply.status == 200 and not reply.location and not reply.stderr
+    assert (site.work/'approval-trial.json').read_text() == '[]'
+    report, elapsed, peak = reply.json
+    counts = report['counts']
+    print('Readiness check [ms, peak PHP bytes]', [elapsed, peak])
+    assert report['passed'] == (not full) and len(report['checks']) == 7, report
+    assert all(value == ('wait' if full and key == 'limits' else 'pass')
+               for key, value in report['checks'].items()), report
+    assert counts['approved'] == counts['messages'] == counts['simulated'] == 1000
+    assert counts['links'] == 2000 and counts['permissions'] == 10000
+    assert counts['wait'] == (660 if full else 0) and counts['available'] == (0 if full else 20)
+    assert not any(word in json.dumps(report) for word in ('@', 'yt_news_unsubscribe', '<html', data['campaign']))
+    return True
+
+
 def exercise(site):
     lists, _ = approval['overlap_fixture'](site)
     campaign, _ = approval['mailing'](site)
@@ -66,8 +89,12 @@ def exercise(site):
     check(worker['view'](site, data)['state'] == 'idle' and not worker['events'](site)
           and cron_hooks(site) == hooks and decisions == approval['approvals'](site),
           'Reaching 1,000 attempts finishes the approved queue and removes its recurring event without mail')
+    check(inspect(site, data, True) and worker['rows'](site, data) == final and worker['usage'](site) == budget,
+          'A full queue checks 1,000 messages and 2,000 private links but reports the 660-second allowance wait')
     # Replay after the hour has cleared so throttling cannot mask a second attempt.
     site.now += 3600
+    check(inspect(site, data, False) and worker['rows'](site, data) == final and not worker['usage'](site)['hour'],
+          'All seven checks pass after the hour clears without recording any new attempt or message')
     worker['tick'](site, token, fire=False)
     check(worker['rows'](site, data) == final and not worker['usage'](site)['hour']
           and not worker['events'](site) and cron_hooks(site) == hooks and decisions == approval['approvals'](site),

@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and rehearse a mailing.
 
-**0.1.0-alpha.103** adds [automatic newsletter simulation](docs/M04-alpha.103-automatic-simulation.md). Install over Alpha 102 to keep your approvals, queue, attempt history and current sending limits. Choose when to start each simulation. **Newsletter delivery remains disabled.** Only a separately approved [confirmation](docs/M04-alpha.92-double-opt-in.md) or test email can go out. Help is available in English and Dutch.
+**0.1.0-alpha.104** adds a [delivery readiness report](docs/M04-alpha.104-delivery-readiness.md) to each approved mailing. Install over Alpha 103 to keep approvals, queue results, sending limits and active simulations. **Newsletter delivery remains disabled.** Only a separately approved [confirmation](docs/M04-alpha.92-double-opt-in.md) or test email can go out. Help is available in English and Dutch.
 
 | Tab | What you can do |
 | --- | --- |
@@ -92,7 +92,7 @@ The [queue walkthrough](docs/M04-alpha.98-delivery-queue.md) covers setup and co
 
 ## Simulate a batch manually
 
-YT News allows 20 attempts in the previous 60 seconds and 1,000 in the previous hour by default. All saved mailings share this allowance with one-time test emails and subscription confirmations. If one test used a slot ten seconds ago, the next simulation can process up to 19 eligible readers until that slot opens again. The upgrade preserves usage recorded by Alpha 102.
+YT News allows 20 attempts in the previous 60 seconds and 1,000 in the previous hour by default. All saved mailings share this allowance with one-time test emails and subscription confirmations. If one test used a slot ten seconds ago, the next simulation can process up to 19 eligible readers until that slot opens again. The upgrade preserves usage recorded since Alpha 102.
 
 1. Open **Newsletters → Saved mailings → Open mailing** and look under **Delivery queue**. You need permission to operate delivery in addition to the permissions for newsletter approval.
 2. Choose **Simulate next batch**. This checks up to 20 waiting readers and privately builds both email formats for each reader who still qualifies. It makes no contact with the mail service.
@@ -100,7 +100,16 @@ YT News allows 20 attempts in the previous 60 seconds and 1,000 in the previous 
 4. If the connection drops, reopen the mailing. Wait for any active batch to finish and check the totals again. **Uncertain** means the attempt was saved and its result is missing. **Close without retry** permanently moves these readers to **Closed** for this mailing. It leaves all other readers alone.
 5. If the site limit has been reached, wait until the time shown and choose **Refresh availability**. Refreshing leaves the queue unchanged. Choose **Simulate next batch** again for the remaining readers. You are finished when **Queue complete** appears. Reusing an old form cannot start another group.
 
-The [attempt history](docs/M04-alpha.100-attempt-recovery.md) stores no email copy, address or unsubscribe link. Manual simulation schedules no work. Queues prepared in Alphas 98 through 102 need no migration. Earlier results stay in the totals. The automatic rehearsal setting applies only to the separate rehearsal workflow below.
+The [attempt history](docs/M04-alpha.100-attempt-recovery.md) stores no email copy, address or unsubscribe link. Manual simulation schedules no work. Queues prepared in Alphas 98 through 103 need no migration. Earlier results stay in the totals. The automatic rehearsal setting applies only to the separate rehearsal workflow below.
+
+## Check delivery readiness
+
+1. Open **Newsletters → Saved mailings → Open mailing**. Choose **Check delivery readiness** on an approved newsletter. You need permission to run batches.
+2. Read the seven checks. They cover the approval, current consent, content and sender, both email formats and private links, simulation history, automatic activity and available sending slots. You can run this check before finishing the simulation to see what remains.
+3. Follow the instructions beside any issue. If the simulation just used the last available slot, wait until the time shown. Leave completed readers alone. Run the check again.
+4. **Local checks passed** means all seven checks passed at that moment. No email is sent, no slots are used and no permission to send is granted. Use a [separate test email](#test-a-saved-mailing) to check inbox delivery.
+
+Opening the report link again within ten minutes checks the current state. Once the link expires, reopen the mailing and choose **Check delivery readiness**. See [how to read each result](docs/M04-alpha.104-delivery-readiness.md#how-to-read-the-report).
 
 ## From a draft to a rehearsal
 

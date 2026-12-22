@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.103\n"
+"Project-Id-Version: YT News 0.1.0-alpha.104\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-22 00:00+0000\n"
@@ -32,16 +32,17 @@ msgstr ""
 #: includes/class-delivery-test.php:253
 #: includes/class-diagnostics-admin.php:126
 #: includes/class-expiry-maintenance.php:58 includes/class-foundation.php:205
-#: includes/class-help-admin.php:73 includes/class-local-consent-admin.php:24
+#: includes/class-help-admin.php:75 includes/class-local-consent-admin.php:24
 #: includes/class-local-consent-admin.php:111
 #: includes/class-local-consent-admin.php:136
 #: includes/class-local-consent-admin.php:141
 #: includes/class-marker-review.php:138
-#: includes/class-newsletter-approval-admin.php:65
-#: includes/class-newsletter-approval-admin.php:82
-#: includes/class-newsletter-approval-admin.php:212
-#: includes/class-newsletter-approval-admin.php:226
-#: includes/class-newsletter-approval-admin.php:260
+#: includes/class-newsletter-approval-admin.php:67
+#: includes/class-newsletter-approval-admin.php:84
+#: includes/class-newsletter-approval-admin.php:214
+#: includes/class-newsletter-approval-admin.php:231
+#: includes/class-newsletter-approval-admin.php:264
+#: includes/class-newsletter-approval-admin.php:298
 #: includes/class-newsletter-drafts.php:75 includes/class-privacy-admin.php:21
 #: includes/class-privacy-admin.php:24 includes/class-privacy-admin.php:32
 #: includes/class-privacy-admin.php:40 includes/class-privacy-admin.php:133
@@ -258,7 +259,7 @@ msgstr "Onbekende actie"
 
 #: includes/class-activity-admin.php:90 includes/class-activity-admin.php:158
 #: includes/class-activity-admin.php:174 includes/class-admin-tabs.php:81
-#: includes/class-help-admin.php:31 includes/class-help-admin.php:83
+#: includes/class-help-admin.php:31 includes/class-help-admin.php:85
 msgid "Reports"
 msgstr "Rapporten"
 
@@ -314,14 +315,14 @@ msgstr "In de wachtrij"
 
 #: includes/class-activity-admin.php:102
 #: includes/class-local-consent-admin.php:83
-#: includes/class-newsletter-approval-admin.php:441
+#: includes/class-newsletter-approval-admin.php:479
 #: includes/class-rehearsal-admin.php:401
 msgid "Simulated"
 msgstr "Gesimuleerd"
 
 #: includes/class-activity-admin.php:102
 #: includes/class-local-consent-admin.php:84
-#: includes/class-newsletter-approval-admin.php:442
+#: includes/class-newsletter-approval-admin.php:480
 msgid "Skipped"
 msgstr "Overgeslagen"
 
@@ -462,13 +463,13 @@ msgid "Latest 50 test records by issue or confirmation time."
 msgstr "De laatste 50 tests, gesorteerd op het tijdstip van uitgifte of bevestiging."
 
 #: includes/class-admin-tabs.php:78 includes/class-help-admin.php:25
-#: includes/class-help-admin.php:78 includes/class-newsletter-admin.php:14
+#: includes/class-help-admin.php:80 includes/class-newsletter-admin.php:14
 #: includes/class-newsletter-admin.php:65
 msgid "Newsletters"
 msgstr "Nieuwsbrieven"
 
 #: includes/class-admin-tabs.php:79 includes/class-help-admin.php:28
-#: includes/class-help-admin.php:81 includes/class-subscriber-admin.php:34
+#: includes/class-help-admin.php:83 includes/class-subscriber-admin.php:34
 #: includes/class-subscriber-admin.php:157
 msgid "Subscribers"
 msgstr "Abonnees"
@@ -476,22 +477,22 @@ msgstr "Abonnees"
 #: includes/class-admin-tabs.php:80
 #: includes/class-campaign-audience-admin.php:153
 #: includes/class-diagnostics-admin.php:91 includes/class-help-admin.php:27
-#: includes/class-help-admin.php:80 includes/class-subscriber-admin.php:297
+#: includes/class-help-admin.php:82 includes/class-subscriber-admin.php:297
 msgid "Mailing lists"
 msgstr "Mailinglijsten"
 
-#: includes/class-admin-tabs.php:82 includes/class-help-admin.php:84
+#: includes/class-admin-tabs.php:82 includes/class-help-admin.php:86
 #: includes/class-visitor-contact.php:51 includes/class-visitor-contact.php:82
 msgid "Settings"
 msgstr "Instellingen"
 
 #: includes/class-admin-tabs.php:83 includes/class-admin.php:31
-#: includes/class-help-admin.php:85
+#: includes/class-help-admin.php:87
 msgid "Tools"
 msgstr "Gereedschap"
 
 #: includes/class-admin-tabs.php:84 includes/class-admin.php:32
-#: includes/class-help-admin.php:104
+#: includes/class-help-admin.php:106
 msgid "Help"
 msgstr "Help"
 
@@ -502,7 +503,7 @@ msgstr "Concepten"
 #: includes/class-admin-tabs.php:88 includes/class-admin.php:189
 #: includes/class-campaign-admin.php:43 includes/class-campaign-admin.php:238
 #: includes/class-campaign-admin.php:394 includes/class-help-admin.php:26
-#: includes/class-help-admin.php:82 includes/class-rehearsal-reports.php:98
+#: includes/class-help-admin.php:84 includes/class-rehearsal-reports.php:98
 msgid "Saved mailings"
 msgstr "Opgeslagen mailings"
 
@@ -712,7 +713,7 @@ msgid "Active mailing lists"
 msgstr "Actieve mailinglijsten"
 
 #: includes/class-admin.php:193 includes/class-delivery-settings.php:390
-#: includes/class-delivery-test.php:62 includes/class-help-admin.php:79
+#: includes/class-delivery-test.php:62 includes/class-help-admin.php:81
 #: includes/class-visitor-contact.php:58
 msgid "Email delivery"
 msgstr "E-mailverzending"
@@ -1052,7 +1053,7 @@ msgid "This selection was not approved. Open the reviewed selection above to man
 msgstr "Deze selectie is niet goedgekeurd. Open de gecontroleerde selectie hierboven om de proefverzending te beheren."
 
 #: includes/class-campaign-admin.php:344 includes/class-campaign-admin.php:373
-#: includes/class-newsletter-approval-admin.php:133
+#: includes/class-newsletter-approval-admin.php:135
 #: includes/class-opt-in-admin.php:194 includes/class-wordpress-trial.php:436
 msgid "Delivery method"
 msgstr "Verzendmethode"
@@ -1122,25 +1123,25 @@ msgid "View saved email"
 msgstr "Opgeslagen e-mail bekijken"
 
 #: includes/class-campaign-admin.php:422
-#: includes/class-newsletter-approval-admin.php:130
+#: includes/class-newsletter-approval-admin.php:132
 #: includes/class-newsletter-preview.php:205
 msgid "From"
 msgstr "Van"
 
 #: includes/class-campaign-admin.php:426
-#: includes/class-newsletter-approval-admin.php:146
+#: includes/class-newsletter-approval-admin.php:148
 msgid "Saved previews show image descriptions because the original files can change."
 msgstr "In opgeslagen voorbeelden zie je afbeeldingsbeschrijvingen omdat de oorspronkelijke bestanden kunnen veranderen."
 
 #: includes/class-campaign-admin.php:427
-#: includes/class-newsletter-approval-admin.php:147
+#: includes/class-newsletter-approval-admin.php:149
 #: includes/class-newsletter-preview.php:225
 #: includes/class-wordpress-trial.php:389
 msgid "HTML email preview"
 msgstr "Voorbeeld van de HTML-mail"
 
 #: includes/class-campaign-admin.php:429
-#: includes/class-newsletter-approval-admin.php:149
+#: includes/class-newsletter-approval-admin.php:151
 #: includes/class-newsletter-preview.php:220
 #: includes/class-wordpress-trial.php:379
 msgid "Plain text"
@@ -1422,7 +1423,7 @@ msgstr "Nieuwe abonnees blijven buiten deze selectie. Bekijk de huidige abonnees
 
 #: includes/class-campaign-audience-admin.php:236
 #: includes/class-newsletter-admin.php:97
-#: includes/class-newsletter-approval-admin.php:157
+#: includes/class-newsletter-approval-admin.php:159
 msgid "Final review"
 msgstr "Eindcontrole"
 
@@ -1452,7 +1453,7 @@ msgid "Only confirmed subscribers count. This review sends nothing. Refresh to c
 msgstr "Alleen bevestigde abonnementen tellen mee. Er wordt niets verstuurd. Vernieuw de pagina voor de actuele stand."
 
 #: includes/class-campaign-audience-admin.php:269
-#: includes/class-newsletter-approval-admin.php:141
+#: includes/class-newsletter-approval-admin.php:143
 msgid "Eligible subscribers"
 msgstr "Abonnees die in aanmerking komen"
 
@@ -2264,6 +2265,7 @@ msgstr "Records"
 
 #: includes/class-diagnostics-admin.php:109
 #: includes/class-diagnostics-admin.php:128
+#: includes/class-newsletter-readiness-admin.php:46
 #: includes/class-privacy-admin.php:290
 msgid "Not checked"
 msgstr "Niet gecontroleerd"
@@ -2439,7 +2441,7 @@ msgid "Failed"
 msgstr "Mislukt"
 
 #: includes/class-email-test-reports.php:62
-#: includes/class-newsletter-approval-admin.php:444
+#: includes/class-newsletter-approval-admin.php:482
 #: includes/class-rehearsal-admin.php:405
 #: includes/class-rehearsal-admin.php:409
 msgid "Uncertain"
@@ -2719,45 +2721,45 @@ msgstr "Ongeldige actie of geen toestemming."
 msgid "List could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
-#: includes/class-help-admin.php:77
+#: includes/class-help-admin.php:79
 msgid "Getting started"
 msgstr "Aan de slag"
 
-#: includes/class-help-admin.php:105
+#: includes/class-help-admin.php:107
 msgid "Choose a question for step-by-step instructions. One-time tests never send to a mailing list."
 msgstr "Kies een vraag voor uitleg in stappen. Een eenmalige testmail gaat nooit naar een mailinglijst."
 
-#: includes/class-help-admin.php:107
+#: includes/class-help-admin.php:109
 msgid "Help topics"
 msgstr "Helponderwerpen"
 
-#: includes/class-help-admin.php:122
+#: includes/class-help-admin.php:124
 #, php-format
 msgid "Open %s"
 msgstr "%s openen"
 
-#: includes/class-help-admin.php:125
+#: includes/class-help-admin.php:127
 msgid "Back to topics"
 msgstr "Terug naar de onderwerpen"
 
-#: includes/class-help-admin.php:133 includes/class-help-admin.php:136
+#: includes/class-help-admin.php:135 includes/class-help-admin.php:138
 msgid "Search help"
 msgstr "Zoeken in de help"
 
-#: includes/class-help-admin.php:137
+#: includes/class-help-admin.php:139
 msgid "Clear search"
 msgstr "Zoekopdracht wissen"
 
-#: includes/class-help-admin.php:139
+#: includes/class-help-admin.php:141
 msgid "One matching question"
 msgstr "Eén vraag gevonden"
 
-#: includes/class-help-admin.php:141
+#: includes/class-help-admin.php:143
 #, php-format
 msgid "%d matching questions"
 msgstr "%d vragen gevonden"
 
-#: includes/class-help-admin.php:142
+#: includes/class-help-admin.php:144
 msgid "No questions found. Try fewer words or clear the search to browse all topics."
 msgstr "Geen vragen gevonden. Gebruik minder woorden of wis de zoekopdracht om alle onderwerpen te bekijken."
 
@@ -2934,7 +2936,7 @@ msgid "Choose Review test email. Check the recipient, revision and sender. Switc
 msgstr "Kies Testmail controleren. Controleer de ontvanger, de revisie en de afzender. Wissel tussen HTML en Platte tekst om de opmaak en de voettekst te bekijken. Links werken hier niet en bij afbeeldingen zie je de beschrijving."
 
 #: includes/class-help-topics.php:109 includes/class-help-topics.php:141
-#: includes/class-help-topics.php:358
+#: includes/class-help-topics.php:370
 msgid "To open the reviewed copy in your mail app, choose Download test email (.eml). Keep the file private. You can cancel after downloading without sending anything."
 msgstr "Kies Testmail downloaden (.eml) om de gecontroleerde versie in je mailapp te openen. Bewaar het bestand privé. Na het downloaden kun je annuleren zonder iets te versturen."
 
@@ -3423,214 +3425,238 @@ msgid "The simulation ends when the queue is complete. The separate Automatic re
 msgstr "De simulatie stopt zodra de wachtrij is afgewerkt. De afzonderlijke instelling Automatische proefverzendingen geldt alleen voor proefverzendingen met testadressen."
 
 #: includes/class-help-topics.php:353
+msgid "How do I check delivery readiness?"
+msgstr "Hoe controleer ik of een nieuwsbrief klaar is voor verzending?"
+
+#: includes/class-help-topics.php:355
+msgid "Open Newsletters → Saved mailings → Open mailing. After approval, choose Check delivery readiness. You need permission to run batches."
+msgstr "Ga naar Nieuwsbrieven → Opgeslagen mailings → Mailing openen. Kies na goedkeuring voor Verzendgereedheid controleren. Je hebt hiervoor toestemming nodig om batches uit te voeren."
+
+#: includes/class-help-topics.php:356
+msgid "YT News checks the approval, current consent, sender and content. It rebuilds both email formats and checks two unsubscribe links per reader. It discards the copies without sending anything."
+msgstr "YT News controleert de goedkeuring, de actuele toestemming, de afzender en de inhoud. Het maakt beide e-mailversies opnieuw en controleert twee afmeldlinks per lezer. Daarna worden de kopieën verwijderd zonder iets te versturen."
+
+#: includes/class-help-topics.php:357
+msgid "Finish the simulation for every approved reader. If someone withdrew or an attempt was closed without a result, review the audience and prepare a new mailing. Never add someone back just to pass a check."
+msgstr "Rond de simulatie af voor alle goedgekeurde lezers. Heeft iemand zich afgemeld of is een poging zonder resultaat afgesloten? Controleer dan de ontvangers en bereid een nieuwe mailing voor. Voeg nooit iemand opnieuw toe om de controle te laten slagen."
+
+#: includes/class-help-topics.php:358
+msgid "Wait for automatic simulation to stop and for a sending slot to be available. Run the check again after any change. Opening a valid result link repeats the checks for up to ten minutes."
+msgstr "Wacht tot de automatische simulatie is gestopt en er ruimte is binnen de verzendlimiet. Controleer alles opnieuw na een wijziging. Als je de resultaatlink binnen tien minuten opent, worden de controles opnieuw uitgevoerd."
+
+#: includes/class-help-topics.php:359
+msgid "A pass records no delivery and grants no permission to send. Live newsletters remain disabled. Use a separate test email to check the sender, reply address and inbox."
+msgstr "Een geslaagde controle registreert geen aflevering en geeft geen toestemming om te verzenden. Het versturen van nieuwsbrieven blijft uitgeschakeld. Controleer de afzender, het antwoordadres en de ontvangst met een aparte testmail."
+
+#: includes/class-help-topics.php:365
 msgid "How do I send myself a test of a saved mailing?"
 msgstr "Hoe stuur ik mezelf een testmail van een opgeslagen mailing?"
 
-#: includes/class-help-topics.php:355
+#: includes/class-help-topics.php:367
 msgid "Open Newsletters → Saved mailings and choose Open mailing. Expand Send a test of this mailing. You can do this before choosing any lists."
 msgstr "Open Nieuwsbrieven → Opgeslagen mailings en kies Mailing openen. Klap Testmail van deze mailing versturen uit. Je kunt dit al doen voordat je lijsten kiest."
 
-#: includes/class-help-topics.php:356
+#: includes/class-help-topics.php:368
 msgid "Check the subject and delivery method. The test uses the saved copy, even if the draft or site default has changed."
 msgstr "Controleer het onderwerp en de verzendmethode. De test gebruikt de opgeslagen kopie, ook als het concept of de standaardverzendmethode is gewijzigd."
 
-#: includes/class-help-topics.php:357
+#: includes/class-help-topics.php:369
 msgid "Enter one address you control and choose Review test email. Check the sender, recipient and both versions of the saved message under HTML and Plain text."
 msgstr "Vul een eigen adres in en kies Testmail controleren. Controleer de afzender, de ontvanger en beide versies van het opgeslagen bericht onder HTML en Platte tekst."
 
-#: includes/class-help-topics.php:359
+#: includes/class-help-topics.php:371
 msgid "To send, tick the approval box and choose Send one test email. The selected recipients and rehearsal queue stay unchanged."
 msgstr "Vink het vakje aan en kies Eén testmail verzenden om de mail te versturen. De geselecteerde ontvangers en de wachtrij voor de proefverzending blijven ongewijzigd."
 
-#: includes/class-help-topics.php:365
+#: includes/class-help-topics.php:377
 msgid "How do I open a saved mailing in my mail app?"
 msgstr "Hoe open ik een opgeslagen mailing in mijn mailprogramma?"
 
-#: includes/class-help-topics.php:367
+#: includes/class-help-topics.php:379
 msgid "Go to Newsletters → Saved mailings, choose Open mailing and expand Download preview (.eml)."
 msgstr "Ga naar Nieuwsbrieven → Opgeslagen mailings, kies Mailing openen en klap Voorbeeld downloaden (.eml) uit."
 
-#: includes/class-help-topics.php:368
+#: includes/class-help-topics.php:380
 msgid "Keep the fictional test recipient. Choose Download test email (.eml) and open the file privately. This download sends nothing."
 msgstr "Laat de fictieve testontvanger staan. Kies Testmail downloaden (.eml) en open het bestand alleen voor jezelf. Bij deze download gaat er geen e-mail uit."
 
-#: includes/class-help-topics.php:369
+#: includes/class-help-topics.php:381
 msgid "The file contains the saved copy. Later edits to the draft only appear if you select recipients again from the updated newsletter."
 msgstr "Het bestand bevat de opgeslagen kopie. Latere wijzigingen in het concept zie je pas als je vanuit de bijgewerkte nieuwsbrief opnieuw ontvangers selecteert."
 
-#: includes/class-help-topics.php:375
+#: includes/class-help-topics.php:387
 msgid "How do I approve a rehearsal and choose a time?"
 msgstr "Hoe keur ik een proefverzending goed en kies ik een tijdstip?"
 
-#: includes/class-help-topics.php:377
+#: includes/class-help-topics.php:389
 msgid "Start with at least one eligible test recipient. A rehearsal simulates delivery without sending email to anyone."
 msgstr "Zorg dat er minstens één testontvanger in aanmerking komt. Een proefverzending simuleert de bezorging. Niemand krijgt een e-mail."
 
-#: includes/class-help-topics.php:378
+#: includes/class-help-topics.php:390
 msgid "On first use, an administrator chooses Set up and review rehearsal. The review opens with the time set to At approval. Choose Change rehearsal time to pick a later time."
 msgstr "De eerste keer kiest een beheerder Instellen en proefverzending beoordelen. Bij de controle staat het tijdstip op Bij goedkeuring. Kies Testtijdstip wijzigen om een later tijdstip te kiezen."
 
-#: includes/class-help-topics.php:379
+#: includes/class-help-topics.php:391
 msgid "When the time field appears, leave it blank to use the time of approval or enter a future time in the site’s time zone. Choose Review rehearsal."
 msgstr "Laat het tijdveld leeg om het tijdstip van goedkeuring te gebruiken of vul een later tijdstip in de tijdzone van de site in. Kies Proefverzending beoordelen."
 
-#: includes/class-help-topics.php:380
+#: includes/class-help-topics.php:392
 msgid "Check the message, sender, recipients, delivery method, time and any warnings. Tick the confirmation box and choose Approve rehearsal. Queuing is a separate step."
 msgstr "Controleer het bericht, de afzender, de ontvangers, de verzendmethode, het tijdstip en eventuele waarschuwingen. Vink de bevestiging aan en kies Proefverzending goedkeuren. Daarna zet je de proefverzending apart in de wachtrij."
 
-#: includes/class-help-topics.php:386
+#: includes/class-help-topics.php:398
 msgid "How do I run, pause or stop a rehearsal?"
 msgstr "Hoe start, pauzeer of stop ik een proefverzending?"
 
-#: includes/class-help-topics.php:388
+#: includes/class-help-topics.php:400
 msgid "Open the approved mailing. On first use, an administrator chooses Set up and queue rehearsal. Once the queue is set up, choose Queue rehearsal."
 msgstr "Open de goedgekeurde mailing. De eerste keer kiest een beheerder Instellen en in de wachtrij zetten. Is de wachtrij al ingesteld? Kies dan Proefverzending in de wachtrij zetten."
 
-#: includes/class-help-topics.php:389
+#: includes/class-help-topics.php:401
 msgid "To resume an earlier rehearsal, open Newsletters → Saved mailings → Open mailing and check the queue. When the approved time arrives, choose Simulate next batch and check how many recipients remain."
 msgstr "Open een eerdere proefverzending via Nieuwsbrieven → Opgeslagen mailings → Mailing openen en bekijk de wachtrij. Kies vanaf het goedgekeurde tijdstip Volgende batch simuleren en kijk hoeveel ontvangers nog wachten."
 
-#: includes/class-help-topics.php:390
+#: includes/class-help-topics.php:402
 msgid "Rehearsals are manual by default. Turning on automatic rehearsals covers all queued rehearsals on this site. Each newsletter simulation has its own controls."
 msgstr "Standaard start je proefverzendingen handmatig. Automatische proefverzendingen gelden voor alle proefverzendingen in de wachtrij van deze site. Elke nieuwsbriefsimulatie heeft eigen knoppen."
 
-#: includes/class-help-topics.php:391
+#: includes/class-help-topics.php:403
 msgid "Pause rehearsal preserves pending work. Review it before choosing Resume rehearsal. Stop rehearsal permanently cancels the remaining work."
 msgstr "Met Proefverzending pauzeren bewaar je de resterende taken. Controleer ze voordat je Proefverzending hervatten kiest. Met Proefverzending stoppen annuleer je de resterende taken definitief."
 
-#: includes/class-help-topics.php:397
+#: includes/class-help-topics.php:409
 msgid "How do I run rehearsals automatically?"
 msgstr "Hoe laat ik proefverzendingen automatisch verwerken?"
 
-#: includes/class-help-topics.php:399
+#: includes/class-help-topics.php:411
 msgid "After setting up the queue, open a saved mailing and find Automatic rehearsals across this site. Check all queued mailings and test confirmations first. This setting also applies to future queues."
 msgstr "Open na het instellen van de wachtrij een opgeslagen mailing en ga naar Automatische verwerking van proefverzendingen op deze site. Controleer eerst alle mailings en testbevestigingen in de wachtrij. De instelling geldt ook voor toekomstige wachtrijen."
 
-#: includes/class-help-topics.php:400
+#: includes/class-help-topics.php:412
 msgid "Confirm the scope and choose Turn on automatic rehearsals. You still need to queue each approved audience. No email goes out."
 msgstr "Bevestig dat de instelling voor de hele site geldt en kies Automatische verwerking inschakelen. Je moet elke goedgekeurde doelgroep nog wel zelf in de wachtrij zetten. Er gaat geen e-mail uit."
 
-#: includes/class-help-topics.php:401
+#: includes/class-help-topics.php:413
 msgid "Check the last result and next planned check in the saved mailing. WordPress runs these checks through WP-Cron. A quiet site may run them late."
 msgstr "Bekijk in de opgeslagen mailing het laatste resultaat en de volgende geplande controle. WordPress voert deze controles uit via WP-Cron. Op een site met weinig bezoekers kunnen ze later plaatsvinden."
 
-#: includes/class-help-topics.php:402
+#: includes/class-help-topics.php:414
 msgid "Use Pause rehearsal for one mailing or Turn off automatic rehearsals to return the whole site to manual processing."
 msgstr "Kies Proefverzending pauzeren voor één mailing of Automatische verwerking uitschakelen om de hele site weer handmatig te bedienen."
 
-#: includes/class-help-topics.php:408
+#: includes/class-help-topics.php:420
 msgid "What can I check in Reports?"
 msgstr "Wat kan ik controleren bij Rapporten?"
 
-#: includes/class-help-topics.php:410
+#: includes/class-help-topics.php:422
 msgid "Open Reports for recent consent tests and privacy operations. The entries omit subscriber identities."
 msgstr "Open Rapporten voor recente toestemmingstests en privacyhandelingen. De gegevens van individuele abonnees zijn hier weggelaten."
 
-#: includes/class-help-topics.php:411
+#: includes/class-help-topics.php:423
 msgid "Administrators can open Recent email tests → View test history to check the past hour. Accepted means the mail service took the message for processing. Local checks send nothing."
 msgstr "Beheerders kunnen via Recente e-mailtests → Testgeschiedenis bekijken het afgelopen uur controleren. Geaccepteerd betekent dat de maildienst het bericht in behandeling heeft genomen. Lokale controles versturen niets."
 
-#: includes/class-help-topics.php:413
+#: includes/class-help-topics.php:425
 msgid "Under Rehearsal results, choose View report for a queued mailing. The recipient total counts each person once. Simulated attempts include retries. Excluded recipients no longer qualified when checked again."
 msgstr "Kies onder Resultaten van proefverzendingen voor Rapport bekijken bij een mailing in de wachtrij. Elke ontvanger telt één keer mee. Het aantal gesimuleerde pogingen is inclusief nieuwe pogingen. Uitgesloten ontvangers voldeden bij de volgende controle niet meer aan de voorwaarden."
 
-#: includes/class-help-topics.php:414
+#: includes/class-help-topics.php:426
 msgid "To see rehearsal results, you also need permission to prepare mailings and approve rehearsals."
 msgstr "Om resultaten te zien moet je ook mailings mogen voorbereiden en proefverzendingen mogen goedkeuren."
 
-#: includes/class-help-topics.php:415
+#: includes/class-help-topics.php:427
 msgid "A rehearsal sends no email. Open rehearsal takes you back to its queue. From there, View report returns to the results."
 msgstr "Bij een proefverzending wordt geen e-mail verstuurd. Kies Proefverzending openen om terug te gaan naar de wachtrij. Met Rapport bekijken ga je weer naar de resultaten."
 
-#: includes/class-help-topics.php:421
+#: includes/class-help-topics.php:433
 msgid "When do I need the privacy journal?"
 msgstr "Wanneer heb ik het privacylogboek nodig?"
 
-#: includes/class-help-topics.php:423
+#: includes/class-help-topics.php:435
 msgid "In Reports, open Privacy journal. If prompted, choose Enable privacy journal before correcting or erasing addresses or changing retention settings."
 msgstr "Open Privacylogboek bij Rapporten. Kies zo nodig Privacylogboek inschakelen voordat je adressen corrigeert of wist of de bewaartermijnen wijzigt."
 
-#: includes/class-help-topics.php:424
+#: includes/class-help-topics.php:436
 msgid "Check the recorded actions and the available space. If the journal is full, review any holds and outstanding requests before considering cleanup."
 msgstr "Controleer de vastgelegde handelingen en de beschikbare ruimte. Is het logboek vol? Controleer eerst of er bewaarblokkades of openstaande verzoeken zijn voordat je overweegt op te schonen."
 
-#: includes/class-help-topics.php:430
+#: includes/class-help-topics.php:442
 msgid "Where can subscribers get help with an expired link?"
 msgstr "Waar kunnen abonnees terecht met een verlopen link?"
 
-#: includes/class-help-topics.php:432
+#: includes/class-help-topics.php:444
 msgid "Publish a public contact page on your site with instructions for subscribing, unsubscribing and requesting help when a link expires."
 msgstr "Publiceer op je site een openbare contactpagina. Leg uit hoe mensen zich aanmelden, zich afmelden en hulp vragen als een link is verlopen."
 
-#: includes/class-help-topics.php:433
+#: includes/class-help-topics.php:445
 msgid "In Settings → Contact, select the page and choose Save contact page. Verify that visitors can open it without signing in."
 msgstr "Selecteer de pagina bij Instellingen → Contact en kies Contactpagina opslaan. Controleer of bezoekers de pagina zonder inloggen kunnen openen."
 
-#: includes/class-help-topics.php:434
+#: includes/class-help-topics.php:446
 msgid "If no suitable page is selected, visitor pages link to the site homepage."
 msgstr "Als je geen geschikte pagina hebt geselecteerd, verwijzen de bezoekerspagina’s naar de homepage."
 
-#: includes/class-help-topics.php:440
+#: includes/class-help-topics.php:452
 msgid "How do I review older records and expired links?"
 msgstr "Hoe controleer ik oudere gegevens en verlopen links?"
 
-#: includes/class-help-topics.php:442
+#: includes/class-help-topics.php:454
 msgid "In Settings → Retention, set the review periods for unconfirmed profiles, withdrawals, blocks and closed requests. Check whether each field uses days or months."
 msgstr "Stel bij Instellingen → Bewaartermijnen de controletermijnen in voor onbevestigde profielen, ingetrokken toestemming, blokkeringen en gesloten verzoeken. Let per veld op dagen of maanden."
 
-#: includes/class-help-topics.php:443
+#: includes/class-help-topics.php:455
 msgid "Confirm and choose Save review periods. Choose Review old records to inspect the results. Saving these periods deletes nothing and leaves blocks in place."
 msgstr "Bevestig je keuze en kies Controletermijnen opslaan. Kies Oude gegevens controleren om de resultaten te bekijken. Opslaan verwijdert niets en laat blokkeringen intact."
 
-#: includes/class-help-topics.php:444
+#: includes/class-help-topics.php:456
 msgid "Enable hourly housekeeping is optional. It clears expired codes and temporary records. Subscriber profiles and consent history remain in place."
 msgstr "Elk uur automatisch opschonen is optioneel. Hiermee verwijder je verlopen codes en tijdelijke gegevens. Abonneeprofielen en de geschiedenis van de toestemming blijven bewaard."
 
-#: includes/class-help-topics.php:450
+#: includes/class-help-topics.php:462
 msgid "How do I investigate a setup warning?"
 msgstr "Hoe onderzoek ik een waarschuwing over de installatie?"
 
-#: includes/class-help-topics.php:452
+#: includes/class-help-topics.php:464
 msgid "Open Tools → Diagnostics. “Not initialized” means that setup is incomplete. “Not checked” means the check could not run. Review any item marked “Needs attention”."
 msgstr "Open Gereedschap → Diagnose. ‘Nog niet ingesteld’ betekent dat de installatie van dat onderdeel niet klaar is. Bij ‘Niet gecontroleerd’ kon de controle niet worden uitgevoerd. Bekijk de onderdelen met ‘Aandacht nodig’."
 
-#: includes/class-help-topics.php:453
+#: includes/class-help-topics.php:465
 msgid "Check the affected tab for setup instructions. Choose Refresh checks after correcting a setting. Do not remove existing tables to clear a warning."
 msgstr "Kijk op het betreffende tabblad hoe je het onderdeel instelt. Kies na een aanpassing Controles opnieuw uitvoeren. Verwijder geen bestaande tabellen om een waarschuwing te laten verdwijnen."
 
-#: includes/class-help-topics.php:454
+#: includes/class-help-topics.php:466
 msgid "For support, choose Copy diagnostic report or View diagnostic report. Share the check results only. Keep passwords, private links and subscriber data to yourself."
 msgstr "Kies voor ondersteuning Diagnoserapport kopiëren of Diagnoserapport bekijken. Deel alleen de controleresultaten. Houd wachtwoorden, privélinks en abonneegegevens voor jezelf."
 
-#: includes/class-help-topics.php:460
+#: includes/class-help-topics.php:472
 msgid "How do Consent Test and Local Consent differ?"
 msgstr "Wat is het verschil tussen Toestemmingstest en Lokale toestemming?"
 
-#: includes/class-help-topics.php:462
+#: includes/class-help-topics.php:474
 msgid "Consent Test is a separate practice exercise. Choose an unverified .invalid address with a list and a consent notice. Under Overview, expand Development tools → Open consent test."
 msgstr "De toestemmingstest is een aparte oefening. Kies een ongeverifieerd .invalid-adres met een lijst en een toestemmingsverklaring. Kies onder Overzicht voor Ontwikkelhulpmiddelen → Toestemmingstest openen."
 
-#: includes/class-help-topics.php:463
+#: includes/class-help-topics.php:475
 msgid "Tick the agreement box, choose Generate test confirmation token and copy the code. Paste it under the same list within 15 minutes and choose Simulate confirmation."
 msgstr "Vink de instemming aan, kies Testtoken voor bevestiging aanmaken en kopieer de code. Plak die binnen 15 minuten bij dezelfde lijst en kies Bevestiging simuleren."
 
-#: includes/class-help-topics.php:464
+#: includes/class-help-topics.php:476
 msgid "To try the visitor’s confirmation and unsubscribe pages, open the subscriber’s Consent tab. This uses Local Consent. Both exercises use fictional records."
 msgstr "Wil je de bevestigingspagina en afmeldpagina voor bezoekers proberen? Open dan Toestemming bij de abonnee. Daar gebruik je Lokale toestemming. Beide oefeningen werken met fictieve gegevens."
 
-#: includes/class-help-topics.php:470
+#: includes/class-help-topics.php:482
 msgid "What does a restore hold do?"
 msgstr "Wat doet een herstelblokkade?"
 
-#: includes/class-help-topics.php:472
+#: includes/class-help-topics.php:484
 msgid "Open Tools → Maintenance → Backup and restore. A hold pauses simulations, rehearsals, queued confirmations and test downloads. Visitors can still unsubscribe."
 msgstr "Open Gereedschap → Onderhoud → Back-up en herstel. Een blokkade onderbreekt simulaties, proefverzendingen, bevestigingen in de wachtrij en testdownloads. Bezoekers kunnen zich nog steeds afmelden."
 
-#: includes/class-help-topics.php:473
+#: includes/class-help-topics.php:485
 msgid "Before copying a site, have the administrator follow the backup procedure in the plugin readme. If the hold is available, choose Place restore hold first. Preserve the matching private marker with the backup."
 msgstr "Laat de beheerder vóór het kopiëren de back-upprocedure in het leesmij-bestand van de plugin volgen. Kies eerst Herstelblokkade instellen als die optie beschikbaar is. Bewaar het bijbehorende privébestand bij de back-up."
 
-#: includes/class-help-topics.php:474
+#: includes/class-help-topics.php:486
 msgid "Keep a restored site isolated while reviewing attempts, withdrawals and erasures. Leave the hold active if any evidence is missing. Release it only after completing both checks. Automatic rehearsals remain off."
 msgstr "Houd de herstelde site geïsoleerd terwijl je pogingen, afmeldingen en gewiste gegevens controleert. Laat de blokkade actief als er gegevens ontbreken. Hef de blokkade pas na beide controles op. Automatische proefverzendingen blijven uitgeschakeld."
 
@@ -4290,382 +4316,390 @@ msgstr "Voegt een nieuwe revisie toe zonder eerdere revisies te wijzigen."
 msgid "The saved draft is intact. Restore the original media or layout before reopening it."
 msgstr "Het opgeslagen concept is intact. Herstel de oorspronkelijke media of indeling voordat je het opnieuw opent."
 
-#: includes/class-newsletter-approval-admin.php:71
+#: includes/class-newsletter-approval-admin.php:73
 msgid "Newsletter approvals could not be set up. Reopen the selection and check the site setup."
 msgstr "De goedkeuring van nieuwsbrieven kon niet worden ingesteld. Open de selectie opnieuw en controleer de instellingen van de site."
 
-#: includes/class-newsletter-approval-admin.php:75
+#: includes/class-newsletter-approval-admin.php:77
 msgid "Confirm that you have checked the newsletter, sender and recipients."
 msgstr "Bevestig dat je de nieuwsbrief, de afzender en de ontvangers hebt gecontroleerd."
 
-#: includes/class-newsletter-approval-admin.php:78
+#: includes/class-newsletter-approval-admin.php:80
 msgid "Approval could not be confirmed. Reopen the saved mailing to check its status and review any changes. Nothing was sent."
 msgstr "De goedkeuring kon niet worden bevestigd. Open de opgeslagen mailing opnieuw om de status en eventuele wijzigingen te controleren. Er is niets verzonden."
 
-#: includes/class-newsletter-approval-admin.php:98
+#: includes/class-newsletter-approval-admin.php:100
 msgid "Set up a private record of approvals once for this site. You will return here to review the newsletter."
 msgstr "Stel voor deze site eenmalig een afgeschermd overzicht van goedkeuringen in. Je keert hierna terug naar de eindcontrole."
 
-#: includes/class-newsletter-approval-admin.php:101
+#: includes/class-newsletter-approval-admin.php:103
 msgid "I have checked the message, sender and recipients. I approve this newsletter."
 msgstr "Ik heb de inhoud, de afzender en de ontvangers gecontroleerd. Ik keur deze nieuwsbrief goed."
 
-#: includes/class-newsletter-approval-admin.php:102
+#: includes/class-newsletter-approval-admin.php:104
 msgid "Approval records this version and checks consent again. It does not send or schedule email."
 msgstr "Bij goedkeuring wordt deze versie vastgelegd en de toestemming opnieuw gecontroleerd. Er wordt geen e-mail verzonden of ingepland."
 
-#: includes/class-newsletter-approval-admin.php:105
+#: includes/class-newsletter-approval-admin.php:107
 msgid "Approve newsletter"
 msgstr "Nieuwsbrief goedkeuren"
 
-#: includes/class-newsletter-approval-admin.php:105
+#: includes/class-newsletter-approval-admin.php:107
 msgid "Set up newsletter approvals"
 msgstr "Goedkeuring van nieuwsbrieven instellen"
 
-#: includes/class-newsletter-approval-admin.php:111
+#: includes/class-newsletter-approval-admin.php:113
 msgid "Open the draft’s email settings and enter real sender, reply and contact addresses. Then select recipients from the updated preview."
 msgstr "Vul in de e-mailinstellingen van het concept geldige e-mailadressen in voor de afzender, antwoorden en contact. Kies daarna ontvangers vanuit het bijgewerkte voorbeeld."
 
-#: includes/class-newsletter-approval-admin.php:112
+#: includes/class-newsletter-approval-admin.php:114
 msgid "Choose a published contact page under Settings → Contact before approval."
 msgstr "Kies vóór goedkeuring een gepubliceerde contactpagina onder Instellingen → Contact."
 
-#: includes/class-newsletter-approval-admin.php:113
+#: includes/class-newsletter-approval-admin.php:115
 msgid "A newsletter image changed. Check the draft and select recipients from the updated preview."
 msgstr "Een afbeelding in de nieuwsbrief is gewijzigd. Controleer het concept en kies ontvangers vanuit het bijgewerkte voorbeeld."
 
-#: includes/class-newsletter-approval-admin.php:114
+#: includes/class-newsletter-approval-admin.php:116
 msgid "The saved recipients or their consent have changed. Check the selection and review current subscribers."
 msgstr "De opgeslagen ontvangers of hun toestemmingen zijn gewijzigd. Controleer de selectie en bekijk de huidige abonnees."
 
-#: includes/class-newsletter-approval-admin.php:115
+#: includes/class-newsletter-approval-admin.php:117
 msgid "The sender or mail method could not be verified. Check Settings → Email delivery and your mail plugin."
 msgstr "De afzender of verzendmethode kon niet worden gecontroleerd. Controleer Instellingen → E-mailverzending en je mailplugin."
 
-#: includes/class-newsletter-approval-admin.php:116
+#: includes/class-newsletter-approval-admin.php:118
 msgid "Newsletter approval is unavailable. Check your permissions and site setup."
 msgstr "De nieuwsbrief kan niet worden goedgekeurd. Controleer je rechten en de instellingen van de site."
 
-#: includes/class-newsletter-approval-admin.php:131
+#: includes/class-newsletter-approval-admin.php:133
 #: includes/class-newsletter-preview.php:206
 #: includes/class-newsletter-preview.php:253
 #: includes/class-wordpress-trial.php:433
 msgid "Reply to"
 msgstr "Antwoord aan"
 
-#: includes/class-newsletter-approval-admin.php:132
+#: includes/class-newsletter-approval-admin.php:134
 #: includes/class-newsletter-preview.php:254
 #: includes/class-wordpress-trial.php:434
 msgid "Footer contact"
 msgstr "Contactadres in de voettekst"
 
-#: includes/class-newsletter-approval-admin.php:139
+#: includes/class-newsletter-approval-admin.php:141
 msgid "Your mail setup overrides the sender saved in the draft. The From line above shows the sender you are approving."
 msgstr "Je mailinstellingen overschrijven de afzender van het concept. Hierboven staat de afzender die je goedkeurt."
 
-#: includes/class-newsletter-approval-admin.php:144
+#: includes/class-newsletter-approval-admin.php:146
 msgid "Each subscriber counts once. The saved selection still matches current consent."
 msgstr "Elke abonnee telt één keer mee. De opgeslagen selectie komt nog overeen met de huidige toestemmingen."
 
-#: includes/class-newsletter-approval-admin.php:159
+#: includes/class-newsletter-approval-admin.php:161
 msgid "Back to recipients"
 msgstr "Terug naar ontvangers"
 
-#: includes/class-newsletter-approval-admin.php:166
+#: includes/class-newsletter-approval-admin.php:168
 msgid "Ask an administrator to set up newsletter approvals."
 msgstr "Vraag een beheerder om de goedkeuring van nieuwsbrieven in te stellen."
 
-#: includes/class-newsletter-approval-admin.php:221
+#: includes/class-newsletter-approval-admin.php:225
+msgid "Reopen the saved mailing to check its current approval."
+msgstr "Open de opgeslagen mailing opnieuw om de huidige goedkeuring te controleren."
+
+#: includes/class-newsletter-approval-admin.php:251
+msgid "Check delivery readiness"
+msgstr "Verzendgereedheid controleren"
+
+#: includes/class-newsletter-approval-admin.php:259
 msgid "The individual emails could not be verified. Check the approval, sender and recipients. If the newsletter is close to 100 KiB, shorten it and try a new mailing. Nothing was sent."
 msgstr "De afzonderlijke e-mails konden niet worden gecontroleerd. Controleer de goedkeuring, afzender en ontvangers. Is de nieuwsbrief bijna 100 KiB groot? Kort hem dan in en maak een nieuwe mailing. Er is niets verzonden."
 
-#: includes/class-newsletter-approval-admin.php:248
+#: includes/class-newsletter-approval-admin.php:286
 msgid "Could not start automatic simulation. Reopen the mailing to check the queue and WP-Cron status."
 msgstr "De automatische simulatie kon niet worden gestart. Open de mailing opnieuw en controleer de wachtrij en de status van WP-Cron."
 
-#: includes/class-newsletter-approval-admin.php:249
+#: includes/class-newsletter-approval-admin.php:287
 msgid "Could not confirm the pause. A batch may still be running. Reopen the mailing to check progress."
 msgstr "Het is niet zeker of de simulatie is gepauzeerd. Mogelijk loopt er nog een batch. Open de mailing opnieuw om de voortgang te controleren."
 
-#: includes/class-newsletter-approval-admin.php:250
+#: includes/class-newsletter-approval-admin.php:288
 msgid "Could not set up the delivery queue. Reopen the mailing and check the site setup."
 msgstr "De verzendwachtrij kon niet worden ingesteld. Open de mailing opnieuw en controleer de instellingen van de site."
 
-#: includes/class-newsletter-approval-admin.php:251
+#: includes/class-newsletter-approval-admin.php:289
 msgid "Could not prepare the queue. Reopen the mailing and check the approval and individual emails. Nothing was sent."
 msgstr "De wachtrij kon niet worden voorbereid. Open de mailing opnieuw en controleer de goedkeuring en de afzonderlijke e-mails. Er is niets verzonden."
 
-#: includes/class-newsletter-approval-admin.php:252
+#: includes/class-newsletter-approval-admin.php:290
 msgid "Could not verify the queue. Check the sender, delivery method and saved selection. The last counts may be out of date. Nothing was sent."
 msgstr "De wachtrij kon niet worden gecontroleerd. Controleer de afzender, verzendmethode en opgeslagen selectie. De laatste aantallen zijn mogelijk verouderd. Er is niets verzonden."
 
-#: includes/class-newsletter-approval-admin.php:253
+#: includes/class-newsletter-approval-admin.php:291
 msgid "YT News could not confirm the whole batch. Reopen the mailing and check the totals for uncertain attempts. If the problem continues, check the sender, delivery method and saved selection. No email was sent."
 msgstr "YT News kon de verwerking van de hele batch niet bevestigen. Open de mailing opnieuw en kijk of er pogingen met een onzekere uitkomst zijn. Blijft het probleem bestaan? Controleer dan de afzender, de verzendmethode en de opgeslagen selectie. Er is geen e-mail verzonden."
 
-#: includes/class-newsletter-approval-admin.php:254
+#: includes/class-newsletter-approval-admin.php:292
 msgid "YT News could not confirm that the uncertain attempts were closed. Reopen the mailing and check the totals. No email was sent."
 msgstr "YT News kon niet bevestigen dat de pogingen met een onzekere uitkomst zijn afgesloten. Open de mailing opnieuw en controleer de aantallen. Er is geen e-mail verzonden."
 
-#: includes/class-newsletter-approval-admin.php:271
-#: includes/class-newsletter-approval-admin.php:350
+#: includes/class-newsletter-approval-admin.php:309
+#: includes/class-newsletter-approval-admin.php:388
 msgid "Automatic simulation is on."
 msgstr "De automatische simulatie staat aan."
 
-#: includes/class-newsletter-approval-admin.php:272
+#: includes/class-newsletter-approval-admin.php:310
 msgid "View progress"
 msgstr "Voortgang bekijken"
 
-#: includes/class-newsletter-approval-admin.php:273
-#: includes/class-newsletter-approval-admin.php:371
+#: includes/class-newsletter-approval-admin.php:311
+#: includes/class-newsletter-approval-admin.php:409
 msgid "Pause automatic simulation"
 msgstr "Automatische simulatie pauzeren"
 
-#: includes/class-newsletter-approval-admin.php:297
+#: includes/class-newsletter-approval-admin.php:335
 msgid "Check complete"
 msgstr "Controle voltooid"
 
-#: includes/class-newsletter-approval-admin.php:298
+#: includes/class-newsletter-approval-admin.php:336
 msgid "Emails checked"
 msgstr "Gecontroleerde e-mails"
 
-#: includes/class-newsletter-approval-admin.php:299
+#: includes/class-newsletter-approval-admin.php:337
 msgid "Personal unsubscribe links"
 msgstr "Persoonlijke afmeldlinks"
 
-#: includes/class-newsletter-approval-admin.php:300
+#: includes/class-newsletter-approval-admin.php:338
 msgid "Both HTML and plain text passed. The private copies were discarded. This check leaves the queue unchanged."
 msgstr "De HTML en platte tekst zijn gecontroleerd. De persoonlijke exemplaren zijn verwijderd. Door deze controle verandert er niets aan de wachtrij."
 
-#: includes/class-newsletter-approval-admin.php:302
+#: includes/class-newsletter-approval-admin.php:340
 msgid "Approved. No email was sent or scheduled."
 msgstr "Goedgekeurd. Er is geen e-mail verzonden of ingepland."
 
-#: includes/class-newsletter-approval-admin.php:303
+#: includes/class-newsletter-approval-admin.php:341
 msgid "Check one email per reader with two private links to leave the lists used for this newsletter or all newsletters. The preview keeps both links inactive."
 msgstr "Controleer één e-mail per lezer met twee persoonlijke links. De lezer kan zich afmelden voor de lijsten van deze nieuwsbrief of voor alle nieuwsbrieven. In het voorbeeld zijn beide links inactief."
 
-#: includes/class-newsletter-approval-admin.php:305
+#: includes/class-newsletter-approval-admin.php:343
 msgid "Check individual emails"
 msgstr "Afzonderlijke e-mails controleren"
 
-#: includes/class-newsletter-approval-admin.php:322
+#: includes/class-newsletter-approval-admin.php:360
 msgid "YT News could not verify the sending limit. Ask an administrator to check the site configuration and database."
 msgstr "YT News kon de verzendlimiet niet controleren. Vraag een beheerder om de instellingen en de database van de site te controleren."
 
-#: includes/class-newsletter-approval-admin.php:326
+#: includes/class-newsletter-approval-admin.php:364
 #, php-format
 msgid "Across all YT News mailings, tests and confirmations, this site used %1$d of %2$d attempts in the last minute and %3$d of %4$d in the last hour."
 msgstr "Voor alle nieuwsbrieven, tests en bevestigingen van YT News op deze site zijn in de afgelopen minuut %1$d van de %2$d pogingen gebruikt en in het afgelopen uur %3$d van de %4$d."
 
-#: includes/class-newsletter-approval-admin.php:331
+#: includes/class-newsletter-approval-admin.php:369
 msgid "Sending limit reached for this site."
 msgstr "De verzendlimiet voor deze site is bereikt."
 
-#: includes/class-newsletter-approval-admin.php:332
+#: includes/class-newsletter-approval-admin.php:370
 #, php-format
 msgid "Try again at %s or later. Refresh to see whether you can continue."
 msgstr "Probeer het opnieuw vanaf %s. Vernieuw de pagina om te zien of je verder kunt."
 
-#: includes/class-newsletter-approval-admin.php:334
+#: includes/class-newsletter-approval-admin.php:372
 msgid "Refresh availability"
 msgstr "Beschikbaarheid controleren"
 
-#: includes/class-newsletter-approval-admin.php:352
+#: includes/class-newsletter-approval-admin.php:390
 msgid "The scheduled check is missing. Pause the simulation, check WP-Cron and then resume."
 msgstr "De geplande controle ontbreekt. Pauzeer de simulatie, controleer WP-Cron en hervat de simulatie."
 
-#: includes/class-newsletter-approval-admin.php:354
+#: includes/class-newsletter-approval-admin.php:392
 msgid "The last batch may still be running. Refresh progress before making changes."
 msgstr "Mogelijk loopt de laatste batch nog. Vernieuw de voortgang voordat je iets wijzigt."
 
-#: includes/class-newsletter-approval-admin.php:357
+#: includes/class-newsletter-approval-admin.php:395
 msgid "YT News will continue when the shared sending limit allows."
 msgstr "YT News gaat verder zodra de gedeelde verzendlimiet dat toelaat."
 
-#: includes/class-newsletter-approval-admin.php:362
+#: includes/class-newsletter-approval-admin.php:400
 #, php-format
 msgid "WP-Cron was due at %s. Check whether the site is receiving visits."
 msgstr "WP-Cron had de wachtrij op %s moeten controleren. Controleer of de site bezoek krijgt."
 
-#: includes/class-newsletter-approval-admin.php:363
+#: includes/class-newsletter-approval-admin.php:401
 #, php-format
 msgid "The next batch can start at %s or later."
 msgstr "De volgende batch kan vanaf %s starten."
 
-#: includes/class-newsletter-approval-admin.php:364
+#: includes/class-newsletter-approval-admin.php:402
 #, php-format
 msgid "Next check planned for %s."
 msgstr "De volgende controle staat gepland voor %s."
 
-#: includes/class-newsletter-approval-admin.php:368
+#: includes/class-newsletter-approval-admin.php:406
 msgid "WP-Cron runs at most one batch per minute. A quiet site may take longer. No email goes out."
 msgstr "WP-Cron verwerkt maximaal één batch per minuut. Bij weinig bezoek kan het langer duren. Er wordt geen e-mail verstuurd."
 
-#: includes/class-newsletter-approval-admin.php:374
+#: includes/class-newsletter-approval-admin.php:412
 msgid "Refresh progress"
 msgstr "Voortgang vernieuwen"
 
-#: includes/class-newsletter-approval-admin.php:376
+#: includes/class-newsletter-approval-admin.php:414
 msgid "Another mailing is running automatically. You can still check this queue and simulate a batch manually."
 msgstr "Er loopt al een automatische simulatie voor een andere mailing. Je kunt deze wachtrij wel controleren en handmatig een batch simuleren."
 
-#: includes/class-newsletter-approval-admin.php:378
+#: includes/class-newsletter-approval-admin.php:416
 msgid "Queue controls are unavailable. Ask an administrator to check the site configuration and database."
 msgstr "De wachtrij kan nu niet worden bediend. Vraag een beheerder om de instellingen en de database van de site te controleren."
 
-#: includes/class-newsletter-approval-admin.php:381
+#: includes/class-newsletter-approval-admin.php:419
 msgid "A batch was interrupted. Review the totals before continuing."
 msgstr "Een batch is onderbroken. Controleer de aantallen voordat je verdergaat."
 
-#: includes/class-newsletter-approval-admin.php:382
+#: includes/class-newsletter-approval-admin.php:420
 msgid "Check permissions, the mail setup and the queue before resuming."
 msgstr "Controleer de rechten, de e-mailinstellingen en de wachtrij voordat je de simulatie hervat."
 
-#: includes/class-newsletter-approval-admin.php:383
+#: includes/class-newsletter-approval-admin.php:421
 msgid "The mailing or queue changed. Review it before continuing."
 msgstr "De mailing of wachtrij is gewijzigd. Controleer de wijzigingen voordat je verdergaat."
 
-#: includes/class-newsletter-approval-admin.php:384
+#: includes/class-newsletter-approval-admin.php:422
 msgid "The schedule is out of date. Check the queue before resuming."
 msgstr "De planning is verouderd. Controleer de wachtrij voordat je de simulatie hervat."
 
-#: includes/class-newsletter-approval-admin.php:385
+#: includes/class-newsletter-approval-admin.php:423
 msgid "The scheduled check is missing. Check WP-Cron before resuming."
 msgstr "De geplande controle ontbreekt. Controleer WP-Cron voordat je de simulatie hervat."
 
-#: includes/class-newsletter-approval-admin.php:386
+#: includes/class-newsletter-approval-admin.php:424
 msgid "Completed results are saved."
 msgstr "De afgeronde resultaten zijn opgeslagen."
 
-#: includes/class-newsletter-approval-admin.php:388
+#: includes/class-newsletter-approval-admin.php:426
 msgid "Automatic simulation paused."
 msgstr "De automatische simulatie is gepauzeerd."
 
-#: includes/class-newsletter-approval-admin.php:391
+#: includes/class-newsletter-approval-admin.php:429
 msgid "Let WP-Cron check the remaining readers in this mailing, up to one batch per minute. You can close this page. No email will be sent."
 msgstr "Laat WP-Cron de resterende lezers van deze mailing controleren, maximaal één batch per minuut. Je kunt deze pagina sluiten. Er wordt geen e-mail verstuurd."
 
-#: includes/class-newsletter-approval-admin.php:392
+#: includes/class-newsletter-approval-admin.php:430
 msgid "Resume automatic simulation"
 msgstr "Automatische simulatie hervatten"
 
-#: includes/class-newsletter-approval-admin.php:393
+#: includes/class-newsletter-approval-admin.php:431
 msgid "Start automatic simulation"
 msgstr "Automatische simulatie starten"
 
-#: includes/class-newsletter-approval-admin.php:418
+#: includes/class-newsletter-approval-admin.php:456
 msgid "Delivery queue"
 msgstr "Verzendwachtrij"
 
-#: includes/class-newsletter-approval-admin.php:420
+#: includes/class-newsletter-approval-admin.php:458
 msgid "Queue status unavailable. Ask an administrator to check the site setup."
 msgstr "De status van de wachtrij is niet beschikbaar. Vraag een beheerder om de instellingen van de site te controleren."
 
-#: includes/class-newsletter-approval-admin.php:426
+#: includes/class-newsletter-approval-admin.php:464
 msgid "Set up queue storage once for this site. You can then prepare this mailing without sending it."
 msgstr "Stel de opslag van de wachtrij één keer in voor deze site. Daarna kun je deze mailing voorbereiden zonder die te verzenden."
 
-#: includes/class-newsletter-approval-admin.php:427
+#: includes/class-newsletter-approval-admin.php:465
 msgid "Set up delivery queue"
 msgstr "Verzendwachtrij instellen"
 
-#: includes/class-newsletter-approval-admin.php:429
+#: includes/class-newsletter-approval-admin.php:467
 msgid "Ask an administrator to set up the delivery queue."
 msgstr "Vraag een beheerder om de verzendwachtrij in te stellen."
 
-#: includes/class-newsletter-approval-admin.php:432
+#: includes/class-newsletter-approval-admin.php:470
 msgid "YT News checks every email and saves one entry per reader, even across several lists. All entries stay on hold. Nothing will go out automatically."
 msgstr "YT News controleert elke e-mail en zet elke lezer één keer in de wachtrij, ook als die op meerdere lijsten staat. Alle e-mails blijven in de wacht staan. Er wordt niets automatisch verzonden."
 
-#: includes/class-newsletter-approval-admin.php:433
+#: includes/class-newsletter-approval-admin.php:471
 msgid "Prepare delivery queue"
 msgstr "Verzendwachtrij voorbereiden"
 
-#: includes/class-newsletter-approval-admin.php:438
+#: includes/class-newsletter-approval-admin.php:476
 #, php-format
 msgid "Queue updated on %s UTC"
 msgstr "Wachtrij bijgewerkt op %s UTC"
 
-#: includes/class-newsletter-approval-admin.php:439
+#: includes/class-newsletter-approval-admin.php:477
 msgid "Total"
 msgstr "Totaal"
 
-#: includes/class-newsletter-approval-admin.php:440
+#: includes/class-newsletter-approval-admin.php:478
 msgid "Held"
 msgstr "In de wacht"
 
-#: includes/class-newsletter-approval-admin.php:447
+#: includes/class-newsletter-approval-admin.php:485
 msgid "Closed"
 msgstr "Afgesloten"
 
-#: includes/class-newsletter-approval-admin.php:452
+#: includes/class-newsletter-approval-admin.php:490
 msgid "YT News recorded a simulation attempt for one reader."
 msgstr "YT News heeft voor één lezer een simulatiepoging vastgelegd."
 
-#: includes/class-newsletter-approval-admin.php:453
+#: includes/class-newsletter-approval-admin.php:491
 #, php-format
 msgid "YT News recorded a simulation attempt for %d readers."
 msgstr "YT News heeft voor %d lezers een simulatiepoging vastgelegd."
 
-#: includes/class-newsletter-approval-admin.php:457
+#: includes/class-newsletter-approval-admin.php:495
 msgid "An attempt has no recorded result yet. If the batch has stopped, pause automatic simulation to review it."
 msgstr "Van een poging is nog geen resultaat vastgelegd. Is de batch gestopt? Pauzeer dan de automatische simulatie om de poging te controleren."
 
-#: includes/class-newsletter-approval-admin.php:464
+#: includes/class-newsletter-approval-admin.php:502
 msgid "Simulation paused."
 msgstr "Simulatie gepauzeerd."
 
-#: includes/class-newsletter-approval-admin.php:465
+#: includes/class-newsletter-approval-admin.php:503
 msgid "YT News has no result for the attempts marked Uncertain. If a batch is still running, wait for it to finish and reopen the mailing. No email was sent."
 msgstr "Voor de pogingen onder Uitkomst onzeker heeft YT News geen resultaat vastgelegd. Loopt er nog een batch? Wacht dan tot deze klaar is en open de mailing opnieuw. Er is geen e-mail verzonden."
 
-#: includes/class-newsletter-approval-admin.php:467
+#: includes/class-newsletter-approval-admin.php:505
 msgid "Choose Close without retry to move all uncertain attempts to Closed permanently. This keeps earlier results and leaves waiting readers in the queue."
 msgstr "Kies Afsluiten zonder opnieuw te proberen om alle pogingen met een onzekere uitkomst definitief naar Afgesloten te verplaatsen. Eerdere resultaten blijven bewaard en wachtende lezers blijven in de wachtrij."
 
-#: includes/class-newsletter-approval-admin.php:468
+#: includes/class-newsletter-approval-admin.php:506
 msgid "Ask someone with permission to run batches to close the uncertain attempts without retrying them."
 msgstr "Vraag iemand die batches mag uitvoeren om de pogingen met een onzekere uitkomst af te sluiten zonder ze te herhalen."
 
-#: includes/class-newsletter-approval-admin.php:471
+#: includes/class-newsletter-approval-admin.php:509
 msgid "Queue complete. No emails were sent or scheduled."
 msgstr "Wachtrij verwerkt. Er zijn geen e-mails verzonden of ingepland."
 
-#: includes/class-newsletter-approval-admin.php:474
+#: includes/class-newsletter-approval-admin.php:512
 msgid "Each batch covers up to 20 readers on hold. YT News checks consent again for each reader and skips anyone who no longer qualifies. No email goes out."
 msgstr "Elke batch bevat maximaal 20 wachtende lezers. YT News controleert de toestemming van elke lezer opnieuw en slaat iedereen over die niet meer in aanmerking komt. Er wordt geen e-mail verzonden."
 
-#: includes/class-newsletter-approval-admin.php:476
+#: includes/class-newsletter-approval-admin.php:514
 msgid "You can check consent for readers on hold. Only users with permission to run batches can start a simulation."
 msgstr "Je kunt de toestemming van wachtende lezers controleren. Alleen gebruikers met het recht om batches uit te voeren kunnen een simulatie starten."
 
-#: includes/class-newsletter-approval-admin.php:480
+#: includes/class-newsletter-approval-admin.php:518
 msgid "Close without retry"
 msgstr "Afsluiten zonder opnieuw te proberen"
 
-#: includes/class-newsletter-approval-admin.php:482
+#: includes/class-newsletter-approval-admin.php:520
 msgid "Simulate next batch"
 msgstr "Volgende batch simuleren"
 
-#: includes/class-newsletter-approval-admin.php:484
+#: includes/class-newsletter-approval-admin.php:522
 msgid "Check queue"
 msgstr "Wachtrij controleren"
 
-#: includes/class-newsletter-approval-admin.php:501
+#: includes/class-newsletter-approval-admin.php:539
 msgid "Newsletter approval"
 msgstr "Goedkeuring nieuwsbrief"
 
-#: includes/class-newsletter-approval-admin.php:502
+#: includes/class-newsletter-approval-admin.php:540
 #, php-format
 msgid "Approved on %1$s UTC · Recipients %2$d · Revision %3$d"
 msgstr "Goedgekeurd op %1$s UTC · Ontvangers %2$d · Revisie %3$d"
 
-#: includes/class-newsletter-approval-admin.php:508
+#: includes/class-newsletter-approval-admin.php:546
 msgid "This approval is no longer current. No email was sent or scheduled."
 msgstr "Deze goedkeuring is niet meer actueel. Er is geen e-mail verzonden of ingepland."
 
-#: includes/class-newsletter-approval-admin.php:510
+#: includes/class-newsletter-approval-admin.php:548
 msgid "To review the remaining permissions, pause any automatic simulation and choose Check queue. To prepare a new mailing, review the draft and select recipients again."
 msgstr "Pauzeer een eventuele automatische simulatie en kies Wachtrij controleren om de resterende toestemmingen te controleren. Voor een nieuwe mailing controleer je het concept en kies je opnieuw de ontvangers."
 
@@ -5039,6 +5073,204 @@ msgstr "Kies een donkerdere kleur met een zescijferige hexcode, zoals #135E96. H
 #: includes/class-newsletter-profile.php:118
 msgid "Choose Arial, Georgia or Verdana."
 msgstr "Kies Arial, Georgia of Verdana."
+
+#: includes/class-newsletter-readiness-admin.php:15
+msgid "Delivery readiness"
+msgstr "Verzendgereedheid"
+
+#: includes/class-newsletter-readiness-admin.php:20
+msgid "This check link is no longer valid. Run the check again."
+msgstr "Deze controlelink is niet meer geldig. Voer de controle opnieuw uit."
+
+#: includes/class-newsletter-readiness-admin.php:21
+msgid "Check the approved newsletter, current consent and simulation results. No email goes out."
+msgstr "Controleer de goedgekeurde nieuwsbrief, de actuele toestemming en de simulatieresultaten. Er wordt niets verzonden."
+
+#: includes/class-newsletter-readiness-admin.php:31
+msgid "Approval record"
+msgstr "Goedkeuring"
+
+#: includes/class-newsletter-readiness-admin.php:32
+msgid "Recipients and consent"
+msgstr "Ontvangers en toestemming"
+
+#: includes/class-newsletter-readiness-admin.php:33
+msgid "Content and sender"
+msgstr "Inhoud en afzender"
+
+#: includes/class-newsletter-readiness-admin.php:34
+msgid "Individual emails"
+msgstr "Afzonderlijke e-mails"
+
+#: includes/class-newsletter-readiness-admin.php:35
+msgid "Simulation results"
+msgstr "Simulatieresultaten"
+
+#: includes/class-newsletter-readiness-admin.php:36
+msgid "Automatic simulation"
+msgstr "Automatische simulatie"
+
+#: includes/class-newsletter-readiness-admin.php:37
+msgid "Sending limits"
+msgstr "Verzendlimieten"
+
+#: includes/class-newsletter-readiness-admin.php:40
+msgid "Action needed"
+msgstr "Actie nodig"
+
+#: includes/class-newsletter-readiness-admin.php:40
+msgid "Local checks passed"
+msgstr "Lokale controles geslaagd"
+
+#: includes/class-newsletter-readiness-admin.php:45
+msgid "Passed"
+msgstr "Geslaagd"
+
+#: includes/class-newsletter-readiness-admin.php:47
+msgid "Wait"
+msgstr "Wachten"
+
+#: includes/class-newsletter-readiness-admin.php:48
+msgid "Review"
+msgstr "Controleren"
+
+#: includes/class-newsletter-readiness-admin.php:54
+msgid "Live newsletter sending is disabled."
+msgstr "Het versturen van nieuwsbrieven is uitgeschakeld."
+
+#: includes/class-newsletter-readiness-admin.php:55
+msgid "This check sends nothing and uses no sending slots. Use a separate test email to check your inbox."
+msgstr "Deze controle verstuurt niets en telt niet mee voor de verzendlimiet. Controleer de ontvangst in je inbox met een aparte testmail."
+
+#: includes/class-newsletter-readiness-admin.php:61
+msgid "Resolve the reported issue and run the check again."
+msgstr "Los het gemelde probleem op en voer de controle opnieuw uit."
+
+#: includes/class-newsletter-readiness-admin.php:64
+msgid "The saved approval matches this newsletter."
+msgstr "De opgeslagen goedkeuring hoort bij deze nieuwsbrief."
+
+#: includes/class-newsletter-readiness-admin.php:65
+msgid "Ask an administrator to check your permissions and any restore hold."
+msgstr "Vraag een beheerder om je rechten en een eventuele blokkering na herstel te controleren."
+
+#: includes/class-newsletter-readiness-admin.php:66
+msgid "The approval changed during the check. Reopen this mailing."
+msgstr "De goedkeuring is tijdens de controle gewijzigd. Open deze mailing opnieuw."
+
+#: includes/class-newsletter-readiness-admin.php:67
+#, php-format
+msgid "Approved readers with current consent · %d"
+msgstr "Goedgekeurde lezers met geldige toestemming · %d"
+
+#: includes/class-newsletter-readiness-admin.php:68
+msgid "The selected audience or its permissions changed. Review current subscribers and approve a new mailing."
+msgstr "De ontvangers of hun toestemmingen zijn gewijzigd. Controleer de huidige abonnees en keur een nieuwe mailing goed."
+
+#: includes/class-newsletter-readiness-admin.php:69
+msgid "The content, images, contact page, sender and mail method match the approval."
+msgstr "De inhoud, afbeeldingen, contactpagina, afzender en verzendmethode komen overeen met de goedkeuring."
+
+#: includes/class-newsletter-readiness-admin.php:70
+msgid "Check the sender, reply and contact addresses in the draft."
+msgstr "Controleer in het concept het afzenderadres, het antwoordadres en het contactadres."
+
+#: includes/class-newsletter-readiness-admin.php:71
+msgid "Choose a published, public page under Settings → Contact."
+msgstr "Kies onder Instellingen → Contact een gepubliceerde, openbare pagina."
+
+#: includes/class-newsletter-readiness-admin.php:72
+msgid "A newsletter image changed. Review the draft and approve a new mailing."
+msgstr "Een afbeelding in de nieuwsbrief is gewijzigd. Controleer het concept en keur een nieuwe mailing goed."
+
+#: includes/class-newsletter-readiness-admin.php:73
+msgid "Check Settings → Email delivery and your mail plugin."
+msgstr "Controleer Instellingen → E-mailverzending en je mailplugin."
+
+#: includes/class-newsletter-readiness-admin.php:74
+msgid "The approved content or delivery settings changed. Restore them or approve a new mailing."
+msgstr "De goedgekeurde inhoud of de verzendinstellingen zijn gewijzigd. Herstel de oorspronkelijke waarden of keur een nieuwe mailing goed."
+
+#: includes/class-newsletter-readiness-admin.php:75
+#, php-format
+msgid "Emails checked in HTML and plain text · %1$d. Unsubscribe links · %2$d."
+msgstr "Gecontroleerde e-mails in HTML en platte tekst · %1$d. Afmeldlinks · %2$d."
+
+#: includes/class-newsletter-readiness-admin.php:77
+msgid "Check the individual emails and unsubscribe links. If a message is too large, shorten the draft and try a new mailing."
+msgstr "Controleer de afzonderlijke e-mails en afmeldlinks. Als een bericht te groot is, kort dan het concept in en probeer het met een nieuwe mailing."
+
+#: includes/class-newsletter-readiness-admin.php:78
+#, php-format
+msgid "Readers successfully simulated · %d"
+msgstr "Lezers voor wie de simulatie is geslaagd · %d"
+
+#: includes/class-newsletter-readiness-admin.php:79
+msgid "Prepare the delivery queue below, then simulate the whole mailing."
+msgstr "Bereid hieronder de verzendwachtrij voor en simuleer daarna de hele mailing."
+
+#: includes/class-newsletter-readiness-admin.php:80
+#, php-format
+msgid "Simulated %1$d of %2$d. Finish the remaining batches in the delivery queue."
+msgstr "Gesimuleerd voor %1$d van de %2$d lezers. Rond de resterende batches in de verzendwachtrij af."
+
+#: includes/class-newsletter-readiness-admin.php:82
+msgid "Wait for the current batch to finish. Review uncertain attempts before choosing Close without retry."
+msgstr "Wacht tot de huidige batch klaar is. Controleer de onzekere pogingen voordat je kiest voor Afsluiten zonder opnieuw te proberen."
+
+#: includes/class-newsletter-readiness-admin.php:83
+msgid "Some attempts were closed without a result. Use a new mailing for a complete simulation."
+msgstr "Sommige pogingen zijn zonder resultaat afgesloten. Gebruik een nieuwe mailing voor een volledige simulatie."
+
+#: includes/class-newsletter-readiness-admin.php:84
+msgid "Some approved readers were skipped. Review current consent and prepare a new mailing."
+msgstr "Sommige goedgekeurde lezers zijn overgeslagen. Controleer de huidige toestemming en bereid een nieuwe mailing voor."
+
+#: includes/class-newsletter-readiness-admin.php:85
+msgid "This older simulation lacks individual attempt records. Simulate a new mailing for a complete check."
+msgstr "Bij deze oudere simulatie ontbreken de gegevens per poging. Simuleer een nieuwe mailing voor een volledige controle."
+
+#: includes/class-newsletter-readiness-admin.php:86
+msgid "The queue changed during this check. Wait for the current batch to finish and check again."
+msgstr "De wachtrij is tijdens de controle gewijzigd. Wacht tot de huidige batch klaar is en controleer opnieuw."
+
+#: includes/class-newsletter-readiness-admin.php:87
+msgid "Ask an administrator to check the delivery queue records."
+msgstr "Vraag een beheerder om de gegevens van de verzendwachtrij te controleren."
+
+#: includes/class-newsletter-readiness-admin.php:88
+msgid "No automatic simulation is running."
+msgstr "Er loopt geen automatische simulatie."
+
+#: includes/class-newsletter-readiness-admin.php:89
+msgid "Check progress in the delivery queue. If a scheduled check is missing, pause and check WP-Cron."
+msgstr "Bekijk de voortgang in de verzendwachtrij. Ontbreekt een geplande controle? Pauzeer dan de simulatie en controleer WP-Cron."
+
+#: includes/class-newsletter-readiness-admin.php:90
+msgid "Another mailing is running. Open Saved mailings to check its progress or pause it."
+msgstr "Er loopt een andere mailing. Ga naar Opgeslagen mailings om de voortgang te bekijken of de simulatie te pauzeren."
+
+#: includes/class-newsletter-readiness-admin.php:91
+msgid "Reopen the mailing. If the problem continues, ask an administrator to check automatic simulation."
+msgstr "Open de mailing opnieuw. Vraag bij aanhoudende problemen een beheerder om de automatische simulatie te controleren."
+
+#: includes/class-newsletter-readiness-admin.php:92
+#, php-format
+msgid "Slots available now · %d"
+msgstr "Nu beschikbare verzendpogingen · %d"
+
+#: includes/class-newsletter-readiness-admin.php:93
+#, php-format
+msgid "The shared limit is full. Check again at %s or later."
+msgstr "De gedeelde verzendlimiet is bereikt. Controleer opnieuw om %s of later."
+
+#: includes/class-newsletter-readiness-admin.php:95
+msgid "Ask an administrator to check the site’s sending limits."
+msgstr "Vraag een beheerder om de verzendlimieten van de site te controleren."
+
+#: includes/class-newsletter-readiness-admin.php:96
+msgid "The approval could not be verified. Reopen the mailing and check the site setup."
+msgstr "De goedkeuring kon niet worden geverifieerd. Open de mailing opnieuw en controleer de site-instellingen."
 
 #: includes/class-newsletter-renderer.php:93
 msgid "Reopen a saved newsletter with compatible email settings."
@@ -7788,6 +8020,6 @@ msgstr "Eén testmail verzenden"
 msgid "This copy is no longer available. Reopen the test form and review the email again to download a new copy."
 msgstr "Deze kopie is niet meer beschikbaar. Open het testformulier opnieuw en controleer de testmail om een nieuwe kopie te downloaden."
 
-#: yt-news.php:132
+#: yt-news.php:134
 msgid "YT News is retired. Subscriber management and delivery are disabled. The retirement record and any protected key are retained."
 msgstr "YT News is buiten gebruik gesteld. Abonneebeheer en e-mailverzending zijn uitgeschakeld. De registratie van de buitengebruikstelling en de eventueel beveiligde sleutel blijven bewaard."

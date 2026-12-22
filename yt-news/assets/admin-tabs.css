@@ -404,3 +404,26 @@
     .ytn-queue-actions form { flex: 1 1 100%; }
     #yt-news-check-messages .button, .ytn-queue-summary .button { width: 100%; }
 }
+
+/* Local delivery checks for one approved newsletter. */
+.ytn-readiness { scroll-margin-top: 60px; margin: 18px 0; padding-block: 18px; border-block: 1px solid #dcdcde; }
+.ytn-readiness .ytn-review-head { align-items: center; }
+.ytn-readiness h3, .ytn-readiness form { margin: 0; }
+.ytn-readiness p { margin: 8px 0 0; }
+.ytn-readiness .button { white-space: normal; }
+.ytn-readiness .ytn-readiness-status { font-size: 15px; color: #855000; margin-top: 16px; }
+.ytn-readiness[data-readiness="passed"] .ytn-readiness-status { color: #006b4b; }
+.ytn-readiness dl { margin: 10px 0; }
+.ytn-readiness dl > div { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,3fr); align-items: baseline; gap: 16px; padding: 12px; border-top: 1px solid #dcdcde; }
+.ytn-readiness dt { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-weight: 600; }
+.ytn-readiness dd { margin: 0; }
+.ytn-readiness dt span { flex: 0 0 auto; padding: 2px 8px; color: #855000; background: #fcf2d5; border-radius: 3px; font-size: 12px; }
+.ytn-readiness [data-result="pass"] dt span { background: #edfaef; color: #006b4b; }
+.ytn-readiness [data-result="unchecked"] dt span { background: #f0f0f1; color: #50575e; }
+@media (max-width: 960px) {
+    .ytn-readiness dl > div { grid-template-columns: minmax(0,1fr); padding: 12px 0; gap: 4px; }
+    .ytn-readiness dt { flex-wrap: wrap; }
+}
+@media (max-width: 600px) {
+    .ytn-readiness form, .ytn-readiness .button { width: 100%; }
+}

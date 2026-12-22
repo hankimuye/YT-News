@@ -347,6 +347,18 @@ final class HelpTopics
                     __('The simulation ends when the queue is complete. The separate Automatic rehearsals setting applies only to rehearsals with test addresses.', 'yt-news'),
                 ],
             ],
+            'delivery-readiness' => [
+                'group' => 'campaigns',
+                'page' => 'yt-news-campaigns',
+                'title' => __('How do I check delivery readiness?', 'yt-news'),
+                'steps' => [
+                    __('Open Newsletters → Saved mailings → Open mailing. After approval, choose Check delivery readiness. You need permission to run batches.', 'yt-news'),
+                    __('YT News checks the approval, current consent, sender and content. It rebuilds both email formats and checks two unsubscribe links per reader. It discards the copies without sending anything.', 'yt-news'),
+                    __('Finish the simulation for every approved reader. If someone withdrew or an attempt was closed without a result, review the audience and prepare a new mailing. Never add someone back just to pass a check.', 'yt-news'),
+                    __('Wait for automatic simulation to stop and for a sending slot to be available. Run the check again after any change. Opening a valid result link repeats the checks for up to ten minutes.', 'yt-news'),
+                    __('A pass records no delivery and grants no permission to send. Live newsletters remain disabled. Use a separate test email to check the sender, reply address and inbox.', 'yt-news'),
+                ],
+            ],
             'send-campaign' => [
                 'group' => 'campaigns',
                 'page' => 'yt-news-campaigns',

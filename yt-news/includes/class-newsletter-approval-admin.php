@@ -9,6 +9,7 @@ final class NewsletterApprovalAdmin
 {
     private const INIT='yt_news_init_newsletter_approvals';
     private const CHECK='yt_news_check_messages';
+    private const READINESS='yt_news_check_delivery_readiness';
     private const APPROVE='yt_news_approve_newsletter';
     private const INIT_QUEUE='yt_news_init_newsletter_queue';
     private const PREPARE_QUEUE='yt_news_prepare_newsletter_queue';
@@ -24,6 +25,7 @@ final class NewsletterApprovalAdmin
     public function register(): void
     {
         add_action('admin_post_'.self::CHECK,[$this,'check']);
+        add_action('admin_post_'.self::READINESS,[$this,'requestReadiness']);
         add_action('admin_post_'.self::INIT,fn()=>$this->submit(true));
         add_action('admin_post_'.self::APPROVE,fn()=>$this->submit(false));
         foreach ([self::INIT_QUEUE,self::PREPARE_QUEUE,self::CHECK_QUEUE,self::SIMULATE,self::CLOSE_ATTEMPTS,
@@ -201,7 +203,7 @@ final class NewsletterApprovalAdmin
         }
         if (($_SERVER['REQUEST_METHOD']??'')!=='POST' || ($_POST['action']??null)!==$action
             || ($action===self::INIT_QUEUE && !Access::can(Access::SETUP))
-            || (($versioned || $automatic) && !Access::can(Access::OPERATE))
+            || (($versioned || $automatic || $action===self::READINESS) && !Access::can(Access::OPERATE))
             || ($versioned && !CampaignAudiencePlan::hex($fields['revision']))
             || ($automatic && !CampaignAudiencePlan::hex($fields['generation']))
             || ($action===self::START && !RehearsalWorker::canManage())
@@ -212,6 +214,42 @@ final class NewsletterApprovalAdmin
             self::stop(__('Permission denied.','yt-news'),403);
         }
         return [$fields,$cursor];
+    }
+
+    /** The redirect carries permission to recheck this mailing, never a cached result. */
+    public function requestReadiness(): never
+    {
+        [$fields,$cursor]=self::receiptPost(self::READINESS);
+        $decision=$this->approvals->history($fields['campaign']);
+        if (!is_array($decision) || !hash_equals($decision['digest'],$fields['digest'])) {
+            self::stop(__('Reopen the saved mailing to check its current approval.','yt-news'),409);
+        }
+        $when=time();
+        $key=self::nonce('yt_news_readiness_result',$fields,$cursor).'|'.$when;
+        $url=CampaignAdmin::reviewUrl($fields['campaign'],['readiness_check'=>$when.'-'.wp_create_nonce($key)]+$cursor);
+        if (!wp_safe_redirect($url.'#yt-news-delivery-readiness',303)) {
+            self::stop(__('Permission denied.','yt-news'),403);
+        }
+        exit;
+    }
+
+    private function readiness(array $decision,array $cursor): void
+    {
+        if (!Access::can(Access::OPERATE)) { return; }
+        $fields=['campaign'=>$decision['campaign'],'digest'=>$decision['digest']];
+        $value=$_GET['readiness_check']??null;
+        $report=null;
+        if (is_string($value) && preg_match('/\A([0-9]{10})-([a-zA-Z0-9]{10})\z/',$value,$parts)) {
+            $when=(int)$parts[1];
+            $age=time()-$when;
+            $key=self::nonce('yt_news_readiness_result',$fields,$cursor).'|'.$when;
+            if ($age>=0 && $age<=600 && wp_verify_nonce($parts[2],$key)!==false) {
+                $report=NewsletterReadiness::inspect($this->approvals,$decision);
+            }
+        }
+        NewsletterReadinessAdmin::panel($report,$value!==null,static function() use ($fields,$cursor): void {
+            self::receiptForm(self::READINESS,__('Check delivery readiness','yt-news'),$fields,$cursor);
+        });
     }
 
     public function check(): never
@@ -281,7 +319,7 @@ final class NewsletterApprovalAdmin
             echo '<input type="hidden" name="'.esc_attr($name).'" value="'.esc_attr($value).'">';
         }
         wp_nonce_field(self::nonce($action,$fields,$cursor),'_wpnonce',false);
-        $secondary=in_array($action,[self::CHECK,self::CHECK_QUEUE,self::START],true);
+        $secondary=in_array($action,[self::CHECK,self::CHECK_QUEUE,self::START,self::READINESS],true);
         echo '<button type="submit" class="button'.($secondary?'':' button-primary').'">'.esc_html($label).'</button></form>';
     }
 
@@ -509,6 +547,7 @@ final class NewsletterApprovalAdmin
             if (is_string($view)) { echo '<p>'.esc_html(self::blocked($view)).'</p>'; }
             echo '<p>'.esc_html__('To review the remaining permissions, pause any automatic simulation and choose Check queue. To prepare a new mailing, review the draft and select recipients again.','yt-news').'</p>';
         }
+        $this->readiness($decision,$cursor);
         $this->queuePanel($decision,$current,$cursor);
         if ($current) { self::overview($view); }
         echo '</section>';
