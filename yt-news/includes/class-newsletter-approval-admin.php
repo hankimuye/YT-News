@@ -25,6 +25,7 @@ final class NewsletterApprovalAdmin
     public function register(): void
     {
         (new NewsletterSingleAdmin($this->approvals))->register();
+        (new NewsletterGuided($this->approvals))->register();
         add_action('admin_post_'.self::CHECK,[$this,'check']);
         add_action('admin_post_'.self::READINESS,[$this,'requestReadiness']);
         add_action('admin_post_'.self::INIT,fn()=>$this->submit(true));
@@ -108,7 +109,7 @@ final class NewsletterApprovalAdmin
             ? esc_html__('Set up newsletter approvals','yt-news') : esc_html__('Approve newsletter','yt-news')).'</button></form>';
     }
 
-    private static function blocked(string $reason): string
+    public static function blocked(string $reason): string
     {
         return match ($reason) {
             'sender'=>__('Open the draft’s email settings and enter real sender, reply and contact addresses. Then select recipients from the updated preview.','yt-news'),
@@ -157,16 +158,22 @@ final class NewsletterApprovalAdmin
     {
         $view=$this->approvals->review($campaign,$id);
         echo '<section id="yt-news-final-review" class="ytn-review ytn-final" aria-labelledby="ytn-final-heading"><div class="ytn-review-head">'
-            .'<h2 id="ytn-final-heading">'.esc_html__('Final review','yt-news').'</h2>'
+            .'<h2 id="ytn-final-heading">'.esc_html__('Review and send','yt-news').'</h2>'
             .'<a class="button" href="'.esc_url(CampaignAdmin::reviewUrl($campaign,['subscriber_selection'=>$id]+$cursor)).'">'
             .esc_html__('Back to recipients','yt-news').'</a></div>';
         if (is_string($view)) {
             echo '<p role="alert">'.esc_html(self::blocked($view)).'</p>';
         } else {
             self::overview($view);
+            $guided=NewsletterSingle::allowed();
+            if ($guided) {
+                (new NewsletterGuided($this->approvals))->form($view,$cursor);
+                echo '<details class="ytn-advanced"><summary>'.esc_html__('Advanced checks','yt-news').'</summary>';
+            }
             if ($this->approvals->ready()) { self::form(false,$view,$cursor); }
             elseif ($this->approvals->needsSetup() && Access::can(Access::SETUP)) { self::form(true,$view,$cursor); }
             else { echo '<p role="alert">'.esc_html__('Ask an administrator to set up newsletter approvals.','yt-news').'</p>'; }
+            if ($guided) { echo '</details>'; }
         }
         echo '</section>';
     }
@@ -234,7 +241,7 @@ final class NewsletterApprovalAdmin
         exit;
     }
 
-    private function readiness(array $decision,array $cursor,bool $current): void
+    private function readiness(array $decision,array $cursor,bool $current,bool $available): void
     {
         if (!Access::can(Access::OPERATE)) { return; }
         $fields=['campaign'=>$decision['campaign'],'digest'=>$decision['digest']];
@@ -251,7 +258,9 @@ final class NewsletterApprovalAdmin
         NewsletterReadinessAdmin::panel($report,$value!==null,static function() use ($fields,$cursor): void {
             self::receiptForm(self::READINESS,__('Check delivery readiness','yt-news'),$fields,$cursor);
         });
-        (new NewsletterSingleAdmin($this->approvals))->panel($decision,$cursor,$current && ($report['passed']??false));
+        if ($available && $current && ($report['passed']??false)) {
+            (new NewsletterSingleAdmin($this->approvals))->panel($decision,$cursor,true);
+        }
     }
 
     public function check(): never
@@ -541,17 +550,28 @@ final class NewsletterApprovalAdmin
             .'<h2>'.esc_html__('Newsletter approval','yt-news').'</h2><p>'
             .sprintf(esc_html__('Approved on %1$s UTC · Recipients %2$d · Revision %3$d','yt-news'),
                 esc_html($decision['date']),$decision['count'],$decision['revision']).'</p>';
-        if ($current) {
-            self::checkForm($decision,$view,$cursor);
-        } else {
+        $guided=NewsletterSingle::allowed();
+        $available=$guided && (new NewsletterSingle($this->approvals))->status($decision)==='available';
+        if ($guided && !$available) {
+            (new NewsletterSingleAdmin($this->approvals))->panel($decision,$cursor,false);
+        } elseif ($current && $available) {
+            echo '<h2>'.esc_html__('Review and send','yt-news').'</h2>';
+            (new NewsletterGuided($this->approvals))->form($view,$cursor,$decision);
+        }
+        if (!$current) {
             echo '<div class="ytn-check-status" role="status"><strong>'
                 .esc_html__('This approval is no longer current.','yt-news').'</strong></div>';
             if (is_string($view)) { echo '<p>'.esc_html(self::blocked($view)).'</p>'; }
-            echo '<p>'.esc_html__('To review the remaining permissions, pause any automatic simulation and choose Check queue. To prepare a new mailing, review the draft and select recipients again.','yt-news').'</p>';
+            echo '<p>'.esc_html__('To prepare a new mailing, open the draft and select recipients again.','yt-news').'</p>';
         }
-        $this->readiness($decision,$cursor,$current);
-        $this->queuePanel($decision,$current,$cursor);
         if ($current) { self::overview($view); }
+        $expanded=isset($_GET['readiness_check']) || isset($_GET['message_check']) || isset($_GET['advanced']);
+        echo '<details class="ytn-advanced" id="yt-news-advanced"'.($expanded?' open':'').'><summary>'
+            .esc_html__('Advanced checks','yt-news').'</summary>';
+        if ($current) { self::checkForm($decision,$view,$cursor); }
+        $this->readiness($decision,$cursor,$current,$available);
+        $this->queuePanel($decision,$current,$cursor);
+        echo '</details>';
         echo '</section>';
     }
 }

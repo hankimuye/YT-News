@@ -22,6 +22,15 @@ INIT = 'yt_news_init_newsletter_approvals'
 APPROVE = 'yt_news_approve_newsletter'
 
 
+def open_advanced(page, mobile):
+    """A normal page visit leaves the legacy controls behind the native disclosure."""
+    summary = page.locator('details.ytn-advanced > summary')
+    expect(summary).to_have_text('Geavanceerde controles' if mobile else 'Advanced checks')
+    if page.locator('details.ytn-advanced:not([open])').count():
+        summary.tap() if mobile else summary.press('Enter')
+    expect(page.locator('details.ytn-advanced[open]')).to_have_count(1)
+
+
 def exercise(browser, site, mobile):
     label = 'Dutch mobile' if mobile else 'English desktop'
     width = 390 if mobile else 1366
@@ -87,12 +96,14 @@ def exercise(browser, site, mobile):
         page.set_default_timeout(15000)
         page.goto(url + '&subscriber_selection=' + selection)
         final = page.locator('#yt-news-saved-subscribers a[data-final-review]')
-        expect(final).to_have_accessible_name('Eindcontrole' if mobile else 'Final review')
+        expect(final).to_have_accessible_name('Controleren en verzenden' if mobile else 'Review and send')
         expect(page.locator('#yt-news-approve-newsletter')).to_have_count(0)
         activate(final)
         review = page.locator('#yt-news-final-review')
         init = page.locator('#yt-news-init-newsletter-approvals button')
         form = page.locator('#yt-news-approve-newsletter')
+        expect(init).to_be_attached()
+        open_advanced(page, mobile)
         expect(init).to_be_visible()
         expect(form).to_have_count(0)
         check(param(page.url,'newsletter_review') == '1' and param(page.url,'subscriber_selection') == selection
@@ -100,6 +111,8 @@ def exercise(browser, site, mobile):
               label + ' opens a private review without creating approval storage or changing the selection')
 
         activate(init)
+        expect(form).to_be_attached()
+        open_advanced(page, mobile)
         expect(form).to_be_visible()
         expect(init).to_have_count(0)
         state = storage(site)

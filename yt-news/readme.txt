@@ -1,35 +1,50 @@
 === YT News ===
-Version: 0.1.0-alpha.105
+Version: 0.1.0-alpha.106
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Delivery to one subscriber
+M04 · Review and send
 For controlled testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
-An administrator can now send one real newsletter per approved mailing.
-Bulk and scheduled newsletter delivery remain disabled. Test emails
-and requested confirmation emails have their own approval steps.
+You can send one real newsletter to one confirmed subscriber per saved
+mailing. Bulk and scheduled newsletter delivery remain disabled.
 
-== Send to one subscriber ==
-Use your own confirmed subscription for the first run. Open Newsletters >
-Saved mailings > Open mailing. After approval, finish the simulation
-for every reader and choose Check delivery readiness. All checks must pass.
-Enter the exact address of one subscriber in the approved selection and
-choose Review recipient. Review the sender, reply address, subject,
-recipient and delivery method. Choose Back without sending to cancel.
+== Send your first newsletter ==
+Use a confirmed email address you control for the first run.
 
-To send the real newsletter with personal unsubscribe links, tick the
-box and choose Send newsletter to one subscriber within ten minutes.
-YT News checks consent again. Reopen the mailing to see the result.
-Acceptance means the mail service took the email for processing.
-Check your inbox to confirm delivery. If interrupted, check your mail
-log. Once an attempt starts, the mailing cannot be retried, even if it
-fails. YT News does not send to the rest of the list.
+1. Write your newsletter in YOOtheme. Save it and open Preview email.
+2. Choose Select recipients, pick your lists, then choose Review
+   subscribers and Save selection.
+3. To check your inbox first, open Send a test of this mailing. You can
+   skip this step. A test returns you to the same selection.
+4. Choose Review and send. Check the newsletter and sender. Enter the
+   exact address of one confirmed subscriber in the selection, approve
+   the version and choose Continue to confirmation.
 
-== Upgrade from Alpha 104 ==
+The checks run automatically and send nothing. Leave the page open
+while YT News checks a larger list. The page continues when a sending
+slot becomes available. With JavaScript off, choose Continue checks if
+prompted. To resume later, open Newsletters > Saved mailings > Open
+mailing. Completed checks are preserved.
+
+Review the recipient, sender, reply address, subject and mail method.
+To cancel, choose Back without sending. To send the real newsletter
+with personal unsubscribe links, tick the final box and choose Send
+newsletter to one subscriber within ten minutes. YT News checks consent
+again. Reopen the mailing to see the result. Acceptance means the mail
+service took the message for processing. Check the inbox to confirm
+delivery. If interrupted, check the mail log. Once an attempt starts,
+the mailing cannot be retried, even if it fails. Nobody else is sent a copy.
+
+== Upgrade from Alpha 105 ==
 Install the ZIP over the existing plugin. Keep your mail plugin active.
-No table migration is needed. Existing approvals, queues, attempts,
-sending limits and automatic simulation schedules stay in place.
+No additional migration is needed. The update preserves approvals,
+checks, previous attempts, limits and active simulation schedules.
+
+== Advanced checks ==
+The following controls are optional. Open Advanced checks on a saved
+mailing to investigate an issue or inspect previously recorded results.
+You can skip these sections for ordinary newsletter delivery.
 
 == Check delivery readiness ==
 Open Newsletters > Saved mailings > Open mailing. After approval, choose
@@ -113,16 +128,15 @@ covers all newsletters on this site. Each action needs confirmation.
 The check shows only totals. Personal links stay out of the saved preview.
 
 == Final newsletter review ==
-Open a saved subscriber selection and choose Final review. Check the
+Open a saved subscriber selection and choose Review and send. Check the
 subject, sender, reply address, footer contact, delivery method and lists.
 Read the saved newsletter and expand Plain text. If your mail plugin
 changes the sender, the From line shows the identity being approved.
 
 Use real addresses in the email settings and publish a contact page.
-On first use an administrator can choose Set up newsletter approvals.
-Tick the confirmation box and choose Approve newsletter. YT News checks
-the group again, including changes to consent and unsubscribes.
-This records the approval. Nothing is sent, scheduled or queued.
+Continue to confirmation saves your approval and checks consent.
+The separate controls under Advanced checks let an administrator
+record approval without starting the remaining checks.
 
 Open the mailing under Saved mailings to check its receipt. A change to
 recipients, sender or message can make the approval outdated. To prepare

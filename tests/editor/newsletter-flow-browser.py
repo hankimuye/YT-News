@@ -82,7 +82,7 @@ def exercise(browser, site, draft, list_id, mobile):
 
         def verify(stage, step=None):
             expect(history).to_be_visible()
-            expect(page.locator('.ytn-brand small')).to_have_text('Alfa 96' if mobile else 'Alpha 96')
+            expect(page.locator('.ytn-brand small')).to_have_text('Alfa 106' if mobile else 'Alpha 106')
             expect(wrap).to_be_visible()
             wording = page.locator('.ytn-header').inner_text() + wrap.inner_text()
             check(fits(history) and 'campaign' not in wording.lower() and 'campagne' not in wording.lower(),
@@ -119,7 +119,7 @@ def exercise(browser, site, draft, list_id, mobile):
         expect(choices).to_be_visible()
         mailing = param(page.url, 'campaign')
         expect(page).to_have_url(HISTORY + '&campaign=' + mailing)
-        wording = verify('recipients', 3)
+        wording = verify('recipients', 2)
         route_name = 'WordPress-mail' if mobile else 'WordPress mail'
         check(posts == [SELECT] and count(site) == before + 1 and fits(choices)
               and wording.index(SUBJECT) < wording.index('Harbour readers')

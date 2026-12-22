@@ -89,12 +89,16 @@ final class NewsletterAdmin
     }
 
     /** A progress indicator only. Changing steps can require a signed form. */
-    public static function steps(int $current, bool $newsletter=false): void
+    public static function steps(int $current, ?bool $newsletter=null): void
     {
         if (!Access::can(Access::NEWSLETTERS) || !Access::can(Access::PREPARE)) { return; }
         echo '<ol class="ytn-steps" aria-label="' . esc_attr__('Newsletter steps', 'yt-news') . '">';
-        foreach ([1=>__('Write', 'yt-news'), 2=>__('Preview & test', 'yt-news'),
-            3=>__('Recipients', 'yt-news'), 4=>($newsletter ? __('Final review','yt-news') : __('Rehearse', 'yt-news'))] as $step=>$label) {
+        $steps = $newsletter !== false && NewsletterSingle::allowed()
+            ? [1=>__('Write', 'yt-news'), 2=>__('Select recipients', 'yt-news'),
+                3=>__('Test email (optional)', 'yt-news'), 4=>__('Review and send', 'yt-news')]
+            : [1=>__('Write', 'yt-news'), 2=>__('Preview & test', 'yt-news'),
+                3=>__('Recipients', 'yt-news'), 4=>($newsletter ? __('Final review','yt-news') : __('Rehearse', 'yt-news'))];
+        foreach ($steps as $step=>$label) {
             echo '<li' . ($current === $step ? ' aria-current="step"' : '') . '><span aria-hidden="true">'
                 . $step . '</span><div>' . esc_html($label)
                 . ($step === 4 && !Access::can(Access::CONTROL)

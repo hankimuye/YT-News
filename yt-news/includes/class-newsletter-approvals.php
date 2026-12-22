@@ -102,6 +102,12 @@ final class NewsletterApprovals
         return $this->inspect($campaign,$selection,false);
     }
 
+    /** Check the exact recipient before the first approval or any new batch. */
+    public function recipientView(string $campaign,string $selection): array|string
+    {
+        return NewsletterSingle::allowed() ? $this->inspect($campaign,$selection,true) : 'access';
+    }
+
     /** Rebind the immutable inputs. The queue checks each original grant under lock. */
     public function queueView(string $campaign,string $selection,?NewsletterWorker $worker=null): array|string
     {

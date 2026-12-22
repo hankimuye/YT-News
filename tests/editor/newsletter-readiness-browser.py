@@ -119,6 +119,7 @@ def exercise(browser, site, mobile):
 
         before = state(site)
         page.goto(url + PANEL)
+        expect(page.locator(PANEL)).to_be_visible()  # The fragment opens the native disclosure.
         blank()
         check(not posts and unchanged(before), label + ' opens a saved approval without starting a readiness check')
 

@@ -19,6 +19,7 @@ HERE = Path(__file__).resolve().parent
 queue = run_path(str(HERE/'newsletter-queue.py'))
 screens = run_path(str(HERE/'newsletter-approval-browser.py'))
 admin, history = screens['admin'], screens['HISTORY']
+open_advanced = screens['open_advanced']
 approval, fixture = queue['approval'], queue['fixture']
 storage = approval['storage']
 PANEL = '#yt-news-delivery-queue'
@@ -89,6 +90,7 @@ def exercise(browser, site, mobile):
         prepared = site.now
         page.goto(url + PANEL)
         panel = page.locator('#yt-news-newsletter-receipt').locator(PANEL)
+        expect(panel).to_be_visible()  # Navigating to the fragment opens the native disclosure.
         batch = panel.locator(FORM)
         done = panel.locator('[data-simulation-complete]')
 

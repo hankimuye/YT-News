@@ -82,8 +82,8 @@ def exercise(browser, site, mobile=False, javascript=True):
         single = guide.locator('#ytn-guide-single-delivery')
         check(single.locator('a').get_attribute('href') == HOME + '-campaigns' and
               all(term in single.text_content() for term in
-                  (('Ontvanger controleren', 'Terug zonder te verzenden', 'Nieuwsbrief naar één abonnee verzenden')
-                   if mobile else ('Review recipient', 'Back without sending', 'Send newsletter to one subscriber'))),
+                  (('Verder naar bevestiging', 'Terug zonder te verzenden', 'Nieuwsbrief naar één abonnee verzenden')
+                   if mobile else ('Continue to confirmation', 'Back without sending', 'Send newsletter to one subscriber'))),
               label + ' explains recipient review, cancellation and the separate real send')
         queue = guide.locator('#ytn-guide-delivery-queue')
         check(queue.locator('a').get_attribute('href') == HOME + '-campaigns' and

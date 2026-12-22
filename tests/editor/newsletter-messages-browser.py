@@ -78,6 +78,7 @@ def exercise(browser, site, mobile):
         page = context.new_page()
         page.set_default_timeout(15000)
         page.goto(history + '&campaign=' + campaign)
+        fixture['open_advanced'](page, mobile)
         receipt = page.locator('#yt-news-newsletter-receipt')
         form = receipt.locator('#yt-news-check-messages')
         button = form.get_by_role('button', name='Afzonderlijke e-mails controleren' if mobile

@@ -117,11 +117,18 @@ final class NewsletterSingleAdmin
     public function review(): never
     {
         [$single,$decision,$fields,$cursor]=$this->submitted(self::REVIEW);
+        $this->confirmRecipient($decision,wp_unslash($_POST['email']),$cursor);
+    }
+
+    /** Shared by the guided and advanced paths. This still requires a separate signed send POST. */
+    public function confirmRecipient(array $decision,#[\SensitiveParameter] string $email,array $cursor): never
+    {
+        $fields=['campaign'=>$decision['campaign'],'digest'=>$decision['digest']];
         $request=wp_generate_uuid4();
         $issued=time();
-        $review=$single->review($decision,wp_unslash($_POST['email']),$request,$issued);
+        $review=(new NewsletterSingle($this->approvals))->review($decision,$email,$request,$issued);
         if (!$review) {
-            self::conflict(__('The recipient could not be verified. Check the address, current consent and delivery readiness. Nothing was sent.','yt-news'),$fields,$cursor);
+            self::conflict(__('The final check failed. Reopen the mailing to check the address, consent and email settings. Nothing was sent.','yt-news'),$fields,$cursor);
         }
         $fields+=['request'=>$request,'issued'=>(string)$issued,'binding'=>$review['binding']];
         self::confirmation($review,$fields,$cursor);
@@ -166,11 +173,11 @@ final class NewsletterSingleAdmin
         echo '<label><input type="checkbox" name="ack" value="yes" required><span>'
             .esc_html__('I checked the address and want to send the real newsletter to this one subscriber now.','yt-news').'</span></label>'
             .'<div><button type="submit">'.esc_html__('Send newsletter to one subscriber','yt-news').'</button>'
-            .'<a href="'.esc_url(CampaignAdmin::reviewUrl($fields['campaign'],$cursor).'#yt-news-delivery-readiness').'">'
+            .'<a href="'.esc_url(CampaignAdmin::reviewUrl($fields['campaign'],$cursor).'#yt-news-guided').'">'
             .esc_html__('Back without sending','yt-news').'</a></div></form></main></body></html>';
     }
 
-    private static function styles(): void
+    public static function styles(): void
     {
         echo <<<'CSS'
 <style>

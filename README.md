@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and check delivery before a real send.
 
-**0.1.0-alpha.105** adds [delivery to one subscriber](docs/M04-alpha.105-single-subscriber.md). An administrator can confirm one real delivery attempt per approved mailing. Bulk sending and scheduled delivery remain disabled. Install over Alpha 104 to keep approvals, queue results, sending limits and active simulations. Help is available in English and Dutch.
+**0.1.0-alpha.106** brings the usual workflow into [Review and send](docs/M04-alpha.106-review-and-send.md). YT News prepares the approved selection and checks delivery automatically. An administrator can send to one explicitly chosen subscriber per mailing. Bulk and scheduled delivery remain disabled. Install over Alpha 105 to keep your approvals, results, limits and mail settings. Help is available in English and Dutch.
 
 | Tab | What you can do |
 | --- | --- |
@@ -15,7 +15,7 @@ YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private
 | Tools | Check installation, backup and access under **Maintenance**. Review diagnostics or run consent checks. |
 | Help | Find a question, expand the answer and follow the steps. |
 
-On a new installation open **Tools → Maintenance → Installation details**. On an existing site replace the plugin in place. The first newsletter approval offers a separate, one-time setup for an administrator. This adds one table and leaves earlier selections and rehearsals in place.
+On a new installation open **Tools → Maintenance → Installation details**. On an existing site replace the plugin in place. An administrator’s first review sets up the necessary approval and delivery storage when they choose **Continue to confirmation**.
 
 ## Prepare addresses without sending
 
@@ -57,16 +57,22 @@ If someone already confirmed in Alpha 92 or has lost the email, verify their req
 
 The review requires access to prepare mailings, manage subscribers and review consent. Saving stores subscriber references and evidence of consent. It saves no email address in the selection and sends nothing. Confirmations made in Alpha 92 or 93 can become unverifiable after a list rename. See the [walkthrough and compatibility notes](docs/M04-alpha.94-subscriber-review.md).
 
-## Approve a newsletter
+## Review and send
 
-1. Under **Newsletters → Saved mailings → Open mailing**, choose a group under **Saved subscriber selections**. If the selection is unchanged, choose **Final review**. You need permission to control mailings as well as review subscribers.
-2. Check the subject, From line, reply address, footer contact, delivery method, lists and unique recipient count. Leave your usual WordPress mail plugin enabled. The review shows any sender override YT News can verify. Read the HTML preview and expand **Plain text**.
-3. On first use, an administrator chooses **Set up newsletter approvals**. The review opens again. Tick the confirmation box and choose **Approve newsletter**. YT News checks the recipients and their consent again before recording your decision.
-4. Reopen the mailing to see the approval time, recipient count and newsletter revision. If the approval is out of date, return to **Drafts → Preview email → Select recipients** to prepare a new copy.
+**Use a confirmed subscription you control for your first run.** An administrator needs real sender, reply and footer contact addresses, a published page under **Settings → Contact**, and a working mail setup. Keep your usual WordPress mail plugin enabled.
 
-Approval requires real sender, reply and footer contact addresses, a published page under **Settings → Contact** and a verifiable mail setup. Each saved mailing can have one newsletter approval or one rehearsal approval. Approval sends nothing, schedules nothing and gives no permission to send automatically later.
+1. **Write** in YOOtheme, save your changes and open **Preview email**.
+2. **Select recipients** and choose the lists. Choose **Review subscribers** and **Save selection**.
+3. **Test email (optional)** lets you send yourself a sample via **Send a test of this mailing**. Return to the same subscriber selection or skip the test.
+4. **Review and send** shows the subject, effective sender, reply address, HTML and plain text. Enter one confirmed address from the selection. Approve the version and choose **Continue to confirmation**. Leave the tab open for larger lists. YT News prepares the emails, checks consent and waits for available slots. These checks send no email.
 
-## Check individual emails
+On the last screen, choose **Back without sending** to cancel. To send the actual newsletter with personal unsubscribe links, tick the final box and choose **Send newsletter to one subscriber**. Only that subscriber receives a copy. Reopen the mailing to see the [delivery result](docs/M04-alpha.105-single-subscriber.md#delivery-results). A recorded attempt cannot be repeated. Check your mail log before acting on an uncertain result.
+
+## Advanced checks
+
+The controls below are optional. Expand **Advanced checks** to inspect a previous record or investigate a problem. For an approval without automatic preparation, use **Advanced checks** on the review page. Readers with delegated review access retain their existing controls.
+
+### Check individual emails
 
 1. Open a newsletter you [approved](docs/M04-alpha.96-newsletter-approval.md) under **Newsletters → Saved mailings → Open mailing**. Approvals from Alpha 96 still work. No new setup is needed.
 2. Choose **Check individual emails**. The check compares your approval with current permissions and mail settings before and after preparing the messages. You can leave WP Mail SMTP active.
@@ -75,22 +81,22 @@ Approval requires real sender, reply and footer contact addresses, a published p
 
 This check runs only when requested. It saves no personalised files or links, schedules no work and contacts no mail server. The result is temporary. Reopen the mailing or repeat the check whenever needed. If the approval is out of date, prepare a new copy from the draft preview.
 
-## Prepare the delivery queue
+### Prepare the delivery queue
 
 1. Open a currently approved newsletter under **Newsletters → Saved mailings → Open mailing**. The first time, an administrator chooses **Set up delivery queue**. This creates one site-wide table without adding recipients.
 2. Choose **Prepare delivery queue**. This includes the [individual email checks](docs/M04-alpha.97-individual-emails.md). When the checks pass, YT News saves one held entry per approved reader. Repeating the request cannot add a second job for the same reader.
 3. Choose **Check queue** whenever you want to review the waiting readers without starting a batch. Anyone who leaves one list may still qualify through another list in the original selection. New subscribers stay outside this queue.
 
-The [queue walkthrough](docs/M04-alpha.98-delivery-queue.md) covers setup and consent changes. Queues prepared in Alpha 98 can be used as they are.
+The [queue walkthrough](docs/M04-alpha.98-delivery-queue.md) covers setup and consent changes. Previously prepared queues keep their recorded state.
 
-## Simulate a whole newsletter
+### Simulate a whole newsletter
 
 1. Open **Newsletters → Saved mailings → Open mailing**. In **Delivery queue**, choose **Start automatic simulation**. An administrator can start one prepared mailing at a time. You can close the page.
 2. WP-Cron checks up to 20 waiting readers per minute, subject to the [shared sending limits](docs/M04-alpha.102-sending-limits.md). Quiet sites may run later. A delayed check processes at most one batch. No newsletter goes out.
 3. Return to **Saved mailings → View progress**. Choose **Refresh progress** to see updated counts. The simulation ends when the queue is complete.
 4. To stop or switch to manual checks, choose **Pause automatic simulation** on the list or in the queue. Let the current batch finish. **Resume automatic simulation** continues with the remaining readers. For a missing schedule or interrupted attempt, see [recovery](docs/M04-alpha.103-automatic-simulation.md#if-progress-stops).
 
-## Simulate a batch manually
+### Simulate a batch manually
 
 YT News allows 20 attempts in the previous 60 seconds and 1,000 in the previous hour by default. All saved mailings share this allowance with one-time test emails and subscription confirmations. If one test used a slot ten seconds ago, the next simulation can process up to 19 eligible readers until that slot opens again. The upgrade preserves usage recorded since Alpha 102.
 
@@ -102,7 +108,7 @@ YT News allows 20 attempts in the previous 60 seconds and 1,000 in the previous 
 
 The [attempt history](docs/M04-alpha.100-attempt-recovery.md) stores no email copy, address or unsubscribe link. Manual simulation schedules no work. Queues prepared in Alphas 98 through 104 need no migration. Earlier results stay in the totals. The automatic rehearsal setting applies only to the separate rehearsal workflow below.
 
-## Check delivery readiness
+### Check delivery readiness
 
 1. Open **Newsletters → Saved mailings → Open mailing**. Choose **Check delivery readiness** on an approved newsletter. You need permission to run batches.
 2. Read the seven checks. They cover the approval, current consent, content and sender, both email formats and private links, simulation history, automatic activity and available sending slots. You can run this check before finishing the simulation to see what remains.
@@ -110,18 +116,6 @@ The [attempt history](docs/M04-alpha.100-attempt-recovery.md) stores no email co
 4. **Local checks passed** means all seven checks passed at that moment. No email is sent, no slots are used and no permission to send is granted. Use a [separate test email](#test-a-saved-mailing) to check inbox delivery.
 
 Opening the report link again within ten minutes checks the current state. Once the link expires, reopen the mailing and choose **Check delivery readiness**. See [how to read each result](docs/M04-alpha.104-delivery-readiness.md#how-to-read-the-report).
-
-## Send a newsletter to one subscriber
-
-**This sends real email.** Use your own confirmed subscription for the first run. You can keep WP Mail SMTP active. If you only want a sample without active unsubscribe links, use [Send a test of this mailing](#test-a-saved-mailing) before approval.
-
-1. As an administrator, open **Newsletters → Saved mailings → Open mailing**. Finish the simulation for the approved selection and choose **Check delivery readiness**.
-2. When all seven checks pass, find **Delivery to one subscriber**. Enter the exact email address of a confirmed subscriber from that selection. Choose **Review recipient**.
-3. Check the address, subject, sender, reply address and delivery method. Choose **Back without sending** to leave without using an attempt.
-4. To send, tick the confirmation box and choose **Send newsletter to one subscriber** within ten minutes. The newsletter contains personal unsubscribe links. The recipient can use them to change their subscription.
-5. Reopen the mailing for the result. Acceptance means the mail service took the message for processing. Check the inbox to confirm delivery. If the result is unclear, check the mail log.
-
-Each mailing has **one attempt**, including failures and interruptions after the attempt is recorded. YT News never retries that attempt or sends to the rest of the selection. See the [delivery results and limitations](docs/M04-alpha.105-single-subscriber.md#delivery-results).
 
 ## From a draft to a rehearsal
 
@@ -268,6 +262,7 @@ For a newly approved rehearsal, **Optional failure drill** lets an operator rehe
 - [Backup and restore safeguards](docs/M03-alpha.64-restore.md)
 - [Larger audiences in one campaign](docs/M03-alpha.61-single-campaign.md)
 - [Delivery readiness](docs/M04-alpha.104-delivery-readiness.md)
+- [Review and send](docs/M04-alpha.106-review-and-send.md)
 - [Delivery to one subscriber](docs/M04-alpha.105-single-subscriber.md)
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)

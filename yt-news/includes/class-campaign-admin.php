@@ -56,9 +56,19 @@ final class CampaignAdmin
     public static function cursor(array $input): array|false
     {
         $cursor=array_intersect_key($input,['older'=>true,'newer'=>true]);
-        if(!$cursor){return [];}
-        $id=reset($cursor);
-        return count($cursor)===1&&is_string($id)&&Campaigns::validId($id)?$cursor:false;
+        if ($cursor) {
+            $id=reset($cursor);
+            if (count($cursor)!==1 || !is_string($id) || !Campaigns::validId($id)) { return false; }
+        }
+        // Saved-copy tests sign their return location on review, download and confirmation.
+        // Preserve the selection across a test without passing any subscriber details.
+        if (isset($input['campaign_digest'], $input['subscriber_selection']) && !isset($input['page'])
+            && ($input['action'] ?? WordPressTrial::ACTION) === WordPressTrial::ACTION) {
+            $selection=$input['subscriber_selection'];
+            if (!is_string($selection) || !Campaigns::validId($selection)) { return false; }
+            $cursor['subscriber_selection']=$selection;
+        }
+        return $cursor;
     }
     /** Bind the optional list position without changing existing unpaged actions. */
     public static function scope(string $nonce,array $cursor): string
@@ -267,7 +277,10 @@ final class CampaignAdmin
             $snapshot = is_string($_GET['snapshot'] ?? null) ? $_GET['snapshot'] : '';
             $selection = Campaigns::validId($snapshot) ? $this->selections->find($id, $snapshot) : null;
             $rehearse = $approved || ($selection && $selection['counts']['unique'] > 0 && Access::can(Access::CONTROL));
-            NewsletterAdmin::steps(($closed || $final || $rehearse) ? 4 : 3,$closed || $subscribers);
+            $rehearsal = $approved || isset($_GET['snapshot']) || ($_GET['audience_review'] ?? null) === '1';
+            $guided = !$rehearsal && NewsletterSingle::allowed();
+            $step = ($closed || $final || $rehearse) ? 4 : ($guided && !$savedSubscribers ? 2 : 3);
+            NewsletterAdmin::steps($step, $closed || $subscribers || $guided);
             $name=RecordNames::read('campaign',$id,$r['subject']);
             echo '<div class="ytn-mailing-heading"><h2><bdi>'.self::literal($name['name']).'</bdi></h2>';
             if (!$subscribers && !$closed) { RecordNameAdmin::form('campaign',$id,$name['name'],$name['version'],true,$cursor); }
@@ -288,7 +301,7 @@ final class CampaignAdmin
                 if ($decision===null && $final) {
                     $this->newsletter->review($id,$_GET['subscriber_selection'],$cursor);
                 } elseif ($decision===null && $savedSubscribers) {
-                    $this->audience->savedSubscribers($id,$_GET['subscriber_selection'],$cursor);
+                    $this->audience->savedSubscribers($id,$_GET['subscriber_selection'],$cursor,$r);
                 } elseif ($decision===null) { $this->audience->subscriberReview($id,$cursor); }
                 else { echo '<p>' . esc_html__('Open an unapproved mailing to review subscribers.', 'yt-news') . '</p>'; }
                 self::back($cursor,$id);

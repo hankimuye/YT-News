@@ -81,7 +81,7 @@ final class CampaignAudienceAdmin
             . ' style="max-width:980px;box-sizing:border-box;background:white;padding:16px;margin:16px 0;border:1px solid #dcdcde;border-radius:6px;overflow-wrap:anywhere">'
             . '<h2 id="yt-news-recipients-heading" style="margin-top:0">' . esc_html($heading) . '</h2><p>'
             . (!$saved && !$review && SubscriberReview::allowed()
-                ? esc_html__('Choose lists to check subscribers or rehearse with test addresses. Neither action sends email.', 'yt-news')
+                ? esc_html__('Choose your lists, then select Review subscribers. No email will be sent.', 'yt-news')
                 : esc_html__('This rehearsal uses only fictional .invalid addresses with verified consent. No email will be sent.', 'yt-news')) . '</p>';
         if (!$this->audience->readiness()) {
             $this->setup($campaign, $cursor);
@@ -196,13 +196,17 @@ final class CampaignAudienceAdmin
     }
 
     /** Reopening a saved selection is always a read-only comparison with the current records. */
-    public function savedSubscribers(string $campaign,string $id,array $cursor): void
+    public function savedSubscribers(string $campaign,string $id,array $cursor,array $mailing): void
     {
         $result=$this->audience->checkSubscribers($campaign,$id);
         $valid=!is_wp_error($result);
         $status=$valid ? ($result['unchanged']?'unchanged':'changed') : 'unavailable';
         $ids=$valid ? array_column($result['saved']['lists'],'id') : [];
         $picker=self::url($campaign,$cursor+($ids?['lists'=>$ids]:[]));
+        $guided=NewsletterSingle::allowed();
+        if ($guided && $valid && ($result['unchanged'] || isset($_GET['delivery_result']))) {
+            DeliverySettings::campaignTrial($mailing,$cursor+['subscriber_selection'=>$id]);
+        }
         echo '<section id="yt-news-saved-subscribers" data-status="' . esc_attr($status) . '" class="ytn-review" aria-labelledby="ytn-saved-heading">'
             . '<div class="ytn-review-head"><h2 id="ytn-saved-heading">' . esc_html__('Saved subscriber selection','yt-news') . '</h2>'
             . '<a class="button" data-change-lists href="' . esc_url($picker) . '">' . esc_html__('Change lists','yt-news') . '</a></div>';
@@ -220,7 +224,17 @@ final class CampaignAudienceAdmin
         if ($result['listsChanged']) {
             echo '<br>' . esc_html__('A list name or consent notice has changed.', 'yt-news');
         }
-        echo '</div><dl class="ytn-selection-counts">';
+        echo '</div>';
+        $final=$result['unchanged'] && NewsletterApprovals::allowed();
+        if ($final) {
+            if ($guided) {
+                echo '<p>'.esc_html__('You can send this newsletter to one confirmed subscriber. You will choose the address and confirm before any email goes out.', 'yt-news').'</p>';
+            }
+            echo '<div class="ytn-review-actions"><a class="button button-primary" data-final-review href="'
+                . esc_url(self::url($campaign,$cursor+['subscriber_selection'=>$id,'newsletter_review'=>'1'])) . '">'
+                . ($guided ? esc_html__('Review and send','yt-news') : esc_html__('Final review','yt-news')) . '</a></div>';
+        }
+        echo '<dl class="ytn-selection-counts">';
         foreach (['saved'=>__('Originally selected','yt-news'),'remaining'=>__('Still eligible','yt-news'),
             'changed'=>__('Of these, consent changed','yt-news'),'removed'=>__('No longer eligible','yt-news'),
             'added'=>__('Newly eligible outside this selection','yt-news')] as $key=>$label) {
@@ -229,12 +243,6 @@ final class CampaignAudienceAdmin
         }
         echo '</dl><p>' . esc_html__('New subscribers stay outside this selection. To include them, review the current subscribers and save a new selection.', 'yt-news')
             . '</p><div class="ytn-review-actions">';
-        $final=$result['unchanged'] && NewsletterApprovals::allowed();
-        if ($final) {
-            echo '<a class="button button-primary" data-final-review href="'
-                . esc_url(self::url($campaign,$cursor+['subscriber_selection'=>$id,'newsletter_review'=>'1'])) . '">'
-                . esc_html__('Final review','yt-news') . '</a>';
-        }
         echo '<a class="button' . ($final?'':' button-primary') . '" data-review-current href="'
             . esc_url(self::url($campaign,$cursor+['subscriber_review'=>'1','lists'=>$ids])) . '">'
             . esc_html__('Review current subscribers','yt-news') . '</a><a class="button" data-recheck href="'

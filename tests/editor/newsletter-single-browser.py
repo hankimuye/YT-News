@@ -15,7 +15,8 @@ from roundtrip import check, param
 
 HERE = Path(__file__).resolve().parent
 single = run_path(str(HERE / 'newsletter-single.py'))
-admin = run_path(str(HERE / 'admin-tabs.py'))
+screens = run_path(str(HERE / 'newsletter-approval-browser.py'))
+admin = screens['admin']
 HISTORY = admin['ADMIN'] + 'yt-news-campaigns'
 POST = BASE + '/wp-admin/admin-post.php'
 PANEL = '#' + single['PANEL']
@@ -117,6 +118,7 @@ def exercise(browser, site, mobile):
         cancel = main.get_by_role('link', exact=True, name='Terug zonder te verzenden' if mobile else 'Back without sending')
 
         page.goto(url)
+        screens['open_advanced'](page, mobile)
         expect(button).to_be_visible()
         expect(panel).to_have_count(0)
         before = single['state'](site)
@@ -143,6 +145,8 @@ def exercise(browser, site, mobile):
             assert ack.evaluate('e => e.validity.valueMissing') and not calls and SEND not in posts
             if recipient == 'first':
                 activate(cancel)
+                expect(page.locator('#yt-news-guided')).to_be_visible()
+                screens['open_advanced'](page, mobile)
                 expect(button).to_be_visible()
                 expect(panel).to_have_count(0)
                 check(posts == [CHECK, REVIEW] and single['state'](site) == before and single['record'](site, data) is None,

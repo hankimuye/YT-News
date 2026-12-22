@@ -84,6 +84,7 @@ def exercise(browser, site, mobile):
         page = context.new_page()
         page.set_default_timeout(15000)
         page.goto(url + PANEL)
+        expect(page.locator(PANEL)).to_be_visible()  # The fragment opens the native disclosure.
         panel = page.locator('#yt-news-newsletter-receipt').locator(PANEL)
         auto = panel.locator('[data-newsletter-automatic]')
         start = auto.locator('#' + START + ' button')

@@ -440,3 +440,15 @@
 @media (max-width: 782px) {
     .ytn-single input[type="email"], .ytn-single .button { width: 100%; max-width: none; min-height: 44px; }
 }
+
+/* One deliberate confirmation path. Technical checks remain available independently. */
+.ytn-guided { margin: 20px 0; padding: clamp(14px, 3vw, 24px); border: 1px solid #c3c4c7; border-inline-start: 4px solid var(--wp-admin-theme-color, #2271b1); background: #fff; max-width: 45rem; }
+.ytn-guided h3 { margin-top: 0; }
+.ytn-guided label { display: block; font-weight: 600; }
+.ytn-guided input[type=email] { box-sizing: border-box; display: block; width: min(100%, 28rem); margin: 6px 0 14px; min-height: 40px; }
+.ytn-guided .ytn-guided-ack { display: flex; align-items: flex-start; gap: 8px; font-weight: 400; }
+.ytn-guided .ytn-guided-ack input[type=checkbox] { flex: none; margin: 2px 0 0; }
+.ytn-guided .button { max-width: 100%; white-space: normal; line-height: 1.4; min-height: 42px; padding: 8px 14px; }
+.ytn-advanced { margin: 20px 0; border-top: 1px solid #dcdcde; }
+.ytn-advanced > summary { padding: 14px 0; font-weight: 600; cursor: pointer; color: #1d2327; }
+.ytn-advanced > summary:focus-visible { outline: 2px solid var(--wp-admin-theme-color, #2271b1); }

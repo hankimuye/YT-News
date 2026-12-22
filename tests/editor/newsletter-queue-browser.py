@@ -76,6 +76,7 @@ def exercise(browser, site, mobile):
         page.set_default_timeout(15000)
         before = storage(site)
         page.goto(history + '&campaign=' + campaign)
+        fixture['open_advanced'](page, mobile)
         receipt = page.locator('#yt-news-newsletter-receipt')
         panel = receipt.locator(QUEUE)
 
