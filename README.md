@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and rehearse a mailing.
 
-**0.1.0-alpha.102** adds [shared sending limits](docs/M04-alpha.102-sending-limits.md). Install over Alpha 101 and continue from the same saved mailing. Existing attempts, results and unresolved readers stay in place. **Newsletter delivery remains disabled.** Only a separately approved [confirmation](docs/M04-alpha.92-double-opt-in.md) or test email can go out. Help is available in English and Dutch.
+**0.1.0-alpha.103** adds [automatic newsletter simulation](docs/M04-alpha.103-automatic-simulation.md). Install over Alpha 102 to keep your approvals, queue, attempt history and current sending limits. Choose when to start each simulation. **Newsletter delivery remains disabled.** Only a separately approved [confirmation](docs/M04-alpha.92-double-opt-in.md) or test email can go out. Help is available in English and Dutch.
 
 | Tab | What you can do |
 | --- | --- |
@@ -83,9 +83,16 @@ This check runs only when requested. It saves no personalised files or links, sc
 
 The [queue walkthrough](docs/M04-alpha.98-delivery-queue.md) covers setup and consent changes. Queues prepared in Alpha 98 can be used as they are.
 
-## Simulate a batch
+## Simulate a whole newsletter
 
-YT News allows 20 attempts in the previous 60 seconds and 1,000 in the previous hour by default. All saved mailings share this allowance with one-time test emails and subscription confirmations. If one test used a slot ten seconds ago, the next simulation can process up to 19 eligible readers until that slot opens again. Only new attempts after the upgrade count towards this limit.
+1. Open **Newsletters → Saved mailings → Open mailing**. In **Delivery queue**, choose **Start automatic simulation**. An administrator can start one prepared mailing at a time. You can close the page.
+2. WP-Cron checks up to 20 waiting readers per minute, subject to the [shared sending limits](docs/M04-alpha.102-sending-limits.md). Quiet sites may run later. A delayed check processes at most one batch. No newsletter goes out.
+3. Return to **Saved mailings → View progress**. Choose **Refresh progress** to see updated counts. The simulation ends when the queue is complete.
+4. To stop or switch to manual checks, choose **Pause automatic simulation** on the list or in the queue. Let the current batch finish. **Resume automatic simulation** continues with the remaining readers. For a missing schedule or interrupted attempt, see [recovery](docs/M04-alpha.103-automatic-simulation.md#if-progress-stops).
+
+## Simulate a batch manually
+
+YT News allows 20 attempts in the previous 60 seconds and 1,000 in the previous hour by default. All saved mailings share this allowance with one-time test emails and subscription confirmations. If one test used a slot ten seconds ago, the next simulation can process up to 19 eligible readers until that slot opens again. The upgrade preserves usage recorded by Alpha 102.
 
 1. Open **Newsletters → Saved mailings → Open mailing** and look under **Delivery queue**. You need permission to operate delivery in addition to the permissions for newsletter approval.
 2. Choose **Simulate next batch**. This checks up to 20 waiting readers and privately builds both email formats for each reader who still qualifies. It makes no contact with the mail service.
@@ -93,7 +100,7 @@ YT News allows 20 attempts in the previous 60 seconds and 1,000 in the previous 
 4. If the connection drops, reopen the mailing. Wait for any active batch to finish and check the totals again. **Uncertain** means the attempt was saved and its result is missing. **Close without retry** permanently moves these readers to **Closed** for this mailing. It leaves all other readers alone.
 5. If the site limit has been reached, wait until the time shown and choose **Refresh availability**. Refreshing leaves the queue unchanged. Choose **Simulate next batch** again for the remaining readers. You are finished when **Queue complete** appears. Reusing an old form cannot start another group.
 
-The [attempt history](docs/M04-alpha.100-attempt-recovery.md) stores no email copy, address or unsubscribe link. The simulation has no live mail connection or send schedule. Queues prepared in Alphas 98 through 101 need no migration. Earlier results stay in the totals. The automatic rehearsal setting applies only to the separate rehearsal workflow below.
+The [attempt history](docs/M04-alpha.100-attempt-recovery.md) stores no email copy, address or unsubscribe link. Manual simulation schedules no work. Queues prepared in Alphas 98 through 102 need no migration. Earlier results stay in the totals. The automatic rehearsal setting applies only to the separate rehearsal workflow below.
 
 ## From a draft to a rehearsal
 

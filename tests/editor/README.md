@@ -25,7 +25,8 @@ Use trusted plugin archives. Python assertions must be enabled. The isolated PHP
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.102.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.103.zip
+PRIOR102=/absolute/path/to/YT_News_0.1.0-alpha.102.zip
 PRIOR101=/absolute/path/to/YT_News_0.1.0-alpha.101.zip
 PRIOR100=/absolute/path/to/YT_News_0.1.0-alpha.100.zip
 PRIOR99=/absolute/path/to/YT_News_0.1.0-alpha.99.zip
@@ -114,7 +115,27 @@ python3 tests/editor/single-campaign.py "$ZIP" "$SINGLE_PRIOR"
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 95 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.102 first and alpha.101 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.103 first and alpha.102 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+
+## Automatic newsletter simulation
+
+Run on a disposable HTTPS installation with the [Alpha 103 package](../../docs/M04-alpha.103-automatic-simulation.md). Keep the default site limits for the full run. Use synthetic subscribers only.
+
+```sh
+python3 tests/editor/newsletter-optimization-upgrade.py "$ZIP" "$PRIOR102"
+python3 tests/editor/newsletter-worker.py "$ZIP"
+python3 tests/editor/newsletter-worker-browser.py "$ZIP"
+python3 tests/editor/newsletter-worker-entry.py "$ZIP"
+python3 tests/editor/newsletter-worker-routes.py "$ZIP" "$WPMS"
+python3 tests/editor/newsletter-worker-faults.py "$ZIP"
+python3 tests/editor/newsletter-worker-capacity.py "$ZIP"
+```
+
+The upgrade preserves an interrupted queue and existing allowance usage. The Cron fixture stores a real recurring event in WordPress. It advances the local test clock, aligns the next recurrence with that clock, removes the clock filter and calls the hook anonymously. It checks the recorded attempts, the schedule and the local mail recorder. It never waits for real traffic. The full run advances 50 one-minute intervals for 1,000 unique readers on overlapping lists.
+
+The entry point test uses the real clock. It clears unrelated events in the disposable copy, invokes the unmodified WordPress `wp-cron.php` script early, waits about a minute, then invokes it twice to check dispatch and cleanup. The route checks use WP Mail SMTP Lite 4.11.0 and an offline SMTP fixture.
+
+Chromium exercises English desktop and Dutch mobile layouts with a separate site time zone. The failure drills deliberately stop a PHP process after a committed attempt, issue overlapping callbacks and exercise deactivation, restore and damaged state on a temporary installation. Keep them away from a shared site.
 
 ## Site-wide limits
 
@@ -145,7 +166,7 @@ python3 tests/editor/newsletter-batch.py "$ZIP" --full-overlap
 
 The cost comparison uses a fresh database prefix for each version, identical synthetic permissions and the same 20-reader batch. It counts calls to WordPress's database layer only while the batch is running. The check requires a reduction of at least 70% in total queries and 90% in platform and schema queries on this fixture. It also checks the consent reads, commits and separate records for each reader. These are local regression thresholds. Actual hosting costs depend on the database and other plugins.
 
-The guard test changes stored inputs between readers. The lock test drops the site lock or changes the restore marker during a write. The upgrade test interrupts Alpha 100 or 101 and continues the queue under Alpha 102. The capacity runs print query totals and per-batch counts. Count the candidate run only once in the release evidence.
+The guard test changes stored inputs between readers. The lock test drops the site lock or changes the restore marker during a write. The upgrade test interrupts Alpha 100, 101 or 102 and continues the queue under Alpha 103. The capacity runs print query totals and per-batch counts. Count the candidate run only once in the release evidence.
 
 ## Interrupted simulation recovery
 

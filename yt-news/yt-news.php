@@ -2,7 +2,7 @@
 /**
  * Plugin Name: YT News
  * Description: Create and preview newsletters in YOOtheme. Review subscribers, approve a newsletter and simulate delivery in small batches.
- * Version: 0.1.0-alpha.102
+ * Version: 0.1.0-alpha.103
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -108,6 +108,7 @@ require_once __DIR__ . '/includes/class-rehearsal-admin.php';
 require_once __DIR__ . '/includes/class-rehearsal-reports.php';
 require_once __DIR__ . '/includes/class-email-test-reports.php';
 require_once __DIR__ . '/includes/class-rehearsal-worker.php';
+require_once __DIR__ . '/includes/class-newsletter-worker.php';
 require_once __DIR__ . '/includes/class-campaign-admin.php';
 
 Access::register();
@@ -116,6 +117,7 @@ register_activation_hook(__FILE__, [Foundation::class, 'activate']);
 register_deactivation_hook(__FILE__, static function (): void {
     Foundation::deactivate();
     if (!Foundation::retired()) {
+        NewsletterWorker::deactivate();
         RehearsalWorker::deactivate();
         ExpiryMaintenance::deactivate();
     }
@@ -136,6 +138,7 @@ add_action('plugins_loaded', static function (): void {
     NewsletterEditor::register();
     ExpiryMaintenance::register();
     RehearsalWorker::register();
+    NewsletterWorker::register();
     RetentionPolicy::register();
     MarkerReview::register();
     if (defined('WP_CLI') && WP_CLI) {

@@ -15,6 +15,9 @@ final class NewsletterApprovalAdmin
     private const CHECK_QUEUE='yt_news_check_newsletter_queue';
     private const SIMULATE='yt_news_simulate_newsletter_batch';
     private const CLOSE_ATTEMPTS='yt_news_close_newsletter_attempts';
+    private const START='yt_news_start_newsletter_simulation';
+    private const PAUSE='yt_news_pause_newsletter_simulation';
+    private const STOP_FROM_LIST='yt_news_pause_saved_simulation';
 
     public function __construct(private NewsletterApprovals $approvals) {}
 
@@ -23,7 +26,8 @@ final class NewsletterApprovalAdmin
         add_action('admin_post_'.self::CHECK,[$this,'check']);
         add_action('admin_post_'.self::INIT,fn()=>$this->submit(true));
         add_action('admin_post_'.self::APPROVE,fn()=>$this->submit(false));
-        foreach ([self::INIT_QUEUE,self::PREPARE_QUEUE,self::CHECK_QUEUE,self::SIMULATE,self::CLOSE_ATTEMPTS] as $action) {
+        foreach ([self::INIT_QUEUE,self::PREPARE_QUEUE,self::CHECK_QUEUE,self::SIMULATE,self::CLOSE_ATTEMPTS,
+            self::START,self::PAUSE,self::STOP_FROM_LIST] as $action) {
             add_action('admin_post_'.$action,fn()=>$this->submitQueue($action));
         }
     }
@@ -187,14 +191,20 @@ final class NewsletterApprovalAdmin
         $cursor=CampaignAdmin::cursor($_POST);
         $fields=[];
         $names=['campaign','digest'];
-        $operating=in_array($action,[self::SIMULATE,self::CLOSE_ATTEMPTS],true);
-        if ($operating) { $names[]='revision'; }
+        // Pausing must survive progress made since the screen opened.
+        $versioned=in_array($action,[self::SIMULATE,self::CLOSE_ATTEMPTS,self::START],true);
+        $automatic=in_array($action,[self::START,self::PAUSE,self::STOP_FROM_LIST],true);
+        if ($versioned) { $names[]='revision'; }
+        if ($automatic) { $names[]='generation'; }
         foreach ($names as $name) {
             $fields[$name]=is_string($_POST[$name]??null) ? wp_unslash($_POST[$name]) : '';
         }
         if (($_SERVER['REQUEST_METHOD']??'')!=='POST' || ($_POST['action']??null)!==$action
             || ($action===self::INIT_QUEUE && !Access::can(Access::SETUP))
-            || ($operating && (!Access::can(Access::OPERATE) || !CampaignAudiencePlan::hex($fields['revision'])))
+            || (($versioned || $automatic) && !Access::can(Access::OPERATE))
+            || ($versioned && !CampaignAudiencePlan::hex($fields['revision']))
+            || ($automatic && !CampaignAudiencePlan::hex($fields['generation']))
+            || ($action===self::START && !RehearsalWorker::canManage())
             || !NewsletterApprovals::allowed() || !RestoreGuard::open($wpdb) || $cursor===false
             || !Campaigns::validId($fields['campaign']) || !CampaignAudiencePlan::hex($fields['digest'])
             || !is_string($_POST['_wpnonce']??null)
@@ -228,11 +238,15 @@ final class NewsletterApprovalAdmin
             self::PREPARE_QUEUE=>$queue->prepare($campaign,$digest),
             self::CHECK_QUEUE=>$queue->check($campaign,$digest),
             self::SIMULATE=>$queue->simulate($campaign,$digest,$fields['revision']),
+            self::START=>NewsletterWorker::start($campaign,$digest,$fields['revision'],$fields['generation']),
+            self::PAUSE,self::STOP_FROM_LIST=>NewsletterWorker::pause($campaign,$fields['generation']),
             self::CLOSE_ATTEMPTS=>$queue->closeUncertain($campaign,$digest,$fields['revision']),
         };
         // A form may have been opened before a different mailing used the last slot.
         if (!$ok && !($action===self::SIMULATE && $queue->throttled())) {
             self::stop(match ($action) {
+                self::START=>__('Could not start automatic simulation. Reopen the mailing to check the queue and WP-Cron status.','yt-news'),
+                self::PAUSE,self::STOP_FROM_LIST=>__('Could not confirm the pause. A batch may still be running. Reopen the mailing to check progress.','yt-news'),
                 self::INIT_QUEUE=>__('Could not set up the delivery queue. Reopen the mailing and check the site setup.','yt-news'),
                 self::PREPARE_QUEUE=>__('Could not prepare the queue. Reopen the mailing and check the approval and individual emails. Nothing was sent.','yt-news'),
                 self::CHECK_QUEUE=>__('Could not verify the queue. Check the sender, delivery method and saved selection. The last counts may be out of date. Nothing was sent.','yt-news'),
@@ -240,9 +254,24 @@ final class NewsletterApprovalAdmin
                 self::CLOSE_ATTEMPTS=>__('YT News could not confirm that the uncertain attempts were closed. Reopen the mailing and check the totals. No email was sent.','yt-news'),
             },409);
         }
-        $url=CampaignAdmin::reviewUrl($campaign,$cursor);
-        if (!wp_safe_redirect($url.'#yt-news-delivery-queue',303)) { self::stop(__('Permission denied.','yt-news'),403); }
+        $url=$action===self::STOP_FROM_LIST
+            ? add_query_arg(['page'=>CampaignAdmin::SLUG]+$cursor,admin_url('admin.php'))
+            : CampaignAdmin::reviewUrl($campaign,$cursor).'#yt-news-delivery-queue';
+        if (!wp_safe_redirect($url,303)) { self::stop(__('Permission denied.','yt-news'),403); }
         exit;
+    }
+
+    /** Provide an independent stop control even if the active mailing no longer loads. */
+    public static function savedMailings(array $cursor): void
+    {
+        $fields=NewsletterWorker::activeMailing();
+        if (!$fields) { return; }
+        $url=CampaignAdmin::reviewUrl($fields['campaign'],$cursor).'#yt-news-delivery-queue';
+        echo '<div class="notice notice-info inline"><p>'
+            .esc_html__('Automatic simulation is on.','yt-news').' <a href="'.esc_url($url).'">'
+            .esc_html__('View progress','yt-news').'</a></p>';
+        self::receiptForm(self::STOP_FROM_LIST,__('Pause automatic simulation','yt-news'),$fields,$cursor);
+        echo '</div>';
     }
 
     private static function receiptForm(string $action,string $label,array $fields,array $cursor): void
@@ -252,7 +281,7 @@ final class NewsletterApprovalAdmin
             echo '<input type="hidden" name="'.esc_attr($name).'" value="'.esc_attr($value).'">';
         }
         wp_nonce_field(self::nonce($action,$fields,$cursor),'_wpnonce',false);
-        $secondary=in_array($action,[self::CHECK,self::CHECK_QUEUE],true);
+        $secondary=in_array($action,[self::CHECK,self::CHECK_QUEUE,self::START],true);
         echo '<button type="submit" class="button'.($secondary?'':' button-primary').'">'.esc_html($label).'</button></form>';
     }
 
@@ -277,28 +306,93 @@ final class NewsletterApprovalAdmin
         echo '</div>';
     }
 
+    private static function refreshUrl(string $campaign,array $cursor): string
+    {
+        $url=CampaignAdmin::reviewUrl($campaign,$cursor);
+        // Alternate the harmless flag so refresh always loads the current state, even at this anchor.
+        if (!isset($_GET['yt_news_refresh'])) { $url=add_query_arg('yt_news_refresh','1',$url); }
+        return $url.'#yt-news-delivery-queue';
+    }
+
     /** Show the current window without reserving an attempt or polling the server. */
-    private static function ratePanel(NewsletterQueue $queue,string $campaign,array $cursor): bool
+    private static function ratePanel(NewsletterQueue $queue,string $campaign,array $cursor): ?bool
     {
         $state=$queue->allowance();
         if ($state===null) {
             echo '<p role="alert">'.esc_html__('YT News could not verify the sending limit. Ask an administrator to check the site configuration and database.','yt-news').'</p>';
-            return false;
+            return null;
         }
         /* translators: 1 and 2 are used attempts and minute limit, 3 and 4 are used attempts and hour limit. */
         echo '<p data-delivery-usage>'.sprintf(esc_html__('Across all YT News mailings, tests and confirmations, this site used %1$d of %2$d attempts in the last minute and %3$d of %4$d in the last hour.','yt-news'),
             $state['minute'],DeliveryBudget::minuteLimit(),$state['hour'],DeliveryBudget::hourLimit()).'</p>';
         if (!$state['wait']) { return true; }
-        $url=CampaignAdmin::reviewUrl($campaign,$cursor);
-        // Alternate the harmless flag so refresh always loads the current state, even at this anchor.
-        if (!isset($_GET['yt_news_refresh'])) { $url=add_query_arg('yt_news_refresh','1',$url); }
         $when=wp_date('j M Y, H:i:s \U\T\CP',time()+$state['wait'],wp_timezone());
         echo '<p role="status" data-delivery-wait="'.(int)$state['wait'].'"><strong>'
             .esc_html__('Sending limit reached for this site.','yt-news').'</strong> '
             .sprintf(esc_html__('Try again at %s or later. Refresh to see whether you can continue.','yt-news'),esc_html($when))
-            .'</p><p><a data-delivery-refresh href="'.esc_url($url.'#yt-news-delivery-queue').'">'
+            .'</p><p><a data-delivery-refresh href="'.esc_url(self::refreshUrl($campaign,$cursor)).'">'
             .esc_html__('Refresh availability','yt-news').'</a></p>';
         return false;
+    }
+
+    /** Scheduling is a separate opt-in for this mailing. Viewing progress never starts a batch. */
+    private static function automaticPanel(array $auto,array $fields,array $cursor,?string $revision): void
+    {
+        $state=$auto['state'];
+        $reason=$auto['reason'];
+        $next=(int)$auto['next'];
+        $running=$state==='running';
+        $canStart=$revision!==null && in_array($state,['idle','paused'],true) && RehearsalWorker::canManage();
+        if (!$running && !$canStart && !in_array($state,['blocked','other','paused'],true)) { return; }
+        echo '<div data-newsletter-automatic="'.esc_attr($state).'" data-automatic-reason="'.esc_attr($reason)
+            .'" data-automatic-next="'.$next.'">';
+        if ($running) {
+            echo '<p role="status"><strong>'.esc_html__('Automatic simulation is on.','yt-news').'</strong> ';
+            if ($reason==='missing') {
+                echo esc_html__('The scheduled check is missing. Pause the simulation, check WP-Cron and then resume.','yt-news');
+            } elseif ($reason==='interrupted') {
+                echo esc_html__('The last batch may still be running. Refresh progress before making changes.','yt-news');
+            } else {
+                if ($reason==='waiting') {
+                    echo esc_html__('YT News will continue when the shared sending limit allows.','yt-news').' ';
+                }
+                if ($next>0) {
+                    $when=esc_html(wp_date('j M Y, H:i:s \U\T\CP',$next,wp_timezone()));
+                    echo match ($reason) {
+                        'late'=>sprintf(esc_html__('WP-Cron was due at %s. Check whether the site is receiving visits.','yt-news'),$when),
+                        'waiting'=>sprintf(esc_html__('The next batch can start at %s or later.','yt-news'),$when),
+                        default=>sprintf(esc_html__('Next check planned for %s.','yt-news'),$when),
+                    };
+                }
+            }
+            echo '</p><p>'.esc_html__('WP-Cron runs at most one batch per minute. A quiet site may take longer. No email goes out.','yt-news').'</p>'
+                .'<div class="ytn-queue-actions">';
+            if (Access::can(Access::OPERATE)) {
+                self::receiptForm(self::PAUSE,__('Pause automatic simulation','yt-news'),$fields+['generation'=>$auto['generation']],$cursor);
+            }
+            echo '<a class="button" data-automatic-refresh href="'.esc_url(self::refreshUrl($fields['campaign'],$cursor)).'">'
+                .esc_html__('Refresh progress','yt-news').'</a></div>';
+        } elseif ($state==='other') {
+            echo '<p>'.esc_html__('Another mailing is running automatically. You can still check this queue and simulate a batch manually.','yt-news').'</p>';
+        } elseif ($state==='blocked') {
+            echo '<p role="alert">'.esc_html__('Queue controls are unavailable. Ask an administrator to check the site configuration and database.','yt-news').'</p>';
+        } elseif ($state==='paused') {
+            $why=match ($reason) {
+                'interrupted'=>__('A batch was interrupted. Review the totals before continuing.','yt-news'),
+                'blocked'=>__('Check permissions, the mail setup and the queue before resuming.','yt-news'),
+                'changed'=>__('The mailing or queue changed. Review it before continuing.','yt-news'),
+                'stale'=>__('The schedule is out of date. Check the queue before resuming.','yt-news'),
+                'missing'=>__('The scheduled check is missing. Check WP-Cron before resuming.','yt-news'),
+                default=>__('Completed results are saved.','yt-news'),
+            };
+            echo '<p role="status"><strong>'.esc_html__('Automatic simulation paused.','yt-news').'</strong> '.esc_html($why).'</p>';
+        }
+        if ($canStart) {
+            echo '<p>'.esc_html__('Let WP-Cron check the remaining readers in this mailing, up to one batch per minute. You can close this page. No email will be sent.','yt-news').'</p>';
+            self::receiptForm(self::START,$state==='paused' ? __('Resume automatic simulation','yt-news')
+                : __('Start automatic simulation','yt-news'),$fields+['revision'=>$revision,'generation'=>$auto['generation']],$cursor);
+        }
+        echo '</div>';
     }
 
     /** A saved queue stays visible after withdrawals. Reading totals never refreshes them. */
@@ -308,7 +402,10 @@ final class NewsletterApprovalAdmin
         $fields=['campaign'=>$decision['campaign'],'digest'=>$decision['digest']];
         $setup=$queue->needsSetup();
         $status=$setup ? null : $queue->status($decision['campaign']);
-        if (!$current && $status===null) { return; }
+        $auto=NewsletterWorker::view($decision['campaign']);
+        $running=$auto['state']==='running';
+        $blocked=$auto['state']==='blocked';
+        if (!$current && $status===null && !$running) { return; }
         echo '<section id="yt-news-delivery-queue" class="ytn-queue-summary" tabindex="-1" aria-labelledby="yt-news-queue-heading"';
         if (is_array($status)) {
             $uncertain=(int)($status['uncertain']??0);
@@ -319,8 +416,11 @@ final class NewsletterApprovalAdmin
                 .'" data-simulated="'.(int)$status['simulated'].'" data-checked-at="'.esc_attr($status['checked_at']).'"';
         }
         echo '><h3 id="yt-news-queue-heading">'.esc_html__('Delivery queue','yt-news').'</h3>';
-        if ($status===false) {
+        if ($status===false || ($running && $status===null)) {
             echo '<p role="alert">'.esc_html__('Queue status unavailable. Ask an administrator to check the site setup.','yt-news').'</p>';
+            if ($running) { self::automaticPanel($auto,$fields,$cursor,null); }
+        } elseif ($blocked && $status===null) {
+            self::automaticPanel($auto,$fields,$cursor,null);
         } elseif ($setup) {
             if (Access::can(Access::SETUP)) {
                 echo '<p>'.esc_html__('Set up queue storage once for this site. You can then prepare this mailing without sending it.','yt-news').'</p>';
@@ -352,6 +452,14 @@ final class NewsletterApprovalAdmin
                     ? esc_html__('YT News recorded a simulation attempt for one reader.','yt-news')
                     : sprintf(esc_html__('YT News recorded a simulation attempt for %d readers.','yt-news'),$attempted)).'</p>';
             }
+            if ($running || $blocked) {
+                if ($running && $uncertain) {
+                    echo '<p role="alert">'.esc_html__('An attempt has no recorded result yet. If the batch has stopped, pause automatic simulation to review it.','yt-news').'</p>';
+                }
+                self::automaticPanel($auto,$fields,$cursor,null);
+                echo '</section>';
+                return;
+            }
             if ($uncertain) {
                 echo '<p role="alert"><strong>'.esc_html__('Simulation paused.','yt-news').'</strong> '
                     .esc_html__('YT News has no result for the attempts marked Uncertain. If a batch is still running, wait for it to finish and reopen the mailing. No email was sent.','yt-news').'</p>';
@@ -375,6 +483,9 @@ final class NewsletterApprovalAdmin
             }
             self::receiptForm(self::CHECK_QUEUE,__('Check queue','yt-news'),$fields,$cursor);
             echo '</div>';
+            if ($waiting && !$uncertain && $operator && $simulate!==null) {
+                self::automaticPanel($auto,$fields,$cursor,$status['revision']);
+            }
         }
         echo '</section>';
     }
@@ -396,7 +507,7 @@ final class NewsletterApprovalAdmin
             echo '<div class="ytn-check-status" role="status"><strong>'
                 .esc_html__('This approval is no longer current. No email was sent or scheduled.','yt-news').'</strong></div>';
             if (is_string($view)) { echo '<p>'.esc_html(self::blocked($view)).'</p>'; }
-            echo '<p>'.esc_html__('If you already prepared the queue, choose Check queue to review the remaining permissions. To prepare a new mailing, review the draft and select recipients again.','yt-news').'</p>';
+            echo '<p>'.esc_html__('To review the remaining permissions, pause any automatic simulation and choose Check queue. To prepare a new mailing, review the draft and select recipients again.','yt-news').'</p>';
         }
         $this->queuePanel($decision,$current,$cursor);
         if ($current) { self::overview($view); }

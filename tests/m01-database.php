@@ -34,12 +34,14 @@ function wp_salt($purpose){return hash_hmac('sha256',$purpose,$GLOBALS['salt']);
 function wp_json_encode($v,$flags=0){return json_encode($v,$flags);}
 function wp_get_environment_type(){return 'local';}
 function home_url($path=''){return 'https://test.example.invalid'.$path;}
+function site_url($path=''){return home_url($path);}
 function admin_url($p=''){return home_url('/wp-admin/'.$p);}
 function wp_parse_url($u,$component=-1){return parse_url($u,$component);}
 function is_ssl(){return true;}
 function get_current_blog_id(){return 1;}
 function wp_next_scheduled(...$args){return false;}
 function wp_clear_scheduled_hook(...$args){return 0;}
+function wp_unschedule_hook(...$args){return 0;}
 function wp_mail(...$args){throw new RuntimeException('Unexpected mail call');}
 function test_user($id){$GLOBALS['actor']=$id;}
 function get_current_user_id(){return $GLOBALS['actor'];}

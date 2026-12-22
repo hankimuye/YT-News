@@ -82,7 +82,8 @@ def exercise(browser, site, mobile):
         def control(step):
             expect(panel.locator(f'#yt-news-{step}-newsletter-queue')).to_be_visible()
             pending = step == 'check' and panel.get_attribute('data-held') == '1'
-            expect(panel.locator('form')).to_have_count(2 if pending else 1)
+            expect(panel.locator('form')).to_have_count(3 if pending else 1)
+            expect(panel.locator('#yt-news-start-newsletter-simulation')).to_have_count(1 if pending else 0)
             expect(panel.locator('#yt-news-simulate-newsletter-batch')).to_have_count(int(pending))
             button = panel.locator(f'#yt-news-{step}-newsletter-queue').get_by_role(
                 'button', name=BUTTONS[step][int(mobile)], exact=True)

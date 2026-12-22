@@ -15,6 +15,25 @@ final class RehearsalWorker
     private const PLAN_NS = 10_000_000_000;
     private array $totals = ['campaigns'=>0, 'positions'=>0, 'attempts'=>0];
     private static ?self $active = null;
+    private static bool $newsletter = false;
+
+    /** Share the site worker lock without delegating the rehearsal operator's permissions. */
+    public static function forNewsletter($db, \Closure $work, int $seconds=0): bool
+    {
+        if (self::$newsletter || self::$active) { return false; }
+        self::$newsletter=true;
+        $session=null;
+        $old=$db->suppress_errors(true);
+        try {
+            $session=self::acquire($db,$seconds);
+            return $session!==null && $work($session)===true;
+        } catch (\Throwable) { return false; }
+        finally {
+            if ($session!==null) { self::release($db); }
+            $db->suppress_errors($old);
+            self::$newsletter=false;
+        }
+    }
     private string $campaign = '';
     private ?CampaignAudience $audience = null;
     private bool $tablesChecked = false;
@@ -59,7 +78,7 @@ final class RehearsalWorker
         return 'ytnews_worker_' . substr(hash('sha256', DB_NAME . ':' . $db->prefix), 0, 44);
     }
 
-    private static function owns($db, string $session): bool
+    public static function owns($db, string $session): bool
     {
         return (string) $db->get_var($db->prepare(
             'SELECT IS_USED_LOCK(%s)=CONNECTION_ID() AND ' . Retirement::session_condition($session), self::lock($db)
@@ -117,7 +136,7 @@ final class RehearsalWorker
     public static function configure(bool $enable, string $revision): bool
     {
         global $wpdb;
-        if (self::$active || !self::canManage()) { return false; }
+        if (self::$newsletter || self::$active || !self::canManage()) { return false; }
         $old = $wpdb->suppress_errors(true);
         $session = null;
         try {
@@ -406,7 +425,7 @@ final class RehearsalWorker
     public static function run(): void
     {
         global $wpdb;
-        if (self::$active || !wp_doing_cron() || !doing_action(self::HOOK) || is_multisite() || Foundation::retired()) { return; }
+        if (self::$newsletter || self::$active || !wp_doing_cron() || !doing_action(self::HOOK) || is_multisite() || Foundation::retired()) { return; }
         $start = hrtime(true);
         $old = $wpdb->suppress_errors(true);
         $session = null;

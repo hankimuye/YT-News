@@ -181,7 +181,7 @@ final class RestoreGuard
                 || !self::reviewable($wpdb, $keys)))) { return false; }
             // Invalidate pre-hold forms and disarm copied settings before either transition.
             // Neither action can clear a campaign pause or an interruption marker.
-            if (!RehearsalWorker::disarmForRestore() || !self::canManage()
+            if (!NewsletterWorker::disarmForRestore() || !RehearsalWorker::disarmForRestore() || !self::canManage()
                 || self::read($wpdb) !== $current) { return false; }
             return self::replace($wpdb, $session, $current, $hold ? 'held' : 'open', $hold ? $proof : '-', $hold ? $index : null);
         } finally {

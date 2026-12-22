@@ -237,6 +237,9 @@ final class CampaignAdmin
         echo '<div class="wrap"><h1>' . (isset($_GET['campaign']) ? esc_html__('Newsletter', 'yt-news')
             : esc_html__('Saved mailings', 'yt-news')) . '</h1>';
         RecordNameAdmin::notice('campaign');
+        if (!isset($_GET['campaign']) && !isset($_GET['draft']) && ($listCursor=self::cursor($_GET))!==false) {
+            NewsletterApprovalAdmin::savedMailings($listCursor);
+        }
         if (!isset($_GET['campaign']) && !isset($_GET['draft']) && Access::can(Access::NEWSLETTERS)) {
             echo '<p>' . esc_html__('Each mailing keeps the version you chose for your recipients. Later edits stay in Drafts.', 'yt-news')
                 . ' <a href="' . esc_url(NewsletterAdmin::url()) . '">' . esc_html__('Go to drafts', 'yt-news') . '</a></p>';

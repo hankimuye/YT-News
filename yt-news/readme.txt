@@ -1,30 +1,41 @@
 === YT News ===
-Version: 0.1.0-alpha.102
+Version: 0.1.0-alpha.103
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Site-wide sending limits
+M04 · Automatic newsletter simulation
 For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
 An administrator can approve one requested confirmation email or one
 test email. Newsletter delivery to subscribers remains disabled.
 
-== Upgrade from Alpha 101 ==
+== Upgrade from Alpha 102 ==
 Install the ZIP over the existing plugin. No database update or new
 setting is required. Saved approvals and partial queues stay in place,
 including interrupted attempts. You can leave WP Mail SMTP active.
+
+== Automatic simulation ==
+Open Newsletters > Saved mailings > Open mailing. In a prepared queue,
+choose Start automatic simulation. This is optional. WP-Cron checks one
+batch of up to 20 waiting readers each minute. It may run later on a
+quiet site. You can close the page and return to Saved mailings.
+
+Only one newsletter can run automatically at a time. Pause automatic
+simulation to switch back to manual controls. Resume automatic simulation
+continues with the waiting readers. If WP-Cron is missing or an attempt
+was interrupted, review the queue before resuming. No newsletter is sent.
 
 == Site-wide sending limits ==
 YT News counts simulated newsletter attempts, one-time email tests and
 confirmation attempts together. The default limits are 20 attempts in
 any 60 seconds and 1,000 in any hour. Separate test and confirmation
-limits still apply. The new counter starts with the first attempt
-after upgrading. Earlier queue results stay in place.
+limits still apply. The shared counter introduced in Alpha 102
+continues across the upgrade. Earlier queue results stay in place.
 
-When a limit is reached, wait until the time shown and choose Refresh
-availability. Continue with Simulate next batch. There is no automatic
-restart. Failed and uncertain attempts count. Checking a queue and
-downloading a preview leave this shared allowance unchanged.
+Automatic simulation waits for available slots. In manual mode, wait
+until the time shown and choose Refresh availability. Then choose
+Simulate next batch. Failed and uncertain attempts count. Checking a queue
+and downloading a preview leave this shared allowance unchanged.
 
 == Simulate a batch ==
 Open a prepared mailing under Newsletters > Saved mailings.

@@ -171,10 +171,12 @@ final class Campaigns
             && hash_equals($expected['artifact_digest'], $row['artifact_digest']);
     }
 
-    public function find(string $id, ?RehearsalWorker $worker=null): ?array
+    public function find(string $id, RehearsalWorker|NewsletterWorker|null $worker=null): ?array
     {
-        // The worker validates the complete set of tables within its read phase.
-        if(!$this->canRead($id,$worker)||($worker===null&&!$this->readiness())){return null;}
+        // Only the rehearsal worker validates these tables in its own read phase.
+        if ($worker instanceof NewsletterWorker) {
+            if (!self::validId($id) || !$worker->permits($id) || !$this->readiness()) { return null; }
+        } elseif (!$this->canRead($id,$worker) || ($worker===null && !$this->readiness())) { return null; }
         $old=$this->db->suppress_errors(true);
         try{return $this->row($id);}finally{$this->db->suppress_errors($old);}
     }

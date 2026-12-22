@@ -295,9 +295,11 @@ final class CampaignAudience
     }
 
     /** Retrieve only the original selection metadata for a signed approval. */
-    public function queueSelection(array $parent,string $id): ?array
+    public function queueSelection(array $parent,string $id,?NewsletterWorker $worker=null): ?array
     {
-        if (!NewsletterApprovals::allowed() || !$this->readiness() || !RestoreGuard::open($this->db)) { return null; }
+        if (!Campaigns::validId($parent['id']) || !NewsletterApprovals::allowed($worker,$parent['id'])
+            || !($worker!==null ? $this->tablesReady() : $this->readiness())
+            || !RestoreGuard::open($this->db)) { return null; }
         $record=$this->stored($id,false,true);
         return $record && self::parentMatches($record['plan'],$parent) ? self::summary($id,$record) : null;
     }
@@ -323,17 +325,20 @@ final class CampaignAudience
      * Keep the verified selection private to this operation. Recheck its exact stored bytes
      * on every transaction. Only the original recipient and surviving scopes can qualify.
      */
-    public function simulationReader(array $view,SuppressionKeys $keys,NewsletterLinks $issuer): ?\Closure
+    public function simulationReader(array $view,SuppressionKeys $keys,NewsletterLinks $issuer,
+        ?NewsletterWorker $worker=null): ?\Closure
     {
-        if (!NewsletterApprovals::allowed() || !Access::can(Access::OPERATE)) { return null; }
+        $campaign=$view['parent']['id'];
+        if (!Campaigns::validId($campaign) || !NewsletterApprovals::allowed($worker,$campaign)
+            || ($worker===null && !Access::can(Access::OPERATE))) { return null; }
         $summary=$view['saved'];
         $record=$this->stored($summary['id'],true,true);
         if (!$record || !self::parentMatches($record['plan'],$view['parent'])
             || self::summary($summary['id'],$record)!==$summary) { return null; }
         $plan=$record['plan'];
-        return function(int $ordinal,int $prior,bool $copy) use ($view,$keys,$issuer,$plan): ?array {
+        return function(int $ordinal,int $prior,bool $copy) use ($view,$keys,$issuer,$plan,$worker): ?array {
             $person=$plan['recipients'][$ordinal-1]??null;
-            if (!$person || $prior<1 || !NewsletterApprovals::canOperate()) { return null; }
+            if (!$person || $prior<1 || !NewsletterApprovals::canOperate($worker,$plan['campaign'])) { return null; }
             $db=$this->db;
             $notices=[];
             $lists=$this->scopes(array_column($plan['lists'],'id'),true,$notices);

@@ -18,7 +18,7 @@ final class Retirement
         'yt_news_suppression_key_v1','yt_news_contact_page','yt_news_expiry_housekeeping_enabled',
         'yt_news_expiry_housekeeping_last','yt_news_retention_hold_v1','yt_news_subject_holds_v1',
         'yt_news_retention_policy_v1','yt_news_marker_review_v1','yt_news_test_receipts_v1',
-        'yt_news_delivery_budget_v1',
+        'yt_news_delivery_budget_v1','yt_news_newsletter_worker_v1',
     ];
     private static function name(string $name): bool {return preg_match('/^[A-Za-z0-9_]{1,64}$/D',$name)===1;}
     private function __construct() {}

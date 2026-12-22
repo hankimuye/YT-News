@@ -1,4 +1,4 @@
-"""Preserve an interrupted simulation from Alpha 100 or 101 during an in-place upgrade on disposable WordPress."""
+"""Preserve an interrupted simulation from Alphas 100 to 102 during an in-place upgrade on disposable WordPress."""
 import os
 from pathlib import Path
 from runpy import run_path
@@ -16,7 +16,7 @@ simulate, close, counts = recovery['SIMULATE'], recovery['CLOSE'], recovery['cou
 
 def exercise(site, candidate):
     prior = site.request(after=VERSION).body
-    assert prior in ('0.1.0-alpha.100', '0.1.0-alpha.101')
+    assert prior in ('0.1.0-alpha.100', '0.1.0-alpha.101', '0.1.0-alpha.102')
     data = approval['setup'](site)
     data['tokens'].append(fixture['confirm'](site, data['fresh']))
     data['selection'] = approval['save'](site, data['campaign'], data['lists'], expected=2)
@@ -48,13 +48,16 @@ def exercise(site, candidate):
           and set(original) == {0, 1, 2, 1001} and original[1001]['state'] == 'intent',
           prior + ' records an unresolved first attempt and leaves the second reader waiting')
 
-    replace_existing(site, candidate)
-    assert site.request(after=VERSION).body == '0.1.0-alpha.102'
     usage = r'echo json_encode(\YTNews\DeliveryBudget::status($wpdb));'
-    check(run(site, usage) == dict(minute=0, hour=0, wait=0),
-          'The shared allowance starts empty and earlier receipts remain historical')
+    previous = run(site, usage) if prior.endswith('.102') else dict(minute=0, hour=0, wait=0)
+    if prior.endswith('.102'):
+        assert previous['hour'] >= 1 and previous['minute'] >= 1
+    replace_existing(site, candidate)
+    assert site.request(after=VERSION).body == '0.1.0-alpha.103'
+    check(run(site, usage) == previous,
+          'The upgrade preserves any existing allowance usage without recounting historical receipts')
     check(status() == paused and rows() == original and approval['approvals'](site) == receipts,
-          'Alpha 102 preserves the exact queue revision, receipt, timestamps and unfinished intent')
+          'Alpha 103 preserves the exact queue revision, receipt, timestamps and unfinished intent')
     denied = trial['DENY'].replace('CAP', 'yt_news_operate_delivery')
     check(request(simulate, initial) is False and request(simulate, paused) is False
           and request(close, initial) is False and request(close, paused, early=denied) is False
@@ -80,7 +83,7 @@ def exercise(site, candidate):
           'Only the waiting reader receives a new simulation attempt and a recorded result')
     check(all(request(action, report) is False for action in (simulate, close) for report in (paused, closed, done))
           and rows() == final and status() == done and approval['approvals'](site) == receipts
-          and fixture['cron_hooks'](site) == hooks and run(site, usage) == dict(minute=1,hour=1,wait=0),
+          and fixture['cron_hooks'](site) == hooks and run(site, usage) == dict(minute=previous['minute']+1, hour=previous['hour']+1, wait=0),
           'Replaying a recovery or batch request cannot duplicate work, change the approval or schedule mail')
 
 

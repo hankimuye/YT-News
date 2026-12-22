@@ -222,7 +222,7 @@ def main():
         prior = baseline(site,ids)
         frozen, hooks = (decisions(site), snapshots(site)), cron_hooks(site)
         replace_existing(site,sys.argv[1])
-        check(site.request('admin',after=VERSION).body == '0.1.0-alpha.102' and journal(site) == prior,
+        check(site.request('admin',after=VERSION).body == '0.1.0-alpha.103' and journal(site) == prior,
               'Upgrade preserves every old event and introduces no interruption')
         renewed = reauthorize(site,ids['bulk'],hooks)
         fresh = restricted(site,ids,delegate)

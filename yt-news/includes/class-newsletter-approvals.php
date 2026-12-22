@@ -22,19 +22,25 @@ final class NewsletterApprovals
         return new NewsletterQueue($this->db,$this,$this->campaigns,$this->audience);
     }
 
-    public static function allowed(): bool
+    /** Only a running simulation may supply a worker. Never grant its rights to the current WP user. */
+    public static function allowed(?NewsletterWorker $worker=null,string $campaign=''): bool
     {
+        if ($worker!==null) {
+            global $wpdb;
+            return self::canOperate($worker,$campaign) && (new Foundation($wpdb))->readiness()['ready'];
+        }
         return SubscriberReview::allowed() && Access::can(Access::CONTROL);
     }
 
     /** Only for an admitted simulation. Recheck mutable rights without repeating platform discovery. */
-    public static function canOperate(): bool
+    public static function canOperate(?NewsletterWorker $worker=null,string $campaign=''): bool
     {
         $state=get_option(Foundation::STATE,[]);
         return is_ssl() && !is_multisite() && is_array($state) && ($state['phase']??null)==='ready'
             && (int)($state['schema']??0)===Foundation::SCHEMA && ($state['dispatch_inhibited']??false)===true
-            && Access::can(Access::PREPARE) && Access::can(Access::AUDIENCE) && Access::can(Access::CONSENT)
-            && Access::can(Access::CONTROL) && Access::can(Access::OPERATE);
+            && ($worker!==null ? $worker->permits($campaign)
+                : Access::can(Access::PREPARE) && Access::can(Access::AUDIENCE) && Access::can(Access::CONSENT)
+                    && Access::can(Access::CONTROL) && Access::can(Access::OPERATE));
     }
 
     /** Do not let a real decision and a rehearsal decision coexist on the same mailing. */
@@ -71,19 +77,21 @@ final class NewsletterApprovals
     }
 
     /** Rebind the immutable inputs. The queue checks each original grant under lock. */
-    public function queueView(string $campaign,string $selection): array|string
+    public function queueView(string $campaign,string $selection,?NewsletterWorker $worker=null): array|string
     {
-        return $this->inspect($campaign,$selection,false,true);
+        return $this->inspect($campaign,$selection,false,true,$worker);
     }
 
-    private function inspect(string $campaign,string $selection,bool $forMessages,bool $queue=false): array|string
+    private function inspect(string $campaign,string $selection,bool $forMessages,bool $queue=false,
+        ?NewsletterWorker $worker=null): array|string
     {
-        if (!self::allowed() || !RestoreGuard::open($this->db)) { return 'access'; }
+        if (($worker!==null && (!$queue || $forMessages)) || !self::allowed($worker,$campaign)
+            || !RestoreGuard::open($this->db)) { return 'access'; }
         try {
-            $parent=$this->campaigns->find($campaign);
+            $parent=$this->campaigns->find($campaign,$worker);
             if (!$parent) { return 'mailing'; }
             if ($queue) {
-                $saved=$this->audience->queueSelection($parent,$selection);
+                $saved=$this->audience->queueSelection($parent,$selection,$worker);
                 if (!$saved) { return 'selection'; }
             } else {
                 $check=$this->audience->checkSubscribers($campaign,$selection,$forMessages);
@@ -98,7 +106,7 @@ final class NewsletterApprovals
             $page=(int)get_option(VisitorContact::OPTION,0);
             if (VisitorContact::status()!=='ready' || !($help=VisitorContact::page_url($page))) { return 'contact'; }
             if (!NewsletterMedia::unchanged($mail->images)) { return 'images'; }
-            $settings=DeliverySettings::forCampaign($parent);
+            $settings=DeliverySettings::forCampaign($parent,$worker);
             $route=$settings ? WordPressTrial::confirmationRoute($settings,$p['sender'],$p['from']) : null;
             if (!$route) { return 'route'; }
             // Translated presentation labels are not part of the approval.
@@ -157,9 +165,9 @@ final class NewsletterApprovals
     }
 
     /** A historical receipt survives later withdrawals. Current eligibility is checked separately. */
-    public function history(string $campaign): array|false|null
+    public function history(string $campaign,?NewsletterWorker $worker=null): array|false|null
     {
-        if (!self::allowed() || !Campaigns::validId($campaign) || !RestoreGuard::open($this->db)) { return false; }
+        if (!Campaigns::validId($campaign) || !self::allowed($worker,$campaign) || !RestoreGuard::open($this->db)) { return false; }
         if ($this->needsSetup()) { return null; }
         if (!$this->ready()) { return false; }
         $db=$this->db;
@@ -200,14 +208,14 @@ final class NewsletterApprovals
      * payloads with the values verified at admission, including their stored hashes.
      * This is a locking read and must not establish an earlier consent snapshot.
      */
-    public function lockSimulation(array $view,array $receipt): bool
+    public function lockSimulation(array $view,array $receipt,?NewsletterWorker $worker=null): bool
     {
         $db=$this->db;
         $parent=$view['parent'];
         $saved=$view['saved'];
         $payload=CampaignAudiencePlan::encode($receipt+['seal'=>self::fingerprint($receipt)]);
         $states=$view['states'];
-        if (!$payload || !self::canOperate() || self::simulationStates()!==$states) { return false; }
+        if (!$payload || !self::canOperate($worker,$receipt['campaign']) || self::simulationStates()!==$states) { return false; }
         $row=$db->get_row($db->prepare(
             "SELECT c.id,c.draft_id,c.draft_revision,c.artifact_digest,c.artifact_hash,c.subject,c.route_intent,
                 c.created_by,c.created_at,s.id AS selection_id,s.digest AS selection_digest,
@@ -238,7 +246,7 @@ final class NewsletterApprovals
             $saved['id'],$saved['digest'],$saved['date'],$receipt['campaign'],$receipt['subscriber_selection'],
             $receipt['request_id'],(string)$receipt['actor'],$receipt['date'],hash('sha256',$payload),
             (string)$view['page'],(string)$view['page']
-        ] && DeliverySettings::approvalMatches($parent,$view['settings_revision'],true);
+        ] && DeliverySettings::approvalMatches($parent,$view['settings_revision'],true,$worker);
     }
 
     /** Establish the read view only after all recipient ranges and mutable parents are locked. */

@@ -50,12 +50,16 @@ final class DeliverySettings
     }
 
     /** A campaign keeps its own route. Only an SMTP campaign depends on the saved login. */
-    public static function forCampaign(array $campaign): ?array
+    public static function forCampaign(array $campaign,?NewsletterWorker $worker=null): ?array
     {
         $route = $campaign['route_intent'];
         $profile = [];
+        if ($worker!==null && (!Campaigns::validId($campaign['id']) || !$worker->permits($campaign['id']))) { return null; }
         if ($route === 'smtp') {
-            if (!self::allowed()) { return null; }
+            // Cron can inspect only the bound mailing for an operator who still manages this login.
+            if ($worker!==null) {
+                if (!user_can($worker->operator(),Access::SETUP) || !user_can($worker->operator(),Access::SECRETS)) { return null; }
+            } elseif (!self::allowed()) { return null; }
             $profile = self::current()['smtp'];
         }
         return [
@@ -67,11 +71,11 @@ final class DeliverySettings
     /** Keep the reviewed dedicated SMTP account stable while recording an approval.
      * An unrelated change to the default route for new newsletters is harmless.
      */
-    public static function approvalMatches(array $campaign,string $revision,bool $lock): bool
+    public static function approvalMatches(array $campaign,string $revision,bool $lock,?NewsletterWorker $worker=null): bool
     {
         global $wpdb;
         if ($campaign['route_intent']==='wordpress') { return true; }
-        $settings=self::forCampaign($campaign);
+        $settings=self::forCampaign($campaign,$worker);
         if (!$settings || $settings['route']!=='smtp' || !hash_equals($revision,$settings['revision'])) { return false; }
         $raw=$wpdb->get_var($wpdb->prepare('SELECT option_value FROM %i WHERE option_name=%s'.($lock?' FOR UPDATE':''),
             $wpdb->options,self::OPTION));

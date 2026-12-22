@@ -5,8 +5,8 @@ namespace YTNews;
 if (!defined('ABSPATH')) { exit; }
 
 /**
- * A durable, paused queue. The original signed selection fixes the meaning of
- * each ordinal. There is no runnable state, claim, cron trigger or mail adapter.
+ * A durable, simulation-only queue. The original signed selection fixes the meaning of
+ * each ordinal. Manual and scheduled simulations share one path. Neither has a mail adapter.
  */
 final class NewsletterQueue
 {
@@ -14,6 +14,15 @@ final class NewsletterQueue
     private const BUDGET_SECONDS=20;
     private readonly NewsletterQueueStorage $storage;
     private bool $throttled=false;
+    private ?NewsletterWorker $worker=null;
+
+    /** Keep scheduled access local to this queue instance and its approved mailing. */
+    public function scheduled(NewsletterWorker $worker): self
+    {
+        $queue=clone $this;
+        $queue->worker=$worker;
+        return $queue;
+    }
 
     public function throttled(): bool { return $this->throttled; }
 
@@ -30,14 +39,14 @@ final class NewsletterQueue
 
     private function decision(string $campaign,string $digest): ?array
     {
-        if (!NewsletterApprovals::allowed() || !CampaignAudiencePlan::hex($digest)) { return null; }
-        $receipt=$this->approvals->history($campaign);
+        if (!NewsletterApprovals::allowed($this->worker,$campaign) || !CampaignAudiencePlan::hex($digest)) { return null; }
+        $receipt=$this->approvals->history($campaign,$this->worker);
         return is_array($receipt) && hash_equals($receipt['digest'],$digest) ? $receipt : null;
     }
 
     public function initialize(string $campaign,string $digest): bool
     {
-        if (!Access::can(Access::SETUP) || !($receipt=$this->decision($campaign,$digest))) { return false; }
+        if ($this->worker || !Access::can(Access::SETUP) || !($receipt=$this->decision($campaign,$digest))) { return false; }
         $view=$this->approvals->review($campaign,$receipt['subscriber_selection']);
         return is_array($view) && hash_equals($view['digest'],$digest) && $this->storage->initialize();
     }
@@ -63,7 +72,7 @@ final class NewsletterQueue
     public function status(string $campaign): array|false|null
     {
         try {
-            $receipt=$this->approvals->history($campaign);
+            $receipt=$this->approvals->history($campaign,$this->worker);
             if (!is_array($receipt)) { return false; }
             if ($this->needsSetup()) { return null; }
             if (!$this->ready()) { return false; }
@@ -91,11 +100,12 @@ final class NewsletterQueue
         return $this->apply($campaign,$digest,true);
     }
 
-    /** One explicit request can advance only the batch the operator saw. */
+    /** A request can advance only the batch matching its expected revision. */
     public function simulate(string $campaign,string $digest,string $revision): bool
     {
         $this->throttled=false;
-        return CampaignAudiencePlan::hex($revision) && Access::can(Access::OPERATE)
+        return CampaignAudiencePlan::hex($revision)
+            && ($this->worker ? $this->worker->permits($campaign) : Access::can(Access::OPERATE))
             && $this->apply($campaign,$digest,true,$revision);
     }
 
@@ -108,8 +118,8 @@ final class NewsletterQueue
 
     private function permitted(SuppressionKeys $keys,string $session,int $actor,?float $deadline): bool
     {
-        return get_current_user_id()===$actor
-            && ($deadline===null ? NewsletterApprovals::allowed() : NewsletterApprovals::canOperate())
+        return ($this->worker ? $this->worker->owns($this->db,$session,$actor) : get_current_user_id()===$actor)
+            && ($deadline===null ? NewsletterApprovals::allowed() : NewsletterApprovals::canOperate($this->worker))
             && RestoreGuard::openForQueue($this->db,$keys,$session)
             && ($deadline===null || hrtime(true)<$deadline);
     }
@@ -120,7 +130,7 @@ final class NewsletterQueue
         if ($db->query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ')===false
             || $db->query('START TRANSACTION')===false) { return false; }
         $started=true;
-        if ($batch && $view!==null) { return $this->approvals->lockSimulation($view,$receipt); }
+        if ($batch && $view!==null) { return $this->approvals->lockSimulation($view,$receipt,$this->worker); }
         if ($view!==null && !$this->approvals->lockInputs($view,$recheck)) { return false; }
         return $db->get_var($db->prepare('SELECT request_id FROM %i WHERE campaign_id=%s FOR UPDATE',
             $db->prefix.'yt_news_newsletter_approvals',$receipt['campaign']))===$receipt['request_id']
@@ -129,9 +139,9 @@ final class NewsletterQueue
 
     private function bound(array $receipt,?array $view): bool
     {
-        if (!$this->ready() || $this->approvals->history($receipt['campaign'])!==$receipt) { return false; }
+        if (!$this->ready() || $this->approvals->history($receipt['campaign'],$this->worker)!==$receipt) { return false; }
         if ($view===null) { return true; } // Closing cannot authorize a copy, even after a settings change.
-        $parent=$this->campaigns->find($receipt['campaign']);
+        $parent=$this->campaigns->find($receipt['campaign'],$this->worker);
         return $parent && $parent['artifact_hash']===$view['parent']['artifact_hash']
             && $parent['route_intent']===$view['parent']['route_intent']
             && NewsletterMedia::unchanged($parent['artifact']->images);
@@ -141,7 +151,8 @@ final class NewsletterQueue
     {
         $batch=$revision!==null;
         $deadline=$batch ? hrtime(true)+self::BUDGET_SECONDS*1e9 : null;
-        $actor=get_current_user_id();
+        if ($this->worker && (!$batch || !$recheck || $close)) { return false; }
+        $actor=$this->worker?->operator() ?? get_current_user_id();
         $db=$this->db;
         $keys=new SuppressionKeys($db);
         $started=false;
@@ -152,17 +163,19 @@ final class NewsletterQueue
             $view=null;
             if (!$close) {
                 if (!$recheck && !$this->approvals->checkMessages($campaign,$digest)) { return false; }
-                $view=$this->approvals->queueView($campaign,$receipt['subscriber_selection']);
+                $view=$this->approvals->queueView($campaign,$receipt['subscriber_selection'],$this->worker);
                 if (!is_array($view) || !hash_equals($digest,$view['digest'])
                     || $receipt['revision']!==$view['parent']['artifact']->revision
                     || $receipt['count']!==$view['saved']['counts']['unique']) { return false; }
                 if ($batch) {
-                    if (!($issuer=(new Withdrawal($db))->newsletterLinks())) { return false; }
+                    if (!($issuer=(new Withdrawal($db))->newsletterLinks($this->worker))) { return false; }
                     $view['states']=NewsletterApprovals::simulationStates();
                 }
             }
             $session=(string)$db->get_var('SELECT CONNECTION_ID()');
-            if (!ctype_digit($session) || !$keys->acquire() || !$this->permitted($keys,$session,$actor,$deadline)
+            if (!ctype_digit($session) || !$keys->acquire()
+                || (!$this->worker && !NewsletterWorker::manualAllowed($db,$campaign))
+                || !$this->permitted($keys,$session,$actor,$deadline)
                 || !$this->begin($receipt,$view,$batch,$recheck,$started)) { return false; }
             $previous=$this->read($receipt,true);
             if ($previous===false || ($recheck && $previous===null)) { return false; }
@@ -215,7 +228,7 @@ final class NewsletterQueue
     {
         $pending=array_diff_key(array_filter($snapshot['masks']),$snapshot['completed']);
         $positions=array_slice($pending,0,self::BATCH_SIZE,true);
-        if (!$positions || !($reader=$this->audience->simulationReader($view,$keys,$issuer))) { return false; }
+        if (!$positions || !($reader=$this->audience->simulationReader($view,$keys,$issuer,$this->worker))) { return false; }
         $sink=new NewsletterSimulation();
         $committed=NewsletterLedger::rows($receipt,$snapshot);
         $first=true;

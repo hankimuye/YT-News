@@ -57,9 +57,9 @@ final class Withdrawal
     }
 
     /** One issuer for the current checked mailing. Do not query WordPress for every list or address. */
-    public function newsletterLinks(): ?NewsletterLinks
+    public function newsletterLinks(?NewsletterWorker $worker=null): ?NewsletterLinks
     {
-        if (!NewsletterApprovals::allowed() || !$this->ready()) { return null; }
+        if (!NewsletterApprovals::allowed($worker) || !$this->ready()) { return null; }
         $url=self::endpoint();
         if (!VisitorContact::same_site_https($url) || !filter_var($url,FILTER_VALIDATE_URL)
             || wp_parse_url($url,PHP_URL_QUERY)!=='action=yt_news_unsubscribe'

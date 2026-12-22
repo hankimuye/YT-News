@@ -79,6 +79,13 @@ if(isset($req['raw'])){
     file_put_contents(H_ROOT.'/json.input',$req['raw']);
     stream_wrapper_unregister('php');stream_wrapper_register('php',FixtureBody::class);
 }
+if(H_PHASE==='cron-entry'){
+    if(H_USER!==0 || $uri!=='/wp-cron.php' || $_SERVER['REQUEST_METHOD']!=='GET')exit(126);
+    $_SERVER['SCRIPT_NAME']=$_SERVER['PHP_SELF']=$uri;
+    $_SERVER['SCRIPT_FILENAME']=H_ROOT.$uri;
+    require H_ROOT.'/wp-cron.php';
+    exit;
+}
 if(H_PHASE==='ajax'||H_PHASE==='post'){
     require H_ROOT.$script;
     exit;

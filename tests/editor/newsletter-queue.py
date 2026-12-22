@@ -152,7 +152,7 @@ def upgrade(site, candidate):
     approve(site,data)
     before = messages['state'](site)
     replace_existing(site,candidate)
-    check(site.request(after=VERSION).body=='0.1.0-alpha.102' and call(site,data,'status') is None
+    check(site.request(after=VERSION).body=='0.1.0-alpha.103' and call(site,data,'status') is None
           and messages['state'](site)==before,
           'An Alpha 97 receipt reopens without a schema change, queued work or scheduling')
     assert call(site,data,'initialize') and call(site,data,'prepare')
