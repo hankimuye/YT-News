@@ -2,7 +2,7 @@
 /**
  * Plugin Name: YT News
  * Description: Create and preview newsletters in YOOtheme. Review a saved version, test it with one recipient and select mailing lists for a rehearsal.
- * Version: 0.1.0-alpha.84
+ * Version: 0.1.0-alpha.85
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only

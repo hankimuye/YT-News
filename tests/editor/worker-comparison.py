@@ -37,7 +37,7 @@ def main():
     if not __debug__ or len(sys.argv) != 3:
         raise SystemExit('python3 tests/editor/worker-comparison.py CANDIDATE.zip ALPHA58.zip')
     prior, before = measure(sys.argv[2], '0.1.0-alpha.58')
-    current, after = measure(sys.argv[1], '0.1.0-alpha.84')
+    current, after = measure(sys.argv[1], '0.1.0-alpha.85')
     check(before == after, 'Same campaigns, generations, charges and eligibility decisions')
     check(current[0] < prior[0] and current[1] <= prior[1],
           'Fewer queries in the full window and no increase in the second window')

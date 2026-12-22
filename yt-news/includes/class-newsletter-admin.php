@@ -94,10 +94,11 @@ final class NewsletterAdmin
         if (!Access::can(Access::NEWSLETTERS) || !Access::can(Access::PREPARE)) { return; }
         echo '<ol class="ytn-steps" aria-label="' . esc_attr__('Newsletter steps', 'yt-news') . '">';
         foreach ([1=>__('Write', 'yt-news'), 2=>__('Preview & test', 'yt-news'),
-            3=>__('Recipients', 'yt-news'), 4=>__('Send or schedule', 'yt-news')] as $step=>$label) {
+            3=>__('Recipients', 'yt-news'), 4=>__('Rehearse', 'yt-news')] as $step=>$label) {
             echo '<li' . ($current === $step ? ' aria-current="step"' : '') . '><span aria-hidden="true">'
                 . $step . '</span><div>' . esc_html($label)
-                . ($step === 4 ? '<small>' . esc_html__('Unavailable in this alpha', 'yt-news') . '</small>' : '')
+                . ($step === 4 && !Access::can(Access::CONTROL)
+                    ? '<small>' . esc_html__('Requires approval access', 'yt-news') . '</small>' : '')
                 . '</div></li>';
         }
         echo '</ol>';

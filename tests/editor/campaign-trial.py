@@ -73,13 +73,13 @@ def exercise(site, upgrade=None):
     assert rows[first]['artifact'] == rows[twin]['artifact']
     if upgrade:
         version = site.request('admin', after=VERSION).body
-        check(version in ('0.1.0-alpha.82', '0.1.0-alpha.83')
-              and (FORM in controls(site, first)) == (version == '0.1.0-alpha.83'),
+        check(version in ('0.1.0-alpha.82', '0.1.0-alpha.83', '0.1.0-alpha.84')
+              and (FORM in controls(site, first)) == (version != '0.1.0-alpha.82'),
               'The prior installation stored all three mailings and exposes the correct test controls')
         replace_existing(site, upgrade)
-        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.84'
+        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.85'
               and all(raw(site, cid) == row for cid, row in rows.items()),
-              'Alpha 84 opens all three existing campaigns without modifying them')
+              'Alpha 85 opens all three existing campaigns without modifying them')
     prepare = site.request('admin', URL + '&draft=' + str(source), early=FIXTURE, after=SCREEN)
     check(prepare.status == 200 and 'keeps the selected mail method for test emails' in prepare.body,
           'Campaign preparation explains the effect of the saved method before creation')
@@ -193,7 +193,7 @@ def queued(site):
 
 if __name__ == '__main__':
     if not __debug__ or len(sys.argv) not in (2, 3):
-        raise SystemExit('python3 tests/editor/campaign-trial.py CANDIDATE.zip [ALPHA83.zip]')
+        raise SystemExit('python3 tests/editor/campaign-trial.py CANDIDATE.zip [PRIOR.zip]')
     with WorkerSite(plugin=sys.argv[-1]) as site:
         exercise(site, sys.argv[1] if len(sys.argv) == 3 else None)
     with WorkerSite(plugin=sys.argv[1]) as site:

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.84\n"
+"Project-Id-Version: YT News 0.1.0-alpha.85\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-22 00:00+0000\n"
@@ -788,10 +788,6 @@ msgstr "Onderwerp"
 msgid "From"
 msgstr "Van"
 
-#: includes/class-campaign-admin.php:233
-msgid "Images are not loaded in this frozen review because public image files may change. The original image references and fingerprints are retained."
-msgstr "Afbeeldingen worden in deze vastgelegde voorvertoning niet geladen, omdat openbare afbeeldingsbestanden kunnen veranderen. De oorspronkelijke verwijzingen en vingerafdrukken worden bewaard."
-
 #: includes/class-campaign-admin.php:234 includes/class-newsletter-preview.php:206
 msgid "HTML email preview"
 msgstr "Voorbeeld van de HTML-mail"
@@ -824,10 +820,6 @@ msgstr "Proefverzending goedgekeurd"
 msgid "Recorded rehearsal time"
 msgstr "Vastgelegd testtijdstip"
 
-#: includes/class-campaign-approval-admin.php:90
-msgid "Reviewed audience"
-msgstr "Beoordeelde doelgroep"
-
 #: includes/class-campaign-approval-admin.php:91 includes/class-campaign-audience-admin.php:124 includes/class-campaign-audience-admin.php:131
 msgid "Unique test recipients"
 msgstr "Unieke testontvangers"
@@ -856,18 +848,6 @@ msgstr "Laat het tijdstip leeg om het moment van goedkeuring te gebruiken. Er wo
 msgid "Review rehearsal"
 msgstr "Proefverzending beoordelen"
 
-#: includes/class-campaign-approval-admin.php:121
-msgid "No test recipients qualify. Save a new audience after confirming consent."
-msgstr "Geen enkele testontvanger komt in aanmerking. Sla na bevestiging van de toestemming een nieuwe doelgroep op."
-
-#: includes/class-campaign-approval-admin.php:128
-msgid "Initialize rehearsal approval storage"
-msgstr "Opslag voor goedkeuringen van proefverzendingen initialiseren"
-
-#: includes/class-campaign-approval-admin.php:134
-msgid "Rehearsal approval"
-msgstr "Proefverzending goedkeuren"
-
 #: includes/class-campaign-approval-admin.php:145
 msgid "Choose a valid future time in the site time zone."
 msgstr "Kies een geldig tijdstip in de toekomst in de tijdzone van de site."
@@ -883,14 +863,6 @@ msgstr "Testtijdstip wijzigen"
 #: includes/class-campaign-approval-admin.php:153
 msgid "Reply address"
 msgstr "Antwoordadres"
-
-#: includes/class-campaign-approval-admin.php:155
-msgid "Estimated one-minute batches at 20 recipients per minute (1,000 per hour maximum) — %d."
-msgstr "Geschat aantal batches van één minuut bij 20 ontvangers per minuut (maximaal 1.000 per uur) — %d."
-
-#: includes/class-campaign-approval-admin.php:160
-msgid "I reviewed the message, sender, warnings, audience, intended route and time. I approve this rehearsal only. No email will be sent."
-msgstr "Ik heb het bericht, de afzender, de waarschuwingen, de doelgroep, de beoogde verzendroute en het tijdstip gecontroleerd. Ik keur alleen deze proefverzending goed. Er wordt geen e-mail verzonden."
 
 #: includes/class-campaign-approval-admin.php:161
 msgid "Approve rehearsal"
@@ -3656,14 +3628,6 @@ msgstr "Bij deze simulatie wordt nooit e-mail verzonden."
 msgid "Automatic processing is off. Batches run only on request."
 msgstr "Automatische verwerking is uitgeschakeld. U start elke batch handmatig."
 
-#: includes/class-rehearsal-admin.php:273
-msgid "Initialize rehearsal queue storage"
-msgstr "Opslag voor de testwachtrij initialiseren"
-
-#: includes/class-rehearsal-admin.php:275
-msgid "Queue the approved test audience"
-msgstr "Goedgekeurde testdoelgroep in de wachtrij zetten"
-
 #: includes/class-rehearsal-admin.php:277
 msgid "Optional failure drill"
 msgstr "Optionele foutsimulatie"
@@ -5013,8 +4977,8 @@ msgid "All subscribers"
 msgstr "Alle abonnees"
 
 #: includes/class-admin-tabs.php:95
-msgid "Alpha 84"
-msgstr "Alfa 84"
+msgid "Alpha 85"
+msgstr "Alfa 85"
 
 #: includes/class-admin.php:120
 msgid "Audience storage is not ready or permission is denied. Check the Dashboard."
@@ -5107,10 +5071,6 @@ msgstr "Voeg een link toe in Tekst of gebruik een Knop met één of twee items m
 msgid "Ask the site administrator to configure YT_NEWS_SMTP_KEY on the server. Keep that key private. Open Settings → Email delivery → SMTP test settings."
 msgstr "Laat de beheerder YT_NEWS_SMTP_KEY op de server instellen. Houd die sleutel geheim. Open Instellingen → E-mailverzending → SMTP-testinstellingen."
 
-#: includes/class-help-topics.php:308
-msgid "At or after the approved time, choose Simulate next batch and check the remaining count. No email is sent."
-msgstr "Kies op of na het goedgekeurde tijdstip ‘Volgende batch simuleren’. Controleer hoeveel ontvangers nog over zijn. Er wordt geen e-mail verzonden."
-
 #: includes/class-help-admin.php:115
 msgid "Back to topics"
 msgstr "Terug naar de onderwerpen"
@@ -5138,10 +5098,6 @@ msgstr "Kijk op het betreffende tabblad hoe je het onderdeel instelt. Kies na ee
 #: includes/class-help-topics.php:128
 msgid "Check the inbox and spam folder. Acceptance by the mail service means it took the message for processing. Inbox delivery can still fail."
 msgstr "Controleer de inbox en de spammap. Als de maildienst de mail heeft geaccepteerd, heeft die hem in behandeling genomen. De bezorging kan daarna nog mislukken."
-
-#: includes/class-help-topics.php:298
-msgid "Check the message, warnings, sender, audience, delivery method and time. Tick the confirmation box and choose Approve rehearsal."
-msgstr "Controleer de inhoud, waarschuwingen, afzender, doelgroep, verzendmethode en tijd. Vink de bevestiging aan en kies Proefverzending goedkeuren."
 
 #: includes/class-help-topics.php:339
 msgid "Check the recorded actions and the available space. If the journal is full, review any holds and outstanding requests before considering cleanup."
@@ -5214,10 +5170,6 @@ msgstr "Wijzig Onderwerp en de afzendergegevens. Gebruik testadressen die eindig
 #: includes/class-help-topics.php:359
 msgid "Enable hourly housekeeping is optional. It clears expired codes and temporary records. Subscriber profiles and consent history remain in place."
 msgstr "Elk uur automatisch opschonen is optioneel. Hiermee verwijder je verlopen codes en tijdelijke gegevens. Abonneeprofielen en de geschiedenis van de toestemming blijven bewaard."
-
-#: includes/class-help-topics.php:297
-msgid "Enter a future time in the site’s time zone, or leave the field blank for the time of approval. Choose Review rehearsal."
-msgstr "Vul een toekomstig tijdstip in de tijdzone van de site in of laat het veld leeg voor het moment van goedkeuring. Kies Proefverzending beoordelen."
 
 #: includes/class-help-topics.php:180
 msgid "Enter the name of the responsible organization. Explain what readers will receive and how to unsubscribe. Select the language and choose Save notice version."
@@ -6043,10 +5995,6 @@ msgstr "Kies Ontvangers controleren. Alleen testadressen op .invalid die aan de 
 msgid "Check the exclusions and duplicates. Choose Change lists to revise your selection. If nobody qualifies, check the test subscribers’ consent for the current notice."
 msgstr "Controleer de uitgesloten en dubbele inschrijvingen. Kies Lijsten wijzigen om je selectie aan te passen. Telt niemand mee? Controleer of de testabonnees toestemming hebben gegeven voor de huidige tekst."
 
-#: includes/class-help-topics.php:294
-msgid "Choose Save recipients to keep this selection for a rehearsal. You can reopen it under Previous selections. No email is sent or scheduled."
-msgstr "Kies Ontvangers opslaan om deze selectie voor een proefverzending te bewaren. Je vindt de selectie terug onder Eerdere selecties. Er wordt geen e-mail verstuurd of ingepland."
-
 #: includes/class-help-topics.php:300
 msgid "How do I send myself a test of a saved mailing?"
 msgstr "Hoe stuur ik mezelf een testmail van een opgeslagen mailing?"
@@ -6082,18 +6030,6 @@ msgstr "Laat de fictieve testontvanger staan. Kies Testmail downloaden (.eml) en
 #: includes/class-help-topics.php:315
 msgid "The file contains the saved copy. Later edits to the draft only appear if you select recipients again from the updated newsletter."
 msgstr "Het bestand bevat de opgeslagen kopie. Latere wijzigingen in het concept zie je pas als je vanuit de bijgewerkte nieuwsbrief opnieuw ontvangers selecteert."
-
-#: includes/class-help-topics.php:323
-msgid "Open a saved mailing and choose a selection with at least one eligible test recipient. If prompted, ask an administrator to set up approvals."
-msgstr "Open een opgeslagen mailing en kies een selectie met ten minste één testontvanger die in aanmerking komt. Vraag een beheerder zo nodig de goedkeuringen in te stellen."
-
-#: includes/class-help-topics.php:326
-msgid "Approval only sets a rehearsal time. Queue the approved selection separately. To change an approved decision, start again from the newsletter."
-msgstr "Met je goedkeuring leg je alleen een tijdstip voor de proefverzending vast. Zet de goedgekeurde selectie apart in de wachtrij. Wil je de goedgekeurde keuze wijzigen? Begin dan opnieuw bij de nieuwsbrief."
-
-#: includes/class-help-topics.php:334
-msgid "Open the approved mailing. Under Rehearsal queue, choose Queue the approved test audience. An administrator can set up the queue if needed."
-msgstr "Open de goedgekeurde mailing. Kies onder Wachtrij voor proefverzendingen de optie Goedgekeurde testdoelgroep in de wachtrij zetten. Een beheerder kan zo nodig eerst de wachtrij instellen."
 
 #: includes/class-help-topics.php:336
 msgid "Processing is manual by default. If an administrator turns on automatic rehearsals, the setting applies to every queued mailing on this site."
@@ -6142,14 +6078,6 @@ msgstr "Voorbeeld en test"
 #: includes/class-newsletter-admin.php:97
 msgid "Recipients"
 msgstr "Ontvangers"
-
-#: includes/class-newsletter-admin.php:97
-msgid "Send or schedule"
-msgstr "Versturen of inplannen"
-
-#: includes/class-newsletter-admin.php:100
-msgid "Unavailable in this alpha"
-msgstr "Niet beschikbaar in deze alfa"
 
 #: includes/class-record-name-admin.php:68
 msgid "Mailing name saved."
@@ -6227,3 +6155,145 @@ msgstr "Gebruik een bevoegde afzender en één postvak dat je zelf beheert. Cont
 #: includes/class-wordpress-trial.php:238
 msgid "Saved mailing"
 msgstr "Opgeslagen mailing"
+
+#: includes/class-campaign-admin.php:268
+msgid "This selection was not approved. Open the reviewed selection above to manage the rehearsal."
+msgstr "Deze selectie is niet goedgekeurd. Open de gecontroleerde selectie hierboven om de proefverzending te beheren."
+
+#: includes/class-campaign-admin.php:388
+msgid "Saved previews show image descriptions because the original files can change."
+msgstr "In opgeslagen voorbeelden zie je afbeeldingsbeschrijvingen omdat de oorspronkelijke bestanden kunnen veranderen."
+
+#: includes/class-campaign-approval-admin.php:97
+msgid "Reviewed selection"
+msgstr "Gecontroleerde selectie"
+
+#: includes/class-campaign-approval-admin.php:134
+msgid "Your selection is saved. A user with approval access can rehearse this mailing."
+msgstr "Je selectie is opgeslagen. Een gebruiker met goedkeuringsrechten kan deze mailing simuleren."
+
+#: includes/class-campaign-approval-admin.php:138
+msgid "Rehearsals are unavailable during a restore hold."
+msgstr "Proefverzendingen zijn tijdelijk geblokkeerd tijdens het herstellen."
+
+#: includes/class-campaign-approval-admin.php:142
+#: includes/class-newsletter-admin.php:97
+msgid "Rehearse"
+msgstr "Proefdraaien"
+
+#: includes/class-campaign-approval-admin.php:143
+msgid "This is a simulation. No one will receive an email."
+msgstr "Dit is een simulatie. Niemand ontvangt een e-mail."
+
+#: includes/class-campaign-approval-admin.php:147
+msgid "Set up rehearsals once for this site. You can check the details and choose a time before approving."
+msgstr "Stel proefverzendingen eenmalig in voor deze site. Controleer de gegevens en kies een tijdstip voordat je de proefverzending goedkeurt."
+
+#: includes/class-campaign-approval-admin.php:151
+msgid "Set up and review rehearsal"
+msgstr "Instellen en proefverzending beoordelen"
+
+#: includes/class-campaign-approval-admin.php:153
+msgid "Ask an administrator to finish setting up rehearsals."
+msgstr "Vraag een beheerder om de instellingen voor proefverzendingen te voltooien."
+
+#: includes/class-campaign-approval-admin.php:185
+#, php-format
+msgid "Estimated batches of up to %1$d recipients — %2$d."
+msgstr "Geschat aantal batches van maximaal %1$d ontvangers — %2$d."
+
+#: includes/class-campaign-approval-admin.php:187
+msgid "Approval saves your decision. You choose when to add the rehearsal to the queue."
+msgstr "Bij goedkeuring wordt je besluit vastgelegd. Je kiest zelf wanneer je de proefverzending in de wachtrij zet."
+
+#: includes/class-campaign-approval-admin.php:192
+msgid "I checked the message, sender, warnings, recipients, mail method and time. I approve this rehearsal only."
+msgstr "Ik heb het bericht, de afzender, de waarschuwingen, de ontvangers, de verzendmethode en het tijdstip gecontroleerd. Ik geef alleen toestemming voor deze proefverzending."
+
+#: includes/class-help-topics.php:294
+msgid "Choose Save recipients. If you can approve rehearsals, continue to step 4, Rehearse. To return later, open the saved mailing and look under Previous selections."
+msgstr "Kies Ontvangers opslaan. Mag je proefverzendingen goedkeuren? Ga dan verder met stap 4, Proefdraaien. Wil je later verdergaan? Open de opgeslagen mailing en kijk bij Eerdere selecties."
+
+#: includes/class-help-topics.php:323
+msgid "Start with at least one eligible test recipient. A rehearsal simulates delivery without sending email to anyone."
+msgstr "Zorg dat er minstens één testontvanger in aanmerking komt. Een proefverzending simuleert de bezorging. Niemand krijgt een e-mail."
+
+#: includes/class-help-topics.php:324
+msgid "On first use, an administrator chooses Set up and review rehearsal. The review opens with the time set to At approval. Choose Change rehearsal time to pick a later time."
+msgstr "De eerste keer kiest een beheerder Instellen en proefverzending beoordelen. Bij de controle staat het tijdstip op Bij goedkeuring. Kies Testtijdstip wijzigen om een later tijdstip te kiezen."
+
+#: includes/class-help-topics.php:325
+msgid "When the time field appears, leave it blank to use the time of approval or enter a future time in the site’s time zone. Choose Review rehearsal."
+msgstr "Laat het tijdveld leeg om het tijdstip van goedkeuring te gebruiken of vul een later tijdstip in de tijdzone van de site in. Kies Proefverzending beoordelen."
+
+#: includes/class-help-topics.php:326
+msgid "Check the message, sender, recipients, delivery method, time and any warnings. Tick the confirmation box and choose Approve rehearsal. Queuing is a separate step."
+msgstr "Controleer het bericht, de afzender, de ontvangers, de verzendmethode, het tijdstip en eventuele waarschuwingen. Vink de bevestiging aan en kies Proefverzending goedkeuren. Daarna zet je de proefverzending apart in de wachtrij."
+
+#: includes/class-help-topics.php:334
+msgid "Open the approved mailing. On first use, an administrator chooses Set up and queue rehearsal. Once the queue is set up, choose Queue rehearsal."
+msgstr "Open de goedgekeurde mailing. De eerste keer kiest een beheerder Instellen en in de wachtrij zetten. Is de wachtrij al ingesteld? Kies dan Proefverzending in de wachtrij zetten."
+
+#: includes/class-help-topics.php:335
+msgid "To resume an earlier rehearsal, open Newsletters → Saved mailings → Open mailing and check the queue. When the approved time arrives, choose Simulate next batch and check how many recipients remain."
+msgstr "Open een eerdere proefverzending via Nieuwsbrieven → Opgeslagen mailings → Mailing openen en bekijk de wachtrij. Kies vanaf het goedgekeurde tijdstip Volgende batch simuleren en kijk hoeveel ontvangers nog wachten."
+
+#: includes/class-newsletter-admin.php:101
+msgid "Requires approval access"
+msgstr "Goedkeuringsrechten nodig"
+
+#: includes/class-privacy-admin.php:248
+#, php-format
+msgid "%s expired request waiting for cleanup"
+msgid_plural "%s expired requests waiting for cleanup"
+msgstr[0] "%s verlopen verzoek wacht op opschoning"
+msgstr[1] "%s verlopen verzoeken wachten op opschoning"
+
+#: includes/class-privacy-admin.php:257
+#, php-format
+msgid "%s expired consent request waiting for cleanup"
+msgid_plural "%s expired consent requests waiting for cleanup"
+msgstr[0] "%s verlopen toestemmingsverzoek wacht op opschoning"
+msgstr[1] "%s verlopen toestemmingsverzoeken wachten op opschoning"
+
+#: includes/class-privacy-admin.php:265
+#, php-format
+msgid "%s expired slot"
+msgid_plural "%s expired slots"
+msgstr[0] "%s verlopen registratie"
+msgstr[1] "%s verlopen registraties"
+
+#: includes/class-privacy-admin.php:293
+#, php-format
+msgid "%s unused test record in this batch"
+msgid_plural "%s unused test records in this batch"
+msgstr[0] "%s ongebruikt testrecord in deze batch"
+msgstr[1] "%s ongebruikte testrecords in deze batch"
+
+#: includes/class-rehearsal-admin.php:294
+msgid "Set up the queue once. At the approved time, choose Simulate next batch to check the results."
+msgstr "Stel de wachtrij eenmalig in. Kies op het goedgekeurde tijdstip Volgende batch simuleren om de resultaten te bekijken."
+
+#: includes/class-rehearsal-admin.php:295
+msgid "Set up and queue rehearsal"
+msgstr "Instellen en in de wachtrij zetten"
+
+#: includes/class-rehearsal-admin.php:296
+msgid "Set up a failure drill instead"
+msgstr "Een foutsimulatie voorbereiden"
+
+#: includes/class-rehearsal-admin.php:297
+msgid "Set up an empty queue. Then open Optional failure drill to simulate delivery problems."
+msgstr "Stel een lege wachtrij in. Open daarna Optionele foutsimulatie om problemen met de bezorging na te bootsen."
+
+#: includes/class-rehearsal-admin.php:298
+msgid "Set up the queue only"
+msgstr "Alleen de wachtrij instellen"
+
+#: includes/class-rehearsal-admin.php:301
+msgid "Queue rehearsal"
+msgstr "Proefverzending in de wachtrij zetten"
+
+#: includes/class-rehearsal-admin.php:437
+msgid "Refresh the status at the approved time to see whether a batch is ready."
+msgstr "Vernieuw de status op het goedgekeurde tijdstip om te zien of er een batch klaarstaat."

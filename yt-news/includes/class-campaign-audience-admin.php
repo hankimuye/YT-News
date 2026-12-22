@@ -62,7 +62,7 @@ final class CampaignAudienceAdmin
         $r=$this->audience->capture($campaign,$ids,$id,$digest);if(is_wp_error($r)){self::failure($r);}
         self::redirect($campaign,['snapshot'=>$id]+$cursor);
     }
-    public function screen(string $campaign, array $cursor = []): void
+    public function screen(string $campaign, array $cursor, ?array $selection, bool $approved): void
     {
         if (!Campaigns::canPrepare() || !Campaigns::validId($campaign)) { return; }
         $saved = isset($_GET['snapshot']);
@@ -80,19 +80,21 @@ final class CampaignAudienceAdmin
             $this->setup($campaign, $cursor);
         } elseif ($saved || $review) {
             if ($saved) {
-                $id = is_string($_GET['snapshot']) ? $_GET['snapshot'] : '';
-                $selection = $this->audience->find($campaign, $id);
                 if ($selection) {
                     self::summary($selection);
-                    echo '<p>' . esc_html__('These counts reflect the selection when you saved it. Consent must be checked again before approval.', 'yt-news') . '</p>';
+                    if (!$approved) {
+                        echo '<p>' . esc_html__('These counts reflect the selection when you saved it. Consent must be checked again before approval.', 'yt-news') . '</p>';
+                    }
                 } else {
                     echo '<p>' . esc_html__('Saved audience unavailable.', 'yt-news') . '</p>';
                 }
             } else {
                 $this->review($campaign, $cursor);
             }
-            echo '<p><a class="button" href="' . esc_url(self::url($campaign, $cursor)) . '">'
-                . esc_html__('Change lists', 'yt-news') . '</a></p>';
+            if (!$approved) {
+                echo '<p><a class="button" href="' . esc_url(self::url($campaign, $cursor)) . '">'
+                    . esc_html__('Change lists', 'yt-news') . '</a></p>';
+            }
         } else {
             $this->choose($campaign, $cursor);
         }

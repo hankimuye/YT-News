@@ -1,10 +1,10 @@
 === YT News ===
-Version: 0.1.0-alpha.84
+Version: 0.1.0-alpha.85
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · From newsletter to recipients
+M04 · Rehearse a newsletter
 For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
 Use fictional subscribers. Subscriber delivery and confirmation emails
 remain disabled. An approved one-time test can send one real message.
@@ -18,7 +18,8 @@ Under Newsletters, use New newsletter to start in YOOtheme. Drafts
 opens your saved work. Preview email shows the saved version and can
 download a private .eml. Administrators can also send a one-time test.
 Choose Select recipients to save a private copy for a rehearsal.
-Find it again under Saved mailings. No list will receive a message.
+Find it again under Saved mailings. Save a recipient selection to reach
+step 4, Rehearse. No list will receive a message.
 
 In Subscribers, open Consent & Import for CSV and consent notices or
 Privacy requests for data requests. Mailing lists has its own tab.
@@ -297,7 +298,7 @@ select recipients but cannot edit newsletters, open Newsletters and choose
 Review newsletter from Saved mailings. You can also use Choose a newsletter
 and mail method to prepare a copy with a different method.
 
-Send or schedule is unavailable in this alpha. Approval applies only to
+Subscriber delivery and live scheduling are disabled. Approval applies only to
 a local rehearsal. Automatic processing of test queues is optional.
 Do not use the M01-only recovery,
 reset or retirement commands with mailing records.
@@ -324,10 +325,14 @@ records a past review. It grants no permission to send. Verified erasure removes
 the affected subscriber's entries and permanently retires those snapshots.
 
 == Approve a rehearsal ==
-Under Previous selections, open a selection with eligible test recipients. An
-administrator initializes rehearsal approval storage once. Choose a future
-time in the site time zone or leave it empty to record the time of approval.
-If the local hour repeats, choose one of the two UTC offsets. Review the
+Choose Save recipients or open a saved selection under Previous selections.
+At least one fictional recipient needs to qualify. On first use, an administrator
+chooses Set up and review rehearsal. The review opens at the default time,
+At approval. Choose Change rehearsal time to enter a future time.
+
+On later visits, enter a future time in the site time zone or leave it empty
+to record the time of approval. Choose Review rehearsal. If the local hour
+repeats, choose one of the two UTC offsets. Review the
 message, warnings, sender, route, audience and time. Tick the confirmation
 box and select Approve rehearsal. The saved decision is visible when you
 reopen the mailing. It never creates a scheduled event or sends mail.
@@ -340,9 +345,10 @@ it. If the audience is later retired by erasure, the decision becomes
 unavailable. No new subscriber data is copied into the approval record.
 
 == Rehearse a batch ==
-Open an approved mailing under YT News > Newsletters > Saved mailings. An administrator selects
-Initialize rehearsal queue storage once. This adds one private table. Select
-Queue the approved test audience. Each approved recipient has one position,
+After approval, stay on the page or reopen the mailing under Newsletters >
+Saved mailings. On first use, an administrator chooses Set up and queue
+rehearsal. This creates the private queue table and queues the approved
+selection. On later mailings, choose Queue rehearsal. Each recipient has one position,
 even when several lists qualified. Adding subscribers later cannot expand it.
 
 At or after the approved time, select Simulate next batch. Refresh status to see
@@ -364,7 +370,8 @@ Delegated operators need yt_news_operate_delivery in addition to the mailing
 preparation and control permissions. This release assigns no new roles.
 
 == Optional failure drill ==
-Before queuing an approved audience, open Optional failure drill. Confirm the
+On a fresh site, expand Set up a failure drill instead and choose Set up the
+queue only. Before queuing the rehearsal, open Optional failure drill. Confirm the
 choice and select Queue a failure drill. Only operators can choose this mode.
 It applies to that mailing for its entire rehearsal. With five qualifying
 test recipients you can see all five outcomes in order. The pattern repeats.

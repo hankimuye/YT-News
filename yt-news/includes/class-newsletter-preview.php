@@ -149,7 +149,22 @@ final class NewsletterPreview
         return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8', true);
     }
 
-    /** Exactly the exported HTML except for a restrictive policy and disabled destinations. */
+    /** A saved review must not load mutable media. Keep alternative text readable at phone widths. */
+    private static function describeImages(string $html): string
+    {
+        $parts = wp_html_split($html);
+        foreach ($parts as $index => $part) {
+            if (!str_starts_with($part, '<img ')) { continue; }
+            $image = new \WP_HTML_Tag_Processor($part);
+            $alt = $image->next_tag('IMG') ? $image->get_attribute('alt') : null;
+            $parts[$index] = '<span style="display:block;padding:12px;background:#f0f3f7;color:#344258;overflow-wrap:anywhere">'
+                . esc_html__('Image', 'yt-news')
+                . (is_string($alt) && $alt !== '' ? ' — ' . self::literal($alt) : '') . '</span>';
+        }
+        return implode('', $parts);
+    }
+
+    /** Only the local preview changes. Message files always use the original stored HTML. */
     public static function sandbox(EmailArtifact $mail, bool $allowImages = true): string
     {
         $tags = new \WP_HTML_Tag_Processor($mail->html);
@@ -159,6 +174,7 @@ final class NewsletterPreview
         }
         $html = $tags->get_updated_html();
         $images = array_unique(array_column($mail->images, 'url'));
+        if (!$allowImages && $images) { $html = self::describeImages($html); }
         $policy = "default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'";
         if ($allowImages && $images) { $policy .= '; img-src ' . implode(' ', $images); }
         $meta = '<meta http-equiv="Content-Security-Policy" content="' . self::literal($policy)

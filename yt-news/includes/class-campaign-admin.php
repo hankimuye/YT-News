@@ -241,7 +241,12 @@ final class CampaignAdmin
             $id=is_string($_GET['campaign'])?$_GET['campaign']:'';
             $r=$this->campaigns->find($id);
             if(!$r){self::back($cursor);echo '<p>'.esc_html__('Mailing unavailable.','yt-news').'</p></div>';return;}
-            NewsletterAdmin::steps(3);
+            $decision = $this->approval->decision($id);
+            $approved = is_array($decision);
+            $snapshot = is_string($_GET['snapshot'] ?? null) ? $_GET['snapshot'] : '';
+            $selection = Campaigns::validId($snapshot) ? $this->selections->find($id, $snapshot) : null;
+            $rehearse = $approved || ($selection && $selection['counts']['unique'] > 0 && Access::can(Access::CONTROL));
+            NewsletterAdmin::steps($rehearse ? 4 : 3);
             $name=RecordNames::read('campaign',$id,$r['subject']);
             echo '<div class="ytn-mailing-heading"><h2><bdi>'.self::literal($name['name']).'</bdi></h2>';
             RecordNameAdmin::form('campaign',$id,$name['name'],$name['version'],true,$cursor);
@@ -252,19 +257,35 @@ final class CampaignAdmin
             echo sprintf(esc_html__('Revision %d', 'yt-news'), $r['artifact']->revision)
                 . ' · ' . esc_html(self::route($r['route_intent'])) . ' · <bdi dir="ltr">#'
                 . esc_html(substr($id,0,8)) . '</bdi></p>';
-            $approved=$this->approval->status($id,$cursor);
-            $this->audience->screen($id,$cursor);
-            $review = ($_GET['approval_review'] ?? null) === '1';
-            echo '<details class="ytn-saved"' . ($review ? ' open' : '') . '><summary>'
-                . esc_html__('View saved email', 'yt-news') . '</summary>';
-            self::artifact($r['artifact'],false);
-            echo '</details>';
-            DeliverySettings::campaignTrial($r, $cursor);
-            DeliveryTest::campaignForm($r);
-            if(is_string($_GET['snapshot']??null)){
-                $this->approval->screen($r,$_GET['snapshot'],$cursor);
+            $review = !$approved && $rehearse && ($_GET['approval_review'] ?? null) === '1';
+            if ($decision !== null) {
+                $this->approval->status($id, $decision, $cursor);
             }
-            $this->queue->screen($id,$approved);
+            if ($approved) {
+                // Only the approved selection can drive the queue. Old links may show a different one.
+                if (isset($_GET['snapshot']) && $snapshot !== $decision['intent']['snapshot']) {
+                    echo '<p class="notice notice-warning inline">' . esc_html__(
+                        'This selection was not approved. Open the reviewed selection above to manage the rehearsal.', 'yt-news'
+                    ) . '</p>';
+                } else {
+                    $this->queue->screen($id, true);
+                }
+            }
+            if (!$approved || isset($_GET['snapshot'])) {
+                $this->audience->screen($id, $cursor, $selection, $approved);
+            }
+            if ($review) { self::savedEmail($r['artifact'], true); }
+            if ($selection && $decision === null) {
+                $this->approval->screen($r, $selection, $cursor);
+            }
+            if (!$review) {
+                self::savedEmail($r['artifact'], false);
+                DeliverySettings::campaignTrial($r, $cursor);
+                DeliveryTest::campaignForm($r);
+            }
+            if ($decision === false || ($decision === null && !$selection)) {
+                $this->queue->screen($id, false);
+            }
             self::back($cursor,$id);
             echo '</div>';return;
         }
@@ -349,6 +370,14 @@ final class CampaignAdmin
         echo '<p><a href="'.esc_url(self::url($cursor).$target).'">'.esc_html__('Back to saved mailings','yt-news').'</a></p>';
     }
     /** Both reviews use the exact artifact; frozen review intentionally does not load mutable images. */
+    private static function savedEmail(EmailArtifact $mail, bool $open): void
+    {
+        echo '<details class="ytn-saved"' . ($open ? ' open' : '') . '><summary>'
+            . esc_html__('View saved email', 'yt-news') . '</summary>';
+        self::artifact($mail, false);
+        echo '</details>';
+    }
+
     private static function artifact(EmailArtifact $a,bool $liveImages): void
     {
         echo '<section style="max-width:980px;background:white;padding:20px;margin-bottom:16px;border:1px solid #dcdcde">'
@@ -356,10 +385,11 @@ final class CampaignAdmin
             .self::literal($a->profile['sender']).' &lt;'.self::literal($a->profile['from']).'&gt; — '
             .sprintf(esc_html__('Revision %d','yt-news'),$a->revision).'</p>';
         foreach($a->warnings as $warning){echo '<p class="notice notice-warning inline">'.self::literal($warning).'</p>';}
-        if(!$liveImages&&$a->images){echo '<p>'.esc_html__('Images are not loaded in this frozen review because public image files may change. The original image references and fingerprints are retained.','yt-news').'</p>';}
+        if(!$liveImages&&$a->images){echo '<p>'.esc_html__('Saved previews show image descriptions because the original files can change.','yt-news').'</p>';}
         echo '<iframe sandbox="" referrerpolicy="no-referrer" title="'.esc_attr__('HTML email preview','yt-news')
             .'" width="100%" height="480" style="border:1px solid #dcdcde" srcdoc="'.self::literal(NewsletterPreview::sandbox($a,$liveImages)).'"></iframe>'
             .'<details><summary>'.esc_html__('Plain text','yt-news').'</summary><pre id="yt-news-plain" style="white-space:pre-wrap;overflow-wrap:anywhere" dir="'.esc_attr($a->profile['dir']).'">'
-            .self::literal($a->text).'</pre></details><p><small>'.esc_html__('Artifact digest','yt-news').': <code>'.esc_html($a->digest).'</code></small></p></section>';
+            .self::literal($a->text).'</pre></details><details><summary>'.esc_html__('Technical details','yt-news').'</summary>'
+            .'<p><small>'.esc_html__('Artifact digest','yt-news').' · <code>'.esc_html($a->digest).'</code></small></p></details></section>';
     }
 }

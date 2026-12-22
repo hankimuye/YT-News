@@ -291,7 +291,7 @@ final class HelpTopics
                     __('Under Select recipients, choose up to 10 active lists with a published consent notice. If needed, ask an administrator to choose Set up recipient selection.', 'yt-news'),
                     __('Choose Review recipients. Only eligible test addresses ending in .invalid count. An address on several lists counts once, up to 1,000 recipients in total.', 'yt-news'),
                     __('Check the exclusions and duplicates. Choose Change lists to revise your selection. If nobody qualifies, check the test subscribers’ consent for the current notice.', 'yt-news'),
-                    __('Choose Save recipients to keep this selection for a rehearsal. You can reopen it under Previous selections. No email is sent or scheduled.', 'yt-news'),
+                    __('Choose Save recipients. If you can approve rehearsals, continue to step 4, Rehearse. To return later, open the saved mailing and look under Previous selections.', 'yt-news'),
                 ],
             ],
             'send-campaign' => [
@@ -320,10 +320,10 @@ final class HelpTopics
                 'page' => 'yt-news-campaigns',
                 'title' => __('How do I approve a rehearsal and choose a time?', 'yt-news'),
                 'steps' => [
-                    __('Open a saved mailing and choose a selection with at least one eligible test recipient. If prompted, ask an administrator to set up approvals.', 'yt-news'),
-                    __('Enter a future time in the site’s time zone, or leave the field blank for the time of approval. Choose Review rehearsal.', 'yt-news'),
-                    __('Check the message, warnings, sender, audience, delivery method and time. Tick the confirmation box and choose Approve rehearsal.', 'yt-news'),
-                    __('Approval only sets a rehearsal time. Queue the approved selection separately. To change an approved decision, start again from the newsletter.', 'yt-news'),
+                    __('Start with at least one eligible test recipient. A rehearsal simulates delivery without sending email to anyone.', 'yt-news'),
+                    __('On first use, an administrator chooses Set up and review rehearsal. The review opens with the time set to At approval. Choose Change rehearsal time to pick a later time.', 'yt-news'),
+                    __('When the time field appears, leave it blank to use the time of approval or enter a future time in the site’s time zone. Choose Review rehearsal.', 'yt-news'),
+                    __('Check the message, sender, recipients, delivery method, time and any warnings. Tick the confirmation box and choose Approve rehearsal. Queuing is a separate step.', 'yt-news'),
                 ],
             ],
             'run-rehearsal' => [
@@ -331,8 +331,8 @@ final class HelpTopics
                 'page' => 'yt-news-campaigns',
                 'title' => __('How do I run, pause or stop a rehearsal?', 'yt-news'),
                 'steps' => [
-                    __('Open the approved mailing. Under Rehearsal queue, choose Queue the approved test audience. An administrator can set up the queue if needed.', 'yt-news'),
-                    __('At or after the approved time, choose Simulate next batch and check the remaining count. No email is sent.', 'yt-news'),
+                    __('Open the approved mailing. On first use, an administrator chooses Set up and queue rehearsal. Once the queue is set up, choose Queue rehearsal.', 'yt-news'),
+                    __('To resume an earlier rehearsal, open Newsletters → Saved mailings → Open mailing and check the queue. When the approved time arrives, choose Simulate next batch and check how many recipients remain.', 'yt-news'),
                     __('Processing is manual by default. If an administrator turns on automatic rehearsals, the setting applies to every queued mailing on this site.', 'yt-news'),
                     __('Pause rehearsal preserves pending work. Review it before choosing Resume rehearsal. Stop rehearsal permanently cancels the remaining work.', 'yt-news'),
                 ],

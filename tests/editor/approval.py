@@ -1,4 +1,4 @@
-"""M03c. Upgrade disposable WordPress from alpha.48 to alpha.84 with YOOtheme 5.0.59."""
+"""M03c. Upgrade disposable WordPress from alpha.48 or alpha.84 to alpha.85 with YOOtheme 5.0.59."""
 import calendar
 import datetime
 import hashlib
@@ -223,9 +223,9 @@ def cron_hooks(site):
 
 def main():
     if not __debug__ or len(sys.argv) != 3:
-        raise SystemExit('python3 tests/editor/approval.py ALPHA49.zip ALPHA48.zip')
+        raise SystemExit('python3 tests/editor/approval.py CANDIDATE.zip PRIOR.zip')
     with Site(plugin=sys.argv[2], theme='59') as site:
-        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.48', 'Prior campaign and audience build active')
+        check(site.request('admin', after=VERSION).body in ('0.1.0-alpha.48', '0.1.0-alpha.84'), 'Prior campaign and audience build active')
         wp_image(site)
         data = run(site, SEED)
         cases, users = data['cases'], data['users']
@@ -234,7 +234,7 @@ def main():
         check(len(prior_rows) == 6 and main_case[0] == cases['competing'][0]
               and main_case[1] != cases['competing'][1], 'Two eligible plans of one campaign, other independent cases')
         replace_existing(site, sys.argv[1])
-        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.84', 'In-place alpha.84 replacement')
+        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.85', 'In-place alpha.85 replacement')
         init = Document(page(site, main_case).body).forms[INIT]
         check(run(site, r"""echo json_encode($wpdb->get_var($wpdb->prepare(
             'SHOW TABLES LIKE %s',$wpdb->esc_like($wpdb->prefix.'yt_news_rehearsal_approvals')))===null);"""),
@@ -242,6 +242,8 @@ def main():
         check(INIT not in Document(page(site, main_case, users['both']).body).forms,
               'Control and prepare grants confer no setup UI')
         check(submit(site, dict(init, _wpnonce='bogus')).status == 403, 'Forged setup nonce refused')
+        hold = "define('YT_NEWS_RESTORE_HOLD', true);"
+        check(site.request('post', post=init, early=hold).status == 403, 'A restore hold blocks setup after review')
         check(submit(site, init).status == 303 and saved(site) == [], 'Explicit setup creates empty approval storage')
         check(submit(site, init).status == 303 and saved(site) == [], 'Repeated setup preserves storage')
         check(TIME in Document(page(site, main_case).body).forms, 'Eligible candidate offers time selection')
@@ -274,6 +276,8 @@ def main():
         check(early['offset'] == '+02:00' and late['offset'] == '+01:00' and early['utc'] != late['utc'],
               'Repeated wall time resolves to two distinct UTC instants')
         check(saved(site) == [], 'All time reviews are read-only')
+        check(site.request('post', post=late, early=hold).status == 403 and saved(site) == [],
+              'A restore hold blocks an outstanding approval')
         without_ack = {key:value for key,value in late.items() if key != 'ack'}
         check(submit(site, without_ack).status == 422, 'Explicit acknowledgement required')
         check(submit(site, late, uid=0).status in (400,403), 'Anonymous approval POST denied')
@@ -340,6 +344,13 @@ def main():
               'Peer list update times out while approval holds the selection lock and forced failure rolls back')
         check(submit(site, scheduled).status == 303, 'Administrator approves scheduled rehearsal')
         first_rows = saved(site)
+        different = Document(page(site, cases['competing']).body)
+        check('This selection was not approved.' in ''.join(different.text)
+              and not any(key.startswith('yt-news-queue-') for key in different.forms)
+              and APPROVE not in different.forms, 'An earlier selection cannot offer the approved queue')
+        reopened = Document(screen(site, main_case[0]).body)
+        check('yt-news-queue-setup-stage' in reopened.forms and 'yt-news-review-audience' not in reopened.forms,
+              'An approved mailing reopens at the queue without offering a new selection')
         check(len(first_rows) == 1, 'Exactly one approval for this campaign')
         verify_record(first_rows[0], scheduled, 1)
         check(submit(site, scheduled).status == 303 and saved(site) == first_rows,

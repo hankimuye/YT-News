@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and mailing rehearsals.
 
-**0.1.0-alpha.84** adds [recipient selection from the newsletter preview](docs/M04-alpha.84-newsletter-workflow.md). Save a newsletter in YOOtheme, check it, then choose the lists to use for a rehearsal. The [Help tab](docs/M04-alpha.81-help.md) explains the steps in English and Dutch.
+**0.1.0-alpha.85** adds [a guided rehearsal](docs/M04-alpha.85-rehearse.md) after you save recipients. Check the newsletter, approve a rehearsal and see how many test recipients would qualify. The [Help tab](docs/M04-alpha.81-help.md) explains the steps in English and Dutch.
 
 | Tab | What you can do |
 | --- | --- |
@@ -22,9 +22,9 @@ On a new installation open **Tools → Maintenance → Installation details**. O
 1. Open **YT News → Newsletters → Drafts** and choose **Preview email**. Check the last saved revision, subject and message. An administrator can send a one-time test to a personal inbox.
 2. Choose **Select recipients**. On first use, an administrator may see **Set up and select recipients**. This saves the reviewed version with the displayed mail method. Nothing is sent.
 3. Choose up to ten mailing lists and select **Review recipients**. Check the unique count and exclusions, then choose **Save recipients**. Only eligible fictional test addresses can qualify.
-4. Return through **Newsletters → Saved mailings → Open mailing**. Use **Previous selections** to reopen a saved selection. Later edits to the newsletter stay in Drafts. To include those edits, start from the updated preview.
+4. In **Rehearse**, choose **Set up and review rehearsal** on first use or **Review rehearsal** once configured. Check the saved content, recipient count, method and time. Approval and queuing are separate actions. See [Try a rehearsal](#try-a-rehearsal) for the steps.
 
-**Send or schedule** is unavailable in this alpha. Rehearsals only simulate delivery.
+Return through **Newsletters → Saved mailings → Open mailing**. Open **Previous selections** for an undecided mailing. Approved mailings reopen at the queue. To include later edits, start from the updated newsletter preview. Subscriber delivery and live scheduling remain disabled.
 
 ## Test a saved mailing
 
@@ -108,8 +108,8 @@ Readers see the email subject. To edit it on a newsletter, use **Preview email �
 2. Install the plugin ZIP containing the `yt-news/` folder or replace the previous build in place. Keep existing records. See the [setup notes](yt-news/readme.txt).
 3. Save a newsletter and choose **Newsletters → Drafts → Preview email → Select recipients**.
 4. Choose a list with a published notice and at least one test subscriber with confirmed local consent or reviewed legacy evidence. Choose **Review recipients**, check the totals and select **Save recipients**.
-5. Open the saved audience, initialize rehearsal approval storage once as an administrator, review the time and approve the rehearsal. Reopen the mailing to check the recorded decision.
-6. Choose **Initialize rehearsal queue storage** once as an administrator and then **Queue the approved test audience**. At the approved time choose **Simulate next batch**. The number shown on the button is the maximum that click can check, even if you leave the page open. Refresh before using a run button from an earlier plugin version.
+5. On first use choose **Set up and review rehearsal** and use **Change rehearsal time** for a future rehearsal. On later runs leave the time blank for immediate approval or choose a future time and select **Review rehearsal**. Check the message, sender, warnings, recipients, mail method and time, tick the box and choose **Approve rehearsal**.
+6. Choose **Set up and queue rehearsal** the first time or **Queue rehearsal** once configured. At the approved time choose **Simulate next batch**. The number shown on the button is the maximum that click can check, even if you leave the page open. Refresh before using a run button from an earlier plugin version.
 7. Review the pending, simulated, excluded and cancelled counts. The site shares a rolling limit of 20 simulations per minute and 1,000 per hour. When the limit is reached, refresh at the indicated UTC time. Pause keeps the remaining work. Stop cancels it permanently.
 
 After queue setup, users with mailing control see the queue status and remaining count under **YT News → Newsletters → Saved mailings**. Use **Older mailings** to reach earlier work. **Rehearsal queue** opens that mailing’s totals and controls. **Back to saved mailings** takes you to the original row, including after a rename, audience review or queue action. The automatic section reports site-wide totals for the last check, including any exclusions.
