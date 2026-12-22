@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.89\n"
+"Project-Id-Version: YT News 0.1.0-alpha.90\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-22 00:00+0000\n"
@@ -4965,8 +4965,8 @@ msgid "All subscribers"
 msgstr "Alle abonnees"
 
 #: includes/class-admin-tabs.php:95
-msgid "Alpha 89"
-msgstr "Alfa 89"
+msgid "Alpha 90"
+msgstr "Alfa 90"
 
 #: includes/class-admin.php:120
 msgid "Audience storage is not ready or permission is denied. Check the Dashboard."
@@ -5955,10 +5955,6 @@ msgstr "Open Nieuwsbrieven → Opgeslagen mailings en kies Mailing openen. Klap 
 msgid "Check the subject and delivery method. The test uses the saved copy, even if the draft or site default has changed."
 msgstr "Controleer het onderwerp en de verzendmethode. De test gebruikt de opgeslagen kopie, ook als het concept of de standaardverzendmethode is gewijzigd."
 
-#: includes/class-help-topics.php:305
-msgid "Look for [YT News test] in your mailbox. The selected recipients and rehearsal queue stay unchanged."
-msgstr "Zoek naar [YT News test] in je postvak. De geselecteerde ontvangers en de wachtrij blijven ongewijzigd."
-
 #: includes/class-help-topics.php:311
 msgid "How do I open a saved mailing in my mail app?"
 msgstr "Hoe open ik een opgeslagen mailing in mijn mailprogramma?"
@@ -6475,17 +6471,9 @@ msgstr "Beheerders kunnen via Recente e-mailtests → Testgeschiedenis bekijken 
 msgid "Choose Review test email. Check the recipient, revision and sender. Switch between HTML and Plain text to check the layout and footer. Links are inactive here and images appear as descriptions."
 msgstr "Kies Testmail controleren. Controleer de ontvanger, de revisie en de afzender. Wissel tussen HTML en Platte tekst om de opmaak en de voettekst te bekijken. Links werken hier niet en bij afbeeldingen zie je de beschrijving."
 
-#: includes/class-help-topics.php:109
-msgid "Choose Cancel to return without sending. To send one copy, tick the approval box and choose Send one test email. Look for [YT News test] in your inbox or spam folder."
-msgstr "Kies Annuleren om terug te gaan zonder iets te versturen. Wil je één exemplaar ontvangen? Vink het vakje aan en kies Eén testmail verzenden. Zoek in je inbox of spammap naar [YT News test]."
-
 #: includes/class-help-topics.php:139
 msgid "Check the sender, recipient and delivery method. Review the HTML and Plain text versions. To send a copy, tick the approval box and choose Send one test email. A mail logging plugin may save a copy."
 msgstr "Controleer de afzender, de ontvanger en de verzendmethode. Bekijk de mail in HTML en Platte tekst. Om de testmail te versturen vink je het vakje aan en kies je Eén testmail verzenden. Een logboekplugin kan een kopie bewaren."
-
-#: includes/class-help-topics.php:304
-msgid "Enter one address you control and choose Review test email. Check the sender, recipient and both versions of the saved message under HTML and Plain text. To send, tick the approval box and choose Send one test email."
-msgstr "Vul een eigen adres in en kies Testmail controleren. Controleer de afzender, de ontvanger en beide versies van het opgeslagen bericht onder HTML en Platte tekst. Vink het vakje aan en kies Eén testmail verzenden om de mail te versturen."
 
 #: includes/class-wordpress-trial.php:323
 msgid "HTML"
@@ -6503,6 +6491,35 @@ msgstr "In dit voorbeeld werken de links niet."
 msgid "This test goes to one address. Replies go to the sender shown in the footer."
 msgstr "Deze testmail gaat naar één adres. Antwoorden gaan naar de afzender in de voettekst."
 
-#: includes/class-wordpress-trial.php:385
-msgid "In the test email, article links work and your mail app may load images. Unsubscribe links stay inactive."
-msgstr "In de testmail werken de links naar artikelen en kan je mailapp afbeeldingen laden. De afmeldlinks blijven inactief."
+#: includes/class-help-topics.php:109 includes/class-help-topics.php:141
+#: includes/class-help-topics.php:308
+msgid "To open the reviewed copy in your mail app, choose Download test email (.eml). Keep the file private. You can cancel after downloading without sending anything."
+msgstr "Kies Testmail downloaden (.eml) om de gecontroleerde versie in je mailapp te openen. Bewaar het bestand privé. Na het downloaden kun je annuleren zonder iets te versturen."
+
+#: includes/class-help-topics.php:110
+msgid "To send a real test, tick the approval box and choose Send one test email. Look for [YT News test] in your inbox or spam folder."
+msgstr "Vink het vakje aan en kies Eén testmail verzenden als je de testmail echt wilt versturen. Zoek in je inbox of spammap naar [YT News test]."
+
+#: includes/class-help-topics.php:120
+msgid "For a file with the sender your mail plugin uses, open Send a test of this draft and choose Review test email. Download the file on the review page. The first download uses one test slot. Repeating it on that page uses no extra slot."
+msgstr "Wil je een bestand met de afzender die je mailplugin gebruikt? Open Testmail van dit concept versturen en kies Testmail controleren. Download het bestand op de controlepagina. De eerste download telt als één test. Opnieuw downloaden op die pagina kost geen extra test."
+
+#: includes/class-help-topics.php:307
+msgid "Enter one address you control and choose Review test email. Check the sender, recipient and both versions of the saved message under HTML and Plain text."
+msgstr "Vul een eigen adres in en kies Testmail controleren. Controleer de afzender, de ontvanger en beide versies van het opgeslagen bericht onder HTML en Platte tekst."
+
+#: includes/class-help-topics.php:309
+msgid "To send, tick the approval box and choose Send one test email. The selected recipients and rehearsal queue stay unchanged."
+msgstr "Vink het vakje aan en kies Eén testmail verzenden om de mail te versturen. De geselecteerde ontvangers en de wachtrij voor de proefverzending blijven ongewijzigd."
+
+#: includes/class-wordpress-trial.php:392
+msgid "In the file and the test email, article links work and your mail app may load images. Unsubscribe links stay inactive."
+msgstr "In het bestand en de testmail werken de links naar artikelen en kan je mailapp afbeeldingen laden. De afmeldlinks blijven inactief."
+
+#: includes/class-wordpress-trial.php:397
+msgid "Downloading sends nothing. Keep the file private because it contains both email addresses. The first download uses one test slot. Sending uses another."
+msgstr "Bij het downloaden wordt niets verstuurd. Bewaar het bestand privé, want beide e-mailadressen staan erin. De eerste download telt als één test. Versturen telt als een tweede test."
+
+#: includes/class-wordpress-trial.php:527
+msgid "This copy is no longer available. Reopen the test form and review the email again to download a new copy."
+msgstr "Deze kopie is niet meer beschikbaar. Open het testformulier opnieuw en controleer de testmail om een nieuwe kopie te downloaden."

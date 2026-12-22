@@ -1,10 +1,10 @@
 === YT News ===
-Version: 0.1.0-alpha.89
+Version: 0.1.0-alpha.90
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Review a test email in HTML and plain text
+M04 · Download the reviewed test email
 For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
 Use fictional subscribers. Subscriber delivery and confirmation emails
 remain disabled. An approved one-time test can send one real message.
@@ -53,6 +53,21 @@ sender as both the reply address and footer contact. The saved draft
 keeps its original settings. Article links work, remote images can load
 and unsubscribe links are inactive. A mail logging plugin may save a copy.
 After an edit or a changed image, reopen the preview for a fresh review.
+
+== Open the reviewed test email in a mail app ==
+On the review page for a draft, saved mailing or the sample in Settings,
+choose Download test email (.eml). The file contains both versions of the
+message, the test subject, the recipient and the sender shown on screen.
+The sender can come from your WordPress mail plugin.
+
+Keep the file private. When you open it, your mail app may load images.
+Article links work and unsubscribe links stay inactive. Cancel returns to
+the original screen without sending anything.
+
+The first download uses one shared test slot. Downloading the same file
+from the same review again uses no extra slot. Sending a test separately
+uses another slot. To use fictional addresses instead, use Test in a mail
+app (.eml) on the draft preview.
 
 == Check your email setup ==
 Open Settings > Email delivery. Saved default shows the method used for

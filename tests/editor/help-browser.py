@@ -63,6 +63,10 @@ def exercise(browser, site, mobile=False, javascript=True):
         check(articles.evaluate_all("""items => items.every(item =>
             item.querySelector('summary')?.textContent.trim() && item.querySelector('ol li')?.textContent.trim()
         )"""), label + ' presents questions with ordered instructions')
+        download = 'Testmail downloaden (.eml)' if mobile else 'Download test email (.eml)'
+        check(all(download in guide.locator('#ytn-guide-' + slug).text_content()
+                  for slug in ('send-draft', 'newsletter-eml', 'send-sample', 'send-campaign')),
+              label + ' explains the reviewed mail file for the sample, a draft and a saved mailing')
         start = guide.locator('#ytn-guide-prepare-campaign')
         review = guide.locator('#ytn-guide-campaign-audience')
         check(('Opgeslagen mailings' if mobile else 'Saved mailings') in headings

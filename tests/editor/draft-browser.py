@@ -11,6 +11,7 @@ from harness import BASE, Site
 from navigation import intercept as asset
 from roundtrip import check
 from review_preview import review_preview
+from review_download import review_download, serve_review_file
 
 HERE = Path(__file__).resolve().parent
 admin = run_path(str(HERE / 'admin-tabs.py'))
@@ -31,12 +32,15 @@ def exercise(browser, site, draft, mobile):
         elif req.method == 'POST' and req.url == BASE + '/wp-admin/admin-post.php':
             fields = dict(parse_qsl(req.post_data or '', keep_blank_values=True))
             posts.append(fields.get('step'))
-            # Reject any attempt to send. Only pass the review to the disposable CLI site.
-            assert posts == ['review'] and 'approve' not in fields
+            # Only the review and the two download requests may reach the CLI site.
+            assert posts in (['review'], ['review', 'download'], ['review', 'download', 'download'])
+            assert 'approve' not in fields
             assert fields['action'] == 'yt_news_wordpress_trial' and fields['draft'] == str(draft)
             assert all(fields[key] == value for key, value in trial['IDENTITY'].items())
             reply = site.request('post', req.url, early=early, post=fields)
             assert (site.work / 'trial.json').read_text() == '[]'
+            if fields['step'] == 'download':
+                return serve_review_file(route, reply, fields)
         elif req.method == 'GET' and req.url.startswith(BASE + '/') and not urlsplit(req.url).path.endswith('.php'):
             return asset(site, route)
         else:
@@ -60,7 +64,7 @@ def exercise(browser, site, draft, mobile):
         }""", width)
 
     with browser.new_context(viewport={'width': width, 'height': 844}, is_mobile=mobile,
-                             has_touch=mobile, service_workers='block') as context:
+                             has_touch=mobile, accept_downloads=True, service_workers='block') as context:
         context.route('**/*', intercept)
         page = context.new_page()
         page.set_default_timeout(12000)
@@ -86,11 +90,12 @@ def exercise(browser, site, draft, mobile):
               and approval.evaluate('el => el.required && el.validity.valueMissing'),
               label + ' shows the marked subject, sender, recipient and unchecked approval within the viewport')
         review_preview(page, 'draft', mobile, trial['IDENTITY'], trial['COPY'], image_alt='Harbour view')
+        review_download(page, site, mobile, trial['trial'], trial['SUBJECT'], image_alt='Harbour view')
         activate(main.get_by_role('link', name='Annuleren' if mobile else 'Cancel'))
         expect(page).to_have_url(url + '#yt-news-wordpress-trial-panel')
         expect(summary).to_be_visible()
         expect(page.locator('.yt-proof h2').first).to_have_text(trial['SUBJECT'])
-        check(posts == ['review'] and (site.work / 'trial.json').read_text() == '[]',
+        check(posts == ['review', 'download', 'download'] and (site.work / 'trial.json').read_text() == '[]',
               label + ' cancels back to this draft without submitting an approval or invoking mail')
 
 

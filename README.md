@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and mailing rehearsals.
 
-**0.1.0-alpha.89** adds [HTML and plain text to the test email review](docs/M04-alpha.89-test-review.md). Check the layout and the sender in the footer before approving a copy. This works for drafts, saved mailings and the sample in Settings. The [Help tab](docs/M04-alpha.81-help.md) explains the steps in English and Dutch.
+**0.1.0-alpha.90** adds [a private download of the reviewed test email](docs/M04-alpha.90-reviewed-download.md). Check a draft, saved mailing or the sample in your mail app using the sender shown on the review page. The [Help tab](docs/M04-alpha.81-help.md) explains the steps in English and Dutch.
 
 | Tab | What you can do |
 | --- | --- |
@@ -37,6 +37,12 @@ As an administrator, open [**YT News → Reports → Recent email tests → View
 Open [**YT News → Reports → Rehearsal results**](docs/M04-alpha.86-rehearsal-reports.md). Choose **View report** for a queued mailing, or use the same link in its rehearsal queue. Each test recipient counts once, even after several attempts. A recipient who no longer qualifies when checked again appears under **Excluded**. Times are in UTC.
 
 **Open rehearsal** returns to the matching queue. **All rehearsals** returns to the most recently queued mailings. Reports show totals without subscriber addresses. Reading a report leaves the queue unchanged. You need permission to view activity, prepare mailings and control rehearsals.
+
+## Download the reviewed test without sending
+
+On **Review test email**, choose **Download test email (.eml)** below the [HTML and plain text preview](docs/M04-alpha.89-test-review.md). Both formats and the sender selected by your mail setup are included. Keep the file private because it contains both addresses. Your mail app may load images. Article links work and unsubscribe links stay inactive.
+
+Leave the approval box unchecked and choose **Cancel** to return without sending. The first download uses one shared test slot. Repeating it on that review uses no extra slot. Sending needs its own approval and another slot.
 
 ## Test a saved mailing
 

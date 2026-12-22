@@ -129,11 +129,11 @@ final class DeliveryTest
         });
     }
 
-    /** Commit before calling any mailer. A lost result leaves an irreversible uncertain receipt. */
-    public static function once(string $request, string $binding, \Closure $attempt,
-        ?EmailArtifact $preview = null, ?array $campaign = null): string
+    /** Recheck the same saved source under lock for both file and send reservations. */
+    private static function reserveReview(string $request, string $binding, ?EmailArtifact $preview,
+        ?array $campaign, ?string $initial): int|string
     {
-        $claim = self::transaction(static function ($db, $session) use ($request, $binding, $preview, $campaign) {
+        return self::transaction(static function ($db, $session) use ($request, $binding, $preview, $campaign, $initial) {
             if ($campaign !== null) {
                 $store = new Campaigns($db, new Foundation($db));
                 if (!$store->lockForTest($campaign)) { return 409; }
@@ -145,8 +145,30 @@ final class DeliveryTest
                 $locked = NewsletterRenderer::render($source, $preview->images)['artifact'];
                 if (!$locked || !hash_equals($preview->digest, $locked->digest)) { return 409; }
             }
-            return RehearsalBudget::reserveTest($db, time(), $session, $request, $binding, 'test_uncertain');
+            return RehearsalBudget::reserveTest($db, time(), $session, $request, $binding, $initial);
         });
+    }
+
+    /** Download receipts are repeatable and can neither grant nor consume the one-time send. */
+    public static function reviewedFile(WordPressTrial $trial, string $binding, int $issued,
+        ?EmailArtifact $preview, ?array $campaign): string|int
+    {
+        // Derive a stable, separate ID for the file. The send request stays out of the attachment.
+        $id = hash_hmac('sha256', 'review-file-v1|' . $trial->request, wp_salt('nonce'));
+        $request = substr($id, 0, 8) . '-' . substr($id, 8, 4) . '-4' . substr($id, 13, 3)
+            . '-8' . substr($id, 17, 3) . '-' . substr($id, 20, 12);
+        $wire = TestMessage::reviewed($trial, $request, $issued);
+        if ($wire === '') { return 503; }
+        $file = hash('sha256', $binding . '|' . hash('sha256', $wire));
+        $status = self::reserveReview($request, $file, $preview, $campaign, null);
+        return $status === 200 ? $wire : (is_int($status) ? $status : 409);
+    }
+
+    /** Commit before calling any mailer. A lost result leaves an irreversible uncertain receipt. */
+    public static function once(string $request, string $binding, \Closure $attempt,
+        ?EmailArtifact $preview = null, ?array $campaign = null): string
+    {
+        $claim = self::reserveReview($request, $binding, $preview, $campaign, 'test_uncertain');
         if (is_string($claim)) { return $claim; }
         if ($claim !== 200) { return self::failure($claim); }
         try {

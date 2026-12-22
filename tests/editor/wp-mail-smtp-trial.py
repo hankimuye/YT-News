@@ -19,6 +19,7 @@ from roundtrip import check, param
 PAGE = '/wp-admin/admin.php?page=yt-news-settings'
 FORM = 'yt-news-wordpress-trial'
 CONFIRM = 'yt-news-wordpress-confirm'
+DOWNLOAD = 'yt-news-review-download'
 PLUGIN_SHA = 'e4f9c34dabed372a3d8f1acf9835d9f187889e4a71e2bb73f321b30074cf1f41'
 FIXTURE = (HERE / 'wp-mail-smtp-fixture.php').read_text()
 BLOCKED = FIXTURE + "\ndefine('WPMS_DO_NOT_SEND', true);"
@@ -62,7 +63,32 @@ def settings(site, fixture=FIXTURE):
     return Document(reply.body).forms
 
 
-def submit(site, fields, fixture=FIXTURE):
+def reviewed_eml(site, download, approval, fixture, secrets):
+    """Verify a reviewed copy before exercising its independent approval on either SMTP route."""
+    assert download['action'] == 'yt_news_wordpress_trial' and download['step'] == 'download'
+    assert 'approve' not in download and download['_wpnonce'] != approval['_wpnonce']
+    reply = site.request('post', post=download, early=fixture)
+    headers = str(reply.headers)
+    assert reply.status == 200 and 'no-store' in str(reply.headers.get('cache-control'))
+    assert 'message/rfc822' in str(reply.headers.get('content-type'))
+    assert 'attachment; filename="yt-news-test-preview.eml"' in str(reply.headers.get('content-disposition'))
+    assert all(approval[k] not in headers for k in ('sender', 'from', 'mailbox'))
+    msg = BytesParser(policy=policy.default.clone(raise_on_defect=True)).parsebytes(reply.body.encode('ascii'))
+    assert msg.get_all('To') == [approval['mailbox']] and not any(h in msg for h in ('Cc', 'Bcc'))
+    assert len(msg['From'].addresses) == 1 and msg['From'].addresses[0].display_name == approval['sender']
+    assert msg['From'].addresses[0].addr_spec == approval['from'] and msg.get_all('Reply-To') == [approval['from']]
+    assert msg.get_all('X-YT-News-Test') == ['capture-only'] and str(msg['Message-ID']).endswith('@example.invalid>')
+    parts = list(msg.iter_parts())
+    assert msg.get_content_type() == 'multipart/alternative'
+    assert [p.get_content_type() for p in parts] == ['text/plain', 'text/html']
+    bodies = [p.get_content().replace('\r\n', '\n') for p in parts]
+    assert all(approval['sender'] in body and body.count(approval['from']) == 2 for body in bodies)
+    exposed = headers + reply.body + ''.join(bodies) + str(list(msg.items()))
+    assert all(value not in exposed for value in (*secrets, approval['_wpnonce'], download['_wpnonce']))
+    return str(msg['Subject']), bodies
+
+
+def submit(site, fields, fixture=FIXTURE, *, with_download=False):
     reply = site.request('post', post=fields, early=fixture)
     assert all(value not in str(reply.headers) for value in (FROM, TO, 'offline-user', 'offline-password'))
     assert 'offline-user' not in reply.body and 'offline-password' not in reply.body
@@ -76,7 +102,7 @@ def submit(site, fields, fixture=FIXTURE):
             check('[YT News test] December bulletin' in html.text and 'Winter opening hours' in html.text
                   and 'The reading room opens at ten.' in html.text and 'news@example.invalid' not in frame['srcdoc'],
                   'The ' + ('draft' if 'draft' in fields else 'saved mailing') + ' review shows the WP Mail SMTP sender and test copy')
-        return doc.forms[CONFIRM]
+        return (doc.forms[CONFIRM], doc.forms[DOWNLOAD]) if with_download else doc.forms[CONFIRM]
     assert reply.status in (403, 303)
     if reply.status == 303 and 'draft' in fields:
         assert param(reply.location, 'page') == 'yt-news-newsletters'
@@ -129,12 +155,17 @@ def exercise_draft(site):
     page = site.request('admin', url, early=editable, after=r'\YTNews\NewsletterAdmin::screen();')
     check(Document(page.body).forms[FORM]['sender'] == 'YT News',
           'An editable sender name defaults to the saved draft name')
-    approval = submit(site, form)
+    approval, download = submit(site, form, with_download=True)
     check(approval['step'] == 'confirm' and approval['draft'] == str(draft) and not captures(site),
           'Reviewing the saved draft does not contact the SMTP recorder')
+    preview = reviewed_eml(site, download, approval, FIXTURE, ('offline-user', 'offline-password', 'smtp.example.org'))
+    check(not captures(site) and preview[0] == '[YT News test] December bulletin',
+          'The private draft download uses the enforced WP Mail SMTP sender without contacting the recorder')
     check(submit(site, approval) == 'test_accepted' and len(captures(site)) == 1,
           'One approved draft reaches the WP Mail SMTP recorder and returns to its preview')
     msg = inspect(captures(site)[0], approval)
+    check(preview == (str(msg['Subject']), [p.get_content().replace('\r\n', '\n') for p in msg.iter_parts()]),
+          'The approved WP Mail SMTP subject and both bodies match the reviewed file')
     check(str(msg['Subject']) == '[YT News test] December bulletin' and all(
           'Winter opening hours' in part.get_content() and 'The reading room opens at ten.' in part.get_content()
           and 'news@example.invalid' not in part.get_content() for part in msg.iter_parts()),

@@ -137,7 +137,18 @@ def exercise(site):
     check('id="yt-news-email-results-link"' in message and 'page=yt-news-activity#yt-news-email-results' in message,
           'The draft notice links to recent email tests without identifying the draft')
     pending = preview(site, draft)[FORM] | IDENTITY
-    approved = trial['review'](site, pending)
+    approved, page = trial['review_page'](site, pending)
+    file_form = Document(page.body).forms['yt-news-review-download']
+
+    def unavailable_file(label, fields, status=409):
+        response = site.request('post', post=fields, early=FIXTURE)
+        check(response.status == status and 'content-disposition' not in response.headers
+              and not any(value in response.body for value in (COPY, IDENTITY['mailbox'], 'MIME-Version:'))
+              and state(site) == after and (site.work / 'trial.json').read_text() == '[]',
+              label + ' prevents download without a slot or message')
+
+    unavailable_file('Changed test digest', file_form | {'trial_digest': '0' * 64}, 403)
+    unavailable_file('Substituting a second draft', file_form | {'draft': str(other)}, 403)
     image = site.work / 'wp-content/uploads/2026/12/garden.png'
     original_png = image.read_bytes()
     site.request('admin', after=r"""
@@ -148,8 +159,10 @@ def exercise(site):
         file_put_contents($file, substr($png, 0, -12).$extra.substr($png, -12));
     """)
     blocked('Changed image bytes', approved)
+    unavailable_file('Changed image bytes', file_form)
     image.unlink()
     blocked('Missing image', approved)
+    unavailable_file('Missing image', file_form)
     image.write_bytes(original_png)
     long_subject = 'A' * 159 + 'é'
     assert run(site, args(draft, long_subject) + r"""
@@ -160,10 +173,12 @@ def exercise(site):
     """)
     blocked('A new revision before review', pending)
     blocked('A new revision after review', approved)
+    unavailable_file('A new revision after review', file_form)
     deleted, calls, page = post(site, preview(site, draft)[FORM] | IDENTITY)
     check(not calls and deleted['step'] == 'confirm' and '[YT News test] ' + long_subject in page.body,
           'A 160-character saved subject retains its final character after adding the test prefix')
     assert run(site, args(draft) + r'echo json_encode((bool)wp_delete_post($args[0], true));')
+    unavailable_file('Deleting the draft', Document(page.body).forms['yt-news-review-download'])
     result, calls, response = post(site, deleted)
     check(result == 'test_stale' and not calls and 'preview=' not in response.location
           and 'draft is no longer available' in follow(response.location)

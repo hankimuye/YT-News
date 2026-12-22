@@ -33,12 +33,16 @@ final readonly class WordPressTrial
 
     private static function start(array $fields, string $step, string $binding = ''): void
     {
-        $id = $step === 'review' ? 'yt-news-wordpress-trial' : 'yt-news-wordpress-confirm';
+        $id = match ($step) {
+            'review'=>'yt-news-wordpress-trial', 'download'=>'yt-news-review-download', 'confirm'=>'yt-news-wordpress-confirm',
+        };
         echo '<form method="post" autocomplete="off" id="' . $id . '" action="' . esc_url(admin_url('admin-post.php')) . '">';
         foreach (['action'=>self::ACTION, 'step'=>$step] + $fields as $key=>$value) {
             echo '<input type="hidden" name="' . esc_attr($key) . '" value="' . NewsletterPreview::literal((string)$value) . '">';
         }
-        wp_nonce_field(self::signature($fields, $step, $binding), '_wpnonce', false);
+        // The two forms on the review page have distinct signatures and no shared DOM id.
+        echo '<input type="hidden" name="_wpnonce" value="'
+            . esc_attr(wp_create_nonce(self::signature($fields, $step, $binding))) . '">';
     }
 
     /** Identify the source of a registered callback without running it or autoloading a class. */
@@ -309,6 +313,10 @@ footer{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:1rem}
 button,a{font:inherit;cursor:pointer;min-height:44px;padding:.65rem .85rem;color:#135e96}
 button{background:#2271b1;color:white;border:0;border-radius:4px}
 button:hover{background:#135e96}
+#yt-news-review-download{margin-top:.8rem;border:0;padding:0}
+#yt-news-review-download button{color:#135e96;background:white;border:1px solid #2271b1;font-size:.95rem;max-width:100%;overflow-wrap:anywhere}
+#yt-news-review-download button:hover{background:#f0f6fc}
+#yt-news-review-download p{margin:.5rem 0}
 @media(max-width:760px){main{margin:0 auto;border:none;border-radius:0}dl{gap:.35rem .7rem;font-size:.95rem}footer{gap:.35rem}}
 @media(max-width:370px){dl{display:block}dt:not(:first-child){margin-top:.5rem}fieldset label{padding-inline:10px}footer a{padding-inline:.4rem}}
 @media(forced-colors:active){fieldset input:checked+label{border-color:Highlight}button{border:1px solid ButtonText}}
@@ -381,9 +389,13 @@ CSS;
             echo '<p class="warning">' . esc_html($warning) . '</p>';
         }
         self::formats($mail);
-        if (isset($fields['draft']) || isset($fields['campaign'])) {
-            echo '<p class="hint">' . esc_html__('In the test email, article links work and your mail app may load images. Unsubscribe links stay inactive.', 'yt-news') . '</p>';
-        }
+        echo '<p class="hint">' . esc_html__('In the file and the test email, article links work and your mail app may load images. Unsubscribe links stay inactive.', 'yt-news') . '</p>';
+        self::start($fields, 'download', $binding);
+        echo '<button type="submit" aria-describedby="yt-news-file-help">'
+            . esc_html__('Download test email (.eml)', 'yt-news') . '</button>'
+            . '<p class="hint" id="yt-news-file-help">'
+            . esc_html__('Downloading sends nothing. Keep the file private because it contains both email addresses. The first download uses one test slot. Sending uses another.', 'yt-news')
+            . '</p></form>';
         self::start($fields, 'confirm', $binding);
         echo '<label><input type="checkbox" required name="approve" value="1"> '
             . esc_html__('I am authorized to use this sender and recipient. I approve one test email now.', 'yt-news') . '</label>'
@@ -392,7 +404,6 @@ CSS;
             . esc_html__('Cancel', 'yt-news') . '</a></footer></form></main></body></html>';
         exit;
     }
-
 
     private static function denied(): never
     {
@@ -414,14 +425,14 @@ CSS;
             $fields['sender'], $fields['from'], $fields['mailbox'], $fields['mail_path'], $fields['transport']]), wp_salt('nonce'));
     }
 
-    /** The second POST must reproduce the identity, content and delivery method that were reviewed. */
-    public static function handle(array $settings, ?array $campaign = null): string
+    /** Validate the source, effective identity and method for the requested operation. */
+    private static function prepare(array $settings, ?array $campaign, string $step): array|string
     {
         global $wpdb;
-        $step = $_POST['step'] ?? '';
-        $confirm = $step === 'confirm';
+        $reviewed = $step !== 'review';
         $keys = ['action','step','request','issued','revision','_wpnonce','sender','from','mailbox'];
-        if ($confirm) { array_push($keys, 'approve', 'mail_path', 'transport'); }
+        if ($reviewed) { array_push($keys, 'mail_path', 'transport'); }
+        if ($step === 'confirm') { $keys[] = 'approve'; }
         $draft = array_key_exists('draft', $_POST);
         if ($campaign !== null) {
             $cursor = CampaignAdmin::cursor($_POST);
@@ -431,13 +442,13 @@ CSS;
             array_push($keys, 'draft', 'draft_revision', 'draft_digest');
         }
         $saved = $draft || $campaign !== null;
-        if ($saved && $confirm) { $keys[] = 'trial_digest'; }
+        if ($saved && $reviewed) { $keys[] = 'trial_digest'; }
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || ($_POST['action'] ?? '') !== self::ACTION
-            || !in_array($step, ['review','confirm'], true) || !Access::can(Access::TEST)
+            || !Access::can(Access::TEST)
             || !in_array('administrator', wp_get_current_user()->roles, true)
             || count($_POST) !== count($keys) || array_diff(array_keys($_POST), $keys)
             || count(array_filter($_POST, 'is_string')) !== count($keys)
-            || ($confirm && $_POST['approve'] !== '1')) { self::denied(); }
+            || ($step === 'confirm' && $_POST['approve'] !== '1')) { self::denied(); }
         $fields = wp_unslash($_POST);
         $nonce = $fields['_wpnonce'];
         unset($fields['action'], $fields['step'], $fields['_wpnonce'], $fields['approve']);
@@ -449,12 +460,12 @@ CSS;
         }
         if ($campaign !== null && ($fields['campaign'] !== $campaign['id']
             || !CampaignAudiencePlan::hex($fields['campaign_digest']))) { self::denied(); }
-        if ($saved && $confirm && !CampaignAudiencePlan::hex($fields['trial_digest'])) { self::denied(); }
+        if ($saved && $reviewed && !CampaignAudiencePlan::hex($fields['trial_digest'])) { self::denied(); }
         $issued = (int)$fields['issued'];
         if (!Campaigns::validId($fields['request']) || !CampaignAudiencePlan::hex($fields['revision'])
             || (string)$issued !== $fields['issued']
-            || ($confirm && (!CampaignAudiencePlan::hex($fields['mail_path']) || !CampaignAudiencePlan::hex($fields['transport'])))
-            || (!$confirm && !wp_verify_nonce($nonce, self::signature($fields, $step)))) { self::denied(); }
+            || ($reviewed && (!CampaignAudiencePlan::hex($fields['mail_path']) || !CampaignAudiencePlan::hex($fields['transport'])))
+            || (!$reviewed && !wp_verify_nonce($nonce, self::signature($fields, $step)))) { self::denied(); }
         if ($settings['revision'] !== $fields['revision']
             || $issued > time() || $issued + self::LIFETIME <= time()) { return 'test_stale'; }
         if (!RestoreGuard::open($wpdb)) { return 'test_trial_blocked'; }
@@ -464,7 +475,7 @@ CSS;
         if (!$route) { return 'test_trial_blocked'; }
         if ((($route['lockName'] ?? false) && $fields['sender'] !== $route['sender'])
             || (($route['lockFrom'] ?? false) && $fields['from'] !== $route['from'])) { return 'test_stale'; }
-        if ($saved && $confirm && !wp_verify_nonce($nonce, self::signature($fields, $step,
+        if ($saved && $reviewed && !wp_verify_nonce($nonce, self::signature($fields, $step,
             self::binding($fields, $route['method'], $fields['trial_digest'])))) { self::denied(); }
         $preview = null;
         if ($campaign !== null) {
@@ -479,7 +490,7 @@ CSS;
         }
         $path = $route['path'];
         $adjusted = false;
-        if (!$confirm) {
+        if (!$reviewed) {
             $fields['mail_path'] = $fields['transport'] = $path;
             if ($route['method'] === 'wordpress') {
                 $configured = WordPressTrialMailer::inspect($fields['sender'], $fields['from'], $problem);
@@ -499,15 +510,54 @@ CSS;
         };
         if (!$mail) { return 'test_trial_blocked'; }
         if ($saved) {
-            if ($confirm && !hash_equals($fields['trial_digest'], $mail->digest)) { return 'test_stale'; }
+            if ($reviewed && !hash_equals($fields['trial_digest'], $mail->digest)) { return 'test_stale'; }
             $fields['trial_digest'] = $mail->digest;
         }
         $binding = self::binding($fields, $route['method'], $mail->digest);
-        if (!$confirm) { self::review($fields, $mail, $binding, $route['label'], $adjusted); }
+        if (!$reviewed) { self::review($fields, $mail, $binding, $route['label'], $adjusted); }
         if (!$saved && !wp_verify_nonce($nonce, self::signature($fields, $step, $binding))) { self::denied(); }
 
         if (!hash_equals($fields['mail_path'], $path)) { return 'test_trial_blocked'; }
         $trial = new self($mail, $fields['mailbox'], $fields['request'], $path, $route['method'], $fields['transport']);
+        return [$trial, $binding, $issued, $preview];
+    }
+
+    private static function expiredFile(): never
+    {
+        wp_die(esc_html__('This copy is no longer available. Reopen the test form and review the email again to download a new copy.', 'yt-news'),
+            '', ['response'=>409, 'back_link'=>true]);
+        exit;
+    }
+
+    /** Release the attachment only after the receipt transaction has finished. */
+    private static function download(WordPressTrial $trial, string $binding, int $issued,
+        ?EmailArtifact $preview, ?array $campaign, array $settings): never
+    {
+        if (!DeliverySettings::trialCurrent($settings)) { self::expiredFile(); }
+        $file = DeliveryTest::reviewedFile($trial, $binding, $issued, $preview, $campaign);
+        if ($file === 409) { self::expiredFile(); }
+        if (is_int($file)) { TestCapture::stop($file); }
+        header('Content-Type: message/rfc822');
+        header('Content-Disposition: attachment; filename="yt-news-test-preview.eml"');
+        header("Content-Security-Policy: sandbox; default-src 'none'; base-uri 'none'; form-action 'none'");
+        echo $file;
+        exit;
+    }
+
+    public static function handle(array $settings, ?array $campaign = null): string
+    {
+        global $wpdb;
+        $step = $_POST['step'] ?? '';
+        if (!in_array($step, ['review','download','confirm'], true)) { self::denied(); }
+        $prepared = self::prepare($settings, $campaign, $step);
+        if (is_string($prepared)) {
+            if ($step === 'download') { self::expiredFile(); }
+            return $prepared;
+        }
+        [$trial, $binding, $issued, $preview] = $prepared;
+        if ($step === 'download') { self::download($trial, $binding, $issued, $preview, $campaign, $settings); }
+        if ($step !== 'confirm') { self::denied(); }
+        $draft = $preview !== null && $campaign === null;
         $result = DeliveryTest::once($trial->request, $binding, static function () use ($trial, $issued, $settings, $wpdb, $preview, $draft) {
             if ($draft && !NewsletterEditor::allowed()) { return 'test_failed'; }
             if ($preview && !NewsletterMedia::unchanged($preview->images)) { return 'test_failed'; }

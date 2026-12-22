@@ -92,6 +92,13 @@ final class TestMessage
         return $sample ? self::encode($sample, $to, $id, $issued) : '';
     }
 
+    /** Only the reviewed, server-rendered copy can include a real sender and recipient here. */
+    public static function reviewed(WordPressTrial $trial, string $request, int $issued): string
+    {
+        if (!self::validRequest($request, $issued) || !NewsletterProfile::previewAddress($trial->to)) { return ''; }
+        return self::encode($trial->mail, $trial->to, $request, $issued);
+    }
+
     public static function build(EmailArtifact $artifact, string $mailbox, string $request, int $timestamp): string
     {
         if (!self::valid($artifact, $mailbox, $request, $timestamp)) { return ''; }

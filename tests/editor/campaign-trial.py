@@ -73,13 +73,13 @@ def exercise(site, upgrade=None):
     assert rows[first]['artifact'] == rows[twin]['artifact']
     if upgrade:
         version = site.request('admin', after=VERSION).body
-        check(version in ('0.1.0-alpha.82', '0.1.0-alpha.83', '0.1.0-alpha.84', '0.1.0-alpha.85', '0.1.0-alpha.86', '0.1.0-alpha.87', '0.1.0-alpha.88')
+        check(version in ('0.1.0-alpha.82', '0.1.0-alpha.83', '0.1.0-alpha.84', '0.1.0-alpha.85', '0.1.0-alpha.86', '0.1.0-alpha.87', '0.1.0-alpha.88', '0.1.0-alpha.89')
               and (FORM in controls(site, first)) == (version != '0.1.0-alpha.82'),
               'The prior installation stored all three mailings and exposes the correct test controls')
         replace_existing(site, upgrade)
-        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.89'
+        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.90'
               and all(raw(site, cid) == row for cid, row in rows.items()),
-              'Alpha 89 opens all three existing campaigns without modifying them')
+              'Alpha 90 opens all three existing campaigns without modifying them')
     prepare = site.request('admin', URL + '&draft=' + str(source), early=FIXTURE, after=SCREEN)
     check(prepare.status == 200 and 'keeps the selected mail method for test emails' in prepare.body,
           'Campaign preparation explains the effect of the saved method before creation')
@@ -149,6 +149,10 @@ def exercise(site, upgrade=None):
     image = site.work / 'wp-content/uploads/2026/12/garden.png'
     png = image.read_bytes()
     image.unlink()
+    missing = site.request('post', post=doc.forms['yt-news-review-download'], early=FIXTURE)
+    check(missing.status == 409 and 'content-disposition' not in missing.headers
+          and (site.work / 'trial.json').read_text() == '[]' and state(site) == before,
+          'Removing an image blocks the reviewed file without consuming a test slot')
     result, calls, response = post(site, approval)
     check(result == 'test_campaign_media' and not calls and param(response.location, 'campaign') == first,
           'Removing a reviewed image gives a campaign-specific error without handoff')
@@ -191,7 +195,11 @@ def queued(site):
         return (raw(site, campaign), snapshots(site), decisions(site), journal(site), cron_hooks(site))
 
     before = records()
-    approval = trial['review'](site, controls(site, campaign)[FORM] | IDENTITY)
+    approval, page = trial['review_page'](site, controls(site, campaign)[FORM] | IDENTITY)
+    attachment = site.request('post', post=Document(page.body).forms['yt-news-review-download'], early=FIXTURE)
+    check(attachment.status == 200 and 'message/rfc822' in str(attachment.headers.get('content-type'))
+          and (site.work / 'trial.json').read_text() == '[]' and records() == before and campaign_state(site)[2],
+          'Downloading a queued mailing leaves recipients, approval, queue, schedule and delivery block unchanged')
     result, calls, _ = post(site, approval)
     check(result == 'test_accepted' and len(calls) == 1 and calls[0]['to'] == IDENTITY['mailbox']
           and records() == before and campaign_state(site)[2],

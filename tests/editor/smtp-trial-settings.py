@@ -1,5 +1,7 @@
 """Upgrade the saved test profile and exercise both approval steps. DNS and sockets are local stubs."""
 import base64
+from pathlib import Path
+from runpy import run_path
 import secrets
 import sys
 import harness
@@ -37,6 +39,7 @@ add_filter('pre_wp_mail',static function () {exit(123);});
 
 
 def exercise(site, zipfile):
+    preview = run_path(str(Path(__file__).with_name('wp-mail-smtp-trial.py')))['reviewed_eml']
     log = site.work / 'attempts'
     def read():
         return log.read_text() if log.exists() else ''
@@ -45,7 +48,7 @@ def exercise(site, zipfile):
                              after=r'\YTNews\VisitorContact::settings();')
         assert reply.status == 200 and all(s not in reply.body for s in (KEY, USER, PASSWORD))
         return Document(reply.body).forms
-    def post(data, extra=''):
+    def post(data, extra='', *, with_download=False):
         reply = site.request('post',post=data,early=EARLY+extra)
         assert all(s not in str(reply.headers)+reply.body for s in (KEY,USER,PASSWORD))
         if reply.status == 200:
@@ -59,6 +62,8 @@ def exercise(site, zipfile):
             assert frame['sandbox'] == '' and data['sender'] in html.text and html.text.count(data['from']) == 2
             assert not any(s in frame['srcdoc'] for s in (data['mailbox'], HOST, USER, PASSWORD))
             assert all('href' not in a for a in html.all('a'))
+            if with_download:
+                return doc.forms[CONFIRM], doc.forms['yt-news-review-download']
             return doc.forms[CONFIRM]
         assert reply.status in (403,303)
         if reply.status == 303 and 'campaign' in data:
@@ -67,11 +72,11 @@ def exercise(site, zipfile):
         return 'denied' if reply.status == 403 else param(reply.location,'delivery_result')
     auth = dict(username=USER, password=PASSWORD)
     previous = site.request(after=VERSION).body
-    assert previous.startswith('0.1.0-alpha.77') or previous in ('0.1.0-alpha.86', '0.1.0-alpha.87', '0.1.0-alpha.88')
+    assert previous.startswith('0.1.0-alpha.77') or previous in ('0.1.0-alpha.86', '0.1.0-alpha.87', '0.1.0-alpha.88', '0.1.0-alpha.89')
     assert post(forms()[SETTINGS] | auth | dict(route='smtp',port='587')) == 'saved'
     replace_existing(site,zipfile)
     first = forms()
-    check(site.request(after=VERSION).body == '0.1.0-alpha.89' and FORM not in first and first[SETTINGS]['route']=='smtp',
+    check(site.request(after=VERSION).body == '0.1.0-alpha.90' and FORM not in first and first[SETTINGS]['route']=='smtp',
           'Upgrade preserves an offline SMTP login without granting it a real send')
     check(post(first[SETTINGS] | dict(host=HOST)) == 'invalid', 'A new host requires new credentials')
     check(post(first[SETTINGS] | auth | dict(host=' SMTP.Example.Org ')) == 'saved', 'A real hostname is normalized at save')
@@ -83,8 +88,12 @@ def exercise(site, zipfile):
           and post({k:v for k,v in setting.items() if k!='host'} | auth)=='invalid',
           'Saved credentials cannot follow a changed or missing hostname')
     draft = f[FORM] | dict(sender='Garden',mailbox='reader@example.net', **{'from':'news@example.org'})
-    approval = post(draft)
+    approval, download = post(draft, with_download=True)
     check(approval['step']=='confirm' and not read(), 'Review identifies the exact host and port without starting a connection')
+    subject, bodies = preview(site, download, approval, EARLY, (USER, PASSWORD, KEY, HOST))
+    check(subject == '[YT News test] This week in the garden' and not read()
+          and all('Water the roots before the sun gets hot.' in body for body in bodies),
+          'The dedicated SMTP sample downloads with the reviewed sender and no DNS lookup or connection')
     check(post(approval | dict(approve='0'))=='denied' and post(approval | dict(mailbox='new@example.net'))=='denied'
           and post(approval | dict(host='other.example.org'))=='denied' and not read(),
           'Missing approval, changed recipient and forged host are refused')
@@ -131,9 +140,13 @@ def exercise(site, zipfile):
     page = site.request('admin', URL + '&campaign=' + cid, early=EARLY, after=SCREEN)
     test = Document(page.body).forms[FORM] | {k: fields[k] for k in ('sender', 'from', 'mailbox')}
     assert page.status == 200 and test['campaign'] == cid and test['campaign_digest'] and 'draft' not in test
-    campaign = post(test)
+    campaign, download = post(test, with_download=True)
     check(campaign['step'] == 'confirm' and campaign['campaign'] == cid and read() == 'lookup connect ' * 2,
           'The SMTP campaign review preserves its saved content and relay after WordPress becomes the default')
+    subject, bodies = preview(site, download, campaign, EARLY, (USER, PASSWORD, KEY, HOST))
+    check(subject == '[YT News test] December issue' and read() == 'lookup connect ' * 2
+          and all('Winter timetable' in body and 'Later draft' not in body for body in bodies),
+          'The private SMTP file preserves the original mailing and sender after changing the default method')
     check(post(campaign) == 'test_trial_blocked' and read() == 'lookup connect ' * 3,
           'The approved campaign reaches its dedicated SMTP stub once and never falls back to WordPress')
     check(post(campaign) == 'test_trial_blocked' and read() == 'lookup connect ' * 3,
