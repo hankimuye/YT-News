@@ -128,7 +128,7 @@ def exercise(site):
     report=call(site,data,'status')
     revision=report.pop('revision')
     check(int(entries(site,data)[1]['scope_mask'])==2 and len(revision)==64
-          and report==dict(count=1,held=1,skipped=0,simulated=0,checked_at=utc(site.now)),
+          and report==dict(count=1,held=1,skipped=0,simulated=0,uncertain=0,closed=0,attempted=0,checked_at=utc(site.now)),
           'Archiving one contributing list preserves only the other original permission')
     # Simulate the old list coming back. Previously removed scopes must never reappear.
     assert run(site,args(data['lists'][0])+r"""
@@ -152,7 +152,7 @@ def upgrade(site, candidate):
     approve(site,data)
     before = messages['state'](site)
     replace_existing(site,candidate)
-    check(site.request(after=VERSION).body=='0.1.0-alpha.99' and call(site,data,'status') is None
+    check(site.request(after=VERSION).body=='0.1.0-alpha.100' and call(site,data,'status') is None
           and messages['state'](site)==before,
           'An Alpha 97 receipt reopens without a schema change, queued work or scheduling')
     assert call(site,data,'initialize') and call(site,data,'prepare')

@@ -392,7 +392,8 @@
 .ytn-queue-summary { scroll-margin-top: 60px; padding: 16px; margin: 18px 0; background: #f0f6fc; border-inline-start: 4px solid #2271b1; }
 .ytn-queue-summary h3 { margin: 0 0 6px; }
 .ytn-queue-summary p { margin: 6px 0 14px; }
-.ytn-queue-summary .ytn-totals { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.ytn-queue-summary .ytn-totals { grid-template-columns: repeat(auto-fit,minmax(118px,1fr)); row-gap: 12px; }
+.ytn-queue-summary[data-uncertain]:not([data-uncertain="0"]) { background: #fcf9e8; border-color: #dba617; }
 .ytn-queue-summary .ytn-totals div:first-child { color: #1d2327; }
 .ytn-queue-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .ytn-queue-actions form { margin: 0; }

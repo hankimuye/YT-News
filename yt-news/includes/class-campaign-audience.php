@@ -320,49 +320,47 @@ final class CampaignAudience
     }
 
     /**
-     * The queue already holds the receipt, mailing, selection, queue and marker lock.
-     * Only the next bounded set of readers can reach the local message builder.
-     * Acquire every range before the first consistent read of consent evidence.
+     * Keep the verified selection private to this operation. Recheck its exact stored bytes
+     * on every transaction. Only the original recipient and surviving scopes can qualify.
      */
-    public function simulateLocked(array $view,array $positions,SuppressionKeys $keys,
-        NewsletterLinks $issuer,float $deadline): ?array
+    public function simulationReader(array $view,SuppressionKeys $keys,NewsletterLinks $issuer): ?\Closure
     {
-        if (!$positions || count($positions)>NewsletterQueue::BATCH_SIZE || hrtime(true)>=$deadline) { return null; }
+        if (!NewsletterApprovals::allowed() || !Access::can(Access::OPERATE)) { return null; }
         $summary=$view['saved'];
         $record=$this->stored($summary['id'],true,true);
         if (!$record || !self::parentMatches($record['plan'],$view['parent'])
             || self::summary($summary['id'],$record)!==$summary) { return null; }
         $plan=$record['plan'];
-        $notices=[];
-        $lists=$this->scopes(array_column($plan['lists'],'id'),true,$notices);
-        if ($lists===null) { return null; }
-        $active=array_column($lists,'id');
-        $rows=[];
-        foreach ($positions as $ordinal=>$prior) {
+        return function(int $ordinal,int $prior,bool $copy) use ($view,$summary,$keys,$issuer,$plan): ?array {
             $person=$plan['recipients'][$ordinal-1]??null;
-            if (!$person || $prior<1 || hrtime(true)>=$deadline) { return null; }
+            if (!$person || $prior<1 || !NewsletterApprovals::allowed()
+                || !Access::can(Access::OPERATE)) { return null; }
+            $db=$this->db;
+            $digest=$db->get_var($db->prepare('SELECT digest FROM %i WHERE id=%s AND campaign_id=%s
+                AND created_at=%s AND OCTET_LENGTH(payload)<=%d AND SHA2(payload,256)=digest FOR UPDATE',
+                $this->table,$summary['id'],$summary['campaign'],$summary['date'],CampaignAudiencePlan::MAX_PAYLOAD));
+            if ($db->last_error!=='' || $summary['digest']!==$digest) { return null; }
+            $notices=[];
+            $lists=$this->scopes(array_column($plan['lists'],'id'),true,$notices);
+            if ($lists===null) { return null; }
             $id=$person['id'];
-            $members=$active ? $this->memberships($active,$id) : [];
-            if ($members===null || count($members)>count($active) || isset($rows[$id])) { return null; }
-            $rows[$id]=$members;
-        }
-        if (!CampaignApprovalLocks::people($this->db,array_keys($rows))
-            || !in_array($keys->status(),['ready','uninitialized'],true)) { return null; }
-
-        $results=[];
-        foreach ($positions as $ordinal=>$prior) {
-            if (hrtime(true)>=$deadline) { return null; }
-            $person=$plan['recipients'][$ordinal-1];
-            $id=$person['id'];
-            $review=new SubscriberReview($this->db,$notices,$plan['campaign'],[$id=>true]);
-            if (!$review->consume($rows[$id],$keys)) { return null; }
+            $active=array_column($lists,'id');
+            $rows=$active ? $this->memberships($active,$id) : [];
+            if ($rows===null || count($rows)>count($active)
+                || !CampaignApprovalLocks::people($db,[$id])
+                || !in_array($keys->status(),['ready','uninitialized'],true)) { return null; }
+            $review=new SubscriberReview($db,$notices,$plan['campaign'],[$id=>true]);
+            if (!$review->consume($rows,$keys)) { return null; }
             $single=['lists'=>$plan['lists'],'recipients'=>[$person]];
             $mask=$prior & $review->queueMasks($single,$lists)[1];
-            if ($mask && !$review->simulateCopy($person,$plan['lists'],$mask,$view['parent']['artifact'],
-                $view['route'],$issuer)) { return null; }
-            $results[$ordinal]=$mask;
-        }
-        return $results;
+            $message=null;
+            if ($mask && $copy) {
+                $message=$review->simulationCopy($person,$plan['lists'],$mask,$view['parent']['artifact'],
+                    $view['route'],$issuer);
+                if (!$message) { return null; }
+            }
+            return compact('mask','message');
+        };
     }
 
     private static function campaignKey(string $campaign): string

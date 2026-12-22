@@ -3,7 +3,7 @@ declare(strict_types=1);
 namespace YTNews;
 if (!defined('ABSPATH')) { exit; }
 
-/** A paused manifest at ordinal zero and one position per approved reader. No mailbox or message data. */
+/** Manifest at zero, up to 1,000 readers, then two reserved event ranges. No mailbox or message data. */
 final class NewsletterQueueStorage
 {
     public const STATE = 'yt_news_newsletter_queue_schema';

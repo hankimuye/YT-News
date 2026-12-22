@@ -1,10 +1,10 @@
 === YT News ===
-Version: 0.1.0-alpha.99
+Version: 0.1.0-alpha.100
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Simulate a newsletter batch
+M04 · Recover an interrupted newsletter simulation
 For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
 An administrator can approve one requested confirmation email or one
 test email. Newsletter delivery to subscribers remains disabled.
@@ -17,12 +17,19 @@ only the remaining original lists. It discards the email straight away.
 
 Held means waiting. Simulated means the individual email passed the
 check. Skipped means the reader no longer qualified before their turn.
-These totals add up to the original queue size. Completed entries stay
-in the history. No newsletter is sent or scheduled.
+No newsletter is sent or scheduled.
 
-If the page closes during processing, reopen the mailing and check the
-totals. An interrupted save leaves the previous batch intact. Continue
-with the next available batch until the queue is complete.
+== After an interruption ==
+Reopen the mailing. Each completed result stays saved. If you see
+Uncertain, an attempt was recorded without a final result. Wait for
+any active batch to finish, then reopen the mailing to check again.
+
+Choose Close without retry to leave unresolved readers out of this
+mailing permanently. They move to Closed. You can then simulate the
+next batch of waiting readers. Closing never repeats an attempt.
+
+Alpha 98 and 99 queues need no migration. Earlier simulation results
+stay in the totals. Only Alpha 100 and later record separate attempts.
 
 == Prepare the delivery queue ==
 Open an approved newsletter under Newsletters > Saved mailings.

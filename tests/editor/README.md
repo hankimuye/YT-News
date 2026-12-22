@@ -25,7 +25,8 @@ Use trusted plugin archives. Python assertions must be enabled. The isolated PHP
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.99.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.100.zip
+PRIOR99=/absolute/path/to/YT_News_0.1.0-alpha.99.zip
 PRIOR98=/absolute/path/to/YT_News_0.1.0-alpha.98.zip
 PRIOR97=/absolute/path/to/YT_News_0.1.0-alpha.97.zip
 PRIOR96=/absolute/path/to/YT_News_0.1.0-alpha.96.zip
@@ -111,7 +112,20 @@ python3 tests/editor/single-campaign.py "$ZIP" "$SINGLE_PRIOR"
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 95 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.99 first and alpha.98 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.100 first and alpha.99 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+
+## Interrupted simulation recovery
+
+Run the [attempt and recovery checks](../../docs/M04-alpha.100-attempt-recovery.md) on a disposable site with the local recorder. The failure fixtures interrupt test transactions and alter synthetic consent evidence.
+
+```sh
+python3 tests/editor/newsletter-attempts.py "$ZIP"
+python3 tests/editor/newsletter-attempts-exit.py "$ZIP"
+python3 tests/editor/newsletter-attempts-upgrade.py "$ZIP" "$PRIOR99"
+python3 tests/editor/newsletter-attempts-browser.py "$ZIP"
+```
+
+The first test distinguishes a failed intent commit, an unconfirmed outcome and a lost acknowledgement of a successful commit. It also removes permissions after the intent. The second test stops a PHP worker during its second reader and runs a competing operator. The upgrade keeps 20 existing results from an Alpha 99 queue. The browser test uses English keyboard input and Dutch touch input to close an uncertain attempt and process only the remaining reader.
 
 ## Newsletter batch simulation
 

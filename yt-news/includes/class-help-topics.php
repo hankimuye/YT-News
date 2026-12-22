@@ -335,7 +335,10 @@ final class HelpTopics
                     __('A reader can leave one list and still qualify through another list in the original selection. If they leave both before their turn, they are skipped.', 'yt-news'),
                     __('Choose Simulate next batch to process up to 20 waiting readers. YT News checks consent again for each one. No email is sent or scheduled. You need permission to run batches.', 'yt-news'),
                     __('Simulated counts the emails that passed the simulation. Skipped counts readers who no longer qualified. Both results stay on record. Only readers still on hold can enter the next batch.', 'yt-news'),
-                    __('If you lose your connection, reopen the mailing and check the totals. Continue until Held reaches zero. Automatic rehearsals do not advance this queue.', 'yt-news'),
+                    __('If the connection drops, reopen the mailing and check the totals. YT News records each attempt before the simulation starts. Earlier versions kept only the results.', 'yt-news'),
+                    __('Uncertain means an attempt started but YT News has no record of the result. The queue pauses to prevent a duplicate attempt. No email was sent.', 'yt-news'),
+                    __('If the simulation has stopped, choose Close without retry. This permanently moves all uncertain attempts to Closed and keeps earlier results. You need permission to run batches.', 'yt-news'),
+                    __('Choose Simulate next batch for the remaining readers until Held reaches zero. Automatic rehearsals do not advance this queue.', 'yt-news'),
                 ],
             ],
             'send-campaign' => [

@@ -136,13 +136,14 @@ def exercise(site):
     """
     check(request(f'[{SIMULATE},$written,$failed,$rolled]',before=fault)==[False,True,True,True]
           and request(REPORT)==prior and state(site)==before,
-          'An interrupted commit rolls back both simulated entries and leaves their original revision available')
+          'An interrupted commit rolls back the first intent and leaves both entries untouched with their original revision available')
 
     compete(site,request,prior)
     done = request(REPORT)
     rows = queue['entries'](site,data)
     check(done['count']==done['simulated']==2 and done['held']==done['skipped']==0
-          and done['revision']!=revision and len(rows)==3,
+          and done['revision']!=revision and len(rows)==7
+          and [r['state'] for r in rows[3:]]==['intent','intent','recorded','recorded'],
           'A safe retry completes two readers once without adding jobs')
     after = state(site)
     (tables,receipts),hooks,mail = before[0]

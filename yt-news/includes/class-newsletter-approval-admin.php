@@ -14,6 +14,7 @@ final class NewsletterApprovalAdmin
     private const PREPARE_QUEUE='yt_news_prepare_newsletter_queue';
     private const CHECK_QUEUE='yt_news_check_newsletter_queue';
     private const SIMULATE='yt_news_simulate_newsletter_batch';
+    private const CLOSE_ATTEMPTS='yt_news_close_newsletter_attempts';
 
     public function __construct(private NewsletterApprovals $approvals) {}
 
@@ -22,7 +23,7 @@ final class NewsletterApprovalAdmin
         add_action('admin_post_'.self::CHECK,[$this,'check']);
         add_action('admin_post_'.self::INIT,fn()=>$this->submit(true));
         add_action('admin_post_'.self::APPROVE,fn()=>$this->submit(false));
-        foreach ([self::INIT_QUEUE,self::PREPARE_QUEUE,self::CHECK_QUEUE,self::SIMULATE] as $action) {
+        foreach ([self::INIT_QUEUE,self::PREPARE_QUEUE,self::CHECK_QUEUE,self::SIMULATE,self::CLOSE_ATTEMPTS] as $action) {
             add_action('admin_post_'.$action,fn()=>$this->submitQueue($action));
         }
     }
@@ -186,13 +187,14 @@ final class NewsletterApprovalAdmin
         $cursor=CampaignAdmin::cursor($_POST);
         $fields=[];
         $names=['campaign','digest'];
-        if ($action===self::SIMULATE) { $names[]='revision'; }
+        $operating=in_array($action,[self::SIMULATE,self::CLOSE_ATTEMPTS],true);
+        if ($operating) { $names[]='revision'; }
         foreach ($names as $name) {
             $fields[$name]=is_string($_POST[$name]??null) ? wp_unslash($_POST[$name]) : '';
         }
         if (($_SERVER['REQUEST_METHOD']??'')!=='POST' || ($_POST['action']??null)!==$action
             || ($action===self::INIT_QUEUE && !Access::can(Access::SETUP))
-            || ($action===self::SIMULATE && (!Access::can(Access::OPERATE) || !CampaignAudiencePlan::hex($fields['revision'])))
+            || ($operating && (!Access::can(Access::OPERATE) || !CampaignAudiencePlan::hex($fields['revision'])))
             || !NewsletterApprovals::allowed() || !RestoreGuard::open($wpdb) || $cursor===false
             || !Campaigns::validId($fields['campaign']) || !CampaignAudiencePlan::hex($fields['digest'])
             || !is_string($_POST['_wpnonce']??null)
@@ -226,13 +228,15 @@ final class NewsletterApprovalAdmin
             self::PREPARE_QUEUE=>$queue->prepare($campaign,$digest),
             self::CHECK_QUEUE=>$queue->check($campaign,$digest),
             self::SIMULATE=>$queue->simulate($campaign,$digest,$fields['revision']),
+            self::CLOSE_ATTEMPTS=>$queue->closeUncertain($campaign,$digest,$fields['revision']),
         };
         if (!$ok) {
             self::stop(match ($action) {
                 self::INIT_QUEUE=>__('Could not set up the delivery queue. Reopen the mailing and check the site setup.','yt-news'),
                 self::PREPARE_QUEUE=>__('Could not prepare the queue. Reopen the mailing and check the approval and individual emails. Nothing was sent.','yt-news'),
                 self::CHECK_QUEUE=>__('Could not verify the queue. Check the sender, delivery method and saved selection. The last counts may be out of date. Nothing was sent.','yt-news'),
-                self::SIMULATE=>__('The batch could not be confirmed. Reopen the mailing and check the totals before trying again. If the problem continues, check the sender, delivery method and saved selection. Nothing was sent.','yt-news'),
+                self::SIMULATE=>__('YT News could not confirm the whole batch. Reopen the mailing and check the totals for uncertain attempts. If the problem continues, check the sender, delivery method and saved selection. No email was sent.','yt-news'),
+                self::CLOSE_ATTEMPTS=>__('YT News could not confirm that the uncertain attempts were closed. Reopen the mailing and check the totals. No email was sent.','yt-news'),
             },409);
         }
         $url=CampaignAdmin::reviewUrl($campaign,$cursor);
@@ -282,7 +286,11 @@ final class NewsletterApprovalAdmin
         if (!$current && $status===null) { return; }
         echo '<section id="yt-news-delivery-queue" class="ytn-queue-summary" tabindex="-1" aria-labelledby="yt-news-queue-heading"';
         if (is_array($status)) {
+            $uncertain=(int)($status['uncertain']??0);
+            $closed=(int)($status['closed']??0);
+            $attempted=(int)($status['attempted']??0);
             echo ' data-count="'.(int)$status['count'].'" data-held="'.(int)$status['held'].'" data-skipped="'.(int)$status['skipped']
+                .'" data-uncertain="'.$uncertain.'" data-closed="'.$closed.'" data-attempted="'.$attempted
                 .'" data-simulated="'.(int)$status['simulated'].'" data-checked-at="'.esc_attr($status['checked_at']).'"';
         }
         echo '><h3 id="yt-news-queue-heading">'.esc_html__('Delivery queue','yt-news').'</h3>';
@@ -300,13 +308,32 @@ final class NewsletterApprovalAdmin
             self::receiptForm(self::PREPARE_QUEUE,__('Prepare delivery queue','yt-news'),$fields,$cursor);
         } else {
             $waiting=$status['held']>0;
-            $simulate=$waiting && Access::can(Access::OPERATE);
+            $operator=Access::can(Access::OPERATE);
+            $simulate=$waiting && !$uncertain && $operator;
             echo '<p>'.sprintf(esc_html__('Queue updated on %s UTC','yt-news'),esc_html($status['checked_at'])).'</p>'
                 .'<dl class="ytn-totals"><div><dt>'.esc_html__('Total','yt-news').'</dt><dd>'.(int)$status['count'].'</dd></div>'
                 .'<div><dt>'.esc_html__('Held','yt-news').'</dt><dd>'.(int)$status['held'].'</dd></div>'
                 .'<div><dt>'.esc_html__('Simulated','yt-news').'</dt><dd>'.(int)$status['simulated'].'</dd></div>'
-                .'<div><dt>'.esc_html__('Skipped','yt-news').'</dt><dd>'.(int)$status['skipped'].'</dd></div></dl>';
-            if (!$waiting) {
+                .'<div><dt>'.esc_html__('Skipped','yt-news').'</dt><dd>'.(int)$status['skipped'].'</dd></div>';
+            if ($uncertain) {
+                echo '<div><dt>'.esc_html__('Uncertain','yt-news').'</dt><dd>'.$uncertain.'</dd></div>';
+            }
+            if ($closed) {
+                echo '<div><dt>'.esc_html__('Closed','yt-news').'</dt><dd>'.$closed.'</dd></div>';
+            }
+            echo '</dl>';
+            if ($attempted) {
+                echo '<p>'.($attempted===1
+                    ? esc_html__('YT News recorded a simulation attempt for one reader.','yt-news')
+                    : sprintf(esc_html__('YT News recorded a simulation attempt for %d readers.','yt-news'),$attempted)).'</p>';
+            }
+            if ($uncertain) {
+                echo '<p role="alert"><strong>'.esc_html__('Simulation paused.','yt-news').'</strong> '
+                    .esc_html__('YT News has no result for the attempts marked Uncertain. If a batch is still running, wait for it to finish and reopen the mailing. No email was sent.','yt-news').'</p>';
+                echo '<p>'.($operator
+                    ? esc_html__('Choose Close without retry to move all uncertain attempts to Closed permanently. This keeps earlier results and leaves waiting readers in the queue.','yt-news')
+                    : esc_html__('Ask someone with permission to run batches to close the uncertain attempts without retrying them.','yt-news')).'</p>';
+            } elseif (!$waiting) {
                 echo '<p role="status" data-simulation-complete><strong>'
                     .esc_html__('Queue complete. No emails were sent or scheduled.','yt-news').'</strong></p>';
             } elseif ($simulate) {
@@ -315,7 +342,9 @@ final class NewsletterApprovalAdmin
                 echo '<p>'.esc_html__('You can check consent for readers on hold. Only users with permission to run batches can start a simulation.','yt-news').'</p>';
             }
             echo '<div class="ytn-queue-actions">';
-            if ($simulate) {
+            if ($uncertain && $operator) {
+                self::receiptForm(self::CLOSE_ATTEMPTS,__('Close without retry','yt-news'),$fields+['revision'=>$status['revision']],$cursor);
+            } elseif ($simulate) {
                 self::receiptForm(self::SIMULATE,__('Simulate next batch','yt-news'),$fields+['revision'=>$status['revision']],$cursor);
             }
             self::receiptForm(self::CHECK_QUEUE,__('Check queue','yt-news'),$fields,$cursor);

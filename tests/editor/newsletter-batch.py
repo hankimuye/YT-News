@@ -72,7 +72,7 @@ def exercise(site):
     """
     check(batch(site,data,initial,clock,timeout)[:2]==[False,initial] and (site.work/'tmp'/'overrun').exists()
           and entries(site,data)==before,
-          'Exceeding the time budget after writing the outcome rolls the entire batch back')
+          'Exceeding the time budget before committing the first intent rolls it back')
 
     # Between loading the approval and taking the transaction locks, a list is withdrawn.
     late=args(data['first']['id'],data['first']['list']).replace('$args','$member')+r"""
@@ -114,7 +114,7 @@ def upgrade(site,candidate):
     before=messages['state'](site)
     old=entries(site,data)
     replace_existing(site,candidate)
-    assert site.request(after=VERSION).body=='0.1.0-alpha.99'
+    assert site.request(after=VERSION).body=='0.1.0-alpha.100'
     initial=call(site,data,'status')
     check((initial['held'],initial['simulated'],initial['skipped'])==(1,0,1)
           and messages['state'](site)==before and old==entries(site,data),
@@ -181,7 +181,12 @@ def capacity(site):
     results=entries(site,data)
     check(report['held']==0 and report['simulated']==995 and report['skipped']==5
           and [int(r['ordinal']) for r in results if r['state']=='skipped']==[2,18,21,24,1000]
-          and all(r['state']=='simulated' and int(r['scope_mask'])==1023 for r in results[1:] if r['state']!='skipped')
+          and all(r['state']=='simulated' and int(r['scope_mask'])==1023 for r in results[1:1001] if r['state']!='skipped')
+          and report['attempted']==995 and report['closed']==report['uncertain']==0
+          and len(results)==2991 and [int(r['ordinal']) for r in results[1001:]]==[
+              offset+i for offset in (1000,2000) for i in range(1,1001) if i not in (2,18,21,24,1000)]
+          and all(r['state']=='intent' for r in results[1001:1996])
+          and all(r['state']=='recorded' for r in results[1996:])
           and after[1]==results[1] and fixture['cron_hooks'](site)==hooks,
           '50 batches complete 997 waiting entries with a partial last batch and no duplicate, schedule or mail')
     check(batch(site,data,report)[:2]==[False,report] and entries(site,data)==results,

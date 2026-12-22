@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and rehearse a mailing.
 
-**0.1.0-alpha.99** lets you [simulate a batch](docs/M04-alpha.99-batch-simulation.md) of up to 20 readers from a prepared newsletter. Each reader’s original permissions are checked again before the plugin builds and discards the email. You can close the page and continue later. **Newsletter delivery remains disabled.** Only a separately approved [confirmation](docs/M04-alpha.92-double-opt-in.md) or test email can go out. Help is available in English and Dutch.
+**0.1.0-alpha.100** adds [recovery for interrupted newsletter simulations](docs/M04-alpha.100-attempt-recovery.md). It saves progress one reader at a time. If an attempt has no final result, the queue pauses so you can close it without repeating it. **Newsletter delivery remains disabled.** Only a separately approved [confirmation](docs/M04-alpha.92-double-opt-in.md) or test email can go out. Help is available in English and Dutch.
 
 | Tab | What you can do |
 | --- | --- |
@@ -87,10 +87,11 @@ The [queue walkthrough](docs/M04-alpha.98-delivery-queue.md) covers setup and co
 
 1. Open **Newsletters → Saved mailings → Open mailing** and look under **Delivery queue**. You need permission to operate delivery in addition to the permissions for newsletter approval.
 2. Choose **Simulate next batch**. This checks up to 20 waiting readers and privately builds both email formats for each reader who still qualifies. It makes no contact with the mail service.
-3. Check the totals. **Held** counts readers waiting for a turn. **Simulated** counts readers whose email passed. **Skipped** counts readers who lost eligibility before their turn. Together these add up to the original total.
-4. Continue until **Held** reaches zero. If you lose your connection, reopen the mailing to see which batches were saved. Refreshing or resubmitting an old form cannot start another batch.
+3. Check the totals. **Held** counts readers who are waiting. **Simulated** counts successful local checks. **Skipped** counts readers who no longer qualified.
+4. If the connection drops, reopen the mailing. Wait for any active batch to finish and check the totals again. **Uncertain** means the attempt was saved and its result is missing. **Close without retry** permanently moves these readers to **Closed** for this mailing. It leaves all other readers alone.
+5. Choose **Simulate next batch** again for the remaining readers. You are finished when **Queue complete** appears. Reusing an old form cannot start another group.
 
-The [simulation](docs/M04-alpha.99-batch-simulation.md) keeps the results of completed entries. It stores no private email copy or unsubscribe link. It never sends a newsletter or creates a send schedule. The automatic rehearsal setting applies only to the separate rehearsal workflow below.
+The [attempt history](docs/M04-alpha.100-attempt-recovery.md) stores no email copy, address or unsubscribe link. The simulation has no live mail connection or send schedule. Alpha 98 and 99 queues need no migration. Earlier results stay in the totals. The automatic rehearsal setting applies only to the separate rehearsal workflow below.
 
 ## From a draft to a rehearsal
 
