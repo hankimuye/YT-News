@@ -56,6 +56,18 @@ final class Withdrawal
         return $token ? self::endpoint().'#'.$token : '';
     }
 
+    /** One issuer for the current checked mailing. Do not query WordPress for every list or address. */
+    public function newsletterLinks(): ?NewsletterLinks
+    {
+        if (!NewsletterApprovals::allowed() || !$this->ready()) { return null; }
+        $url=self::endpoint();
+        if (!VisitorContact::same_site_https($url) || !filter_var($url,FILTER_VALIDATE_URL)
+            || wp_parse_url($url,PHP_URL_QUERY)!=='action=yt_news_unsubscribe'
+            || wp_parse_url($url,PHP_URL_FRAGMENT)!==null
+            || !str_ends_with((string)wp_parse_url($url,PHP_URL_PATH),'/wp-admin/admin-post.php')) { return null; }
+        return new NewsletterLinks($url.'#',$this->key(false));
+    }
+
     public static function canAssist(): bool
     {
         return is_ssl() && Access::can(Access::AUDIENCE) && Access::can(Access::CONSENT)
@@ -73,6 +85,8 @@ final class Withdrawal
     {
         $claim=UnsubscribeToken::open($token,$this->key(false));
         if ($claim) { return $claim+['actor'=>0]; }
+        $newsletter=UnsubscribeToken::openNewsletter($token,$this->key(false));
+        if ($newsletter) { return $newsletter+['actor'=>0]; }
         if (!self::canAssist()) { return null; }
         $claim=UnsubscribeToken::open($token,$this->key(true));
         return $claim ? $claim+['actor'=>get_current_user_id()] : null;
@@ -81,7 +95,7 @@ final class Withdrawal
     /** The subscriber lock is shared with confirmation, correction, erasure and membership changes. */
     private function context(array $claim,bool $lock): ?array
     {
-        $id=$claim['id']; $list=$claim['list']; $db=$this->db;
+        $id=$claim['id']; $db=$this->db;
         $suffix=$lock?' FOR UPDATE':'';
         $row=$db->get_row($db->prepare(
             "SELECT status,email,canonical_key FROM %i WHERE id=%s AND status IN ('unverified','review','suppressed')".$suffix,
@@ -91,6 +105,24 @@ final class Withdrawal
             || Subscribers::canonical($row['email'])!==$row['email']
             || !hash_equals(hash('sha256',$row['email']),$row['canonical_key'])) { return null; }
 
+        // Newsletter tokens already bind the reader, intent and complete set of contributing lists.
+        // Never require a current grant or an existing list to honour a site-wide withdrawal.
+        if (isset($claim['lists'])) {
+            $titles=[];
+            if ($claim['scope']==='list') {
+                $slots=implode(',',array_fill(0,count($claim['lists']),'%d'));
+                $rows=$db->get_results($db->prepare(
+                    "SELECT id,title FROM %i WHERE id IN ($slots) ORDER BY id".$suffix,
+                    $this->lists,...$claim['lists']
+                ),ARRAY_A);
+                if (!is_array($rows) || $db->last_error!=='') { return null; }
+                $named=array_column($rows,'title','id');
+                foreach ($claim['lists'] as $list) { $titles[]=$named[$list]??''; }
+            }
+            // Bind the confirmation to exactly the labels the reader just saw, including missing titles.
+            return ['title'=>serialize($titles),'titles'=>$titles,'status'=>$row['status']];
+        }
+        $list=$claim['list'];
         // Even when a list has disappeared, a former message still supports a site-wide opt-out.
         $message=$db->get_var($db->prepare(
             "SELECT id FROM %i WHERE subscriber_id=%s AND list_id=%d AND source=%s AND kind='dispatch'
@@ -114,12 +146,14 @@ final class Withdrawal
         try {
             $claim=$this->claim($token);
             if (!$claim || !$this->ready() || !($current=$this->context($claim,false))) { return new \WP_Error('invalid'); }
-            return ['title'=>$current['title'],'review'=>$this->review($token,$current['title'])];
+            $review=$this->review($token,$current['title']);
+            if (isset($claim['lists'])) { return ['scope'=>$claim['scope'],'titles'=>$current['titles'],'review'=>$review]; }
+            return ['title'=>$current['title'],'review'=>$review];
         } catch (\Throwable) { return new \WP_Error('unavailable'); }
         finally { $this->db->suppress_errors($previous); }
     }
 
-    public function withdraw(#[\SensitiveParameter] string $token,string $review,string $scope): true|\WP_Error
+    public function withdraw(#[\SensitiveParameter] string $token,string $review,string $scope,?int &$listCount=null): true|\WP_Error
     {
         if (!in_array($scope,['list','all'],true) || !preg_match('/\A[a-f0-9]{64}\z/',$review)) {
             return new \WP_Error('invalid');
@@ -129,7 +163,9 @@ final class Withdrawal
         $started=$committed=false;
         try {
             $claim=$this->claim($token);
-            if (!$claim || !$this->ready()) { return new \WP_Error('invalid'); }
+            if (!$claim || (isset($claim['scope']) && $scope!==$claim['scope']) || !$this->ready()) {
+                return new \WP_Error('invalid');
+            }
             foreach ([$this->people,$this->members,$this->events] as $table) {
                 if (!Retirement::safe_table($db,$table)) { return new \WP_Error('unavailable'); }
             }
@@ -139,11 +175,18 @@ final class Withdrawal
             $current=$this->context($claim,true);
             if (!$current || ($scope==='list' && $current['title']==='')
                 || !hash_equals($this->review($token,$current['title']),$review)) { return new \WP_Error('invalid'); }
-            if (!$this->apply($claim,$current['status'],$scope==='all',$session)) { return new \WP_Error('unavailable'); }
+            // Lock in ascending order. Any failure rolls back every contributing list and its evidence.
+            $lists=$scope==='all' ? [0] : ($claim['lists']??[$claim['list']]);
+            foreach ($lists as $list) {
+                if (!$this->apply(['list'=>$list]+$claim,$current['status'],$scope==='all',$session)) {
+                    return new \WP_Error('unavailable');
+                }
+            }
             if ((string)$db->get_var('SELECT CONNECTION_ID()')!==$session || $db->query('COMMIT')===false) {
                 return new \WP_Error('uncertain');
             }
             $committed=true;
+            $listCount=count($lists);
             return (string)$db->get_var('SELECT CONNECTION_ID()')===$session ? true : new \WP_Error('uncertain');
         } catch (\Throwable) { return new \WP_Error('uncertain'); }
         finally {

@@ -203,6 +203,16 @@ final class SubscriberReview
         return compact('unchanged','remaining','removed','added','changed','listsChanged');
     }
 
+    /** Only consume after compare() has matched every saved address and every grant. */
+    public function messageRecipients(): \Generator
+    {
+        foreach ($this->proofs as $id=>$grants) {
+            $titles=[];
+            foreach ($grants as $list=>$_proof) { $titles[$list]=$this->notices[$list]['title']; }
+            yield $id=>[$this->people[$id]['email'],$titles];
+        }
+    }
+
     /** Count people once, retain all list outcomes on a matching row and only return the requested page. */
     public function result(string $filter, int $page): array
     {

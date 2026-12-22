@@ -52,11 +52,16 @@ final class NewsletterApprovals
     /** Resolve plugin overrides without passing a recipient or message to any mail hook. */
     public function review(string $campaign,string $selection): array|string
     {
+        return $this->inspect($campaign,$selection,false);
+    }
+
+    private function inspect(string $campaign,string $selection,bool $forMessages): array|string
+    {
         if (!self::allowed() || !RestoreGuard::open($this->db)) { return 'access'; }
         try {
             $parent=$this->campaigns->find($campaign);
             if (!$parent) { return 'mailing'; }
-            $check=$this->audience->checkSubscribers($campaign,$selection);
+            $check=$this->audience->checkSubscribers($campaign,$selection,$forMessages);
             if (is_wp_error($check) || !$check['unchanged']) { return 'selection'; }
             $saved=$check['saved'];
             $mail=$parent['artifact'];
@@ -74,8 +79,55 @@ final class NewsletterApprovals
             $digest=self::fingerprint(['review',$campaign,$selection,$saved['digest'],$parent['artifact_hash'],
                 $parent['artifact_digest'],$settings['revision'],$route['method'],$route['path'],$route['transport'],
                 $route['sender'],$route['from'],$page,$help]);
-            return compact('saved','parent','digest','route','page','help')+['settings_revision'=>$settings['revision']];
+            $view=compact('saved','parent','digest','route','page','help')+['settings_revision'=>$settings['revision']];
+            if ($forMessages) {
+                if (!isset($check['recipients'])) { return 'access'; }
+                $view['recipients']=$check['recipients'];
+            }
+            return $view;
         } catch (\Throwable) { return 'route'; }
+    }
+
+    /**
+     * Build one private copy at a time outside the database transaction. Never expose a
+     * WordPress hook, mail adapter or recipient data in the result. The optional local
+     * observer lets isolated tests exercise the exact links without a real delivery.
+     */
+    public function checkMessages(string $campaign,string $digest,?\Closure $inspect=null): ?array
+    {
+        if (!self::allowed() || !CampaignAudiencePlan::hex($digest)) { return null; }
+        $actor=get_current_user_id();
+        try {
+            $decision=$this->history($campaign);
+            if (!$actor || !is_array($decision) || !hash_equals($decision['digest'],$digest)) { return null; }
+            $selection=$decision['subscriber_selection'];
+            $view=$this->inspect($campaign,$selection,true);
+            if (!is_array($view) || !hash_equals($digest,$view['digest'])
+                || !DeliverySettings::approvalMatches($view['parent'],$view['settings_revision'],false)
+                || $decision['revision']!==$view['parent']['artifact']->revision
+                || $decision['count']!==$view['saved']['counts']['unique']) { return null; }
+            $makeLinks=(new Withdrawal($this->db))->newsletterLinks();
+            if (!$makeLinks) { return null; }
+            $count=$permissions=0;
+            foreach ($view['recipients'] as $id=>[$address,$titles]) {
+                $links=$makeLinks($id,$titles);
+                if (!$links || array_keys($links)!==['list','all']) { return null; }
+                $message=NewsletterMessage::prepare($view['parent']['artifact'],$address,$view['route'],$links,$id,$makeLinks,$titles);
+                if (!$message || ($inspect && $inspect($message)===false)) { return null; }
+                $count++;
+                $permissions+=count($titles);
+                unset($message,$links);
+            }
+            if ($count!==$decision['count'] || $permissions!==$view['saved']['counts']['eligible_scopes']
+                || $actor!==get_current_user_id() || $this->history($campaign)!==$decision) { return null; }
+            // Catch a late unsubscribe, erasure, sender change or new signup during a long check.
+            unset($view);
+            $fresh=$this->review($campaign,$selection);
+            if (!is_array($fresh) || !hash_equals($digest,$fresh['digest'])
+                || !DeliverySettings::approvalMatches($fresh['parent'],$fresh['settings_revision'],false)
+                || $actor!==get_current_user_id() || !self::allowed()) { return null; }
+            return compact('count','permissions')+['links'=>2*$count];
+        } catch (\Throwable) { return null; }
     }
 
     /** A historical receipt survives later withdrawals. Current eligibility is checked separately. */
@@ -115,7 +167,7 @@ final class NewsletterApprovals
             if ($db->get_var($db->prepare('SELECT id FROM %i WHERE id=%s FOR UPDATE',
                 $db->prefix.'yt_news_'.$suffix,$id))!==$id || $db->last_error!=='') { return false; }
         }
-        if (!DeliverySettings::approvalMatchesLocked($view['parent'],$view['settings_revision'])) { return false; }
+        if (!DeliverySettings::approvalMatches($view['parent'],$view['settings_revision'],true)) { return false; }
         $contact=$db->get_var($db->prepare('SELECT option_value FROM %i WHERE option_name=%s FOR UPDATE',
             $db->options,VisitorContact::OPTION));
         if ($contact!==(string)$view['page'] || $db->last_error!=='') { return false; }

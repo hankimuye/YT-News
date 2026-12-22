@@ -171,13 +171,13 @@ final class CampaignAudience
     }
 
     /** The result is current for this read only. A later approval must perform its own check under lock. */
-    public function checkSubscribers(string $campaign,string $request): array|\WP_Error
+    public function checkSubscribers(string $campaign,string $request,bool $forMessages=false): array|\WP_Error
     {
-        return $this->subscriberOperation($campaign,[],'all',1,$request);
+        return $this->subscriberOperation($campaign,[],'all',1,$request,null,$forMessages);
     }
 
     private function subscriberOperation(string $campaign,array $ids,string $filter,int $page,
-        ?string $request=null,?string $digest=null): array|\WP_Error
+        ?string $request=null,?string $digest=null,bool $forMessages=false): array|\WP_Error
     {
         $save=$digest!==null;
         $check=$request!==null && !$save;
@@ -228,8 +228,14 @@ final class CampaignAudience
             if ((string)$db->get_var('SELECT CONNECTION_ID()')!==$session || $db->last_error!==''
                 || !SubscriberReview::allowed() || $actor!==get_current_user_id()) { return $this->error('subscriber_review'); }
             if ($check) {
-                return ['saved'=>self::summary($request,$record)]
+                $comparison=['saved'=>self::summary($request,$record)]
                     + $review->compare($record['plan'],$lists,$result['counts']['unique']);
+                // The normal review and every admin page receive counts only. No generator
+                // is used until the approval service has verified the signed decision.
+                if ($forMessages && $comparison['unchanged'] && NewsletterApprovals::allowed()) {
+                    $comparison['recipients']=$review->messageRecipients();
+                }
+                return $comparison;
             }
             if (!$result['counts']['unique'] || $result['over_limit']) {
                 return $save ? $this->error('audience_stale') : $result+['digest'=>null];

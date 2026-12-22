@@ -33,4 +33,58 @@ final class UnsubscribeToken {
             ||!Subscribers::valid_id($m[1])||(string)(int)$m[2]!==$m[2]){return false;}
         return ['id'=>$m[1],'list'=>(int)$m[2]];
     }
+
+    /** Versioned separately from individual confirmation and operator links. */
+    private const NEWSLETTER='yt-news:newsletter-unsubscribe:v1';
+
+    /** The wire format holds one to ten unique, positive 64-bit list identifiers. */
+    private static function newsletterLists(array $lists): ?array {
+        if (!array_is_list($lists) || !$lists || count($lists)>10) { return null; }
+        $seen=[];
+        foreach ($lists as $list) {
+            if (!is_int($list) || $list<1 || isset($seen[$list])) { return null; }
+            $seen[$list]=true;
+        }
+        sort($lists,SORT_REGULAR);
+        return $lists;
+    }
+
+    /** Both choices carry the exact original list set. Only the authenticated action changes. */
+    public static function sealNewsletter(#[\SensitiveParameter] string $id,array $lists,string $scope,
+        #[\SensitiveParameter] string $key): string|false {
+        $lists=self::newsletterLists($lists);
+        if (!$lists || !self::available() || !Subscribers::valid_id($id) || strlen($key)!==32
+            || !in_array($scope,['list','all'],true)) { return false; }
+        try {
+            $nonce=random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
+            $derived=hash_hmac('sha256',self::NEWSLETTER,$key,true);
+            // Fixed header, UUID, one action byte, then big-endian IDs. Fits the 256-character field.
+            $payload=self::NEWSLETTER.$id.($scope==='list'?'L':'A').pack('J*',...$lists);
+            return self::encode($nonce.sodium_crypto_secretbox($payload,$nonce,$derived));
+        } catch (\Throwable) { return false; }
+    }
+
+    public static function openNewsletter(#[\SensitiveParameter] string $token,
+        #[\SensitiveParameter] string $key): array|false {
+        if (!self::available() || strlen($key)!==32 || !preg_match('/\A[A-Za-z0-9_-]{80,256}\z/',$token)) {
+            return false;
+        }
+        $raw=base64_decode(strtr($token,'-_','+/'),true);
+        if (!is_string($raw) || self::encode($raw)!==$token) { return false; }
+        try {
+            $nonce=substr($raw,0,SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
+            $derived=hash_hmac('sha256',self::NEWSLETTER,$key,true);
+            $payload=sodium_crypto_secretbox_open(substr($raw,strlen($nonce)),$nonce,$derived);
+            if (!is_string($payload) || !str_starts_with($payload,self::NEWSLETTER)) { return false; }
+            $offset=strlen(self::NEWSLETTER);
+            $id=substr($payload,$offset,36);
+            $action=$payload[$offset+36]??'';
+            $bytes=substr($payload,$offset+37);
+            if (!Subscribers::valid_id($id) || !in_array($action,['L','A'],true)
+                || $bytes==='' || strlen($bytes)%8!==0) { return false; }
+            $lists=array_values(unpack('J*',$bytes));
+            if (self::newsletterLists($lists)!==$lists) { return false; }
+            return ['id'=>$id,'lists'=>$lists,'scope'=>$action==='L'?'list':'all'];
+        } catch (\Throwable) { return false; }
+    }
 }

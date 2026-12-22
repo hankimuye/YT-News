@@ -276,7 +276,7 @@ final class CampaignAdmin
                 . ' · ' . esc_html(self::route($r['route_intent'])) . ' · <bdi dir="ltr">#'
                 . esc_html(substr($id,0,8)) . '</bdi></p>';
             if ($closed) {
-                $this->newsletter->receipt($id);
+                $this->newsletter->receipt($id,$cursor);
                 self::back($cursor,$id);
                 echo '</div>';
                 return;

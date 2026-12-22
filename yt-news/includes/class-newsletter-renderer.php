@@ -149,7 +149,7 @@ final class NewsletterRenderer
         $profile['sender'] = $sender;
         $footer = self::footer($profile['lang']);
         $testFooter = self::footer($profile['lang'], true);
-        $html = EmailHtml::campaignTrial($saved, $footer, $profile, $testFooter);
+        $html = EmailHtml::replaceFooter($saved, $footer, $profile, $testFooter);
         // Rendering no sections produces just the exact plain-text footer, including its separator.
         $suffix = EmailText::render([], $saved->profile, $footer);
         if ($html === null || !str_ends_with($saved->text, $suffix)) { return null; }
@@ -189,7 +189,7 @@ final class NewsletterRenderer
     }
 
     /** The language belongs to the saved email. Switching the admin language must never change its bytes. */
-    private static function footer(string $language, bool $trial = false): array
+    public static function footer(string $language, bool $trial = false): array
     {
         $footer = [
             'contact'=>'Contact',

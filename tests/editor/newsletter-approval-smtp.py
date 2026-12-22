@@ -6,7 +6,7 @@ from runpy import run_path
 import secrets
 import sys
 
-from audience import Document, run
+from audience import AUDIENCE, Document, run
 from opt_in_site import OptInSite
 from rehearsal import args
 from roundtrip import check, param
@@ -90,7 +90,23 @@ def exercise(site):
           and approval['receipt'](approval['page'](site,data,EARLY).body,True)
           and not (site.work/'attempts').exists() and after[1:]==before[1:] and after[0][1:]==before[0][1:],
           'The freshly reviewed SMTP profile records one current approval with no login in the receipt, lookup, socket or scheduled mail')
+    def messages(early):
+        return site.request('admin',early=early,after=AUDIENCE+args(data['campaign'],fresh['digest'])+r"""
+            $service=new \YTNews\NewsletterApprovals($wpdb,$c,$a);
+            $copies=0;
+            $out=$service->checkMessages($args[0],$args[1],static function ($mail) use (&$copies) {
+                $copies++;
+                return true;
+            });
+            echo json_encode([$out,$copies]);
+        """).json
+    check(messages(EARLY)==[{'count':1,'permissions':2,'links':2},1] and after==approval['storage'](site)
+          and not (site.work/'attempts').exists(),
+          'The dedicated SMTP check prepares a private copy without looking up or connecting to the relay')
+    assert run(site,r"""echo json_encode(update_option('fixture_reviewed_delivery',get_option('yt_news_delivery_v1')));""")
     settings(site,secrets.token_hex(12))
+    check(messages(EARLY)==[None,0] and messages(stale)==[None,0] and not (site.work/'attempts').exists(),
+          'A changed SMTP password blocks preparation even if a cached approval still appears current')
     check(approval['receipt'](approval['page'](site,data,EARLY).body,False)
           and approval['approvals'](site)==[record] and not (site.work/'attempts').exists(),
           'A later dedicated SMTP login change makes the receipt historical without modifying it')

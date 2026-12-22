@@ -1,13 +1,23 @@
 === YT News ===
-Version: 0.1.0-alpha.96
+Version: 0.1.0-alpha.97
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Final newsletter review and approval
+M04 · Check individual newsletter emails
 For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
 An administrator can approve one requested confirmation email or one
 test email. Newsletter delivery to subscribers remains disabled.
+
+== Check individual emails ==
+Under Newsletters > Saved mailings, open a currently approved newsletter.
+Choose Check individual emails. YT News checks each message in HTML and
+plain text, then discards it. No email is sent, scheduled or queued.
+
+Each reader gets one copy with two private unsubscribe links. One covers
+all the lists that qualified that reader for this newsletter. The other
+covers all newsletters on this site. Each action needs confirmation.
+The check shows only totals. Personal links stay out of the saved preview.
 
 == Final newsletter review ==
 Open a saved subscriber selection and choose Final review. Check the

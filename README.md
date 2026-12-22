@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and rehearse a mailing.
 
-**0.1.0-alpha.96** adds [final newsletter approval](docs/M04-alpha.96-newsletter-approval.md). Review the saved message, sender and subscribers together. YT News checks consent again when you approve. An administrator can still approve a [confirmation email](docs/M04-alpha.92-double-opt-in.md) or an individual test. Newsletter delivery remains disabled. The [Help tab](docs/M04-alpha.81-help.md) explains the steps in English and Dutch.
+**0.1.0-alpha.97** lets you [check individual emails](docs/M04-alpha.97-individual-emails.md) after approval. Each reader gets a single private copy in memory with two unsubscribe links. One covers every list that qualified the reader for this issue. The other covers all newsletters on this site. YT News checks both HTML and plain text and discards the copy. An administrator can still approve a [confirmation email](docs/M04-alpha.92-double-opt-in.md) or an individual test. Newsletter delivery remains disabled. The [Help tab](docs/M04-alpha.81-help.md) explains the steps in English and Dutch.
 
 | Tab | What you can do |
 | --- | --- |
@@ -65,6 +65,15 @@ The review requires access to prepare mailings, manage subscribers and review co
 4. Reopen the mailing to see the approval time, recipient count and newsletter revision. If the approval is out of date, return to **Drafts → Preview email → Select recipients** to prepare a new copy.
 
 Approval requires real sender, reply and footer contact addresses, a published page under **Settings → Contact** and a verifiable mail setup. Each saved mailing can have one newsletter approval or one rehearsal approval. Approval sends nothing, schedules nothing and gives no permission to send automatically later.
+
+## Check individual emails
+
+1. Open a newsletter you [approved](docs/M04-alpha.96-newsletter-approval.md) under **Newsletters → Saved mailings → Open mailing**. Approvals from Alpha 96 still work. No new setup is needed.
+2. Choose **Check individual emails**. The check compares your approval with current permissions and mail settings before and after preparing the messages. You can leave WP Mail SMTP active.
+3. Check the email and link totals. If 20 readers are on one selected list and five of them also belong to a second selected list, you should see 20 emails and 40 personal unsubscribe links. Both versions use the same two links per reader.
+4. The preview keeps its links inactive. In a prepared email, the first link opens a review of the lists that qualified this reader. The second offers to stop all newsletters on the site. Either action requires a separate confirmation.
+
+This check runs only when requested. It saves no personalised files or links, schedules no work and contacts no mail server. The result is temporary. Reopen the mailing or repeat the check whenever needed. If the approval is out of date, prepare a new copy from the draft preview.
 
 ## From a draft to a rehearsal
 

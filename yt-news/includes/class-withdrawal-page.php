@@ -60,12 +60,13 @@ final class WithdrawalPage
         $token = $adminToken ?? self::input('token');
         $scope = self::input('scope');
         $review = self::input('review');
+        $listCount = 0;
         $result = null;
         if ($method === 'POST' && preg_match('/\A[A-Za-z0-9_-]{80,256}\z/', $token)) {
             $result = match ($adminToken === null ? self::input('step') : 'preview') {
                 'preview' => $this->service->preview($token),
                 'withdraw' => $review !== '' && in_array($scope, ['list', 'all'], true)
-                    ? $this->service->withdraw($token, $review, $scope) : null,
+                    ? $this->service->withdraw($token, $review, $scope, $listCount) : null,
                 default => null,
             };
         }
@@ -108,7 +109,9 @@ CSS;
         } elseif ($result === true) {
             echo '<p role="status">' . esc_html($scope === 'all'
                 ? __('You have unsubscribed from all newsletters on this website.', 'yt-news')
-                : __('You have unsubscribed from this list. Your other subscriptions are unchanged.', 'yt-news')) . '</p>';
+                : ($listCount>1
+                    ? __('You have unsubscribed from the selected lists. Your other subscriptions are unchanged.', 'yt-news')
+                    : __('You have unsubscribed from this list. Your other subscriptions are unchanged.', 'yt-news'))) . '</p>';
         } elseif (is_array($result)) {
             if ($adminToken !== null) {
                 echo '<p>' . esc_html__('You are acting for the subscriber. Choose only the option they requested.', 'yt-news') . '</p>';
@@ -153,6 +156,30 @@ JS;
             . '<input type="hidden" name="step" value="withdraw">'
             . '<input type="hidden" name="token" value="' . esc_attr($token) . '">'
             . '<input type="hidden" name="review" value="' . esc_attr($view['review']) . '">';
+        if (($view['scope']??null)==='list') {
+            $many=count($view['titles'])>1;
+            echo '<section><h2>'.esc_html__('Lists used for this newsletter','yt-news').'</h2><ul>';
+            foreach ($view['titles'] as $title) {
+                echo '<li>'.($title==='' ? esc_html__('Former mailing list','yt-news') : NewsletterPreview::literal($title)).'</li>';
+            }
+            echo '</ul><p>'.esc_html__('Your other subscriptions will stay active.','yt-news').'</p>'
+                .'<button type="submit" name="scope" value="list">'.($many
+                    ? esc_html__('Unsubscribe from these lists','yt-news')
+                    : esc_html__('Unsubscribe from this list','yt-news')).'</button></section></form>';
+            return;
+        }
+        if (!isset($view['scope'])) {
+            self::legacyListChoice($view);
+        }
+        echo '<section><h2>' . esc_html__('All newsletters', 'yt-news') . '</h2>'
+            . '<p>' . esc_html__('Stop all newsletters from this website, including any you requested but have yet to confirm.', 'yt-news') . '</p>'
+            . '<button type="submit" name="scope" value="all">' . esc_html__('Unsubscribe from all newsletters', 'yt-news') . '</button></section>'
+            . '</form>';
+    }
+
+    /** Existing confirmation and operator links keep the choice of either scope on one page. */
+    private static function legacyListChoice(array $view): void
+    {
         if ($view['title'] !== '') {
             echo '<section><h2>' . NewsletterPreview::literal($view['title']) . '</h2>'
                 . '<p>' . esc_html__('Leave this list and keep your other subscriptions.', 'yt-news') . '</p>'
@@ -160,9 +187,5 @@ JS;
         } else {
             echo '<p>' . esc_html__('The original list is unavailable. You can still unsubscribe from all newsletters on this website.', 'yt-news') . '</p>';
         }
-        echo '<section><h2>' . esc_html__('All newsletters', 'yt-news') . '</h2>'
-            . '<p>' . esc_html__('Stop all newsletters from this website, including any you requested but have yet to confirm.', 'yt-news') . '</p>'
-            . '<button type="submit" name="scope" value="all">' . esc_html__('Unsubscribe from all newsletters', 'yt-news') . '</button></section>'
-            . '</form>';
     }
 }

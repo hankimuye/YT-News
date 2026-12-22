@@ -8,7 +8,7 @@ import sys
 from urllib.parse import unquote_plus, urlencode
 from uuid import uuid4
 
-from audience import Document, SERVICE, URL, run
+from audience import AUDIENCE, Document, SERVICE, URL, run
 from opt_in_site import OptInSite, trial, CORE as RECORDER
 from rehearsal import args
 from roundtrip import check, param
@@ -302,6 +302,24 @@ def plugin(site,archive):
           'Changing a forced From address after review invalidates approval without contacting SMTP')
     check(posted_to_review(post(site,fields,early),data) and len(approvals(site))==1 and not smtp['captures'](site),
           'Approving the exact WP Mail SMTP profile records a receipt without an SMTP handoff')
+
+    def copies(context):
+        return site.request('admin',early=context,after=AUDIENCE+args(data['campaign'],fields['digest'])+r"""
+            $service=new \YTNews\NewsletterApprovals($wpdb,$c,$a);
+            $copies=[];
+            $out=$service->checkMessages($args[0],$args[1],static function ($mail) use (&$copies) {
+                $copies[]=[$mail->sender,$mail->from,$mail->reply,
+                    str_contains($mail->text,'Garden Club (editor@example.org)'),
+                    str_contains($mail->html,'help@example.org')];
+                return true;
+            });
+            echo json_encode([$out,$copies]);
+        """).json
+    check(copies(early)==[{'count':1,'permissions':2,'links':2},[[smtp['NAME'],smtp['FROM'],PROFILE['reply'],True,True]]]
+          and not smtp['captures'](site),
+          'A checked newsletter uses the forced WordPress sender while preserving the approved reply address and footer')
+    check(copies(changed)==[None,[]] and not smtp['captures'](site),
+          'Changing a forced From address after approval prevents individual preparation')
 
 
 def full_overlap(site):

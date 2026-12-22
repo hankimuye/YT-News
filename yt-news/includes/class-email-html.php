@@ -75,14 +75,15 @@ final class EmailHtml
             . 'px;table-layout:fixed;background-color:#FFFFFF;border-top:5px solid ' . $this->accent . '">';
     }
 
-    private function closing(array $profile, array $footer): string
+    private function closing(array $profile, array $footer, ?array $links = null): string
     {
-        return $this->footer($profile, $footer) . '</table><!--[if mso]></td></tr></table><![endif]-->'
+        return $this->footer($profile, $footer, $links) . '</table><!--[if mso]></td></tr></table><![endif]-->'
             . '</td></tr></table></body></html>';
     }
 
     /** Replace only known generated boundaries. Never search and replace inside the articles. */
-    public static function campaignTrial(EmailArtifact $saved, array $footer, array $profile, array $testFooter): ?string
+    public static function replaceFooter(EmailArtifact $saved, array $footer, array $profile, array $replacement,
+        #[\SensitiveParameter] ?array $links = null): ?string
     {
         $email = new self($saved->profile);
         $start = $email->opening($saved->profile);
@@ -90,7 +91,7 @@ final class EmailHtml
         if (!str_starts_with($saved->html, $start) || !str_ends_with($saved->html, $end)
             || strlen($saved->html) <= strlen($start) + strlen($end)) { return null; }
         return $email->opening($profile) . substr($saved->html, strlen($start), -strlen($end))
-            . $email->closing($profile, $testFooter);
+            . $email->closing($profile, $replacement, $links);
     }
 
     /** Fluid inline blocks wrap in reading order even without the narrow-screen enhancement. */
@@ -237,19 +238,27 @@ final class EmailHtml
         return $html . '</table>';
     }
 
-    private function footer(array $p, array $f): string
+    private function footer(array $p, array $f, #[\SensitiveParameter] ?array $links): string
     {
         if ($f['list_url'] !== '#yt-news-unsubscribe-list' || $f['all_url'] !== '#yt-news-unsubscribe-all') {
             throw new \InvalidArgumentException('footer');
         }
         $link = 'color:' . $this->accent . ';text-decoration:underline';
+        $anchors = [];
+        $links ??= [
+            ['url'=>$f['list_url'], 'label'=>$f['list']],
+            ['url'=>$f['all_url'], 'label'=>$f['all']],
+        ];
+        foreach ($links as $item) {
+            $anchors[] = '<a href="' . self::escape($item['url']) . '" style="' . $link . '">'
+                . self::escape($item['label']) . '</a>';
+        }
         return '<tr><td align="center" style="border-top:1px solid #D4DDE5;padding:22px 18px;font-family:'
             . $this->font . ';font-size:14px;line-height:1.6;color:#47586A;' . self::WRAP . '">'
             . '<strong style="color:' . self::INK . '">' . self::escape($p['sender']) . '</strong>'
             . ' (<span dir="ltr">' . self::escape($p['from']) . '</span>)<br>'
             . self::escape($f['contact']) . ' (<span dir="ltr">' . self::escape($p['contact']) . '</span>)'
-            . '<p style="margin:12px 0"><a href="' . $f['list_url'] . '" style="' . $link . '">' . self::escape($f['list']) . '</a>'
-            . '<br><a href="' . $f['all_url'] . '" style="' . $link . '">' . self::escape($f['all']) . '</a></p>'
+            . '<p style="margin:12px 0">' . implode('<br>', $anchors) . '</p>'
             . self::escape($f['notice']) . '</td></tr>';
     }
 }

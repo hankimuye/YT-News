@@ -8,12 +8,14 @@ if (!defined('ABSPATH')) { exit; }
 final class NewsletterApprovalAdmin
 {
     private const INIT='yt_news_init_newsletter_approvals';
+    private const CHECK='yt_news_check_messages';
     private const APPROVE='yt_news_approve_newsletter';
 
     public function __construct(private NewsletterApprovals $approvals) {}
 
     public function register(): void
     {
+        add_action('admin_post_'.self::CHECK,[$this,'check']);
         add_action('admin_post_'.self::INIT,fn()=>$this->submit(true));
         add_action('admin_post_'.self::APPROVE,fn()=>$this->submit(false));
     }
@@ -154,8 +156,75 @@ final class NewsletterApprovalAdmin
         echo '</section>';
     }
 
+    /** Keep the result private to this administrator, session and exact decision for ten minutes. */
+    private static function resultKey(array $fields,int $when): string
+    {
+        return self::nonce('yt_news_message_result',$fields,[]).'|'.$when;
+    }
+
+    private static function checked(array $fields): bool
+    {
+        $value=$_GET['message_check']??'';
+        if (!is_string($value) || !preg_match('/\A([0-9]{10})-([a-zA-Z0-9]{10})\z/',$value,$parts)) { return false; }
+        $when=(int)$parts[1];
+        $age=time()-$when;
+        return $age>=0 && $age<=600 && wp_verify_nonce($parts[2],self::resultKey($fields,$when))!==false;
+    }
+
+    public function check(): never
+    {
+        global $wpdb;
+        NewsletterPreview::headers();
+        $cursor=CampaignAdmin::cursor($_POST);
+        $fields=[];
+        foreach (['campaign','digest'] as $name) {
+            $fields[$name]=is_string($_POST[$name]??null) ? wp_unslash($_POST[$name]) : '';
+        }
+        if (($_SERVER['REQUEST_METHOD']??'')!=='POST' || ($_POST['action']??null)!==self::CHECK
+            || !NewsletterApprovals::allowed() || !RestoreGuard::open($wpdb) || $cursor===false
+            || !Campaigns::validId($fields['campaign']) || !CampaignAudiencePlan::hex($fields['digest'])
+            || !is_string($_POST['_wpnonce']??null)
+            || !wp_verify_nonce(wp_unslash($_POST['_wpnonce']),self::nonce(self::CHECK,$fields,$cursor))) {
+            self::stop(__('Permission denied.','yt-news'),403);
+        }
+        if (!$this->approvals->checkMessages($fields['campaign'],$fields['digest'])) {
+            self::stop(__('The individual emails could not be verified. Check the approval, sender and recipients. If the newsletter is close to 100 KiB, shorten it and try a new mailing. Nothing was sent.','yt-news'),409);
+        }
+        $when=time();
+        $result=$when.'-'.wp_create_nonce(self::resultKey($fields,$when));
+        $url=CampaignAdmin::reviewUrl($fields['campaign'],['message_check'=>$result]+$cursor);
+        if (!wp_safe_redirect($url.'#yt-news-message-result',303)) { self::stop(__('Permission denied.','yt-news'),403); }
+        exit;
+    }
+
+    private static function checkForm(array $decision,array $view,array $cursor): void
+    {
+        $fields=['campaign'=>$decision['campaign'],'digest'=>$decision['digest']];
+        $checked=self::checked($fields);
+        echo '<div class="ytn-check-status ytn-copy-check" role="status"';
+        if ($checked) {
+            $count=$decision['count'];
+            $permissions=$view['saved']['counts']['eligible_scopes'];
+            echo ' id="yt-news-message-result" tabindex="-1" data-count="'.$count.'" data-permissions="'.$permissions.'" data-links="'.(2*$count).'">'
+                .'<strong>'.esc_html__('Check complete','yt-news').'</strong>'
+                .'<dl><div><dt>'.esc_html__('Emails checked','yt-news').'</dt><dd>'.$count.'</dd></div>'
+                .'<div><dt>'.esc_html__('Personal unsubscribe links','yt-news').'</dt><dd>'.(2*$count).'</dd></div></dl>'
+                .'<p>'.esc_html__('Both HTML and plain text passed. The private copies were discarded. No email was sent or queued.','yt-news').'</p>';
+        } else {
+            echo '><strong>'.esc_html__('Approved. No email was sent or scheduled.','yt-news').'</strong>'
+                .'<p>'.esc_html__('Check one email per reader with two private links to leave the lists used for this newsletter or all newsletters. The preview keeps both links inactive.','yt-news').'</p>';
+        }
+        echo '<form id="yt-news-check-messages" method="post" action="'.esc_url(admin_url('admin-post.php')).'">';
+        foreach (['action'=>self::CHECK]+$fields+$cursor as $name=>$value) {
+            echo '<input type="hidden" name="'.esc_attr($name).'" value="'.esc_attr($value).'">';
+        }
+        wp_nonce_field(self::nonce(self::CHECK,$fields,$cursor),'_wpnonce',false);
+        echo '<button type="submit" class="button'.($checked?'':' button-primary').'">'
+            .esc_html__('Check individual emails','yt-news').'</button></form></div>';
+    }
+
     /** Show the historical decision even if the group has since changed or was retired by an erasure. */
-    public function receipt(string $campaign): void
+    public function receipt(string $campaign,array $cursor=[]): void
     {
         $decision=$this->approvals->history($campaign);
         if (!$decision) { echo '<p role="alert">'.esc_html(self::blocked('access')).'</p>'; return; }
@@ -164,12 +233,13 @@ final class NewsletterApprovalAdmin
         echo '<section id="yt-news-newsletter-receipt" class="ytn-review ytn-final" data-current="'.($current?'yes':'no').'">'
             .'<h2>'.esc_html__('Newsletter approval','yt-news').'</h2><p>'
             .sprintf(esc_html__('Approved on %1$s UTC · Recipients %2$d · Revision %3$d','yt-news'),
-                esc_html($decision['date']),$decision['count'],$decision['revision']).'</p>'
-            .'<div class="ytn-check-status" role="status"><strong>'.($current
-                ? esc_html__('Approved. No email was sent or scheduled.','yt-news')
-                : esc_html__('This approval is no longer current. No email was sent or scheduled.','yt-news')).'</strong></div>';
-        if ($current) { self::overview($view); }
-        else {
+                esc_html($decision['date']),$decision['count'],$decision['revision']).'</p>';
+        if ($current) {
+            self::checkForm($decision,$view,$cursor);
+            self::overview($view);
+        } else {
+            echo '<div class="ytn-check-status" role="status"><strong>'
+                .esc_html__('This approval is no longer current. No email was sent or scheduled.','yt-news').'</strong></div>';
             if (is_string($view)) { echo '<p>'.esc_html(self::blocked($view)).'</p>'; }
             echo '<p>'.esc_html__('The original approval is kept for reference. Review the latest draft and select recipients again to prepare a new mailing.','yt-news').'</p>';
         }

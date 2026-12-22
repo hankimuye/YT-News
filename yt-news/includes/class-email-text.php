@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) { exit; }
 /** Serialize the same validated, decoded reading order as the HTML alternative. */
 final class EmailText
 {
-    public static function render(array $sections, array $profile, array $footer): string
+    public static function render(array $sections, array $profile, array $footer, #[\SensitiveParameter] ?array $links = null): string
     {
         $parts = [];
         foreach ($sections as $section) {
@@ -24,8 +24,13 @@ final class EmailText
         $parts[] = str_repeat('-', 32);
         $parts[] = self::link($profile['sender'], $profile['from']) . "\n"
             . self::link($footer['contact'], $profile['contact']);
-        $parts[] = self::link($footer['list'], $footer['list_url']) . "\n"
-            . self::link($footer['all'], $footer['all_url']);
+        if ($links === null) {
+            $parts[] = self::link($footer['list'], $footer['list_url']) . "\n"
+                . self::link($footer['all'], $footer['all_url']);
+        } else {
+            // Put each full link on a separate line, without adjacent punctuation.
+            foreach ($links as $item) { $parts[] = $item['label'] . "\n" . $item['url']; }
+        }
         $parts[] = $footer['notice'];
         return implode("\n\n", $parts) . "\n";
     }
