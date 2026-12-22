@@ -243,7 +243,8 @@ final class NewsletterPreview
         echo '<details><summary>' . esc_html__('Email settings', 'yt-news') . '</summary>';
         echo '<form id="yt-news-settings" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         self::hidden(self::SAVE, $record['id'], $record['revision']);
-        echo '<p>' . esc_html__('Use test addresses ending in .invalid. Saving creates a new revision. Close the builder first to avoid editing an older version.', 'yt-news') . '</p>';
+        echo '<p>' . esc_html__('Use addresses you control for the sender, replies and footer contact. You can use the same address for all three. For a practice draft, keep all three addresses ending in .invalid.', 'yt-news') . '</p>'
+            . '<p>' . esc_html__('Close the builder before saving. This saves a new revision without sending email. Your mail plugin may override the sender when you test.', 'yt-news') . '</p>';
         echo '<div class="yt-grid">';
         $fields = [
             'subject'=>[__('Subject','yt-news'),'text',160],
@@ -275,7 +276,8 @@ final class NewsletterPreview
                     default=>' maxlength="' . $field[2] . '"',
                 };
                 echo '<input required name="' . $name . '" type="' . $field[1] . '" value="'
-                    . self::literal((string)$p[$key]) . '"' . $limit . '>';
+                    . self::literal((string)$p[$key]) . '"' . $limit
+                    . ($field[1] === 'email' ? ' autocomplete="off" autocapitalize="none" spellcheck="false"' : '') . '>';
             }
             echo '</label>';
         }

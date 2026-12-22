@@ -223,3 +223,35 @@
 #yt-news-test-history caption { text-align: start; padding: 0 0 10px; }
 #yt-news-test-history time { font-variant-numeric: tabular-nums; }
 #yt-news-test-history [data-result=uncertain] td:last-child { color: #714e00; font-weight: 600; }
+
+/* Keep the address, its type and the next action together on a small screen. */
+.ytn-subscribers { max-width: 1080px; }
+.ytn-add-subscriber {
+    background: white;
+    border: 1px solid #c3c4c7;
+    border-radius: 5px;
+    padding: 16px;
+    margin-bottom: 24px;
+}
+.ytn-add-subscriber h2 { margin-top: 0; }
+.ytn-add-subscriber p.submit { margin-bottom: 0; padding-bottom: 0; }
+.ytn-add-subscriber label { display: block; margin-bottom: 5px; }
+.ytn-subscriber-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-block: 12px; }
+.ytn-subscriber-filters > div { min-width: 0; flex: 1 1 155px; }
+.ytn-subscriber-filters > div:first-child { flex-basis: 210px; }
+.ytn-subscriber-filters :is(input,select) { width: 100%; margin: 4px 0 0; }
+.ytn-directory td { vertical-align: middle; }
+.ytn-directory td:first-child a { font-weight: 600; }
+.ytn-subscribers table { table-layout: fixed; }
+@media (max-width: 782px) {
+    .ytn-subscriber-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .ytn-subscriber-filters > div { grid-column: 1 / -1; }
+    .ytn-subscriber-filters .button { text-align: center; }
+    .ytn-directory thead { position: absolute; clip-path: inset(100%); width: 1px; height: 1px; overflow: hidden; }
+    .ytn-directory tbody, .ytn-directory tr, .ytn-directory td { display: block; }
+    .ytn-directory tr { padding-block: 10px; }
+    .ytn-directory td { padding-block: 4px; }
+    .ytn-directory td:last-child a { display: inline-block; line-height: 2; }
+    .ytn-subscribers .ytn-profile .ytn-card { padding: 14px; }
+    .ytn-subscribers .ytn-profile .nav-tab { margin: 4px 4px 0 0; }
+}

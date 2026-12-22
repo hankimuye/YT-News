@@ -151,7 +151,16 @@ final class Subscribers
         $domain=strtolower($domain);
         if (strlen($local.'@'.$domain)>254 || strlen($domain)>253 || !str_contains($domain,'.')) { return false; }
         foreach (explode('.',$domain) as $label) { if (!preg_match('/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/D',$label)) { return false; } }
+        // Reserve .invalid for rehearsals. Do not present numeric hosts or local test domains as real.
+        $tld=substr($domain,strrpos($domain,'.')+1);
+        if (!preg_match('/^(?:[a-z]{2,63}|xn--[a-z0-9-]+)$/D',$tld)
+            || in_array($tld,['test','example','localhost','local'],true)) { return false; }
         return $local.'@'.$domain;
+    }
+
+    /** Classify only canonical mailboxes. An ordinary address is never evidence of consent. */
+    public static function isTestAddress(string $email): bool {
+        return str_ends_with(strtolower($email), '.invalid');
     }
 
     /** One slot per stored identity, regardless of list count. Erasure markers hold no address. */
@@ -164,11 +173,11 @@ final class Subscribers
         } finally { $this->db->suppress_errors($previous); }
     }
 
-    public function create(string $input) {
+    public function create(string $input, ?string &$createdId=null) {
+        $createdId=null;
         if (!$this->allowed()) { return $this->error('not_ready'); }
         $email=self::canonical($input);
         if ($email===false) { return $this->error('invalid_email'); }
-        if (!str_ends_with(strtolower($email),'.invalid')) { return $this->error('synthetic_only'); }
         $exact=hash('sha256',$email); $fold=hash('sha256',strtolower($email)); $now=gmdate('Y-m-d H:i:s');
         $previous=$this->db->suppress_errors(true);$markers=new SuppressionKeys($this->db);
         try {
@@ -176,10 +185,15 @@ final class Subscribers
             $blocked=$markers->match($email);if($blocked===null){return $this->error('marker_storage');}if($blocked){return $this->error('subscriber_suppressed');}
             $count=$this->subscriber_count();
             if ($count===null) { return $this->error('subscriber_read'); }
-            if ($count<self::MAX_SUBSCRIBERS && $markers->insert_unverified(wp_generate_uuid4(),$email,$now)) { return true; }
             $row=$this->db->get_row($this->db->prepare('SELECT id,email,canonical_key,status FROM `'.$this->people.'` WHERE folded_key=%s',$fold),ARRAY_A);
             if ($this->db->last_error!=='') { return $this->error('subscriber_read'); }
-            if ($row===null && $count>=self::MAX_SUBSCRIBERS) { return $this->error('subscriber_limit'); }
+            if ($row===null) {
+                if ($count>=self::MAX_SUBSCRIBERS) { return $this->error('subscriber_limit'); }
+                $id=wp_generate_uuid4();
+                if (!$markers->insert_unverified($id,$email,$now)) { return $this->error('subscriber_write'); }
+                $createdId=$id;
+                return true;
+            }
             if (is_array($row) && in_array($row['status'],['suppressed','erased'],true)) { return $this->error('subscriber_suppressed'); }
             if (is_array($row) && $row['email']===$email && $row['canonical_key']===$exact) { return $this->error('subscriber_exists'); }
             if (is_array($row) && strtolower($row['email'])===strtolower($email)) {
@@ -193,19 +207,24 @@ final class Subscribers
     }
 
     /** Bounded directory query; list membership is administrative, never delivery eligibility. */
-    public function search(string $query='',string $status='',int $list=0,int $page=1) {
+    public function search(string $query='',string $status='',int $list=0,int $page=1,string $type='') {
         if (!$this->allowed()) { return $this->error('not_ready'); }
         $query=trim($query);
         // Full Unicode mailbox searches use the same normalized identity as admission.
         if (str_contains($query,'@') && ($mail=self::canonical($query))!==false) { $query=$mail; }
         if (strlen($query)>254 || preg_match('/[\x00-\x1f\x7f]/',$query) || preg_match('//u',$query)!==1 ||
-            !in_array($status,['','unverified','review','suppressed','erased'],true)||$list<0||$page<1||$page>2000) { return $this->error('invalid_search'); }
+            !in_array($type,['','real','test'],true)||!in_array($status,['','unverified','review','suppressed','erased'],true)||$list<0||$page<1||$page>2000) { return $this->error('invalid_search'); }
         $previous=$this->db->suppress_errors(true);
         try {
             $sql='SELECT p.id,p.email,p.status,p.created_at FROM `'.$this->people.'` p';
             $where=[];$args=[];
-            if($query!==''){$where[]='p.email LIKE %s';$args[]='%'.$this->db->esc_like($query).'%';}
+            if($query!==''){$where[]='LOWER(p.email) LIKE %s';$args[]='%'.$this->db->esc_like(strtolower($query)).'%';}
             if($status!==''){$where[]='p.status=%s';$args[]=$status;}
+            if($type!==''){
+                // Erasure removes the address and its type. Keep the marker visible only under All addresses.
+                $where[]='p.status<>%s AND LOWER(p.email) '.($type==='test'?'LIKE':'NOT LIKE').' %s';
+                array_push($args,'erased','%.invalid');
+            }
             if($list>0){$where[]='EXISTS (SELECT 1 FROM `'.$this->members.'` m WHERE m.subscriber_id=p.id AND m.list_id=%d AND m.status=%s)';$args[]=$list;$args[]='pending';}
             if($where){$sql.=' WHERE '.implode(' AND ',$where);}
             $sql.=' ORDER BY p.created_at DESC,p.id DESC LIMIT 51 OFFSET %d';$args[]=($page-1)*50;
@@ -315,6 +334,20 @@ final class Subscribers
 
     /** Administrator-only consistent, bounded snapshot; no hashes, secrets or other subscribers. */
     public function privacy_export(string $id,?string $expected_key=null) {
+        // The developer download must never expose an ordinary subscriber, even with a known email digest.
+        return $this->privacy_snapshot($id,$expected_key,false);
+    }
+
+    /** Consume this administrator's single-use permission before building a private download. */
+    public function verified_export(string $id,string $request) {
+        if(!$this->privacy_allowed()){return $this->error('not_ready');}
+        $grant=(new PrivacyRequests($this->db,$this))->action('consume',$id,$request);
+        if(is_wp_error($grant)){return $grant;}
+        $result=$this->privacy_snapshot($id,$grant['key'],true);
+        return is_wp_error($result)?$this->error('request_export_failed'):$result;
+    }
+
+    private function privacy_snapshot(string $id,?string $expected_key,bool $verified) {
         if (!$this->privacy_allowed() || !self::valid_id($id) || ($expected_key===null&&!Access::can(Access::SETUP))) { return $this->error('not_ready'); }
         $previous=$this->db->suppress_errors(true); $started=false; $done=false;
         try {
@@ -322,7 +355,9 @@ final class Subscribers
             $started=true;
             $row=$this->db->get_row($this->db->prepare('SELECT id,email,status,created_at,updated_at,canonical_key FROM `'.$this->people.'` WHERE id=%s FOR UPDATE',$id),ARRAY_A);
             if (!is_array($row) || $this->db->last_error!=='') { return $this->error('privacy_read'); }
-            if($row['status']!=='erased'&&(!str_ends_with(strtolower($row['email']),'.invalid')||self::canonical($row['email'])!==$row['email'])){return $this->error('privacy_test_only');}
+            $ordinary=$row['status']!=='erased'&&!self::isTestAddress($row['email']);
+            if($ordinary&&!$verified){return $this->error('privacy_test_only');}
+            if($row['status']!=='erased'&&(self::canonical($row['email'])!==$row['email']||!hash_equals(hash('sha256',$row['email']),$row['canonical_key']))){return $this->error('privacy_read');}
             if($expected_key!==null&&($row['status']==='erased'||!hash_equals($expected_key,hash('sha256',$row['email'])))){return $this->error('privacy_read');}
             $members=$this->db->get_results($this->db->prepare('SELECT m.list_id,m.status AS association,m.created_at,m.updated_at,l.title AS list_title,l.status AS list_status FROM `'.$this->members.'` m LEFT JOIN `'.$this->lists.'` l ON l.id=m.list_id WHERE m.subscriber_id=%s ORDER BY m.list_id LIMIT 1001',$id),ARRAY_A);
             if (!is_array($members) || $this->db->last_error!=='') { return $this->error('privacy_read'); }
@@ -360,6 +395,16 @@ final class Subscribers
             if (!$done) { return $this->error('privacy_read'); }
             $marker_kind=$row['status']==='erased'?(hash_equals(SuppressionKeys::sentinel($id),$row['canonical_key'])?'keyed_v1':'legacy_folded_digest'):null;unset($row['canonical_key']);
             if ($row['status']==='erased') { $row['email']=null; $row['created_at']=null; }
+            if ($ordinary) {
+                // A real profile cannot have rehearsal evidence. Do not mix histories or return an incomplete file.
+                if ($candidates || $tests || $local_events || $legacy_records) { return $this->error('privacy_read'); }
+                return [
+                    'format'=>'yt-news-subscriber-v1','timestamps'=>'UTC','subscriber'=>$row,
+                    'list_associations'=>$members,'privacy_requests'=>$requests,'consent_evidence'=>[],
+                    'delivery_eligible'=>false,'suppression_fingerprint_retained'=>$row['status']==='suppressed',
+                    'scope'=>'Local YT News subscriber data. Internal matching digests are excluded.'
+                ];
+            }
             return [
                 'format'=>'yt-news-local-subscriber-v1','timestamps'=>'UTC','subscriber'=>$row,
                 'list_associations'=>$members,'audience_rehearsals'=>$candidates,'consent_evidence'=>[],'simulated_consent_tests'=>$tests,'local_fixture_events'=>$local_events,'legacy_fixture_evidence'=>$legacy_records,'privacy_fixture_requests'=>$requests,
@@ -449,8 +494,13 @@ final class Subscribers
         }finally{if($started&&!$done){$this->db->query('ROLLBACK');}$markers->release();$this->db->suppress_errors($p);}
     }
 
-    /** Test-only minimization: replace both address-derived keys with keyed suppression and opaque sentinel. */
+    /** The original rehearsal API remains limited to test addresses. */
     public function erase_synthetic(string $id,string $request,bool $ack) {
+        return $this->erase_verified($id,$request,$ack,true);
+    }
+
+    /** Remove a blocked record only after a verified request. Keep the keyed block in place. */
+    public function erase_verified(string $id,string $request,bool $ack,bool $test_only=false) {
         if (!$this->privacy_allowed() || !self::valid_id($id) || !self::valid_id($request) || !$ack) { return $this->error('not_ready'); }
         $previous=$this->db->suppress_errors(true); $started=false; $done=false;$markers=new SuppressionKeys($this->db);
         try {
@@ -473,8 +523,9 @@ final class Subscribers
             $request_table=PrivacyRequests::privacy_table($this->db);
             if(!is_string($request_table)){return $this->error('request_storage');}
             if($row['status']==='erased'){return $this->error('request_unavailable');}
-            // Never allow destructive use on an actual mailbox during staging qualification.
-            if ($row['status']!=='suppressed' || !str_ends_with(strtolower($row['email']),'.invalid') || self::canonical($row['email'])!==$row['email']) { return $this->error('privacy_test_only'); }
+            if ($row['status']!=='suppressed' || self::canonical($row['email'])!==$row['email']) { return $this->error('erase_blocked'); }
+            $test=self::isTestAddress($row['email']);
+            if($test_only&&!$test){return $this->error('privacy_test_only');}
             if (!hash_equals(hash('sha256',strtolower($row['email'])),$row['folded_key']) || !hash_equals(hash('sha256',$row['email']),$row['canonical_key'])) { return $this->error('privacy_write'); }
             // Authorization is checked on the same connection/transaction as minimization.
             $verified=$this->db->get_row($this->db->prepare('SELECT status,subject_key,verified_at,expires_at FROM `'.$request_table.'` WHERE id=%s AND subscriber_id=%s AND owner_id=%d AND kind=%s FOR UPDATE',$request,$id,get_current_user_id(),'erase'),ARRAY_A);
@@ -507,7 +558,7 @@ final class Subscribers
             if((string)$open!=='0'||$this->db->last_error!==''){return $this->error('privacy_write');}
             $after=$this->db->get_row($this->db->prepare('SELECT email,canonical_key,folded_key,status FROM `'.$this->people.'` WHERE id=%s',$id),ARRAY_A);
             if(!is_array($after)||$this->db->last_error!==''||$after['email']!==''||$after['status']!=='erased'||!hash_equals(SuppressionKeys::sentinel($id),$after['canonical_key'])||!hash_equals($marker,$after['folded_key'])){return $this->error('privacy_write');}
-            if(!AuditTrail::record($this->db,'test_erasure',1,$session)){return $this->error('audit_unavailable');}
+            if(!AuditTrail::record($this->db,$test?'test_erasure':'subscriber_erasure',1,$session)){return $this->error('audit_unavailable');}
             $done=(string)$this->db->get_var('SELECT CONNECTION_ID()')===$session
                 &&$this->db->query('COMMIT')!==false
                 &&(string)$this->db->get_var('SELECT CONNECTION_ID()')===$session;

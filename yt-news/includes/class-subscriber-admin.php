@@ -49,7 +49,9 @@ final class SubscriberAdmin
         $this->require_post(Access::SETUP,'yt_news_sub_init'); $this->redirect($this->service->initialize(),'sub_ready');
     }
     public function create(): void {
-        $this->require_post(Foundation::CAP,'yt_news_sub_create'); $this->redirect($this->service->create($this->field('yt_news_email')),'sub_created');
+        $this->require_post(Foundation::CAP,'yt_news_sub_create_v2');
+        $result=$this->service->create($this->field('yt_news_email'),$id);
+        $this->redirect($result,'sub_created',$id??'');
     }
     public function membership(): void {
         $id=$this->field('yt_news_subscriber'); $raw=$this->field('yt_news_list'); $action=$this->field('yt_news_member_action');
@@ -89,6 +91,10 @@ final class SubscriberAdmin
         if($this->field('confirm_private')!=='yes'){wp_die(esc_html__('Confirm private host storage first.','yt-news'),'', ['response'=>400]);}
         $this->redirect($this->service->initialize_markers(),'marker_ready',$id,'privacy');
     }
+    public static function addressLabel(string $email): string {
+        return Subscribers::isTestAddress($email) ? __('Test address','yt-news') : __('Real address','yt-news');
+    }
+
     private function status(string $status): string {
         return match($status) {
             'erased'=>__('Address removed — re-import blocked','yt-news'),
@@ -101,13 +107,13 @@ final class SubscriberAdmin
     private function notice(): void {
         $code=isset($_GET['yt_news_result']) && is_string($_GET['yt_news_result'])?sanitize_key(wp_unslash($_GET['yt_news_result'])):'';
         $messages=[
-            'rectified'=>__('Corrected test subscriber created. The old address is blocked. No lists or consent were transferred.','yt-news'),
-            'subscriber_erased'=>__('Verified test erasure completed. Address, list associations and test consent history removed. A matching fingerprint remains to prevent re-import.','yt-news'),
+            'rectified'=>__('Address corrected. The old address is blocked. The new record starts without lists or consent.','yt-news'),
+            'subscriber_erased'=>__('Address, list associations and test consent history removed. A fingerprint remains to prevent re-import.','yt-news'),
             'privacy_read'=>__('Privacy export unavailable. No data downloaded.','yt-news'),
-            'privacy_limit'=>__('Export exceeds the test limit; nothing downloaded.','yt-news'),
+            'privacy_limit'=>__('The export is too large. Nothing was downloaded.','yt-news'),
             'privacy_write'=>__('Removal not confirmed. Inspect current state before retrying.','yt-news'),
             'privacy_uncertain'=>__('Removal outcome uncertain. Inspect current state before retrying.','yt-news'),
-            'privacy_test_only'=>__('Development privacy actions are limited to synthetic .invalid records; removal also requires suppression.','yt-news'),
+            'privacy_test_only'=>__('Use a verified privacy request. Block the address before erasure.','yt-news'),
             'marker_ready'=>__('Protected suppression key initialized. No subscriber data was changed.','yt-news'),
             'marker_path'=>__('Private key directory is unavailable. The host must allow a private directory outside the web root. No key was placed in the web root.','yt-news'),
             'marker_storage'=>__('Suppression key unavailable or inconsistent. Creating/importing records or removing addresses may be blocked. Do not reset or replace the key.','yt-news'),
@@ -120,7 +126,6 @@ final class SubscriberAdmin
             'sub_created'=>__('Subscriber recorded as unverified. No consent or email was created.','yt-news'),
             'subscriber_exists'=>__('This exact mailbox is already recorded; no duplicate was created.','yt-news'),
             'subscriber_limit'=>__('This site has reached its limit of 5,000 subscribers. You can still manage existing subscribers.','yt-news'),
-            'synthetic_only'=>__('Development only: enter a synthetic address ending in .invalid.','yt-news'),
             'invalid_email'=>__('Enter a single mailbox address with an ASCII part before @. Internationalized domains require PHP intl; otherwise use their ASCII (punycode) form.','yt-news'),
             'case_collision'=>__('A local-part case variant conflicts with an existing mailbox. Existing record marked for review; no duplicate created.','yt-news'),
             'member_pending'=>__('Pending list association recorded. It grants no consent.','yt-news'),
@@ -149,9 +154,8 @@ final class SubscriberAdmin
     }
     public function page(): void {
         if (!current_user_can(Foundation::CAP)) { wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]); }
-        echo '<div class="wrap"><h1>'.esc_html__('Subscribers','yt-news').'</h1>';
+        echo '<div class="wrap ytn-subscribers"><h1>'.esc_html__('Subscribers','yt-news').'</h1>';
         $this->notice();
-        echo '<div class="notice notice-info inline"><p>'.esc_html__('Development only. Enter synthetic addresses. All records are ineligible for delivery; no email is sent.','yt-news').'</p></div>';
         $ready=$this->service->readiness();
         if (!$ready['ready']) {
             echo '<p>'.esc_html__('Subscriber storage not ready.','yt-news').' <code>'.esc_html($ready['reason']).'</code></p>';
@@ -162,17 +166,19 @@ final class SubscriberAdmin
         }
         $id=isset($_GET['subscriber'])&&is_string($_GET['subscriber'])?wp_unslash($_GET['subscriber']):'';
         if ($id!=='') { $this->detail($id); echo '</div>';return; }
+        echo '<div class="notice notice-info inline"><p>'.esc_html__('Adding an address sends no email and grants no consent. Only test addresses ending in .invalid can take part in rehearsals.','yt-news').'</p></div>';
         if(self::capacity($this->service->subscriber_count())){
-            echo '<h2>'.esc_html__('Add subscriber','yt-news').'</h2>';
-            $this->form('yt_news_sub_create'); wp_nonce_field('yt_news_sub_create');
-            echo '<p><label for="yt-news-email">'.esc_html__('Email address','yt-news').'</label> <input type="text" inputmode="email" autocomplete="off" class="regular-text" id="yt-news-email" name="yt_news_email" required maxlength="1024" placeholder="test@example.invalid"></p>';
-            echo '<p class="description">'.esc_html(function_exists('idn_to_ascii')?__('Use a test address ending in .invalid. Internationalized domain names are converted to their ASCII form.','yt-news'):__('Use a test address ending in .invalid. For internationalized domains, enter the ASCII (punycode) form; PHP intl is unavailable.','yt-news')).'</p>';
-            submit_button(__('Add unverified subscriber','yt-news')); echo '</form>';
+            echo '<section class="ytn-add-subscriber"><h2>'.esc_html__('Add subscriber','yt-news').'</h2>';
+            $this->form('yt_news_sub_create'); wp_nonce_field('yt_news_sub_create_v2');
+            echo '<p><label for="yt-news-email">'.esc_html__('Email address','yt-news').'</label> <input type="text" inputmode="email" autocomplete="off" class="regular-text" id="yt-news-email" name="yt_news_email" required maxlength="1024" autocapitalize="none" spellcheck="false" placeholder="reader@example.com"></p>';
+            echo '<p class="description">'.esc_html(function_exists('idn_to_ascii')?__('Use an address you have permission to store. Internationalized domains are converted to ASCII.','yt-news'):__('Use an address you have permission to store. Enter internationalized domains in ASCII (punycode).','yt-news')).'</p>';
+            submit_button(__('Add unverified subscriber','yt-news')); echo '</form></section>';
         }
-        $query='';$status='';$list=0;$page=1;
+        $query='';$status='';$type='';$list=0;$page=1;
         if(($_SERVER['REQUEST_METHOD']??'')==='POST' && isset($_POST['yt_news_search'])){
             check_admin_referer('yt_news_sub_search');
             $query=$this->field('yt_news_search');$status=$this->field('yt_news_status');
+            $type=$this->field('yt_news_address_type');
             $raw=$this->field('yt_news_filter_list');
             $rawPage=$this->field('yt_news_page');
             if($raw!==''&&(!preg_match('/^(0|[1-9][0-9]{0,18})$/D',$raw)||(string)(int)$raw!==$raw)){$this->search_error();return;}
@@ -183,34 +189,45 @@ final class SubscriberAdmin
             if(!preg_match('/^[1-9][0-9]{0,18}$/D',$raw)||(string)(int)$raw!==$raw){$this->search_error();return;}
             $list=(int)$raw;
         }
-        $lists=$this->service->filter_lists($list);$result=$this->service->search($query,$status,$list,$page);
+        $lists=$this->service->filter_lists($list);$result=$this->service->search($query,$status,$list,$page,$type);
         if(is_wp_error($lists)||is_wp_error($result)){$this->search_error();return;}
         $rows=$result['rows'];
-        echo '<h2>'.esc_html__('Subscriber records','yt-news').'</h2><form method="post" action="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'" style="display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:12px 0">';
+        echo '<h2>'.esc_html__('Subscriber records','yt-news').'</h2><form method="post" action="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'" class="ytn-subscriber-filters">';
         wp_nonce_field('yt_news_sub_search');
         echo '<div><label for="yt-news-search">'.esc_html__('Email address','yt-news').'</label><br><input id="yt-news-search" class="regular-text" name="yt_news_search" type="search" value="'.esc_attr($query).'" maxlength="1024"></div>';
+        echo '<div><label for="yt-news-address-type">'.esc_html__('Address type','yt-news').'</label><br><select id="yt-news-address-type" name="yt_news_address_type">';
+        foreach([''=>__('All addresses','yt-news'),'real'=>__('Real addresses','yt-news'),'test'=>__('Test addresses','yt-news')] as $value=>$label){
+            echo '<option value="'.esc_attr($value).'"'.selected($type,$value,false).'>'.esc_html($label).'</option>';
+        }
+        echo '</select></div>';
         echo '<div><label for="yt-news-status">'.esc_html__('Status','yt-news').'</label><br><select id="yt-news-status" name="yt_news_status">';
         foreach([''=>__('All statuses','yt-news'),'unverified'=>__('Unverified','yt-news'),'review'=>__('Review required','yt-news'),'suppressed'=>__('Blocked','yt-news'),'erased'=>__('Address removed','yt-news')] as $value=>$label){echo '<option value="'.esc_attr($value).'"'.selected($status,$value,false).'>'.esc_html($label).'</option>';}
         echo '</select></div><div><label for="yt-news-filter-list">'.esc_html__('Mailing list','yt-news').'</label><br><select id="yt-news-filter-list" name="yt_news_filter_list"><option value="0">'.esc_html__('All mailing lists','yt-news').'</option>';
         foreach($lists as $option){echo '<option value="'.esc_attr((string)$option['id']).'"'.selected($list,(int)$option['id'],false).'>'.esc_html($option['title'].($option['status']==='archived'?' — '.__('Archived','yt-news'):'')).'</option>';}
         echo '</select></div><button name="yt_news_page" value="1" class="button button-primary" type="submit">'.esc_html__('Filter','yt-news').'</button><a class="button" href="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'">'.esc_html__('Clear','yt-news').'</a></form>';
-        echo '<p>'.esc_html__('50 records per page. Mailing-list filters show pending associations, including blocked records; no consent or delivery eligibility is implied.','yt-news').'</p>';
-        if(!$rows){echo '<p>'.esc_html__('No matching subscriber records on this page.','yt-news').'</p>'; $this->pagination($query,$status,$list,$page,false);echo '</div>';return;}
-        echo '<table class="widefat striped"><thead><tr><th>'.esc_html__('Email','yt-news').'</th><th>'.esc_html__('Status','yt-news').'</th><th>'.esc_html__('Action','yt-news').'</th></tr></thead><tbody>';
+        echo '<p>'.esc_html__('50 records per page. List filters include pending and blocked records. Choose All addresses to see erased records.','yt-news').'</p>';
+        if(!$rows){echo '<p>'.esc_html__('No matching subscriber records on this page.','yt-news').'</p>'; $this->pagination($query,$status,$list,$page,$type,false);echo '</div>';return;}
+        echo '<table class="widefat striped ytn-directory"><thead><tr><th>'.esc_html__('Email','yt-news').'</th><th>'.esc_html__('Status','yt-news').'</th><th>'.esc_html__('Action','yt-news').'</th></tr></thead><tbody>';
         foreach ($rows as $row) {
             $url=add_query_arg(['page'=>'yt-news-subscribers','subscriber'=>$row['id']],admin_url('admin.php'));
-            printf('<tr><td>%s</td><td>%s</td><td><a href="%s">%s</a></td></tr>',esc_html($row['status']==='erased'?__('(address removed)','yt-news'):$row['email']),esc_html($this->status($row['status'])),esc_url($url),esc_html__('Manage subscriber','yt-news'));
+            echo '<tr><td>';
+            if($row['status']==='erased'){
+                echo esc_html__('(address removed)','yt-news');
+            }else{
+                echo '<a href="'.esc_url($url).'">'.esc_html($row['email']).'</a><br><span class="description">'.esc_html(self::addressLabel($row['email'])).'</span>';
+            }
+            echo '</td><td>'.esc_html($this->status($row['status'])).'</td><td><a href="'.esc_url($url).'">'.esc_html__('Manage subscriber','yt-news').'</a></td></tr>';
         }
         echo '</tbody></table>';
-        $this->pagination($query,$status,$list,$page,$result['more']);echo '</div>';
+        $this->pagination($query,$status,$list,$page,$type,$result['more']);echo '</div>';
     }
     private function search_error(): void {
         echo '<p>'.esc_html__('Subscriber search could not be completed. Clear the filters and try again.','yt-news').' <a href="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'">'.esc_html__('Clear filters','yt-news').'</a></p></div>';
     }
-    private function pagination(string $query,string $status,int $list,int $page,bool $more): void {
+    private function pagination(string $query,string $status,int $list,int $page,string $type,bool $more): void {
         echo '<form method="post" action="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'" style="display:flex;align-items:center;gap:10px;margin-top:16px">';
         wp_nonce_field('yt_news_sub_search');
-        foreach(['yt_news_search'=>$query,'yt_news_status'=>$status,'yt_news_filter_list'=>(string)$list] as $name=>$value){echo '<input type="hidden" name="'.esc_attr($name).'" value="'.esc_attr($value).'">';}
+        foreach(['yt_news_search'=>$query,'yt_news_status'=>$status,'yt_news_filter_list'=>(string)$list,'yt_news_address_type'=>$type] as $name=>$value){echo '<input type="hidden" name="'.esc_attr($name).'" value="'.esc_attr($value).'">';}
         if($page>1){echo '<button type="submit" class="button" name="yt_news_page" value="'.esc_attr((string)($page-1)).'">'.esc_html__('Previous','yt-news').'</button>';}
         echo '<span>'.esc_html(sprintf(__('Page %d','yt-news'),$page)).'</span>';
         if($more&&$page<2000){echo '<button type="submit" class="button" name="yt_news_page" value="'.esc_attr((string)($page+1)).'">'.esc_html__('Next','yt-news').'</button>';}
@@ -227,9 +244,9 @@ final class SubscriberAdmin
         $row=$data['row'];
         $consent_admin=Access::can(Access::CONSENT);
         $privacy_admin=Access::can(Access::PRIVACY);
-        $synthetic=$row['status']!=='erased' && is_string($row['email']) && str_ends_with(strtolower($row['email']),'.invalid');
+        $synthetic=$row['status']!=='erased' && is_string($row['email']) && Subscribers::isTestAddress($row['email']);
         $consent=$consent_admin && $synthetic && in_array($row['status'],['unverified','review','suppressed'],true);
-        $privacy=$privacy_admin && ($synthetic || $row['status']==='erased');
+        $privacy=$privacy_admin;
         $view=isset($_GET['view'])&&is_string($_GET['view'])?sanitize_key(wp_unslash($_GET['view'])):'';
         $result=isset($_GET['yt_news_result'])&&is_string($_GET['yt_news_result'])?sanitize_key(wp_unslash($_GET['yt_news_result'])):'';
         if ($view==='' && in_array($result,['marker_ready','subscriber_erased'],true)) { $view='privacy'; }
@@ -257,6 +274,13 @@ final class SubscriberAdmin
         .ytn-profile select{max-width:100%}
         </style>';
         echo '<div class="ytn-profile"><div class="ytn-header"><h2>'.esc_html($row['status']==='erased'?__('Address removed','yt-news'):$row['email']).'</h2><span class="ytn-status '.esc_attr($row['status']).'">'.esc_html($this->status($row['status'])).'</span></div>';
+        if ($row['status']!=='erased') {
+            echo '<p><strong>'.esc_html(self::addressLabel($row['email'])).'</strong> ';
+            if (!$synthetic) {
+                echo esc_html__('This address is excluded from rehearsals. No confirmation or newsletter will be sent.','yt-news');
+            }
+            echo '</p>';
+        }
         echo '<nav class="nav-tab-wrapper" aria-label="'.esc_attr__('Subscriber sections','yt-news').'">';
         foreach (['overview'=>__('Overview','yt-news'),'privacy'=>__('Privacy','yt-news')] as $tab=>$label) {
             if ($tab==='privacy' && !$privacy) { continue; }
@@ -322,38 +346,37 @@ final class SubscriberAdmin
     }
     private function privacy_detail(string $id,array $row): void {
         if (!Access::can(Access::PRIVACY)) { return; }
-        $synthetic=$row['status']!=='erased' && is_string($row['email']) && str_ends_with(strtolower($row['email']),'.invalid');
-        if (!$synthetic && $row['status']!=='erased') { return; }
-        if ($synthetic && in_array($row['status'],['unverified','review','suppressed'],true)) {
-            echo '<section class="ytn-card"><h2>'.esc_html__('Privacy requests','yt-news').'</h2><p>'.esc_html__('Export subscriber data, request an email correction or manage verified test removal.','yt-news').'</p><a class="button button-primary" href="'.esc_url(add_query_arg(['page'=>'yt-news-privacy','subscriber'=>$id],admin_url('admin.php'))).'">'.esc_html__('Open privacy requests','yt-news').'</a></section>';
+        $synthetic=$row['status']!=='erased' && is_string($row['email']) && Subscribers::isTestAddress($row['email']);
+        if (in_array($row['status'],['unverified','review','suppressed'],true)) {
+            echo '<section class="ytn-card"><h2>'.esc_html__('Privacy requests','yt-news').'</h2><p>'.esc_html__('Verify the request before exporting data, correcting an address or erasing a record.','yt-news').'</p><a class="button button-primary" href="'.esc_url(add_query_arg(['page'=>'yt-news-privacy','subscriber'=>$id],admin_url('admin.php'))).'">'.esc_html__('Open privacy requests','yt-news').'</a></section>';
         }
         echo '<section class="ytn-card ytn-danger"><h2>'.esc_html__('Erase subscriber data','yt-news').'</h2>';
         if ($row['status']==='erased') {
             echo '<div class="ytn-good">'.esc_html__('Address and list associations removed. A matching fingerprint remains to prevent re-import; it is not anonymous data.','yt-news').'</div>';
-        } elseif ($row['status']==='suppressed' && $synthetic) {
+        } elseif ($row['status']==='suppressed') {
             $marker=$this->service->marker_status();
             if ($marker==='uninitialized'&&!Access::can(Access::SETUP)) {
                 echo '<p>'.esc_html__('Ask your site administrator to enable protected suppression before erasure.','yt-news').'</p>';
             } elseif ($marker==='uninitialized') {
                 echo '<p>'.esc_html__('First enable re-import protection. This is a one-time site setup and does not erase any subscriber.','yt-news').'</p><p>'.esc_html__('The host must allow a private storage directory outside the web root. Back up the key separately.','yt-news').'</p>';
                 $this->form('yt_news_marker_init'); wp_nonce_field('yt_news_marker_init_'.$id);
-                echo '<input type="hidden" name="yt_news_subscriber" value="'.esc_attr($id).'"><label><input type="checkbox" name="confirm_private" value="yes" required> '.esc_html__('I confirm this staging host permits private storage outside its public web root.','yt-news').'</label>';
+                echo '<input type="hidden" name="yt_news_subscriber" value="'.esc_attr($id).'"><label><input type="checkbox" name="confirm_private" value="yes" required> '.esc_html__('I confirm this host permits private storage outside its public web root.','yt-news').'</label>';
                 submit_button(__('Enable protected suppression','yt-news'),'primary'); echo '</form>';
             } elseif ($marker!=='ready') {
                 echo '<p>'.esc_html__('Re-import protection is unavailable. Removal is blocked. Do not reset or replace the key.','yt-news').'</p>';
             } else {
-                echo '<div class="ytn-good"><strong>'.esc_html__('Re-import protection is ready.','yt-news').'</strong> '.esc_html__('A verified test erasure request can now be processed.','yt-news').'</div>';
-                echo '<p>'.esc_html__('Permanently remove this test address, its original timestamps and all list associations. A matching fingerprint, record ID and removal timestamp remain to prevent re-import. This cannot be undone. Before removal, ensure the site administrator has separately backed up the private key. Do not downgrade.','yt-news').'</p>';
+                echo '<div class="ytn-good"><strong>'.esc_html__('Re-import protection is ready.','yt-news').'</strong> '.esc_html__('You can now process a verified erasure request.','yt-news').'</div>';
+                echo '<p>'.esc_html__('Permanently remove this address, its original timestamps and all list associations. A matching fingerprint, record ID and removal timestamp remain to prevent re-import. This cannot be undone. Before removal, ensure the site administrator has separately backed up the private key. Do not downgrade.','yt-news').'</p>';
                 echo '<p><a class="button button-primary" href="'.esc_url(add_query_arg(['page'=>'yt-news-privacy','subscriber'=>$id],admin_url('admin.php'))).'">'.esc_html__('Open erasure requests','yt-news').'</a></p>';
                 if (Access::can(Access::SETUP)) {
                 echo '<details><summary>'.esc_html__('Backup details (advanced)','yt-news').'</summary><p>'.esc_html__('Back up the private key separately. Do not downgrade the plugin after erasure. Key file in the parent of the public web root:','yt-news').' <code>'.esc_html($this->service->marker_backup_location()).'</code></p></details>';
                 }
             }
         } else {
-            echo '<p>'.esc_html__('Only blocked test subscribers can be erased.','yt-news').' <a href="'.esc_url($this->detail_url($id)).'">'.esc_html__('Return to overview','yt-news').'</a></p>';
+            echo '<p>'.esc_html__('Block the subscriber before erasing their data.','yt-news').' <a href="'.esc_url($this->detail_url($id)).'">'.esc_html__('Return to overview','yt-news').'</a></p>';
         }
         echo '</section>';
-        if(!Access::can(Access::SETUP)){return;}
+        if(!$synthetic||!Access::can(Access::SETUP)){return;}
         echo '<section class="ytn-card"><details style="margin-top:0"><summary>'.esc_html__('Development tools','yt-news').'</summary><p>'.esc_html__('Download the current test record and list associations. Keep the file private.','yt-news').'</p>';
         $this->form('yt_news_sub_export'); wp_nonce_field('yt_news_export_'.$id);
         echo '<input type="hidden" name="yt_news_subscriber" value="'.esc_attr($id).'">';

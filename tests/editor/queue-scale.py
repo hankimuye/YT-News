@@ -195,7 +195,7 @@ def main():
         raise SystemExit('python3 tests/editor/queue-scale.py CANDIDATE.zip --small|--full')
     full = sys.argv[2]=='--full'
     with WorkerSite(plugin=sys.argv[1], theme='59') as site:
-        check(site.request('admin', after=VERSION).body=='0.1.0-alpha.90','Install the workload candidate')
+        check(site.request('admin', after=VERSION).body=='0.1.0-alpha.91','Install the workload candidate')
         ids = freeze(site, full)
         target = 1000 if full else 200
         rows, costs = simulate(site,ids,target)

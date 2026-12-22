@@ -53,7 +53,7 @@ final class PrivacyAdmin {
         check_admin_referer('yt_news_privacy_'.$op.'_'.$subject.'_'.$request);
         if($op==='init'){$r=$this->requests->initialize();$this->redirect($subject,is_wp_error($r)?$r->get_error_code():'request_ready');}
         if($op==='apply_erase'){
-            $r=$this->sub->erase_synthetic($subject,$request,$this->field('ack',$_POST)==='yes');
+            $r=$this->sub->erase_verified($subject,$request,$this->field('ack',$_POST)==='yes');
             if(is_wp_error($r)){$this->redirect($subject,$r->get_error_code());}
             wp_safe_redirect(add_query_arg(['page'=>'yt-news-subscribers','subscriber'=>$subject,'view'=>'privacy','yt_news_result'=>'subscriber_erased'],admin_url('admin.php')));exit;
         }
@@ -63,13 +63,15 @@ final class PrivacyAdmin {
             wp_safe_redirect(add_query_arg(['page'=>'yt-news-subscribers','subscriber'=>$r['id'],'yt_news_result'=>'rectified'],admin_url('admin.php')));exit;
         }
         if($op==='consume'&&headers_sent()){wp_die(esc_html__('Export cannot be downloaded securely.','yt-news'),'', ['response'=>500]);}
-        $r=$this->requests->action($op,$subject,$request,$this->field('ack',$_POST)==='yes');
-        if(is_wp_error($r)){$this->redirect($subject,$r->get_error_code());}
-        if($op!=='consume'){$this->redirect($subject,$r['state']);}
-        // One-time authorization is committed before the scoped snapshot. A failed transfer cannot be replayed.
-        $data=$this->sub->privacy_export($subject,$r['key']);if(is_wp_error($data)){$this->redirect($subject,'request_export_failed');}
+        if($op!=='consume'){
+            $r=$this->requests->action($op,$subject,$request,$this->field('ack',$_POST)==='yes');
+            $this->redirect($subject,is_wp_error($r)?$r->get_error_code():$r['state']);
+        }
+        $data=$this->sub->verified_export($subject,$request);
+        if(is_wp_error($data)){$this->redirect($subject,$data->get_error_code());}
         $json=wp_json_encode($data,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);if(!is_string($json)||headers_sent()){wp_die(esc_html__('Export could not be generated. Create another request if needed.','yt-news'),'', ['response'=>500]);}
-        nocache_headers();header('Cache-Control: no-store, private, max-age=0');header('Content-Type: application/json; charset=utf-8');header('Content-Disposition: attachment; filename="yt-news-verified-test-export.json"');header('X-Content-Type-Options: nosniff');echo $json;exit;
+        $name=$data['format']==='yt-news-subscriber-v1'?'yt-news-subscriber.json':'yt-news-verified-test-export.json';
+        nocache_headers();header('Cache-Control: no-store, private, max-age=0');header('Content-Type: application/json; charset=utf-8');header('Content-Disposition: attachment; filename="'.$name.'"');header('X-Content-Type-Options: nosniff');echo $json;exit;
     }
     private function message(string $code): void {
         if($code===''){return;}$m=[
@@ -99,45 +101,44 @@ final class PrivacyAdmin {
             'cleanup_empty'=>__('No expired requests needed cleanup.','yt-news'),
             'cleanup_consent_done'=>__('Expired consent requests closed and their temporary token references cleared. Consent history is unchanged.','yt-news'),
             'cleanup_done'=>__('Expired requests closed and temporary identity references cleared. The remaining count is shown below.','yt-news'),
-            'erase_created'=>__('Erasure request created. Verify the test identity to continue.','yt-news'),
-            'erase_verified'=>__('Test identity reviewed. You may now review and confirm permanent removal.','yt-news'),
-            'erase_blocked'=>__('Only blocked synthetic subscribers can be erased. Block this test address first.','yt-news'),
-            'privacy_test_only'=>__('Removal is limited to blocked synthetic addresses ending in .invalid.','yt-news'),
+            'erase_created'=>__('Erasure requested. Check the identity before continuing.','yt-news'),
+            'erase_verified'=>__('Identity check recorded. Review and confirm permanent removal.','yt-news'),
+            'erase_blocked'=>__('Block this address before requesting erasure.','yt-news'),
             'privacy_write'=>__('Removal was not confirmed. Inspect the subscriber and request before retrying.','yt-news'),
             'privacy_uncertain'=>__('Removal outcome uncertain. Return to the subscriber and review its status before retrying.','yt-news'),
             'marker_storage'=>__('Protected suppression key unavailable. Removal is blocked. Do not reset the key.','yt-news'),
             'marker_busy'=>__('Another protection operation is running. Review the current subscriber before trying again.','yt-news'),
             'not_ready'=>__('Removal unavailable or explicit confirmation missing. Review the current subscriber and request.','yt-news'),
-            'rectify_created'=>__('Correction request created. Verify the test identity to continue.','yt-news'),
-            'rectify_verified'=>__('Test identity reviewed. Enter the corrected address below.','yt-news'),
-            'rectify_blocked'=>__('Only unverified test subscribers can be corrected; blocked or review-required addresses cannot be reactivated.','yt-news'),
-            'rectify_address'=>__('Enter a valid test email ending in .invalid.','yt-news'),
-            'rectify_conflict'=>__('That address is already recorded or blocked. Use a different test address. Nothing was changed.','yt-news'),
+            'rectify_created'=>__('Correction requested. Check the identity before continuing.','yt-news'),
+            'rectify_verified'=>__('Identity check recorded. Enter the corrected address below.','yt-news'),
+            'rectify_blocked'=>__('Only unverified addresses can be corrected. Blocked addresses stay blocked.','yt-news'),
+            'rectify_address'=>__('Enter a valid email address. Corrections must keep test addresses separate from real addresses.','yt-news'),
+            'rectify_conflict'=>__('That address is already recorded or blocked. Nothing changed.','yt-news'),
             'rectify_retry'=>__('Correction could not be completed. Check the original subscriber before retrying.','yt-news'),
             'subscriber_limit'=>__('A correction keeps the old address suppressed and needs a new subscriber record. This site has reached its limit of 5,000 subscribers. Nothing was changed.','yt-news'),
             'request_ready'=>__('Privacy request storage enabled.','yt-news'),
-            'request_created'=>__('Export request recorded. Verify the test identity to enable download.','yt-news'),
-            'request_verified'=>__('Test identity review recorded. One private download is available for 24 hours.','yt-news'),
+            'request_created'=>__('Export requested. Check the identity to enable the download.','yt-news'),
+            'request_verified'=>__('Identity check recorded. One private download is available for 24 hours.','yt-news'),
             'request_cancelled'=>__('Request cancelled.','yt-news'),
             'request_storage'=>__('Privacy request storage unavailable. Do not reset existing tables.','yt-news'),
-            'request_subject'=>__('Select a synthetic subscriber that has not been erased.','yt-news'),
-            'request_verify'=>__('Explicit test identity verification is required.','yt-news'),
+            'request_subject'=>__('Choose a subscriber whose address is still on file.','yt-news'),
+            'request_verify'=>__('Confirm that you checked the identity first.','yt-news'),
             'request_unavailable'=>__('Request expired, used, cancelled, changed or belongs to another administrator.','yt-news'),
             'request_export_failed'=>__('Export unavailable; one-time access was consumed. Create a new request only if needed.','yt-news'),
             'request_uncertain'=>__('Write outcome uncertain. Inspect requests before retrying.','yt-news'),
-            'request_limit'=>__('This test subscriber has reached the stored request limit.','yt-news')];
+            'request_limit'=>__('This subscriber has reached the limit for stored requests.','yt-news')];
         printf('<div class="notice %s"><p>%s</p></div>',in_array($code,['subject_hold_enabled','subject_hold_released','hold_enabled','hold_released','request_ready','request_created','request_verified','request_cancelled','cleanup_empty','cleanup_done','cleanup_consent_done','cleanup_risk_done','unused_done','rectify_created','rectify_verified','erase_created','erase_verified'],true)?'notice-success':'notice-warning',esc_html($m[$code]??__('Privacy request could not be completed.','yt-news')));
     }
     public function page(): void {
         if(!$this->allowed()){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
-        $subject=$this->field('subscriber',$_GET);echo '<div class="wrap"><h1>'.esc_html__('Privacy requests','yt-news').'</h1><p>'.esc_html__('Development only. Test identity review does not verify a real person. No public links or email.','yt-news').'</p>';
+        $subject=$this->field('subscriber',$_GET);echo '<div class="wrap"><h1>'.esc_html__('Privacy requests','yt-news').'</h1><p>'.esc_html__('Verify the identity and authority of the person making the request before proceeding. YT News records your check and sends no email.','yt-news').'</p>';
         $this->message(sanitize_key($this->field('yt_news_result',$_GET)));
         global $wpdb;
         if(!RetentionHold::permits_removal($wpdb)){
-            echo '<div class="notice notice-warning"><p>'.esc_html__('Retention hold active or unavailable. Test erasure, unused-profile removal and journal removal are paused.','yt-news').'</p></div>';
+            echo '<div class="notice notice-warning"><p>'.esc_html__('A retention hold is active or unavailable. Removal of subscriber data, unused profiles and journal entries is paused.','yt-news').'</p></div>';
         }
         if(AuditTrail::status($wpdb)!=='ready'){
-            echo '<div class="notice notice-info"><p>'.esc_html__('Hold changes, email correction, test erasure and unused-profile removal require the privacy journal.','yt-news').' ';
+            echo '<div class="notice notice-info"><p>'.esc_html__('Enable the privacy journal before changing holds, correcting email addresses or removing records.','yt-news').' ';
             if(Access::can(Access::ACTIVITY)){echo '<a href="'.esc_url(admin_url('admin.php?page=yt-news-activity')).'">'.esc_html__('Open Reports','yt-news').'</a>';}
             else{echo esc_html__('Ask the site administrator to enable it.','yt-news');}
             echo '</p></div>';
@@ -146,27 +147,31 @@ final class PrivacyAdmin {
         if(!Subscribers::valid_id($subject)){$this->message('request_subject');echo '</div>';return;}
         echo '<p><a href="'.esc_url(add_query_arg(['page'=>'yt-news-subscribers','subscriber'=>$subject,'view'=>'privacy'],admin_url('admin.php'))).'">'.esc_html__('Back to subscriber','yt-news').'</a></p>';
         $d=$this->requests->inspect($subject);if(is_wp_error($d)){$this->message($d->get_error_code());echo '</div>';return;}
-        echo '<h2>'.esc_html($d['email']).'</h2>';
+        $test=Subscribers::isTestAddress($d['email']);
+        echo '<h2 style="overflow-wrap:anywhere">'.esc_html($d['email']).'</h2>';
+        if($test){echo '<p>'.esc_html__('Test address. Identity checks are simulated.','yt-news').'</p>';}
         $this->subject_hold_section($subject);
         if($d['storage']!=='ready'){
             if($d['storage']==='uninitialized'&&Access::can(Access::SETUP)){$this->form('init',$subject);submit_button(__('Enable privacy requests','yt-news'));echo '</form>';}else{$this->message('request_storage');}echo '</div>';return;
         }
         $this->form('create',$subject);submit_button(__('Create data export request','yt-news'));echo '</form>';
         if($d['status']==='unverified'){
-            echo '<section style="max-width:900px;background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:16px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Correct email address','yt-news').'</h2><p>'.esc_html__('Create a new unverified test subscriber with the corrected address. The old address is blocked, and no mailing lists or consent are transferred.','yt-news').'</p>';
+            echo '<section style="max-width:900px;background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:16px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Correct email address','yt-news').'</h2><p>'.esc_html__('A correction blocks the old address and creates a new unverified subscriber. Mailing lists and consent do not transfer.','yt-news').'</p>';
             $this->form('create_rectify',$subject);submit_button(__('Create correction request','yt-news'),'secondary','submit',false);echo '</form></section>';
         }
         $marker=$d['status']==='suppressed'?$this->sub->marker_status():'blocked';
         if($d['status']==='suppressed'){
-            echo '<section style="max-width:900px;background:#fff;border:1px solid #dcdcde;border-left:4px solid #b32d2e;border-radius:6px;padding:16px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Erase test subscriber','yt-news').'</h2><p>'.esc_html__('Create an erasure request, check the test identity and confirm permanent removal. This removes the subscriber from saved test audiences and permanently retires those snapshots. The suppression marker and minimal request history remain.','yt-news').'</p>';
+            echo '<section style="max-width:900px;background:#fff;border:1px solid #dcdcde;border-left:4px solid #b32d2e;border-radius:6px;padding:16px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Erase subscriber data','yt-news').'</h2><p>'.esc_html($test
+                ?__('Create an erasure request, check the test identity and confirm permanent removal. This removes the subscriber from saved test audiences and permanently retires those snapshots. The suppression marker and minimal request history remain.','yt-news')
+                :__('Create a request, verify the identity and confirm permanent removal. A protected record of the block prevents the same address from being added again.','yt-news')).'</p>';
             if($marker!=='ready'){
                 echo '<p>'.esc_html__('Protected suppression key is not ready. Removal remains blocked.','yt-news').' <a href="'.esc_url(add_query_arg(['page'=>'yt-news-subscribers','subscriber'=>$subject,'view'=>'privacy'],admin_url('admin.php'))).'">'.esc_html__('Review re-import protection','yt-news').'</a></p>';
             }
             $this->form('create_erase',$subject);submit_button(__('Create erasure request','yt-news'),'secondary','submit',false);echo '</form></section>';
         }
         if(!$d['rows']){echo '<p>'.esc_html__('No privacy requests yet.','yt-news').'</p></div>';return;}
-        echo '<h3>'.esc_html__('Privacy request history','yt-news').'</h3><table class="widefat striped"><thead><tr><th>'.esc_html__('Request','yt-news').'</th><th>'.esc_html__('Created (UTC)','yt-news').'</th><th>'.esc_html__('Status','yt-news').'</th><th>'.esc_html__('Expires (UTC)','yt-news').'</th><th>'.esc_html__('Action','yt-news').'</th></tr></thead><tbody>';
-        $labels=['pending'=>__('Awaiting test identity review','yt-news'),'verified'=>__('Ready to download','yt-news'),'cancelled'=>__('Cancelled','yt-news'),'consumed'=>__('Download authorization consumed','yt-news'),'expired'=>__('Expired','yt-news')];$now=gmdate('Y-m-d H:i:s');
+        echo '<h3>'.esc_html__('Privacy request history','yt-news').'</h3><div style="max-width:100%;overflow-x:auto"><table class="widefat striped"><thead><tr><th>'.esc_html__('Request','yt-news').'</th><th>'.esc_html__('Created (UTC)','yt-news').'</th><th>'.esc_html__('Status','yt-news').'</th><th>'.esc_html__('Expires (UTC)','yt-news').'</th><th>'.esc_html__('Action','yt-news').'</th></tr></thead><tbody>';
+        $labels=['pending'=>__('Awaiting identity check','yt-news'),'verified'=>__('Ready to download','yt-news'),'cancelled'=>__('Cancelled','yt-news'),'consumed'=>__('Download authorization consumed','yt-news'),'expired'=>__('Expired','yt-news')];$now=gmdate('Y-m-d H:i:s');
         foreach($d['rows'] as $r){
             $state=in_array($r['status'],['pending','verified'],true)&&$r['expires_at']<=$now?'expired':$r['status'];
             $rectify=$r['kind']==='rectify';$erase=$r['kind']==='erase';$known=$rectify||$erase||$r['kind']==='export';$suffix=$rectify?'_rectify':($erase?'_erase':'');
@@ -177,19 +182,23 @@ final class PrivacyAdmin {
                 $erase&&$state==='consumed'=>__('Erasure completed','yt-news'),
                 default=>$labels[$state]??__('Unavailable','yt-news')
             };
-            $kind_label=match($r['kind']){'rectify'=>__('Email correction','yt-news'),'erase'=>__('Test erasure','yt-news'),'export'=>__('Data export','yt-news'),default=>__('Unknown','yt-news')};
+            $kind_label=match($r['kind']){'rectify'=>__('Email correction','yt-news'),'erase'=>__('Erasure','yt-news'),'export'=>__('Data export','yt-news'),default=>__('Unknown','yt-news')};
             printf('<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>',esc_html($kind_label),esc_html($r['created_at']),esc_html($label),esc_html($r['expires_at']));
             if($known&&(int)$r['owner_id']===get_current_user_id()&&in_array($state,['pending','verified'],true)){
                 if((!$rectify||$d['status']==='unverified')&&(!$erase||$d['status']==='suppressed')){
                     if($state==='pending'){
-                        $this->form('verify'.$suffix,$subject,$r['id']);echo '<label><input type="checkbox" name="ack" value="yes" required> '.esc_html__('I confirm simulated verification of this test identity.','yt-news').'</label>';submit_button(__('Verify test request','yt-news'),'secondary','submit',false);echo '</form>';
+                        $this->form('verify'.$suffix,$subject,$r['id']);
+                        echo '<label><input type="checkbox" name="ack" value="yes" required> '.esc_html($test
+                            ?__('I confirm simulated verification of this test identity.','yt-news')
+                            :__('I verified the identity and authority of the person making this request outside YT News.','yt-news')).'</label>';
+                        submit_button($test?__('Verify test request','yt-news'):__('Record verification','yt-news'),'secondary','submit',false);echo '</form>';
                     }elseif($rectify){
-                        $this->form('apply_rectify',$subject,$r['id']);echo '<p><label>'.esc_html__('Corrected test email','yt-news').' <input type="text" inputmode="email" autocomplete="off" name="corrected_email" required maxlength="1024" placeholder="corrected@example.invalid"></label></p><p><label><input type="checkbox" name="ack" value="yes" required> '.esc_html__('Block the old address and create a new unverified subscriber.','yt-news').'</label></p>';submit_button(__('Apply correction','yt-news'),'primary','submit',false);echo '</form>';
+                        $this->form('apply_rectify',$subject,$r['id']);echo '<p><label>'.esc_html($test?__('Corrected test email','yt-news'):__('Corrected email address','yt-news')).' <input type="text" inputmode="email" autocomplete="off" name="corrected_email" required maxlength="1024"></label></p><p><label><input type="checkbox" name="ack" value="yes" required> '.esc_html__('Block the old address and create a new unverified subscriber.','yt-news').'</label></p>';submit_button(__('Apply correction','yt-news'),'primary','submit',false);echo '</form>';
                     }elseif($erase){
                         if($marker==='ready'&&RetentionHold::permits_removal($wpdb)&&RetentionHold::subject_permits_removal($wpdb,$subject)){
                             $this->form('apply_erase',$subject,$r['id']);
-                            echo '<p>'.esc_html__('This permanently removes the test address, original timestamps, associations and test consent history. A keyed suppression marker and minimal request history remain. Keep the private key separately backed up; do not downgrade.','yt-news').'</p><p><label><input type="checkbox" name="ack" value="yes" required> '.esc_html__('I confirm permanent removal of this blocked test subscriber.','yt-news').'</label></p>';
-                            submit_button(__('Permanently erase test data','yt-news'),'secondary','submit',false);echo '</form>';
+                            echo '<p>'.esc_html__('This permanently removes the address, original timestamps, list associations and test consent history. The protected block and limited request history remain. Back up the private key separately and keep this plugin version or later.','yt-news').'</p><p><label><input type="checkbox" name="ack" value="yes" required> '.esc_html__('Permanently remove this blocked subscriber’s data.','yt-news').'</label></p>';
+                            submit_button(__('Permanently erase data','yt-news'),'secondary','submit',false);echo '</form>';
                         }else{echo '<p>'.esc_html((!RetentionHold::permits_removal($wpdb)||!RetentionHold::subject_permits_removal($wpdb,$subject))?__('Removal paused by retention hold or unavailable hold status.','yt-news'):__('Removal blocked until protected suppression is ready.','yt-news')).'</p>';}
                     }else{
                         $this->form('consume',$subject,$r['id']);submit_button(__('Download private JSON (once)','yt-news'),'primary','submit',false);echo '</form>';
@@ -197,19 +206,19 @@ final class PrivacyAdmin {
                 }
                 $this->form('cancel'.$suffix,$subject,$r['id']);submit_button(__('Cancel request','yt-news'),'secondary small','submit',false);echo '</form>';
             }else{echo '—';}echo '</td></tr>';
-        }echo '</tbody></table></div>';
+        }echo '</tbody></table></div></div>';
     }
     private function subject_hold_section(string $subject): void {
         global $wpdb;
         $holds=RetentionHold::subjects($wpdb);
         $active=in_array($subject,$holds['ids'],true);
         echo '<section style="max-width:900px;background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:16px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Subscriber retention hold','yt-news').'</h2>';
-        echo '<p>'.esc_html__('Prevent erasure or unused-profile removal of this test record. Other subscribers and journal retention are governed separately.','yt-news').'</p>';
+        echo '<p>'.esc_html__('Protect this record from removal. Other subscribers and the journal have separate controls.','yt-news').'</p>';
         printf('<p><strong>%s</strong></p>',esc_html($holds['state']!=='ready'?__('Unavailable — removal paused','yt-news'):($active?__('Active — removal paused','yt-news'):__('Inactive','yt-news'))));
         if($holds['state']==='ready'&&Access::can(Access::SETUP)){
             $this->form($active?'subject_hold_release':'subject_hold_enable',$subject);
             $this->hidden('revision',$holds['revision']);
-            echo '<p><label><input type="checkbox" name="ack" value="yes" required> '.esc_html($active?__('I confirm there is no remaining preservation reason for this subscriber hold.','yt-news'):__('Preserve this synthetic subscriber until the hold is released.','yt-news')).'</label></p>';
+            echo '<p><label><input type="checkbox" name="ack" value="yes" required> '.esc_html($active?__('I confirm there is no remaining preservation reason for this subscriber hold.','yt-news'):__('Keep this subscriber record until the hold is released.','yt-news')).'</label></p>';
             submit_button($active?__('Release subscriber hold','yt-news'):__('Enable subscriber hold','yt-news'),'secondary','submit',false);echo '</form>';
         }
         echo '</section>';
@@ -219,7 +228,7 @@ final class PrivacyAdmin {
         $hold=RetentionHold::state($wpdb);
         $subjects=RetentionHold::subjects($wpdb);
         echo '<section style="background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin:16px 0"><h2 style="margin-top:0">'.esc_html__('Retention hold','yt-news').'</h2>';
-        echo '<p>'.esc_html__('Pause test erasure, unused-profile removal and old journal entry removal across this site. Expired token and request-protection cleanup, suppression and normal administration remain available.','yt-news').'</p>';
+        echo '<p>'.esc_html__('Pause removal of subscriber data, unused profiles and old journal entries across this site. You can still block addresses and clear expired requests.','yt-news').'</p>';
         printf('<p>%s</p>',esc_html($subjects['state']==='ready'?sprintf(__('Individual subscriber holds: %s','yt-news'),number_format_i18n(count($subjects['ids']))):__('Individual subscriber hold storage unavailable. Subscriber removal is paused.','yt-news')));
         $state=$hold['state'];
         printf('<p><strong>%s</strong></p>',esc_html(match($state){'active'=>__('Active — removal paused','yt-news'),'inactive'=>__('Inactive','yt-news'),default=>__('Unavailable — removal paused','yt-news')}));
@@ -227,7 +236,7 @@ final class PrivacyAdmin {
             $active=$state==='active';
             $this->form($active?'hold_release':'hold_enable','');
             $this->hidden('revision',$hold['revision']);
-            echo '<p><label><input type="checkbox" name="ack" value="yes" required> '.esc_html($active?__('I confirm there is no remaining preservation reason for this test hold.','yt-news'):__('Pause the three removal operations until this hold is released.','yt-news')).'</label></p>';
+            echo '<p><label><input type="checkbox" name="ack" value="yes" required> '.esc_html($active?__('I confirm that this site no longer needs the retention hold.','yt-news'):__('Pause the three removal operations until this hold is released.','yt-news')).'</label></p>';
             submit_button($active?__('Release retention hold','yt-news'):__('Enable retention hold','yt-news'),'secondary','submit',false);echo '</form>';
         }
         echo '</section>';

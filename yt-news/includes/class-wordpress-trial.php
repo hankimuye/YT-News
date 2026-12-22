@@ -212,6 +212,7 @@ final readonly class WordPressTrial
         $route = self::route($settings, $reason);
         $title = $smtp ? __('One-time SMTP email test', 'yt-news') : __('One-time WordPress email test', 'yt-news');
         if (!$smtp && SiteSmtp::active()) { $title .= ' · WP Mail SMTP'; }
+        $savedSender = $preview && NewsletterProfile::mailAddress($preview->profile['from']);
         $source = [];
         if (isset($settings['campaign'])) {
             if (!$preview || !Campaigns::canPrepare()) { return; }
@@ -223,7 +224,7 @@ final readonly class WordPressTrial
             $source = ['draft'=>$preview->draft, 'draft_revision'=>$preview->revision, 'draft_digest'=>$preview->digest];
             echo '<details class="yt-paper" id="yt-news-wordpress-trial-panel"><summary>'
                 . esc_html__('Send a test of this draft', 'yt-news') . '</summary><p id="yt-news-trial-help">'
-                . esc_html__('Use one inbox you control. The sender receives replies and appears in the footer of this test only. Your draft stays unchanged.', 'yt-news') . '</p>';
+                . esc_html__('Use one inbox you control. Your draft stays unchanged.', 'yt-news') . '</p>';
         } else {
             self::mailStatus($settings, $route, $reason ?? '');
             if (!$route) { return; }
@@ -232,6 +233,9 @@ final readonly class WordPressTrial
                 . esc_html__('This test uses the garden sample. To test your own newsletter, open Preview email in Drafts.', 'yt-news') . '</p>';
         }
         if ($preview) {
+            echo '<p>' . ($savedSender
+                ? esc_html__('The test keeps the saved reply address and footer contact even if the sender changes.', 'yt-news')
+                : esc_html__('For this test, the sender also receives replies and replaces the .invalid footer contact.', 'yt-news')) . '</p>';
             echo '<p>' . ($route ? '<strong>' . esc_html($route['label']) . '</strong> · ' : '')
                 . '<a href="' . esc_url(admin_url('admin.php?page=yt-news-settings#yt-news-delivery-settings')) . '">'
                 . esc_html__('Email delivery settings', 'yt-news') . '</a></p>';
@@ -263,9 +267,10 @@ final readonly class WordPressTrial
         self::start($source + ['revision'=>$settings['revision'], 'request'=>wp_generate_uuid4(), 'issued'=>time()], 'review');
         $sender = ($route['sender'] ?? '') ?: 'YT News';
         if ($preview && empty($route['lockName'])) { $sender = $preview->profile['sender']; }
+        $from = $savedSender && empty($route['lockFrom']) ? $preview->profile['from'] : ($route['from'] ?? '');
         foreach ([
             'sender'=>[__('Sender name', 'yt-news'), $sender, $route['lockName'] ?? false],
-            'from'=>[__('Sender email', 'yt-news'), $route['from'] ?? '', $route['lockFrom'] ?? false],
+            'from'=>[__('Sender email', 'yt-news'), $from, $route['lockFrom'] ?? false],
             'mailbox'=>[__('Test recipient', 'yt-news'), '', false],
         ] as $key=>[$label,$value,$locked]) {
             $id = 'yt-news-trial-' . $key;
@@ -368,7 +373,10 @@ CSS;
             echo '<p class="source">' . esc_html($source) . ' · '
                 . sprintf(esc_html__('Revision %d', 'yt-news'), $mail->revision) . '</p>';
         }
-        echo '<p>' . esc_html__('This test goes to one address. Replies go to the sender shown in the footer.', 'yt-news') . '</p>';
+        $distinct = $mail->profile['reply'] !== $fields['from'] || $mail->profile['contact'] !== $fields['from'];
+        echo '<p>' . ($distinct
+            ? esc_html__('This test goes to one address. Check the sender, reply address and footer contact before approving.', 'yt-news')
+            : esc_html__('This test goes to one address. Replies go to the sender shown in the footer.', 'yt-news')) . '</p>';
         if ($adjusted) {
             echo '<p class="warning"><strong>' . esc_html__('Your WordPress mail settings changed the sender. Check the name and address below before approving.', 'yt-news') . '</strong></p>';
         }
@@ -378,6 +386,10 @@ CSS;
             [__('Test recipient', 'yt-news'), $fields['mailbox']],
             [__('Sender name', 'yt-news'), $fields['sender']],
             [__('Sender email', 'yt-news'), $fields['from']],
+            ...($distinct ? [
+                [__('Reply to', 'yt-news'), $mail->profile['reply']],
+                [__('Footer contact', 'yt-news'), $mail->profile['contact']],
+            ] : []),
             [__('Delivery method', 'yt-news'), $label],
             [__('Site', 'yt-news'), site_url('/')],
             [__('Confirm before', 'yt-news'), wp_date('j M Y, H:i:s \U\T\CP', (int)$fields['issued'] + self::LIFETIME, wp_timezone())],
@@ -394,7 +406,7 @@ CSS;
         echo '<button type="submit" aria-describedby="yt-news-file-help">'
             . esc_html__('Download test email (.eml)', 'yt-news') . '</button>'
             . '<p class="hint" id="yt-news-file-help">'
-            . esc_html__('Downloading sends nothing. Keep the file private because it contains both email addresses. The first download uses one test slot. Sending uses another.', 'yt-news')
+            . esc_html__('Downloading sends nothing. Keep the file private because it contains email addresses. The first download uses one test slot. Sending uses another.', 'yt-news')
             . '</p></form>';
         self::start($fields, 'confirm', $binding);
         echo '<label><input type="checkbox" required name="approve" value="1"> '
@@ -409,12 +421,6 @@ CSS;
     {
         wp_die(esc_html__('Permission denied.', 'yt-news'), '', ['response'=>403]);
         exit;
-    }
-
-    private static function address(string $address): bool
-    {
-        return NewsletterProfile::previewAddress($address)
-            && !preg_match('/\.(invalid|test|localhost|example|local)\z/i', $address);
     }
 
     /** Include both the original preview and the temporary test copy in the authorization. */
@@ -469,8 +475,8 @@ CSS;
         if ($settings['revision'] !== $fields['revision']
             || $issued > time() || $issued + self::LIFETIME <= time()) { return 'test_stale'; }
         if (!RestoreGuard::open($wpdb)) { return 'test_trial_blocked'; }
-        if (!NewsletterProfile::senderName($fields['sender']) || !self::address($fields['from'])
-            || !self::address($fields['mailbox'])) { return 'test_trial_address'; }
+        if (!NewsletterProfile::senderName($fields['sender']) || !NewsletterProfile::mailAddress($fields['from'])
+            || !NewsletterProfile::mailAddress($fields['mailbox'])) { return 'test_trial_address'; }
         $route = self::route($settings);
         if (!$route) { return 'test_trial_blocked'; }
         if ((($route['lockName'] ?? false) && $fields['sender'] !== $route['sender'])
@@ -495,7 +501,7 @@ CSS;
             if ($route['method'] === 'wordpress') {
                 $configured = WordPressTrialMailer::inspect($fields['sender'], $fields['from'], $problem);
                 if (!$configured) { return $problem; }
-                if (!self::address($configured['from'])) { return 'test_trial_address'; }
+                if (!NewsletterProfile::mailAddress($configured['from'])) { return 'test_trial_address'; }
                 $adjusted = $fields['sender'] !== $configured['sender'] || $fields['from'] !== $configured['from'];
                 $fields['sender'] = $configured['sender'];
                 $fields['from'] = $configured['from'];

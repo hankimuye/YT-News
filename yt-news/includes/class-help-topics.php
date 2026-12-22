@@ -83,7 +83,7 @@ final class HelpTopics
                 'steps' => [
                     __('Choose Rename under the draft title and then Save name. This changes the name you see in the list. The email subject stays the same.', 'yt-news'),
                     __('To change what readers see, save and close YOOtheme. In Drafts, open Preview email → Email settings.', 'yt-news'),
-                    __('Edit Subject and the sender details. Use test addresses ending in .invalid. You can also adjust the footer language, font, spacing and colors.', 'yt-news'),
+                    __('Edit the subject and sender name. Enter a sender address you may use, a reply address and a footer contact. Use real addresses for all three or end all three in .invalid for a test draft.', 'yt-news'),
                     __('Choose Save email settings. This creates a new revision. Saved mailings keep the subject and content they had when you selected recipients.', 'yt-news'),
                 ],
             ],
@@ -104,7 +104,7 @@ final class HelpTopics
                 'title' => __('Can I send my own draft to my inbox?', 'yt-news'),
                 'steps' => [
                     __('Save your changes in YOOtheme. In Newsletters → Drafts, choose Preview email for your newsletter and expand Send a test of this draft.', 'yt-news'),
-                    __('Check the saved subject and delivery method. Use an authorized sender and one inbox you control. The sender also receives replies and appears in the footer of this test only.', 'yt-news'),
+                    __('Use one inbox you control. Your mail plugin may set the sender. Real drafts keep the saved reply address and footer contact. With .invalid settings, the test sender handles both.', 'yt-news'),
                     __('Choose Review test email. Check the recipient, revision and sender. Switch between HTML and Plain text to check the layout and footer. Links are inactive here and images appear as descriptions.', 'yt-news'),
                     __('To open the reviewed copy in your mail app, choose Download test email (.eml). Keep the file private. You can cancel after downloading without sending anything.', 'yt-news'),
                     __('To send a real test, tick the approval box and choose Send one test email. Look for [YT News test] in your inbox or spam folder.', 'yt-news'),
@@ -199,12 +199,12 @@ final class HelpTopics
             'add-subscriber' => [
                 'group' => 'subscribers',
                 'page' => 'yt-news-subscribers',
-                'title' => __('How do I add a test subscriber to a list?', 'yt-news'),
+                'title' => __('How do I add a subscriber to a list?', 'yt-news'),
                 'steps' => [
                     __('Open Subscribers → All subscribers. If prompted, ask an administrator to choose Initialize subscriber storage.', 'yt-news'),
-                    __('Use a fictional address ending in .invalid, such as reader@example.invalid. Choose Add unverified subscriber.', 'yt-news'),
-                    __('Find the address with Filter, then choose Manage subscriber. Under Overview, select an active list and choose Add to list (pending consent).', 'yt-news'),
-                    __('The address stays pending until you test consent. One address uses one of the 5,000 subscriber slots, even on several lists.', 'yt-news'),
+                    __('Enter an address you may store. Choose Add unverified subscriber to open its record. Only addresses ending in .invalid can take part in rehearsals.', 'yt-news'),
+                    __('Under Overview, select an active list and choose Add to list (pending consent). To find the record again, filter by email, address type, status or list.', 'yt-news'),
+                    __('Real addresses stay unverified. Adding one sends no confirmation or newsletter. Each address counts once toward the 5,000 limit, even on several lists.', 'yt-news'),
                 ],
             ],
             'import-csv' => [
@@ -212,10 +212,10 @@ final class HelpTopics
                 'page' => 'yt-news-consent',
                 'title' => __('How do I import a CSV file?', 'yt-news'),
                 'steps' => [
-                    __('Create one column headed email. Put one fictional .invalid address per row. The file may contain up to 100 data rows and must fit within 64 KiB.', 'yt-news'),
+                    __('Create one column headed email. Use one address per row, up to 100 data rows and 64 KiB. Check the Real address and Test address labels in the preview.', 'yt-news'),
                     __('Under Subscribers → Consent & Import, select the list and choose Open list. Save a consent notice first if the list has none.', 'yt-news'),
                     __('Select your file and choose Preview CSV. Check the result for each row. You can still cancel without saving anything.', 'yt-news'),
-                    __('Within 30 minutes, choose Confirm import of new unverified subscribers. Existing addresses are skipped. New subscribers still need to confirm.', 'yt-news'),
+                    __('Within 30 minutes, choose Confirm import of new unverified subscribers. Existing addresses stay unchanged. Importing grants no consent and sends no email.', 'yt-news'),
                 ],
             ],
             'confirm-subscription' => [
@@ -255,20 +255,20 @@ final class HelpTopics
                 'title' => __('How do I export a subscriber’s data or correct an email address?', 'yt-news'),
                 'steps' => [
                     __('In Subscribers, choose Manage subscriber → Privacy → Open privacy requests. If prompted, ask an administrator to enable privacy requests. Corrections also require the privacy journal under Reports.', 'yt-news'),
-                    __('Choose Create data export request or, for an unverified address, Create correction request. In the request history, confirm the test identity and choose Verify test request.', 'yt-news'),
+                    __('Choose Create data export request or, for an unverified address, Create correction request. Verify the person’s identity independently before marking the request as verified.', 'yt-news'),
                     __('For an export, choose Download private JSON (once). Keep the file private. The download authorization works only once.', 'yt-news'),
-                    __('For a correction, enter the new .invalid address, confirm the change and choose Apply correction. The old address is blocked. The new record starts without lists or consent.', 'yt-news'),
+                    __('For a correction, use the same address type and choose Apply correction. The old address is blocked. The new record starts without lists or consent.', 'yt-news'),
                 ],
             ],
             'erase-subscriber' => [
                 'group' => 'subscribers',
                 'page' => 'yt-news-subscribers',
-                'title' => __('How do I permanently erase a blocked test subscriber?', 'yt-news'),
+                'title' => __('How do I permanently erase a blocked subscriber?', 'yt-news'),
                 'steps' => [
                     __('Open Manage subscriber → Privacy for the blocked address. Ask an administrator to check re-import protection, back up the private key separately and enable the privacy journal in Reports.', 'yt-news'),
-                    __('Choose Open privacy requests → Create erasure request. Confirm the test identity and choose Verify test request. If a retention hold pauses removal, leave the hold in place.', 'yt-news'),
+                    __('Choose Open privacy requests → Create erasure request. Verify the person’s identity independently before approving the request. Respect any retention hold.', 'yt-news'),
                     __('Erasure removes the address, list associations and test consent history. Saved test audiences containing this subscriber become unusable. A fingerprint prevents re-import, and minimal request history remains.', 'yt-news'),
-                    __('Only after checking these consequences, tick the permanent removal box and choose Permanently erase test data. This cannot be undone.', 'yt-news'),
+                    __('Check these consequences, tick the permanent removal box and confirm erasure. This cannot be undone.', 'yt-news'),
                 ],
             ],
             'prepare-campaign' => [
@@ -409,7 +409,7 @@ final class HelpTopics
                 'page' => 'yt-news-consent-test',
                 'title' => __('How do Consent Test and Local Consent differ?', 'yt-news'),
                 'steps' => [
-                    __('Consent Test is a separate practice exercise. Choose an unverified subscriber with a list and a consent notice. Under Overview, expand Development tools → Open consent test.', 'yt-news'),
+                    __('Consent Test is a separate practice exercise. Choose an unverified .invalid address with a list and a consent notice. Under Overview, expand Development tools → Open consent test.', 'yt-news'),
                     __('Tick the agreement box, choose Generate test confirmation token and copy the code. Paste it under the same list within 15 minutes and choose Simulate confirmation.', 'yt-news'),
                     __('To try the visitor’s confirmation and unsubscribe pages, open the subscriber’s Consent tab. This uses Local Consent. Both exercises use fictional records.', 'yt-news'),
                 ],

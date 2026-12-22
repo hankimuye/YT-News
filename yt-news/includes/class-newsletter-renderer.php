@@ -62,13 +62,23 @@ final class NewsletterRenderer
         ], [], $from, $trial)['artifact'];
     }
 
-    /** Use the approved envelope for this copy only. Never write a real address to the draft. */
+    /** Use the reviewed sender for this copy only. Leave the saved revision untouched. */
     public static function draftTrial(array $record, EmailArtifact $preview, string $sender, string $from): ?EmailArtifact
     {
         if ($record['id'] !== $preview->draft || $record['revision'] !== $preview->revision
             || !NewsletterProfile::senderName($sender) || !NewsletterProfile::previewAddress($from)) { return null; }
         $record['profile']['sender'] = $sender;
         return self::compose($record, $preview->images, $from, true)['artifact'];
+    }
+
+    /** A placeholder profile has no usable reply or contact address. A complete profile keeps both. */
+    private static function testProfile(array $profile, string $from): array
+    {
+        if (!NewsletterProfile::mailAddress($profile['from'])) {
+            $profile['reply'] = $profile['contact'] = $from;
+        }
+        $profile['from'] = $from;
+        return $profile;
     }
 
     private static function compose(array $record, array $images, ?string $temporaryAddress, bool $trial = false): array
@@ -84,9 +94,7 @@ final class NewsletterRenderer
         }
         $issue = NewsletterProfile::issue($p) ?: NewsletterLayout::issue($record['layout'] ?? null, $version);
         if ($issue !== '') { return self::failed($issue); }
-        if ($temporaryAddress !== null) {
-            $p['from'] = $p['reply'] = $p['contact'] = $temporaryAddress;
-        }
+        if ($temporaryAddress !== null) { $p = self::testProfile($p, $temporaryAddress); }
         // Validate the entire saved subject before adding the mandatory test prefix.
         if ($trial) { $p['subject'] = '[YT News test] ' . $p['subject']; }
         $sections = [];
@@ -136,10 +144,9 @@ final class NewsletterRenderer
     {
         if (!NewsletterProfile::senderName($sender) || !NewsletterProfile::previewAddress($from)
             || NewsletterProfile::issue($saved->profile) !== '') { return null; }
-        $profile = $saved->profile;
+        $profile = self::testProfile($saved->profile, $from);
         $profile['subject'] = '[YT News test] ' . $profile['subject'];
         $profile['sender'] = $sender;
-        $profile['from'] = $profile['reply'] = $profile['contact'] = $from;
         $footer = self::footer($profile['lang']);
         $testFooter = self::footer($profile['lang'], true);
         $html = EmailHtml::campaignTrial($saved, $footer, $profile, $testFooter);

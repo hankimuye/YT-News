@@ -67,7 +67,18 @@ final class DiagnosticsAdmin
         $add('erased_addresses',__('Removed subscriber records contain no email address','yt-news'),$safe?$this->check('SELECT 1 FROM `'.$people.'` WHERE status=%s AND email<>%s LIMIT 1',['erased','']):'not_checked');
         $add('erased_memberships',__('Removed subscribers have no list associations','yt-news'),$safe?$this->check('SELECT 1 FROM `'.$members.'` m JOIN `'.$people.'` p ON p.id=m.subscriber_id WHERE p.status=%s LIMIT 1',['erased']):'not_checked');
         $add('subscriber_states',__('Subscriber status values are recognized','yt-news'),$safe?$this->check('SELECT 1 FROM `'.$people.'` WHERE status NOT IN (%s,%s,%s,%s) LIMIT 1',['unverified','review','suppressed','erased']):'not_checked');
-        $add('test_addresses_only',__('Stored addresses end in .invalid (test data)','yt-news'),$safe?$this->check('SELECT 1 FROM `'.$people.'` WHERE status<>%s AND LOWER(email) NOT LIKE %s LIMIT 1',['erased','%.invalid']):'not_checked');
+        $isolation=$safe?'ready':'not_checked';
+        foreach(['consent_test'=>'consent_test','local_consent'=>'local_consent','legacy_evidence'=>'legacy_fixture'] as $check=>$suffix){
+            if(!$safe){break;}
+            if($checks[$check]==='not_initialized'){continue;}
+            $table=$this->db->prefix.'yt_news_'.$suffix;
+            $result=$checks[$check]==='ready'&&$this->valid_names([$table])
+                ?$this->check('SELECT 1 FROM `'.$people.'` p JOIN `'.$table.'` t ON t.subscriber_id=p.id WHERE p.status<>%s AND LOWER(p.email) NOT LIKE %s LIMIT 1',['erased','%.invalid'])
+                :'not_checked';
+            if($result==='attention'){$isolation='attention';break;}
+            if($result!=='ready'){$isolation='not_checked';}
+        }
+        $add('test_consent_isolated',__('Real addresses have no test consent records','yt-news'),$isolation);
         $add('purpose_links',__('Current consent notice versions exist','yt-news'),$safe&&$p['ready']?$this->check('SELECT 1 FROM `'.$lists.'` l LEFT JOIN `'.$notices.'` n ON n.list_id=l.id AND n.version=l.purpose_version WHERE l.purpose_version>0 AND n.list_id IS NULL LIMIT 1'):'not_checked');
         return ['checks'=>$checks,'labels'=>$labels];
     }
@@ -115,7 +126,7 @@ final class DiagnosticsAdmin
         $labels=['ready'=>__('OK','yt-news'),'not_initialized'=>__('Not initialized','yt-news'),'attention'=>__('Needs attention','yt-news'),'not_checked'=>__('Not checked','yt-news')];
         $colors=['ready'=>'#008a20','not_initialized'=>'#646970','attention'=>'#b32d2e','not_checked'=>'#996800'];
         echo '<div class="wrap"><h1>'.esc_html__('Diagnostics','yt-news').'</h1><p>'.esc_html__('Read-only checks of this installation. No data is changed and no email is sent.','yt-news').'</p>';
-        $json=wp_json_encode(['format'=>'yt-news-diagnostics-v1','build'=>'0.1.0-alpha.90','recorded_utc'=>gmdate('Y-m-d H:i:s'),'checks'=>$checks],JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES);
+        $json=wp_json_encode(['format'=>'yt-news-diagnostics-v1','build'=>'0.1.0-alpha.91','recorded_utc'=>gmdate('Y-m-d H:i:s'),'checks'=>$checks],JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES);
         if(is_string($json)){
             echo '<section style="max-width:1000px;margin:16px 0"><button hidden class="button button-primary" type="button" id="yt-news-copy">'.esc_html__('Copy diagnostic report','yt-news').'</button> ';
             echo '<span id="yt-news-copied" role="status" aria-live="polite" data-ok="'.esc_attr__('Report copied. You can paste it into the chat.','yt-news').'" data-manual="'.esc_attr__('Select and copy the report below.','yt-news').'"></span>';
@@ -149,8 +160,8 @@ HTML;
         if($checks['privacy_audit']==='not_initialized'&&Access::can(Access::ACTIVITY)){
             echo '<p>'.esc_html__('Privacy journal is not enabled. Open Reports and select Enable privacy journal.','yt-news').' <a href="'.esc_url(admin_url('admin.php?page=yt-news-activity')).'">'.esc_html__('Open Reports','yt-news').'</a></p>';
         }
-        if($checks['test_addresses_only']==='attention'){
-            echo '<p>'.esc_html__('At least one stored address does not end in .invalid. Keep existing records untouched and use only synthetic addresses for further testing.','yt-news').'</p>';
+        if($checks['test_consent_isolated']==='attention'){
+            echo '<p>'.esc_html__('A real address has test consent history. Keep delivery disabled and review your subscriber records.','yt-news').'</p>';
         }
         echo '<p><a class="button" href="'.esc_url(admin_url('admin.php?page=yt-news-diagnostics')).'">'.esc_html__('Refresh checks','yt-news').'</a></p></div>';
         if(Access::can(Access::PRIVACY)){

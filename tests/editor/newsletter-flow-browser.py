@@ -82,7 +82,7 @@ def exercise(browser, site, draft, list_id, mobile):
 
         def verify(stage, step=None):
             expect(history).to_be_visible()
-            expect(page.locator('.ytn-brand small')).to_have_text('Alfa 90' if mobile else 'Alpha 90')
+            expect(page.locator('.ytn-brand small')).to_have_text('Alfa 91' if mobile else 'Alpha 91')
             expect(wrap).to_be_visible()
             wording = page.locator('.ytn-header').inner_text() + wrap.inner_text()
             check(fits(history) and 'campaign' not in wording.lower() and 'campagne' not in wording.lower(),

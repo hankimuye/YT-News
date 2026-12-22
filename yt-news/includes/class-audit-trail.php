@@ -3,11 +3,11 @@ namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
 
-/** Restricted local test-operation journal. Never stores contact or evidence payloads. */
+/** Restricted local privacy journal. Never stores contact or evidence payloads. */
 final class AuditTrail
 {
     const STATE='yt_news_privacy_audit_schema';
-    const ACTIONS=['test_erasure','test_correction','unused_cleanup','retention_policy_changed'];
+    const ACTIONS=['test_erasure','test_correction','subscriber_erasure','subscriber_correction','unused_cleanup','retention_policy_changed'];
     const LIMIT=10000;
     const HOLD_LIMIT=12000;
     const HOLD_ACTIONS=['site_hold_enabled','site_hold_released','subject_hold_enabled','subject_hold_released'];
@@ -117,7 +117,10 @@ final class AuditTrail
     }
     /** Fixed action whitelist; never prune unknown records or non-journal stores. */
     private static function eligible($db,string $cutoff): string {
-        return $db->prepare('recorded_at BETWEEN %s AND %s AND actor_id>0 AND ((action IN (%s,%s,%s,%s,%s,%s,%s,%s,%s) AND record_count=1) OR (action=%s AND record_count BETWEEN 1 AND 25) OR (action=%s AND record_count BETWEEN 1 AND %d) OR (action=%s AND record_count BETWEEN 1 AND %d))','1970-01-01 00:00:00',$cutoff,'test_erasure','test_correction','site_hold_enabled','site_hold_released','subject_hold_enabled','subject_hold_released','retention_policy_changed','marker_review','marker_protected','unused_cleanup',self::RETENTION_ACTION,self::CLEANUP_LIMIT,'fixture_reset',8*Recovery::ROW_LIMIT);
+        $single=['test_erasure','test_correction','subscriber_erasure','subscriber_correction',...self::HOLD_ACTIONS,'retention_policy_changed','marker_review','marker_protected'];
+        $slots=implode(',',array_fill(0,count($single),'%s'));
+        return $db->prepare('recorded_at BETWEEN %s AND %s AND actor_id>0 AND ((action IN ('.$slots.') AND record_count=1) OR (action=%s AND record_count BETWEEN 1 AND 25) OR (action=%s AND record_count BETWEEN 1 AND %d) OR (action=%s AND record_count BETWEEN 1 AND %d))',
+            ['1970-01-01 00:00:00',$cutoff,...$single,'unused_cleanup',self::RETENTION_ACTION,self::CLEANUP_LIMIT,'fixture_reset',8*Recovery::ROW_LIMIT]);
     }
     /** Administrator-only counts. No actor, event or subscriber identifiers leave the service. */
     public static function retention_summary($db) {

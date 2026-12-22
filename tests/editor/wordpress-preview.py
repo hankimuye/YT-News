@@ -131,9 +131,14 @@ def exercise(site):
           and state(site) == saved, 'Ordinary addresses remain unavailable to local mail adapters')
     check(run(site, r"""
         $sample=\YTNews\NewsletterRenderer::sample('Name','somebody@example.org');
-        echo json_encode($sample && \YTNews\NewsletterProfile::issue($sample->profile)!==''
-            && !\YTNews\TestMessage::valid($sample,'reader@example.invalid',wp_generate_uuid4(),time()));
-    """), 'A preview with an ordinary sender cannot serve as a saved profile or a mailer sample')
+        echo json_encode($sample && \YTNews\NewsletterProfile::issue($sample->profile)===''
+            && $sample->profile['from']==='somebody@example.org'
+            && $sample->profile['reply']===$sample->profile['from']
+            && $sample->profile['contact']===$sample->profile['from']
+            && \YTNews\TestMessage::valid($sample,'reader@example.invalid',wp_generate_uuid4(),time())
+            && !\YTNews\TestMessage::valid($sample,'reader@example.org',wp_generate_uuid4(),time())
+            && \YTNews\TestMessage::build($sample,'reader@example.org',wp_generate_uuid4(),time())==='');
+    """), 'An ordinary sender is valid while local rehearsal envelopes remain restricted to test recipients')
     for _ in range(4):
         assert param(site.request('post', post=forms(site)[LOCAL]).location, 'delivery_result') == 'test_wordpress'
     fresh = forms(site)[FORM] | IDENTITY
@@ -158,7 +163,7 @@ def upgrade(site, candidate):
     prior = state(site)
     assert len(prior[1]) == 1 and len(prior[1][0]) == 4
     replace_existing(site, candidate)
-    check(site.request('admin', after=VERSION).body == '0.1.0-alpha.90' and state(site) == prior,
+    check(site.request('admin', after=VERSION).body == '0.1.0-alpha.91' and state(site) == prior,
           'Upgrade preserves the existing Settings result')
     reject(site, 'Older local nonce used for a preview', old | IDENTITY | {'action': ACTION}, 403)
     check(site.request('post', post=forms(site)[FORM] | IDENTITY).status == 200

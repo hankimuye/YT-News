@@ -1,8 +1,8 @@
 # YT News
 
-YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and mailing rehearsals.
+YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and rehearse a mailing.
 
-**0.1.0-alpha.90** adds [a private download of the reviewed test email](docs/M04-alpha.90-reviewed-download.md). Check a draft, saved mailing or the sample in your mail app using the sender shown on the review page. The [Help tab](docs/M04-alpha.81-help.md) explains the steps in English and Dutch.
+**0.1.0-alpha.91** adds [saved sender details and real subscriber records](docs/M04-alpha.91-sender-subscribers.md). An administrator can still send an explicitly approved one-time test. Subscriber delivery and automatic confirmation emails remain disabled. The [Help tab](docs/M04-alpha.81-help.md) explains the steps in English and Dutch.
 
 | Tab | What you can do |
 | --- | --- |
@@ -16,6 +16,14 @@ YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This developmen
 | Help | Find a question, expand the answer and follow the steps. |
 
 On a new installation open **Tools → Maintenance → Installation details**. On an existing site replace the plugin in place. No database update is needed.
+
+## Prepare addresses without sending
+
+1. Open **Newsletters → Drafts → Preview email → Email settings**. Save a sender name, sender email, reply address and footer contact. Use three real addresses you control, or use the same one in every field. For a fictional sender, leave all three addresses ending in `.invalid`. The [downloadable test](docs/M04-alpha.90-reviewed-download.md) shows the effective sender and preserves real reply and contact details.
+2. Open **Subscribers → All subscribers**. Add an address you have permission to store. The subscriber opens at **Overview**. Pick a list and choose **Add to list (pending consent)**. Use **Address type** to find real or test addresses.
+3. For a CSV, use **Subscribers → Consent & Import**. Check the list, notice, addresses and labels before confirming. Importing creates only new unverified records. The **Privacy** tab provides verified requests for export, correction and erasure.
+
+Use your own inboxes for this alpha. Only `.invalid` addresses qualify for consent simulations and rehearsals. A saved real address cannot receive a newsletter or a confirmation in this build.
 
 ## From a draft to a rehearsal
 
@@ -40,7 +48,7 @@ Open [**YT News → Reports → Rehearsal results**](docs/M04-alpha.86-rehearsal
 
 ## Download the reviewed test without sending
 
-On **Review test email**, choose **Download test email (.eml)** below the [HTML and plain text preview](docs/M04-alpha.89-test-review.md). Both formats and the sender selected by your mail setup are included. Keep the file private because it contains both addresses. Your mail app may load images. Article links work and unsubscribe links stay inactive.
+On **Review test email**, choose **Download test email (.eml)** below the [HTML and plain text preview](docs/M04-alpha.89-test-review.md). Both formats and the sender selected by your mail setup are included. Keep the file private because it contains email addresses. Your mail app may load images. Article links work and unsubscribe links stay inactive.
 
 Leave the approval box unchecked and choose **Cancel** to return without sending. The first download uses one shared test slot. Repeating it on that review uses no extra slot. Sending needs its own approval and another slot.
 
@@ -50,7 +58,7 @@ Open **Newsletters → Saved mailings → Open mailing → Send a test of this m
 
 ## Preview a newsletter or check delivery
 
-Save your changes in YOOtheme. Open **Newsletters → Drafts → Preview email → Send a test of this draft**. Enter one address you control, choose **Review test email** and check the revision, subject, sender and method. Switch between **HTML** and **Plain text** to check the message. The review replaces images with descriptions and disables links. **Cancel** returns to the draft without sending. To send a test, select the approval box and choose **Send one test email**. The temporary sender also handles replies and appears in the footer. The saved draft stays unchanged.
+Save your changes in YOOtheme. Open **Newsletters → Drafts → Preview email → Send a test of this draft**. Enter one address you control, choose **Review test email** and check the revision, subject, sender and method. Switch between **HTML** and **Plain text** to check the message. The review replaces images with descriptions and disables links. **Cancel** returns to the draft without sending. To send a test, select the approval box and choose **Send one test email**. If the draft uses .invalid addresses, the temporary sender also handles replies and appears in the footer. A real sender profile keeps its own reply address and footer contact even if the mail plugin changes the sender. The saved draft stays unchanged.
 
 For an offline check, **Test in a mail app (.eml)** downloads HTML and plain text in one private file. Subscriber delivery and subscription confirmations remain offline. Use fictional subscribers and addresses ending in `.invalid` for local tests.
 

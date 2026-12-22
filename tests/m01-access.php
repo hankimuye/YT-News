@@ -93,7 +93,7 @@ $erase=['op'=>'apply_erase','subscriber'=>$id,'request'=>$request,'ack'=>'yes'];
 $targets=[
     'initialize'=>['initialize',[]],'create_list'=>['create_list',[]],
     'edit_list'=>['edit_list_7',['list_id'=>'7']],'archive_list'=>['archive_list_7',['list_id'=>'7']],
-    'sub_init'=>['sub_init',[]],'sub_create'=>['sub_create',[]],
+    'sub_init'=>['sub_init',[]],'sub_create'=>['sub_create_v2',[]],
     'sub_membership'=>["member_{$id}_remove_7",$member],
     'sub_suppress'=>["suppress_$id",$subject],'sub_export'=>["export_$id",$subject],
     'marker_init'=>["marker_init_$id",$subject],'test_init'=>['test_init',[]],

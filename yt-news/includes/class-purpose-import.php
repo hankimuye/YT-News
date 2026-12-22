@@ -130,7 +130,6 @@ final class PurposeImport
                 $raw=count($row)===1&&is_string($row[0])?$row[0]:'';
                 $email=($raw!==''&&!preg_match('/^[=+\-@]/',ltrim($raw)))?Subscribers::canonical($raw):false;
                 if($email===false){$rows[]=['row'=>$n+1,'state'=>'invalid','email'=>''];continue;}
-                if(!str_ends_with(strtolower($email),'.invalid')){$rows[]=['row'=>$n+1,'state'=>'test_only','email'=>''];continue;}
                 $key=strtolower($email);
                 if(isset($seen[$key])){
                     if($seen[$key]!==$email){foreach($rows as &$prior){if($prior['email']!==''&&strtolower($prior['email'])===$key&&$prior['state']==='new'){$prior['state']='ambiguous';}}unset($prior);$rows[]=['row'=>$n+1,'state'=>'ambiguous','email'=>''];}
@@ -142,7 +141,7 @@ final class PurposeImport
             foreach($rows as &$row){if($row['state']!=='new'){$row['email']='';}}unset($row);
             $error=$this->capacity($rows,false);
             if($error!==null){return $error;}
-            $payload=['uid'=>get_current_user_id(),'site'=>(int)get_current_blog_id(),'expires'=>time()+1800,'list'=>$id,'version'=>$version,'rows'=>$rows];
+            $payload=['format'=>2,'uid'=>get_current_user_id(),'site'=>(int)get_current_blog_id(),'expires'=>time()+1800,'list'=>$id,'version'=>$version,'rows'=>$rows];
             $json=wp_json_encode($payload);if(!is_string($json)){return $this->error('import_file');}
             $encoded=base64_encode($json);return ['rows'=>$rows,'payload'=>$encoded,'sig'=>hash_hmac('sha256',$encoded,wp_salt('nonce'))];
         }finally{if(is_resource($f)){fclose($f);}$this->db->suppress_errors($p);}
@@ -150,7 +149,7 @@ final class PurposeImport
     public function commit(string $encoded,string $sig){
         if(!$this->allowed()||strlen($encoded)>100000||!preg_match('/^[a-f0-9]{64}$/D',$sig)||!hash_equals(hash_hmac('sha256',$encoded,wp_salt('nonce')),$sig)){return $this->error('import_preview');}
         $json=base64_decode($encoded,true);$x=is_string($json)?json_decode($json,true,16):null;
-        if(!is_array($x)||($x['uid']??null)!==get_current_user_id()||($x['site']??null)!==(int)get_current_blog_id()||!is_int($x['expires']??null)||$x['expires']<=time()||!is_int($x['list']??null)||!is_int($x['version']??null)||!is_array($x['rows']??null)||count($x['rows'])>self::MAX_ROWS){return $this->error('import_preview');}
+        if(!is_array($x)||($x['format']??null)!==2||($x['uid']??null)!==get_current_user_id()||($x['site']??null)!==(int)get_current_blog_id()||!is_int($x['expires']??null)||$x['expires']<=time()||!is_int($x['list']??null)||!is_int($x['version']??null)||!is_array($x['rows']??null)||count($x['rows'])>self::MAX_ROWS){return $this->error('import_preview');}
         $p=$this->db->suppress_errors(true);$out=[];$stop=false;$markers=new SuppressionKeys($this->db);
         try{
             if(!$this->scope($x['list'],$x['version'])){return $this->error('list_unavailable');}
@@ -163,7 +162,7 @@ final class PurposeImport
                 if($state==='new'&&$stop){$state='not_processed';}
                 if($state==='new'){
                     $email=Subscribers::canonical($r['email']);
-                    $state=$email!==false&&$email===$r['email']&&str_ends_with(strtolower($email),'.invalid')
+                    $state=$email!==false&&$email===$r['email']
                         ?$this->import_row($markers,$email,$x['list'],$x['version'],$x['expires']):'invalid';
                     if(in_array($state,['failed','uncertain','blocked'],true)){$stop=true;}
                 }

@@ -213,10 +213,13 @@ final class CampaignAudience
                     return $this->error('audience_storage');
                 }
                 $after=[$id,$list];
+                // Real addresses must not enter rehearsal counts, proofs or saved selections.
+                if(is_string($m['email']) && !Subscribers::isTestAddress($m['email'])
+                    && Subscribers::canonical($m['email'])===$m['email']){continue;}
                 $checked=$this->association($m,$versions,$keys,$status,$matches,$campaignKey,$readEvidence);
                 if($checked===null){return $this->error('audience_storage');}
                 [$entry,$evidence]=$checked;
-                // Every association affects freshness, including excluded ones.
+                // Every test association affects freshness, including excluded ones.
                 $raw=CampaignAudiencePlan::encode([$m,$evidence]);if($raw===null){return $this->error('audience_storage');}
                 hash_update($fence,strlen($raw).':'.$raw);
                 if(!$entry['eligible']){$excluded++;continue;}

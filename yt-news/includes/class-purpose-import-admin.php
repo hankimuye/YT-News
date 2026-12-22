@@ -59,18 +59,25 @@ final class PurposeImportAdmin {
         printf('<input type="hidden" name="%s" value="%s">',esc_attr($name),esc_attr($value));
     }
     private function rows(array $rows): void {
-        $labels=['new'=>__('Ready to import','yt-news'),'imported'=>__('Imported — unverified','yt-news'),'existing'=>__('Already exists — unchanged','yt-news'),'duplicate'=>__('Duplicate in file','yt-news'),'invalid'=>__('Invalid address or row','yt-news'),'test_only'=>__('Skipped — staging accepts .invalid addresses only','yt-news'),'ambiguous'=>__('Case conflict — skipped','yt-news'),'suppressed'=>__('Globally suppressed — unchanged','yt-news'),'blocked'=>__('Blocked — unchanged','yt-news'),'failed'=>__('Write/read failed','yt-news'),'uncertain'=>__('Outcome uncertain — inspect records','yt-news'),'not_processed'=>__('Not processed after a blocked or uncertain write','yt-news')];
+        $labels=['new'=>__('Ready to import','yt-news'),'imported'=>__('Imported — unverified','yt-news'),'existing'=>__('Already exists — unchanged','yt-news'),'duplicate'=>__('Duplicate in file','yt-news'),'invalid'=>__('Invalid address or row','yt-news'),'ambiguous'=>__('Case conflict — skipped','yt-news'),'suppressed'=>__('Globally suppressed — unchanged','yt-news'),'blocked'=>__('Blocked — unchanged','yt-news'),'failed'=>__('Write/read failed','yt-news'),'uncertain'=>__('Outcome uncertain — inspect records','yt-news'),'not_processed'=>__('Not processed after a blocked or uncertain write','yt-news')];
         $counts=array_count_values(array_column($rows,'state'));
         echo '<ul>';
         foreach($counts as $state=>$count){printf('<li>%s: %d</li>',esc_html($labels[$state]??$state),$count);}
         echo '</ul><table class="widefat striped"><thead><tr><th>'.esc_html__('CSV row','yt-news').'</th><th>'.esc_html__('Outcome','yt-news').'</th><th>'.esc_html__('New address','yt-news').'</th></tr></thead><tbody>';
-        foreach($rows as $r){printf('<tr><td>%d</td><td>%s</td><td>%s</td></tr>',(int)$r['row'],esc_html($labels[$r['state']]??$r['state']),esc_html($r['state']==='new'?($r['email']??''):''));}
+        foreach($rows as $r){
+            $email=$r['state']==='new'?$r['email']:'';
+            echo '<tr><td>'.(int)$r['row'].'</td><td>'.esc_html($labels[$r['state']]??$r['state']).'</td><td>';
+            if($email!==''){
+                echo esc_html($email).'<br><span class="description">'.esc_html(SubscriberAdmin::addressLabel($email)).'</span>';
+            }
+            echo '</td></tr>';
+        }
         echo '</tbody></table>';
     }
     public function page(): void {
         if(!current_user_can(Foundation::CAP)){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
         $id=$this->integer($this->field('list_id',$_GET));
-        echo '<div class="wrap"><h1>'.esc_html__('Consent & Import','yt-news').'</h1><p>'.esc_html__('Staging only. Use synthetic addresses. A notice or import does not grant consent. No email will be sent.','yt-news').'</p>';
+        echo '<div class="wrap"><h1>'.esc_html__('Consent & Import','yt-news').'</h1><p>'.esc_html__('Only import addresses you have permission to store. New addresses remain unverified. Importing sends no email.','yt-news').'</p>';
         $this->message(sanitize_key($this->field('yt_news_result',$_GET)));
         $ready=$this->service->readiness();
         if(!$ready['ready']){
@@ -88,7 +95,7 @@ final class PurposeImportAdmin {
                 if(is_wp_error($r)){$this->message($r->get_error_code());}
                 else{
                     printf('<h2>%s #%d / v%d</h2>',esc_html__('Import preview — list','yt-news'),$target,$version);
-                    echo '<p>'.esc_html__('Nothing has been written. Only new rows can be imported. Preview expires in 30 minutes.','yt-news').'</p>';$this->rows($r['rows']);
+                    echo '<p>'.esc_html__('Check the list and address types before importing. Only new rows will be saved. This preview expires in 30 minutes.','yt-news').'</p>';$this->rows($r['rows']);
                     if(in_array('new',array_column($r['rows'],'state'),true)){
                         echo '<form method="post" action="'.esc_url($this->url($target)).'">';wp_nonce_field('yt_news_import_commit');$this->hidden('yt_news_operation','commit');$this->hidden('payload',$r['payload']);$this->hidden('signature',$r['sig']);submit_button(__('Confirm import of new unverified subscribers','yt-news'));echo '</form>';
                     }
@@ -97,7 +104,7 @@ final class PurposeImportAdmin {
             }elseif($op==='commit'){
                 $this->post(Foundation::CAP,'yt_news_import_commit');$r=$this->service->commit($this->field('payload',$_POST),$this->field('signature',$_POST));
                 if(is_wp_error($r)){$this->message($r->get_error_code());}
-                else{echo '<h2>'.esc_html__('Import results','yt-news').'</h2>';$this->rows($r);echo '<p>'.esc_html__('Imported records are unverified and pending. No existing records were changed; no consent or email was created.','yt-news').'</p><p><a href="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'">'.esc_html__('View subscribers','yt-news').'</a></p></div>';return;}
+                else{echo '<h2>'.esc_html__('Import results','yt-news').'</h2>';$this->rows($r);echo '<p>'.esc_html__('New records are pending. Existing records stayed unchanged. No consent was granted and no email was sent.','yt-news').'</p><p><a href="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'">'.esc_html__('View subscribers','yt-news').'</a></p></div>';return;}
             }else{wp_die(esc_html__('Invalid operation.','yt-news'),'', ['response'=>400]);}
         }
         $lists=$this->service->choices();
@@ -133,7 +140,7 @@ final class PurposeImportAdmin {
         echo '<hr><h2>'.esc_html__('Import subscribers from CSV','yt-news').'</h2>';
         if(!SubscriberAdmin::capacity($this->service->subscriber_count())){echo '</div>';return;}
         if($version<1||$list['notice']===null){echo '<p>'.esc_html__('Save a notice before importing to this list.','yt-news').'</p></div>';return;}
-        echo '<p>'.esc_html__('One column named email; up to 100 data rows and 64 KiB. Only new unverified records are created; existing addresses are skipped.','yt-news').'</p>';
+        echo '<p>'.esc_html__('Use one column named email, up to 100 addresses and 64 KiB. Existing addresses are skipped. Only .invalid addresses can join rehearsals.','yt-news').'</p>';
         echo '<form method="post" enctype="multipart/form-data" action="'.esc_url($this->url($id)).'">';wp_nonce_field('yt_news_import_preview');$this->hidden('yt_news_operation','preview');$this->hidden('list_id',(string)$id);$this->hidden('version',(string)$version);
         echo '<label for="yt-csv">'.esc_html__('CSV file','yt-news').'</label> <input type="file" id="yt-csv" name="yt_news_csv" accept=".csv,text/csv" required>';
         submit_button(__('Preview CSV','yt-news'));echo '</form></div>';

@@ -91,7 +91,7 @@ final class SmtpMail
         $sender->CharSet = PHPMailer::CHARSET_UTF8;
         $sender->Encoding = PHPMailer::ENCODING_BASE64;
         $sender->setFrom($p['from'], $p['sender']);
-        $sender->addReplyTo($p['from']);
+        $sender->addReplyTo($p['reply']);
         $sender->addAddress($trial->to);
         $sender->Subject = $p['subject'];
         $sender->MessageID = '<' . $trial->request . '@' . $domain . '>';

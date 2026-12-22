@@ -92,7 +92,7 @@ final class TestMessage
         return $sample ? self::encode($sample, $to, $id, $issued) : '';
     }
 
-    /** Only the reviewed, server-rendered copy can include a real sender and recipient here. */
+    /** Only the reviewed, server-rendered copy can include the real test recipient here. */
     public static function reviewed(WordPressTrial $trial, string $request, int $issued): string
     {
         if (!self::validRequest($request, $issued) || !NewsletterProfile::previewAddress($trial->to)) { return ''; }

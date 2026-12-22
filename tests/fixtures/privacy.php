@@ -59,7 +59,7 @@ $wpdb->update($pre.'yt_news_privacy_requests',['expires_at'=>'2020-01-01 00:00:0
 t('A24 S21 expired proof denied and cleanup idempotent',err($privacy->action('verify',$corrected['id'],$rid,true))==='request_unavailable'&&$privacy->close_expired()===1&&$privacy->close_expired()===0);
 $diag=new DiagnosticsAdmin($wpdb,$foundation,$sub,$purpose);
 $stats=(new ReflectionMethod($diag,'report'))->invoke($diag)['checks'];
-t('P15 diagnostics show no stored mailboxes or tokens',!str_contains(json_encode($stats),'@')&&$stats['dispatch_inhibited']==='ready'&&$stats['erased_memberships']==='ready'&&$stats['test_addresses_only']==='ready');
+t('P15 diagnostics show no stored mailboxes or tokens',!str_contains(json_encode($stats),'@')&&$stats['dispatch_inhibited']==='ready'&&$stats['erased_memberships']==='ready'&&$stats['test_consent_isolated']==='ready');
 $journal=$wpdb->get_results("SELECT * FROM `{$pre}yt_news_privacy_audit`",ARRAY_A);
 t('S20 redacted privacy journal',count($journal)>=7&&!str_contains(json_encode($journal),'@')&&!str_contains(json_encode($journal),$who)&&!str_contains(json_encode($journal),'digest'));
 $before=$recovery->checkpoint();

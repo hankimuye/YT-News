@@ -1,13 +1,38 @@
 === YT News ===
-Version: 0.1.0-alpha.90
+Version: 0.1.0-alpha.91
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Download the reviewed test email
+M04 · Save sender and subscriber addresses
 For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
-Use fictional subscribers. Subscriber delivery and confirmation emails
-remain disabled. An approved one-time test can send one real message.
+Subscriber delivery and confirmation emails remain disabled. An approved
+one-time test can send one real message.
+
+== Save a sender and prepare a list ==
+Open Newsletters > Drafts > Preview email > Email settings. Save a sender
+name and three addresses you control for sending, replies and the footer.
+You can use the same address in all three fields. For practice, keep all
+three addresses ending in .invalid. A mail plugin can override the sender.
+Review the actual addresses before approving a test.
+
+Open Subscribers > All subscribers. Enter one address you have permission
+to store, then choose Add unverified subscriber. Select a list on the
+new profile to add a pending association. The directory lets you filter
+real and test addresses separately. Keep using .invalid for rehearsals.
+
+Subscribers > Consent & Import accepts a CSV with one email column,
+up to 100 data rows and 64 KiB. Check the address types before confirming.
+Existing records stay unchanged. All new records are unverified. Adding,
+importing and assigning addresses never grants consent or sends email.
+The 5,000 subscriber limit covers both types.
+
+Use Privacy on a subscriber profile to manage a verified request. Verify
+identity separately. Erasure needs a block and the protected key stored
+outside the web root. Keep a separate backup of the key. A fingerprint
+prevents adding the erased address again. A correction keeps the original
+address blocked and creates an unverified record of the same type.
+Use only accounts you control while testing. Do not load a production list.
 
 == Using the tabs ==
 Open YT News once in the WordPress sidebar. The available tabs depend
@@ -48,9 +73,9 @@ and replaces images with descriptions. Changing views uses no test slots.
 Confirm before shows the time limit in the site time zone with its UTC
 offset. Opening the review leaves the original 15-minute limit in place.
 
-The subject starts with [YT News test]. This copy uses the reviewed
-sender as both the reply address and footer contact. The saved draft
-keeps its original settings. Article links work, remote images can load
+The subject starts with [YT News test]. The saved reply address and
+footer contact stay in place. A sample or .invalid draft uses the
+reviewed sender for both. Article links work, remote images can load
 and unsubscribe links are inactive. A mail logging plugin may save a copy.
 After an edit or a changed image, reopen the preview for a fresh review.
 
@@ -66,8 +91,8 @@ the original screen without sending anything.
 
 The first download uses one shared test slot. Downloading the same file
 from the same review again uses no extra slot. Sending a test separately
-uses another slot. To use fictional addresses instead, use Test in a mail
-app (.eml) on the draft preview.
+uses another slot. For a fictional recipient, use Test in a mail app (.eml)
+on the draft preview. The file still includes the saved sender details.
 
 == Check your email setup ==
 Open Settings > Email delivery. Saved default shows the method used for
@@ -197,8 +222,8 @@ is needed. No audience, schedule or queued work is changed.
 Enter one mailbox you control and choose Review test email. Check
 the mailing reference, sender, recipient and saved message. Cancel
 returns to the mailing. To proceed, tick the approval box and choose
-Send one test email. Look for [YT News test] in the subject. Replies
-and the footer use the approved sender address for this copy only.
+Send one test email. Look for [YT News test] in the subject. Check
+the reply address and footer contact on the review page.
 Unsubscribe links stay inactive. The test stops if a saved image
 changes or disappears. Restore the image or prepare a new mailing.
 
@@ -490,9 +515,9 @@ screen. Plain text keeps the reading order, link targets and image descriptions.
 Save in YOOtheme before opening the preview. The preview link inside the editor
 always opens the last saved version.
 
-Email settings lets you change the subject, test sender, reply address,
+Email settings lets you change the subject, sender, reply address,
 contact, footer language, reading direction, font, width, spacing and color.
-Use .invalid addresses. The footer is available in English and Dutch. Your
+The footer is available in English and Dutch. Your
 own text stays as written. Earlier drafts start with an English footer.
 Close the builder before saving settings. Saving makes a new revision.
 

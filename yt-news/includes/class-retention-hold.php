@@ -101,11 +101,11 @@ final class RetentionHold
             $old=self::subjects($db);
             if($old['state']!=='ready'){return new \WP_Error('hold_storage');}
             if(!hash_equals($old['revision'],$revision)||in_array($id,$old['ids'],true)===$enable){return new \WP_Error('hold_changed');}
-            // Check the existing synthetic record under the same lock as deletion.
+            // Check the existing record under the same lock as deletion.
             $table=$db->prefix.'yt_news_subscribers';
             if(!preg_match('/^[A-Za-z0-9_]{1,64}$/D',$table)){return new \WP_Error('hold_storage');}
             $row=$db->get_row($db->prepare('SELECT email,status,canonical_key FROM `'.$table.'` WHERE id=%s',$id),ARRAY_A);
-            if(!is_array($row)||$db->last_error!==''||!in_array($row['status'],['unverified','review','suppressed'],true)||!str_ends_with(strtolower($row['email']),'.invalid')||Subscribers::canonical($row['email'])!==$row['email']||!hash_equals(hash('sha256',$row['email']),$row['canonical_key'])){return new \WP_Error('request_subject');}
+            if(!is_array($row)||$db->last_error!==''||!in_array($row['status'],['unverified','review','suppressed'],true)||Subscribers::canonical($row['email'])!==$row['email']||!hash_equals(hash('sha256',$row['email']),$row['canonical_key'])){return new \WP_Error('request_subject');}
             $ids=$old['ids'];
             if($enable){
                 if(count($ids)>=self::SUBJECT_LIMIT){return new \WP_Error('subject_hold_limit');}

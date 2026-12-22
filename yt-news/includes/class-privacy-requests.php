@@ -2,7 +2,7 @@
 namespace YTNews;
 if (!defined('ABSPATH')) { exit; }
 
-/** Administrator-only synthetic privacy request workflow; never verifies an actual person's identity. */
+/** Administrators attest to identity checks performed outside YT News. No public request endpoint. */
 final class PrivacyRequests {
     const STATE='yt_news_privacy_request_schema';
     const WINDOW=86400;
@@ -143,7 +143,12 @@ final class PrivacyRequests {
     private function subject(string $id,bool $lock){
         return $this->db->get_row($this->db->prepare('SELECT email,status,canonical_key,folded_key FROM `'.$this->people.'` WHERE id=%s'.($lock?' FOR UPDATE':''),$id),ARRAY_A);
     }
-    private function valid_subject($r): bool {return is_array($r)&&in_array($r['status'],['unverified','review','suppressed'],true)&&str_ends_with(strtolower($r['email']),'.invalid')&&Subscribers::canonical($r['email'])===$r['email']&&hash_equals(hash('sha256',$r['email']),$r['canonical_key']);}
+    private function valid_subject($r): bool {
+        return is_array($r)&&in_array($r['status'],['unverified','review','suppressed'],true)
+            &&Subscribers::canonical($r['email'])===$r['email']
+            &&hash_equals(hash('sha256',$r['email']),$r['canonical_key'])
+            &&hash_equals(hash('sha256',strtolower($r['email'])),$r['folded_key']);
+    }
     public function inspect(string $id){
         if(!$this->allowed()||!Subscribers::valid_id($id)){return $this->error('request_storage');}$p=$this->db->suppress_errors(true);
         try{$r=$this->subject($id,false);if(!$this->valid_subject($r)||$this->db->last_error!==''){return $this->error('request_subject');}
@@ -184,7 +189,7 @@ final class PrivacyRequests {
                 }elseif($op==='cancel'){
                     if($this->db->update($this->table,['status'=>'cancelled','closed_at'=>$now,'subject_key'=>''],['id'=>$request,'status'=>$row['status']],['%s','%s','%s'],['%s','%s'])!==1){return $this->error('request_storage');}$result=['state'=>'request_cancelled'];
                 }else{
-                    if($kind!=='export'||$row['status']!=='verified'||$row['verified_at']===null){return $this->error('request_verify');}
+                    if($kind!=='export'||$row['status']!=='verified'||$row['verified_at']===null||$row['verified_at']>$now){return $this->error('request_verify');}
                     if($this->db->update($this->table,['status'=>'consumed','closed_at'=>$now,'subject_key'=>''],['id'=>$request,'status'=>'verified'],['%s','%s','%s'],['%s','%s'])!==1){return $this->error('request_storage');}
                     $result=['state'=>'request_consumed','key'=>$r['canonical_key']];
                 }
@@ -192,21 +197,25 @@ final class PrivacyRequests {
             $done=$this->db->query('COMMIT')!==false;return $done?$result:$this->error('request_uncertain');
         }finally{if($started&&!$done){$this->db->query('ROLLBACK');}$this->db->suppress_errors($p);}
     }
-    /** Synthetic address correction, one transaction with the verified request and protective old-address block. */
+    /** An address correction cannot turn a rehearsal record into an ordinary subscriber or vice versa. */
     public function rectify(string $subject,string $request,string $input,bool $ack) {
         if($this->status()!=='ready'||!Subscribers::valid_id($subject)||!Subscribers::valid_id($request)||!$ack){return $this->error('request_verify');}
         $email=Subscribers::canonical($input);
-        if($email===false||!str_ends_with(strtolower($email),'.invalid')){return $this->error('rectify_address');}
+        if($email===false){return $this->error('rectify_address');}
         $fold=hash('sha256',strtolower($email));$exact=hash('sha256',$email);
         $p=$this->db->suppress_errors(true);$markers=new SuppressionKeys($this->db);$started=false;$done=false;
         try{
-            if(!$markers->acquire()){return $this->error('rectify_retry');}
+            $session=(string)$this->db->get_var('SELECT CONNECTION_ID()');
+            if(!ctype_digit($session)||!$markers->acquire()){return $this->error('rectify_retry');}
+            $guard=Retirement::session_condition($session);
             if($this->db->query('START TRANSACTION')===false){return $this->error('request_storage');}$started=true;
             $old=$this->subject($subject,true);
-            if(!$this->valid_subject($old)||$this->db->last_error!==''||$old['status']!=='unverified'||!hash_equals(hash('sha256',strtolower($old['email'])),$old['folded_key'])){return $this->error('rectify_blocked');}
+            if(!$this->valid_subject($old)||$this->db->last_error!==''||$old['status']!=='unverified'){return $this->error('rectify_blocked');}
+            $test=Subscribers::isTestAddress($old['email']);
+            if($test!==Subscribers::isTestAddress($email)){return $this->error('rectify_address');}
             $row=$this->db->get_row($this->db->prepare('SELECT * FROM `'.$this->table.'` WHERE id=%s AND subscriber_id=%s AND owner_id=%d AND kind=%s FOR UPDATE',$request,$subject,get_current_user_id(),'rectify'),ARRAY_A);
             $now=gmdate('Y-m-d H:i:s');
-            if(!is_array($row)||$this->db->last_error!==''||!hash_equals($old['canonical_key'],$row['subject_key'])||$row['status']!=='verified'||$row['verified_at']===null||$row['expires_at']<=$now){return $this->error('request_unavailable');}
+            if(!is_array($row)||$this->db->last_error!==''||!hash_equals($old['canonical_key'],$row['subject_key'])||$row['status']!=='verified'||$row['verified_at']===null||$row['verified_at']>$now||$row['expires_at']<=$now){return $this->error('request_unavailable');}
             $blocked=$markers->match($email);
             if($blocked===null){return $this->error('rectify_retry');}
             if($blocked){return $this->error('rectify_conflict');}
@@ -221,13 +230,19 @@ final class PrivacyRequests {
             $now=gmdate('Y-m-d H:i:s');
             if($row['expires_at']<=$now){return $this->error('request_unavailable');}
             $id=wp_generate_uuid4();
-            if(!$markers->insert_unverified($id,$email,$now)
-                ||$this->db->update($this->people,['status'=>'suppressed','updated_at'=>$now],['id'=>$subject,'status'=>'unverified'],['%s','%s'],['%s','%s'])!==1
-                ||$this->db->update($this->table,['status'=>'consumed','closed_at'=>$now,'subject_key'=>''],['id'=>$request,'status'=>'verified'],['%s','%s','%s'],['%s','%s'])!==1){return $this->error('rectify_retry');}
+            if((string)$this->db->get_var('SELECT CONNECTION_ID()')!==$session
+                ||!$markers->insert_unverified($id,$email,$now)
+                ||$this->db->query($this->db->prepare('UPDATE %i SET status=%s,updated_at=%s WHERE id=%s AND status=%s AND '.$guard,
+                    $this->people,'suppressed',$now,$subject,'unverified'))!==1
+                ||$this->db->query($this->db->prepare('UPDATE %i SET status=%s,closed_at=%s,subject_key=%s WHERE id=%s AND status=%s AND '.$guard,
+                    $this->table,'consumed',$now,'',$request,'verified'))!==1){return $this->error('rectify_retry');}
             // Cancel other open correction requests on the old identity; export requests remain scoped to old data.
-            if($this->db->query($this->db->prepare('UPDATE `'.$this->table.'` SET status=%s,closed_at=%s,subject_key=%s WHERE subscriber_id=%s AND kind=%s AND status IN (%s,%s)','cancelled',$now,'',$subject,'rectify','pending','verified'))===false){return $this->error('rectify_retry');}
-            if(!AuditTrail::record($this->db,'test_correction',1)){return $this->error('audit_unavailable');}
-            $done=$this->db->query('COMMIT')!==false;
+            if($this->db->query($this->db->prepare('UPDATE %i SET status=%s,closed_at=%s,subject_key=%s WHERE subscriber_id=%s AND kind=%s AND status IN (%s,%s) AND '.$guard,
+                $this->table,'cancelled',$now,'',$subject,'rectify','pending','verified'))===false){return $this->error('rectify_retry');}
+            if(!AuditTrail::record($this->db,$test?'test_correction':'subscriber_correction',1,$session)){return $this->error('audit_unavailable');}
+            $done=(string)$this->db->get_var('SELECT CONNECTION_ID()')===$session
+                &&$this->db->query('COMMIT')!==false
+                &&(string)$this->db->get_var('SELECT CONNECTION_ID()')===$session;
             return $done?['id'=>$id]:$this->error('request_uncertain');
         }finally{if($started&&!$done){$this->db->query('ROLLBACK');}$markers->release();$this->db->suppress_errors($p);}
     }

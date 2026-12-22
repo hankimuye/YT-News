@@ -39,20 +39,18 @@ final class NewsletterProfile
             && preg_match('/[<>\p{Cc}\p{Zl}\p{Zp}\x{202a}-\x{202e}\x{2066}-\x{2069}]|&#|=\?|%0[ad]|\{\{|\$\{|#yt-news-unsubscribe-/iu', $decoded) === 0;
     }
 
-    /** Restrict staging identities to simple ASCII mailboxes in the reserved .invalid domain. */
-    private static function address(mixed $value): bool
-    {
-        return is_string($value) && strlen($value) <= 254
-            && preg_match('/\A[a-z0-9._+-]{1,64}@[a-z0-9.-]+\.invalid\z/i', $value) === 1
-            && filter_var($value, FILTER_VALIDATE_EMAIL) !== false;
-    }
-
-    /** A private download may show an ordinary address. Stored profiles still require .invalid. */
+    /** A private preview may include a test domain. No display names or extra recipients. */
     public static function previewAddress(mixed $value): bool
     {
         return is_string($value) && strlen($value) <= 254
             && preg_match('/\A[a-z0-9._+-]{1,64}@[a-z0-9.-]+\.[a-z]{2,63}\z/i', $value) === 1
             && filter_var($value, FILTER_VALIDATE_EMAIL) !== false;
+    }
+
+    /** Use the same address rules for saved identities and the one-time test envelope. */
+    public static function mailAddress(mixed $value): bool
+    {
+        return self::previewAddress($value) && !preg_match('/\.(invalid|test|localhost|example|local)\z/i', $value);
     }
 
     public static function senderName(mixed $value): bool
@@ -85,14 +83,22 @@ final class NewsletterProfile
         if (!self::senderName($p['sender'])) {
             return __('Enter a plain sender name of 1 to 100 characters on one line.', 'yt-news');
         }
-        if (!self::address($p['from'])) {
-            return __('Use a test sender address such as news@example.invalid.', 'yt-news');
+        $placeholders = 0;
+        foreach (['from', 'reply', 'contact'] as $field) {
+            $address = $p[$field];
+            if (self::mailAddress($address)) { continue; }
+            if (self::previewAddress($address) && str_ends_with(strtolower($address), '.invalid')) {
+                ++$placeholders;
+                continue;
+            }
+            return match ($field) {
+                'from' => __('Enter one valid sender email address.', 'yt-news'),
+                'reply' => __('Enter one valid reply address.', 'yt-news'),
+                'contact' => __('Enter one valid footer contact address.', 'yt-news'),
+            };
         }
-        if (!self::address($p['reply'])) {
-            return __('Use a test reply address such as reply@example.invalid.', 'yt-news');
-        }
-        if (!self::address($p['contact'])) {
-            return __('Use a test contact address such as contact@example.invalid.', 'yt-news');
+        if ($placeholders !== 0 && $placeholders !== 3) {
+            return __('Use your own addresses for sender, replies and footer contact, or use .invalid addresses for all three.', 'yt-news');
         }
         if (!in_array($p['lang'], ['en', 'nl'], true) || !in_array($p['dir'], ['ltr', 'rtl'], true)) {
             return __('Select English or Dutch and a reading direction.', 'yt-news');

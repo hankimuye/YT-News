@@ -145,7 +145,7 @@ final class WordPressMail
         $mail = $trial->mail;
         return $mailer->getToAddresses() === [[$trial->to, '']] && !$mailer->getCcAddresses()
             && !$mailer->getBccAddresses() && !$mailer->getAttachments()
-            && array_values($mailer->getReplyToAddresses()) === [[$mail->profile['from'], '']]
+            && array_values($mailer->getReplyToAddresses()) === [[$mail->profile['reply'], '']]
             && $mailer->getCustomHeaders() === [['X-YT-News-Test', 'single-recipient']]
             && $mailer->From === $mail->profile['from'] && $mailer->FromName === $mail->profile['sender']
             && $mailer->Subject === $mail->profile['subject'] && $mailer->AltBody === $mail->text
