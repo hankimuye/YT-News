@@ -7,7 +7,7 @@ from urllib.parse import parse_qsl, urlsplit
 from playwright.sync_api import expect, sync_playwright
 
 from harness import BASE
-from opt_in_site import OptInSite, VISITOR, request_link, setup
+from opt_in_site import OptInSite, UNSUBSCRIBE, VISITOR, link as confirmation_link, message, review, send, setup, unsubscribe_link
 from roundtrip import check
 
 DUTCH = """
@@ -19,9 +19,14 @@ DUTCH = """
 def exercise(browser, site, mobile):
     label = 'Dutch mobile' if mobile else 'English desktop'
     data = setup(site, locale='nl_NL' if mobile else 'en_US')
-    link = request_link(site, data)
+    call = send(site, review(site, data))
+    link = confirmation_link(call)
     token = urlsplit(link).fragment
     assert token and link == VISITOR + '#' + token
+    leave = unsubscribe_link(call)
+    leave_label = 'Afmelden voor deze of alle nieuwsbrieven' if mobile else 'Unsubscribe from this list or all newsletters'
+    check(urlsplit(leave).fragment != token and all(leave_label in p.get_content() for p in message(call).iter_parts()),
+          label + ' receives a localized unsubscribe link in both email alternatives')
     events, unexpected = [], []
 
     def intercept(route):
@@ -103,7 +108,7 @@ def exercise(browser, site, mobile):
               label + ' removes the fragment and shows the scoped notice and a separate confirmation button')
         links = page.locator('footer a').evaluate_all('links => links.map(a => a.href)')
         check(links and all(href.startswith(BASE + '/') and token not in href for href in links)
-              and token not in page.locator('body').inner_text() and not unexpected,
+              and token not in page.locator('body').inner_text() and UNSUBSCRIBE not in page.content() and not unexpected,
               label + ' keeps the code off the page and contact links and loads no third-party resources')
         snapshot(page, 'review')
         press(submit)
@@ -112,6 +117,12 @@ def exercise(browser, site, mobile):
         check(events == ['open', 'preview'] * 2 + ['confirm'] and fits(page) and token not in page.content()
               and page.url == VISITOR and not page.locator('form').count(),
               label + ' confirms once after the visitor acts and clears the code')
+        anchor = page.get_by_role('link', name=leave_label, exact=True)
+        expect(anchor).to_be_visible()
+        destination = anchor.get_attribute('href')
+        check(destination.startswith(UNSUBSCRIBE+'#') and 80 <= len(urlsplit(destination).fragment) <= 256
+              and urlsplit(destination).fragment not in page.inner_text('body') and not unexpected,
+              label + ' offers a separate private withdrawal link on the success page only')
         snapshot(page, 'success')
         # Opening the email again starts a fresh document, not a hash change on the success page.
         page = context.new_page()
@@ -119,7 +130,7 @@ def exercise(browser, site, mobile):
         expect(page.get_by_role('alert')).to_be_visible()
         check(events[-2:] == ['open', 'preview'] and events.count('confirm') == 1
               and not page.locator('form').count() and not unexpected and fits(page)
-              and all(value not in page.content() for value in (token, data['title'], data['notice'])),
+              and all(value not in page.content() for value in (token, data['title'], data['notice'], UNSUBSCRIBE)),
               label + ' reopens the link with generic guidance and no further confirmation')
         snapshot(page, 'used')
 

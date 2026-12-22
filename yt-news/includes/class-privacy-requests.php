@@ -49,7 +49,7 @@ final class PrivacyRequests {
             if(is_string($t)){$queries['requests']=['SELECT COUNT(*) FROM `'.$t.'` WHERE status IN (%s,%s,%s) AND closed_at<=%s','expired','cancelled','consumed',$cut['privacy']];}
             else{$out['requests']=$t===null?0:null;}
             $local=LocalConsent::privacy_table($this->db);
-            if(is_string($local)){$queries['ended']=['SELECT COUNT(*) FROM `'.$local.'` WHERE kind IN (%s,%s) AND state=%s AND source=%s AND created_at<=%s','withdraw','withdraw_all','recorded','fixture',$cut['ended']];}
+            if(is_string($local)){$queries['ended']=['SELECT COUNT(*) FROM `'.$local.'` WHERE kind IN (%s,%s) AND state=%s AND source IN (%s,%s) AND created_at<=%s','withdraw','withdraw_all','recorded','fixture','double_opt_in',$cut['ended']];}
             else{$out['ended']=$local===null?0:null;}
             foreach($queries as $name=>$query){
                 $sql=array_shift($query);$n=$this->db->get_var($this->db->prepare($sql,...$query));

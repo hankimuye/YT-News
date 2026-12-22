@@ -10,7 +10,7 @@ from playwright.sync_api import expect, sync_playwright
 
 from harness import BASE
 from navigation import intercept as asset
-from opt_in_site import CORE, OptInSite, link, post, setup
+from opt_in_site import CORE, UNSUBSCRIBE, OptInSite, link, post, setup
 from roundtrip import check, param
 
 shell = run_path(str(Path(__file__).with_name('admin-tabs.py')))
@@ -33,6 +33,12 @@ def exercise(browser, site, mobile):
             reply = site.request('admin', req.url, early=early, after=shell['SCREEN'])
             assert reply.status == 200
             return route.fulfill(content_type='text/html', body=reply.body)
+        if req.method == 'POST' and req.url in (POST, UNSUBSCRIBE):
+            fields = dict(parse_qsl(req.post_data, keep_blank_values=True))
+            if req.url == UNSUBSCRIBE or fields['action']=='yt_news_review_unsubscribe':
+                reply=site.request('post', req.url, post=fields, uid=1, early=early)
+                assert reply.status==200
+                return route.fulfill(content_type='text/html', body=reply.body)
         if req.method == 'POST' and req.url == POST:
             fields = dict(parse_qsl(req.post_data, keep_blank_values=True))
             assert fields['action']=='yt_news_opt_in' and fields['subscriber']==data['id']
@@ -98,6 +104,21 @@ def exercise(browser, site, mobile):
         expect(page.locator('.ytn-profile table')).to_contain_text('Wacht op bevestiging' if mobile else 'Awaiting confirmation')
         check(len(attempts)==1 and link(attempts[0]) not in page.content() and data['email'] not in page.url,
               label+' displays a pending subscription after exactly one local handoff')
+
+        table=page.locator('.ytn-members')
+        layout('unsubscribe-admin',table)
+        press(table.locator('button'))
+        choices=page.locator('#withdrawal')
+        expect(choices).to_be_visible()
+        layout('unsubscribe-assistance',page.locator('main'))
+        check(('namens de abonnee' if mobile else 'acting for the subscriber') in page.inner_text('main')
+              and data['email'] not in page.content(),label+' distinguishes assisted withdrawal from a public review')
+        press(choices.locator('[value=list]'))
+        expect(page.locator('[role=status]')).to_be_visible()
+        page.goto(url)
+        expect(table).to_contain_text('Afgemeld' if mobile else 'Unsubscribed')
+        check(not form.count() and len(attempts)==1 and not page.locator('#yt-news-list option[value="'+str(data['list'])+'"]').count(),
+              label+' shows a withdrawn list without offering to resend or re-add it')
 
 
 if __name__ == '__main__':

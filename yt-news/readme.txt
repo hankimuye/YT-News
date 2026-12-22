@@ -1,13 +1,29 @@
 === YT News ===
-Version: 0.1.0-alpha.92
+Version: 0.1.0-alpha.93
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Confirm a subscription by email
+M04 · Unsubscribe from one list or all newsletters
 For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
 An administrator can approve one requested confirmation email or one
 test email. Newsletter delivery to subscribers remains disabled.
+
+== Unsubscribe ==
+Use a disposable address you control. Open the private link at the bottom
+of a new confirmation email or on the page shown after confirmation.
+Opening the link leaves subscriptions unchanged. No login is needed.
+
+Choose Unsubscribe from this list to keep your other subscriptions.
+Unsubscribe from all newsletters cancels all pending requests and blocks
+this address across the site. This build cannot reverse either choice.
+The 48-hour limit applies only to the confirmation link.
+
+If the email is missing or predates this feature, verify the request.
+As an administrator, go to Subscribers > All subscribers > Manage
+subscriber > Overview. Choose Unsubscribe options beside the list.
+Select only the option requested. No further email goes out.
+Keep private links out of logs, screenshots and forwarded messages.
 
 == Confirm a subscription ==
 Test with an inbox you control. Save the list notice in Consent & Import.
@@ -19,7 +35,7 @@ the recipient, sender, method and notice. Approve only a requested signup.
 In the email, open Review subscription. Read the notice and choose
 Confirm my subscription. Reopen the subscriber to see Confirmed next to
 the list. Opening the link alone grants no permission. A replacement
-invalidates the old link. Each link works once for up to 48 hours.
+invalidates the old link. Each confirmation link works once for up to 48 hours.
 Wait 15 minutes per list and allow three requests per address in 24 hours.
 A mail plugin or provider may retain the message and private link.
 

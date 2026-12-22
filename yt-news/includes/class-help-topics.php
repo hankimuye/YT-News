@@ -257,8 +257,10 @@ final class HelpTopics
                 'page' => 'yt-news-subscribers',
                 'title' => __('How do I unsubscribe someone or block an address?', 'yt-news'),
                 'steps' => [
-                    __('Under Subscribers, choose Manage subscriber → Consent. If Create test unsubscribe link is available, choose it and then Open test unsubscribe page to try the visitor’s steps. Opening the page alone changes nothing.', 'yt-news'),
-                    __('To withdraw consent yourself, tick the confirmation box for the relevant list and choose Withdraw this list. Use Withdraw all only if the request covers every list.', 'yt-news'),
+                    __('Subscribers can open the unsubscribe link at the bottom of their confirmation email or on the page shown after confirmation. No login is needed. Opening the link changes nothing.', 'yt-news'),
+                    __('Choose Unsubscribe from this list to keep other subscriptions. Unsubscribe from all newsletters also cancels pending requests and blocks this address across the site. Neither choice can be reversed here.', 'yt-news'),
+                    __('If someone has lost the email or received an older one without a link, verify their request. As an administrator, open Subscribers → All subscribers → Manage subscriber → Overview. Choose Unsubscribe options beside the list and select only the option requested.', 'yt-news'),
+                    __('For a test address ending in .invalid, open the Consent tab. Choose Create test unsubscribe link, then Open test unsubscribe page to practise.', 'yt-news'),
                     __('For a permanent block, open Overview → Email block. Check the address, confirm the global block and choose Block subscriber. This cannot be undone. Existing records remain.', 'yt-news'),
                 ],
             ],
@@ -280,7 +282,7 @@ final class HelpTopics
                 'steps' => [
                     __('Open Manage subscriber → Privacy for the blocked address. Ask an administrator to check re-import protection, back up the private key separately and enable the privacy journal in Reports.', 'yt-news'),
                     __('Choose Open privacy requests → Create erasure request. Verify the person’s identity independently before approving the request. Respect any retention hold.', 'yt-news'),
-                    __('Erasure removes the address, list associations and test consent history. Saved test audiences containing this subscriber become unusable. A fingerprint prevents re-import, and minimal request history remains.', 'yt-news'),
+                    __('Erasure removes the address, list associations and consent history. Saved test audiences containing this subscriber become unusable. A fingerprint prevents re-import, and minimal request history remains.', 'yt-news'),
                     __('Check these consequences, tick the permanent removal box and confirm erasure. This cannot be undone.', 'yt-news'),
                 ],
             ],

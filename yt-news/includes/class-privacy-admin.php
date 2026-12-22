@@ -284,7 +284,7 @@ final class PrivacyAdmin {
                 'unverified'=>sprintf(__('Unverified test addresses unchanged for %d days','yt-news'),$review['windows']['pending_days']),
                 'blocks'=>sprintf(__('Suppressed or removed records not updated for %d months','yt-news'),$review['windows']['suppression_months']),
                 'requests'=>sprintf(__('Closed privacy requests older than %d months','yt-news'),$review['windows']['privacy_months']),
-                'ended'=>sprintf(__('Recorded test withdrawal events older than %d months','yt-news'),$review['windows']['ended_months'])
+                'ended'=>sprintf(__('Recorded withdrawals older than %d months','yt-news'),$review['windows']['ended_months'])
             ] as $key=>$label){
                 $n=$review[$key]??null;
                 printf('<tr><th scope="row">%s</th><td>%s</td></tr>',esc_html($label),esc_html(is_int($n)?number_format_i18n($n):__('Not checked','yt-news')));

@@ -13,6 +13,7 @@ final class OptIn
     private const SOURCE = 'double_opt_in';
     private string $events;
     private LocalConsent $local;
+    private ?string $completed = null;
 
     public function __construct(private $db)
     {
@@ -240,8 +241,11 @@ final class OptIn
         try {
             // Validate the committed proof immediately before handing it to the selected mailer.
             if (self::allowed() && VisitorContact::status()==='ready' && !is_wp_error($this->preview($job['token']))) {
-                $status=OptInMail::send($review['email'],$form['sender'],$form['from'],$review['notice'],
-                    $review['route']['binding'],self::url().'#'.$job['token'],$form['request']);
+                $leave=(new Withdrawal($this->db))->messageUrl($form['subscriber'],(int)$form['list'],$job['intent']);
+                if ($leave!=='') {
+                    $status=OptInMail::send($review['email'],$form['sender'],$form['from'],$review['notice'],
+                        $review['route']['binding'],self::url().'#'.$job['token'],$form['request'],$leave);
+                }
             }
         } catch (\Throwable) { $status='uncertain'; }
         if (!in_array($status,['accepted','blocked','rejected','uncertain'],true)) { $status='uncertain'; }
@@ -299,7 +303,8 @@ final class OptIn
     {
         $claim=ConfirmationToken::open($token,$this->key());
         if (!$claim || !preg_match('/\A[a-f0-9]{64}\z/',$review)) { return new \WP_Error('invalid'); }
-        return $this->transaction(function(string $session) use ($claim,$review) {
+        $this->completed=null;
+        $result=$this->transaction(function(string $session) use ($claim,$review) {
             $view=$this->proof($claim,true);
             if (is_wp_error($view) || !hash_equals($view['review'],$review)) { return new \WP_Error('invalid'); }
             $id=$claim['id']; $list=$claim['list']; $version=$claim['version']; $intent=$claim['intent'];
@@ -314,5 +319,15 @@ final class OptIn
                 $this->signature(['notice',$view]),0,$now)) { return new \WP_Error('invalid'); }
             return true;
         });
+        if ($result===true) { $this->completed=hash('sha256',$token); }
+        return $result;
+    }
+
+    /** Supply a separate withdrawal link on the successful response, including upgrades from Alpha 92. */
+    public function unsubscribeUrl(#[\SensitiveParameter] string $confirmationToken): string
+    {
+        if (!$this->completed || !hash_equals($this->completed,hash('sha256',$confirmationToken))) { return ''; }
+        $claim=ConfirmationToken::open($confirmationToken,$this->key());
+        return $claim ? (new Withdrawal($this->db))->messageUrl($claim['id'],$claim['list'],$claim['intent']) : '';
     }
 }

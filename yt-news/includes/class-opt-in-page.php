@@ -96,6 +96,11 @@ CSS;
             self::entry($action, $nonce);
         } elseif ($result === true) {
             echo '<p role="status">' . esc_html__('You are subscribed to this newsletter. You can close this page.', 'yt-news') . '</p>';
+            $unsubscribe = $this->service->unsubscribeUrl($token);
+            if ($unsubscribe !== '' && VisitorContact::same_site_https($unsubscribe)) {
+                echo '<p><a rel="noreferrer nofollow" href="' . esc_url($unsubscribe) . '">'
+                    . esc_html__('Unsubscribe from this list or all newsletters', 'yt-news') . '</a></p>';
+            }
         } elseif (is_array($result)) {
             self::review($action, $token, $result);
         } else {

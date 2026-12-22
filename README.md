@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and rehearse a mailing.
 
-**0.1.0-alpha.92** adds [double opt-in by email](docs/M04-alpha.92-double-opt-in.md) for individual requests. An administrator can approve one confirmation or an individual test. Automatic confirmation and newsletter delivery to subscribers remain disabled. The [Help tab](docs/M04-alpha.81-help.md) explains the steps in English and Dutch.
+**0.1.0-alpha.93** lets a reader [leave one list or all newsletters](docs/M04-alpha.93-unsubscribe.md). A private link appears in new [double opt-in emails](docs/M04-alpha.92-double-opt-in.md) and on the page shown after confirmation. An administrator can approve one confirmation or an individual test. Automatic confirmation and newsletter delivery to subscribers remain disabled. The [Help tab](docs/M04-alpha.81-help.md) explains the steps in English and Dutch.
 
 | Tab | What you can do |
 | --- | --- |
@@ -33,7 +33,18 @@ Use your own inboxes for this alpha. Only `.invalid` addresses qualify for conse
 4. Only for a person who requested that subscription, check the approval box and choose **Send confirmation email**. This sends a real message. The mail service accepting it leaves the subscription pending.
 5. The recipient follows **Review subscription**, reads the notice and chooses **Confirm my subscription**. Reopen the record to see **Confirmed** beside that list. Verification applies to that list and notice version only.
 
-A link works once for up to 48 hours. A new request replaces the old link. Wait 15 minutes per list and observe the three-request limit per mailbox in 24 hours. Never share the link. A mail plugin or provider may retain the message.
+A confirmation link works once for up to 48 hours. A new request replaces the old link. Wait 15 minutes per list and observe the three-request limit per mailbox in 24 hours. Never share the link. A mail plugin or provider may retain the message.
+
+## Unsubscribe from a list or all newsletters
+
+Use a disposable address you control. Open **Unsubscribe from this list or all newsletters** in the confirmation email or on the page shown after confirming. Opening the link changes nothing. No WordPress account is needed.
+
+- **Unsubscribe from this list** leaves other subscriptions unchanged.
+- **Unsubscribe from all newsletters** ends subscriptions and pending requests across the site and blocks this address.
+
+Neither action can be undone in this build. The unsubscribe link stays useful after the confirmation link expires. No follow-up email goes out.
+
+If someone already confirmed in Alpha 92 or has lost the email, verify their request. As an administrator, open **Subscribers → All subscribers → Manage subscriber → Overview**. Choose **Unsubscribe options** beside the list, then select only the option requested. Reopen the profile to check the status. The [Alpha 93 walkthrough](docs/M04-alpha.93-unsubscribe.md) explains how to test both choices.
 
 ## From a draft to a rehearsal
 

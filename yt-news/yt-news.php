@@ -2,7 +2,7 @@
 /**
  * Plugin Name: YT News
  * Description: Create and preview newsletters in YOOtheme. Review a saved version, test it with one recipient and select mailing lists for a rehearsal.
- * Version: 0.1.0-alpha.92
+ * Version: 0.1.0-alpha.93
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -43,6 +43,9 @@ require_once __DIR__ . '/includes/class-opt-in-mail.php';
 require_once __DIR__ . '/includes/class-confirmation-message.php';
 require_once __DIR__ . '/includes/class-confirmation-capture.php';
 require_once __DIR__ . '/includes/class-unsubscribe-page.php';
+require_once __DIR__ . '/includes/class-withdrawal.php';
+require_once __DIR__ . '/includes/class-withdrawal-page.php';
+require_once __DIR__ . '/includes/class-withdrawal-admin.php';
 require_once __DIR__ . '/includes/class-local-consent-admin.php';
 require_once __DIR__ . '/includes/class-privacy-requests.php';
 require_once __DIR__ . '/includes/class-expiry-maintenance.php';
@@ -154,6 +157,10 @@ add_action('plugins_loaded', static function (): void {
         $local=new LocalConsent($wpdb, $subscribers, $purpose);
         (new LocalConsentAdmin($local))->register();
         (new UnsubscribePage($local))->register();
+        $withdrawal = new Withdrawal($wpdb);
+        $withdrawalPage = new WithdrawalPage($withdrawal);
+        $withdrawalPage->register();
+        (new WithdrawalAdmin($withdrawal,$withdrawalPage))->register();
         (new ConfirmationPage($local))->register();
         $optIn = new OptIn($wpdb);
         (new OptInPage($optIn))->register();

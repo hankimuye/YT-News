@@ -12,6 +12,16 @@ final readonly class OptInMail
         public array $profile, public string $text, public string $html
     ) {}
 
+    private static function endpoint(string $action): ?string
+    {
+        $base = admin_url('admin-post.php?action=' . $action);
+        if (!VisitorContact::same_site_https($base) || !filter_var($base, FILTER_VALIDATE_URL)
+            || wp_parse_url($base, PHP_URL_QUERY) !== 'action=' . $action
+            || wp_parse_url($base, PHP_URL_FRAGMENT) !== null
+            || !str_ends_with((string)wp_parse_url($base, PHP_URL_PATH), '/wp-admin/admin-post.php')) { return null; }
+        return $base;
+    }
+
     private static function prepare(string $email, string $sender, string $from, array $notice): ?array
     {
         if (Subscribers::canonical($email) !== $email || Subscribers::isTestAddress($email)
@@ -22,11 +32,9 @@ final readonly class OptInMail
             || !is_int($notice['list'] ?? null) || $notice['list'] < 1
             || !is_int($notice['version'] ?? null) || $notice['version'] < 1) { return null; }
 
-        $base = admin_url('admin-post.php?action=yt_news_confirm_subscription');
-        if (!VisitorContact::same_site_https($base) || !filter_var($base, FILTER_VALIDATE_URL)
-            || wp_parse_url($base, PHP_URL_QUERY) !== 'action=yt_news_confirm_subscription'
-            || wp_parse_url($base, PHP_URL_FRAGMENT) !== null
-            || !str_ends_with((string)wp_parse_url($base, PHP_URL_PATH), '/wp-admin/admin-post.php')) { return null; }
+        $base = self::endpoint('yt_news_confirm_subscription');
+        $leave = self::endpoint('yt_news_unsubscribe');
+        if (!$base || !$leave) { return null; }
 
         $settings = DeliverySettings::forConfirmation();
         if (!$settings) { return null; }
@@ -34,11 +42,11 @@ final readonly class OptInMail
         if (!$route) { return null; }
         $revision = $settings['revision'];
         $binding = hash_hmac('sha256', serialize([
-            'yt-news-opt-in-v1', get_current_blog_id(), get_current_user_id(), $base, $revision, $route,
+            'yt-news-opt-in-v2', get_current_blog_id(), get_current_user_id(), $base, $leave, $revision, $route,
             $email, $sender, $from, $notice['list'], $notice['version'], $notice['locale'],
             $notice['title'], $notice['controller'], $notice['notice'],
         ]), wp_salt('nonce'));
-        return compact('base', 'revision', 'route', 'binding');
+        return compact('base', 'leave', 'revision', 'route', 'binding');
     }
 
     /** Return the effective identity and method only. A review has no token and cannot send. */
@@ -57,16 +65,20 @@ final readonly class OptInMail
 
     /** Recheck the approved route and recipient. Never retry a handoff or expose a provider exception. */
     public static function send(string $email, string $sender, string $from, array $notice, string $binding,
-        #[\SensitiveParameter] string $url, string $request): string
+        #[\SensitiveParameter] string $url, string $request, #[\SensitiveParameter] string $unsubscribe): string
     {
         try {
-            if (!Campaigns::validId($request) || strlen($url) > 2048) { return 'blocked'; }
+            if (!Campaigns::validId($request) || strlen($url) > 2048 || strlen($unsubscribe) > 2048) { return 'blocked'; }
             $plan = self::prepare($email, $sender, $from, $notice);
             if (!$plan || !hash_equals($plan['binding'], $binding) || !str_starts_with($url, $plan['base'] . '#')
-                || !preg_match('/\A[a-zA-Z0-9_-]{80,384}\z/', substr($url, strlen($plan['base']) + 1))) {
+                || !str_starts_with($unsubscribe, $plan['leave'] . '#')) { return 'blocked'; }
+            $proof = substr($url, strlen($plan['base']) + 1);
+            $withdrawal = substr($unsubscribe, strlen($plan['leave']) + 1);
+            if (!preg_match('/\A[a-zA-Z0-9_-]{80,384}\z/', $proof)
+                || !preg_match('/\A[a-zA-Z0-9_-]{80,256}\z/', $withdrawal) || $proof === $withdrawal) {
                 return 'blocked';
             }
-            $mail = self::message($plan, $email, $notice, $url, $request);
+            $mail = self::message($plan, $email, $notice, $url, $request, $unsubscribe);
         } catch (\Throwable) {
             return 'blocked';
         }
@@ -79,7 +91,7 @@ final readonly class OptInMail
 
     /** The notice sets the language independently of the administrator and installed WordPress language packs. */
     private static function message(array $plan, string $email, array $notice,
-        #[\SensitiveParameter] string $url, string $request): self
+        #[\SensitiveParameter] string $url, string $request, #[\SensitiveParameter] string $unsubscribe): self
     {
         $lang = $notice['locale'];
         if ($lang === 'nl') {
@@ -87,19 +99,22 @@ final readonly class OptInMail
             $intro = 'Iemand heeft dit e-mailadres opgegeven voor de volgende nieuwsbrief.';
             $action = 'Aanmelding bekijken';
             $instruction = 'Lees de informatie op de volgende pagina en kies daar of je je wilt aanmelden.';
-            $expiry = 'Deze persoonlijke link is 48 uur geldig.';
+            $expiry = 'De bevestigingslink is 48 uur geldig.';
             $ignore = 'Heb je dit niet aangevraagd? Negeer dan deze e-mail. Je wordt niet aangemeld.';
+            $leave = 'Afmelden voor deze of alle nieuwsbrieven';
         } else {
             $subject = 'Confirm your newsletter subscription';
             $intro = 'Someone requested a subscription to this newsletter.';
             $action = 'Review subscription';
             $instruction = 'Read the details on the next page and choose whether to subscribe.';
-            $expiry = 'This private link is valid for 48 hours.';
+            $expiry = 'The confirmation link is valid for 48 hours.';
             $ignore = 'If you did not request this, ignore this email. You will not be subscribed.';
+            $leave = 'Unsubscribe from this list or all newsletters';
         }
         $title = $notice['title'];
         $owner = $notice['controller'];
-        $text = implode("\r\n", [$intro, '', $title, $owner, '', $instruction, '', $action, $url, '', $expiry, $ignore, '']);
+        $text = implode("\r\n", [$intro, '', $title, $owner, '', $instruction, '', $action, $url, '', $expiry, $ignore,
+            '', $leave, $unsubscribe, '']);
         $esc = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $html = '<!doctype html><html lang="' . $lang . '"><head><meta charset="utf-8">'
             . '<meta name="viewport" content="width=device-width,initial-scale=1"><title>' . $subject . '</title></head>'
@@ -109,7 +124,10 @@ final readonly class OptInMail
             . '<p style="color:#50575e;margin-top:4px">' . $esc($owner) . '</p><p>' . $instruction . '</p>'
             . '<p><a style="background:#135e96;color:white;display:inline-block;padding:12px 18px;border-radius:4px"'
             . ' href="' . $esc($url) . '">' . $action . '</a></p><p>' . $expiry . '</p>'
-            . '<p style="color:#50575e">' . $ignore . '</p></div></body></html>';
+            . '<p style="color:#50575e">' . $ignore . '</p>'
+            . '<p style="border-top:1px solid #dcdcde;margin-top:24px;padding-top:16px;font-size:15px">'
+            . '<a style="color:#135e96;text-decoration:underline" href="' . $esc($unsubscribe) . '">' . $leave
+            . '</a></p></div></body></html>';
         $route = $plan['route'];
         return new self($email, $request, $plan['revision'], $route, [
             'sender'=>$route['sender'], 'from'=>$route['from'], 'reply'=>$route['from'], 'subject'=>$subject,

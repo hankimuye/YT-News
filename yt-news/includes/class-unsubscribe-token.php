@@ -2,7 +2,7 @@
 namespace YTNews;
 if (!defined('ABSPATH')) { exit; }
 
-/** Opaque, site-keyed test unsubscribe links. Never used to grant consent. */
+/** Opaque list-specific links. The caller supplies distinct keys for test, recipient and administrator usage. */
 final class UnsubscribeToken {
     public static function available(): bool {
         return function_exists('sodium_crypto_secretbox')&&function_exists('sodium_crypto_secretbox_open');

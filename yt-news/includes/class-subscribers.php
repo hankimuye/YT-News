@@ -374,8 +374,10 @@ final class Subscribers
             $local_table=LocalConsent::privacy_table($this->db);$local_events=[];
             if ($local_table===false) { return $this->error('privacy_read'); }
             if (is_string($local_table)) {
-                $local_events=$this->db->get_results($this->db->prepare('SELECT id,list_id,version,kind,state,source,generation,ref_id,created_at,expires_at FROM `'.$local_table.'` WHERE subscriber_id=%s ORDER BY id LIMIT 1001',$id),ARRAY_A);
-                if (!is_array($local_events)||$this->db->last_error!==''||count($local_events)>1000) { return $this->error('privacy_read'); }
+                // Each confirmed list can gain a withdrawal after the regular request budget is exhausted.
+                $eventLimit=$ordinary?2000:1000;
+                $local_events=$this->db->get_results($this->db->prepare('SELECT id,list_id,version,kind,state,source,generation,ref_id,created_at,expires_at FROM `'.$local_table.'` WHERE subscriber_id=%s ORDER BY id LIMIT %d',$id,$eventLimit+1),ARRAY_A);
+                if (!is_array($local_events)||$this->db->last_error!==''||count($local_events)>$eventLimit) { return $this->error('privacy_read'); }
             }
             $legacy_table=LegacyEvidence::privacy_table($this->db);$legacy_records=[];
             if($legacy_table===false){return $this->error('privacy_read');}

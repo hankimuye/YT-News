@@ -17,6 +17,7 @@ CORE = trial['FIXTURE']
 PLUGIN = smtp['FIXTURE'].removeprefix('<?php')
 PROFILE = {'sender': 'Fern Club', 'from': 'office@example.org'}
 VISITOR = BASE + '/wp-admin/admin-post.php?action=yt_news_confirm_subscription'
+UNSUBSCRIBE = BASE + '/wp-admin/admin-post.php?action=yt_news_unsubscribe'
 APPROVE = 'yt-news-opt-in-approve'
 
 
@@ -114,6 +115,18 @@ def link(call):
     return urls[0]
 
 
+def unsubscribe_link(call):
+    """Require one identical withdrawal link in both alternatives, without leaking a private URL on failure."""
+    parts = list(message(call).iter_parts())
+    assert [part.get_content_type() for part in parts] == ['text/plain','text/html']
+    text, html = [part.get_content() for part in parts]
+    urls = [line.strip() for line in text.splitlines() if UNSUBSCRIBE in line]
+    hrefs = [a['href'] for a in Document(html).all('a') if UNSUBSCRIBE in a.get('href','')]
+    assert len(urls) == 1 and urls == hrefs
+    assert re.fullmatch(re.escape(UNSUBSCRIBE) + r'#[A-Za-z0-9_-]{80,256}',urls[0])
+    return urls[0]
+
+
 def send(site, approved, fixture=CORE):
     reply, calls = post(site, approved, fixture)
     assert reply.status == 303 and param(reply.location, 'optin') == 'accepted', 'Expected one approved handoff'
@@ -123,3 +136,7 @@ def send(site, approved, fixture=CORE):
 
 def request_link(site, data):
     return link(send(site, review(site, data)))
+
+
+def request_unsubscribe_link(site, data):
+    return unsubscribe_link(send(site, review(site, data)))

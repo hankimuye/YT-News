@@ -6,8 +6,8 @@ from uuid import uuid4
 
 from approval import cron_hooks
 from audience import Document, VERSION, run
-from opt_in_site import (CORE, PLUGIN, PROFILE, VISITOR, OptInSite, link, message, post, request_form,
-                         request_link, review, screen, seed, send, setup, smtp, trial)
+from opt_in_site import (CORE, PLUGIN, PROFILE, UNSUBSCRIBE, VISITOR, OptInSite, link, message, post, request_form,
+                         request_link, review, screen, seed, send, setup, smtp, trial, unsubscribe_link)
 from rehearsal import args
 from roundtrip import check, param, replace_existing
 
@@ -27,7 +27,10 @@ def visitor(site, token, review_code=None, **changes):
         values.update(step='confirm', review=review_code, confirm='yes')
     response = site.request('post', VISITOR, uid=0, post=values | changes)
     assert response.status in (200, 400, 403, 409, 422)
-    assert token not in str(response.headers) and '@example.org' not in response.body
+    assert token not in str(response.headers) and UNSUBSCRIBE not in str(response.headers)
+    assert '@example.org' not in response.body
+    if 'role="status"' not in response.body:
+        assert UNSUBSCRIBE not in response.body
     return Document(response.body)
 
 
@@ -60,13 +63,19 @@ def inspect(call, data, sender, address):
     email = message(call)
     to = data['email']
     check(email.get_all('To') == [to] and call['to'] in (to,[to])
-          and not any(h in email for h in ('Cc','Bcc','Resent-To','X-YT-News-Test','List-Unsubscribe')),
+          and not any(h in email for h in ('Cc','Bcc','Resent-To','X-YT-News-Test','List-Unsubscribe','List-Unsubscribe-Post')),
           'Only the requested inbox receives the transactional message')
     source, = email['From'].addresses
     check(source.display_name == sender and source.addr_spec == address and '[YT News test]' not in str(email['Subject']),
           'The approved sender reaches the recorder without a test subject')
     parts = list(email.iter_parts())
     url = link(call)
+    leave = unsubscribe_link(call)
+    check(url.split('#')[1] != leave.split('#')[1]
+          and [a.get('href') for a in Document(parts[1].get_content()).all('a')] == [url, leave]
+          and all(p.get_content().count(url)==p.get_content().count(leave)==1 for p in parts)
+          and all(url not in value and leave not in value for _,value in email.raw_items()),
+          'Confirmation and unsubscribe use separate, matching private links in text and HTML only')
     check(email.get_content_type() == 'multipart/alternative'
           and all(p.get_content_charset() == 'utf-8' and not p.is_attachment()
                   and '48' in p.get_content() and data['title'] in p.get_content()
@@ -105,7 +114,8 @@ def exercise(site, data):
     history = events(site,data)
     check(all(row['source']=='double_opt_in' and int(row['list_id'])==data['list'] for row in history)
           and sum(row['kind']=='intent' for row in history)==1 and not any(row['kind']=='grant' for row in history)
-          and token not in json.dumps(history) and '@' not in json.dumps(history),
+          and token not in json.dumps(history) and unsubscribe_link(result).split('#')[1] not in json.dumps(history)
+          and '@' not in json.dumps(history),
           'One real intent stores no reusable token, email address or grant')
     repeat, calls = post(site,approved)
     check(repeat.status in (303,403,409) and not calls and events(site,data)==history,
@@ -223,8 +233,8 @@ if __name__ == '__main__':
         if len(sys.argv)==4:
             assert site.request(after=VERSION).body=='0.1.0-alpha.91'
             replace_existing(site,sys.argv[1])
-            check(site.request(after=VERSION).body=='0.1.0-alpha.92' and events(site,data)==[],
-                  'An upgrade to Alpha 92 preserves a pending Alpha 91 subscriber without requesting confirmation')
+            check(site.request(after=VERSION).body=='0.1.0-alpha.93' and events(site,data)==[],
+                  'An upgrade to Alpha 93 preserves a pending Alpha 91 subscriber without requesting confirmation')
         exercise(site,data)
         changed(site)
         limits(site)

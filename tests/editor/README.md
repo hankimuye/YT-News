@@ -25,7 +25,8 @@ Use trusted plugin archives. Python assertions must be enabled. The isolated PHP
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.92.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.93.zip
+PRIOR92=/absolute/path/to/YT_News_0.1.0-alpha.92.zip
 PRIOR91=/absolute/path/to/YT_News_0.1.0-alpha.91.zip
 PRIOR90=/absolute/path/to/YT_News_0.1.0-alpha.90.zip
 WPMS=/absolute/path/to/wp-mail-smtp.4.11.0.zip
@@ -104,11 +105,23 @@ python3 tests/editor/single-campaign.py "$ZIP" "$SINGLE_PRIOR"
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 95 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.92 first and alpha.91 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.93 first and alpha.92 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+
+## Unsubscribe
+
+Run the [Alpha 93 checks](../../docs/M04-alpha.93-unsubscribe.md) with the current ZIP, the Alpha 92 installer and WP Mail SMTP Lite 4.11.0. Keep native mail and external connections disabled. Use only a disposable database. See the Chromium setup below.
+
+```sh
+python3 tests/editor/withdrawal.py "$ZIP" "$WPMS" "$PRIOR92"
+python3 tests/editor/withdrawal-browser.py "$ZIP"
+python3 tests/editor/withdrawal-recovery.py "$ZIP"
+```
+
+The upgrade check covers a pending request and an existing confirmation. The visitor checks cover both scopes, repeat submissions, private links, renamed and missing lists, older proofs, restore holds and erasure. The recovery test exercises operator permissions, interrupted writes, overlapping submissions and verified exports. Run the double opt-in browser checks below for assisted withdrawal and the confirmation success page. Use the Help and subscriber checks for navigation and translated instructions.
 
 ## Double opt-in
 
-Use the [Alpha 92 installer](../../docs/M04-alpha.92-double-opt-in.md) and the Alpha 91 installer for the in-place upgrade. Use the same offline WordPress, Chromium and WP Mail SMTP Lite 4.11.0 fixture as below. Keep PHP mail, external connections and automatic deliveries disabled. The fixture supplies reserved domains and a local recorder. Only use a disposable database.
+Check [double opt-in](../../docs/M04-alpha.92-double-opt-in.md) with the current ZIP and the Alpha 91 installer for the in-place upgrade. Use the same offline WordPress, Chromium and WP Mail SMTP Lite 4.11.0 fixture as below. Keep PHP mail, external connections and automatic deliveries disabled. The fixture supplies reserved domains and a local recorder. Only use a disposable database.
 
 ```sh
 python3 tests/editor/opt-in.py "$ZIP" "$WPMS" "$PRIOR91"

@@ -297,14 +297,24 @@ final class SubscriberAdmin
         echo '<section class="ytn-card"><h2>'.esc_html__('Mailing lists','yt-news').'</h2>';
         $optIn = !$synthetic && $row['status']==='unverified' && class_exists(OptInAdmin::class, false);
         $states = $optIn ? OptInAdmin::states($id) : [];
-        $this->member_table($id,$data,$states);
-        if ($row['status']==='unverified' && $data['lists']) {
+        global $wpdb;
+        $history = !$synthetic && $row['status']!=='erased' && class_exists(Withdrawal::class,false)
+            ? (new Withdrawal($wpdb))->history($id) : [];
+        $withdrawals=$history['withdrawn']??[];
+        if (isset($withdrawals[0])) {
+            echo '<p><strong>'.esc_html__('Unsubscribed from all newsletters','yt-news').'</strong> '
+                .esc_html($withdrawals[0]).' UTC</p>';
+        }
+        $this->member_table($id,$data,$states,$withdrawals,$history['sent']??[]);
+        $associated=array_column($data['members'],null,'list_id');
+        $available=array_filter($data['lists'],static fn($list)=>!isset($associated[$list['id']]));
+        if ($row['status']==='unverified' && $available) {
             echo '<h3>'.esc_html__('Add to mailing list','yt-news').'</h3>';
             $this->form('yt_news_sub_membership'); wp_nonce_field('yt_news_member_'.$id.'_add');
             echo '<input type="hidden" name="yt_news_subscriber" value="'.esc_attr($id).'"><input type="hidden" name="yt_news_member_action" value="add"><label for="yt-news-list">'.esc_html__('List','yt-news').'</label> <select id="yt-news-list" name="yt_news_list">';
-            foreach ($data['lists'] as $list) { printf('<option value="%s">%s (#%s)</option>',esc_attr((string)$list['id']),esc_html($list['title']),esc_html((string)$list['id'])); }
+            foreach ($available as $list) { printf('<option value="%s">%s (#%s)</option>',esc_attr((string)$list['id']),esc_html($list['title']),esc_html((string)$list['id'])); }
             echo '</select>'; submit_button(__('Add to list (pending consent)','yt-news')); echo '</form>';
-        } elseif ($row['status']==='unverified') {
+        } elseif ($row['status']==='unverified' && !$data['lists']) {
             echo '<p>'.esc_html__('No active mailing lists available. Create an active list first.','yt-news').' <a href="'.esc_url(admin_url('admin.php?page=yt-news-lists')).'">'.esc_html__('Mailing Lists','yt-news').'</a></p>';
         }
 
@@ -331,14 +341,31 @@ final class SubscriberAdmin
         }
         echo '</div>';
     }
-    private function member_table(string $id,array $data,array $states): void {
+    private function member_table(string $id,array $data,array $states,array $withdrawals,array $sent): void {
         $row=$data['row'];
-        
+
         if (!$data['members']) { echo '<p>'.esc_html__('Not on any mailing lists.','yt-news').'</p>';return; }
-        echo '<table class="widefat striped"><thead><tr><th>'.esc_html__('List','yt-news').'</th><th>'.esc_html__('Association','yt-news').'</th><th>'.esc_html__('List status','yt-news').'</th><th>'.esc_html__('Action','yt-news').'</th></tr></thead><tbody>';
+        echo '<table class="widefat striped ytn-members"><thead><tr><th>'.esc_html__('List','yt-news').'</th><th>'.esc_html__('Association','yt-news').'</th><th>'.esc_html__('List status','yt-news').'</th><th>'.esc_html__('Action','yt-news').'</th></tr></thead><tbody>';
         foreach ($data['members'] as $member) {
-            printf('<tr><td>%s (#%s)</td><td>%s</td><td>%s</td><td>',esc_html($member['title']??__('Missing list','yt-news')),esc_html((string)$member['list_id']),esc_html(isset($states[$member['list_id']]) ? OptInAdmin::label($states[$member['list_id']]) : ($member['membership']==='pending'?__('Pending','yt-news'):__('Removed','yt-news')).($row['status']==='suppressed'&&$member['membership']==='pending'?' — '.__('blocked','yt-news'):'')),esc_html($member['list_status']??'missing'));
-            if ($member['membership']==='pending') {
+            $list=(int)$member['list_id'];
+            $state=$states[$list]??null;
+            $description=match(true) {
+                isset($withdrawals[0]) || isset($withdrawals[$list])=>__('Unsubscribed','yt-news'),
+                $member['membership']==='removed'=>__('Removed','yt-news'),
+                $row['status']==='suppressed'=>__('Blocked','yt-news'),
+                $state!==null=>OptInAdmin::label($state),
+                default=>__('Pending','yt-news')
+            };
+            $listStatus=match($member['list_status']) {
+                'active'=>__('Active','yt-news'),
+                'archived'=>__('Archived','yt-news'),
+                default=>__('Missing list','yt-news')
+            };
+            printf('<tr><td>%s (#%s)</td><td>%s</td><td>%s</td><td>',esc_html($member['title']??__('Missing list','yt-news')),
+                $list,esc_html($description),esc_html($listStatus));
+            if (isset($sent[$list]) && !isset($withdrawals[0]) && Withdrawal::canAssist()) {
+                WithdrawalAdmin::button($id,$list);
+            } elseif ($member['membership']==='pending') {
                 $this->form('yt_news_sub_membership'); wp_nonce_field('yt_news_member_'.$id.'_remove_'.$member['list_id']);
                 echo '<input type="hidden" name="yt_news_subscriber" value="'.esc_attr($id).'"><input type="hidden" name="yt_news_list" value="'.esc_attr((string)$member['list_id']).'"><input type="hidden" name="yt_news_member_action" value="remove">'; submit_button(__('Remove','yt-news'),'secondary small','submit',false);echo '</form>';
             }

@@ -63,6 +63,10 @@ def exercise(browser, site, mobile=False, javascript=True):
         check(articles.evaluate_all("""items => items.every(item =>
             item.querySelector('summary')?.textContent.trim() && item.querySelector('ol li')?.textContent.trim()
         )"""), label + ' presents questions with ordered instructions')
+        leave = guide.locator('#ytn-guide-unsubscribe-or-block').text_content()
+        check(all(term in leave for term in (('Afmeldopties','Afmelden voor deze lijst','Afmelden voor alle nieuwsbrieven')
+              if mobile else ('Unsubscribe options','Unsubscribe from this list','Unsubscribe from all newsletters'))),
+              label + ' explains both subscriber choices and the administrator route')
         download = 'Testmail downloaden (.eml)' if mobile else 'Download test email (.eml)'
         check(all(download in guide.locator('#ytn-guide-' + slug).text_content()
                   for slug in ('send-draft', 'newsletter-eml', 'send-sample', 'send-campaign')),
