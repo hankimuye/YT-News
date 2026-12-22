@@ -17,6 +17,12 @@ final readonly class NewsletterLinks
     public function __debugInfo(): array { return []; }
     public function __serialize(): array { throw new \LogicException('Private newsletter links cannot be stored.'); }
 
+    /** Bind the destination and link issuer without retaining private unsubscribe tokens. */
+    public function binding(): string
+    {
+        return hash_hmac('sha256',$this->prefix,$this->key->getValue());
+    }
+
     /** The caller supplies only the origins that still match this recipient's approved consent. */
     public function __invoke(#[\SensitiveParameter] string $subscriber, array $titles): ?array
     {

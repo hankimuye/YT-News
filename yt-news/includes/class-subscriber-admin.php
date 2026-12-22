@@ -277,7 +277,7 @@ final class SubscriberAdmin
         if ($row['status']!=='erased') {
             echo '<p><strong>'.esc_html(self::addressLabel($row['email'])).'</strong> ';
             if (!$synthetic) {
-                echo esc_html__('This address is excluded from rehearsals. Each list has its own consent status. Newsletters are disabled.','yt-news');
+                echo esc_html__('This address is excluded from rehearsals. Only confirmed subscriptions qualify for a newsletter.','yt-news');
             }
             echo '</p>';
         }

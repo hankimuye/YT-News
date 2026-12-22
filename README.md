@@ -1,8 +1,8 @@
 # YT News
 
-YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and rehearse a mailing.
+YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and check delivery before a real send.
 
-**0.1.0-alpha.104** adds a [delivery readiness report](docs/M04-alpha.104-delivery-readiness.md) to each approved mailing. Install over Alpha 103 to keep approvals, queue results, sending limits and active simulations. **Newsletter delivery remains disabled.** Only a separately approved [confirmation](docs/M04-alpha.92-double-opt-in.md) or test email can go out. Help is available in English and Dutch.
+**0.1.0-alpha.105** adds [delivery to one subscriber](docs/M04-alpha.105-single-subscriber.md). An administrator can confirm one real delivery attempt per approved mailing. Bulk sending and scheduled delivery remain disabled. Install over Alpha 104 to keep approvals, queue results, sending limits and active simulations. Help is available in English and Dutch.
 
 | Tab | What you can do |
 | --- | --- |
@@ -100,7 +100,7 @@ YT News allows 20 attempts in the previous 60 seconds and 1,000 in the previous 
 4. If the connection drops, reopen the mailing. Wait for any active batch to finish and check the totals again. **Uncertain** means the attempt was saved and its result is missing. **Close without retry** permanently moves these readers to **Closed** for this mailing. It leaves all other readers alone.
 5. If the site limit has been reached, wait until the time shown and choose **Refresh availability**. Refreshing leaves the queue unchanged. Choose **Simulate next batch** again for the remaining readers. You are finished when **Queue complete** appears. Reusing an old form cannot start another group.
 
-The [attempt history](docs/M04-alpha.100-attempt-recovery.md) stores no email copy, address or unsubscribe link. Manual simulation schedules no work. Queues prepared in Alphas 98 through 103 need no migration. Earlier results stay in the totals. The automatic rehearsal setting applies only to the separate rehearsal workflow below.
+The [attempt history](docs/M04-alpha.100-attempt-recovery.md) stores no email copy, address or unsubscribe link. Manual simulation schedules no work. Queues prepared in Alphas 98 through 104 need no migration. Earlier results stay in the totals. The automatic rehearsal setting applies only to the separate rehearsal workflow below.
 
 ## Check delivery readiness
 
@@ -111,6 +111,18 @@ The [attempt history](docs/M04-alpha.100-attempt-recovery.md) stores no email co
 
 Opening the report link again within ten minutes checks the current state. Once the link expires, reopen the mailing and choose **Check delivery readiness**. See [how to read each result](docs/M04-alpha.104-delivery-readiness.md#how-to-read-the-report).
 
+## Send a newsletter to one subscriber
+
+**This sends real email.** Use your own confirmed subscription for the first run. You can keep WP Mail SMTP active. If you only want a sample without active unsubscribe links, use [Send a test of this mailing](#test-a-saved-mailing) before approval.
+
+1. As an administrator, open **Newsletters → Saved mailings → Open mailing**. Finish the simulation for the approved selection and choose **Check delivery readiness**.
+2. When all seven checks pass, find **Delivery to one subscriber**. Enter the exact email address of a confirmed subscriber from that selection. Choose **Review recipient**.
+3. Check the address, subject, sender, reply address and delivery method. Choose **Back without sending** to leave without using an attempt.
+4. To send, tick the confirmation box and choose **Send newsletter to one subscriber** within ten minutes. The newsletter contains personal unsubscribe links. The recipient can use them to change their subscription.
+5. Reopen the mailing for the result. Acceptance means the mail service took the message for processing. Check the inbox to confirm delivery. If the result is unclear, check the mail log.
+
+Each mailing has **one attempt**, including failures and interruptions after the attempt is recorded. YT News never retries that attempt or sends to the rest of the selection. See the [delivery results and limitations](docs/M04-alpha.105-single-subscriber.md#delivery-results).
+
 ## From a draft to a rehearsal
 
 1. Open **YT News → Newsletters → Drafts** and choose **Preview email**. Check the last saved revision, subject and message. An administrator can send a one-time test to a personal inbox.
@@ -118,7 +130,7 @@ Opening the report link again within ten minutes checks the current state. Once 
 3. Choose up to ten mailing lists and select **Review test recipients**. Check the unique count and exclusions, then choose **Save recipients**. Only eligible fictional test addresses can qualify.
 4. In [**Rehearse**](docs/M04-alpha.85-rehearse.md), choose **Set up and review rehearsal** on first use or **Review rehearsal** once configured. Check the saved content, recipient count, method and time. Approval and queuing are separate actions. See [Try a rehearsal](#try-a-rehearsal) for the steps.
 
-Return through **Newsletters → Saved mailings → Open mailing**. Open **Previous selections** for an undecided mailing. Approved rehearsals reopen at the queue. Approved newsletters reopen at the receipt. To include later edits, start from the updated newsletter preview. Subscriber delivery and live scheduling remain disabled.
+Return through **Newsletters → Saved mailings → Open mailing**. Open **Previous selections** for an undecided mailing. Approved rehearsals reopen at the queue. Approved newsletters reopen at the receipt. To include later edits, start from the updated newsletter preview. Rehearsals never send a newsletter.
 
 ## Check a recent email test
 
@@ -146,7 +158,7 @@ Before approving your newsletter, open **Newsletters → Saved mailings → Open
 
 Save your changes in YOOtheme. Open **Newsletters → Drafts → Preview email → Send a test of this draft**. Enter one address you control, choose **Review test email** and check the revision, subject, sender and method. Switch between **HTML** and **Plain text** to check the message. The review replaces images with descriptions and disables links. **Cancel** returns to the draft without sending. To send a test, select the approval box and choose **Send one test email**. If the draft uses .invalid addresses, the temporary sender also handles replies and appears in the footer. A real sender profile keeps its own reply address and footer contact even if the mail plugin changes the sender. The saved draft stays unchanged.
 
-For an offline check, **Test in a mail app (.eml)** downloads HTML and plain text in one private file. Subscriber newsletter delivery remains disabled. The individual confirmation workflow is separate. Use fictional subscribers and addresses ending in `.invalid` for local tests.
+For an offline check, **Test in a mail app (.eml)** downloads HTML and plain text in one private file. Confirming a subscription and sending a newsletter each require their own review. Use fictional subscribers and addresses ending in `.invalid` for local tests.
 
 In **YT News → Settings → Email delivery**, check [**Saved default**](docs/M04-alpha.87-mail-status.md). **Test form available** means you can open a review for one mailbox. **Test unavailable** includes a reason. The other method has its own status. Opening it leaves your saved choice in place.
 
@@ -255,7 +267,9 @@ For a newly approved rehearsal, **Optional failure drill** lets an operator rehe
 - [Queued test confirmations](docs/M03-alpha.63-confirmation-queue.md)
 - [Backup and restore safeguards](docs/M03-alpha.64-restore.md)
 - [Larger audiences in one campaign](docs/M03-alpha.61-single-campaign.md)
+- [Delivery readiness](docs/M04-alpha.104-delivery-readiness.md)
+- [Delivery to one subscriber](docs/M04-alpha.105-single-subscriber.md)
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 
-Subscriber delivery, external SMTP qualification and integration with the separate [Forms4YT project](https://github.com/hankimuye/Forms4YT) remain future work. Do not use the older M01 reset and recovery tools on campaign tables.
+Bulk newsletter delivery, external SMTP qualification and integration with the separate [Forms4YT project](https://github.com/hankimuye/Forms4YT) remain future work. Do not use the older M01 reset and recovery tools on campaign tables.

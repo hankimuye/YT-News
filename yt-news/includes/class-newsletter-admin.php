@@ -67,7 +67,7 @@ final class NewsletterAdmin
         DeliverySettings::missingDraftNotice();
         if (!$available) {
             echo '<div class="notice notice-warning inline"><p>'
-                . esc_html__('Editing requires an initialized YT News installation with delivery locked, HTTPS and the active YOOtheme Pro builder (5.0.59 or later). Existing drafts are preserved.', 'yt-news')
+                . esc_html__('Editing requires an initialized YT News installation with bulk sending disabled, HTTPS and the active YOOtheme Pro builder (5.0.59 or later). Existing drafts are preserved.', 'yt-news')
                 . '</p></div>';
             if (!$ready) { echo '</div>'; return; }
         }
@@ -81,7 +81,7 @@ final class NewsletterAdmin
             self::starter();
         } else {
             echo '<p>' . (Access::can(Access::PREPARE)
-                ? esc_html__('Choose Preview email to check a newsletter, test it or select recipients. Subscriber delivery is disabled.', 'yt-news')
+                ? esc_html__('Choose Preview email to check a newsletter, test it or select recipients. A real send requires separate confirmation.', 'yt-news')
                 : esc_html__('Choose Preview email to check a saved newsletter. Your drafts are private.', 'yt-news')) . '</p>';
             self::listing($version);
         }

@@ -58,7 +58,7 @@ final class WordPressMail
         ]), $key);
     }
 
-    private static function alternatives(PHPMailer $mailer, EmailArtifact|ConfirmationMessage|OptInMail $mail, string $id,
+    private static function alternatives(PHPMailer $mailer, EmailArtifact|ConfirmationMessage|OptInMail|NewsletterEnvelope $mail, string $id,
         int $issued, bool $trial = false): void
     {
         // WordPress removes quotes when it parses the From header.
@@ -139,9 +139,9 @@ final class WordPressMail
         }
     }
 
-    private static function singleHeaders(EmailArtifact|OptInMail $mail): array
+    private static function singleHeaders(EmailArtifact|OptInMail|NewsletterEnvelope $mail): array
     {
-        return $mail instanceof OptInMail ? [] : [['X-YT-News-Test', 'single-recipient']];
+        return $mail instanceof EmailArtifact ? [['X-YT-News-Test', 'single-recipient']] : [];
     }
 
     /** Check the completed two-part message again immediately before transport. */
@@ -198,7 +198,7 @@ final class WordPressMail
     }
 
     private static function submit(
-        EmailArtifact|ConfirmationMessage|OptInMail $mail, string $to, string $id, int $issued, PHPMailer $target, \Closure $handoff,
+        EmailArtifact|ConfirmationMessage|OptInMail|NewsletterEnvelope $mail, string $to, string $id, int $issued, PHPMailer $target, \Closure $handoff,
         ?array $expected, int $budgetMs, bool $trial, ?array $plugin = null,
         string $transport = ''
     ): array
@@ -223,9 +223,9 @@ final class WordPressMail
         $labels = $trial ? self::singleHeaders($mail) : TestMessage::labels($mail);
         foreach ($labels as [$name, $value]) { $headers[] = $name . ': ' . $value; }
 
-        // Keep private confirmation links out of the wp_mail arguments seen by loggers and status hooks.
+        // Keep private confirmation and unsubscribe links out of the wp_mail arguments seen by loggers and status hooks.
         // The checked mailer receives both real bodies together, immediately before the final envelope check.
-        $input = $mail instanceof OptInMail ? $p['subject'] : $mail->text;
+        $input = ($mail instanceof OptInMail || $mail instanceof NewsletterEnvelope) ? $p['subject'] : $mail->text;
         // Match our single message after WordPress has applied the site's mail filters.
         $route = null;
         $blocked = false;

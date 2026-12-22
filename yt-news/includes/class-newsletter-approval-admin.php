@@ -4,7 +4,7 @@ namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
 
-/** Final review and private receipt. No form here accepts message content or a recipient address. */
+/** Final review and private receipt. Delivery has its own separate review and consent checks. */
 final class NewsletterApprovalAdmin
 {
     private const INIT='yt_news_init_newsletter_approvals';
@@ -24,6 +24,7 @@ final class NewsletterApprovalAdmin
 
     public function register(): void
     {
+        (new NewsletterSingleAdmin($this->approvals))->register();
         add_action('admin_post_'.self::CHECK,[$this,'check']);
         add_action('admin_post_'.self::READINESS,[$this,'requestReadiness']);
         add_action('admin_post_'.self::INIT,fn()=>$this->submit(true));
@@ -233,7 +234,7 @@ final class NewsletterApprovalAdmin
         exit;
     }
 
-    private function readiness(array $decision,array $cursor): void
+    private function readiness(array $decision,array $cursor,bool $current): void
     {
         if (!Access::can(Access::OPERATE)) { return; }
         $fields=['campaign'=>$decision['campaign'],'digest'=>$decision['digest']];
@@ -250,6 +251,7 @@ final class NewsletterApprovalAdmin
         NewsletterReadinessAdmin::panel($report,$value!==null,static function() use ($fields,$cursor): void {
             self::receiptForm(self::READINESS,__('Check delivery readiness','yt-news'),$fields,$cursor);
         });
+        (new NewsletterSingleAdmin($this->approvals))->panel($decision,$cursor,$current && ($report['passed']??false));
     }
 
     public function check(): never
@@ -337,7 +339,7 @@ final class NewsletterApprovalAdmin
                 .'<div><dt>'.esc_html__('Personal unsubscribe links','yt-news').'</dt><dd>'.(2*$count).'</dd></div></dl>'
                 .'<p>'.esc_html__('Both HTML and plain text passed. The private copies were discarded. This check leaves the queue unchanged.','yt-news').'</p>';
         } else {
-            echo '><strong>'.esc_html__('Approved. No email was sent or scheduled.','yt-news').'</strong>'
+            echo '><strong>'.esc_html__('Approved. Approval alone sends no email.','yt-news').'</strong>'
                 .'<p>'.esc_html__('Check one email per reader with two private links to leave the lists used for this newsletter or all newsletters. The preview keeps both links inactive.','yt-news').'</p>';
         }
         self::receiptForm(self::CHECK,__('Check individual emails','yt-news'),$fields,$cursor);
@@ -506,7 +508,7 @@ final class NewsletterApprovalAdmin
                     : esc_html__('Ask someone with permission to run batches to close the uncertain attempts without retrying them.','yt-news')).'</p>';
             } elseif (!$waiting) {
                 echo '<p role="status" data-simulation-complete><strong>'
-                    .esc_html__('Queue complete. No emails were sent or scheduled.','yt-news').'</strong></p>';
+                    .esc_html__('Queue complete. The simulation sent no email.','yt-news').'</strong></p>';
             } elseif ($simulate) {
                 $simulate=self::ratePanel($queue,$decision['campaign'],$cursor);
                 echo '<p>'.esc_html__('Each batch covers up to 20 readers on hold. YT News checks consent again for each reader and skips anyone who no longer qualifies. No email goes out.','yt-news').'</p>';
@@ -543,11 +545,11 @@ final class NewsletterApprovalAdmin
             self::checkForm($decision,$view,$cursor);
         } else {
             echo '<div class="ytn-check-status" role="status"><strong>'
-                .esc_html__('This approval is no longer current. No email was sent or scheduled.','yt-news').'</strong></div>';
+                .esc_html__('This approval is no longer current.','yt-news').'</strong></div>';
             if (is_string($view)) { echo '<p>'.esc_html(self::blocked($view)).'</p>'; }
             echo '<p>'.esc_html__('To review the remaining permissions, pause any automatic simulation and choose Check queue. To prepare a new mailing, review the draft and select recipients again.','yt-news').'</p>';
         }
-        $this->readiness($decision,$cursor);
+        $this->readiness($decision,$cursor,$current);
         $this->queuePanel($decision,$current,$cursor);
         if ($current) { self::overview($view); }
         echo '</section>';

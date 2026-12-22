@@ -4,16 +4,43 @@ namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
 
-/** One reviewed envelope. Subscription confirmations have their own message type and approval. */
+/** Adapt the exact personalised copy to the existing mailers without creating a test artifact. */
+final readonly class NewsletterEnvelope implements \JsonSerializable
+{
+    public array $profile;
+    public string $html;
+    public string $text;
+
+    public function __construct(#[\SensitiveParameter] NewsletterMessage $message)
+    {
+        $this->profile = ['sender'=>$message->sender, 'from'=>$message->from,
+            'reply'=>$message->reply, 'subject'=>$message->subject];
+        $this->html = $message->html;
+        $this->text = $message->text;
+    }
+
+    public function __debugInfo(): array { return []; }
+    public function jsonSerialize(): mixed { return null; }
+    public function __serialize(): array { throw new \LogicException('Private newsletters cannot be stored.'); }
+}
+
+/** One reviewed envelope. Tests, subscription confirmations and newsletters have separate approvals. */
 final readonly class WordPressTrial
 {
     public const ACTION = 'yt_news_wordpress_trial';
     private const LIFETIME = 900;
 
     private function __construct(
-        public EmailArtifact|OptInMail $mail, public string $to, public string $request, public string $path, public string $method,
-        public string $transport = ''
+        public EmailArtifact|OptInMail|NewsletterEnvelope $mail, public string $to, public string $request,
+        public string $path, public string $method,
+        public string $transport = '', private ?\Closure $confirm = null
     ) {}
+
+    /** Real newsletters need fresh consent after the mailer's last setup hook. */
+    public function maySubmit(): bool
+    {
+        return !($this->mail instanceof NewsletterEnvelope) || ($this->confirm && ($this->confirm)());
+    }
 
     private static function trialSource(array $fields): array
     {
@@ -171,7 +198,52 @@ final readonly class WordPressTrial
         if (!$settings || $settings['revision'] !== $mail->revision) { return 'blocked'; }
         $route = $mail->route;
         $trial = new self($mail, $mail->to, $mail->request, $route['path'], $route['method'], $route['transport']);
+        return self::handoff($trial, $settings);
+    }
+
+    /** Called only from the confirmed single-recipient operation after it has recorded its intent. */
+    public static function sendNewsletter(#[\SensitiveParameter] NewsletterMessage $message, array $route, string $request): string
+    {
+        global $wpdb;
+        try {
+            $id = $route['campaign'] ?? null;
+            $revision = $route['settings_revision'] ?? null;
+            if (!NewsletterSingle::allowed() || !is_string($id) || !Campaigns::validId($id)
+                || !Campaigns::validId($request) || !CampaignAudiencePlan::hex($revision)) { return 'blocked'; }
+
+            // The mailing's saved method is authoritative even if the default for new mailings has changed.
+            $campaign = (new Campaigns($wpdb, new Foundation($wpdb)))->find($id);
+            $settings = $campaign ? DeliverySettings::forCampaign($campaign) : null;
+            if (!$settings || !hash_equals($revision, $settings['revision'])
+                || !DeliverySettings::approvalMatches($campaign, $revision, false)) { return 'blocked'; }
+            $profile = $campaign['artifact']->profile;
+            $current = self::confirmationRoute($settings, $profile['sender'], $profile['from']);
+            if (!$current || $message->sender !== $current['sender'] || $message->from !== $current['from']
+                || $message->subject !== $profile['subject'] || $message->reply !== $profile['reply']
+                || !NewsletterProfile::mailAddress($message->to) || Subscribers::canonical($message->to) !== $message->to) {
+                return 'blocked';
+            }
+            foreach (['method', 'path', 'transport', 'sender', 'from'] as $field) {
+                if (($route[$field] ?? null) !== $current[$field]) { return 'blocked'; }
+            }
+            $confirm = NewsletterSingle::authorization($message, $route, $request);
+            if (!$confirm) { return 'blocked'; }
+            $trial = new self(new NewsletterEnvelope($message), $message->to, $request,
+                $current['path'], $current['method'], $current['transport'], $confirm);
+        } catch (\Throwable) {
+            return 'blocked';
+        }
+        try {
+            return self::handoff($trial, $settings);
+        } catch (\Throwable) {
+            return 'uncertain';
+        }
+    }
+
+    private static function handoff(#[\SensitiveParameter] self $trial, #[\SensitiveParameter] array $settings): string
+    {
         if ($trial->method === 'smtp') {
+            if (!$trial->maySubmit()) { return 'blocked'; }
             $reply = SmtpCredentials::submit($trial, $settings['smtp']);
             return match ($reply['status']) {
                 'accepted' => $reply['stage'] === 'final' ? 'accepted' : 'uncertain',
@@ -245,7 +317,7 @@ final readonly class WordPressTrial
             . '</summary>';
         self::statusRow($other, false, $alternate !== null, self::statusHint($other, $alternate, $otherReason ?? '', $settings['smtp']));
         echo '</details><p class="description">'
-            . esc_html__('This check makes no connection. Subscriber delivery remains off.', 'yt-news') . '</p></div>';
+            . esc_html__('This check makes no connection and sends no email.', 'yt-news') . '</p></div>';
     }
 
     public static function form(array $settings, ?EmailArtifact $preview = null, array $cursor = []): void

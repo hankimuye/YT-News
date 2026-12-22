@@ -47,7 +47,7 @@ final class SmtpMail
     }
 
     private static function configure(
-        PHPMailer $sender, EmailArtifact|ConfirmationMessage|OptInMail $mail, string $host, int $port, string $helo
+        PHPMailer $sender, EmailArtifact|ConfirmationMessage|OptInMail|NewsletterEnvelope $mail, string $host, int $port, string $helo
     ): PHPMailer
     {
         $sender->isSMTP();

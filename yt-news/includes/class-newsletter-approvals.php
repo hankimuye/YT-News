@@ -22,6 +22,32 @@ final class NewsletterApprovals
         return new NewsletterQueue($this->db,$this,$this->campaigns,$this->audience);
     }
 
+    /** The selection is consumed privately by the two explicit one-reader requests. */
+    public function singleView(array $receipt): ?array
+    {
+        if (!NewsletterSingle::allowed() || $this->history($receipt['campaign'])!==$receipt) { return null; }
+        $view=$this->inspect($receipt['campaign'],$receipt['subscriber_selection'],true);
+        return is_array($view) && hash_equals($receipt['digest'],$view['digest'])
+            && $receipt['revision']===$view['parent']['artifact']->revision
+            && $receipt['count']===$view['saved']['counts']['unique'] ? $view : null;
+    }
+
+    /** Repeat approval, signed simulation and current consent checks under the original site locks. */
+    public function lockedSingle(array $receipt,array $view,string $revision,int $position,
+        SuppressionKeys $keys,NewsletterLinks $issuer): ?NewsletterMessage
+    {
+        if (!NewsletterSingle::allowed() || !$this->lockSimulation($view,$receipt)
+            || !CampaignApprovalLocks::subscribers($this->db,array_column($view['saved']['lists'],'id'))) {
+            return null;
+        }
+        $masks=$this->audience->queueMasksLocked($view['parent'],$view['saved'],$keys,false);
+        if (!$masks || empty($masks[$position]) || !$this->queue()->completeForSingle($receipt,$revision,$masks)
+            || !NewsletterMedia::unchanged($view['parent']['artifact']->images)
+            || !($reader=$this->audience->simulationReader($view,$keys,$issuer))) { return null; }
+        $copy=$reader($position,$masks[$position],true);
+        return $copy && $copy['mask']===$masks[$position] ? $copy['message'] : null;
+    }
+
     /** Only a running simulation may supply a worker. Never grant its rights to the current WP user. */
     public static function allowed(?NewsletterWorker $worker=null,string $campaign=''): bool
     {

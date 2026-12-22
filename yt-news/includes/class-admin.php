@@ -159,7 +159,7 @@ final class Admin
         } else {
             RestoreAdmin::warning();
         }
-        echo '<p>' . esc_html__('Administrators can send a test to one inbox. Subscriber delivery is disabled.', 'yt-news') . '</p>';
+        echo '<p>' . esc_html__('An administrator can send a test email or confirm one real delivery per approved mailing. Bulk sending is disabled.', 'yt-news') . '</p>';
         $metrics = [];
         if ($ready && Access::can(Access::NEWSLETTERS)) {
             $metrics[] = ['yt-news-newsletters', __('Newsletter drafts', 'yt-news'), NewsletterDrafts::count()];

@@ -68,6 +68,17 @@ final class NewsletterQueue
         return $rows ? NewsletterLedger::open($receipt,$rows) : null;
     }
 
+    /** Read only. Under the caller's transaction, require every original position and its two events. */
+    public function completeForSingle(array $receipt,string $revision,array $masks): bool
+    {
+        if ($this->worker || !NewsletterSingle::allowed() || !$this->ready()) { return false; }
+        $snapshot=$this->read($receipt,true);
+        return is_array($snapshot) && hash_equals($revision,$snapshot['revision'])
+            && $snapshot['masks']===$masks && count($snapshot['attempts'])===$receipt['count']
+            && count($snapshot['completed'])===$receipt['count']
+            && !array_diff($snapshot['completed'],['simulated']);
+    }
+
     /** Historical simulations never represent a successful handoff or current authorization. */
     public function status(string $campaign): array|false|null
     {

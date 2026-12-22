@@ -58,8 +58,8 @@ def exercise(browser, site, mobile=False, javascript=True):
 
         articles = guide.locator('details.ytn-article')
         total = articles.count()
-        check(total == 41 and len(headings) == 9 and len(set(articles.locator('summary').all_inner_texts())) == total,
-              label + ' offers an administrator 41 distinct questions in nine sections')
+        check(total == 42 and len(headings) == 9 and len(set(articles.locator('summary').all_inner_texts())) == total,
+              label + ' offers an administrator 42 distinct questions in nine sections')
         check(articles.evaluate_all("""items => items.every(item =>
             item.querySelector('summary')?.textContent.trim() && item.querySelector('ol li')?.textContent.trim()
         )"""), label + ' presents questions with ordered instructions')
@@ -79,6 +79,12 @@ def exercise(browser, site, mobile=False, javascript=True):
                   (('Verzendgereedheid controleren', 'afmeldlinks', 'testmail') if mobile else
                    ('Check delivery readiness', 'unsubscribe links', 'test email'))),
               label + ' explains the private delivery checks and separate inbox test')
+        single = guide.locator('#ytn-guide-single-delivery')
+        check(single.locator('a').get_attribute('href') == HOME + '-campaigns' and
+              all(term in single.text_content() for term in
+                  (('Ontvanger controleren', 'Terug zonder te verzenden', 'Nieuwsbrief naar één abonnee verzenden')
+                   if mobile else ('Review recipient', 'Back without sending', 'Send newsletter to one subscriber'))),
+              label + ' explains recipient review, cancellation and the separate real send')
         queue = guide.locator('#ytn-guide-delivery-queue')
         check(queue.locator('a').get_attribute('href') == HOME + '-campaigns' and
               all(term in queue.text_content() for term in

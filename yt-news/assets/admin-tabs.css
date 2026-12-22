@@ -427,3 +427,16 @@
 @media (max-width: 600px) {
     .ytn-readiness form, .ytn-readiness .button { width: 100%; }
 }
+
+/* Keep the single-recipient review distinct from the simulated queue. */
+.ytn-single { scroll-margin-top: 60px; margin: 18px 0; padding: 16px; border-inline-start: 4px solid #dba617; background: #fcf9e8; }
+.ytn-single[data-single-status="accepted"] { background: #edfaef; border-color: #008a20; }
+.ytn-single h3 { margin: 0 0 6px; }
+.ytn-single p { margin: 6px 0; }
+.ytn-single label { display: block; margin: 16px 0 6px; font-weight: 600; }
+.ytn-single form div { display: flex; gap: 10px; flex-wrap: wrap; }
+.ytn-single input[type="email"] { flex: 1 1 18rem; min-width: 0; max-width: 26rem; margin: 0; }
+.ytn-single .button { white-space: normal; }
+@media (max-width: 782px) {
+    .ytn-single input[type="email"], .ytn-single .button { width: 100%; max-width: none; min-height: 44px; }
+}

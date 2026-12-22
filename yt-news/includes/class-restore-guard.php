@@ -246,7 +246,9 @@ final class RestoreGuard
         if (!self::notices($db, $index, $capture)) { return null; }
         $receipts = RehearsalBudget::receiptProof($db);
         $delivery = DeliveryBudget::proof($db);
-        if ($receipts === null || $delivery === null) { return null; }
+        $single = NewsletterSingleRecord::proof($db);
+        if ($receipts === null || $delivery === null || $single === null) { return null; }
+        if ($single !== '') { $receipts .= '|single|' . $single; }
         // Preserve existing holds when no delivery budget has been created.
         if ($delivery !== '') { $receipts .= '|attempts|' . $delivery; }
         $storage = new RehearsalStorage($db);

@@ -19,7 +19,7 @@ final class HelpTopics
                     __('Change the headline and a paragraph, then save and close the editor. Open Drafts → Preview email to check the result.', 'yt-news'),
                     __('Check the subject and read the plain text. An administrator can also choose Send a test of this draft to send one copy to a real inbox.', 'yt-news'),
                     $mailings
-                        ? __('Choose Select recipients to review subscribers or practise with test addresses. Newsletter delivery remains disabled.', 'yt-news')
+                        ? __('Choose Select recipients to review subscribers or practise with test addresses. Selecting recipients sends nothing.', 'yt-news')
                         : __('If you only edit newsletters, tell the person preparing the mailing which draft and revision to use.', 'yt-news'),
                 ],
             ],
@@ -227,7 +227,7 @@ final class HelpTopics
                     __('Open Subscribers → All subscribers → Manage subscriber. Add the address to the requested list. Choose Set up confirmations if prompted.', 'yt-news'),
                     __('Under Confirm a subscription, open the list. Enter the sender name and email address. Choose Review confirmation email and check the actual sender, recipient and notice.', 'yt-news'),
                     __('Only if the person asked to join, tick the approval box and choose Send confirmation email. The link expires in 48 hours. Opening it alone leaves the subscription pending.', 'yt-news'),
-                    __('The recipient reads the notice and chooses Confirm my subscription. Reopen the record to see Confirmed beside that list. Newsletter delivery remains disabled.', 'yt-news'),
+                    __('The recipient reads the notice and chooses Confirm my subscription. Reopen the record to see Confirmed beside that list.', 'yt-news'),
                     __('Check spam and mail logs before trying again. A new request replaces the old link. Wait 15 minutes per list and allow up to three requests per address in 24 hours.', 'yt-news'),
                 ],
             ],
@@ -334,7 +334,7 @@ final class HelpTopics
                     __('Held counts the readers waiting for a simulation. Choose Check queue to review their consent without starting a batch. New subscribers stay outside this queue.', 'yt-news'),
                     __('A reader can leave one list and still qualify through another list in the original selection. If they leave both before their turn, they are skipped.', 'yt-news'),
                     __('Choose Simulate next batch to process up to 20 waiting readers. YT News checks consent again for each one. No email is sent or scheduled. You need permission to run batches.', 'yt-news'),
-                    __('To run the entire queue, an administrator can choose Start automatic simulation. Only one mailing can run automatically at a time. You can close the page. YT News sends no newsletters.', 'yt-news'),
+                    __('To run the entire queue, an administrator can choose Start automatic simulation. Only one mailing can run automatically at a time. You can close the page. The simulation sends no email.', 'yt-news'),
                     __('WP-Cron checks the queue at most once per minute. Visits to the site normally trigger WP-Cron, so a quiet site may run late. Reopen the mailing and choose Refresh progress to see the latest totals and next check.', 'yt-news'),
                     __('Choose Pause automatic simulation before checking the queue or running a batch manually. Wait for any current batch to finish. Choose Resume automatic simulation to continue with the remaining readers.', 'yt-news'),
                     __('YT News shares one sending limit across all mailings, test emails and confirmation emails on this site. The defaults are 20 attempts in the last 60 seconds and 1,000 in the last hour. A site may have different limits.', 'yt-news'),
@@ -356,7 +356,19 @@ final class HelpTopics
                     __('YT News checks the approval, current consent, sender and content. It rebuilds both email formats and checks two unsubscribe links per reader. It discards the copies without sending anything.', 'yt-news'),
                     __('Finish the simulation for every approved reader. If someone withdrew or an attempt was closed without a result, review the audience and prepare a new mailing. Never add someone back just to pass a check.', 'yt-news'),
                     __('Wait for automatic simulation to stop and for a sending slot to be available. Run the check again after any change. Opening a valid result link repeats the checks for up to ten minutes.', 'yt-news'),
-                    __('A pass records no delivery and grants no permission to send. Live newsletters remain disabled. Use a separate test email to check the sender, reply address and inbox.', 'yt-news'),
+                    __('The check sends nothing. Bulk sending is disabled. Use a separate test email to check the sender, reply address and inbox.', 'yt-news'),
+                ],
+            ],
+            'single-delivery' => [
+                'group' => 'campaigns',
+                'page' => 'yt-news-campaigns',
+                'title' => __('How do I send the newsletter to one subscriber?', 'yt-news'),
+                'steps' => [
+                    __('Open Newsletters → Saved mailings → Open mailing. After approval and a complete simulation, choose Check delivery readiness. All checks must pass.', 'yt-news'),
+                    __('Under Delivery to one subscriber, enter the exact address of a subscriber in the approved selection. Choose Review recipient. This step sends nothing.', 'yt-news'),
+                    __('Check the recipient, subject, sender, reply address and delivery method. Choose Back without sending to cancel. The review expires after ten minutes.', 'yt-news'),
+                    __('To send the real newsletter, tick the box and choose Send newsletter to one subscriber. YT News checks consent again. The email includes personal unsubscribe links.', 'yt-news'),
+                    __('Reopen the mailing to see the result. Acceptance means the mail service took the message for processing. If the result is uncertain, check the mail log. Each mailing allows only one attempt, even if it fails. No other subscribers receive it.', 'yt-news'),
                 ],
             ],
             'send-campaign' => [

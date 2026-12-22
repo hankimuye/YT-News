@@ -1,4 +1,4 @@
-"""A full 1,000-reader automatic simulation with disposable WordPress Cron and no mail."""
+"""A full 1,000-reader automatic simulation with disposable WordPress Cron and an optional private mail recorder."""
 import json
 import os
 from pathlib import Path
@@ -100,9 +100,38 @@ def exercise(site):
           and not worker['events'](site) and cron_hooks(site) == hooks and decisions == approval['approvals'](site),
           'An expired callback cannot restart a completed queue even with the entire allowance available')
 
+    return data
+
+
+def last_reader(site, data):
+    """Exercise the ordinary recipient form after a full simulation, then inspect just the local recorder."""
+    single = run_path(str(Path(__file__).with_name('newsletter-single.py')))
+    targets = {'first':1, 'pending':5000, 'fresh':1000, 'test':1001}
+    for label, i in targets.items():
+        data[label] = {'id':f'20000000-0000-4000-8000-{i:012x}', 'email':f'person-{i:04d}@example.org'}
+    data['tokens'] = []
+    data['profile'] = approval['PROFILE']
+    before = worker['rows'](site, data)
+    fields = single['readiness'](site, data)
+    choice = data['fresh']['email']
+    send = single['review'](site, fields, choice)
+    check(not worker['usage'](site)['hour'] and single['record'](site, data) is None,
+          'Reviewing subscriber 1,000 leaves every available slot unused')
+    reply, calls = single['post'](site, send)
+    check(single['redirected'](reply, data) and len(calls) == 1 and calls[0]['to'] == choice,
+          'One manual confirmation sends only reader 1,000 to the private mail recorder')
+    single['denied'](site, send, 409)
+    result = single['record'](site, data, size=1000)
+    check(result['position'] == 1000 and result['status'] == 'accepted' and worker['usage'](site)['hour'] == 1
+          and worker['rows'](site, data) == before and not worker['events'](site),
+          'All simulated results remain unchanged, with one charged attempt and no follow-up schedule')
+
 
 if __name__ == '__main__':
-    if not __debug__ or len(sys.argv) != 2 or os.getenv('YT_NEWS_DISPOSABLE') != 'yes':
-        raise SystemExit('YT_NEWS_DISPOSABLE=yes python3 tests/editor/newsletter-worker-capacity.py CANDIDATE.zip')
+    if (not __debug__ or len(sys.argv) not in (2, 3) or os.getenv('YT_NEWS_DISPOSABLE') != 'yes'
+            or sys.argv[2:] not in ([], ['--with-single'])):
+        raise SystemExit('YT_NEWS_DISPOSABLE=yes python3 tests/editor/newsletter-worker-capacity.py CANDIDATE.zip [--with-single]')
     with OptInSite(plugin=sys.argv[1]) as site:
-        exercise(site)
+        data = exercise(site)
+        if sys.argv[2:]:
+            last_reader(site, data)

@@ -106,6 +106,7 @@ final class WordPressTrialMailer extends \WP_PHPMailer
     {
         if (!$this->prepared || !$this->allowed()) { return false; }
         $this->used = true;
+        if (!$this->trial->maySubmit()) { return false; }
         $this->connecting = $this->Mailer === 'smtp';
         $this->Timeout = min(10, max(1, (int)$this->Timeout));
         return $this->accepted = parent::postSend();

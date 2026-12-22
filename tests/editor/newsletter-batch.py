@@ -114,7 +114,7 @@ def upgrade(site,candidate):
     before=messages['state'](site)
     old=entries(site,data)
     replace_existing(site,candidate)
-    assert site.request(after=VERSION).body=='0.1.0-alpha.104'
+    assert site.request(after=VERSION).body=='0.1.0-alpha.105'
     initial=call(site,data,'status')
     check((initial['held'],initial['simulated'],initial['skipped'])==(1,0,1)
           and messages['state'](site)==before and old==entries(site,data),

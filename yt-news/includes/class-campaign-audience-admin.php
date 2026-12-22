@@ -213,7 +213,7 @@ final class CampaignAudienceAdmin
         $saved=$result['saved'];
         echo '<p class="ytn-scope"><strong><bdi>' . esc_html(implode(', ',array_column($saved['lists'],'title'))) . '</bdi></strong> · '
             . esc_html($saved['date']) . ' UTC</p><p>' . esc_html__(
-                'Opening this selection checks current consent and unsubscribes. Newsletter sending is disabled.', 'yt-news') . '</p>';
+                'Opening this selection checks current consent and unsubscribes. This check sends no email.', 'yt-news') . '</p>';
         echo '<div class="ytn-check-status" role="status"><strong>'
             . ($result['unchanged'] ? esc_html__('The saved selection still matches.', 'yt-news')
                 : esc_html__('The selection has changed. Review it again before approval.', 'yt-news')) . '</strong>';

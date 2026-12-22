@@ -158,6 +158,7 @@ final class SiteSmtp
             {
                 if (!$this->prepared || !$this->allowed() || !SiteSmtp::current($this->config)) { return false; }
                 $this->used = true;
+                if (!$this->trial->maySubmit()) { return false; }
                 return $this->accepted = parent::postSend();
             }
         };

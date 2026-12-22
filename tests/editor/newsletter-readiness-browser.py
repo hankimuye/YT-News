@@ -105,8 +105,8 @@ def exercise(browser, site, mobile):
         def result(clean):
             expect(panel).to_have_attribute('data-readiness', 'passed' if clean else 'attention')
             expect(panel.get_by_role('status')).to_have_text(passed if clean else attention)
-            expect(panel).to_contain_text('Het versturen van nieuwsbrieven is uitgeschakeld.' if mobile
-                                          else 'Live newsletter sending is disabled.')
+            expect(panel).to_contain_text('Groepsverzending is uitgeschakeld.' if mobile
+                                          else 'Bulk sending is disabled.')
             if clean:
                 expect(panel.locator('[data-result="pass"]')).to_have_count(len(CHECKS))
             if not clean:

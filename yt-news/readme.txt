@@ -1,15 +1,32 @@
 === YT News ===
-Version: 0.1.0-alpha.104
+Version: 0.1.0-alpha.105
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Delivery readiness
-For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
-An administrator can approve one requested confirmation email or one
-test email. Newsletter delivery to subscribers remains disabled.
+M04 · Delivery to one subscriber
+For controlled testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
+An administrator can now send one real newsletter per approved mailing.
+Bulk and scheduled newsletter delivery remain disabled. Test emails
+and requested confirmation emails have their own approval steps.
 
-== Upgrade from Alpha 103 ==
+== Send to one subscriber ==
+Use your own confirmed subscription for the first run. Open Newsletters >
+Saved mailings > Open mailing. After approval, finish the simulation
+for every reader and choose Check delivery readiness. All checks must pass.
+Enter the exact address of one subscriber in the approved selection and
+choose Review recipient. Review the sender, reply address, subject,
+recipient and delivery method. Choose Back without sending to cancel.
+
+To send the real newsletter with personal unsubscribe links, tick the
+box and choose Send newsletter to one subscriber within ten minutes.
+YT News checks consent again. Reopen the mailing to see the result.
+Acceptance means the mail service took the email for processing.
+Check your inbox to confirm delivery. If interrupted, check your mail
+log. Once an attempt starts, the mailing cannot be retried, even if it
+fails. YT News does not send to the rest of the list.
+
+== Upgrade from Alpha 104 ==
 Install the ZIP over the existing plugin. Keep your mail plugin active.
 No table migration is needed. Existing approvals, queues, attempts,
 sending limits and automatic simulation schedules stay in place.
@@ -39,8 +56,8 @@ continues with the waiting readers. If WP-Cron is missing or an attempt
 was interrupted, review the queue before resuming. No newsletter is sent.
 
 == Site-wide sending limits ==
-YT News counts simulated newsletter attempts, one-time email tests and
-confirmation attempts together. The default limits are 20 attempts in
+YT News counts simulations, real newsletter attempts, one-time email
+tests and confirmation attempts together. The default limits are 20 attempts in
 any 60 seconds and 1,000 in any hour. Separate test and confirmation
 limits still apply. The shared counter introduced in Alpha 102
 continues across the upgrade. Earlier queue results stay in place.
@@ -523,8 +540,8 @@ select recipients but cannot edit newsletters, open Newsletters and choose
 Review newsletter from Saved mailings. You can also use Choose a newsletter
 and mail method to prepare a copy with a different method.
 
-Subscriber delivery and live scheduling are disabled. Approval applies only to
-a local rehearsal. Automatic processing of test queues is optional.
+Rehearsal approval applies only to a local rehearsal. Automatic processing
+of test queues is optional. Real delivery requires a separate confirmation.
 Do not use the M01-only recovery,
 reset or retirement commands with mailing records.
 Keep a full WordPress database backup, including the private mailing table,

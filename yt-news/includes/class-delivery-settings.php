@@ -352,7 +352,7 @@ final class DeliverySettings
             'test_failed'=>__('The local test could not finish. Check the saved method and test storage.', 'yt-news'),
             'test_uncertain'=>__('The test result is uncertain. YT News will not repeat this request.', 'yt-news'),
             'test_address'=>__('Enter one fictional email address ending in @example.invalid.', 'yt-news'),
-            'saved'=>__('Delivery settings saved. Subscriber delivery remains disabled.', 'yt-news'),
+            'saved'=>__('Delivery settings saved. Saving these settings sends no email.', 'yt-news'),
             'removed'=>__('SMTP login removed. New mailings use WordPress mail by default.', 'yt-news'),
             'rotated'=>__('SMTP login protected with the new key.', 'yt-news'),
             'invalid'=>__('Check the delivery method and SMTP server name. Enter both login fields when setting up SMTP or changing the server or port.', 'yt-news'),
