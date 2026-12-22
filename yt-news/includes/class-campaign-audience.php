@@ -3,7 +3,7 @@ declare(strict_types=1);
 namespace YTNews;
 if (!defined('ABSPATH')) { exit; }
 
-/** Real subscriber reviews are read-only. Only test addresses can enter saved rehearsal snapshots. */
+/** Separate real newsletter selections from the only snapshots accepted for rehearsal. */
 final class CampaignAudience
 {
     const STATE='yt_news_audience_snapshot_schema';
@@ -158,13 +158,34 @@ final class CampaignAudience
         return is_array($rows)&&$this->db->last_error===''?$rows:null;
     }
 
-    /** No candidate ID, approval token, queue entry or stored addresses are produced here. */
+    /** A review gives the caller a fingerprint of all eligible subscribers, independent of the visible page. */
     public function subscribers(string $campaign,array $ids,string $filter='all',int $page=1): array|\WP_Error
     {
+        return $this->subscriberOperation($campaign,$ids,$filter,$page);
+    }
+
+    /** Save only the revision and people reviewed in this request, without granting delivery authority. */
+    public function saveSubscribers(string $campaign,array $ids,string $request,string $digest): array|\WP_Error
+    {
+        return $this->subscriberOperation($campaign,$ids,'all',1,$request,$digest);
+    }
+
+    /** The result is current for this read only. A later approval must perform its own check under lock. */
+    public function checkSubscribers(string $campaign,string $request): array|\WP_Error
+    {
+        return $this->subscriberOperation($campaign,[],'all',1,$request);
+    }
+
+    private function subscriberOperation(string $campaign,array $ids,string $filter,int $page,
+        ?string $request=null,?string $digest=null): array|\WP_Error
+    {
+        $save=$digest!==null;
+        $check=$request!==null && !$save;
         if (!SubscriberReview::allowed() || !$this->readiness() || !Campaigns::validId($campaign)
             || !RestoreGuard::open($this->db)) { return $this->error('subscriber_review'); }
-        $ids=CampaignAudiencePlan::ids($ids);
-        if (!$ids) { return $this->error('audience_invalid'); }
+        if (!$check) { $ids=CampaignAudiencePlan::ids($ids); }
+        if ((!$check && !$ids) || ($request!==null && !Campaigns::validId($request))
+            || ($save && !CampaignAudiencePlan::hex($digest))) { return $this->error('audience_invalid'); }
         if (!in_array($filter,['all','eligible','excluded'],true) || $page<1
             || $page>ceil(Subscribers::MAX_SUBSCRIBERS/SubscriberReview::PAGE_SIZE)) {
             return $this->error('subscriber_review');
@@ -173,20 +194,37 @@ final class CampaignAudience
         $old=$db->suppress_errors(true);
         $keys=new SuppressionKeys($db);
         $started=false;
+        $actor=get_current_user_id();
         try {
             $session=(string)$db->get_var('SELECT CONNECTION_ID()');
-            if (!ctype_digit($session) || !$keys->acquire()
+            if (!$actor || !ctype_digit($session) || !$keys->acquire() || !RestoreGuard::open($db)
                 || $db->query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ')===false
-                || $db->query('START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY')===false) {
+                || $db->query('START TRANSACTION WITH CONSISTENT SNAPSHOT'.($save?'':', READ ONLY'))===false) {
                 return $this->error('subscriber_review');
             }
             $started=true;
+            $parent=$this->campaigns->find($campaign);
+            if (!$parent || (get_option(CampaignApprovalStorage::STATE,false)!==false
+                && (new CampaignApprovals($db,$this->campaigns,$this))->history($campaign)!==null)) {
+                return $this->error('subscriber_review');
+            }
+            $record=$request===null ? null : $this->stored($request,false,true);
+            if ($check) {
+                if (!$record || !self::parentMatches($record['plan'],$parent)) { return $this->error('subscriber_review'); }
+                $ids=array_column($record['plan']['lists'],'id');
+            } elseif ($record) {
+                if (!self::parentMatches($record['plan'],$parent) || $record['actor']!==$actor
+                    || !hash_equals($record['digest'],$digest) || array_column($record['plan']['lists'],'id')!==$ids) {
+                    return $this->error('audience_conflict');
+                }
+                // A retried POST only identifies the original copy. Opening it always runs a fresh check.
+                return self::summary($request,$record);
+            }
             $notices=[];
             $lists=$this->scopes($ids,false,$notices);
-            if (!$lists || array_column($lists,'id')!==$ids || !$this->campaigns->find($campaign)) {
-                return $this->error('audience_invalid');
-            }
-            $review=new SubscriberReview($db,$notices);
+            if (!$lists || array_column($lists,'id')!==$ids) { return $this->error('audience_invalid'); }
+            $original=$check ? array_fill_keys(array_column($record['plan']['recipients'],'id'),true) : null;
+            $review=new SubscriberReview($db,$notices,$campaign,$original);
             $after=null;
             $remaining=Subscribers::MAX_SUBSCRIBERS*count($ids);
             if (!in_array($keys->status(),['ready','uninitialized'],true)) { return $this->error('subscriber_review'); }
@@ -201,9 +239,27 @@ final class CampaignAudience
                     $after=[$last['subscriber_id'],(int)$last['list_id']];
                 }
             } while (count($rows)===self::PAGE_SIZE);
+            $result=$review->result($filter,$page);
             if ((string)$db->get_var('SELECT CONNECTION_ID()')!==$session || $db->last_error!==''
-                || !SubscriberReview::allowed()) { return $this->error('subscriber_review'); }
-            return $review->result($filter,$page);
+                || !SubscriberReview::allowed() || $actor!==get_current_user_id()) { return $this->error('subscriber_review'); }
+            if ($check) {
+                return ['saved'=>self::summary($request,$record)]
+                    + $review->compare($record['plan'],$lists,$result['counts']['unique']);
+            }
+            if (!$result['counts']['unique'] || $result['over_limit']) {
+                return $save ? $this->error('audience_stale') : $result+['digest'=>null];
+            }
+            $plan=$review->plan($parent,$lists,$result['counts']);
+            $raw=$plan ? CampaignAudiencePlan::encode($plan) : null;
+            if ($raw===null) { return $this->error('subscriber_review'); }
+            $actual=hash('sha256',$raw);
+            if (!$save) { return $result+['digest'=>$actual]; }
+            if (!hash_equals($digest,$actual)) { return $this->error('audience_stale'); }
+            if (!$this->insert($plan,$request,$digest,$actor,$raw,$session)) { return $this->error('audience_storage'); }
+            $started=false;
+            $record=$this->stored($request,false,true);
+            return $record && $record['actor']===$actor && hash_equals($digest,$record['digest'])
+                && SubscriberReview::allowed() ? self::summary($request,$record) : $this->error('audience_storage');
         } catch (\Throwable) { return $this->error('subscriber_review'); }
         finally {
             if ($started) { $db->query('ROLLBACK'); }
@@ -224,7 +280,7 @@ final class CampaignAudience
         $entry=['id'=>$id,'list'=>$list,'eligible'=>false];$evidence=null;
         // Existing M01 does not create live eligibility. A synthetic pending
         // association with separately verified fixture evidence is eligible
-        // for rehearsal only. Real addresses never enter a plan.
+        // for rehearsal only. Real addresses never enter a rehearsal plan.
         $email=$m['email'];
         if(is_string($id)&&Subscribers::valid_id($id)&&isset($versions[$list])&&$m['id']===$id
             &&$m['association']==='pending'&&$m['status']==='unverified'&&is_string($email)
@@ -371,12 +427,13 @@ final class CampaignAudience
         return $counts;
     }
 
-    private function stored(string $id,bool $lock=false): ?array {
+    private function stored(string $id,bool $lock=false,bool $real=false): ?array {
         if(!Campaigns::validId($id)){return null;}
         $r=$this->db->get_row($this->db->prepare('SELECT id,campaign_id,digest,created_by,created_at,IF(OCTET_LENGTH(payload)<=%d,payload,NULL) AS payload FROM %i WHERE id=%s'.($lock?' FOR UPDATE':''),
             CampaignAudiencePlan::MAX_PAYLOAD,$this->table,$id),ARRAY_A);
         if(!is_array($r)||$this->db->last_error!==''||$r['id']!==$id||!is_string($r['payload'])||!is_string($r['digest'])||(int)$r['created_by']<1){return null;}
-        $p=CampaignAudiencePlan::open($r['payload'],$r['digest']);
+        $p=$real ? CampaignAudiencePlan::openSubscribers($r['payload'],$r['digest'])
+            : CampaignAudiencePlan::open($r['payload'],$r['digest']);
         if(!$p||$p['campaign']!==$r['campaign_id']){return null;}
         return ['actor'=>(int)$r['created_by'],'date'=>$r['created_at'],'plan'=>$p,'digest'=>$r['digest']];
     }
@@ -399,14 +456,53 @@ final class CampaignAudience
             return ['campaign'=>$parent,'snapshot'=>$summary];
         }finally{$this->db->suppress_errors($old);}
     }
-    public function recent(string $campaign): array {
-        if(!$this->readiness()||!($parent=$this->campaigns->find($campaign))){return [];}
-        $old=$this->db->suppress_errors(true);
-        try{$ids=$this->db->get_col($this->db->prepare('SELECT id FROM %i WHERE campaign_id=%s ORDER BY created_at DESC,id DESC LIMIT 20',$this->table,$campaign));
-            if(!is_array($ids)||$this->db->last_error!==''){return [];}
-            $out=[];foreach($ids as $id){$r=$this->stored($id);if($r&&self::parentMatches($r['plan'],$parent)){$out[]=CampaignAudiencePlan::summary($r['plan'],$r['digest'])+['id'=>$id,'date'=>$r['date']];}}return $out;
-        }finally{$this->db->suppress_errors($old);}
+    private static function summary(string $id,array $record): array
+    {
+        return CampaignAudiencePlan::summary($record['plan'],$record['digest'])+['id'=>$id,'date'=>$record['date']];
     }
+
+    public function recent(string $campaign): array
+    {
+        return $this->history($campaign,false);
+    }
+
+    public function recentSubscribers(string $campaign): array
+    {
+        if (!SubscriberReview::allowed() || !RestoreGuard::open($this->db)) { return []; }
+        return $this->history($campaign,true);
+    }
+
+    private function history(string $campaign,bool $real): array
+    {
+        if (!$this->readiness() || !($parent=$this->campaigns->find($campaign))) { return []; }
+        $old=$this->db->suppress_errors(true);
+        try {
+            // Apply the limit separately in each workflow. Fully validate each row after this prefix filter.
+            $prefix='{"version":'.CampaignAudiencePlan::VERSION.',"mode":"'.($real?CampaignAudiencePlan::SUBSCRIBERS:'fixture-only').'",';
+            $ids=$this->db->get_col($this->db->prepare(
+                'SELECT id FROM %i WHERE campaign_id=%s AND payload LIKE %s ORDER BY created_at DESC,id DESC LIMIT 20',
+                $this->table,$campaign,$this->db->esc_like($prefix).'%'));
+            if (!is_array($ids) || $this->db->last_error!=='') { return []; }
+            $out=[];
+            foreach ($ids as $id) {
+                $r=$this->stored($id,false,$real);
+                if ($r && self::parentMatches($r['plan'],$parent)) { $out[]=self::summary($id,$r); }
+            }
+            return $out;
+        } finally { $this->db->suppress_errors($old); }
+    }
+
+    /** Both record types are immutable, and require the same unchanged parent and MySQL session. */
+    private function insert(array $p,string $request,string $digest,int $actor,string $payload,string $session): bool
+    {
+        $n=$this->db->query($this->db->prepare(
+            "INSERT INTO %i (id,campaign_id,digest,created_by,created_at,payload)
+             SELECT %s,c.id,%s,%d,%s,%s FROM %i c WHERE c.id=%s AND c.state='draft' AND c.artifact_hash=%s AND c.artifact_digest=%s AND c.route_intent=%s AND ".Retirement::session_condition($session),
+            $this->table,$request,$digest,$actor,gmdate('Y-m-d H:i:s'),$payload,$this->campaignTable,
+            $p['campaign'],$p['artifact_hash'],$p['artifact'],$p['route']));
+        return $n===1 && $this->db->query('COMMIT')!==false;
+    }
+
     /** A fresh DB snapshot for each review and capture, with no network I/O. */
     private function process(string $campaign,array $ids,?string $request,?string $digest): array|\WP_Error {
         if(!$this->readiness()||!Campaigns::validId($campaign)){return $this->error('audience_storage');}
@@ -436,11 +532,7 @@ final class CampaignAudience
             if($actor!==get_current_user_id()||!Campaigns::canPrepare()){return $this->error('audience_storage');}
             // Capture only a candidate. Approval must freshly revalidate this
             // exact digest; consent can change as soon as the read snapshot starts.
-            $n=$this->db->query($this->db->prepare(
-                "INSERT INTO %i (id,campaign_id,digest,created_by,created_at,payload)
-                 SELECT %s,c.id,%s,%d,%s,%s FROM %i c WHERE c.id=%s AND c.state='draft' AND c.artifact_hash=%s AND c.artifact_digest=%s AND c.route_intent=%s AND ".Retirement::session_condition($session),
-                $this->table,$request,$actual,$actor,gmdate('Y-m-d H:i:s'),$payload,$this->campaignTable,$campaign,$p['artifact_hash'],$p['artifact'],$p['route']));
-            if($n!==1||$this->db->query('COMMIT')===false){return $this->error('audience_storage');}
+            if(!$this->insert($p,$request,$actual,$actor,$payload,$session)){return $this->error('audience_storage');}
             $started=false;
             $saved=$this->stored($request);
             return $saved&&$saved['actor']===$actor&&hash_equals($actual,$saved['digest'])&&$saved['plan']['campaign']===$campaign?$summary:$this->error('audience_storage');

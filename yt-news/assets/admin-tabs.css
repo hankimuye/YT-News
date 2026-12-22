@@ -335,3 +335,27 @@
     .ytn-filters { gap: 0 12px; }
     .ytn-review .button { min-height: 44px; margin-bottom: 0; }
 }
+
+.ytn-selection-form, .ytn-check-status {
+    padding: 14px;
+    background: #f0f6fc;
+    margin: 18px 0;
+}
+.ytn-selection-form { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.ytn-selection-form span { flex: 1 1 260px; color: #2c3338; }
+.ytn-check-status { background: #edfaef; border-inline-start: 4px solid #008a20; }
+.ytn-review[data-status="changed"] .ytn-check-status { background: #fcf9e8; border-color: #dba617; }
+.ytn-selection-counts { max-width: 640px; }
+.ytn-selection-counts div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid #dcdcde;
+}
+.ytn-selection-counts dd { margin: 0; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 782px) {
+    .ytn-review .ytn-review-actions .button { text-align: center; }
+    .ytn-selection-form .button { width: 100%; }
+}

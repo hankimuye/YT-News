@@ -1,4 +1,4 @@
-"""Alpha 90 → 93. Disposable WordPress, reserved examples only, no mail or network."""
+"""Alpha 90 → 95. Disposable WordPress, reserved examples only, no mail or network."""
 import json
 from pathlib import Path
 import re
@@ -60,7 +60,7 @@ def cases(site, zip_path):
     check(initial['counts']['unique']==1 and initial['counts']['excluded']==1
           and old['rows'][1]['state']=='test_only','Previous rehearsal has one eligible, one pending and no real addresses')
     replace_existing(site,zip_path)
-    check(site.request(after=VERSION).body=='0.1.0-alpha.94' and review()==initial,
+    check(site.request(after=VERSION).body=='0.1.0-alpha.95' and review()==initial,
           'In-place upgrade keeps the reviewed draft, the audience and its consent evidence')
     check(submit(site,before|{'yt_news_email':'early@example.org'}).status==403
           and capacity['commit'](site,old)=='import_preview',

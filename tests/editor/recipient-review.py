@@ -1,4 +1,4 @@
-"""Private, read-only subscriber selection. Use the isolated WordPress harness with local mail recorders."""
+"""Private subscriber review before saving a selection. Use the isolated WordPress harness with local mail recorders."""
 import json
 import os
 from pathlib import Path
@@ -135,12 +135,17 @@ def review_checks(site, data):
     response = screen(site,campaign,query(lists))
     doc = Document(response.body)
     addresses = set(by_email(result))
+    save = doc.forms.get('yt-news-save-subscribers', {})
     urls = [unquote(tag.get(key,'')) for _,tag in doc.tags for key in ('href','action','src')]
     check(response.status==200 and any(t.get('id')=='yt-news-subscriber-review' for _,t in doc.tags)
           and sorted(t['data-eligible'] for _,t in doc.tags if 'data-eligible' in t)==['no','no','yes']
           and all(email in ''.join(doc.text) for email in addresses)
-          and not doc.all('form'),
-          'The private subscriber page shows named people once with no save or approval action')
+          and len(doc.all('form'))==1 and doc.all('form')[0].get('method','').lower()=='post'
+          and save.get('action')=='yt_news_save_subscribers' and save.get('campaign')==campaign
+          and save.get('selection')==','.join(map(str,sorted(lists)))
+          and all(save.get(key) for key in ('request_id','digest','_wpnonce'))
+          and all(email not in json.dumps(save) for email in addresses),
+          'The private review offers only a signed save for these lists, without addresses in the form or an approval action')
     check(data['test']['email'] not in response.body and data['test']['email'] not in json.dumps(result)
           and all(token not in response.body and token not in json.dumps(result) for token in data['tokens'])
           and all(email not in ''.join(urls) and email not in str(response.headers) for email in addresses),
@@ -309,7 +314,8 @@ BULK = r"""
     for ($i=1;$i<=5000;$i++) {
         if ($i!==1 && $i%5!==0) continue;
         $id=$identity($i);
-        foreach (($i===1?[$lists[0]]:[$lists[0],$lists[9]]) as $list) {
+        $origins=($allLists??false) ? $lists : [$lists[0],$lists[9]];
+        foreach (($i===1?[$lists[0]]:$origins) as $list) {
             $ref=$next;
             $events[]=$wpdb->prepare("(%d,%s,%d,1,'intent','consumed','double_opt_in',0,0,1,'',%s,%s)",
                 $next++,$id,$list,$now,$later);
@@ -383,7 +389,7 @@ if __name__ == '__main__':
             assert site.request(after=VERSION).body=='0.1.0-alpha.93'
             before = storage(site)
             replace_existing(site,sys.argv[1])
-            check(site.request(after=VERSION).body=='0.1.0-alpha.94' and before==storage(site),
+            check(site.request(after=VERSION).body=='0.1.0-alpha.95' and before==storage(site),
                   'Upgrading Alpha 93 preserves the saved newsletter and existing subscriptions without mail')
         changes(site,data,review_checks(site,data))
     with OptInSite(plugin=sys.argv[1]) as site:

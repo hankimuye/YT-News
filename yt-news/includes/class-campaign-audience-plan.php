@@ -3,10 +3,12 @@ declare(strict_types=1);
 namespace YTNews;
 if (!defined('ABSPATH')) { exit; }
 
-/** Bounded, strictly synthetic audience plan. Never an authorization for delivery. */
+/** Canonical recipient records. The default reader accepts rehearsal data only. */
 final class CampaignAudiencePlan
 {
     const VERSION=2;
+    const SUBSCRIBERS='subscriber-selection';
+    const RETIRED='subscriber-redacted';
     const MAX_LISTS=10;
     const MAX_RECIPIENTS=1000;
     // One recipient may have separate permission evidence on all ten lists.
@@ -78,16 +80,39 @@ final class CampaignAudiencePlan
         return self::encode($p)!==null?$p:null;
     }
 
-    /** Reject corruption or unknown structure rather than normalizing a frozen record. */
+    /** A rehearsal must never accept real subscribers, including through a direct snapshot URL. */
+    public static function openSubscribers(string $raw,string $digest): ?array
+    {
+        $p=self::decode($raw,$digest,[self::SUBSCRIBERS],false);
+        if (!$p || !$p['counts']['unique'] || !hash_equals($p['source_fence'],self::seal($p))) { return null; }
+        return $p;
+    }
+
+    /** The underlying consent may change. This seal identifies only the reviewed copy. */
+    public static function seal(array $plan): string
+    {
+        unset($plan['source_fence']);
+        return hash_hmac('sha256',"yt-news:subscriber-selection:v1\0".self::encode($plan),wp_salt('auth'));
+    }
+
     public static function open(string $raw,string $digest,bool $privacy=false): ?array
+    {
+        $modes=$privacy?['fixture-only','fixture-redacted',self::SUBSCRIBERS,self::RETIRED]:['fixture-only'];
+        return self::decode($raw,$digest,$modes,$privacy);
+    }
+
+    /** Erasure and private export must keep working after a site salt change. */
+    private static function decode(string $raw,string $digest,array $modes,bool $privacy): ?array
     {
         if(strlen($raw)>self::MAX_PAYLOAD||!self::hex($digest)||!hash_equals($digest,hash('sha256',$raw))){return null;}
         try{$p=json_decode($raw,true,24,JSON_THROW_ON_ERROR);}catch(\Throwable $e){return null;}
         if(!is_array($p)||array_keys($p)!==['version','mode','campaign','artifact','artifact_hash','route','lists','counts','recipients','source_fence']
             ||!in_array($p['version'],$privacy?[1,self::VERSION]:[self::VERSION],true)
-            ||!in_array($p['mode'],$privacy?['fixture-only','fixture-redacted']:['fixture-only'],true)||!is_string($p['campaign'])||!is_string($p['artifact'])
+            ||!in_array($p['mode'],$modes,true)||!is_string($p['campaign'])||!is_string($p['artifact'])
             ||!is_string($p['artifact_hash'])||!is_string($p['route'])||!is_array($p['lists'])||!is_array($p['counts'])
             ||!is_array($p['recipients'])||!array_is_list($p['recipients'])||!is_string($p['source_fence'])){return null;}
+        $real=in_array($p['mode'],[self::SUBSCRIBERS,self::RETIRED],true);
+        if($real&&$p['version']!==self::VERSION){return null;}
         $counts=$p['counts'];
         if(array_keys($counts)!==['selected','eligible_scopes','unique','duplicates','excluded']){return null;}
         $listCount=count($p['lists']);
@@ -100,7 +125,7 @@ final class CampaignAudiencePlan
         foreach($p['recipients'] as $r){
             if(!is_array($r)||array_keys($r)!==['id','address','folded','origins']||!is_array($r['origins'])||!array_is_list($r['origins'])||!$r['origins']||count($r['origins'])>$listCount){return null;}
             foreach($r['origins'] as $o){
-                if(!is_array($o)||array_keys($o)!==['list','version','generation','proof']||!is_int($o['list'])||($versions[$o['list']]??null)!==$o['version']){return null;}
+                if(!is_array($o)||($real&&($o['generation']??null)!==0)||array_keys($o)!==['list','version','generation','proof']||!is_int($o['list'])||($versions[$o['list']]??null)!==$o['version']){return null;}
                 $rows[]=['id'=>$r['id'],'list'=>$o['list'],'eligible'=>true,'address'=>$r['address'],'folded'=>$r['folded'],'generation'=>$o['generation'],'proof'=>$o['proof']];
             }
         }
@@ -122,7 +147,7 @@ final class CampaignAudiencePlan
             else{$remaining[]=$recipient;}
         }
         if(!$removed){return null;}
-        $plan['mode']='fixture-redacted';
+        $plan['mode']=in_array($plan['mode'],[self::SUBSCRIBERS,self::RETIRED],true)?self::RETIRED:'fixture-redacted';
         $plan['source_fence']=str_repeat('0',64);
         $plan['recipients']=$remaining;
         $plan['counts']['unique']--;

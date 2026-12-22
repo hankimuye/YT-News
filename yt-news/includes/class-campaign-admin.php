@@ -219,8 +219,13 @@ final class CampaignAdmin
     public function screen(): void
     {
         if(($_SERVER['REQUEST_METHOD']??'')!=='GET'||!Access::can(Access::PREPARE)||!is_ssl()||is_multisite()){self::deny();}
-        $subscribers = isset($_GET['subscriber_review']);
-        if ($subscribers && ($_GET['subscriber_review']!=='1' || !isset($_GET['campaign'])
+        $savedSubscribers = isset($_GET['subscriber_selection']);
+        $subscribers = isset($_GET['subscriber_review']) || $savedSubscribers;
+        $validSubscriberPage = $savedSubscribers
+            ? is_string($_GET['subscriber_selection']) && Campaigns::validId($_GET['subscriber_selection'])
+                && !array_intersect(['lists','subscriber_review','recipient_filter','recipient_page'],array_keys($_GET))
+            : ($_GET['subscriber_review']??null)==='1';
+        if ($subscribers && (!$validSubscriberPage || !isset($_GET['campaign'])
             || !SubscriberReview::allowed() || array_intersect(['snapshot','audience_review','approval_review','draft'],array_keys($_GET)))) {
             self::deny();
         }
@@ -263,7 +268,9 @@ final class CampaignAdmin
                 . ' · ' . esc_html(self::route($r['route_intent'])) . ' · <bdi dir="ltr">#'
                 . esc_html(substr($id,0,8)) . '</bdi></p>';
             if ($subscribers) {
-                if ($decision===null) { $this->audience->subscriberReview($id,$cursor); }
+                if ($decision===null && $savedSubscribers) {
+                    $this->audience->savedSubscribers($id,$_GET['subscriber_selection'],$cursor);
+                } elseif ($decision===null) { $this->audience->subscriberReview($id,$cursor); }
                 else { echo '<p>' . esc_html__('Open an unapproved mailing to review subscribers.', 'yt-news') . '</p>'; }
                 self::back($cursor,$id);
                 echo '</div>';

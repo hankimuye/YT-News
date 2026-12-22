@@ -1,10 +1,10 @@
 === YT News ===
-Version: 0.1.0-alpha.94
+Version: 0.1.0-alpha.95
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Review newsletter subscribers
+M04 · Save and recheck subscriber selections
 For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
 An administrator can approve one requested confirmation email or one
 test email. Newsletter delivery to subscribers remains disabled.
@@ -21,8 +21,13 @@ other subscriptions intact. A site-wide unsubscribe excludes every list.
 If more than 1,000 people qualify, choose fewer lists. No one is silently
 removed. Choose Change lists to revise your selection.
 
-The review reads current records. It saves no recipient snapshot and
-cannot send or schedule a newsletter. Refresh after changing a subscription.
+Choose Save selection to keep all eligible subscribers across all pages.
+Open the same mailing under Saved mailings and select the saved group
+to check it again. The check compares current subscriptions with the
+original recipients, even when the total has stayed the same. People who
+join later are listed separately in the counts. To include them, choose
+Review current subscribers and save a new selection. Saving does not
+approve, send or schedule a newsletter.
 For test addresses ending in .invalid, use Review test recipients instead.
 
 == Unsubscribe ==
@@ -88,9 +93,9 @@ Dashboard shows draft, subscriber and active mailing list counts.
 Under Newsletters, use New newsletter to start in YOOtheme. Drafts
 opens your saved work. Preview email shows the saved version and can
 download a private .eml. Administrators can also send a one-time test.
-Choose Select recipients to save a private copy for a rehearsal.
-Find it again under Saved mailings. Save a recipient selection to reach
-step 4, Rehearse. No list will receive a message.
+Choose Select recipients to save a private copy under Saved mailings.
+Use Review subscribers to save a real selection. Only saved test
+recipients can go to step 4, Rehearse. No list will receive a message.
 
 In Subscribers, open Consent & Import for CSV and consent notices or
 Privacy requests for data requests. Mailing lists has its own tab.

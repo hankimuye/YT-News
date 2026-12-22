@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and rehearse a mailing.
 
-**0.1.0-alpha.94** adds a private [subscriber review](docs/M04-alpha.94-subscriber-review.md) showing who qualifies and why other subscribers are excluded. An administrator can still approve a [confirmation email](docs/M04-alpha.92-double-opt-in.md) or an individual test. Newsletter delivery remains disabled. The [Help tab](docs/M04-alpha.81-help.md) explains the steps in English and Dutch.
+**0.1.0-alpha.95** lets you [save a reviewed subscriber selection](docs/M04-alpha.95-subscriber-selection.md) and check what has changed since you saved it. An administrator can still approve a [confirmation email](docs/M04-alpha.92-double-opt-in.md) or an individual test. Newsletter delivery remains disabled. The [Help tab](docs/M04-alpha.81-help.md) explains the steps in English and Dutch.
 
 | Tab | What you can do |
 | --- | --- |
@@ -46,13 +46,16 @@ Neither action can be undone in this build. The unsubscribe link stays useful af
 
 If someone already confirmed in Alpha 92 or has lost the email, verify their request. As an administrator, open **Subscribers → All subscribers → Manage subscriber → Overview**. Choose **Unsubscribe options** beside the list, then select only the option requested. Reopen the profile to check the status. The [Alpha 93 walkthrough](docs/M04-alpha.93-unsubscribe.md) explains how to test both choices.
 
-## Review newsletter subscribers
+## Review and save newsletter subscribers
 
 1. Open **Newsletters → Drafts → Preview email → Select recipients**. Choose up to ten active lists with published notices.
 2. Choose **Review subscribers**. The private page shows eligible and excluded subscribers. A person confirmed on two selected lists counts once. You can still see the reason for each list.
 3. Use **Eligible** or **Excluded** to filter the results. Choose **Change lists** to revise the selection. If more than 1,000 people qualify, choose fewer lists. Refresh the review to see current confirmations and withdrawals.
+4. Choose **Save selection** to keep everyone eligible across all pages. YT News checks again before saving. If someone joins or leaves before the save, review the new selection first.
+5. Open **Newsletters → Saved mailings → Open mailing**. Choose an entry under **Saved subscriber selections** to check current permissions. **Check again** refreshes this comparison. An unsubscribe affects eligibility immediately, and a later signup stays outside the saved selection.
+6. If anything changes, choose **Review current subscribers** and save a new selection. The original stays separate. Neither selection can enter the rehearsal queue.
 
-The review requires access to prepare mailings, manage subscribers and review consent. It saves no addresses and sends nothing. Confirmations made in Alpha 92 or 93 can become unverifiable after a list rename. See the [walkthrough and compatibility notes](docs/M04-alpha.94-subscriber-review.md).
+The review requires access to prepare mailings, manage subscribers and review consent. Saving stores subscriber references and evidence of consent. It saves no email address in the selection and sends nothing. Confirmations made in Alpha 92 or 93 can become unverifiable after a list rename. See the [walkthrough and compatibility notes](docs/M04-alpha.94-subscriber-review.md).
 
 ## From a draft to a rehearsal
 

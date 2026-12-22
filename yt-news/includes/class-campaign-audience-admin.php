@@ -7,16 +7,15 @@ if (!defined('ABSPATH')) { exit; }
 final class CampaignAudienceAdmin
 {
     const INITIALIZE='yt_news_initialize_audience_snapshots';
+    const SAVE='yt_news_save_subscribers';
     const CAPTURE='yt_news_capture_audience_snapshot';
     public function __construct(private CampaignAudience $audience){}
     public function register(): void {
         add_action('admin_post_'.self::INITIALIZE,[$this,'initialize']);
+        add_action('admin_post_'.self::SAVE,[$this,'saveSubscribers']);
         add_action('admin_post_'.self::CAPTURE,[$this,'capture']);
     }
     private static function field(string $name): string {return is_string($_POST[$name]??null)?wp_unslash($_POST[$name]):'';}
-    private static function nonce(string $campaign,string $id,string $selection,string $digest): string {
-        return implode('|',[self::CAPTURE,$campaign,$id,$selection,$digest]);
-    }
     private static function url(string $campaign,array $extra=[]): string {
         return add_query_arg(['page'=>CampaignAdmin::SLUG,'campaign'=>$campaign]+$extra,admin_url('admin.php'));
     }
@@ -53,14 +52,20 @@ final class CampaignAudienceAdmin
         if(!Access::can(Access::SETUP)){self::deny();}
         $r=$this->audience->initialize();if(is_wp_error($r)){self::failure($r);}self::redirect($campaign,$cursor);
     }
-    public function capture(): never {
+    public function capture(): never { $this->save(false); }
+    public function saveSubscribers(): never { $this->save(true); }
+    private function save(bool $real): never {
+        if ($real && !SubscriberReview::allowed()) { self::deny(); }
+        $action=$real ? self::SAVE : self::CAPTURE;
         $campaign=self::field('campaign');$id=self::field('request_id');$selection=self::field('selection');$digest=self::field('digest');
         if(!Campaigns::validId($campaign)||!Campaigns::validId($id)||!CampaignAudiencePlan::hex($digest)||strlen($selection)>200){self::deny();}
         $ids=self::selection(explode(',',$selection));
         if(!$ids||implode(',',$ids)!==$selection){self::deny();}
-        $cursor=self::post(self::CAPTURE,self::nonce($campaign,$id,$selection,$digest));
-        $r=$this->audience->capture($campaign,$ids,$id,$digest);if(is_wp_error($r)){self::failure($r);}
-        self::redirect($campaign,['snapshot'=>$id]+$cursor);
+        $cursor=self::post($action,implode('|',[$action,$campaign,$id,$selection,$digest]));
+        $r=$real ? $this->audience->saveSubscribers($campaign,$ids,$id,$digest)
+            : $this->audience->capture($campaign,$ids,$id,$digest);
+        if(is_wp_error($r)){self::failure($r);}
+        self::redirect($campaign,[($real?'subscriber_selection':'snapshot')=>$id]+$cursor);
     }
     public function screen(string $campaign, array $cursor, ?array $selection, bool $approved): void
     {
@@ -152,6 +157,17 @@ final class CampaignAudienceAdmin
                     . esc_html__('Consent & Import', 'yt-news') . '</a>';
             }
         }
+        $selections = $this->audience->recentSubscribers($campaign);
+        if ($selections) {
+            echo '<h3>' . esc_html__('Saved subscriber selections','yt-news') . '</h3><ul>';
+            foreach ($selections as $r) {
+                echo '<li><a data-subscriber-selection style="display:block;padding:12px 0" href="'
+                    . esc_url(self::url($campaign, ['subscriber_selection'=>$r['id']] + $cursor)) . '"><bdi>'
+                    . esc_html(implode(', ',array_column($r['lists'],'title'))) . '</bdi> (' . (int)$r['counts']['unique']
+                    . ')<br>' . esc_html($r['date']) . ' UTC</a></li>';
+            }
+            echo '</ul>';
+        }
         $recent = $this->audience->recent($campaign);
         if ($recent) {
             echo '<h3>' . esc_html__('Previous selections', 'yt-news') . '</h3><ul>';
@@ -164,7 +180,62 @@ final class CampaignAudienceAdmin
         }
     }
 
-    /** The subscriber view has no POST form. Navigation only carries list IDs and display choices. */
+    private function saveForm(string $campaign,array $ids,array $cursor,string $digest): void
+    {
+        $request=wp_generate_uuid4();
+        $selected=implode(',',$ids);
+        $nonce=implode('|',[self::SAVE,$campaign,$request,$selected,$digest]);
+        echo '<form class="ytn-selection-form" id="yt-news-save-subscribers" method="post" action="'
+            . esc_url(admin_url('admin-post.php')) . '">';
+        self::hidden(['action'=>self::SAVE,'campaign'=>$campaign,'request_id'=>$request,
+            'selection'=>$selected,'digest'=>$digest]+$cursor);
+        wp_nonce_field(CampaignAdmin::scope($nonce,$cursor),'_wpnonce',false);
+        echo '<button class="button button-primary">' . esc_html__('Save selection','yt-news') . '</button>'
+            . '<span>' . esc_html__('This saves all eligible subscribers across every page and filter. No email will be sent.', 'yt-news')
+            . '</span></form>';
+    }
+
+    /** Reopening a saved selection is always a read-only comparison with the current records. */
+    public function savedSubscribers(string $campaign,string $id,array $cursor): void
+    {
+        $result=$this->audience->checkSubscribers($campaign,$id);
+        $valid=!is_wp_error($result);
+        $status=$valid ? ($result['unchanged']?'unchanged':'changed') : 'unavailable';
+        $ids=$valid ? array_column($result['saved']['lists'],'id') : [];
+        $picker=self::url($campaign,$cursor+($ids?['lists'=>$ids]:[]));
+        echo '<section id="yt-news-saved-subscribers" data-status="' . esc_attr($status) . '" class="ytn-review" aria-labelledby="ytn-saved-heading">'
+            . '<div class="ytn-review-head"><h2 id="ytn-saved-heading">' . esc_html__('Saved subscriber selection','yt-news') . '</h2>'
+            . '<a class="button" data-change-lists href="' . esc_url($picker) . '">' . esc_html__('Change lists','yt-news') . '</a></div>';
+        if (!$valid) {
+            echo '<p role="alert">' . esc_html__('This selection could not be checked. Return to the lists and review the current subscribers.', 'yt-news') . '</p></section>';
+            return;
+        }
+        $saved=$result['saved'];
+        echo '<p class="ytn-scope"><strong><bdi>' . esc_html(implode(', ',array_column($saved['lists'],'title'))) . '</bdi></strong> · '
+            . esc_html($saved['date']) . ' UTC</p><p>' . esc_html__(
+                'Opening this selection checks current consent and unsubscribes. Newsletter sending is disabled.', 'yt-news') . '</p>';
+        echo '<div class="ytn-check-status" role="status"><strong>'
+            . ($result['unchanged'] ? esc_html__('The saved selection still matches.', 'yt-news')
+                : esc_html__('The selection has changed. Review it again before approval.', 'yt-news')) . '</strong>';
+        if ($result['listsChanged']) {
+            echo '<br>' . esc_html__('A list name or consent notice has changed.', 'yt-news');
+        }
+        echo '</div><dl class="ytn-selection-counts">';
+        foreach (['saved'=>__('Originally selected','yt-news'),'remaining'=>__('Still eligible','yt-news'),
+            'changed'=>__('Of these, consent changed','yt-news'),'removed'=>__('No longer eligible','yt-news'),
+            'added'=>__('Newly eligible outside this selection','yt-news')] as $key=>$label) {
+            echo '<div><dt>' . esc_html($label) . '</dt><dd id="ytn-' . esc_attr($key) . '-count">'
+                . (int)($key==='saved' ? $saved['counts']['unique'] : $result[$key]) . '</dd></div>';
+        }
+        echo '</dl><p>' . esc_html__('New subscribers stay outside this selection. To include them, review the current subscribers and save a new selection.', 'yt-news')
+            . '</p><div class="ytn-review-actions"><a class="button button-primary" data-review-current href="'
+            . esc_url(self::url($campaign,$cursor+['subscriber_review'=>'1','lists'=>$ids])) . '">'
+            . esc_html__('Review current subscribers','yt-news') . '</a><a class="button" data-recheck href="'
+            . esc_url(self::url($campaign,$cursor+['subscriber_selection'=>$id])) . '">'
+            . esc_html__('Check again','yt-news') . '</a></div></section>';
+    }
+
+    /** Navigation only carries list IDs and display choices. Saving needs a signed POST. */
     public function subscriberReview(string $campaign, array $cursor): void
     {
         $ids = self::selection($_GET['lists'] ?? null);
@@ -201,6 +272,8 @@ final class CampaignAudienceAdmin
             echo '<p class="notice notice-info inline">' . ($total
                 ? esc_html__('No subscribers qualify. Check the reasons below.', 'yt-news')
                 : esc_html__('No subscribers were found on these lists. Use the test recipient review for .invalid addresses.', 'yt-news')) . '</p>';
+        } elseif ($result['digest']) {
+            $this->saveForm($campaign,$ids,$cursor,$result['digest']);
         }
         $filters = ['all'=>__('All','yt-news'), 'eligible'=>__('Eligible','yt-news'), 'excluded'=>__('Excluded','yt-news')];
         $sizes = ['all'=>$total,'eligible'=>$counts['unique'],'excluded'=>$counts['excluded']];
@@ -278,7 +351,7 @@ final class CampaignAudienceAdmin
         $selected = implode(',', $ids);
         echo '<form id="yt-news-capture-audience" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         self::hidden(['action'=>self::CAPTURE, 'campaign'=>$campaign, 'request_id'=>$request, 'selection'=>$selected, 'digest'=>$r['digest']] + $cursor);
-        wp_nonce_field(CampaignAdmin::scope(self::nonce($campaign, $request, $selected, $r['digest']), $cursor), '_wpnonce', false);
+        wp_nonce_field(CampaignAdmin::scope(implode('|',[self::CAPTURE,$campaign,$request,$selected,$r['digest']]), $cursor), '_wpnonce', false);
         echo '<button class="button button-primary">' . esc_html__('Save recipients', 'yt-news') . '</button></form>';
     }
 

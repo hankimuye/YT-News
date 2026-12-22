@@ -319,7 +319,8 @@ final class Subscribers
                         foreach($person['origins'] as $origin){$origins[]=['list_id'=>$origin['list'],'purpose_version'=>$origin['version']];}
                     }
                     if(!$origins){return null;}
-                    $result[]=['prepared_at'=>$record['created_at'],'origins'=>$origins,'rehearsal_only'=>true];
+                    $result[]=['prepared_at'=>$record['created_at'],'origins'=>$origins,
+                        'rehearsal_only'=>!in_array($plan['mode'],[CampaignAudiencePlan::SUBSCRIBERS,CampaignAudiencePlan::RETIRED],true)];
                 }else{
                     // Export has a size limit. Erasure streams all batches without retaining the history.
                     $payload=CampaignAudiencePlan::redact($plan,$id);
@@ -392,20 +393,23 @@ final class Subscribers
                 if(!is_array($requests)||$this->db->last_error!==''||count($requests)>1000){return $this->error('privacy_read');}
             }
             $candidates=$this->candidateHistory($id);
-            if($candidates===null){return $this->error('privacy_read');}
+            if($candidates===null || in_array($ordinary,array_column($candidates,'rehearsal_only'),true)){
+                return $this->error('privacy_read');
+            }
             $done=$this->db->query('COMMIT')!==false;
             if (!$done) { return $this->error('privacy_read'); }
             $marker_kind=$row['status']==='erased'?(hash_equals(SuppressionKeys::sentinel($id),$row['canonical_key'])?'keyed_v1':'legacy_folded_digest'):null;unset($row['canonical_key']);
             if ($row['status']==='erased') { $row['email']=null; $row['created_at']=null; }
             if ($ordinary) {
                 // A real profile cannot have rehearsal evidence. Do not mix histories or return an incomplete file.
-                if ($candidates || $tests || $legacy_records) { return $this->error('privacy_read'); }
+                if ($tests || $legacy_records) { return $this->error('privacy_read'); }
                 foreach ($local_events as $event) {
                     if ($event['source']!=='double_opt_in') { return $this->error('privacy_read'); }
                 }
                 return [
                     'format'=>'yt-news-subscriber-v1','timestamps'=>'UTC','subscriber'=>$row,
                     'list_associations'=>$members,'privacy_requests'=>$requests,'consent_evidence'=>$local_events,
+                    'newsletter_selections'=>$candidates,
                     'delivery_eligible'=>false,'suppression_fingerprint_retained'=>$row['status']==='suppressed',
                     'scope'=>'Local YT News subscriber data. Internal matching digests are excluded.'
                 ];

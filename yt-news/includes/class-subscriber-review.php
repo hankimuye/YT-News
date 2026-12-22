@@ -4,17 +4,20 @@ namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
 
-/** Current real list memberships grouped by mailbox for a private, read-only admin review. */
+/** Current real list memberships grouped by mailbox for review, explicit capture and consent checks. */
 final class SubscriberReview
 {
     public const PAGE_SIZE = 25;
     private array $people = [];
     private array $addresses = [];
+    private array $proofs = [];
+    private string $key;
     private OptIn $optIn;
     private string $now;
 
-    public function __construct(private $db, private array $notices)
+    public function __construct(private $db, private array $notices, string $campaign, private ?array $checking=null)
     {
+        $this->key = hash_hmac('sha256',"yt-news:subscriber-proof:v1\0".$campaign,wp_salt('auth'),true);
         $this->optIn = new OptIn($db);
         $this->now = gmdate('Y-m-d H:i:s');
     }
@@ -135,9 +138,69 @@ final class SubscriberReview
             $this->people[$id] ??= ['email'=>$emails[$id], 'eligible'=>false, 'reasons'=>[]];
             $reason = $this->reason($m, $history[$id]??[], isset($blocked[$id]));
             $this->people[$id]['reasons'][$list] = $reason;
-            if ($reason==='confirmed') { $this->people[$id]['eligible'] = true; }
+            if ($reason!=='confirmed') { continue; }
+            $this->people[$id]['eligible']=true;
+            // Keep counting a large review. Only build proofs for a savable group or for the original selection.
+            if ($this->checking!==null ? !isset($this->checking[$id])
+                : (!isset($this->proofs[$id]) && count($this->proofs)>=CampaignAudiencePlan::MAX_RECIPIENTS)) {
+                continue;
+            }
+            $grant=$history[$id][$list];
+            $input=[$id,$list,$grant['request_id'],$grant['dispatch_id'],$grant['grant_id'],$grant['digest'],$grant['confirmed_at']];
+            $this->proofs[$id][$list]=hash_hmac('sha256',json_encode($input,JSON_THROW_ON_ERROR),$this->key);
         }
         return count($this->people)<=Subscribers::MAX_SUBSCRIBERS;
+    }
+
+    /** Resolve each exact identity and its independently confirmed list origins in stable order. */
+    private function recipient(string $id): array
+    {
+        $email=$this->people[$id]['email'];
+        $origins=[];
+        foreach ($this->proofs[$id] as $list=>$proof) {
+            $origins[]=['list'=>$list, 'version'=>$this->notices[$list]['version'], 'generation'=>0, 'proof'=>$proof];
+        }
+        return ['id'=>$id, 'address'=>hash_hmac('sha256',"exact\0".$email,$this->key),
+            'folded'=>hash_hmac('sha256',"folded\0".strtolower($email),$this->key), 'origins'=>$origins];
+    }
+
+    /** The review filter and pagination never narrow the saved group. No excluded identities are stored. */
+    public function plan(array $parent, array $lists, array $counts): ?array
+    {
+        if (!$counts['unique'] || $counts['unique']>CampaignAudiencePlan::MAX_RECIPIENTS) { return null; }
+        $rows=[];
+        foreach ($this->proofs as $id=>$proofs) {
+            $person=$this->recipient($id);
+            foreach ($person['origins'] as $origin) {
+                $rows[]=['id'=>$id,'list'=>$origin['list'],'eligible'=>true,'address'=>$person['address'],
+                    'folded'=>$person['folded'],'generation'=>0,'proof'=>$origin['proof']];
+            }
+        }
+        $plan=CampaignAudiencePlan::build($parent['id'],$parent['artifact_digest'],$parent['artifact_hash'],
+            $parent['route_intent'],$lists,$rows,str_repeat('0',64),$counts['selected']-count($rows));
+        if (!$plan || $plan['counts']['unique']!==$counts['unique']) { return null; }
+        $plan['mode']=CampaignAudiencePlan::SUBSCRIBERS;
+        $plan['source_fence']=CampaignAudiencePlan::seal($plan);
+        return $plan;
+    }
+
+    /** Never substitute a later join for a lost recipient, even if the totals still agree. */
+    public function compare(array $saved, array $lists, int $eligible): array
+    {
+        $remaining=$changed=0;
+        foreach ($saved['recipients'] as $person) {
+            $id=$person['id'];
+            if (empty($this->proofs[$id])) { continue; }
+            $current=$this->recipient($id);
+            if (!hash_equals($person['address'],$current['address'])) { continue; }
+            $remaining++;
+            if ($current['origins']!==$person['origins']) { $changed++; }
+        }
+        $removed=$saved['counts']['unique']-$remaining;
+        $added=$eligible-$remaining;
+        $listsChanged=$lists!==$saved['lists'];
+        $unchanged=!$removed && !$added && !$changed && !$listsChanged;
+        return compact('unchanged','remaining','removed','added','changed','listsChanged');
     }
 
     /** Count people once, retain all list outcomes on a matching row and only return the requested page. */
