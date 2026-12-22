@@ -48,17 +48,23 @@ final class VisitorContact {
         add_action('admin_post_yt_news_save_contact',[self::class,'save']);
     }
     public static function menu(): void {
-        if(Access::can(Access::SETUP)){add_submenu_page('yt-news',__('Settings','yt-news'),__('Settings','yt-news'),Access::SETUP,'yt-news-settings',[self::class,'settings']);}
+        if (!InterfaceMode::allowed()) { return; }
+        $cap = Access::can(Access::SETUP) ? Access::SETUP
+            : (Access::can(Access::PREPARE) ? Access::PREPARE : Access::NEWSLETTERS);
+        add_submenu_page('yt-news', __('Settings', 'yt-news'), __('Settings', 'yt-news'), $cap,
+            'yt-news-settings', [self::class, 'settings']);
     }
     private static function setting_url(): string {return admin_url('admin.php?page=yt-news-settings&section=contact');}
 
     public static function sections(): array {
-        if (!Access::can(Access::SETUP)) { return []; }
+        if (!InterfaceMode::allowed()) { return []; }
+        $personal = [InterfaceMode::PAGE => __('Interface', 'yt-news')];
+        if (!Access::can(Access::SETUP)) { return $personal; }
         $sections = [];
         if (DeliverySettings::allowed()) { $sections['yt-news-settings'] = __('Email delivery', 'yt-news'); }
         $sections['yt-news-settings&section=contact'] = __('Contact', 'yt-news');
         if (Access::can(Access::PRIVACY)) { $sections['yt-news-settings&section=retention'] = __('Retention', 'yt-news'); }
-        return $sections;
+        return $sections + $personal;
     }
 
     public static function section(): string {
@@ -78,9 +84,16 @@ final class VisitorContact {
         wp_safe_redirect(add_query_arg('contact_result',$result,self::setting_url()));exit;
     }
     public static function settings(): void {
-        if(!Access::can(Access::SETUP)){wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]);}
+        $section = self::section();
+        if (!InterfaceMode::allowed() || (!Access::can(Access::SETUP)
+            && ($section !== InterfaceMode::PAGE || ($_GET['section'] ?? 'interface') !== 'interface'))) {
+            wp_die(esc_html__('Permission denied.', 'yt-news'), '', ['response' => 403]);
+        }
         echo '<div class="wrap"><h1>'.esc_html__('Settings','yt-news').'</h1>';
-        switch (self::section()) {
+        switch ($section) {
+            case InterfaceMode::PAGE:
+                InterfaceMode::panel();
+                break;
             case 'yt-news-settings':
                 DeliverySettings::panel();
                 break;

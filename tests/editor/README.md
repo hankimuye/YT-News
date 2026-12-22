@@ -25,7 +25,8 @@ Use trusted plugin archives. Python assertions must be enabled. The isolated PHP
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.106.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.107.zip
+PRIOR106=/absolute/path/to/YT_News_0.1.0-alpha.106.zip
 PRIOR105=/absolute/path/to/YT_News_0.1.0-alpha.105.zip
 PRIOR104=/absolute/path/to/YT_News_0.1.0-alpha.104.zip
 PRIOR103=/absolute/path/to/YT_News_0.1.0-alpha.103.zip
@@ -118,7 +119,20 @@ python3 tests/editor/single-campaign.py "$ZIP" "$SINGLE_PRIOR"
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 95 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.106 first and alpha.105 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.107 first and alpha.106 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+
+## Easy and Advanced modes
+
+Run the [interface checks](../../docs/M04-alpha.107-interface-mode.md) in disposable WordPress with a local recorder and network access disabled.
+
+```sh
+python3 tests/editor/interface-mode.py "$ZIP" "$PRIOR106"
+python3 tests/editor/interface-mode-browser.py "$ZIP"
+python3 tests/editor/admin-tabs.py "$ZIP"
+python3 tests/editor/help-browser.py "$ZIP"
+```
+
+The service fixture checks the first-use path and an in-place replacement. Omit the prior ZIP to start fresh. The administrator, writer, preparer and reporter must retain their original permissions. A personal mode change must preserve the draft, stored campaign, options, scheduler and dispatch guard. Check the rejection of a changed draft during initial setup. The browser test follows keyboard and touch interactions in both languages and opens one campaign from both modes. Set `YT_NEWS_MODE_SHOTS` to an empty private directory to capture the interface screens.
 
 ## Guided newsletter review
 
@@ -216,7 +230,7 @@ python3 tests/editor/newsletter-batch.py "$ZIP" --full-overlap
 
 The cost comparison uses a fresh database prefix for each version, identical synthetic permissions and the same 20-reader batch. It counts calls to WordPress's database layer only while the batch is running. The check requires a reduction of at least 70% in total queries and 90% in platform and schema queries on this fixture. It also checks the consent reads, commits and separate records for each reader. These are local regression thresholds. Actual hosting costs depend on the database and other plugins.
 
-The guard test changes stored inputs between readers. The lock test drops the site lock or changes the restore marker during a write. The upgrade test interrupts Alpha 100, 101, 102, 103, 104 or 105 and continues the queue under Alpha 106. The capacity runs print query totals and per-batch counts. Count the candidate run only once in the release evidence.
+The guard test changes stored inputs between readers. The lock test drops the site lock or changes the restore marker during a write. The upgrade test interrupts Alpha 100 through 106 and continues the queue under Alpha 107. The capacity runs print query totals and per-batch counts. Count the candidate run only once in the release evidence.
 
 ## Interrupted simulation recovery
 

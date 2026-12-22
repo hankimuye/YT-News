@@ -2,7 +2,7 @@
 /**
  * Plugin Name: YT News
  * Description: Create and preview newsletters in YOOtheme. Choose recipients, send an optional test and review one real delivery with automatic checks.
- * Version: 0.1.0-alpha.106
+ * Version: 0.1.0-alpha.107
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -16,6 +16,7 @@ if (!defined('ABSPATH')) {
 }
 require_once __DIR__ . '/includes/class-foundation.php';
 require_once __DIR__ . '/includes/class-access.php';
+require_once __DIR__ . '/includes/class-interface-mode.php';
 require_once __DIR__ . '/includes/class-admin-tabs.php';
 require_once __DIR__ . '/includes/class-help-admin.php';
 require_once __DIR__ . '/includes/class-admin.php';
@@ -157,6 +158,7 @@ add_action('plugins_loaded', static function (): void {
         $foundation = new Foundation($wpdb);
         (new Admin($foundation))->register();
         AdminTabs::register();
+        InterfaceMode::register();
         RestoreAdmin::register();
         NewsletterAdmin::register();
         RecordNameAdmin::register();

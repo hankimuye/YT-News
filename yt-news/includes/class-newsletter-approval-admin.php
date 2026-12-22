@@ -168,7 +168,8 @@ final class NewsletterApprovalAdmin
             $guided=NewsletterSingle::allowed();
             if ($guided) {
                 (new NewsletterGuided($this->approvals))->form($view,$cursor);
-                echo '<details class="ytn-advanced"><summary>'.esc_html__('Advanced checks','yt-news').'</summary>';
+                echo '<details class="ytn-advanced"'.(InterfaceMode::advanced()?' open':'').'><summary>'
+                    .esc_html__('Advanced checks','yt-news').'</summary>';
             }
             if ($this->approvals->ready()) { self::form(false,$view,$cursor); }
             elseif ($this->approvals->needsSetup() && Access::can(Access::SETUP)) { self::form(true,$view,$cursor); }
@@ -565,7 +566,7 @@ final class NewsletterApprovalAdmin
             echo '<p>'.esc_html__('To prepare a new mailing, open the draft and select recipients again.','yt-news').'</p>';
         }
         if ($current) { self::overview($view); }
-        $expanded=isset($_GET['readiness_check']) || isset($_GET['message_check']) || isset($_GET['advanced']);
+        $expanded=InterfaceMode::advanced() || isset($_GET['readiness_check']) || isset($_GET['message_check']) || isset($_GET['advanced']);
         echo '<details class="ytn-advanced" id="yt-news-advanced"'.($expanded?' open':'').'><summary>'
             .esc_html__('Advanced checks','yt-news').'</summary>';
         if ($current) { self::checkForm($decision,$view,$cursor); }

@@ -146,6 +146,9 @@ final class CampaignAudienceAdmin
             }
             echo '<button name="audience_review" value="1" class="button">'
                 . esc_html__('Review test recipients', 'yt-news') . '</button></div></form>';
+            if (InterfaceMode::advanced() && SubscriberReview::allowed()) {
+                echo '<p class="description">' . esc_html__('Choose Review subscribers for real recipients or Review test recipients for a rehearsal with fictional .invalid addresses.', 'yt-news') . '</p>';
+            }
         } else {
             echo '<p>' . esc_html__('No lists are available yet. Each active mailing list needs a published consent notice.', 'yt-news') . '</p>';
             if (Access::can(Access::AUDIENCE)) {

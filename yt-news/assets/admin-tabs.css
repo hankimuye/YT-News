@@ -452,3 +452,80 @@
 .ytn-advanced { margin: 20px 0; border-top: 1px solid #dcdcde; }
 .ytn-advanced > summary { padding: 14px 0; font-weight: 600; cursor: pointer; color: #1d2327; }
 .ytn-advanced > summary:focus-visible { outline: 2px solid var(--wp-admin-theme-color, #2271b1); }
+
+/* Account preference. Native radios work with a keyboard and without scripting. */
+.ytn-brand { flex-wrap: wrap; }
+.ytn-brand .ytn-mode-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 36px;
+    margin-inline-start: auto;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    color: #135e96;
+}
+.ytn-brand .ytn-mode-link:hover { text-decoration: underline; }
+.ytn-mode-link .dashicons { background: transparent; padding: 0; color: inherit; font-size: 18px; }
+#yt-news-interface-mode {
+    --ytn-accent: var(--wp-admin-theme-color, #2271b1);
+    max-width: 760px;
+    margin-block-start: 16px;
+    padding: clamp(16px, 2.2vw, 26px);
+    border: 1px solid #dcdcde;
+    border-radius: 6px;
+    background: #fff;
+}
+#yt-news-interface-mode fieldset { min-width: 0; }
+#yt-news-interface-mode legend { padding: 0; color: #1d2327; font-weight: 600; font-size: 18px; }
+#yt-news-interface-mode p { font-size: 14px; margin-block: 8px 18px; }
+#yt-news-interface-mode .description { margin-block: 16px 20px; font-size: 13px; }
+.ytn-mode-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: 12px;
+}
+.ytn-mode-choice {
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 5px;
+    border: 1px solid #a7aaad;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.ytn-mode-choice:hover { border-color: var(--ytn-accent); }
+.ytn-mode-choice:has(input:checked) {
+    background: #f0f6fc;
+    border-color: var(--ytn-accent);
+    box-shadow: inset 0 0 0 1px var(--ytn-accent);
+}
+.ytn-mode-choice:focus-within { outline: 2px solid #1d2327; outline-offset: 3px; }
+.ytn-mode-choice input[type=radio] { flex: 0 0 auto; margin: 3px 0 0; }
+.ytn-mode-choice strong { display: block; font-size: 16px; color: #1d2327; margin-block-end: 4px; }
+#yt-news-new-campaign form, #yt-news-prepare-campaign .ytn-campaign-route {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-block-start: 12px;
+}
+#yt-news-new-campaign :is(select,.button), #yt-news-prepare-campaign :is(select,.button) {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+}
+@media (max-width: 1199px) {
+    .ytn-header .ytn-nine a { padding-inline: 8px; }
+}
+@media (max-width: 782px) {
+    .ytn-brand .ytn-mode-link { min-height: 44px; }
+    .ytn-mode-choice input[type=radio] { margin-top: 0; }
+    .ytn-nine { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ytn-header .ytn-nine a { padding-inline: 3px; }
+    .ytn-nine a:nth-child(-n+6) { border-bottom: 1px solid #e2e4e7; }
+}

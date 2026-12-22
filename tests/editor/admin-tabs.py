@@ -167,6 +167,7 @@ def exercise(browser, site, mobile, draft, campaign):
             settings: '#yt-news-delivery-settings',
             settings + '&section=contact': '#yt-news-contact-page',
             settings + '&section=retention': 'input[name=pending_days]',
+            settings + '&section=interface': '#yt-news-interface-mode',
         }
         for section in panels:
             if section == settings:

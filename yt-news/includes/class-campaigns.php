@@ -38,7 +38,7 @@ final class Campaigns
     {
         return new \WP_Error($code,match($code){
             'campaign_stale'=>__('The newsletter or its images changed. Review the current revision again.','yt-news'),
-            'campaign_conflict'=>__('This request was already used with different details. Check Saved mailings.','yt-news'),
+            'campaign_conflict'=>__('This request was already used with different details. Reopen the saved copy.','yt-news'),
             'campaign_invalid'=>__('Choose a valid newsletter and a direct delivery route.','yt-news'),
             'campaign_review'=>__('The saved newsletter cannot be rendered. Review its layout and images.','yt-news'),
             'campaign_storage'=>__('The storage for saved mailings could not be verified. No automatic repair or retry was attempted.','yt-news'),

@@ -14,8 +14,8 @@ final class HelpAdmin
     {
         self::$pages = $available;
         $url = plugins_url('assets/', dirname(__DIR__) . '/yt-news.php');
-        wp_enqueue_style('yt-news-help', $url . 'help.css', ['yt-news-tabs'], '0.1.0-alpha.106');
-        wp_enqueue_script('yt-news-help', $url . 'help.js', [], '0.1.0-alpha.106', true);
+        wp_enqueue_style('yt-news-help', $url . 'help.css', ['yt-news-tabs'], '0.1.0-alpha.107');
+        wp_enqueue_script('yt-news-help', $url . 'help.js', [], '0.1.0-alpha.107', true);
     }
 
     private static function destinations(): array
@@ -23,7 +23,7 @@ final class HelpAdmin
         $routes = [
             'yt-news' => __('Dashboard', 'yt-news'),
             'yt-news-newsletters' => __('Newsletters', 'yt-news'),
-            'yt-news-campaigns' => __('Saved mailings', 'yt-news'),
+            'yt-news-campaigns' => CampaignAdmin::historyLabel(),
             'yt-news-lists' => __('Mailing lists', 'yt-news'),
             'yt-news-subscribers' => __('Subscribers', 'yt-news'),
             'yt-news-consent' => __('Consent & Import', 'yt-news'),
@@ -82,7 +82,7 @@ final class HelpAdmin
             'delivery' => __('Email delivery', 'yt-news'),
             'lists' => __('Mailing lists', 'yt-news'),
             'subscribers' => __('Subscribers', 'yt-news'),
-            'campaigns' => __('Saved mailings', 'yt-news'),
+            'campaigns' => CampaignAdmin::historyLabel(),
             'reports' => __('Reports', 'yt-news'),
             'settings' => __('Settings', 'yt-news'),
             'tools' => __('Tools', 'yt-news'),
@@ -99,7 +99,7 @@ final class HelpAdmin
             }
             if (!isset($routes[$page])) { continue; }
             // The first step starts at the draft preview unless the account can only prepare mailings.
-            if ($id === 'prepare-campaign' && $drafts) { $page = 'yt-news-newsletters'; }
+            if ($id === 'prepare-campaign' && $drafts && !InterfaceMode::advanced()) { $page = 'yt-news-newsletters'; }
             $topic['page'] = $page;
             $sections[$topic['group']][$id] = $topic;
         }

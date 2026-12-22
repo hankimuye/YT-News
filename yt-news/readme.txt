@@ -1,13 +1,26 @@
 === YT News ===
-Version: 0.1.0-alpha.106
+Version: 0.1.0-alpha.107
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Review and send
+M04 · Easy and Advanced modes
 For controlled testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
 You can send one real newsletter to one confirmed subscriber per saved
 mailing. Bulk and scheduled newsletter delivery remain disabled.
+
+== Choose your interface ==
+Open Settings → Interface or click the current mode beside YT News.
+Choose Easy or Advanced and click Save changes. Each WordPress account
+has its own preference. Upgrading from Alpha 106 starts in Easy mode.
+
+Easy keeps the guided newsletter steps. Find previous copies under
+Newsletters → Saved mailings. Advanced gives campaign managers a
+Campaigns tab for the same copies. Choose New campaign, select a draft,
+review the newsletter and choose the delivery method. Create campaign
+saves that copy without sending email. You can also start from Drafts.
+Manual checks start expanded. Writers see each draft's YOOtheme Pro
+version. Permissions and sending limits remain the same in both modes.
 
 == Send your first newsletter ==
 Use a confirmed email address you control for the first run.

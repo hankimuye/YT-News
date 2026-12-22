@@ -90,12 +90,12 @@ final class RehearsalReports
         }
         echo '</div>';
         if ($page === false) {
-            echo '<p>' . esc_html__('These results are unavailable. Check the mailing under Saved mailings.', 'yt-news') . '</p>';
+            echo '<p>' . (InterfaceMode::advanced() ? esc_html__('These results are unavailable. Check the mailing under Campaigns.','yt-news') : esc_html__('These results are unavailable. Check the mailing under Saved mailings.', 'yt-news')) . '</p>';
         } elseif (!$page) {
             echo '<p>' . esc_html__('No rehearsals queued yet. Approve a saved selection and add it to the queue to see results here.', 'yt-news') . '</p>';
             if (get_option(Campaigns::STATE, false) !== false) {
                 echo '<a class="button" href="' . esc_url(admin_url('admin.php?page=' . CampaignAdmin::SLUG)) . '">'
-                    . esc_html__('Saved mailings', 'yt-news') . '</a>';
+                    . esc_html(CampaignAdmin::historyLabel()) . '</a>';
             }
         } else {
             echo '<p>' . esc_html__('These counts describe a simulation. No email was sent to subscribers.', 'yt-news') . '</p>';

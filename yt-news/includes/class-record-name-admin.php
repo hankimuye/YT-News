@@ -29,6 +29,12 @@ final class RecordNameAdmin
         return $view === 'list' ? $url . '#yt-news-' . $kind . '-' . $id : $url;
     }
 
+    public static function label(string $kind): string
+    {
+        if ($kind === 'newsletter') { return __('Newsletter name', 'yt-news'); }
+        return InterfaceMode::advanced() ? __('Campaign name', 'yt-news') : __('Mailing name', 'yt-news');
+    }
+
     public static function form(string $kind, string $id, string $name, string $version, bool $detail = false, array $cursor = []): void
     {
         if ($version === '') {
@@ -37,7 +43,7 @@ final class RecordNameAdmin
         }
         $form = 'yt-news-rename-' . $kind . '-' . $id;
         $view = $detail ? 'detail' : 'list';
-        $label = $kind === 'newsletter' ? __('Newsletter name', 'yt-news') : __('Mailing name', 'yt-news');
+        $label = self::label($kind);
         $fields = ['action'=>self::ACTION, 'kind'=>$kind, 'target'=>$id, 'version'=>$version, 'view'=>$view,
             'rename_nonce'=>wp_create_nonce(self::nonce($kind, $id, $version, $view, $cursor))] + $cursor;
         echo '<details class="yt-news-rename" style="margin:4px 0;max-width:100%">'
@@ -64,9 +70,12 @@ final class RecordNameAdmin
     {
         $id = $_GET['renamed'] ?? null;
         if (!is_string($id) || !RecordNames::validTarget($kind, $id)) { return; }
-        echo '<div class="notice notice-success inline"><p>'
-            . esc_html($kind === 'newsletter' ? __('Newsletter name saved.', 'yt-news') : __('Mailing name saved.', 'yt-news'))
-            . '</p></div>';
+        $message = match (true) {
+            $kind === 'newsletter' => __('Newsletter name saved.', 'yt-news'),
+            InterfaceMode::advanced() => __('Campaign name saved.', 'yt-news'),
+            default => __('Mailing name saved.', 'yt-news'),
+        };
+        echo '<div class="notice notice-success inline"><p>' . esc_html($message) . '</p></div>';
     }
 
     private static function field(string $key): string

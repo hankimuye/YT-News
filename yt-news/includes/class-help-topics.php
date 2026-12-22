@@ -9,7 +9,20 @@ final class HelpTopics
 {
     public static function all(bool $drafts, bool $mailings): array
     {
+        $advanced = InterfaceMode::advanced();
         return [
+            'interface-mode' => [
+                'group' => 'settings',
+                'page' => InterfaceMode::PAGE,
+                'title' => __('How do I switch between Easy and Advanced?', 'yt-news'),
+                'steps' => [
+                    __('Open Settings → Interface or choose the mode beside YT News. Select Easy or Advanced and choose Save changes.', 'yt-news'),
+                    $mailings
+                        ? __('Easy guides you through a newsletter. Advanced moves Saved mailings to the Campaigns tab and opens manual checks. Both show the same copies.', 'yt-news')
+                        : __('Easy keeps the draft list short. Advanced adds the YOOtheme Pro version for each draft.', 'yt-news'),
+                    __('This choice only affects your account. Switching modes leaves your permissions, mailing lists and sending limits unchanged.', 'yt-news'),
+                ],
+            ],
             'first-steps' => [
                 'group' => 'start',
                 'page' => 'yt-news-newsletters',
@@ -289,8 +302,14 @@ final class HelpTopics
             'prepare-campaign' => [
                 'group' => 'campaigns',
                 'page' => 'yt-news-campaigns',
-                'title' => __('How do I go from a newsletter to selecting recipients?', 'yt-news'),
-                'steps' => [
+                'title' => $advanced ? __('How do I create a campaign from a newsletter?', 'yt-news')
+                    : __('How do I go from a newsletter to selecting recipients?', 'yt-news'),
+                'steps' => $advanced ? [
+                    __('A newsletter is the draft you edit. A campaign keeps a copy of one revision with a delivery method and the recipients you select.', 'yt-news'),
+                    __('Open Campaigns → New campaign. Choose a draft and select Review newsletter. If setup is required, ask an administrator to choose Set up campaigns.', 'yt-news'),
+                    __('Check the saved copy, choose a delivery method and select Create campaign. This saves the copy without sending email.', 'yt-news'),
+                    __('Choose your lists and review the subscribers. To come back later, go to Campaigns → Open campaign. Use Review and send for the separate confirmation.', 'yt-news'),
+                ] : [
                     $drafts
                         ? __('Open Newsletters → Drafts and choose Preview email. Check the message, revision and delivery method. Sending yourself a test is optional.', 'yt-news')
                         : __('Open Newsletters. Under Saved mailings, select the draft and choose Review newsletter. Check the subject and delivery method.', 'yt-news'),
@@ -311,7 +330,9 @@ final class HelpTopics
                     __('Use Eligible or Excluded to check each address. One confirmed subscription to a selected list is enough. An address confirmed on several lists counts once. The limit is 1,000 eligible subscribers.', 'yt-news'),
                     __('Check the reason beside each list. A changed consent notice needs a new confirmation. Respect unsubscribes and blocks. Choose Change lists to adjust the selection.', 'yt-news'),
                     __('Choose Save selection to keep all eligible subscribers, even when you are looking at a single page or the Excluded filter. If the selection changed while you were reviewing it, refresh and check again.', 'yt-news'),
-                    __('Under Newsletters → Saved mailings, open the mailing and choose a saved subscriber selection. It checks consent and unsubscribes each time you open it. Choose Check again to refresh the counts.', 'yt-news'),
+                    $advanced
+                        ? __('Go to Campaigns → Open campaign and choose a saved selection. Use Check again to see the latest subscription counts.', 'yt-news')
+                        : __('Under Newsletters → Saved mailings, open the mailing and choose a saved subscriber selection. It checks consent and unsubscribes each time you open it. Choose Check again to refresh the counts.', 'yt-news'),
                     __('Someone who left one list may still qualify through another. New subscribers stay outside the saved selection. Choose Review current subscribers and save a new selection after changes. Saving never approves or sends a newsletter.', 'yt-news'),
                     __('With an unchanged selection, you can send yourself a test of the saved copy. Then choose Review and send. Only an administrator can confirm a real send to one subscriber.', 'yt-news'),
                     __('For a rehearsal, choose Review test recipients. Only test addresses ending in .invalid with verified consent count here.', 'yt-news'),
@@ -323,7 +344,9 @@ final class HelpTopics
                 'page' => 'yt-news-campaigns',
                 'title' => __('How do I send myself a test of a saved mailing?', 'yt-news'),
                 'steps' => [
-                    __('After Save selection, expand Send a test of this mailing. You can also find this option before you choose any lists under Newsletters → Saved mailings → Open mailing.', 'yt-news'),
+                    $advanced
+                        ? __('After Save selection, expand Send a test of this mailing. You can also use Campaigns → Open campaign before selecting lists.', 'yt-news')
+                        : __('After Save selection, expand Send a test of this mailing. You can also find this option before you choose any lists under Newsletters → Saved mailings → Open mailing.', 'yt-news'),
                     __('Check the subject and delivery method. The test uses the saved copy, even if the draft or site default has changed.', 'yt-news'),
                     __('Enter one address you control and choose Review test email. Check the sender, recipient and both versions of the saved message under HTML and Plain text.', 'yt-news'),
                     __('To open the reviewed copy in your mail app, choose Download test email (.eml). Keep the file private. You can cancel after downloading without sending anything.', 'yt-news'),
@@ -361,7 +384,9 @@ final class HelpTopics
                 'steps' => [
                     __('Keep the page open. YT News checks up to 20 subscribers at a time. A larger selection takes longer, even when you plan to send to just one person.', 'yt-news'),
                     __('YT News shares one sending limit across all mailings, test emails and confirmation emails on this site. The defaults are 20 attempts in the last 60 seconds and 1,000 in the last hour. A site may have different limits.', 'yt-news'),
-                    __('Automatic checks also count towards these limits. YT News waits until space is available. If you close the page, open Newsletters → Saved mailings → Open mailing and return to Review and send.', 'yt-news'),
+                    $advanced
+                        ? __('Automatic checks also count towards these limits. If you close the page, open Campaigns → Open campaign and return to Review and send.', 'yt-news')
+                        : __('Automatic checks also count towards these limits. YT News waits until space is available. If you close the page, open Newsletters → Saved mailings → Open mailing and return to Review and send.', 'yt-news'),
                     __('Set up delivery queue, Prepare delivery queue and Check queue are available under Advanced checks for troubleshooting. YT News handles these steps for you during normal use.', 'yt-news'),
                     __('A reader can leave one list and still qualify through another list in the original selection. If they leave both before their turn, they are skipped.', 'yt-news'),
                     __('If a check stops, follow the instructions on screen. Reopening the mailing shows the result of any real send. Never repeat a send when the result is uncertain.', 'yt-news'),
@@ -372,7 +397,9 @@ final class HelpTopics
                 'page' => 'yt-news-campaigns',
                 'title' => __('How do I open a saved mailing in my mail app?', 'yt-news'),
                 'steps' => [
-                    __('Go to Newsletters → Saved mailings, choose Open mailing and expand Download preview (.eml).', 'yt-news'),
+                    $advanced
+                        ? __('Go to Campaigns → Open campaign and expand Download preview (.eml).', 'yt-news')
+                        : __('Go to Newsletters → Saved mailings, choose Open mailing and expand Download preview (.eml).', 'yt-news'),
                     __('Keep the fictional test recipient. Choose Download test email (.eml) and open the file privately. This download sends nothing.', 'yt-news'),
                     __('The file contains the saved copy. Later edits to the draft only appear if you select recipients again from the updated newsletter.', 'yt-news'),
                 ],
@@ -394,7 +421,9 @@ final class HelpTopics
                 'title' => __('How do I run, pause or stop a rehearsal?', 'yt-news'),
                 'steps' => [
                     __('Open the approved mailing. On first use, an administrator chooses Set up and queue rehearsal. Once the queue is set up, choose Queue rehearsal.', 'yt-news'),
-                    __('To resume an earlier rehearsal, open Newsletters → Saved mailings → Open mailing and check the queue. When the approved time arrives, choose Simulate next batch and check how many recipients remain.', 'yt-news'),
+                    $advanced
+                        ? __('To resume a rehearsal, choose Campaigns → Open campaign. When the approved time arrives, choose Simulate next batch and check the remaining count.', 'yt-news')
+                        : __('To resume an earlier rehearsal, open Newsletters → Saved mailings → Open mailing and check the queue. When the approved time arrives, choose Simulate next batch and check how many recipients remain.', 'yt-news'),
                     __('Rehearsals are manual by default. Turning on automatic rehearsals covers all queued rehearsals on this site. Each newsletter simulation has its own controls.', 'yt-news'),
                     __('Pause rehearsal preserves pending work. Review it before choosing Resume rehearsal. Stop rehearsal permanently cancels the remaining work.', 'yt-news'),
                 ],

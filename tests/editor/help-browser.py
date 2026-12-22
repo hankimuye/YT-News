@@ -58,8 +58,8 @@ def exercise(browser, site, mobile=False, javascript=True):
 
         articles = guide.locator('details.ytn-article')
         total = articles.count()
-        check(total == 42 and len(headings) == 9 and len(set(articles.locator('summary').all_inner_texts())) == total,
-              label + ' offers an administrator 42 distinct questions in nine sections')
+        check(total == 43 and len(headings) == 9 and len(set(articles.locator('summary').all_inner_texts())) == total,
+              label + ' offers an administrator 43 distinct questions in nine sections')
         check(articles.evaluate_all("""items => items.every(item =>
             item.querySelector('summary')?.textContent.trim() && item.querySelector('ol li')?.textContent.trim()
         )"""), label + ' presents questions with ordered instructions')
@@ -71,6 +71,11 @@ def exercise(browser, site, mobile=False, javascript=True):
         check(all(download in guide.locator('#ytn-guide-' + slug).text_content()
                   for slug in ('send-draft', 'newsletter-eml', 'send-sample', 'send-campaign')),
               label + ' explains the reviewed mail file for the sample, a draft and a saved mailing')
+        mode = guide.locator('#ytn-guide-interface-mode')
+        check(mode.locator('a').get_attribute('href') == HOME + '-settings&section=interface'
+              and ('Campagnes' if mobile else 'Campaigns') in mode.text_content()
+              and ('Geavanceerd' if mobile else 'Advanced') in mode.text_content(),
+              label + ' explains the two display modes and links directly to the personal preference')
         start = guide.locator('#ytn-guide-prepare-campaign')
         review = guide.locator('#ytn-guide-campaign-audience')
         ready = guide.locator('#ytn-guide-delivery-readiness')
@@ -98,7 +103,7 @@ def exercise(browser, site, mobile=False, javascript=True):
               and ('Abonnees controleren' if mobile else 'Review subscribers') in review.text_content()
               and ('Testontvangers controleren' if mobile else 'Review test recipients') in review.text_content()
               and ('Ontvangers opslaan' if mobile else 'Save recipients') in review.text_content()
-              and ('campagne' if mobile else 'campaign') not in guide.text_content().lower(),
+              and ('campagne' if mobile else 'campaign') not in guide.text_content().replace(mode.text_content(), '').lower(),
               label + ' explains the path from the draft preview to saved recipients in newsletter terms')
         check(guide.evaluate("""root => {
             const links = [...root.querySelectorAll('a[href]')].map(a => new URL(a.href));

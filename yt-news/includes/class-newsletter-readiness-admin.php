@@ -87,7 +87,7 @@ final class NewsletterReadinessAdmin
             'queue.unavailable'=>__('Ask an administrator to check the delivery queue records.','yt-news'),
             'automatic.pass'=>__('No automatic simulation is running.','yt-news'),
             'automatic.running'=>__('Check progress in the delivery queue. If a scheduled check is missing, pause and check WP-Cron.','yt-news'),
-            'automatic.other'=>__('Another mailing is running. Open Saved mailings to check its progress or pause it.','yt-news'),
+            'automatic.other'=>(InterfaceMode::advanced() ? __('Another mailing is running. Open Campaigns to check its progress or pause it.','yt-news') : __('Another mailing is running. Open Saved mailings to check its progress or pause it.','yt-news')),
             'automatic.blocked'=>__('Reopen the mailing. If the problem continues, ask an administrator to check automatic simulation.','yt-news'),
             'limits.pass'=>sprintf(__('Slots available now · %d','yt-news'),$counts['available']),
             'limits.wait'=>sprintf(__('The shared limit is full. Check again at %s or later.','yt-news'),

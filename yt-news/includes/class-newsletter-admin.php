@@ -168,7 +168,11 @@ final class NewsletterAdmin
         echo '<p>' . esc_html__('The 20 newest drafts appear here. Reopen a draft to check your saved changes.', 'yt-news') . '</p>';
         $revision = __('Revision','yt-news');
         $saved = __('Saved (UTC)','yt-news');
-        self::tableHeader([__('Title','yt-news'), $revision, $saved, __('Action','yt-news')]);
+        $advanced = InterfaceMode::advanced();
+        $campaign = $advanced && Campaigns::canPrepare();
+        $headers = [__('Title','yt-news'), $revision];
+        if ($advanced) { $headers[] = 'YOOtheme Pro'; }
+        self::tableHeader([...$headers, $saved, __('Action','yt-news')]);
         foreach ($rows as $record) {
             echo '<tr role="row" id="yt-news-newsletter-' . (int)$record['id'] . '"><th scope="row" role="rowheader"><strong><bdi>'
                 . htmlspecialchars($record['title'], ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8', true)
@@ -176,11 +180,13 @@ final class NewsletterAdmin
             RecordNameAdmin::form('newsletter', (string)$record['id'], $record['title'], $record['name_version']);
             echo '</th>';
             self::tableField($revision, (string)(int)$record['revision']);
+            if ($advanced) { self::tableField('YOOtheme Pro', $record['theme']); }
             self::tableField($saved, $record['utc']);
             echo '<td role="cell">';
             echo '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">';
             echo '<a class="button button-primary" href="' . esc_url(NewsletterPreview::url($record['id'])) . '">'
                 . esc_html__('Preview email', 'yt-news') . '</a>';
+            if ($campaign) { CampaignAdmin::draftLink((int)$record['id']); }
             if ($record['theme'] === $version) { self::form($record['id']); }
             elseif (NewsletterDrafts::canUpgradeTheme($record['theme'], $version)) { self::upgradeForm($record); }
             else { echo esc_html__('Saved with another builder version. This draft is preserved for compatibility review.', 'yt-news'); }

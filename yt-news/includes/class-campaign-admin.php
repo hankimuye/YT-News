@@ -40,7 +40,7 @@ final class CampaignAdmin
     }
     public function menu(): void
     {
-        $title=__('Saved mailings','yt-news');
+        $title=self::historyLabel();
         $hook=add_submenu_page('yt-news',$title,$title,Access::PREPARE,self::SLUG,[$this,'screen'],2);
         if($hook){add_action('load-'.$hook,[NewsletterPreview::class,'headers']);}
     }
@@ -51,6 +51,18 @@ final class CampaignAdmin
     public static function reviewUrl(string $id, array $cursor = []): string
     {
         return self::url(['campaign'=>$id] + $cursor);
+    }
+
+    public static function historyLabel(): string
+    {
+        return InterfaceMode::advanced() ? __('Campaigns','yt-news') : __('Saved mailings','yt-news');
+    }
+
+    /** A link to the existing read-only review. Only the signed form creates a copy. */
+    public static function draftLink(int $id): void
+    {
+        echo '<a class="button" data-new-campaign href="'.esc_url(self::url(['draft'=>$id])).'">'
+            .esc_html__('Create campaign','yt-news').'</a>';
     }
 
     public static function cursor(array $input): array|false
@@ -110,11 +122,12 @@ final class CampaignAdmin
     }
     public function initialize(): never
     {
-        self::post(self::INITIALIZE,self::INITIALIZE);
+        $draft=self::positive(self::field('draft'));
+        self::post(self::INITIALIZE,self::INITIALIZE.($draft ? '|'.$draft : ''));
         if(!Access::can(Access::SETUP)){self::deny();}
         $r=$this->campaigns->initialize();
         if(is_wp_error($r)){self::fail($r);}
-        self::redirect([]);
+        self::redirect($draft ? ['draft'=>$draft] : []);
     }
     private static function nonce(string $id,int $draft,int $revision,string $digest): string
     {
@@ -168,6 +181,11 @@ final class CampaignAdmin
             . '</p></div><button class="button button-primary" type="submit" aria-describedby="ytn-copy-note">'
             . ($setup ? esc_html__('Set up and select recipients', 'yt-news') : esc_html__('Select recipients', 'yt-news'))
             . '</button></form>';
+        if (InterfaceMode::advanced()) {
+            echo '<p>'.esc_html__('To choose a different delivery method for this copy, use Create campaign.', 'yt-news').' ';
+            self::draftLink($mail->draft);
+            echo '</p>';
+        }
     }
 
     private static function selectionNonce(array $fields): string
@@ -244,22 +262,37 @@ final class CampaignAdmin
             || !SubscriberReview::allowed() || array_intersect(['snapshot','audience_review','approval_review','draft'],array_keys($_GET)))) {
             self::deny();
         }
-        echo '<div class="wrap"><h1>' . (isset($_GET['campaign']) ? esc_html__('Newsletter', 'yt-news')
-            : esc_html__('Saved mailings', 'yt-news')) . '</h1>';
+        $advanced=InterfaceMode::advanced();
+        $heading=match (true) {
+            isset($_GET['campaign']) => $advanced ? __('Campaign','yt-news') : __('Newsletter','yt-news'),
+            $advanced && isset($_GET['draft']) => __('New campaign','yt-news'),
+            default => self::historyLabel(),
+        };
+        echo '<div class="wrap"><h1>' . esc_html($heading) . '</h1>';
         RecordNameAdmin::notice('campaign');
         if (!isset($_GET['campaign']) && !isset($_GET['draft']) && ($listCursor=self::cursor($_GET))!==false) {
             NewsletterApprovalAdmin::savedMailings($listCursor);
         }
-        if (!isset($_GET['campaign']) && !isset($_GET['draft']) && Access::can(Access::NEWSLETTERS)) {
-            echo '<p>' . esc_html__('Each mailing keeps the version you chose for your recipients. Later edits stay in Drafts.', 'yt-news')
-                . ' <a href="' . esc_url(NewsletterAdmin::url()) . '">' . esc_html__('Go to drafts', 'yt-news') . '</a></p>';
+        if (!isset($_GET['campaign']) && !isset($_GET['draft']) && ($advanced || Access::can(Access::NEWSLETTERS))) {
+            echo '<p>' . ($advanced
+                ? esc_html__('A campaign keeps a copy of your newsletter and its delivery method. Later edits to the draft leave this copy unchanged. Easy mode lists the same campaigns under Saved mailings.', 'yt-news')
+                : esc_html__('Each mailing keeps the version you chose for your recipients. Later edits stay in Drafts.', 'yt-news'));
+            if (Access::can(Access::NEWSLETTERS)) {
+                echo ' <a href="' . esc_url(NewsletterAdmin::url()) . '">' . esc_html__('Go to drafts', 'yt-news') . '</a>';
+            }
+            echo '</p>';
         }
         if(!$this->campaigns->readiness()){
-            echo '<div class="notice notice-warning inline"><p>'.esc_html__('Storage for saved mailings is not ready. Existing newsletters and recipients are unchanged.','yt-news').'</p></div>';
+            echo '<div class="notice notice-warning inline"><p>'.($advanced
+                ? esc_html__('Campaign storage is not ready. Existing newsletters and recipients are unchanged.','yt-news')
+                : esc_html__('Storage for saved mailings is not ready. Existing newsletters and recipients are unchanged.','yt-news')).'</p></div>';
             if(Access::can(Access::SETUP)&&Campaigns::canPrepare()&&get_option(Campaigns::STATE,false)===false){
+                $draft=$advanced && is_string($_GET['draft']??null) ? self::positive($_GET['draft']) : 0;
                 echo '<form id="yt-news-initialize-campaigns" method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="'.self::INITIALIZE.'">';
-                wp_nonce_field(self::INITIALIZE,'_wpnonce',false);
-                echo '<button class="button button-primary">'.esc_html__('Set up saved mailings','yt-news').'</button></form>';
+                if ($draft) { echo '<input type="hidden" name="draft" value="'.$draft.'">'; }
+                wp_nonce_field(self::INITIALIZE.($draft ? '|'.$draft : ''),'_wpnonce',false);
+                echo '<button class="button button-primary">'.($advanced
+                    ? esc_html__('Set up campaigns','yt-news') : esc_html__('Set up saved mailings','yt-news')).'</button></form>';
             }
             echo '</div>';return;
         }
@@ -354,18 +387,26 @@ final class CampaignAdmin
                 .'<input type="hidden" name="draft" value="'.$a->draft.'"><input type="hidden" name="revision" value="'.$a->revision.'">'
                 .'<input type="hidden" name="digest" value="'.esc_attr($a->digest).'">';
             wp_nonce_field(self::nonce($request,$a->draft,$a->revision,$a->digest),'_wpnonce',false);
-            echo '<p><label for="yt-campaign-route">'.esc_html__('Delivery method','yt-news').'</label> <select name="route" id="yt-campaign-route" required>'
+            echo '<p class="ytn-campaign-route"><label for="yt-campaign-route">'.esc_html__('Delivery method','yt-news').'</label> <select name="route" id="yt-campaign-route" required>'
                 .'<option value="">'.esc_html__('Choose a mail method','yt-news').'</option>';
             $default = DeliverySettings::campaignDefault();
             foreach(['wordpress','smtp'] as $route){
                 echo '<option value="'.$route.'"'.selected($default,$route,false).'>'.esc_html(self::route($route)).'</option>';
             }
-            echo '</select></p><p>'.esc_html__('This copy keeps the selected mail method for test emails. Selecting recipients sends nothing.','yt-news').'</p>'
-                .'<button class="button button-primary">'.esc_html__('Select recipients','yt-news').'</button></form></div>';
+            echo '</select></p><p>'.($advanced
+                ? esc_html__('Creating a campaign saves this version and delivery method. You can rename the campaign and select recipients next. No email will be sent.','yt-news')
+                : esc_html__('This copy keeps the selected mail method for test emails. Selecting recipients sends nothing.','yt-news')).'</p>'
+                .'<button class="button button-primary">'.($advanced
+                    ? esc_html__('Create campaign','yt-news') : esc_html__('Select recipients','yt-news')).'</button></form></div>';
             return;
         }
-        echo '<details class="ytn-saved"' . (Access::can(Access::NEWSLETTERS) ? '' : ' open')
-            . '><summary>' . esc_html__('Choose a newsletter and mail method', 'yt-news') . '</summary>';
+        if ($advanced) {
+            echo '<details class="ytn-saved" id="yt-news-new-campaign" open><summary>'
+                . esc_html__('New campaign', 'yt-news') . '</summary>';
+        } else {
+            echo '<details class="ytn-saved"' . (Access::can(Access::NEWSLETTERS) ? '' : ' open')
+                . '><summary>' . esc_html__('Choose a newsletter and mail method', 'yt-news') . '</summary>';
+        }
         $drafts=NewsletterDrafts::campaignRecent();
         if($drafts){
             echo '<form method="get" action="'.esc_url(admin_url('admin.php')).'"><input type="hidden" name="page" value="'.self::SLUG.'">'
@@ -379,13 +420,17 @@ final class CampaignAdmin
         $page=$this->campaigns->page($cursor);
         if(!$page){self::back();echo '</div>';return;}
         $rows=$page['rows'];
-        if(!$rows){echo '<p>'.esc_html__('No saved mailings yet. Select recipients from a newsletter preview to save a copy here.','yt-news').'</p></div>';return;}
+        if(!$rows){
+            echo '<p>'.($advanced ? esc_html__('No campaigns yet.','yt-news')
+                : esc_html__('No saved mailings yet. Select recipients from a newsletter preview to save a copy here.','yt-news')).'</p></div>';
+            return;
+        }
         $this->queue->interruptionNotice();
         $summaries=$this->queue->summaries(array_column($rows,'id'));
         $revision=__('Revision','yt-news');
         $route=__('Delivery method','yt-news');
         $saved=__('Saved (UTC)','yt-news');
-        NewsletterAdmin::tableHeader([__('Mailing name','yt-news'),$revision,$route,$saved,__('Action','yt-news')]);
+        NewsletterAdmin::tableHeader([RecordNameAdmin::label('campaign'),$revision,$route,$saved,__('Action','yt-news')]);
         foreach($rows as $r){
             if($r['state']!=='draft'||!Campaigns::validId($r['id'])){continue;}
             $id=$r['id'];
@@ -398,18 +443,20 @@ final class CampaignAdmin
             NewsletterAdmin::tableField($route,self::route($r['route_intent']));
             NewsletterAdmin::tableField($saved,$r['created_at']);
             echo '<td role="cell"><a class="button" href="'.esc_url(self::url(['campaign'=>$id]+$cursor)).'">'
-                .esc_html__('Open mailing','yt-news').'</a>';
+                .($advanced ? esc_html__('Open campaign','yt-news') : esc_html__('Open mailing','yt-news')).'</a>';
             if(array_key_exists($id,$summaries)){RehearsalAdmin::summary($id,$summaries[$id]);}
             echo '</td></tr>';
         }
         echo '</tbody></table>';
         if($page['newer']||$page['older']){
-            echo '<nav style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px" aria-label="'.esc_attr__('Saved mailings','yt-news').'">';
+            echo '<nav style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px" aria-label="'.esc_attr(self::historyLabel()).'">';
             if($page['newer']){
-                echo '<a class="button" href="'.esc_url(self::url(['newer'=>$rows[0]['id']])).'">'.esc_html__('Newer mailings','yt-news').'</a>';
+                echo '<a class="button" href="'.esc_url(self::url(['newer'=>$rows[0]['id']])).'">'.($advanced
+                    ? esc_html__('Newer campaigns','yt-news') : esc_html__('Newer mailings','yt-news')).'</a>';
             }
             if($page['older']){
-                echo '<a class="button" href="'.esc_url(self::url(['older'=>$rows[array_key_last($rows)]['id']])).'">'.esc_html__('Older mailings','yt-news').'</a>';
+                echo '<a class="button" href="'.esc_url(self::url(['older'=>$rows[array_key_last($rows)]['id']])).'">'.($advanced
+                    ? esc_html__('Older campaigns','yt-news') : esc_html__('Older mailings','yt-news')).'</a>';
             }
             echo '</nav>';
         }
@@ -418,7 +465,8 @@ final class CampaignAdmin
     private static function back(array $cursor=[],string $id=''): void
     {
         $target=Campaigns::validId($id)?'#yt-news-campaign-'.$id:'';
-        echo '<p><a href="'.esc_url(self::url($cursor).$target).'">'.esc_html__('Back to saved mailings','yt-news').'</a></p>';
+        echo '<p><a href="'.esc_url(self::url($cursor).$target).'">'.(InterfaceMode::advanced()
+            ? esc_html__('Back to campaigns','yt-news') : esc_html__('Back to saved mailings','yt-news')).'</a></p>';
     }
     /** Both reviews use the exact artifact; frozen review intentionally does not load mutable images. */
     private static function savedEmail(EmailArtifact $mail, bool $open): void

@@ -2,16 +2,21 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and check delivery before a real send.
 
-**0.1.0-alpha.106** brings the usual workflow into [Review and send](docs/M04-alpha.106-review-and-send.md). YT News prepares the approved selection and checks delivery automatically. An administrator can send to one explicitly chosen subscriber per mailing. Bulk and scheduled delivery remain disabled. Install over Alpha 105 to keep your approvals, results, limits and mail settings. Help is available in English and Dutch.
+**0.1.0-alpha.107** adds a personal [Easy or Advanced interface](docs/M04-alpha.107-interface-mode.md). Install over Alpha 106 and open **Settings → Interface**. Select a mode and choose **Save changes**. The mode beside YT News links back to this setting. Each WordPress account starts in Easy. The interface and Help are available in English and Dutch.
+
+**Easy** keeps [Review and send](docs/M04-alpha.106-review-and-send.md) and the familiar **Newsletters → Saved mailings** path. In **Advanced**, use **Campaigns → Open campaign** to reach the same saved copy. Instructions below use Easy mode unless indicated.
+
+Both modes allow an administrator one real delivery attempt to one explicitly chosen confirmed subscriber per approved mailing. Bulk and scheduled newsletter delivery remain disabled.
 
 | Tab | What you can do |
 | --- | --- |
 | Dashboard | See private draft, subscriber record and active mailing list counts. |
 | Newsletters | Open **Drafts**, start a **New newsletter** in YOOtheme or reopen **Saved mailings**. |
+| Campaigns (Advanced) | Choose a draft and delivery method, name a saved copy, select recipients and review individual checks. |
 | Subscribers | Manage addresses, consent, imports and privacy requests. |
 | Mailing lists | Create and manage lists. |
 | Reports | Check email tests, rehearsal results, consent activity and the privacy journal. |
-| Settings | Choose **Email delivery**, **Contact** or **Retention**. |
+| Settings | Choose **Interface** for your account. Administrators can manage email delivery, contact and retention where authorized. |
 | Tools | Check installation, backup and access under **Maintenance**. Review diagnostics or run consent checks. |
 | Help | Find a question, expand the answer and follow the steps. |
 

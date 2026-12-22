@@ -163,7 +163,7 @@ final class NewsletterGuided
         if (!in_array($auto['state'],['idle','paused'],true)) {
             $reason=match($auto['state']) {
                 'running'=>__('This newsletter is already being checked. Wait for it to finish or pause it under Advanced checks.','yt-news'),
-                'other'=>__('Another newsletter is being checked. Wait for it to finish or pause it under Saved mailings.','yt-news'),
+                'other'=>(InterfaceMode::advanced() ? __('Another newsletter is being checked. Wait for it to finish or pause it under Campaigns.','yt-news') : __('Another newsletter is being checked. Wait for it to finish or pause it under Saved mailings.','yt-news')),
                 default=>__('YT News could not verify ongoing checks. Check the installation under Tools.','yt-news'),
             };
             self::stop($reason,$fields,$cursor);
@@ -248,7 +248,7 @@ final class NewsletterGuided
             echo '<p>'.sprintf(esc_html__('The site has reached its sending limit. Checks will resume automatically at %s.','yt-news'),
                 esc_html(wp_date('j M Y, H:i:s \U\T\CP',time()+$wait,wp_timezone()))).'</p>';
         }
-        echo '<p>'.esc_html__('Keep this page open. Nothing will be sent until you confirm the recipient. You can leave and resume from Saved mailings.','yt-news').'</p>';
+        echo '<p>'.(InterfaceMode::advanced() ? esc_html__('Keep this page open. Nothing will be sent until you confirm the recipient. You can leave and resume from Campaigns.','yt-news') : esc_html__('Keep this page open. Nothing will be sent until you confirm the recipient. You can leave and resume from Saved mailings.','yt-news')).'</p>';
         self::open(self::NEXT,$fields,$cursor);
         echo '<div><button type="submit">'.esc_html__('Continue checks','yt-news').'</button>'
             .'<a href="'.esc_url(CampaignAdmin::reviewUrl($fields['campaign'],$cursor)).'">'.esc_html__('Back without sending','yt-news').'</a></div>'

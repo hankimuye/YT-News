@@ -186,7 +186,7 @@ final class Admin
         }
         if ($ready && Access::can(Access::PREPARE)) {
             echo '<a class="button" href="' . esc_url(admin_url('admin.php?page=yt-news-campaigns')) . '">'
-                . esc_html__('Saved mailings', 'yt-news') . '</a>';
+                . esc_html(CampaignAdmin::historyLabel()) . '</a>';
         }
         if (DeliverySettings::allowed()) {
             echo '<a class="button" href="' . esc_url(admin_url('admin.php?page=yt-news-settings')) . '">'
