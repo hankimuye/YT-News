@@ -60,11 +60,12 @@ def exercise(site, zipfile):
             assert param(reply.location, 'campaign') == data['campaign']
         return 'denied' if reply.status == 403 else param(reply.location,'delivery_result')
     auth = dict(username=USER, password=PASSWORD)
-    assert site.request(after=VERSION).body.startswith('0.1.0-alpha.77')
+    previous = site.request(after=VERSION).body
+    assert previous.startswith('0.1.0-alpha.77') or previous == '0.1.0-alpha.86'
     assert post(forms()[SETTINGS] | auth | dict(route='smtp',port='587')) == 'saved'
     replace_existing(site,zipfile)
     first = forms()
-    check(site.request(after=VERSION).body == '0.1.0-alpha.86' and FORM not in first and first[SETTINGS]['route']=='smtp',
+    check(site.request(after=VERSION).body == '0.1.0-alpha.87' and FORM not in first and first[SETTINGS]['route']=='smtp',
           'Upgrade preserves an offline SMTP login without granting it a real send')
     check(post(first[SETTINGS] | dict(host=HOST)) == 'invalid', 'A new host requires new credentials')
     check(post(first[SETTINGS] | auth | dict(host=' SMTP.Example.Org ')) == 'saved', 'A real hostname is normalized at save')
@@ -140,6 +141,6 @@ def exercise(site, zipfile):
 
 if __name__ == '__main__':
     if len(sys.argv)!=3 or not __debug__:
-        raise SystemExit('smtp-trial-settings.py CANDIDATE.zip ALPHA77.zip')
+        raise SystemExit('smtp-trial-settings.py CANDIDATE.zip PRIOR.zip')
     with Site(plugin=sys.argv[2]) as site:
         exercise(site,sys.argv[1])

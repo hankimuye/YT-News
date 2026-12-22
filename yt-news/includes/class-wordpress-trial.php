@@ -138,6 +138,69 @@ final readonly class WordPressTrial
         return $path ? ['method'=>'wordpress', 'path'=>$path, 'label'=>__('WordPress mail', 'yt-news')] : null;
     }
 
+    /** Summarize what can be reviewed without exposing an account or probing a server. */
+    private static function statusHint(string $method, ?array $route, string $reason, array $smtp): string
+    {
+        if (!$route) {
+            if ($method === 'wordpress') { return self::mailCheck($reason); }
+            if (!$smtp) {
+                return SmtpCredentials::available()
+                    ? __('No separate login saved. You can leave this empty if WordPress handles your email.', 'yt-news')
+                    : __('A separate login requires a server key. WordPress mail works without this key.', 'yt-news');
+            }
+            return match (SmtpCredentials::state($smtp)) {
+                'rotate' => __('Choose Protect login with new key before testing this account.', 'yt-news'),
+                'locked' => __('The saved login cannot be opened. Restore its key, replace the login or remove it.', 'yt-news'),
+                default => self::mailCheck($reason),
+            };
+        }
+        if ($method === 'smtp') {
+            return __('The test uses the separate login saved in YT News.', 'yt-news');
+        }
+        if ($route['method'] === 'plugin') {
+            return match (true) {
+                $route['lockName'] && $route['lockFrom'] => __('WP Mail SMTP sets the sender name and address.', 'yt-news'),
+                $route['lockName'] => __('WP Mail SMTP sets the sender name.', 'yt-news'),
+                $route['lockFrom'] => __('WP Mail SMTP sets the sender address.', 'yt-news'),
+                default => __('WP Mail SMTP lets you choose the sender name and address.', 'yt-news'),
+            };
+        }
+        return has_filter('phpmailer_init') || has_filter('wp_mail_from') || has_filter('wp_mail_from_name')
+            ? __('Mail plugins can change the sender or method. Check both during review.', 'yt-news')
+            : __('The test uses your site’s WordPress mail settings.', 'yt-news');
+    }
+
+    private static function statusRow(string $method, bool $selected, bool $available, string $hint): void
+    {
+        $name = $method === 'wordpress' ? __('WordPress mail', 'yt-news') : __('Dedicated SMTP', 'yt-news');
+        echo '<div class="ytn-mail-method" data-method="' . esc_attr($method) . '" data-default="' . ($selected ? 'yes' : 'no')
+            . '" data-status="' . ($available ? 'available' : 'blocked') . '">';
+        if ($selected) { echo '<small>' . esc_html__('Saved default', 'yt-news') . '</small>'; }
+        echo '<div class="ytn-mail-heading"><strong>' . esc_html($name) . '</strong><span>'
+            . esc_html($available ? __('Test form available', 'yt-news') : __('Test unavailable', 'yt-news')) . '</span></div>'
+            . '<p' . ($selected && !$available ? ' id="yt-news-mail-check"' : '') . '>' . esc_html($hint) . '</p></div>';
+    }
+
+    /** The alternative is informational only. Only the original saved route can create the form. */
+    private static function mailStatus(array $settings, ?array $route, string $reason): void
+    {
+        $method = $settings['route'];
+        if (!in_array($method, ['wordpress', 'smtp'], true)) {
+            echo '<p id="yt-news-mail-check">' . esc_html__('Save a default delivery method before testing.', 'yt-news') . '</p>';
+            return;
+        }
+        $other = $method === 'wordpress' ? 'smtp' : 'wordpress';
+        $alternate = self::route(['route'=>$other, 'smtp'=>$settings['smtp']], $otherReason);
+        echo '<div id="yt-news-mail-status">';
+        self::statusRow($method, true, $route !== null, self::statusHint($method, $route, $reason, $settings['smtp']));
+        echo '<details id="yt-news-other-method"><summary>'
+            . esc_html($other === 'smtp' ? __('Dedicated SMTP status', 'yt-news') : __('WordPress mail status', 'yt-news'))
+            . '</summary>';
+        self::statusRow($other, false, $alternate !== null, self::statusHint($other, $alternate, $otherReason ?? '', $settings['smtp']));
+        echo '</details><p class="description">'
+            . esc_html__('This check makes no connection. Subscriber delivery remains off.', 'yt-news') . '</p></div>';
+    }
+
     public static function form(array $settings, ?EmailArtifact $preview = null, array $cursor = []): void
     {
         if (!Access::can(Access::TEST) || !in_array('administrator', wp_get_current_user()->roles, true)) { return; }
@@ -158,7 +221,9 @@ final readonly class WordPressTrial
                 . esc_html__('Send a test of this draft', 'yt-news') . '</summary><p id="yt-news-trial-help">'
                 . esc_html__('Use one inbox you control. The sender receives replies and appears in the footer of this test only. Your draft stays unchanged.', 'yt-news') . '</p>';
         } else {
-            echo '<hr><details id="yt-news-wordpress-trial-panel"><summary style="cursor:pointer"><strong>'
+            self::mailStatus($settings, $route, $reason ?? '');
+            if (!$route) { return; }
+            echo '<details id="yt-news-wordpress-trial-panel"><summary style="cursor:pointer"><strong>'
                 . esc_html($title) . '</strong></summary><p>'
                 . esc_html__('This test uses the garden sample. To test your own newsletter, open Preview email in Drafts.', 'yt-news') . '</p>';
         }

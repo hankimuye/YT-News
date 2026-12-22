@@ -1,4 +1,4 @@
-"""Upgrade in-progress rehearsals from Alpha 85 and reconcile the reports with their queues."""
+"""Upgrade in-progress rehearsals from Alpha 86 and reconcile the reports with their queues."""
 from pathlib import Path
 from runpy import run_path
 import sys
@@ -18,7 +18,7 @@ def snapshot(site):
 
 
 def checks(site, candidate):
-    check(site.request('admin', after=VERSION).body == '0.1.0-alpha.85', 'Start with Alpha 85')
+    check(site.request('admin', after=VERSION).body == '0.1.0-alpha.86', 'Start with Alpha 86')
     data = prepare(site)
     ids = {k: v[0] for k, v in data['cases'].items()}
     bulk = ids['bulk']
@@ -37,7 +37,7 @@ def checks(site, candidate):
 
     before = snapshot(site)
     replace_existing(site, candidate)
-    check(site.request('admin', after=VERSION).body == '0.1.0-alpha.86', 'Upgrade in place')
+    check(site.request('admin', after=VERSION).body == '0.1.0-alpha.87', 'Upgrade in place')
     result = cards(page(site).body)
     check(set(result) == {bulk, ids['second'], ids['first'], ids['withdraw']},
           'Keep all four queued rehearsals and omit approvals awaiting queue setup')
@@ -70,6 +70,6 @@ def checks(site, candidate):
 
 if __name__ == '__main__':
     if not __debug__ or len(sys.argv) != 3:
-        raise SystemExit('python3 tests/editor/report-outcomes.py CANDIDATE.zip ALPHA85.zip')
+        raise SystemExit('python3 tests/editor/report-outcomes.py CANDIDATE.zip ALPHA86.zip')
     with WorkerSite(plugin=sys.argv[2], theme='59') as fixture:
         checks(fixture, sys.argv[1])

@@ -7,14 +7,14 @@ from urllib.parse import parse_qsl
 
 from playwright.sync_api import expect, sync_playwright
 
-from harness import Site
+from harness import BASE, Site
 from roundtrip import check
 
 HERE = Path(__file__).resolve().parent
 trial = run_path(str(HERE / 'wp-mail-smtp-trial.py'))
-settings = run_path(str(HERE / 'delivery-settings-browser.py'))
-URL = settings['URL']
-EARLY = trial['FIXTURE'] + "\ndefine('CONCATENATE_SCRIPTS', false);"
+admin = run_path(str(HERE / 'admin-tabs.py'))
+URL = admin['ADMIN'] + 'yt-news-settings'
+EARLY = trial['FIXTURE'] + admin['EARLY']
 
 
 def exercise(browser, site):
@@ -24,9 +24,9 @@ def exercise(browser, site):
         req = route.request
         if req.method == 'GET':
             if req.url != URL:
-                return settings['admin']['intercept'](site, route)
-            reply = site.request('admin', req.url, early=EARLY, after=settings['SCREEN'])
-        elif req.method == 'POST' and req.url == settings['fixture']['POST']:
+                return admin['asset'](site, route)
+            reply = site.request('admin', req.url, early=EARLY, after=admin['SCREEN'])
+        elif req.method == 'POST' and req.url == BASE + '/wp-admin/admin-post.php':
             fields = dict(parse_qsl(req.post_data or '', keep_blank_values=True))
             posts.append(fields.get('step'))
             # A confirmation is never forwarded to the WordPress site.
@@ -60,6 +60,15 @@ def exercise(browser, site):
         page = context.new_page()
         page.set_default_timeout(10000)
         page.goto(URL)
+        status = page.locator('#yt-news-mail-status [data-default=yes]')
+        expect(status.locator('.ytn-mail-heading')).to_have_css('display', 'flex')
+        expect(status).to_have_attribute('data-status', 'available')
+        expect(status).to_contain_text('WP Mail SMTP sets the sender name and address.')
+        check(status.is_visible() and not posts and not trial['captures'](site),
+              'The saved sender policy is visible before opening the test')
+        if os.getenv('YTN_SHOTS'):
+            page.locator('#yt-news-delivery-settings').screenshot(
+                path=Path(os.environ['YTN_SHOTS']) / 'mail-status-wpms-mobile.png')
         panel = page.locator('#yt-news-wordpress-trial-panel')
         form = panel.locator('#' + trial['FORM'])
         if not form.is_visible():

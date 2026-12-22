@@ -126,7 +126,7 @@ final class HelpTopics
                 'steps' => [
                     __('Leave your mail plugin active. Open Settings → Email delivery and select WordPress mail under Default delivery method.', 'yt-news'),
                     __('Leave the separate SMTP login fields blank and choose Save delivery settings. Saved mailings keep their original delivery method.', 'yt-news'),
-                    __('A compatible plugin may set the sender name or address. Check the sender on the review screen before approving a test. Read-only fields follow the mail plugin’s settings.', 'yt-news'),
+                    __('Saved default shows which sender fields WP Mail SMTP controls. Other plugins may set the sender during review. Check the sender and method before approving.', 'yt-news'),
                 ],
             ],
             'send-sample' => [
@@ -134,7 +134,7 @@ final class HelpTopics
                 'page' => 'yt-news-settings',
                 'title' => __('How do I test delivery with the garden sample?', 'yt-news'),
                 'steps' => [
-                    __('In Settings → Email delivery, save the delivery method. Open the one-time WordPress or SMTP email test. It sends the garden sample to one mailbox.', 'yt-news'),
+                    __('In Settings → Email delivery, check Saved default. When you see Test form available, open the one-time email test for the garden sample. The status alone cannot confirm delivery.', 'yt-news'),
                     __('Use an authorized sender and a real inbox you control. Choose Review test email. The review itself sends nothing.', 'yt-news'),
                     __('Check the sender, recipient and delivery method. To proceed, tick the approval box and choose Send one test email. A mail logging plugin may save a copy.', 'yt-news'),
                     __('Check the inbox and spam folder. Acceptance by the mail service means it took the message for processing. Inbox delivery can still fail.', 'yt-news'),
@@ -145,7 +145,7 @@ final class HelpTopics
                 'page' => 'yt-news-settings',
                 'title' => __('Why is the email test blocked or missing from my inbox?', 'yt-news'),
                 'steps' => [
-                    __('Open the one-time test and read Mail check. Some plugins replace or queue mail before YT News can verify a single recipient. Keep your site’s normal mail setup in place.', 'yt-news'),
+                    __('Open Settings → Email delivery. Read the reason under Saved default. You can also expand the other method’s status. Checking it leaves your saved method unchanged.', 'yt-news'),
                     __('If the form expired or settings changed, reopen the draft preview, saved mailing or Settings and review a fresh test. The form lasts 15 minutes. The site allows 5 tests per minute and 50 per hour.', 'yt-news'),
                     __('If the result is uncertain, check the inbox, spam folder and any mail log before starting another test. YT News does not automatically retry.', 'yt-news'),
                 ],

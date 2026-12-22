@@ -1,10 +1,10 @@
 === YT News ===
-Version: 0.1.0-alpha.86
+Version: 0.1.0-alpha.87
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Rehearsal results
+M04 · Email test status
 For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
 Use fictional subscribers. Subscriber delivery and confirmation emails
 remain disabled. An approved one-time test can send one real message.
@@ -47,6 +47,16 @@ keeps its original settings. Article links work, remote images can load
 and unsubscribe links are inactive. A mail logging plugin may save a copy.
 After an edit or a changed image, reopen the preview for a fresh review.
 
+== Check your email setup ==
+Open Settings > Email delivery. Saved default shows the method used for
+new mailings. Test form available means you can review a one-time test.
+The check makes no connection and cannot confirm inbox delivery.
+
+WP Mail SMTP can set the sender name, the address or both. Other plugins
+can change the sender and method during review. If you see Test unavailable,
+read the reason under Saved default. Expand the other method’s status to
+check its setup. Viewing it never changes the default or sends a message.
+
 == One-time email test ==
 In YT News > Settings > Email delivery, choose WordPress mail for
 standard WordPress delivery or a compatible SMTP plugin. Keep the
@@ -62,7 +72,7 @@ Tested with Simple SMTP Mailer 1.1.0, Simple SMTP 1.3.4.1 and WP Mail
 SMTP Lite 4.11.0 (Other SMTP), each with WP Mail Logging 1.17.1.
 WP Mail SMTP keeps its own sender controls. Earlier takeovers such as
 SMTP Mailer 1.1.27, unknown replacement mailers and unsupported queues
-can prevent the test. See Mail check in the one-time test panel.
+can prevent the test. See Saved default for the reason.
 YT News never disables a plugin to deliver the sample.
 
 Choose Dedicated SMTP only for a separate, authorized connection.

@@ -182,7 +182,7 @@ def upgrade(site, candidate):
     before = state(site)
     replace_existing(site,candidate)
     new = forms(site)
-    check(site.request('admin',after=VERSION).body == '0.1.0-alpha.86' and state(site) == before,
+    check(site.request('admin',after=VERSION).body == '0.1.0-alpha.87' and state(site) == before,
           'Upgrade preserves the old preview receipt')
     attempt = new[FORM] | IDENTITY | {'_wpnonce':previous[PREVIEW]['_wpnonce']}
     check(post(site,attempt)[:2] == ('denied',[]) and state(site) == before,

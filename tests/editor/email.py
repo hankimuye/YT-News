@@ -186,7 +186,7 @@ def exercise(site, candidate, upgrading):
     check(save(site, shell, page).status == 200, 'Save sample using the installed builder')
     if upgrading:
         replace_existing(site, candidate)
-    check(site.request('admin', after=VERSION).body == '0.1.0-alpha.86', 'Candidate active')
+    check(site.request('admin', after=VERSION).body == '0.1.0-alpha.87', 'Candidate active')
     url = BASE + '/wp-admin/admin.php?page=yt-news-newsletters&preview=' + str(page['id'])
     listing = Document(screen(site).body)
     check(any(a.get('href') == url for a in listing.all('a')) and 'Preview email' in listing.text,

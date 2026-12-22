@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and mailing rehearsals.
 
-**0.1.0-alpha.86** adds [rehearsal results in Reports](docs/M04-alpha.86-rehearsal-reports.md). See how many test recipients were simulated, excluded or are still waiting. Open a single report to check retries and return to its queue. The [Help tab](docs/M04-alpha.81-help.md) explains the steps in English and Dutch.
+**0.1.0-alpha.87** shows [email test status](docs/M04-alpha.87-mail-status.md) under **Settings → Email delivery**. Check the saved method, see which sender fields WP Mail SMTP controls, and find out why a test is unavailable. You can inspect both methods without changing the default or starting a connection. The [Help tab](docs/M04-alpha.81-help.md) covers these steps in English and Dutch.
 
 | Tab | What you can do |
 | --- | --- |
@@ -28,7 +28,7 @@ Return through **Newsletters → Saved mailings → Open mailing**. Open **Previ
 
 ## Read rehearsal results
 
-Open **YT News → Reports → Rehearsal results**. Choose **View report** for a queued mailing, or use the same link in its rehearsal queue. Each test recipient counts once, even after several attempts. A recipient who no longer qualifies when checked again appears under **Excluded**. Times are in UTC.
+Open [**YT News → Reports → Rehearsal results**](docs/M04-alpha.86-rehearsal-reports.md). Choose **View report** for a queued mailing, or use the same link in its rehearsal queue. Each test recipient counts once, even after several attempts. A recipient who no longer qualifies when checked again appears under **Excluded**. Times are in UTC.
 
 **Open rehearsal** returns to the matching queue. **All rehearsals** returns to the most recently queued mailings. Reports show totals without subscriber addresses. Reading a report leaves the queue unchanged. You need permission to view activity, prepare mailings and control rehearsals.
 
@@ -42,7 +42,9 @@ Save your changes in YOOtheme. Open **Newsletters → Drafts → Preview email �
 
 For an offline check, **Test in a mail app (.eml)** downloads HTML and plain text in one private file. Subscriber delivery and subscription confirmations remain offline. Use fictional subscribers and addresses ending in `.invalid` for local tests.
 
-In **YT News → Settings → Email delivery**, keep **WordPress mail** selected to use your existing mail setup. Leave SMTP and logging plugins enabled. A compatible SMTP plugin can configure the standard WordPress mailer without a second copy of its login. Choose **Dedicated SMTP** only for an independent connection.
+In **YT News → Settings → Email delivery**, look under **Saved default**. **Test form available** means you can open a review for one mailbox. **Test unavailable** includes a reason. The other method has its own status. Opening it leaves your saved choice in place.
+
+Keep **WordPress mail** selected to use your existing mail setup. Leave SMTP and logging plugins enabled. A compatible SMTP plugin can configure the standard WordPress mailer without a second copy of its login. Choose **Dedicated SMTP** only for an independent connection.
 
 For a separate test of the garden sample, expand the one-time test in Settings, enter a sender and one mailbox you control, then choose **Review test email**. Check the effective sender, delivery method and recipient. The approval checkbox and **Send one test email** are required for an attempt. A site mail logger may store the recipient and message. See [plugin compatibility and verification](docs/M04-alpha.79-mail-plugins.md) for the tested combinations and limits.
 

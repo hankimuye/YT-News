@@ -340,6 +340,7 @@ final class DeliverySettings
         }
         $current = self::current();
         self::notice($current);
+        WordPressTrial::form($current);
         $profile = $current['smtp'];
         $state = SmtpCredentials::state($profile);
         $available = SmtpCredentials::available();
@@ -350,8 +351,8 @@ final class DeliverySettings
             . '<select id="yt-news-route" name="route"><option value="wordpress"' . selected($current['route'],'wordpress',false) . '>'
             . esc_html__('WordPress mail', 'yt-news') . '</option><option value="smtp"' . selected($current['route'],'smtp',false)
             . '>' . esc_html__('Dedicated SMTP', 'yt-news') . '</option></select></p>'
-            . '<p>' . esc_html__('WordPress mail uses your site’s existing mail settings, including compatible SMTP and logging plugins. Leave the separate SMTP login fields blank.', 'yt-news') . '</p>'
-            . '<p>' . esc_html__('Saved mailings keep their original method. Saving these settings makes no connection and sends nothing.', 'yt-news') . '</p>';
+            . '<p>' . esc_html__('If a compatible plugin already handles your email, choose WordPress mail and leave the separate login fields blank.', 'yt-news') . '</p>'
+            . '<p>' . esc_html__('Save changes before testing. Saved mailings keep their original method.', 'yt-news') . '</p>';
         echo '<details' . ($current['route'] === 'smtp' || $profile ? ' open' : '') . '><summary style="cursor:pointer">'
             . esc_html__('SMTP test settings', 'yt-news') . '</summary><p>'
             . esc_html__('Dedicated SMTP uses a separate login and encryption key for YT News.', 'yt-news') . '</p>'
@@ -396,7 +397,6 @@ final class DeliverySettings
             echo '<button type="submit" class="button-link-delete">'
                 . esc_html__('Remove SMTP login and use WordPress mail', 'yt-news') . '</button></form>';
         }
-        WordPressTrial::form($current);
         DeliveryTest::form($current, $state);
         echo '</section>';
     }

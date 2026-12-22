@@ -188,3 +188,29 @@
     .ytn-result-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ytn-result-links { gap: 0 16px; }
 }
+
+/* The saved method stays visible even while a different default is being edited. */
+#yt-news-mail-status { overflow-wrap: anywhere; margin: 14px 0 4px; }
+#yt-news-mail-status .ytn-mail-method {
+    background: #f0f6fc;
+    border-inline-start: 4px solid #2271b1;
+    padding: 12px 14px;
+}
+#yt-news-mail-status [data-status=blocked] { border-color: #c48b11; background: #fcf9e8; }
+#yt-news-mail-status small { display: block; margin-bottom: 4px; color: #50575e; font-size: 12px; }
+#yt-news-mail-status .ytn-mail-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 14px;
+    font-size: 15px;
+    color: #1d2327;
+}
+#yt-news-mail-status .ytn-mail-heading span { font-size: 13px; font-weight: 600; color: #135e96; }
+#yt-news-mail-status [data-status=blocked] span { color: #714e00; }
+#yt-news-mail-status .ytn-mail-method p { margin: 5px 0 0; }
+#yt-news-mail-status details summary { font-weight: 400; color: #135e96; }
+#yt-news-mail-status [data-default=no] { background: #f6f7f7; border-inline-start-color: #c3c4c7; }
+#yt-news-mail-status > .description { margin: 4px 0; }
+#yt-news-delivery-settings #yt-news-delivery { border-top: 1px solid #dcdcde; margin-top: 10px; padding-top: 3px; }

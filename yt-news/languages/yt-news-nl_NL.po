@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.86\n"
+"Project-Id-Version: YT News 0.1.0-alpha.87\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-22 00:00+0000\n"
@@ -4964,10 +4964,6 @@ msgstr "Voor deze test is de standaard e-mailfunctie van WordPress of één SMTP
 msgid "YT News could not verify the WordPress mail setup, recipient or message. Check the one-time test panel and review the details again. No other method was used."
 msgstr "YT News kon de e-mailinstellingen van WordPress, de ontvanger of het bericht niet controleren. Open de eenmalige test en controleer de gegevens opnieuw. Er is geen andere methode gebruikt."
 
-#: includes/class-delivery-settings.php
-msgid "WordPress mail uses your site’s existing mail settings, including compatible SMTP and logging plugins. Leave the separate SMTP login fields blank."
-msgstr "WordPress-mail gebruikt de bestaande e-mailinstellingen van je site, inclusief compatibele plugins voor SMTP en e-maillogging. Laat de aparte SMTP-inlogvelden leeg."
-
 #: includes/class-admin.php:170
 msgid "Active mailing lists"
 msgstr "Actieve mailinglijsten"
@@ -4977,8 +4973,8 @@ msgid "All subscribers"
 msgstr "Alle abonnees"
 
 #: includes/class-admin-tabs.php:95
-msgid "Alpha 86"
-msgstr "Alfa 86"
+msgid "Alpha 87"
+msgstr "Alfa 87"
 
 #: includes/class-admin.php:120
 msgid "Audience storage is not ready or permission is denied. Check the Dashboard."
@@ -5054,10 +5050,6 @@ msgstr "Gereedschap"
 #, php-format
 msgid "%d matching questions"
 msgstr "%d vragen gevonden"
-
-#: includes/class-help-topics.php:117
-msgid "A compatible plugin may set the sender name or address. Check the sender on the review screen before approving a test. Read-only fields follow the mail plugin’s settings."
-msgstr "Een geschikte plugin kan de naam of het adres van de afzender bepalen. Controleer de afzender voordat je een test goedkeurt. Alleen-lezenvelden volgen de instellingen van de mailplugin."
 
 #: includes/class-help-topics.php:42
 msgid "Active mailing lists shows how many lists are still in use. Archived lists are excluded. A dash means the count is unavailable. Check the setup message before adding records."
@@ -5340,10 +5332,6 @@ msgstr "Open Privacylogboek bij Rapporten. Kies zo nodig Privacylogboek inschake
 msgid "In Settings → Contact, select the page and choose Save contact page. Verify that visitors can open it without signing in."
 msgstr "Selecteer de pagina bij Instellingen → Contact en kies Contactpagina opslaan. Controleer of bezoekers de pagina zonder inloggen kunnen openen."
 
-#: includes/class-help-topics.php:125
-msgid "In Settings → Email delivery, save the delivery method. Open the one-time WordPress or SMTP email test. It sends the garden sample to one mailbox."
-msgstr "Sla bij Instellingen → E-mailverzending de verzendmethode op. Open Eenmalige WordPress-testmail of Eenmalige SMTP-testmail. Daarmee stuur je de voorbeeldmail over tuinieren naar één adres."
-
 #: includes/class-help-topics.php:357
 msgid "In Settings → Retention, set the review periods for unconfirmed profiles, withdrawals, blocks and closed requests. Check whether each field uses days or months."
 msgstr "Stel bij Instellingen → Bewaartermijnen de controletermijnen in voor onbevestigde profielen, ingetrokken toestemming, blokkeringen en gesloten verzoeken. Let per veld op dagen of maanden."
@@ -5436,10 +5424,6 @@ msgstr "Open Gereedschap → Onderhoud → Back-up en herstel. Een blokkade onde
 #: includes/class-help-topics.php:222
 msgid "Open a pending test subscriber’s Consent tab. Select the agreement for a list with a current notice and choose Queue test confirmation."
 msgstr "Open het tabblad Toestemming van een testabonnee met een openstaande aanmelding. Vink de instemming aan bij een lijst met een actuele toestemmingstekst en kies Testbevestiging in wachtrij zetten."
-
-#: includes/class-help-topics.php:136
-msgid "Open the one-time test and read Mail check. Some plugins replace or queue mail before YT News can verify a single recipient. Keep your site’s normal mail setup in place."
-msgstr "Open de eenmalige test en lees E-mailcontrole. Sommige plugins nemen de verzending over voordat YT News één ontvanger kan controleren. Laat de normale mailinstellingen van je site intact."
 
 #: includes/class-help-topics.php:310
 msgid "Pause rehearsal preserves pending work. Review it before choosing Resume rehearsal. Stop rehearsal permanently cancels the remaining work."
@@ -5899,10 +5883,6 @@ msgstr "SMTP-inloggegevens verwijderd. Nieuwe mailings gebruiken standaard WordP
 msgid "Default delivery method"
 msgstr "Standaardverzendmethode"
 
-#: includes/class-delivery-settings.php:354
-msgid "Saved mailings keep their original method. Saving these settings makes no connection and sends nothing."
-msgstr "Opgeslagen mailings behouden hun verzendmethode. Bij het opslaan wordt geen verbinding gemaakt en niets verzonden."
-
 #: includes/class-delivery-test.php:67
 msgid "Open the saved newsletter in a mail app. The preview uses the saved method without sending email or contacting a mail server."
 msgstr "Open de opgeslagen nieuwsbrief in een e-mailapp. Het voorbeeld gebruikt de opgeslagen methode zonder e-mail te versturen of contact te maken met een mailserver."
@@ -6355,3 +6335,91 @@ msgstr "Uitgesloten ontvangers voldeden bij goedkeuring aan de voorwaarden, maar
 #: includes/class-rehearsal-reports.php:161
 msgid "Open rehearsal"
 msgstr "Proefverzending openen"
+
+#: includes/class-delivery-settings.php:354
+msgid "If a compatible plugin already handles your email, choose WordPress mail and leave the separate login fields blank."
+msgstr "Verstuurt een compatibele plugin je e-mail al? Kies dan WordPress-mail en laat de aparte inlogvelden leeg."
+
+#: includes/class-delivery-settings.php:355
+msgid "Save changes before testing. Saved mailings keep their original method."
+msgstr "Sla wijzigingen op voordat je gaat testen. Opgeslagen mailings behouden hun oorspronkelijke verzendmethode."
+
+#: includes/class-help-topics.php:129
+msgid "Saved default shows which sender fields WP Mail SMTP controls. Other plugins may set the sender during review. Check the sender and method before approving."
+msgstr "Onder Opgeslagen standaard zie je welke afzendervelden WP Mail SMTP bepaalt. Andere plugins kunnen de afzender bij de controle aanpassen. Controleer de afzender en de verzendmethode voordat je de test goedkeurt."
+
+#: includes/class-help-topics.php:137
+msgid "In Settings → Email delivery, check Saved default. When you see Test form available, open the one-time email test for the garden sample. The status alone cannot confirm delivery."
+msgstr "Kijk bij Instellingen → E-mailverzending onder Opgeslagen standaard. Staat er ‘Testformulier beschikbaar’? Open dan de eenmalige testmail voor het tuinvoorbeeld. De status zegt nog niets over de bezorging."
+
+#: includes/class-help-topics.php:148
+msgid "Open Settings → Email delivery. Read the reason under Saved default. You can also expand the other method’s status. Checking it leaves your saved method unchanged."
+msgstr "Open Instellingen → E-mailverzending. Lees de reden onder Opgeslagen standaard. Je kunt ook de status van de andere verzendmethode bekijken. Je opgeslagen keuze blijft daarbij ongewijzigd."
+
+#: includes/class-wordpress-trial.php:148
+msgid "No separate login saved. You can leave this empty if WordPress handles your email."
+msgstr "Er zijn geen aparte inloggegevens opgeslagen. Gebruikt je site WordPress-mail? Dan kun je deze velden leeg laten."
+
+#: includes/class-wordpress-trial.php:149
+msgid "A separate login requires a server key. WordPress mail works without this key."
+msgstr "Voor een apart account is een sleutel op de server nodig. Voor WordPress-mail is die sleutel niet nodig."
+
+#: includes/class-wordpress-trial.php:152
+msgid "Choose Protect login with new key before testing this account."
+msgstr "Kies ‘Inloggegevens met de nieuwe sleutel versleutelen’ voordat je dit account test."
+
+#: includes/class-wordpress-trial.php:158
+msgid "The test uses the separate login saved in YT News."
+msgstr "De test gebruikt de aparte inloggegevens die je in YT News hebt opgeslagen."
+
+#: includes/class-wordpress-trial.php:162
+msgid "WP Mail SMTP sets the sender name and address."
+msgstr "WP Mail SMTP bepaalt de naam en het e-mailadres van de afzender."
+
+#: includes/class-wordpress-trial.php:163
+msgid "WP Mail SMTP sets the sender name."
+msgstr "WP Mail SMTP bepaalt de naam van de afzender."
+
+#: includes/class-wordpress-trial.php:164
+msgid "WP Mail SMTP sets the sender address."
+msgstr "WP Mail SMTP bepaalt het e-mailadres van de afzender."
+
+#: includes/class-wordpress-trial.php:165
+msgid "WP Mail SMTP lets you choose the sender name and address."
+msgstr "Bij WP Mail SMTP kun je zelf de naam en het e-mailadres van de afzender kiezen."
+
+#: includes/class-wordpress-trial.php:169
+msgid "Mail plugins can change the sender or method. Check both during review."
+msgstr "Mailplugins kunnen de afzender of de verzendmethode wijzigen. Controleer beide voordat je de test goedkeurt."
+
+#: includes/class-wordpress-trial.php:170
+msgid "The test uses your site’s WordPress mail settings."
+msgstr "De test gebruikt de instellingen voor WordPress-mail op je site."
+
+#: includes/class-wordpress-trial.php:178
+msgid "Saved default"
+msgstr "Opgeslagen standaard"
+
+#: includes/class-wordpress-trial.php:180
+msgid "Test form available"
+msgstr "Testformulier beschikbaar"
+
+#: includes/class-wordpress-trial.php:180
+msgid "Test unavailable"
+msgstr "Test niet beschikbaar"
+
+#: includes/class-wordpress-trial.php:189
+msgid "Save a default delivery method before testing."
+msgstr "Sla een standaardverzendmethode op voordat je gaat testen."
+
+#: includes/class-wordpress-trial.php:197
+msgid "Dedicated SMTP status"
+msgstr "Status van de eigen SMTP-server"
+
+#: includes/class-wordpress-trial.php:197
+msgid "WordPress mail status"
+msgstr "Status van WordPress-mail"
+
+#: includes/class-wordpress-trial.php:201
+msgid "This check makes no connection. Subscriber delivery remains off."
+msgstr "Deze controle maakt geen verbinding. Verzending naar abonnees blijft uitgeschakeld."
