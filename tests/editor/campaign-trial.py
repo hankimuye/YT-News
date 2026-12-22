@@ -77,9 +77,9 @@ def exercise(site, upgrade=None):
               and (FORM in controls(site, first)) == (version != '0.1.0-alpha.82'),
               'The prior installation stored all three mailings and exposes the correct test controls')
         replace_existing(site, upgrade)
-        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.93'
+        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.94'
               and all(raw(site, cid) == row for cid, row in rows.items()),
-              'Alpha 93 opens all three existing campaigns without modifying them')
+              'Alpha 94 opens all three existing campaigns without modifying them')
     prepare = site.request('admin', URL + '&draft=' + str(source), early=FIXTURE, after=SCREEN)
     check(prepare.status == 200 and 'keeps the selected mail method for test emails' in prepare.body,
           'Campaign preparation explains the effect of the saved method before creation')

@@ -1,13 +1,29 @@
 === YT News ===
-Version: 0.1.0-alpha.93
+Version: 0.1.0-alpha.94
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Unsubscribe from one list or all newsletters
+M04 · Review newsletter subscribers
 For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
 An administrator can approve one requested confirmation email or one
 test email. Newsletter delivery to subscribers remains disabled.
+
+== Check subscribers before sending ==
+In Newsletters > Drafts, open Preview email > Select recipients. Choose
+up to ten lists, then Review subscribers. Use Eligible or Excluded to see
+who qualifies and why. You need permission to prepare mailings, manage
+subscribers and review consent. Keep this page private.
+
+An address with a current confirmed subscription to any selected list
+counts once. Each list has a separate explanation. Leaving one list keeps
+other subscriptions intact. A site-wide unsubscribe excludes every list.
+If more than 1,000 people qualify, choose fewer lists. No one is silently
+removed. Choose Change lists to revise your selection.
+
+The review reads current records. It saves no recipient snapshot and
+cannot send or schedule a newsletter. Refresh after changing a subscription.
+For test addresses ending in .invalid, use Review test recipients instead.
 
 == Unsubscribe ==
 Use a disposable address you control. Open the private link at the bottom
@@ -408,11 +424,11 @@ Keep a full WordPress database backup, including the private mailing table,
 protected draft metadata and key material. No new sample mailing is created
 automatically.
 
-== Review recipients ==
+== Review test recipients ==
 After setting up subscribers and consent, choose Set up recipient selection
 if prompted. Select up to 10 active lists
 with published notices (maximum 1,000 unique eligible recipients per mailing).
-Choose Review recipients. Check the totals for list entries, eligible entries, unique
+Choose Review test recipients. Check the totals for list entries, eligible entries, unique
 test recipients, duplicates removed and excluded or unresolved memberships.
 Only .invalid test addresses with confirmed local consent or reviewed legacy
 evidence for the current purpose can qualify. Adding someone to a list alone
@@ -422,7 +438,7 @@ blocks the review. The list picker shows the latest 100 eligible lists.
 Choose Save recipients after reviewing the totals. If the underlying data changes
 between review and save, review again. Each saved audience records its mailing,
 lists, purpose versions, eligible subscriber IDs and keyed address fingerprints.
-The audience screen shows totals without subscriber addresses. A snapshot
+The rehearsal screen shows totals without subscriber addresses. A snapshot
 records a past review. It grants no permission to send. Verified erasure removes
 the affected subscriber's entries and permanently retires those snapshots.
 

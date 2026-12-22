@@ -3,7 +3,7 @@ declare(strict_types=1);
 namespace YTNews;
 if (!defined('ABSPATH')) { exit; }
 
-/** Candidate snapshots only, restricted to the existing M01 synthetic consent model. */
+/** Real subscriber reviews are read-only. Only test addresses can enter saved rehearsal snapshots. */
 final class CampaignAudience
 {
     const STATE='yt_news_audience_snapshot_schema';
@@ -27,6 +27,7 @@ final class CampaignAudience
             'audience_stale'=>__('The selected lists or consent evidence changed. Review the audience again.','yt-news'),
             'audience_conflict'=>__('This audience request was already used with different values.','yt-news'),
             'audience_limit'=>__('Choose up to 10 lists with no more than 1,000 unique eligible recipients.','yt-news'),
+            'subscriber_review'=>__('Subscriber review unavailable. Check your permissions, restore status and subscriber records.','yt-news'),
             'audience_invalid'=>__('Choose active lists with published consent notices.','yt-news'),
             default=>__('Audience snapshot unavailable. Check consent and snapshot storage.','yt-news')
         });
@@ -109,7 +110,7 @@ final class CampaignAudience
     }
 
     /** Keep the v2 purpose fingerprint identical for review, approval and rehearsal. */
-    private function scopes(array $ids,bool $lock=false): ?array
+    private function scopes(array $ids,bool $lock=false,?array &$notices=null): ?array
     {
         $slots=implode(',',array_fill(0,count($ids),'%d'));
         $lists=$this->db->get_results($this->db->prepare(
@@ -123,6 +124,10 @@ final class CampaignAudience
             if($l['status']==='archived'){continue;}
             if($l['status']!=='active'||(int)$l['purpose_version']<1||!is_string($l['title'])||!is_string($l['notice'])
                 ||$l['notice']===''||!is_string($l['controller'])||$l['controller']===''||!is_string($l['locale'])||$l['locale']===''){return null;}
+            if ($notices!==null) {
+                $notices[(int)$l['id']]=['title'=>$l['title'],'controller'=>$l['controller'],'notice'=>$l['notice'],
+                    'locale'=>$l['locale'],'list'=>(int)$l['id'],'version'=>(int)$l['purpose_version']];
+            }
             unset($l['status']);
             $raw=CampaignAudiencePlan::encode($l);
             if($raw===null){return null;}
@@ -151,6 +156,60 @@ final class CampaignAudience
              ORDER BY m.subscriber_id,m.list_id LIMIT %d".($subject===null?'':' FOR UPDATE'),
             $this->db->prefix.'yt_news_memberships',$this->db->prefix.'yt_news_subscribers',...$ids),ARRAY_A);
         return is_array($rows)&&$this->db->last_error===''?$rows:null;
+    }
+
+    /** No candidate ID, approval token, queue entry or stored addresses are produced here. */
+    public function subscribers(string $campaign,array $ids,string $filter='all',int $page=1): array|\WP_Error
+    {
+        if (!SubscriberReview::allowed() || !$this->readiness() || !Campaigns::validId($campaign)
+            || !RestoreGuard::open($this->db)) { return $this->error('subscriber_review'); }
+        $ids=CampaignAudiencePlan::ids($ids);
+        if (!$ids) { return $this->error('audience_invalid'); }
+        if (!in_array($filter,['all','eligible','excluded'],true) || $page<1
+            || $page>ceil(Subscribers::MAX_SUBSCRIBERS/SubscriberReview::PAGE_SIZE)) {
+            return $this->error('subscriber_review');
+        }
+        $db=$this->db;
+        $old=$db->suppress_errors(true);
+        $keys=new SuppressionKeys($db);
+        $started=false;
+        try {
+            $session=(string)$db->get_var('SELECT CONNECTION_ID()');
+            if (!ctype_digit($session) || !$keys->acquire()
+                || $db->query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ')===false
+                || $db->query('START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY')===false) {
+                return $this->error('subscriber_review');
+            }
+            $started=true;
+            $notices=[];
+            $lists=$this->scopes($ids,false,$notices);
+            if (!$lists || array_column($lists,'id')!==$ids || !$this->campaigns->find($campaign)) {
+                return $this->error('audience_invalid');
+            }
+            $review=new SubscriberReview($db,$notices);
+            $after=null;
+            $remaining=Subscribers::MAX_SUBSCRIBERS*count($ids);
+            if (!in_array($keys->status(),['ready','uninitialized'],true)) { return $this->error('subscriber_review'); }
+            do {
+                $rows=$this->memberships($ids,null,$after);
+                if ($rows===null || count($rows)>$remaining || !$review->consume($rows,$keys)) {
+                    return $this->error('subscriber_review');
+                }
+                $remaining-=count($rows);
+                if ($rows) {
+                    $last=end($rows);
+                    $after=[$last['subscriber_id'],(int)$last['list_id']];
+                }
+            } while (count($rows)===self::PAGE_SIZE);
+            if ((string)$db->get_var('SELECT CONNECTION_ID()')!==$session || $db->last_error!==''
+                || !SubscriberReview::allowed()) { return $this->error('subscriber_review'); }
+            return $review->result($filter,$page);
+        } catch (\Throwable) { return $this->error('subscriber_review'); }
+        finally {
+            if ($started) { $db->query('ROLLBACK'); }
+            $keys->release();
+            $db->suppress_errors($old);
+        }
     }
 
     private static function campaignKey(string $campaign): string

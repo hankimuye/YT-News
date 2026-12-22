@@ -3,7 +3,7 @@ declare(strict_types=1);
 namespace YTNews;
 if (!defined('ABSPATH')) { exit; }
 
-/** Aggregate-only audience preparation UI. No approval or delivery controls. */
+/** Only the private subscriber review can show addresses. Rehearsals use aggregate counts. */
 final class CampaignAudienceAdmin
 {
     const INITIALIZE='yt_news_initialize_audience_snapshots';
@@ -69,13 +69,15 @@ final class CampaignAudienceAdmin
         $review = ($_GET['audience_review'] ?? null) === '1';
         $heading = match (true) {
             $saved => __('Saved recipients', 'yt-news'),
-            $review => __('Review recipients', 'yt-news'),
+            $review => __('Review test recipients', 'yt-news'),
             default => __('Select recipients', 'yt-news'),
         };
         echo '<section id="yt-news-recipients" aria-labelledby="yt-news-recipients-heading"'
             . ' style="max-width:980px;box-sizing:border-box;background:white;padding:16px;margin:16px 0;border:1px solid #dcdcde;border-radius:6px;overflow-wrap:anywhere">'
             . '<h2 id="yt-news-recipients-heading" style="margin-top:0">' . esc_html($heading) . '</h2><p>'
-            . esc_html__('This rehearsal uses only fictional .invalid addresses with verified consent. No email will be sent.', 'yt-news') . '</p>';
+            . (!$saved && !$review && SubscriberReview::allowed()
+                ? esc_html__('Choose lists to check subscribers or rehearse with test addresses. Neither action sends email.', 'yt-news')
+                : esc_html__('This rehearsal uses only fictional .invalid addresses with verified consent. No email will be sent.', 'yt-news')) . '</p>';
         if (!$this->audience->readiness()) {
             $this->setup($campaign, $cursor);
         } elseif ($saved || $review) {
@@ -121,16 +123,24 @@ final class CampaignAudienceAdmin
         $choices = $this->audience->choices();
         if ($choices) {
             echo '<form id="yt-news-review-audience" method="get" action="' . esc_url(admin_url('admin.php')) . '">';
-            self::hidden(['page'=>CampaignAdmin::SLUG, 'campaign'=>$campaign, 'audience_review'=>'1'] + $cursor);
+            self::hidden(['page'=>CampaignAdmin::SLUG, 'campaign'=>$campaign] + $cursor);
+            $previous = self::selection($_GET['lists'] ?? null) ?? [];
             echo '<fieldset style="min-width:0;margin-bottom:12px"><legend style="max-width:100%">'
                 . esc_html__('Choose up to 10 mailing lists. Each person counts once, up to 1,000 recipients.', 'yt-news') . '</legend>';
             foreach ($choices as $list) {
                 echo '<label style="display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 0;border-bottom:1px solid #dcdcde">'
-                    . '<input style="flex:none;margin:0" type="checkbox" name="lists[]" value="' . (int)$list['id'] . '">'
+                    . '<input style="flex:none;margin:0" type="checkbox" name="lists[]" value="' . (int)$list['id'] . '"'
+                    . (in_array((int)$list['id'],$previous,true) ? ' checked' : '') . '>'
                     . '<span style="min-width:0"><strong><bdi>' . esc_html($list['title']) . '</bdi></strong><br><span class="description">'
                     . sprintf(esc_html__('Consent notice version %d', 'yt-news'), (int)$list['purpose_version']) . '</span></span></label>';
             }
-            echo '</fieldset><button class="button button-primary">' . esc_html__('Review recipients', 'yt-news') . '</button></form>';
+            echo '</fieldset><div class="ytn-review-actions">';
+            if (SubscriberReview::allowed()) {
+                echo '<button name="subscriber_review" value="1" class="button button-primary">'
+                    . esc_html__('Review subscribers', 'yt-news') . '</button>';
+            }
+            echo '<button name="audience_review" value="1" class="button">'
+                . esc_html__('Review test recipients', 'yt-news') . '</button></div></form>';
         } else {
             echo '<p>' . esc_html__('No lists are available yet. Each active mailing list needs a published consent notice.', 'yt-news') . '</p>';
             if (Access::can(Access::AUDIENCE)) {
@@ -152,6 +162,104 @@ final class CampaignAudienceAdmin
             }
             echo '</ul>';
         }
+    }
+
+    /** The subscriber view has no POST form. Navigation only carries list IDs and display choices. */
+    public function subscriberReview(string $campaign, array $cursor): void
+    {
+        $ids = self::selection($_GET['lists'] ?? null);
+        $filter = $_GET['recipient_filter'] ?? 'all';
+        $page = $_GET['recipient_page'] ?? '1';
+        $valid = $ids && is_string($filter) && is_string($page) && preg_match('/^[1-9][0-9]{0,2}$/D',$page);
+        $result = $valid ? $this->audience->subscribers($campaign,$ids,$filter,(int)$page) : null;
+        $picker = self::url($campaign, $cursor + ($ids ? ['lists'=>$ids] : []));
+        echo '<section id="yt-news-subscriber-review" class="ytn-review" aria-labelledby="ytn-review-heading">'
+            . '<div class="ytn-review-head"><h2 id="ytn-review-heading">' . esc_html__('Subscriber review','yt-news') . '</h2>'
+            . '<a class="button" data-change-lists href="' . esc_url($picker) . '">' . esc_html__('Change lists','yt-news') . '</a></div>';
+        if (!$result || is_wp_error($result)) {
+            echo '<p role="alert">' . esc_html($result ? $result->get_error_message()
+                : __('Choose between 1 and 10 mailing lists.', 'yt-news')) . '</p></section>';
+            return;
+        }
+        $query = $cursor + ['subscriber_review'=>'1','lists'=>$ids];
+        $counts = $result['counts'];
+        $total = $counts['unique']+$counts['excluded'];
+        echo '<p class="ytn-scope"><strong>' . esc_html__('Selected lists','yt-news') . '</strong> · <bdi>'
+            . esc_html(implode(', ', $result['lists'])) . '</bdi></p>'
+            . '<p>' . esc_html__('Only confirmed subscribers count. This review sends nothing. Refresh to check the latest subscriptions.', 'yt-news') . '</p>';
+        echo '<dl class="ytn-totals">';
+        foreach (['unique'=>__('Eligible subscribers','yt-news'), 'excluded'=>__('Excluded subscribers','yt-news'),
+            'duplicates'=>__('Duplicate entries removed','yt-news')] as $key=>$label) {
+            echo '<div><dt>' . esc_html($label) . '</dt><dd' . ($key==='unique'?' id="ytn-eligible-count"':'') . '>'
+                . (int)$counts[$key] . '</dd></div>';
+        }
+        echo '</dl>';
+        if ($result['over_limit']) {
+            echo '<p role="alert" class="notice notice-warning inline">' . esc_html__(
+                'More than 1,000 subscribers qualify. Choose fewer lists. No one has been dropped to fit the limit.', 'yt-news') . '</p>';
+        } elseif (!$counts['unique']) {
+            echo '<p class="notice notice-info inline">' . ($total
+                ? esc_html__('No subscribers qualify. Check the reasons below.', 'yt-news')
+                : esc_html__('No subscribers were found on these lists. Use the test recipient review for .invalid addresses.', 'yt-news')) . '</p>';
+        }
+        $filters = ['all'=>__('All','yt-news'), 'eligible'=>__('Eligible','yt-news'), 'excluded'=>__('Excluded','yt-news')];
+        $sizes = ['all'=>$total,'eligible'=>$counts['unique'],'excluded'=>$counts['excluded']];
+        echo '<nav class="ytn-filters" aria-label="' . esc_attr__('Filter subscribers','yt-news') . '">';
+        foreach ($filters as $key=>$label) {
+            echo '<a data-filter="' . esc_attr($key) . '" ' . ($filter===$key?'aria-current="page" ':'')
+                . 'href="' . esc_url(self::url($campaign, $query+['recipient_filter'=>$key]).'#yt-news-subscriber-review') . '">'
+                . esc_html($label) . ' (' . (int)$sizes[$key] . ')</a>';
+        }
+        echo '</nav>';
+        if ($result['rows']) {
+            echo '<ul class="ytn-review-people">';
+            foreach ($result['rows'] as $row) {
+                echo '<li data-eligible="' . ($row['eligible']?'yes':'no') . '"><div><bdi dir="ltr">'
+                    . esc_html($row['email']) . '</bdi><span class="ytn-outcome">'
+                    . esc_html($filters[$row['eligible']?'eligible':'excluded']) . '</span></div><ul>';
+                foreach ($row['reasons'] as $id=>$reason) {
+                    echo '<li><bdi>' . esc_html($result['lists'][$id]) . '</bdi> — ' . esc_html(self::reason($reason)) . '</li>';
+                }
+                echo '</ul></li>';
+            }
+            echo '</ul>';
+        } elseif ($total) {
+            echo '<p>' . esc_html__('No subscribers match this filter.','yt-news') . '</p>';
+        }
+        $current = $result['page'];
+        if ($result['pages']>1) {
+            echo '<nav class="ytn-review-pages" aria-label="' . esc_attr__('Subscriber pages','yt-news') . '">';
+            $query['recipient_filter']=$filter;
+            if ($current>1) {
+                echo '<a class="button" href="' . esc_url(self::url($campaign,$query+['recipient_page'=>$current-1]).'#yt-news-subscriber-review')
+                    . '">' . esc_html__('Previous','yt-news') . '</a>';
+            }
+            echo '<span>' . sprintf(esc_html__('Page %1$d of %2$d','yt-news'),$current,$result['pages']) . '</span>';
+            if ($current<$result['pages']) {
+                echo '<a class="button" href="' . esc_url(self::url($campaign,$query+['recipient_page'=>$current+1]).'#yt-news-subscriber-review')
+                    . '">' . esc_html__('Next','yt-news') . '</a>';
+            }
+            echo '</nav>';
+        }
+        echo '</section>';
+    }
+
+    private static function reason(string $code): string
+    {
+        return match ($code) {
+            'confirmed'=>__('Confirmed','yt-news'),
+            'withdrawn'=>__('Unsubscribed from this list','yt-news'),
+            'withdrawn_all'=>__('Unsubscribed from all newsletters','yt-news'),
+            'blocked'=>__('Address blocked','yt-news'),
+            'removed'=>__('Removed from this list','yt-news'),
+            'review'=>__('Address under review','yt-news'),
+            'pending'=>__('Awaiting confirmation','yt-news'),
+            'expired'=>__('Confirmation link expired','yt-news'),
+            'changed'=>__('Consent notice changed','yt-news'),
+            'unconfirmed'=>__('No confirmation requested','yt-news'),
+            'failed'=>__('Confirmation email failed','yt-news'),
+            default=>__('Consent could not be verified','yt-news'),
+        };
     }
 
     private function review(string $campaign, array $cursor): void

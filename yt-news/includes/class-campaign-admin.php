@@ -219,6 +219,11 @@ final class CampaignAdmin
     public function screen(): void
     {
         if(($_SERVER['REQUEST_METHOD']??'')!=='GET'||!Access::can(Access::PREPARE)||!is_ssl()||is_multisite()){self::deny();}
+        $subscribers = isset($_GET['subscriber_review']);
+        if ($subscribers && ($_GET['subscriber_review']!=='1' || !isset($_GET['campaign'])
+            || !SubscriberReview::allowed() || array_intersect(['snapshot','audience_review','approval_review','draft'],array_keys($_GET)))) {
+            self::deny();
+        }
         echo '<div class="wrap"><h1>' . (isset($_GET['campaign']) ? esc_html__('Newsletter', 'yt-news')
             : esc_html__('Saved mailings', 'yt-news')) . '</h1>';
         RecordNameAdmin::notice('campaign');
@@ -249,7 +254,7 @@ final class CampaignAdmin
             NewsletterAdmin::steps($rehearse ? 4 : 3);
             $name=RecordNames::read('campaign',$id,$r['subject']);
             echo '<div class="ytn-mailing-heading"><h2><bdi>'.self::literal($name['name']).'</bdi></h2>';
-            RecordNameAdmin::form('campaign',$id,$name['name'],$name['version'],true,$cursor);
+            if (!$subscribers) { RecordNameAdmin::form('campaign',$id,$name['name'],$name['version'],true,$cursor); }
             echo '</div><p>';
             if ($name['name'] !== $r['subject']) {
                 echo esc_html__('Subject', 'yt-news') . ' — <bdi>' . self::literal($r['subject']) . '</bdi><br>';
@@ -257,6 +262,13 @@ final class CampaignAdmin
             echo sprintf(esc_html__('Revision %d', 'yt-news'), $r['artifact']->revision)
                 . ' · ' . esc_html(self::route($r['route_intent'])) . ' · <bdi dir="ltr">#'
                 . esc_html(substr($id,0,8)) . '</bdi></p>';
+            if ($subscribers) {
+                if ($decision===null) { $this->audience->subscriberReview($id,$cursor); }
+                else { echo '<p>' . esc_html__('Open an unapproved mailing to review subscribers.', 'yt-news') . '</p>'; }
+                self::back($cursor,$id);
+                echo '</div>';
+                return;
+            }
             $review = !$approved && $rehearse && ($_GET['approval_review'] ?? null) === '1';
             if ($decision !== null) {
                 $this->approval->status($id, $decision, $cursor);

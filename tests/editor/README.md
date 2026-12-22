@@ -25,7 +25,8 @@ Use trusted plugin archives. Python assertions must be enabled. The isolated PHP
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.93.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.94.zip
+PRIOR93=/absolute/path/to/YT_News_0.1.0-alpha.93.zip
 PRIOR92=/absolute/path/to/YT_News_0.1.0-alpha.92.zip
 PRIOR91=/absolute/path/to/YT_News_0.1.0-alpha.91.zip
 PRIOR90=/absolute/path/to/YT_News_0.1.0-alpha.90.zip
@@ -105,7 +106,18 @@ python3 tests/editor/single-campaign.py "$ZIP" "$SINGLE_PRIOR"
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 95 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.93 first and alpha.92 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.94 first and alpha.93 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+
+## Subscriber review
+
+Run the [private review checks](../../docs/M04-alpha.94-subscriber-review.md) with the current installer and the Alpha 93 upgrade baseline. Use the same offline WordPress environment, local mail recorder and Chromium settings as the double opt-in checks. Leave network and native mail disabled.
+
+```sh
+python3 tests/editor/recipient-review.py "$ZIP" "$PRIOR93"
+python3 tests/editor/recipient-review-browser.py "$ZIP"
+```
+
+The first script verifies existing and new subscriptions, overlapping lists, withdrawal, changing notices, denied access, invalid evidence and separate rehearsal saves. Its capacity fixture generates 50,000 memberships locally and checks pagination at the site limits. The browser test uses English keyboard navigation and Dutch touch input. It filters the same lists, checks a long address, restores the chosen checkboxes and returns to an aggregate test review without saving anything.
 
 ## Unsubscribe
 

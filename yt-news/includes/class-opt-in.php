@@ -130,6 +130,20 @@ final class OptIn
         return hash_hmac('sha256', json_encode($data, JSON_THROW_ON_ERROR), $this->key());
     }
 
+    /** List titles are editable. A grant covers this subscriber, request and immutable purpose version. */
+    private function grantSignature(string $id,int $intent,array $notice): string
+    {
+        unset($notice['title']);
+        return $this->signature(['grant-v2',$id,$intent,$notice]);
+    }
+
+    public function matchesNotice(string $id,int $intent,array $notice,string $digest): bool
+    {
+        // Alpha 92 and 93 included the visible title in the signed notice. Never infer a missing old title.
+        return hash_equals($this->grantSignature($id,$intent,$notice),$digest)
+            || hash_equals($this->signature(['notice',$notice]),$digest);
+    }
+
     /** Reviewing a message never creates a token, a mail attempt or a grant. */
     public function review(array $form): ?array
     {
@@ -316,7 +330,7 @@ final class OptIn
             ));
             unset($view['review']);
             if ($n!==1 || !$this->append($session,$id,$list,$version,'grant','recorded',$intent,
-                $this->signature(['notice',$view]),0,$now)) { return new \WP_Error('invalid'); }
+                $this->grantSignature($id,$intent,$view),0,$now)) { return new \WP_Error('invalid'); }
             return true;
         });
         if ($result===true) { $this->completed=hash('sha256',$token); }

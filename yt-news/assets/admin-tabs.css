@@ -273,3 +273,65 @@
     .ytn-subscribers .ytn-profile .ytn-card { padding: 14px; }
     .ytn-subscribers .ytn-profile .nav-tab { margin: 4px 4px 0 0; }
 }
+
+/* Private selection and list-by-list decisions. */
+.ytn-review-actions, .ytn-review-head, .ytn-review-pages, .ytn-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.ytn-review {
+    max-width: 930px;
+    margin: 16px 0;
+    padding: clamp(14px, 2vw, 24px);
+    border: 1px solid #dcdcde;
+    border-radius: 6px;
+    background: #fff;
+    overflow-wrap: anywhere;
+    scroll-margin-top: 54px;
+}
+.ytn-review-head { justify-content: space-between; }
+.ytn-review-head h2, .ytn-review .ytn-review-people, .ytn-review-people ul { margin: 0; }
+.ytn-review .ytn-scope { margin-bottom: 4px; }
+.ytn-review .ytn-scope + p { color: #50575e; margin-top: 0; }
+.ytn-totals { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 20px 0 12px; }
+.ytn-totals div { padding: 4px 16px; border-left: 1px solid #dcdcde; }
+.ytn-totals div:first-child { padding-left: 0; border: 0; color: #006b4b; }
+.ytn-totals dd { margin: 6px 0 0; font-size: 24px; font-weight: 600; line-height: 1.2; }
+.ytn-filters { border-bottom: 1px solid #c3c4c7; gap: 0 20px; }
+.ytn-filters a { line-height: 44px; text-decoration: none; border-bottom: 3px solid transparent; }
+.ytn-filters a[aria-current] { color: #1d2327; font-weight: 600; border-bottom-color: #2271b1; }
+.ytn-review-people > li {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    gap: 12px;
+    padding: 16px 0;
+    margin: 0;
+    line-height: 1.55;
+    border-bottom: 1px solid #dcdcde;
+}
+.ytn-review-people > li:last-child { border-bottom: 0; padding-bottom: 0; }
+.ytn-review-people > li > div { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.ytn-review-people > li > div bdi { font-size: 14px; font-weight: 600; max-width: 100%; color: #1d2327; }
+.ytn-review-people ul li:last-child { margin: 0; }
+.ytn-outcome { color: #50575e; padding: 2px 8px; border-radius: 4px; background: #f0f0f1; font-weight: 500; }
+.ytn-review-people [data-eligible="yes"] .ytn-outcome { background: #edfaef; color: #006b4b; }
+.ytn-review-pages { justify-content: center; padding-top: 16px; border-top: 1px solid #dcdcde; margin-top: 16px; }
+@media (max-width: 782px) {
+    .ytn-review-actions .button { flex: 1 1 200px; white-space: normal; min-height: 44px; margin: 0; }
+    .ytn-review-people > li { grid-template-columns: minmax(0,1fr); gap: 8px; }
+    .ytn-totals { display: block; margin-top: 12px; }
+    .ytn-totals div, .ytn-totals div:first-child {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        border-left: 0;
+        padding: 6px 0;
+        border-top: 1px solid #f0f0f1;
+    }
+    .ytn-totals dd { font-size: 18px; margin: 0; }
+    .ytn-filters { gap: 0 12px; }
+    .ytn-review .button { min-height: 44px; margin-bottom: 0; }
+}

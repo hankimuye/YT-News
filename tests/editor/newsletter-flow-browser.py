@@ -82,7 +82,7 @@ def exercise(browser, site, draft, list_id, mobile):
 
         def verify(stage, step=None):
             expect(history).to_be_visible()
-            expect(page.locator('.ytn-brand small')).to_have_text('Alfa 93' if mobile else 'Alpha 93')
+            expect(page.locator('.ytn-brand small')).to_have_text('Alfa 94' if mobile else 'Alpha 94')
             expect(wrap).to_be_visible()
             wording = page.locator('.ytn-header').inner_text() + wrap.inner_text()
             check(fits(history) and 'campaign' not in wording.lower() and 'campagne' not in wording.lower(),
@@ -129,7 +129,7 @@ def exercise(browser, site, draft, list_id, mobile):
         expect(choice).not_to_be_checked()
         choice.tap() if mobile else choice.press('Space')
         expect(choice).to_be_checked()
-        review = choices.get_by_role('button', name='Ontvangers controleren' if mobile else 'Review recipients')
+        review = choices.get_by_role('button', name='Testontvangers controleren' if mobile else 'Review test recipients')
         activate(review)
         save = page.locator('#yt-news-capture-audience').get_by_role(
             'button', name='Ontvangers opslaan' if mobile else 'Save recipients')

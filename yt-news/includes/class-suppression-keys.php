@@ -78,5 +78,31 @@ final class SuppressionKeys {
         if($this->db->last_error!==''){return null;}if($r===null){return false;}
         return $r['status']==='erased'&&hash_equals(self::sentinel($r['id']),$r['canonical_key'])?true:null;
     }
+    /** Check one review page under the same marker lock, without a file read and a query per address. */
+    public function blockedBatch(array $emails): ?array {
+        if (!$this->locked || count($emails)>500) { return null; }
+        [$status,$key]=$this->get_state_key();
+        if ($status==='uninitialized' || !$emails) { return []; }
+        if ($status!=='ready') { return null; }
+        $subjects=[];
+        foreach ($emails as $id=>$email) {
+            $hash=$this->digest($key,$email);
+            if (isset($subjects[$hash])) { return null; }
+            $subjects[$hash]=$id;
+        }
+        $slots=implode(',',array_fill(0,count($subjects),'%s'));
+        $rows=$this->db->get_results($this->db->prepare(
+            "SELECT id,status,canonical_key,folded_key FROM %i WHERE folded_key IN ($slots)",
+            $this->people,...array_keys($subjects)),ARRAY_A);
+        if (!is_array($rows) || $this->db->last_error!=='') { return null; }
+        $blocked=[];
+        foreach ($rows as $row) {
+            if ($row['status']!=='erased' || !hash_equals(self::sentinel($row['id']),$row['canonical_key'])
+                || !isset($subjects[$row['folded_key']])) { return null; }
+            $blocked[$subjects[$row['folded_key']]]=true;
+        }
+        return $blocked;
+    }
+
     public function marker(string $email): ?string {if(!$this->locked){return null;}[$s,$k]=$this->get_state_key();return $s==='ready'?$this->digest($k,$email):null;}
 }

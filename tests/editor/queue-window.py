@@ -123,7 +123,11 @@ def review_and_queue(site, ids, data):
     anchor = ids[1]
     older = '&older='+anchor
     old = journal(site)
-    review = Document(screen(site,cid,older).body).forms['yt-news-review-audience']
+    picker = Document(screen(site,cid,older).body)
+    review = picker.forms['yt-news-review-audience']
+    # Browser submissions include the clicked button. Choose the rehearsal explicitly.
+    button, = [b for b in picker.all('button') if b.get('name')=='audience_review']
+    review[button['name']] = button['value']
     check(review.get('older')==anchor and review.get('campaign')==cid,
           'Audience selection preserves the original page')
     review['lists[]'] = str(data['lists']['first'])

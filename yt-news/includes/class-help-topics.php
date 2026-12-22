@@ -19,7 +19,7 @@ final class HelpTopics
                     __('Change the headline and a paragraph, then save and close the editor. Open Drafts → Preview email to check the result.', 'yt-news'),
                     __('Check the subject and read the plain text. An administrator can also choose Send a test of this draft to send one copy to a real inbox.', 'yt-news'),
                     $mailings
-                        ? __('Choose Select recipients to try the next step with test addresses. This version cannot send or schedule email to subscribers.', 'yt-news')
+                        ? __('Choose Select recipients to review subscribers or practise with test addresses. Newsletter delivery remains disabled.', 'yt-news')
                         : __('If you only edit newsletters, tell the person preparing the mailing which draft and revision to use.', 'yt-news'),
                 ],
             ],
@@ -307,8 +307,10 @@ final class HelpTopics
                 'title' => __('How do I choose lists and check who qualifies?', 'yt-news'),
                 'steps' => [
                     __('Under Select recipients, choose up to 10 active lists with a published consent notice. If needed, ask an administrator to choose Set up recipient selection.', 'yt-news'),
-                    __('Choose Review recipients. Only eligible test addresses ending in .invalid count. An address on several lists counts once, up to 1,000 recipients in total.', 'yt-news'),
-                    __('Check the exclusions and duplicates. Choose Change lists to revise your selection. If nobody qualifies, check the test subscribers’ consent for the current notice.', 'yt-news'),
+                    __('Choose Review subscribers to see who qualifies now. This private view requires permission to prepare mailings, manage subscribers and review consent. It sends nothing and saves no addresses.', 'yt-news'),
+                    __('Use Eligible or Excluded to check each address. One confirmed subscription to a selected list is enough. An address confirmed on several lists counts once. The limit is 1,000 eligible subscribers.', 'yt-news'),
+                    __('Check the reason beside each list. A changed consent notice needs a new confirmation. Respect unsubscribes and blocks. Choose Change lists to adjust the selection.', 'yt-news'),
+                    __('For a rehearsal, choose Review test recipients. Only test addresses ending in .invalid with verified consent count here.', 'yt-news'),
                     __('Choose Save recipients. If you can approve rehearsals, continue to step 4, Rehearse. To return later, open the saved mailing and look under Previous selections.', 'yt-news'),
                 ],
             ],

@@ -77,7 +77,8 @@ def exercise(browser, site, mobile=False, javascript=True):
               and ('Instellen en ontvangers selecteren' if mobile else 'Set up and select recipients') in start.text_content()
               and start.locator('a').get_attribute('href') == HOME + '-newsletters'
               and review.locator('a').get_attribute('href') == HOME + '-campaigns'
-              and ('Ontvangers controleren' if mobile else 'Review recipients') in review.text_content()
+              and ('Abonnees controleren' if mobile else 'Review subscribers') in review.text_content()
+              and ('Testontvangers controleren' if mobile else 'Review test recipients') in review.text_content()
               and ('Ontvangers opslaan' if mobile else 'Save recipients') in review.text_content()
               and ('campagne' if mobile else 'campaign') not in guide.text_content().lower(),
               label + ' explains the path from the draft preview to saved recipients in newsletter terms')
