@@ -55,7 +55,7 @@ def timestamp(when):
 
 
 def exercise(site, candidate):
-    check(site.request(after=VERSION).body == '0.1.0-alpha.87'
+    check(site.request(after=VERSION).body == '0.1.0-alpha.88'
           and run(site, 'echo json_encode($f->initialize()===true && $s->initialize()===true);'),
           'Prepare the prior installation with no queue or test records')
     start = site.now = run(site, 'echo json_encode(time());')
@@ -75,7 +75,7 @@ def exercise(site, candidate):
     prior = trial['state'](site)
     check(len(prior[1]) == 5 and len(prior[1][0]) == 3, 'Five reservations include one download without a result')
     replace_existing(site, candidate)
-    check(site.request(after=VERSION).body == '0.1.0-alpha.88' and trial['state'](site) == prior,
+    check(site.request(after=VERSION).body == '0.1.0-alpha.89' and trial['state'](site) == prior,
           'Upgrade preserves the existing receipt window')
     tied = [(value, timestamp(start)) for value in ('local-wordpress', 'failed', 'uncertain', 'accepted')]
     entries, html = read(site)
@@ -119,6 +119,6 @@ def exercise(site, candidate):
 
 if __name__ == '__main__':
     if not __debug__ or len(sys.argv) != 3:
-        raise SystemExit('python3 tests/editor/email-results.py CANDIDATE.zip ALPHA87.zip')
+        raise SystemExit('python3 tests/editor/email-results.py CANDIDATE.zip ALPHA88.zip')
     with WorkerSite(plugin=sys.argv[2]) as fixture:
         exercise(fixture, sys.argv[1])

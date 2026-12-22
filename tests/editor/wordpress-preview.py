@@ -158,7 +158,7 @@ def upgrade(site, candidate):
     prior = state(site)
     assert len(prior[1]) == 1 and len(prior[1][0]) == 4
     replace_existing(site, candidate)
-    check(site.request('admin', after=VERSION).body == '0.1.0-alpha.88' and state(site) == prior,
+    check(site.request('admin', after=VERSION).body == '0.1.0-alpha.89' and state(site) == prior,
           'Upgrade preserves the existing Settings result')
     reject(site, 'Older local nonce used for a preview', old | IDENTITY | {'action': ACTION}, 403)
     check(site.request('post', post=forms(site)[FORM] | IDENTITY).status == 200

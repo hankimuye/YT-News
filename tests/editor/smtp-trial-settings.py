@@ -53,7 +53,13 @@ def exercise(site, zipfile):
             if 'campaign' in data:
                 assert '[YT News test] December issue' in reply.body and 'Winter timetable' in reply.body
                 assert all(data[k] in reply.body for k in ('sender', 'from', 'mailbox'))
-            return Document(reply.body).forms[CONFIRM]
+            doc = Document(reply.body)
+            frame, = doc.all('iframe')
+            html = Document(frame['srcdoc'])
+            assert frame['sandbox'] == '' and data['sender'] in html.text and html.text.count(data['from']) == 2
+            assert not any(s in frame['srcdoc'] for s in (data['mailbox'], HOST, USER, PASSWORD))
+            assert all('href' not in a for a in html.all('a'))
+            return doc.forms[CONFIRM]
         assert reply.status in (403,303)
         if reply.status == 303 and 'campaign' in data:
             assert param(reply.location, 'page') == 'yt-news-campaigns'
@@ -61,11 +67,11 @@ def exercise(site, zipfile):
         return 'denied' if reply.status == 403 else param(reply.location,'delivery_result')
     auth = dict(username=USER, password=PASSWORD)
     previous = site.request(after=VERSION).body
-    assert previous.startswith('0.1.0-alpha.77') or previous in ('0.1.0-alpha.86', '0.1.0-alpha.87')
+    assert previous.startswith('0.1.0-alpha.77') or previous in ('0.1.0-alpha.86', '0.1.0-alpha.87', '0.1.0-alpha.88')
     assert post(forms()[SETTINGS] | auth | dict(route='smtp',port='587')) == 'saved'
     replace_existing(site,zipfile)
     first = forms()
-    check(site.request(after=VERSION).body == '0.1.0-alpha.88' and FORM not in first and first[SETTINGS]['route']=='smtp',
+    check(site.request(after=VERSION).body == '0.1.0-alpha.89' and FORM not in first and first[SETTINGS]['route']=='smtp',
           'Upgrade preserves an offline SMTP login without granting it a real send')
     check(post(first[SETTINGS] | dict(host=HOST)) == 'invalid', 'A new host requires new credentials')
     check(post(first[SETTINGS] | auth | dict(host=' SMTP.Example.Org ')) == 'saved', 'A real hostname is normalized at save')

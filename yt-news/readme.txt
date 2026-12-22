@@ -1,10 +1,10 @@
 === YT News ===
-Version: 0.1.0-alpha.88
+Version: 0.1.0-alpha.89
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Recent email tests
+M04 · Review a test email in HTML and plain text
 For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
 Use fictional subscribers. Subscriber delivery and confirmation emails
 remain disabled. An approved one-time test can send one real message.
@@ -37,9 +37,16 @@ Search runs in your browser. You can also browse without JavaScript.
 Save in YOOtheme and open Newsletters > Drafts > Preview email.
 Expand Send a test of this draft. Check the sender and delivery method,
 enter one address you control, then choose Review test email.
-Check the revision, subject, plain text, recipient and sender. Cancel
-returns to the same draft. To send a real test, select the approval
-checkbox and choose Send one test email.
+Check the revision, subject, recipient and sender. Switch between HTML
+and Plain text to check the message and its footer. Cancel returns to
+the same draft. To send a real test, select the approval checkbox and
+choose Send one test email.
+
+The review also works for saved mailings and the sample in Settings.
+It uses the sender chosen by the mail setup. The preview disables links
+and replaces images with descriptions. Changing views uses no test slots.
+Confirm before shows the time limit in the site time zone with its UTC
+offset. Opening the review leaves the original 15-minute limit in place.
 
 The subject starts with [YT News test]. This copy uses the reviewed
 sender as both the reply address and footer contact. The saved draft

@@ -55,12 +55,35 @@ def state(site):
     return settings, json.loads(raw[65:]) if raw else []
 
 
-def review(site, draft):
+def review_page(site, draft):
     approved, calls, page = post(site, draft)
     assert not calls and approved['step'] == 'confirm' and approved['request'] == draft['request']
     assert 'no-store' in str(page.headers['cache-control']) and "frame-ancestors 'none'" in str(page.headers)
     assert 'fixture.example.invalid' in page.body and ' UTC' in page.body and '[YT News test]' in page.body
-    return approved
+    return approved, page
+
+
+def review(site, draft):
+    return review_page(site, draft)[0]
+
+
+def review_html(doc):
+    """Read the private srcdoc as a separate document, never from the approval form."""
+    frame, = doc.all('iframe')
+    assert frame['id'] == 'yt-news-review-html' and frame['sandbox'] == '' and 'src' not in frame
+    assert frame['referrerpolicy'] == 'no-referrer' and frame['title']
+    assert any(attrs.get('id') == 'yt-news-review-text' for _, attrs in doc.tags)
+    nested = Document(frame['srcdoc'])
+    assert any(m.get('http-equiv', '').lower() == 'content-security-policy'
+               and "default-src 'none'" in m['content'] and 'img-src' not in m['content'] for m in nested.all('meta'))
+    assert all(tag not in {'script', 'form', 'iframe', 'img', 'object', 'link'}
+               and not {'href', 'src', 'srcset', 'action'}.intersection(attrs)
+               for tag, attrs in nested.tags)
+    assert nested.all('a') and all(link.get('aria-disabled') == 'true' for link in nested.all('a'))
+    approval = doc.forms[CONFIRM]
+    assert all(approval[key] not in frame['srcdoc'] for key in ('mailbox', 'request', '_wpnonce'))
+    assert approval['sender'] in nested.text and nested.text.count(approval['from']) == 2
+    return nested
 
 
 def inspect(call, approval):
@@ -87,6 +110,7 @@ def inspect(call, approval):
               and body.count(approval['from']) == 2 and approval['mailbox'] not in body
               and all(body.count('#yt-news-unsubscribe-' + suffix) == 1 for suffix in ('list','all')),
               part.get_content_type() + ' has the test notice, sender, contact and inert unsubscribe links')
+    return msg
 
 
 def exercise(site):
@@ -94,9 +118,19 @@ def exercise(site):
     fresh = forms(site)
     draft = fresh[FORM] | IDENTITY
     before = state(site)
-    approved = review(site, draft)
+    approved, page = review_page(site, draft)
+    sample = review_html(Document(page.body))
+    check('[YT News test] This week in the garden' in sample.text and 'Read the garden guide' in sample.text
+          and len(sample.all('a')) == 3 and 'One-time test email.' in ''.join(sample.text),
+          'The sandbox shows the marked sample and quoted sender with inactive article and unsubscribe links')
     check(before == state(site) and approved['_wpnonce'] != draft['_wpnonce'],
           'Review spends no slot and requires a separately signed confirmation')
+    # A later review still expires fifteen minutes after opening the original form.
+    site.now += 120
+    local, calls, page = post(site, draft, early="add_filter('pre_option_timezone_string', static fn()=>'Asia/Kathmandu');")
+    deadline = time.gmtime(int(draft['issued']) + 900 + 5 * 3600 + 45 * 60)
+    check(not calls and local == approved and time.strftime('%H:%M:%S UTC+05:45', deadline) in page.body
+          and state(site) == before, 'Reopening in a different site time zone shows the same expiry without spending a slot')
     check(FORM not in forms(site, HOLD) and FORM not in forms(site, HOOKS[0]),
           'A restore hold or a preempting transport leaves no send form')
 
@@ -112,6 +146,7 @@ def exercise(site):
     blocked('Expired browser nonce', draft | {'_wpnonce':'expired'})
     blocked('Preview nonce', draft | {'_wpnonce':fresh[PREVIEW]['_wpnonce']})
     blocked('Local test nonce', draft | {'_wpnonce':fresh[LOCAL]['_wpnonce']})
+    blocked('Preview format submitted with approval', approved | {'review_format':'text'})
     blocked('No approval', {k:v for k,v in approved.items() if k != 'approve'})
     blocked('Unchecked approval', approved | {'approve':'0'})
     blocked('Confirm with review signature', draft | {'step':'confirm','approve':'1'})
@@ -126,12 +161,12 @@ def exercise(site):
     blocked('Changed site identity', approved, early="add_filter('site_url',static fn()=> 'https://other.example.invalid/');")
     blocked('Changed sample language', approved, early="add_filter('locale',static fn()=>'nl_NL');")
     blocked('Restore hold', approved, 'test_trial_blocked', HOLD)
-    site.now += 900
+    site.now = int(draft['issued']) + 900
     blocked('Expired review', approved, 'test_stale')
     check(state(site) == before, 'All denied requests preserve settings and spend no test slots')
     fresh = forms(site)
     draft = fresh[FORM] | IDENTITY
-    approved = review(site, draft)
+    approved, review_copy = review_page(site, draft)
     blocked('Failed initial receipt', approved, 'test_trial_blocked', case='reserve')
     check(state(site) == before, 'A reservation failure can be corrected without losing a slot')
     # The first PHP process enters the local mail recorder before the second submits the same form.
@@ -152,7 +187,13 @@ def exercise(site):
               'The first process reports WordPress acceptance')
     calls = json.loads(waiting.read_text())
     assert len(calls) == 1
-    inspect(calls[0], approved)
+    message = inspect(calls[0], approved)
+    preview = review_html(Document(review_copy.body))
+    sent = Document(message.get_body(('html',)).get_content())
+    check(''.join(preview.text).strip() == ''.join(sent.text).strip()
+          and len(sent.all('a')) == len(preview.all('a')) and all(a.get('href') for a in sent.all('a'))
+          and all('aria-disabled' not in a for a in sent.all('a')),
+          'The recorded HTML retains its links and matches the text of the isolated preview')
     after = state(site)
     check(after[0] == before[0] and len(after[1]) == 1 and after[1][0][3] == 'test_accepted'
           and post(site, approved)[:2] == ('test_accepted',[]) and state(site) == after,
@@ -182,7 +223,7 @@ def upgrade(site, candidate):
     before = state(site)
     replace_existing(site,candidate)
     new = forms(site)
-    check(site.request('admin',after=VERSION).body == '0.1.0-alpha.88' and state(site) == before,
+    check(site.request('admin',after=VERSION).body == '0.1.0-alpha.89' and state(site) == before,
           'Upgrade preserves the old preview receipt')
     attempt = new[FORM] | IDENTITY | {'_wpnonce':previous[PREVIEW]['_wpnonce']}
     check(post(site,attempt)[:2] == ('denied',[]) and state(site) == before,

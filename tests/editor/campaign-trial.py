@@ -73,13 +73,13 @@ def exercise(site, upgrade=None):
     assert rows[first]['artifact'] == rows[twin]['artifact']
     if upgrade:
         version = site.request('admin', after=VERSION).body
-        check(version in ('0.1.0-alpha.82', '0.1.0-alpha.83', '0.1.0-alpha.84', '0.1.0-alpha.85', '0.1.0-alpha.86', '0.1.0-alpha.87')
+        check(version in ('0.1.0-alpha.82', '0.1.0-alpha.83', '0.1.0-alpha.84', '0.1.0-alpha.85', '0.1.0-alpha.86', '0.1.0-alpha.87', '0.1.0-alpha.88')
               and (FORM in controls(site, first)) == (version != '0.1.0-alpha.82'),
               'The prior installation stored all three mailings and exposes the correct test controls')
         replace_existing(site, upgrade)
-        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.88'
+        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.89'
               and all(raw(site, cid) == row for cid, row in rows.items()),
-              'Alpha 88 opens all three existing campaigns without modifying them')
+              'Alpha 89 opens all three existing campaigns without modifying them')
     prepare = site.request('admin', URL + '&draft=' + str(source), early=FIXTURE, after=SCREEN)
     check(prepare.status == 200 and 'keeps the selected mail method for test emails' in prepare.body,
           'Campaign preparation explains the effect of the saved method before creation')
@@ -109,6 +109,11 @@ def exercise(site, upgrade=None):
     approval, calls, page = post(site, form)
     doc = Document(page.body)
     review = ''.join(doc.text)
+    preview_html = trial['review_html'](doc)
+    check('[YT News test] ' + draft['SUBJECT'] in preview_html.text and draft['HEADLINE'] in preview_html.text
+          and draft['COPY'] in preview_html.text and 'Image — Harbour view' in preview_html.text
+          and all(value not in ''.join(preview_html.text) for value in ('Later issue', 'Later headline', 'news@example.invalid')),
+          'The HTML review keeps the frozen subject, article and image description with the temporary sender')
     check(not calls and approval['step'] == 'confirm' and approval['request'] == form['request']
           and all(approval[key] == form[key] for key in BINDING)
           and draft['SUBJECT'] in review and draft['COPY'] in review and 'Later issue' not in review

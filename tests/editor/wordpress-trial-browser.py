@@ -11,6 +11,7 @@ from playwright.sync_api import expect, sync_playwright
 
 from harness import Site
 from roundtrip import check
+from review_preview import review_preview
 
 HERE = Path(__file__).resolve().parent
 settings = run_path(str(HERE / 'delivery-settings-browser.py'))
@@ -99,6 +100,9 @@ def exercise(browser, site, mobile):
         check(steps == ['review'] and not recorded() and all(value in visible for value in values.values())
               and fits([approve, send]) and approve.evaluate('el => el.required && el.validity.valueMissing'),
               label + ' shows the sender and recipient before explicit approval')
+        review_preview(page, 'wordpress-trial', mobile, values,
+                       'Geef de wortels water voordat de zon te fel wordt.' if mobile
+                       else 'Water the roots before the sun gets hot.')
         press(send)
         check(steps == ['review'] and not recorded() and confirmation.is_visible(),
               label + ' cannot submit while approval is unchecked')

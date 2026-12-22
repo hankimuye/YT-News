@@ -9,6 +9,7 @@ from playwright.sync_api import expect, sync_playwright
 
 from harness import BASE, Site
 from roundtrip import check
+from review_preview import review_preview
 
 HERE = Path(__file__).resolve().parent
 trial = run_path(str(HERE / 'wp-mail-smtp-trial.py'))
@@ -92,6 +93,9 @@ def exercise(browser, site):
         check(fits(page.locator('main')) and all(value in text for value in
               ('WP Mail SMTP', trial['FROM'], trial['NAME'], trial['TO'])),
               'The review page shows the plugin, sender and recipient without horizontal scrolling')
+        review_preview(page, 'wp-mail-smtp', True,
+                       {'sender': trial['NAME'], 'from': trial['FROM'], 'mailbox': trial['TO']},
+                       'Water the roots before the sun gets hot.')
         check(approve.evaluate('el => el.required && el.validity.valueMissing') and posts == ['review']
               and not trial['captures'](site), 'The required approval is initially unchecked and no SMTP call was made')
 

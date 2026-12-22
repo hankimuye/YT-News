@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. This development branch supports private newsletter drafts, HTML and plain-text previews, synthetic subscriber and consent records, and mailing rehearsals.
 
-**0.1.0-alpha.88** adds [recent email tests](docs/M04-alpha.88-email-results.md) to **Reports**. Check the past hour’s test results after the notice disappears. You can also see how many test slots the site used. The [Help tab](docs/M04-alpha.81-help.md) covers these steps in English and Dutch.
+**0.1.0-alpha.89** adds [HTML and plain text to the test email review](docs/M04-alpha.89-test-review.md). Check the layout and the sender in the footer before approving a copy. This works for drafts, saved mailings and the sample in Settings. The [Help tab](docs/M04-alpha.81-help.md) explains the steps in English and Dutch.
 
 | Tab | What you can do |
 | --- | --- |
@@ -28,7 +28,7 @@ Return through **Newsletters → Saved mailings → Open mailing**. Open **Previ
 
 ## Check a recent email test
 
-As an administrator, open **YT News → Reports → Recent email tests → View test history**. The newest test appears first. Start times use the WordPress site time zone. You can also open the report from **Settings → Email delivery**.
+As an administrator, open [**YT News → Reports → Recent email tests → View test history**](docs/M04-alpha.88-email-results.md). The newest test appears first. Start times use the WordPress site time zone. You can also open the report from **Settings → Email delivery**.
 
 **Accepted** means the mail service took the message for processing. Check the inbox to confirm delivery. If a result is **Uncertain**, check the mailbox and logs before starting another test. **Local checks** prepare samples without sending. Downloads and confirmation simulations use test slots but have no email result.
 
@@ -40,11 +40,11 @@ Open [**YT News → Reports → Rehearsal results**](docs/M04-alpha.86-rehearsal
 
 ## Test a saved mailing
 
-Open **Newsletters → Saved mailings → Open mailing → Send a test of this mailing**. Enter one address and choose **Review test email**. Check the mailing reference, sender, recipient and subject. To send a copy, select the approval box and choose **Send one test email**. The saved mailing keeps its original content and mail method, even if the draft or site default changes. Images are checked again. The test leaves the audience, schedule and queue alone.
+Open **Newsletters → Saved mailings → Open mailing → Send a test of this mailing**. Enter one address and choose **Review test email**. Check the mailing reference, sender, recipient and subject. Use **HTML** and **Plain text** to check the saved copy. To send a copy, select the approval box and choose **Send one test email**. The saved mailing keeps its original content and mail method, even if the draft or site default changes. Images are checked again. The test leaves the audience, schedule and queue alone.
 
 ## Preview a newsletter or check delivery
 
-Save your changes in YOOtheme. Open **Newsletters → Drafts → Preview email → Send a test of this draft**. Enter one address you control, choose **Review test email** and check the revision, subject, sender, method and plain text. To proceed, select the approval box and choose **Send one test email**. The temporary sender also handles replies and appears in the footer. The saved draft stays unchanged.
+Save your changes in YOOtheme. Open **Newsletters → Drafts → Preview email → Send a test of this draft**. Enter one address you control, choose **Review test email** and check the revision, subject, sender and method. Switch between **HTML** and **Plain text** to check the message. The review replaces images with descriptions and disables links. **Cancel** returns to the draft without sending. To send a test, select the approval box and choose **Send one test email**. The temporary sender also handles replies and appears in the footer. The saved draft stays unchanged.
 
 For an offline check, **Test in a mail app (.eml)** downloads HTML and plain text in one private file. Subscriber delivery and subscription confirmations remain offline. Use fictional subscribers and addresses ending in `.invalid` for local tests.
 

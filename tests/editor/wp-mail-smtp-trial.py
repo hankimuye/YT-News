@@ -68,7 +68,15 @@ def submit(site, fields, fixture=FIXTURE):
     assert 'offline-user' not in reply.body and 'offline-password' not in reply.body
     if reply.status == 200:
         assert 'WP Mail SMTP' in reply.body and TO in reply.body and FROM in reply.body and NAME in reply.body
-        return Document(reply.body).forms[CONFIRM]
+        doc = Document(reply.body)
+        frame, = doc.all('iframe')
+        html = Document(frame['srcdoc'])
+        assert NAME in html.text and html.text.count(FROM) == 2 and TO not in frame['srcdoc']
+        if 'draft' in fields or 'campaign' in fields:
+            check('[YT News test] December bulletin' in html.text and 'Winter opening hours' in html.text
+                  and 'The reading room opens at ten.' in html.text and 'news@example.invalid' not in frame['srcdoc'],
+                  'The ' + ('draft' if 'draft' in fields else 'saved mailing') + ' review shows the WP Mail SMTP sender and test copy')
+        return doc.forms[CONFIRM]
     assert reply.status in (403, 303)
     if reply.status == 303 and 'draft' in fields:
         assert param(reply.location, 'page') == 'yt-news-newsletters'

@@ -1,4 +1,4 @@
-"""M03c. Upgrade disposable WordPress from alpha.48 or alpha.84 through alpha.87 to alpha.88 with YOOtheme 5.0.59."""
+"""M03c. Upgrade disposable WordPress from alpha.48 or alpha.84 through alpha.88 to alpha.89 with YOOtheme 5.0.59."""
 import calendar
 import datetime
 import hashlib
@@ -225,7 +225,7 @@ def main():
     if not __debug__ or len(sys.argv) != 3:
         raise SystemExit('python3 tests/editor/approval.py CANDIDATE.zip PRIOR.zip')
     with Site(plugin=sys.argv[2], theme='59') as site:
-        check(site.request('admin', after=VERSION).body in ('0.1.0-alpha.48', '0.1.0-alpha.84', '0.1.0-alpha.85', '0.1.0-alpha.86', '0.1.0-alpha.87'), 'Prior campaign and audience build active')
+        check(site.request('admin', after=VERSION).body in ('0.1.0-alpha.48', '0.1.0-alpha.84', '0.1.0-alpha.85', '0.1.0-alpha.86', '0.1.0-alpha.87', '0.1.0-alpha.88'), 'Prior campaign and audience build active')
         wp_image(site)
         data = run(site, SEED)
         cases, users = data['cases'], data['users']
@@ -234,7 +234,7 @@ def main():
         check(len(prior_rows) == 6 and main_case[0] == cases['competing'][0]
               and main_case[1] != cases['competing'][1], 'Two eligible plans of one campaign, other independent cases')
         replace_existing(site, sys.argv[1])
-        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.88', 'In-place alpha.88 replacement')
+        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.89', 'In-place alpha.89 replacement')
         init = Document(page(site, main_case).body).forms[INIT]
         check(run(site, r"""echo json_encode($wpdb->get_var($wpdb->prepare(
             'SHOW TABLES LIKE %s',$wpdb->esc_like($wpdb->prefix.'yt_news_rehearsal_approvals')))===null);"""),

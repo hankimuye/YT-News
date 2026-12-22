@@ -10,6 +10,7 @@ from playwright.sync_api import expect, sync_playwright
 from harness import BASE, Site
 from navigation import intercept as asset
 from roundtrip import check
+from review_preview import review_preview
 
 HERE = Path(__file__).resolve().parent
 admin = run_path(str(HERE / 'admin-tabs.py'))
@@ -50,7 +51,7 @@ def exercise(browser, site, draft, mobile):
 
     def fits(container):
         return container.evaluate("""(el, width) => {
-            const controls = [...el.querySelectorAll('summary, input:not([type=hidden]), button, a')];
+            const controls = [...el.querySelectorAll('summary, input:not([type=hidden],[type=radio]), button, a')];
             return innerWidth === width && [el, ...controls].every(item => {
                 const r = item.getBoundingClientRect();
                 return r.left >= -1 && r.right <= innerWidth + 1 && r.width > 0 &&
@@ -84,13 +85,7 @@ def exercise(browser, site, draft, mobile):
         check(fits(main) and all(value in main.inner_text() for value in trial['IDENTITY'].values())
               and approval.evaluate('el => el.required && el.validity.valueMissing'),
               label + ' shows the marked subject, sender, recipient and unchecked approval within the viewport')
-        if os.environ.get('YTN_SHOTS'):
-            path = Path(os.environ['YTN_SHOTS'])
-            path.mkdir(exist_ok=True, parents=True)
-            page.screenshot(path=path / ('draft-mobile.png' if mobile else 'draft-desktop.png'), full_page=True)
-        activate(main.locator('details summary'))
-        check(trial['COPY'] in main.inner_text() and fits(main),
-              label + ' can read the saved plain text without horizontal scrolling')
+        review_preview(page, 'draft', mobile, trial['IDENTITY'], trial['COPY'], image_alt='Harbour view')
         activate(main.get_by_role('link', name='Annuleren' if mobile else 'Cancel'))
         expect(page).to_have_url(url + '#yt-news-wordpress-trial-panel')
         expect(summary).to_be_visible()

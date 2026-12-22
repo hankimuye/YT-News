@@ -278,6 +278,65 @@ final readonly class WordPressTrial
         echo '</details>';
     }
 
+    /** The review is a private standalone POST response, outside the WordPress admin shell. */
+    private static function reviewStyles(): void
+    {
+        echo <<<'CSS'
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0f0f1;color:#1d2327;font:16px/1.5 system-ui,sans-serif}
+main{max-width:740px;margin:3vh auto;background:white;border:1px solid #c3c4c7;border-radius:6px;padding:clamp(16px,4vw,32px);overflow-wrap:anywhere}
+h1{font-size:1.55rem;line-height:1.25;margin:0}
+p{margin:.65rem 0}
+.source,.hint,dt{color:#50575e;font-size:.9rem}
+.warning{padding:10px 14px;background:#fcf9e8;border-inline-start:4px solid #dba617}
+dl{display:grid;grid-template-columns:minmax(8rem,29%) minmax(0,1fr);gap:.35rem 1rem;margin:1rem 0;padding:1rem 0;border-block:1px solid #dcdcde}
+dt{align-self:baseline}
+dd{margin:0;align-self:baseline}
+dd:first-of-type,dd:nth-of-type(2){font-weight:600}
+fieldset{position:relative;min-inline-size:0;margin:0;padding:0;border:0}
+fieldset input,legend{position:absolute;width:1px;height:1px;opacity:0;margin:0;padding:0;inset-inline-start:0}
+fieldset label{display:inline-block;cursor:pointer;border-bottom:3px solid transparent;padding:10px 16px;color:#135e96;font-weight:600}
+fieldset input:checked+label{border-color:#2271b1;color:#1d2327}
+fieldset input:focus-visible+label,:is(a,button,iframe,div[tabindex],form input):focus-visible{outline:2px solid #2271b1;outline-offset:2px}
+iframe,#yt-news-review-text{width:100%;height:clamp(280px,54vh,560px);border:1px solid #c3c4c7;border-radius:3px;display:block}
+#yt-news-review-text{white-space:pre-wrap;overflow:auto;padding:16px}
+#yt-news-review-format-html:checked~#yt-news-review-text,#yt-news-review-format-text:checked~iframe{display:none}
+form{margin-top:1.1rem;border-top:1px solid #dcdcde;padding-top:1rem}
+form label{display:flex;align-items:flex-start;gap:.7rem;cursor:pointer}
+form input{flex:none;margin:3px 0 0;width:19px;height:19px}
+footer{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:1rem}
+button,a{font:inherit;cursor:pointer;min-height:44px;padding:.65rem .85rem;color:#135e96}
+button{background:#2271b1;color:white;border:0;border-radius:4px}
+button:hover{background:#135e96}
+@media(max-width:760px){main{margin:0 auto;border:none;border-radius:0}dl{gap:.35rem .7rem;font-size:.95rem}footer{gap:.35rem}}
+@media(max-width:370px){dl{display:block}dt:not(:first-child){margin-top:.5rem}fieldset label{padding-inline:10px}footer a{padding-inline:.4rem}}
+@media(forced-colors:active){fieldset input:checked+label{border-color:Highlight}button{border:1px solid ButtonText}}
+</style>
+CSS;
+    }
+
+    /** Show the same temporary copy used in the approval, with no active links or image requests. */
+    private static function formats(EmailArtifact $mail): void
+    {
+        echo '<fieldset><legend>' . esc_html__('Preview format', 'yt-news') . '</legend>';
+        foreach (['html'=>__('HTML', 'yt-news'), 'text'=>__('Plain text', 'yt-news')] as $format=>$name) {
+            $id = 'yt-news-review-format-' . $format;
+            echo '<input type="radio" name="review_format" id="' . $id . '" value="' . $format . '"'
+                . ' aria-controls="yt-news-review-' . $format . '"' . ($format === 'html' ? ' checked' : '') . '>'
+                . '<label for="' . $id . '">' . esc_html($name) . '</label>';
+        }
+        echo '<p class="hint">' . ($mail->images
+            ? esc_html__('Links are inactive in this preview. Images are shown as descriptions.', 'yt-news')
+            : esc_html__('Links are inactive in this preview.', 'yt-news')) . '</p>'
+            . '<iframe id="yt-news-review-html" sandbox="" referrerpolicy="no-referrer" title="'
+            . esc_attr__('HTML email preview', 'yt-news') . '" srcdoc="'
+            . NewsletterPreview::literal(NewsletterPreview::sandbox($mail, false)) . '"></iframe>'
+            . '<div id="yt-news-review-text" role="region" aria-labelledby="yt-news-review-format-text" tabindex="0" lang="'
+            . esc_attr($mail->profile['lang']) . '" dir="' . esc_attr($mail->profile['dir']) . '">'
+            . NewsletterPreview::literal($mail->text) . '</div></fieldset>';
+    }
+
     private static function review(array $fields, EmailArtifact $mail, string $binding, string $label, bool $adjusted): never
     {
         header('Content-Type: text/html; charset=UTF-8');
@@ -285,45 +344,46 @@ final readonly class WordPressTrial
         header('X-Frame-Options: DENY');
         $title = esc_html__('Review test email', 'yt-news');
         echo '<!doctype html><html ' . get_language_attributes() . '><head><meta charset="utf-8">'
-            . '<meta name="viewport" content="width=device-width, initial-scale=1"><title>' . $title . ' · YT News</title>'
-            . '<style>body{margin:0;background:#f0f0f1;color:#1d2327;font:16px/1.5 system-ui,sans-serif}'
-            . 'main{max-width:38rem;margin:4vh auto;background:white;border:1px solid #c3c4c7;padding:clamp(16px,5vw,36px);overflow-wrap:anywhere}'
-            . 'h1{font-size:1.55rem;margin:0}dt{font-weight:600;margin-top:.7em}dd{margin:0}button,a{color:#135e96}'
-            . 'button{background:#135e96;color:white;border:0;border-radius:4px;padding:.7em 1em;font:inherit;cursor:pointer}'
-            . 'details{margin:1em 0;white-space:pre-wrap}summary{cursor:pointer}label{display:block;margin:1.3em 0}input{width:18px;height:18px;vertical-align:middle}'
-            . 'footer{display:flex;align-items:center;gap:1em;flex-wrap:wrap}</style></head><body><main><h1>' . $title . '</h1>'
-            . '<p>' . esc_html__('Confirming sends one real email using the method below. Replies go to the sender.', 'yt-news') . '</p>';
-        if ($adjusted) {
-            echo '<p><strong>' . esc_html__('Your WordPress mail settings changed the sender. Check the name and address below before approving.', 'yt-news') . '</strong></p>';
-        }
+            . '<meta name="viewport" content="width=device-width, initial-scale=1"><title>' . $title . ' · YT News</title>';
+        self::reviewStyles();
+        echo '</head><body><main><h1>' . $title . '</h1>';
         $cancel = admin_url('admin.php?page=yt-news-settings#yt-news-delivery-settings');
         if (isset($fields['draft']) || isset($fields['campaign'])) {
             if (isset($fields['campaign'])) {
                 $cancel = CampaignAdmin::reviewUrl($fields['campaign'], CampaignAdmin::cursor($fields));
                 $source = __('Saved mailing', 'yt-news') . ' #' . substr($fields['campaign'], 0, 8);
-                echo '<p>' . esc_html__('This test uses the sender below for replies and the footer. No subscribers will be added to the test.', 'yt-news') . '</p>';
             } else {
                 $cancel = NewsletterPreview::url($mail->draft);
                 $source = __('Saved newsletter', 'yt-news');
             }
             $cancel .= '#yt-news-wordpress-trial-panel';
-            echo '<p><strong>' . esc_html($source) . ' · '
-                . sprintf(esc_html__('Revision %d', 'yt-news'), $mail->revision) . '</strong></p>'
-                . '<p>' . esc_html__('Article links work and your mail app may load images. Unsubscribe links are inactive.', 'yt-news') . '</p>';
+            echo '<p class="source">' . esc_html($source) . ' · '
+                . sprintf(esc_html__('Revision %d', 'yt-news'), $mail->revision) . '</p>';
+        }
+        echo '<p>' . esc_html__('This test goes to one address. Replies go to the sender shown in the footer.', 'yt-news') . '</p>';
+        if ($adjusted) {
+            echo '<p class="warning"><strong>' . esc_html__('Your WordPress mail settings changed the sender. Check the name and address below before approving.', 'yt-news') . '</strong></p>';
         }
         echo '<dl>';
         foreach ([
-            [__('Site', 'yt-news'), site_url('/')],
-            [__('Delivery method', 'yt-news'), $label],
+            [__('Subject', 'yt-news'), $mail->profile['subject']],
+            [__('Test recipient', 'yt-news'), $fields['mailbox']],
             [__('Sender name', 'yt-news'), $fields['sender']],
             [__('Sender email', 'yt-news'), $fields['from']],
-            [__('Test recipient', 'yt-news'), $fields['mailbox']],
-            [__('Subject', 'yt-news'), $mail->profile['subject']],
-            [__('Confirm before', 'yt-news'), gmdate('Y-m-d H:i:s', (int)$fields['issued'] + self::LIFETIME) . ' UTC'],
-        ] as [$label, $value]) {
-            echo '<dt>' . esc_html($label) . '</dt><dd><bdi>' . NewsletterPreview::literal($value) . '</bdi></dd>';
+            [__('Delivery method', 'yt-news'), $label],
+            [__('Site', 'yt-news'), site_url('/')],
+            [__('Confirm before', 'yt-news'), wp_date('j M Y, H:i:s \U\T\CP', (int)$fields['issued'] + self::LIFETIME, wp_timezone())],
+        ] as [$name, $value]) {
+            echo '<dt>' . esc_html($name) . '</dt><dd><bdi>' . NewsletterPreview::literal($value) . '</bdi></dd>';
         }
-        echo '</dl><details><summary>' . esc_html__('Read the plain text', 'yt-news') . '</summary>' . NewsletterPreview::literal($mail->text) . '</details>';
+        echo '</dl>';
+        foreach ($mail->warnings as $warning) {
+            echo '<p class="warning">' . esc_html($warning) . '</p>';
+        }
+        self::formats($mail);
+        if (isset($fields['draft']) || isset($fields['campaign'])) {
+            echo '<p class="hint">' . esc_html__('In the test email, article links work and your mail app may load images. Unsubscribe links stay inactive.', 'yt-news') . '</p>';
+        }
         self::start($fields, 'confirm', $binding);
         echo '<label><input type="checkbox" required name="approve" value="1"> '
             . esc_html__('I am authorized to use this sender and recipient. I approve one test email now.', 'yt-news') . '</label>'
@@ -332,6 +392,7 @@ final readonly class WordPressTrial
             . esc_html__('Cancel', 'yt-news') . '</a></footer></form></main></body></html>';
         exit;
     }
+
 
     private static function denied(): never
     {

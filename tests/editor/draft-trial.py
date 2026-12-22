@@ -84,6 +84,11 @@ def exercise(site):
     approval, calls, page = post(site, form)
     document = Document(page.body)
     reviewed = ''.join(document.text)
+    preview_html = trial['review_html'](document)
+    check('[YT News test] ' + SUBJECT in preview_html.text and HEADLINE in preview_html.text
+          and COPY in preview_html.text and 'Image — Harbour view' in preview_html.text
+          and 'garden.png' not in document.all('iframe')[0]['srcdoc'],
+          'The HTML review shows the saved draft and image description without loading or embedding the image')
     check(not calls and approval['step'] == 'confirm' and approval['request'] == form['request']
           and all(approval[k] == form[k] for k in BINDING)
           and '[YT News test] ' + SUBJECT in reviewed and COPY in reviewed

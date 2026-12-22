@@ -10,6 +10,7 @@ from playwright.sync_api import expect, sync_playwright
 from harness import BASE, Site
 from navigation import intercept as asset
 from roundtrip import check
+from review_preview import review_preview
 
 HERE = Path(__file__).resolve().parent
 admin = run_path(str(HERE / 'admin-tabs.py'))
@@ -52,7 +53,7 @@ def exercise(browser, site, campaign, mobile):
 
     def fits(container):
         return container.evaluate("""(el, width) => {
-            const controls = [...el.querySelectorAll('summary, input:not([type=hidden]), button, a')];
+            const controls = [...el.querySelectorAll('summary, input:not([type=hidden],[type=radio]), button, a')];
             return innerWidth === width && [el, ...controls].every(item => {
                 const r = item.getBoundingClientRect();
                 return r.left >= -1 && r.right <= innerWidth + 1 && r.width > 0 &&
@@ -101,14 +102,7 @@ def exercise(browser, site, campaign, mobile):
               and 'Later newsletter edit' not in main.inner_text()
               and approval.evaluate('el => el.required && el.validity.valueMissing'),
               label + ' shows the original campaign subject, sender, recipient and required unchecked approval')
-        if os.environ.get('YTN_SHOTS'):
-            path = Path(os.environ['YTN_SHOTS'])
-            path.mkdir(exist_ok=True, parents=True)
-            page.screenshot(path=path / ('campaign-trial-mobile.png' if mobile else 'campaign-trial-desktop.png'),
-                            full_page=True)
-        activate(main.locator('details summary'))
-        check('Water the roots before the sun gets hot.' in main.inner_text() and fits(main),
-              label + ' shows the saved campaign text without horizontal scrolling')
+        review_preview(page, 'campaign-trial', mobile, trial['IDENTITY'], 'Water the roots before the sun gets hot.')
         activate(main.get_by_role('link', name='Annuleren' if mobile else 'Cancel'))
         expect(page).to_have_url(url + '#yt-news-wordpress-trial-panel')
         expect(summary).to_be_visible()

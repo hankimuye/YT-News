@@ -35,6 +35,11 @@ def exercise(site):
         assert 'prepare' in steps and not set(steps).intersection(
             ('wp_mail', 'dispatch', 'wp_mail_succeeded', 'wp_mail_failed')), case
         assert all(value not in page.body for value in ('hook-user', 'hook-password'))
+        if case == 'forced':
+            html = trial['review_html'](trial['Document'](page.body))
+            check('Fixed Sender' in html.text and html.text.count('fixed@example.org') == 2
+                  and DRAFT['from'] not in ''.join(html.text),
+                  'The HTML footer uses the corrected sender returned by the WordPress mail plugin')
         if case.startswith('smtp-'):
             assert 'smtp.example.org' in visible
         return pending, visible

@@ -105,8 +105,8 @@ final class HelpTopics
                 'steps' => [
                     __('Save your changes in YOOtheme. In Newsletters → Drafts, choose Preview email for your newsletter and expand Send a test of this draft.', 'yt-news'),
                     __('Check the saved subject and delivery method. Use an authorized sender and one inbox you control. The sender also receives replies and appears in the footer of this test only.', 'yt-news'),
-                    __('Choose Review test email. Check the recipient, revision, sender and text. To send one copy, tick the approval box and choose Send one test email.', 'yt-news'),
-                    __('Look for [YT News test] in your inbox or spam folder. If you change the draft, its images or the mail settings, open the preview again and review the new version.', 'yt-news'),
+                    __('Choose Review test email. Check the recipient, revision and sender. Switch between HTML and Plain text to check the layout and footer. Links are inactive here and images appear as descriptions.', 'yt-news'),
+                    __('Choose Cancel to return without sending. To send one copy, tick the approval box and choose Send one test email. Look for [YT News test] in your inbox or spam folder.', 'yt-news'),
                 ],
             ],
             'newsletter-eml' => [
@@ -136,7 +136,7 @@ final class HelpTopics
                 'steps' => [
                     __('In Settings → Email delivery, check Saved default. When you see Test form available, open the one-time email test for the garden sample. The status alone cannot confirm delivery.', 'yt-news'),
                     __('Use an authorized sender and a real inbox you control. Choose Review test email. The review itself sends nothing.', 'yt-news'),
-                    __('Check the sender, recipient and delivery method. To proceed, tick the approval box and choose Send one test email. A mail logging plugin may save a copy.', 'yt-news'),
+                    __('Check the sender, recipient and delivery method. Review the HTML and Plain text versions. To send a copy, tick the approval box and choose Send one test email. A mail logging plugin may save a copy.', 'yt-news'),
                     __('Check the inbox and spam folder. Acceptance by the mail service means it took the message for processing. Inbox delivery can still fail.', 'yt-news'),
                 ],
             ],
@@ -301,7 +301,7 @@ final class HelpTopics
                 'steps' => [
                     __('Open Newsletters → Saved mailings and choose Open mailing. Expand Send a test of this mailing. You can do this before choosing any lists.', 'yt-news'),
                     __('Check the subject and delivery method. The test uses the saved copy, even if the draft or site default has changed.', 'yt-news'),
-                    __('Enter one address you control and choose Review test email. Check the sender, recipient and message. Tick the approval box and choose Send one test email.', 'yt-news'),
+                    __('Enter one address you control and choose Review test email. Check the sender, recipient and both versions of the saved message under HTML and Plain text. To send, tick the approval box and choose Send one test email.', 'yt-news'),
                     __('Look for [YT News test] in your mailbox. The selected recipients and rehearsal queue stay unchanged.', 'yt-news'),
                 ],
             ],
