@@ -1,13 +1,21 @@
 === YT News ===
-Version: 0.1.0-alpha.100
+Version: 0.1.0-alpha.101
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Recover an interrupted newsletter simulation
+M04 · Reduce database work during newsletter simulations
 For isolated testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
 An administrator can approve one requested confirmation email or one
 test email. Newsletter delivery to subscribers remains disabled.
+
+== Upgrade from Alpha 100 ==
+Install the ZIP over the existing plugin. No database update or new
+setting is required. Saved approvals and partial queues stay in place,
+including interrupted attempts. You can leave WP Mail SMTP active.
+
+YT News now checks related mailing settings together. Each reader
+still gets a fresh consent check and separate attempt and result.
 
 == Simulate a batch ==
 Open a prepared mailing under Newsletters > Saved mailings.

@@ -75,6 +75,25 @@ final class NewsletterQueueStorage
         finally { $this->db->suppress_errors($old); }
     }
 
+    /** After locking the queue range, confirm its write safety for this transaction.
+     * Full column and index inspection runs at admission and at the batch boundaries.
+     */
+    public function writable(): bool
+    {
+        if (!$this->validName() || get_option(self::STATE,false)!==self::READY) { return false; }
+        $db=$this->db;
+        $safe=$db->get_var($db->prepare(
+            "SELECT COUNT(*) FROM information_schema.TABLES
+             WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=%s AND ENGINE='InnoDB' AND TABLE_COLLATION='utf8mb4_bin'
+             AND NOT EXISTS (SELECT 1 FROM information_schema.TRIGGERS
+                 WHERE TRIGGER_SCHEMA=DATABASE() AND EVENT_OBJECT_TABLE=%s)
+             AND NOT EXISTS (SELECT 1 FROM information_schema.KEY_COLUMN_USAGE
+                 WHERE (TABLE_SCHEMA=DATABASE() AND TABLE_NAME=%s AND REFERENCED_TABLE_NAME IS NOT NULL)
+                    OR (REFERENCED_TABLE_SCHEMA=DATABASE() AND REFERENCED_TABLE_NAME=%s))",
+            $this->table,$this->table,$this->table,$this->table));
+        return $db->last_error==='' && (string)$safe==='1';
+    }
+
     private function ownsLock(string $session, string $lock): bool
     {
         return (string) $this->db->get_var($this->db->prepare(

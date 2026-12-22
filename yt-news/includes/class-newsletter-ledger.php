@@ -22,8 +22,11 @@ final class NewsletterLedger
         return $row;
     }
 
-    /** Reproduce Alpha 98/99 signatures exactly until there is new evidence. */
-    public static function rows(array $receipt,array $snapshot): array
+    /**
+     * Reproduce the original signatures. When advancing one reader, sign just
+     * that position and its events. The manifest always covers the entire queue.
+     */
+    public static function rows(array $receipt,array $snapshot,?int $position=null): array
     {
         ['masks'=>$masks,'times'=>$times,'completed'=>$completed,'attempts'=>$attempts]=$snapshot;
         ksort($completed,SORT_NUMERIC);
@@ -31,19 +34,21 @@ final class NewsletterLedger
         $keys=$rows=[];
         $salt=wp_salt('auth');
         $site=get_current_blog_id();
-        foreach ([0=>0]+$masks as $i=>$mask) {
+        $positions=$position===null ? $masks : [$position=>$masks[$position]];
+        foreach ([0=>0]+$positions as $i=>$mask) {
             $date=$times[$i];
             $keys[$date]??=hash_hmac('sha256',serialize(['newsletter-queue-v1',$site,$receipt,$date]),$salt,true);
             $state=$i===0 ? 'paused' : ($completed[$i]??($mask ? 'held' : 'skipped'));
             $rows[$i]=[$receipt['campaign'],(string)$i,$state,(string)$mask,$date];
             if ($i) { $rows[$i][]=hash_hmac('sha256',serialize([$rows[$i],[]]),$keys[$date]); }
         }
-        $summary=$completed || count($keys)>1
+        $summary=$completed || count(array_unique($times))>1
             ? ['batch-v1',$masks,array_keys($completed),$times] : $masks;
         if ($attempts) {
             $key=hash_hmac('sha256',serialize(['newsletter-simulation-v1',$site,$receipt]),$salt,true);
             $summary=['attempt-v1',$masks,$completed,$times,$attempts];
-            foreach ($attempts as $i=>[$original,$started]) {
+            $events=$position===null ? $attempts : array_intersect_key($attempts,$positions);
+            foreach ($events as $i=>[$original,$started]) {
                 $intent=self::event($receipt,self::INTENT+$i,'intent',$original,$started,'',$key);
                 $rows[self::INTENT+$i]=$intent;
                 if ($completed[$i]!=='uncertain') {

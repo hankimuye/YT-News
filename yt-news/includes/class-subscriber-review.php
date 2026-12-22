@@ -108,7 +108,7 @@ final class SubscriberReview
     }
 
     /** The caller supplies ordered membership pages from the same read transaction, with the marker lock held. */
-    public function consume(array $rows, SuppressionKeys $keys): bool
+    public function consume(array $rows, SuppressionKeys $keys, bool $verifyEmpty=false): bool
     {
         $emails = [];
         foreach ($rows as $m) {
@@ -126,7 +126,8 @@ final class SubscriberReview
             $this->addresses[$folded] = $id;
             $emails[$id] = $email;
         }
-        if (!$emails) { return true; }
+        // blockedBatch already checks the marker state when there are addresses.
+        if (!$emails) { return !$verifyEmpty || in_array($keys->status(),['ready','uninitialized'],true); }
         $blocked = $keys->blockedBatch($emails);
         $history = $this->evidence(array_keys($emails));
         if ($blocked===null || $history===null) { return false; }

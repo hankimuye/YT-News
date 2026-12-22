@@ -114,7 +114,7 @@ def upgrade(site,candidate):
     before=messages['state'](site)
     old=entries(site,data)
     replace_existing(site,candidate)
-    assert site.request(after=VERSION).body=='0.1.0-alpha.100'
+    assert site.request(after=VERSION).body=='0.1.0-alpha.101'
     initial=call(site,data,'status')
     check((initial['held'],initial['simulated'],initial['skipped'])==(1,0,1)
           and messages['state'](site)==before and old==entries(site,data),
@@ -162,7 +162,7 @@ def capacity(site):
             suppress(1000)
         ok,now,stats=batch(site,data,report)
         metrics.append(stats)
-        assert ok and now['revision']!=report['revision'] and now['checked_at']==utc(site.now), step
+        assert ok and now['revision']!=report['revision'] and now['checked_at']==utc(site.now), (step+1,stats)
         assert report['held']-now['held']==min(20,report['held']) and sum(
             now[key] for key in ('held','simulated','skipped'))==1000
         if step==0:
@@ -192,6 +192,8 @@ def capacity(site):
     check(batch(site,data,report)[:2]==[False,report] and entries(site,data)==results,
           'The completed 1,000-reader queue cannot start a 51st batch')
     print('Maximum batch [ms, queries, peak PHP bytes]', [max(group) for group in zip(*metrics)])
+    print('Sum of 50 batch calls [ms, queries]', [sum(group) for group in list(zip(*metrics))[:2]])
+    print('Per-batch database queries', [m[1] for m in metrics])
 
 
 if __name__=='__main__':

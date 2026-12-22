@@ -100,16 +100,12 @@ final class NewsletterQueue
             && $this->apply($campaign,$digest,true,$revision,true);
     }
 
-    private static function operator(int $actor,bool $batch): bool
-    {
-        return get_current_user_id()===$actor && NewsletterApprovals::allowed()
-            && (!$batch || Access::can(Access::OPERATE));
-    }
-
     private function permitted(SuppressionKeys $keys,string $session,int $actor,?float $deadline): bool
     {
-        return self::operator($actor,$deadline!==null) && RestoreGuard::open($this->db)
-            && $keys->ownsLock($session) && ($deadline===null || hrtime(true)<$deadline);
+        return get_current_user_id()===$actor
+            && ($deadline===null ? NewsletterApprovals::allowed() : NewsletterApprovals::canOperate())
+            && RestoreGuard::openForQueue($this->db,$keys,$session)
+            && ($deadline===null || hrtime(true)<$deadline);
     }
 
     private function begin(array $receipt,?array $view,bool $batch,bool $recheck,bool &$started): bool
@@ -118,8 +114,8 @@ final class NewsletterQueue
         if ($db->query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ')===false
             || $db->query('START TRANSACTION')===false) { return false; }
         $started=true;
-        if ($view!==null && !($batch ? $this->approvals->lockMailing($view)
-            : $this->approvals->lockInputs($view,$recheck))) { return false; }
+        if ($batch && $view!==null) { return $this->approvals->lockSimulation($view,$receipt); }
+        if ($view!==null && !$this->approvals->lockInputs($view,$recheck)) { return false; }
         return $db->get_var($db->prepare('SELECT request_id FROM %i WHERE campaign_id=%s FOR UPDATE',
             $db->prefix.'yt_news_newsletter_approvals',$receipt['campaign']))===$receipt['request_id']
             && $db->last_error==='';
@@ -154,7 +150,10 @@ final class NewsletterQueue
                 if (!is_array($view) || !hash_equals($digest,$view['digest'])
                     || $receipt['revision']!==$view['parent']['artifact']->revision
                     || $receipt['count']!==$view['saved']['counts']['unique']) { return false; }
-                if ($batch && !($issuer=(new Withdrawal($db))->newsletterLinks())) { return false; }
+                if ($batch) {
+                    if (!($issuer=(new Withdrawal($db))->newsletterLinks())) { return false; }
+                    $view['states']=NewsletterApprovals::simulationStates();
+                }
             }
             $session=(string)$db->get_var('SELECT CONNECTION_ID()');
             if (!ctype_digit($session) || !$keys->acquire() || !$this->permitted($keys,$session,$actor,$deadline)
@@ -212,7 +211,8 @@ final class NewsletterQueue
         $positions=array_slice($pending,0,self::BATCH_SIZE,true);
         if (!$positions || !($reader=$this->audience->simulationReader($view,$keys,$issuer))) { return false; }
         $sink=new NewsletterSimulation();
-        $committed=[];
+        $committed=NewsletterLedger::rows($receipt,$snapshot);
+        $first=true;
         foreach ($positions as $i=>$prior) {
             foreach ([false,true] as $finish) {
                 if (!$started) {
@@ -222,9 +222,16 @@ final class NewsletterQueue
                 }
                 // Lock all relevant ranges before the first consistent read in this transaction.
                 $result=$reader($i,$snapshot['masks'][$i],$finish);
-                if (!$result || !$this->bound($receipt,$view)
-                    || !$this->permitted($keys,$session,$actor,$deadline)) { return false; }
+                if (!$result) { return false; }
                 $mask=$result['mask'];
+                $last=$i===array_key_last($positions) && ($finish || !$mask);
+                if ($first || $last) {
+                    if (!$this->bound($receipt,$view)) { return false; }
+                } elseif (!$this->storage->writable() || !NewsletterMedia::unchanged($view['parent']['artifact']->images)) {
+                    return false;
+                }
+                $first=false;
+                if (!$this->permitted($keys,$session,$actor,$deadline)) { return false; }
                 if (($mask & $prior)!==$mask) { return false; }
                 $snapshot['masks'][$i]=$mask;
                 if (!$finish) {
@@ -241,7 +248,8 @@ final class NewsletterQueue
                     $event=NewsletterLedger::RESULT;
                 }
                 unset($result);
-                if (!$this->persist($receipt,$snapshot,[$i],$event,$keys,$session,$actor,$deadline,$started,false,$committed)) {
+                if (!$this->persist($receipt,$snapshot,[$i],$event,$keys,$session,$actor,$deadline,
+                    $started,false,$committed,$last)) {
                     return false;
                 }
                 if (!$mask) { break; }
@@ -252,7 +260,8 @@ final class NewsletterQueue
 
     /** Only the manifest and reader positions are mutable. Evidence always uses INSERT. */
     private function persist(array $receipt,array &$next,array $changed,int $event,SuppressionKeys $keys,
-        string $session,int $actor,?float $deadline,bool &$started,bool $insert=false,?array &$committed=null): bool
+        string $session,int $actor,?float $deadline,bool &$started,bool $insert=false,?array &$committed=null,
+        bool $last=true): bool
     {
         $date=gmdate('Y-m-d H:i:s');
         if ($date<($next['times'][0]??$receipt['date'])) { return false; }
@@ -264,24 +273,53 @@ final class NewsletterQueue
             if ($event) { $new[$event+$i]=true; }
         }
         ksort($next['completed'],SORT_NUMERIC);
-        $rows=NewsletterLedger::rows($receipt,$next);
+        $rows=NewsletterLedger::rows($receipt,$next,$committed===null ? null : $changed[0]);
         $writes=array_intersect_key($rows,[0=>true]+array_fill_keys($changed,true));
-        if (!$this->permitted($keys,$session,$actor,$deadline)
-            || ($new && !$this->write(array_intersect_key($rows,$new),$session,false))
-            || !$this->write($writes,$session,!$insert)) { return false; }
+        // The batch already checked permission and the restore record under lock.
+        // Fence the writes themselves, then recheck the operator before commit.
+        if ($committed===null && !$this->permitted($keys,$session,$actor,$deadline)) { return false; }
+        $guard=$keys->lockCondition($session);
+        if (($deadline!==null && hrtime(true)>=$deadline)
+            || ($new && !$this->write(array_intersect_key($rows,$new),$guard,false))
+            || !$this->write($writes,$guard,!$insert)) { return false; }
         $next['revision']=NewsletterLedger::revision($rows);
-        if ($this->read($receipt,true)!==$next || !$this->permitted($keys,$session,$actor,$deadline)
+        if ($committed!==null) {
+            // The whole range is locked and already matched. Reuse untouched
+            // rows and never replace evidence in the expected image.
+            foreach ($new as $ordinal=>$_) {
+                if (isset($committed[$ordinal])) { return false; }
+                $committed[$ordinal]=$rows[$ordinal];
+            }
+            $committed=array_replace($committed,$writes);
+            if ($new) { ksort($committed,SORT_NUMERIC); }
+        }
+        if ($last) {
+            if ($this->read($receipt,true)!==$next) { return false; }
+        } elseif (!$this->matchesWrite($rows)) { return false; }
+        if (!$this->permitted($keys,$session,$actor,$deadline)
             || $this->db->query('COMMIT')===false) { return false; }
         $started=false;
-        // The next transaction must observe exactly these already verified rows.
-        if ($committed!==null) { $committed=$rows; }
-        return $keys->ownsLock($session);
+        // Every intermediate commit is followed immediately by permitted().
+        return !$last || $keys->ownsLock($session);
+    }
+
+    /** Reread the manifest, current job and its evidence under the existing range lock.
+     * A new transaction must still match every row before processing the next step.
+     */
+    private function matchesWrite(array $rows): bool
+    {
+        $db=$this->db;
+        $ids=implode(',',array_fill(0,count($rows),'%d'));
+        $actual=$db->get_results($db->prepare(
+            "SELECT campaign_id,ordinal,state,scope_mask,checked_at,seal FROM %i
+             WHERE campaign_id=%s AND ordinal IN ($ids) ORDER BY ordinal FOR UPDATE",
+            $this->storage->table(),$rows[0][0],...array_keys($rows)),ARRAY_N);
+        return $db->last_error==='' && $actual===array_values($rows);
     }
 
     /** Bounded SQL statements share one transaction. A recheck cannot create a missing job. */
-    private function write(array $rows,string $session,bool $recheck): bool
+    private function write(array $rows,string $guard,bool $recheck): bool
     {
-        $guard=Retirement::session_condition($session);
         foreach (array_chunk($rows,100) as $batch) {
             $values=implode(' UNION ALL ',array_fill(0,count($batch),
                 'SELECT %s AS cid,%d AS pos,%s AS job_state,%d AS mask_value,%s AS stamp,%s AS signature'));

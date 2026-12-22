@@ -27,6 +27,16 @@ final class NewsletterApprovals
         return SubscriberReview::allowed() && Access::can(Access::CONTROL);
     }
 
+    /** Only for an admitted simulation. Recheck mutable rights without repeating platform discovery. */
+    public static function canOperate(): bool
+    {
+        $state=get_option(Foundation::STATE,[]);
+        return is_ssl() && !is_multisite() && is_array($state) && ($state['phase']??null)==='ready'
+            && (int)($state['schema']??0)===Foundation::SCHEMA && ($state['dispatch_inhibited']??false)===true
+            && Access::can(Access::PREPARE) && Access::can(Access::AUDIENCE) && Access::can(Access::CONSENT)
+            && Access::can(Access::CONTROL) && Access::can(Access::OPERATE);
+    }
+
     /** Do not let a real decision and a rehearsal decision coexist on the same mailing. */
     public static function open($db,string $campaign): bool
     {
@@ -172,6 +182,63 @@ final class NewsletterApprovals
             || !CampaignAudiencePlan::hex($p['seal']) || CampaignAudiencePlan::encode($p)!==$raw) { return false; }
         $seal=array_pop($p);
         return hash_equals($seal,self::fingerprint($p)) ? $p : false;
+    }
+
+    /** Capture only the installation flags that passed the full admission checks. */
+    public static function simulationStates(): array
+    {
+        $states=[];
+        foreach ([Foundation::STATE,NewsletterQueueStorage::STATE,CampaignApprovalStorage::NEWSLETTER_STATE,
+            Campaigns::STATE] as $name) {
+            $states[$name]=maybe_serialize(get_option($name));
+        }
+        return $states;
+    }
+
+    /**
+     * Reacquire the approved inputs after every commit. Compare the actual locked
+     * payloads with the values verified at admission, including their stored hashes.
+     * This is a locking read and must not establish an earlier consent snapshot.
+     */
+    public function lockSimulation(array $view,array $receipt): bool
+    {
+        $db=$this->db;
+        $parent=$view['parent'];
+        $saved=$view['saved'];
+        $payload=CampaignAudiencePlan::encode($receipt+['seal'=>self::fingerprint($receipt)]);
+        $states=$view['states'];
+        if (!$payload || !self::canOperate() || self::simulationStates()!==$states) { return false; }
+        $row=$db->get_row($db->prepare(
+            "SELECT c.id,c.draft_id,c.draft_revision,c.artifact_digest,c.artifact_hash,c.subject,c.route_intent,
+                c.created_by,c.created_at,s.id AS selection_id,s.digest AS selection_digest,
+                s.created_at AS selected_at,a.campaign_id,a.snapshot_id,a.request_id,
+                a.actor_id,a.approved_at,a.digest,o.option_value,p.ID
+             FROM %i c JOIN %i s ON s.campaign_id=c.id AND s.id=%s
+             JOIN %i a ON a.campaign_id=c.id AND a.snapshot_id=s.id
+             JOIN %i o ON o.option_name=%s JOIN %i p ON p.ID=%d
+             JOIN %i f ON f.option_name=%s AND CAST(f.option_value AS BINARY)=%s
+             JOIN %i q ON q.option_name=%s AND CAST(q.option_value AS BINARY)=%s
+             JOIN %i r ON r.option_name=%s AND CAST(r.option_value AS BINARY)=%s
+             JOIN %i m ON m.option_name=%s AND CAST(m.option_value AS BINARY)=%s
+             WHERE c.id=%s AND c.state='draft' AND p.post_type='page' AND p.post_status='publish'
+                AND p.post_password='' AND OCTET_LENGTH(c.artifact)<=%d AND SHA2(c.artifact,256)=c.artifact_hash
+                AND OCTET_LENGTH(s.payload)<=%d AND SHA2(s.payload,256)=s.digest
+                AND OCTET_LENGTH(a.payload)<=2048 AND SHA2(a.payload,256)=a.digest FOR UPDATE",
+            $db->prefix.'yt_news_campaigns',$db->prefix.'yt_news_audience_snapshots',$saved['id'],
+            $this->table,$db->options,VisitorContact::OPTION,$db->posts,$view['page'],
+            $db->options,Foundation::STATE,$states[Foundation::STATE],
+            $db->options,NewsletterQueueStorage::STATE,$states[NewsletterQueueStorage::STATE],
+            $db->options,CampaignApprovalStorage::NEWSLETTER_STATE,$states[CampaignApprovalStorage::NEWSLETTER_STATE],
+            $db->options,Campaigns::STATE,$states[Campaigns::STATE],
+            $receipt['campaign'],CampaignArtifact::MAX_PAYLOAD,CampaignAudiencePlan::MAX_PAYLOAD
+        ),ARRAY_N);
+        return $db->last_error==='' && $row===[
+            $parent['id'],$parent['draft_id'],$parent['draft_revision'],$parent['artifact_digest'],
+            $parent['artifact_hash'],$parent['subject'],$parent['route_intent'],$parent['created_by'],$parent['created_at'],
+            $saved['id'],$saved['digest'],$saved['date'],$receipt['campaign'],$receipt['subscriber_selection'],
+            $receipt['request_id'],(string)$receipt['actor'],$receipt['date'],hash('sha256',$payload),
+            (string)$view['page'],(string)$view['page']
+        ] && DeliverySettings::approvalMatches($parent,$view['settings_revision'],true);
     }
 
     /** Establish the read view only after all recipient ranges and mutable parents are locked. */

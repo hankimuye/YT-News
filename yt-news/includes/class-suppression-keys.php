@@ -10,11 +10,13 @@ final class SuppressionKeys {
     public function __construct(private $db){$this->people=$db->prefix.'yt_news_subscribers';$this->lock='ytnews_marker_'.substr(hash('sha256',DB_NAME.':'.$this->people),0,44);}
     private function name_ok(): bool {return strlen($this->people)<=64&&preg_match('/^[A-Za-z0-9_]+$/D',$this->people)===1;}
     public function acquire(): bool {$this->locked=(string)$this->db->get_var($this->db->prepare('SELECT GET_LOCK(%s,0)',$this->lock))==='1';return $this->locked;}
-    /** A lost connection or a released site lock fences an old queue worker. */
+    /** Include the original connection and site lock in a guarded query. */
+    public function lockCondition(string $session): string {
+        if (!$this->locked) { return '0=1'; }
+        return $this->db->prepare('IS_USED_LOCK(%s)=CONNECTION_ID() AND '.Retirement::session_condition($session),$this->lock);
+    }
     public function ownsLock(string $session): bool {
-        return $this->locked && (string)$this->db->get_var($this->db->prepare(
-            'SELECT IS_USED_LOCK(%s)=CONNECTION_ID() AND '.Retirement::session_condition($session),$this->lock
-        ))==='1' && $this->db->last_error==='';
+        return (string)$this->db->get_var('SELECT '.$this->lockCondition($session))==='1' && $this->db->last_error==='';
     }
     public function release(): void {if($this->locked){$this->db->get_var($this->db->prepare('SELECT RELEASE_LOCK(%s)',$this->lock));$this->locked=false;}}
     /** All subscriber writers share the marker lock. A reconnect cannot replay this insert without it. */

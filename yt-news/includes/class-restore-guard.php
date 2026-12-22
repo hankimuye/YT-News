@@ -51,15 +51,25 @@ final class RestoreGuard
      * Never accept a cached option. Inside a transaction this is a current read,
      * so an eligibility check cannot establish a stale audience snapshot.
      */
-    private static function read($db, bool $inspect = false): ?array
+    private static function read($db, bool $inspect = false, ?SuppressionKeys $keys=null, string $session=''): ?array
     {
         if ((!$inspect && self::forced()) || is_multisite()) { return null; }
         $dir = (new SuppressionKeys($db))->privateDirectory();
-        $rows = $db->get_results($db->prepare(
-            'SELECT option_name,autoload,IF(OCTET_LENGTH(option_value)<=192,option_value,NULL) AS record
-             FROM %i WHERE option_name=%s LOCK IN SHARE MODE', $db->options, self::OPTION
-        ), ARRAY_A);
+        $select='SELECT option_name,autoload,IF(OCTET_LENGTH(option_value)<=192,option_value,NULL) AS record ';
+        if ($keys===null) {
+            $sql=$db->prepare($select.'FROM %i WHERE option_name=%s LOCK IN SHARE MODE',$db->options,self::OPTION);
+        } else {
+            // The one-row left side distinguishes an absent option (one NULL row)
+            // from a lost site lock or a failed query (no valid row).
+            $sql=$db->prepare($select.'FROM (SELECT 1 AS present) g LEFT JOIN %i o ON o.option_name=%s WHERE ',
+                $db->options,self::OPTION).$keys->lockCondition($session).' LOCK IN SHARE MODE';
+        }
+        $rows=$db->get_results($sql,ARRAY_A);
         if ($db->last_error !== '' || !is_array($rows) || count($rows)>1) { return null; }
+        if ($keys!==null) {
+            if (!$rows) { return null; }
+            if ($rows[0]===['option_name'=>null,'autoload'=>null,'record'=>null]) { $rows=[]; }
+        }
         $marker = $dir === null ? null : self::marker($dir);
         if (!$rows && $marker === null) {
             return ['state'=>'open', 'revision'=>hash('sha256', self::site($db)), 'record'=>null, 'dir'=>$dir];
@@ -109,6 +119,12 @@ final class RestoreGuard
     public static function open($db): bool
     {
         return self::status($db)['state'] === 'open';
+    }
+
+    /** Check both the current restore record and the worker lock on the same connection. */
+    public static function openForQueue($db,SuppressionKeys $keys,string $session): bool
+    {
+        return (self::read($db,false,$keys,$session)['state']??'')==='open';
     }
 
     private static function localRecord($db): string
