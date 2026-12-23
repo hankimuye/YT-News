@@ -61,7 +61,9 @@ final class NewsletterGroupDelivery
         NewsletterPreview::headers();
         $cursor=CampaignAdmin::cursor($_POST);
         $send=$action===self::SEND;
+        $run=$send && isset($_POST['run']);
         $names=$send?['campaign','digest','request','issued','binding']:['campaign','state'];
+        if ($run) { $names[]='run'; }
         $fields=[];
         foreach ($names as $name) {
             if (!is_string($_POST[$name]??null)) { self::deny(); }
@@ -71,6 +73,7 @@ final class NewsletterGroupDelivery
         if (($_SERVER['REQUEST_METHOD']??'')!=='POST' || ($_POST['action']??null)!==$action || $cursor===false
             || !NewsletterSingle::allowed() || !NewsletterApprovals::allowed() || !NewsletterApprovals::canOperate()
             || !RestoreGuard::open($wpdb) || !Campaigns::validId($id)
+            || ($run && $fields['run']!=='yes')
             || array_diff(array_keys($_POST),['action','_wpnonce',...$names,...array_keys($cursor),...($send?['ack']:[])])
             || ($send && (($_POST['ack']??null)!=='yes' || !CampaignAudiencePlan::hex($fields['digest'])
                 || !Campaigns::validId($fields['request']) || !preg_match('/\A[0-9]{10}\z/',$fields['issued'])
@@ -88,9 +91,18 @@ final class NewsletterGroupDelivery
             if (!NewsletterSingleRecord::resumable($row) || $row['actor']!==get_current_user_id()) { self::stop($id,$cursor); }
             $this->confirm($receipt,null,$cursor);
         }
-        if (!hash_equals($receipt['digest'],$fields['digest'])
-            || !(new NewsletterSingle($this->approvals))->deliverGroup($receipt,$fields['request'],(int)$fields['issued'],$fields['binding'])
-            || !wp_safe_redirect(CampaignAdmin::reviewUrl($id,$cursor).'#yt-news-single-delivery',303)) {
+        if (!hash_equals($receipt['digest'],$fields['digest'])) { self::stop($id,$cursor); }
+        $result=(new NewsletterSingle($this->approvals))->deliverGroup(
+            $receipt,$fields['request'],(int)$fields['issued'],$fields['binding'],$run);
+        if (!$result) { self::stop($id,$cursor); }
+        if ($run) {
+            if ($result['next']!==null) {
+                $fields['binding']=$result['next'];
+                $result['nonce']=wp_create_nonce(self::scope(self::SEND,$fields,$cursor));
+            }
+            wp_send_json($result);
+        }
+        if (!wp_safe_redirect(CampaignAdmin::reviewUrl($id,$cursor).'#yt-news-single-delivery',303)) {
             self::stop($id,$cursor);
         }
         exit;
@@ -155,23 +167,26 @@ final class NewsletterGroupDelivery
         } elseif (array_diff($results,['accepted','waiting'])) {
             echo '<p role="status">'.esc_html__('Group delivery stopped. Check the mail log. YT News will not retry any recipient or send the remaining copies.','yt-news').'</p>';
         } elseif (in_array('waiting',$results,true)) {
-            echo '<p>'.esc_html__('Delivery paused. Continuing requires a current approval and a new confirmation from the original sender.','yt-news').'</p>';
+            echo '<p>'.esc_html__('Some copies are still waiting. If the delivery page is open, check its progress before reviewing the remaining recipients.','yt-news').'</p>';
         }
     }
 
-    private static function page(string $title): void
+    private static function page(string $title,string $nonce=''): void
     {
         NewsletterPreview::headers();
         header('Content-Type: text/html; charset=UTF-8');
         header('X-Frame-Options: DENY');
-        header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+        $script=$nonce!=='' ? "script-src 'nonce-$nonce'; connect-src 'self'; " : '';
+        header("Content-Security-Policy: default-src 'none'; ".$script."style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
         echo '<!doctype html><html '.get_language_attributes().'><head><meta charset="utf-8">'
             .'<meta name="viewport" content="width=device-width,initial-scale=1"><title>'.esc_html($title).' · YT News</title>';
         NewsletterSingleAdmin::styles();
         echo '<style>ol{padding-inline-start:1.6rem}li{padding:8px 0;border-bottom:1px solid #dcdcde}'
             .'li small,li span{display:block;font-weight:600;color:#185938}main>a{display:inline-block}
             li[data-batch=now]{background:#eef6ff;border-inline-start:3px solid #2271b1;padding-inline:10px}
-            li[data-batch=now] small{color:#135e96}li[data-batch=later] small{color:#50575e}</style></head>'
+            li[data-batch=now] small{color:#135e96}li[data-batch=later] small{color:#50575e}
+            [hidden]{display:none!important}progress{width:100%;height:18px;accent-color:#135e96}
+            #ytn-run a{display:inline-block}button:disabled{background:#50575e;cursor:default}</style></head>'
             .'<body><main><strong>YT News</strong><h1>'.esc_html($title).'</h1>';
     }
 
@@ -210,8 +225,9 @@ final class NewsletterGroupDelivery
             'issued'=>(string)$issued,'binding'=>$review['binding']];
         $count=count($review['batch']);
         $later=count(array_keys($review['results'],'waiting',true))-$count;
-        self::page($emails===null ? __('Review remaining recipients','yt-news') : __('Review group delivery','yt-news'));
-        echo '<p class="warning">'.esc_html__('This sends a real newsletter. Each recipient gets a separate email with personal unsubscribe links. You cannot undo a send.','yt-news').'</p><dl>';
+        $nonce=$later>0 ? base64_encode(random_bytes(18)) : '';
+        self::page($emails===null ? __('Review remaining recipients','yt-news') : __('Review group delivery','yt-news'),$nonce);
+        echo '<div id="ytn-review"><p class="warning">'.esc_html__('This sends a real newsletter. Each recipient gets a separate email with personal unsubscribe links. You cannot undo a send.','yt-news').'</p><dl>';
         foreach ([
             [__('Subject','yt-news'),$review['subject']],
             [__('From','yt-news'),$review['sender'].' <'.$review['from'].'>'],
@@ -222,7 +238,7 @@ final class NewsletterGroupDelivery
         }
         echo '</dl><h2>'.esc_html__('Recipients','yt-news').'</h2>';
         if ($later>0) {
-            echo '<p><strong>'.sprintf(esc_html__('This confirmation covers %1$d of the %2$d remaining recipients.','yt-news'),
+            echo '<p><strong id="ytn-scope">'.sprintf(esc_html__('This confirmation covers %1$d of the %2$d remaining recipients.','yt-news'),
                 $count,$count+$later).'</strong></p>';
         }
         echo '<ol>';
@@ -243,7 +259,45 @@ final class NewsletterGroupDelivery
             .'<div><button type="submit">'.($count===1 ? esc_html__('Send to one remaining subscriber','yt-news')
                 : sprintf(esc_html__('Send newsletter to %d subscribers','yt-news'),$count)).'</button>'
             .'<a href="'.esc_url(CampaignAdmin::reviewUrl($receipt['campaign'],$cursor).'#yt-news-newsletter-receipt').'">'
-            .esc_html__('Back without sending','yt-news').'</a></div></form></main></body></html>';
+            .esc_html__('Back without sending','yt-news').'</a></div></form></div>';
+        if ($later>0) {
+            self::progress($fields,$cursor,$nonce,count($review['addresses']),$count+$later);
+        }
+        echo '</main></body></html>';
         exit;
+    }
+
+    /** The fallback form always confirms one batch. Only the enhanced review offers the full count. */
+    private static function progress(array $fields,array $cursor,string $nonce,int $total,int $remaining): void
+    {
+        $asset=__DIR__.'/../assets/group-delivery.js';
+        $script=is_readable($asset) ? file_get_contents($asset) : false;
+        if (!$script) { return; }
+        $fields['run']='yes';
+        $labels=[
+            'nonce'=>wp_create_nonce(self::scope(self::SEND,$fields,$cursor)),
+            'scope'=>__('One confirmation covers all selected recipients. Keep this page open. YT News sends up to five copies at a time and checks consent before each email.','yt-news'),
+            'send'=>sprintf(__('Send newsletter to %d subscribers','yt-news'),$remaining),
+            'title'=>__('Group delivery','yt-news'),
+            'count'=>__('%1$d of %2$d accepted by the mail service','yt-news'),
+            'sending'=>__('Sending the current batch…','yt-news'),
+            'next'=>__('The next batch will start automatically.','yt-news'),
+            'wait'=>__('Site limit reached. Delivery will continue automatically at %s.','yt-news'),
+            'pausing'=>__('Pausing after the current batch finishes…','yt-news'),
+            'paused'=>__('Delivery paused. Open the mailing to review the remaining recipients before sending again.','yt-news'),
+            'complete'=>__('The mail service accepted every copy. Inbox delivery is unconfirmed.','yt-news'),
+            'stopped'=>__('Delivery stopped. Open the mailing and check the mail log before taking further action. No automatic retry will take place.','yt-news'),
+        ];
+        echo '<section hidden id="ytn-run" tabindex="-1"';
+        foreach ($labels as $name=>$text) {
+            echo ' data-'.$name.'="'.esc_attr($text).'"';
+        }
+        echo '><p id="ytn-count" aria-live="polite"></p><progress aria-labelledby="ytn-count" max="'.$total.'" value="'.($total-$remaining).'"></progress>'
+            .'<p role="status" aria-live="polite" aria-atomic="true"></p>'
+            .'<p id="ytn-note">'.esc_html__('Pausing or closing this page stops the next batch. The current batch can still finish.','yt-news').'</p>'
+            .'<button type="button">'.esc_html__('Pause delivery','yt-news').'</button>'
+            .'<a hidden href="'.esc_url(CampaignAdmin::reviewUrl($fields['campaign'],$cursor).'#yt-news-single-delivery').'">'
+            .esc_html__('Open mailing','yt-news').'</a></section>'
+            .'<script nonce="'.esc_attr($nonce).'">'.$script.'</script>';
     }
 }

@@ -45,7 +45,7 @@ def reject(site, data, fields, code=403, **params):
     assert not {SEND, single['SEND']}.intersection(Document(reply.body).forms)
 
 
-def advance(site, data, fields, selected=None):
+def advance(site, data, fields, selected=None, *, document=False):
     """Only the private last step displays addresses. Its signed form contains no cleartext choices."""
     expected = SEND if selected else NEXT
     reply, calls = post(site, fields)
@@ -65,7 +65,16 @@ def advance(site, data, fields, selected=None):
     if not selected:
         assert 'ack' not in next_form and not doc.all('iframe')
         return next_form
-    assert not any(doc.all(tag) for tag in ('iframe','script','img','link'))
+    assert not any(doc.all(tag) for tag in ('iframe','img','link'))
+    enhanced = any(item.get('data-batch') == 'later' for item in doc.all('li'))
+    if enhanced:
+        script, = doc.all('script')
+        policy = str(reply.headers.get('content-security-policy'))
+        assert 'src' not in script and 'nonce-' + script['nonce'] in policy and "connect-src 'self'" in policy
+        run, = [s for s in doc.all('section') if s.get('id') == 'ytn-run']
+        assert 'hidden' in run and run['data-nonce'] != next_form['_wpnonce'] and 'run' not in next_form
+    else:
+        assert not doc.all('script')
     assert next_form['binding'] and next_form['request'] and int(next_form['issued']) == site.now
     ack, = [a for a in doc.all('input') if a.get('name') == 'ack']
     assert ack['type'] == 'checkbox' and 'required' in ack and 'checked' not in ack and ack['value'] == 'yes'
@@ -73,9 +82,10 @@ def advance(site, data, fields, selected=None):
     assert all(plain.count(value) == 1 for value in selected)
     assert sorted(selected, key=plain.index) == selected
     assert all(approval['PROFILE'][key] in plain for key in ('subject','sender','from','reply'))
-    back, = doc.all('a')
-    assert param(back['href'], 'campaign') == data['campaign']
-    return next_form
+    links = doc.all('a')
+    assert len(links) == (2 if enhanced else 1)
+    assert all(param(link['href'], 'campaign') == data['campaign'] for link in links)
+    return doc if document else next_form
 
 
 def record(site, data):

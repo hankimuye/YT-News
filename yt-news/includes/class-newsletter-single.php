@@ -4,7 +4,7 @@ namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
 
-/** Confirmed, individual newsletter handoffs. One frozen choice per mailing, with no automatic caller or retry. */
+/** Confirmed, individual newsletter handoffs. One frozen choice per mailing. No background caller or retry. */
 final class NewsletterSingle
 {
     public const GROUP_LIMIT=20;
@@ -29,6 +29,12 @@ final class NewsletterSingle
     private static function batch(array $results): array
     {
         return array_slice(array_keys($results,'waiting',true),0,self::BATCH_LIMIT);
+    }
+
+    /** Only the server keeps the per-reader key. A submitted binding matches one exact result record. */
+    private static function groupTag(string $readerKey,array $row): string
+    {
+        return hash_hmac('sha256',serialize($row),$readerKey);
     }
 
     public static function allowed(): bool
@@ -99,18 +105,20 @@ final class NewsletterSingle
         $generation=$auto['generation'];
         $scope=[DB_NAME,$wpdb->prefix,get_current_blog_id(),home_url('/'),site_url('/'),$actor,wp_get_session_token(),
             $receipt,$view['digest'],$request,$issued,$guard,$generation,$revision,$issuer->binding()];
-        $scope=$group ? ['yt-news-group-delivery-v2',$scope,$before,self::BATCH_LIMIT] : ['yt-news-single-choice-v1',$scope];
+        $scope=$group ? ['yt-news-group-delivery-v3',$scope,self::BATCH_LIMIT] : ['yt-news-single-choice-v1',$scope];
         $key=hash_hmac('sha256',serialize($scope),wp_salt('auth'),true);
         $position=0;
         $selected=[];
         foreach ($people as $subscriber=>[$address,$titles]) {
             ++$position;
-            $tag=hash_hmac('sha256',serialize([$position,$subscriber,$address,$titles]),$key);
+            $readerKey=hash_hmac('sha256',serialize([$position,$subscriber,$address,$titles]),$key);
+            $tag=$group ? self::groupTag($readerKey,$before) : $readerKey;
             $lookup=$bindings!==null ? $tag : ($emails!==null ? $address : $position);
             $index=array_search($lookup,$choices,true);
             if ($index===false) { continue; }
             if (isset($selected[$index]) || !NewsletterProfile::mailAddress($address)) { return null; }
             $selected[$index]=['email'=>$address,'position'=>$position,'binding'=>$tag];
+            if ($group) { $selected[$index]['readerKey']=$readerKey; }
         }
         ksort($selected);
         if (count($selected)!==$count || count(array_unique(array_column($selected,'email')))!==$count
@@ -272,28 +280,43 @@ final class NewsletterSingle
      * Only an explicit group confirmation can enter this loop. Each copy needs its own
      * durable intent and its own slot. Do not continue past a non-acceptance or lost reply.
      */
-    public function deliverGroup(array $receipt,string $request,int $issued,string $binding): bool
+    public function deliverGroup(array $receipt,string $request,int $issued,string $binding,bool $run=false): ?array
     {
         global $wpdb;
         if (self::$permit || !doing_action('admin_post_yt_news_send_group') || ($_SERVER['REQUEST_METHOD']??'')!=='POST'
-            || ($_POST['ack']??null)!=='yes' || !self::validGroupBinding($binding)) {
-            return false;
+            || ($_POST['ack']??null)!=='yes' || !self::validGroupBinding($binding)
+            || $run!==isset($_POST['run']) || ($run && $_POST['run']!=='yes')) {
+            return null;
         }
         $recorded=false;
+        $last=null;
+        $advance=false;
         try {
             $context=$this->context($receipt,$request,$issued,null,explode('.',$binding),true);
-            if (!$context) { return false; }
-            RehearsalWorker::forNewsletter($wpdb,function(string $session) use ($wpdb,$context,$receipt,&$recorded): bool {
+            if (!$context) { return null; }
+            $ok=RehearsalWorker::forNewsletter($wpdb,function(string $session) use (
+                $wpdb,$context,$receipt,$run,&$recorded,&$last,&$advance
+            ): bool {
                 $keys=new SuppressionKeys($wpdb);
                 if (!$keys->acquire()) { return false; }
                 try {
                     $before=$context['before'];
                     $selected=$context['selected'];
                     $results=$before['results']??array_fill(0,count($selected),'waiting');
+                    $batch=self::batch($results);
+                    // Stop at a known limit without attempting the next person. The locked
+                    // reservation below is still authoritative if another sender uses a slot.
+                    if ($run) {
+                        $window=DeliveryBudget::status($wpdb);
+                        if (!$window || $window['wait']!==0) { return false; }
+                        $slots=min(DeliveryBudget::minuteLimit()-$window['minute'],DeliveryBudget::hourLimit()-$window['hour']);
+                        if ($slots<1) { return false; }
+                        $batch=array_slice($batch,0,$slots);
+                    }
                     $started=hrtime(true);
-                    foreach (self::batch($results) as $index) {
+                    foreach ($batch as $index) {
                         $reader=$selected[$index];
-                        if ($recorded && hrtime(true)-$started>=5e9) { break; }
+                        if ($recorded && hrtime(true)-$started>=5e9) { $advance=true; break; }
                         $plan=$reader+$context;
                         $plan['before']=$before;
                         // Each adapter derives its own message ID from this per-reader UUID.
@@ -306,16 +329,36 @@ final class NewsletterSingle
                         $message=$this->prepare($wpdb,$keys,$session,$plan,$pending,true);
                         if (!$message) { break; }
                         $recorded=true;
+                        $last=$pending;
                         $result=$this->handoff($wpdb,$keys,$session,$plan,$pending,$message);
                         unset($message);
                         if (!RehearsalWorker::owns($wpdb,$session)) { break; }
                         $before=NewsletterSingleRecord::finishGroup($wpdb,$receipt,$pending,$result,$keys,$session);
+                        if ($before) { $last=$before; }
                         if (!$before || $result!=='accepted') { break; }
+                        $advance=$index===$batch[array_key_last($batch)];
                     }
                     return $recorded;
                 } finally { $keys->release(); }
             });
-        } catch (\Throwable) { /* Leave any durable pending result untouched. */ }
-        return $recorded;
+            if (!$recorded || !$last) { return null; }
+            $total=count($last['results']);
+            $accepted=count(array_keys($last['results'],'accepted',true));
+            $progress=compact('total','accepted')+['next'=>null,'wait'=>0,'status'=>$accepted===$total?'complete':'stopped'];
+            if (!$run || !$ok || !NewsletterSingleRecord::resumable($last)) { return $progress; }
+            $progress['status']='paused';
+            if (!$advance || !self::current($context['actor'],$issued)
+                || NewsletterSingleRecord::read($wpdb,$receipt)!==$last
+                || RestoreGuard::status($wpdb)!==$context['guard']) { return $progress; }
+            $wait=DeliveryBudget::status($wpdb)['wait']??null;
+            if ($wait===null || time()+max(1,$wait)>=$issued+self::LIFETIME) { return $progress; }
+            // Rebind only to the exact result this request committed. Retain the original
+            // session, selection, consent scope, sender, restore generation and expiry.
+            $progress['next']=implode('.',array_map(
+                static fn($reader)=>self::groupTag($reader['readerKey'],$last),$context['selected']));
+            $progress['status']='more';
+            $progress['wait']=$wait;
+            return $progress;
+        } catch (\Throwable) { return null; } // Never offer a continuation after an unknown outcome.
     }
 }

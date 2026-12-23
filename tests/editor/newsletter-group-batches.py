@@ -1,4 +1,4 @@
-"""Exercise four manual confirmations in disposable WordPress using a private mail recorder."""
+"""Exercise the four-confirmation fallback in disposable WordPress using a private mail recorder."""
 import os
 from pathlib import Path
 from runpy import run_path
@@ -17,7 +17,7 @@ ORDER = [22, 4, 17, 1, 7, 11, 6, 20, 2, 14, 8, 21, 12, 9, 3, 10, 5, 16, 19, 13]
 
 def review(site, data, fields, selected, sent):
     """The private page must identify the active batch before anyone can submit it."""
-    doc = group['page'](site, data, fields, selected)
+    doc = delivery['advance'](site, data, fields, selected, document=True)
     assert [part for part in doc.text if part in selected] == selected
     assert [li['data-batch'] for li in doc.all('li')] == [
         'accepted' if i < sent else 'now' if i < sent + 5 else 'later' for i in range(len(selected))]

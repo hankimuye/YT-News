@@ -374,11 +374,11 @@ final class HelpTopics
                 'steps' => [
                     __('Save a selection with at least two confirmed subscribers. Choose Review and send and expand Send to a small group. The separate Check a small group option only simulates delivery.', 'yt-news'),
                     __('Enter 2 to 20 different addresses from the selection, one per line, in the order you want to send. Review the newsletter and tick the approval box if shown. Choose Review group delivery. The automatic checks send nothing.', 'yt-news'),
-                    __('Check the sender and the addresses marked Selected for this send. Each confirmation covers up to 5 people. Choose Back without sending to cancel or tick the box and choose the button showing the number of subscribers. Each copy has personal unsubscribe links.', 'yt-news'),
-                    __('The first send fixes the whole group. Only the administrator who started it can confirm the next batch. YT News never repeats an attempted delivery or sends the next batch automatically.', 'yt-news'),
+                    __('Check the sender and every selected address. Choose Back without sending to cancel. To send, tick the box and choose the button showing the number of subscribers. Each copy has personal unsubscribe links.', 'yt-news'),
+                    __('Keep the page open for groups larger than five. YT News sends up to five copies at a time and shows progress after each batch. Pause delivery stops the next batch. Without JavaScript, confirm each batch separately.', 'yt-news'),
                     $advanced
-                        ? __('Open Campaigns → Open campaign to see each result. For the next batch, wait for an available slot if needed, choose Review remaining recipients and confirm again.', 'yt-news')
-                        : __('Open Newsletters → Saved mailings → Open mailing to see each result. For the next batch, wait for an available slot if needed, choose Review remaining recipients and confirm again.', 'yt-news'),
+                        ? __('Open Campaigns → Open campaign to see each result. After a pause, only the original sender can choose Review remaining recipients and confirm the unsent copies.', 'yt-news')
+                        : __('Open Newsletters → Saved mailings → Open mailing to see each result. After a pause, only the original sender can choose Review remaining recipients and confirm the unsent copies.', 'yt-news'),
                     __('The results follow the order you confirmed. Choose View recipients and results to check addresses while the approval is current. If the mail service reports a failure or a result is uncertain, delivery stops. Check the mail log.', 'yt-news'),
                 ],
             ],

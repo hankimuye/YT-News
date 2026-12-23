@@ -1,5 +1,6 @@
-"""Confirm a six-person group in two separate steps on Dutch mobile. Offline WordPress and mail recorder only."""
+"""Pause and resume a six-person group on Dutch mobile. Offline WordPress and mail recorder only."""
 from html import escape, unescape
+import json
 import os
 from pathlib import Path
 from runpy import run_path
@@ -62,9 +63,16 @@ def exercise(browser, site):
             reply, submitted = single['post'](site, fields, early=admin['DUTCH'], case='existing')
             assert safe(reply.headers) and not reply.stderr
             if action == SEND:
-                assert guided['redirected'](reply, data) and safe(reply.body)
+                assert safe(reply.body)
                 assert [item['to'] for item in submitted] == chosen[len(calls):len(calls)+5]
                 calls.extend(submitted)
+                if len(calls) == 5:
+                    assert fields['run'] == 'yes' and reply.status == 200 and not reply.location
+                    result = json.loads(reply.body)
+                    assert result['accepted'] == 5 and result['status'] == 'more' and result['total'] == 6
+                    assert result['next'] and result['nonce'] and 'no-store' in str(reply.headers['cache-control'])
+                    return route.fulfill(content_type='application/json', body=reply.body)
+                assert 'run' not in fields and guided['redirected'](reply, data)
                 assert reply.location.startswith(HISTORY + '&')
                 refresh = '<meta http-equiv="refresh" content="0;url=' + escape(reply.location) + '">'
                 return route.fulfill(content_type='text/html', body=refresh)
@@ -130,10 +138,10 @@ def exercise(browser, site):
             expect(send).to_be_visible(timeout=30000)
             expect(main.locator('li bdi')).to_have_text(chosen)
             expect(main.locator('li[data-batch=accepted] bdi')).to_have_text(chosen[:first])
-            expect(main.locator('li[data-batch=now] bdi')).to_have_text(chosen[first:last])
-            expect(main.locator('li[data-batch=later] bdi')).to_have_text(chosen[last:])
+            expect(main.locator('li[data-batch=now] bdi')).to_have_text(chosen[first:])
+            expect(main.locator('li[data-batch=later] bdi')).to_have_count(0)
             expect(send).to_have_accessible_name('Naar de laatste abonnee verzenden' if first
-                                                 else 'Nieuwsbrief naar 5 abonnees verzenden')
+                                                 else 'Nieuwsbrief naar 6 abonnees verzenden')
             expect(ack).not_to_be_checked()
             assert fits(main) and safe(confirm.inner_html()) and safe(page.content(), True)
             send.tap()
@@ -141,10 +149,22 @@ def exercise(browser, site):
             check(ack.evaluate('el => el.validity.valueMissing') and len(calls) == first
                   and delivery['usage'](site)['hour'] == 22 + first and posts.count(SEND) == int(bool(first)),
                   'Dutch mobile requires fresh confirmation for only the last copy' if first else
-                  'Dutch mobile lists five addresses for now and one for later after all 22 checks')
+                  'Dutch mobile confirms all six recipients after all 22 checks')
             ack.tap()
             expect(ack).to_be_checked()
+            if not first:
+                page.clock.pause_at(page.evaluate('Date.now() / 1000 + 2'))
             send.tap()
+            if not first:
+                run_panel = main.locator('#ytn-run')
+                expect(run_panel.locator('progress')).to_have_attribute('value', '5')
+                expect(run_panel.locator('#ytn-count')).to_contain_text('5 van de 6')
+                run_panel.get_by_role('button',name='Verzending pauzeren').tap()
+                expect(run_panel.get_by_role('status')).to_contain_text('Verzending gepauzeerd')
+                page.clock.fast_forward(5000)
+                assert len(calls) == 5 and posts.count(SEND) == 1 and fits(run_panel)
+                run_panel.get_by_role('link').tap()
+                page.clock.resume()
             reveal(panel, last)
             assert len(calls) == last
             record = delivery['record'](site, data)

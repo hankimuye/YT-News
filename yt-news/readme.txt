@@ -1,12 +1,12 @@
 === YT News ===
-Version: 0.1.0-alpha.111
+Version: 0.1.0-alpha.112
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Group delivery in batches
+M04 · One confirmation for group delivery
 For controlled testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
-Install over Alpha 110. Previous delivery records and completed checks
+Install over Alpha 111. Previous delivery records and completed checks
 carry over. Reopen any confirmation page left open during the upgrade.
 
 == Send to a small group ==
@@ -15,17 +15,20 @@ carry over. Reopen any confirmation page left open during the upgrade.
 2. Enter 2 to 20 different confirmed addresses from the selection, one
    per line, in the order you want to send. Approve the version if asked.
    Choose Review group delivery. Checks for the full selection send no mail.
-3. Check the sender, reply address, subject and addresses. Up to 5 people
-   are marked Selected for this send. Others wait. To cancel, choose
-   Back without sending. To send real email, tick the final box and
-   choose the button showing the number of people in this batch.
-4. Open the mailing to see progress. Choose Show individual results for
-   larger groups. While the approval is current, View recipients and
-   results shows the addresses privately in the order you confirmed.
-5. The same administrator can choose Review remaining recipients,
-   then check and confirm the next batch. If a limit is reached, wait
-   until the time shown and refresh. Delivery can pause early between
-   recipients. Further batches always need a new confirmation.
+3. Review the subject, sender, reply address and all selected recipients.
+   Choose Back without sending to cancel. To send real copies, tick the
+   box and choose the button showing how many subscribers will receive one.
+4. For more than five remaining copies, keep the page open. YT News sends
+   up to five at a time, checks consent before each email and shows the
+   accepted count after each batch. A short wait for a sending slot can
+   finish automatically within the original ten-minute review window.
+5. Pause delivery or close the page to stop the next batch. The current
+   batch can still finish. Reopen the mailing to check individual results.
+   The original sender can choose Review remaining recipients and confirm
+   the copies that are still waiting. Anyone already accepted is skipped.
+
+If JavaScript is unavailable, review and confirm each batch separately.
+A group with five or fewer copies left uses the single-batch form.
 
 Each copy has personal unsubscribe links. The first attempt fixes the
 group for that mailing. You can also send to one subscriber instead.

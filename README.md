@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and check delivery before a real send.
 
-**0.1.0-alpha.111** adds [delivery in batches](docs/M04-alpha.111-group-batches.md). Install over Alpha 110 and reopen any confirmation page. Choose up to 20 confirmed subscribers in one mailing and confirm up to 5 at a time. Each person gets a separate newsletter with personal unsubscribe links.
+**0.1.0-alpha.112** adds [one confirmation for group delivery](docs/M04-alpha.112-group-progress.md). Install over Alpha 111 and reopen any group confirmation page. Review up to 20 subscribers once, follow progress and pause before the next batch. Each person gets a separate email with personal unsubscribe links.
 
 For a practice run with two to five people, use [Check a small group](docs/M04-alpha.109-small-group-checks.md) under **Advanced checks**. This sends no email.
 
@@ -83,10 +83,11 @@ On the last screen, choose **Back without sending** to cancel. To send the actua
 
 1. After saving a selection with at least two confirmed subscribers, open **Review and send → Send to a small group**.
 2. Enter 2 to 20 different addresses from that selection in the order you want to send, one per line. Approve the version if prompted. Choose **Review group delivery**. YT News checks the whole selection without sending email.
-3. Check the subject, sender and reply address. Up to 5 people are marked **Selected for this send**. Choose **Back without sending** to cancel. To send real copies, tick the confirmation box and choose the button showing the number in this batch.
-4. Review the results. If any copies are waiting, the same administrator can choose **Review remaining recipients** and confirm the next batch. If the site limit is reached, wait until the time shown and refresh. Each batch needs a new confirmation.
+3. Check the subject, sender, reply address and each selected address. Choose **Back without sending** to cancel. To send real copies, tick the confirmation box and choose the button showing the number of subscribers.
+4. With more than five recipients left, keep the page open. The accepted count updates after each batch of up to five. A short wait for a site limit can finish automatically. Without JavaScript, confirm each batch separately.
+5. **Pause delivery** prevents the next batch from starting. Closing the tab has the same effect. The current batch can finish. Open the mailing to check the results. The original administrator can choose **Review remaining recipients** to confirm the unsent copies.
 
-The first attempt fixes the group for this mailing. You cannot add another subscriber or start a second group. See [delivery safeguards and recovery](docs/M04-alpha.111-group-batches.md#when-delivery-pauses).
+The first attempt fixes the group for this mailing. You cannot add another subscriber or start a second group. See [delivery safeguards and recovery](docs/M04-alpha.112-group-progress.md#when-delivery-pauses).
 
 ## Check a newsletter delivery
 
@@ -304,6 +305,7 @@ For a newly approved rehearsal, **Optional failure drill** lets an operator rehe
 - [Small group checks](docs/M04-alpha.109-small-group-checks.md)
 - [Delivery to a small group](docs/M04-alpha.110-group-delivery.md)
 - [Delivery in batches](docs/M04-alpha.111-group-batches.md)
+- [One confirmation for group delivery](docs/M04-alpha.112-group-progress.md)
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 

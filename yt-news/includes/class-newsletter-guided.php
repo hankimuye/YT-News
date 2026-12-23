@@ -66,7 +66,7 @@ final class NewsletterGuided
         if ($view['saved']['counts']['unique']<2) { return; }
         echo '<details class="ytn-guided ytn-group-send" id="yt-news-group-delivery"><summary>'
             .esc_html__('Send to a small group','yt-news').'</summary>'
-            .'<p id="ytn-delivery-note">'.esc_html__('Enter 2 to 20 confirmed addresses in the order you want to send. You’ll review up to 5 at a time. Once you start sending, the group is fixed.','yt-news').'</p>';
+            .'<p id="ytn-delivery-note">'.esc_html__('Enter 2 to 20 confirmed addresses in the order you want to send. Check the whole group before you confirm. The first send fixes the group.','yt-news').'</p>';
         $fields['request_id']=wp_generate_uuid4();
         self::open(self::GROUP,$fields,$cursor);
         echo '<label for="ytn-delivery-emails">'.esc_html__('Subscriber email addresses, one per line','yt-news').'</label>'

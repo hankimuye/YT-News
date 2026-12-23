@@ -1,0 +1,266 @@
+<?php
+declare(strict_types=1);
+namespace YTNews;
+
+/**
+ * Offline only. Run from the repository root with PHP 8.3+.
+ * echo '{"size":12}' | php tests/editor/group-run-fixture.php
+ *
+ * One JSON request per process. Supply fields (POST dictionary), pass the previous
+ * state unchanged, and optionally set size, time (Unix seconds), method or locale (nl).
+ * With no fields, render a new review or review the saved remainder. Readers are
+ * reader1@example.org through readerN@example.org. Two more readers are outside the group.
+ *
+ * case can be consent, withdraw (during reader two's handoff), lost, fault, write
+ * (pending result), actor, session, permissions, restore, expired, revision, slow,
+ * limit (three slots left), throttle (five left) or full (no slots left).
+ * The reply includes the HTTP body, status and headers, opaque state and calls.
+ * The actual plugin verifies the signed row, consent checkpoints, route permission,
+ * per-site budget and submitted forms. SQL, WordPress and mail are local doubles.
+ */
+if (PHP_SAPI !== 'cli' || defined('ABSPATH')) { exit(1); }
+define('ABSPATH',__DIR__.'/');
+define('DB_NAME','fixture');
+define('ARRAY_A','ARRAY_A');
+const CAMPAIGN='10000000-0000-4000-8000-000000000001';
+const BUDGET='yt_news_delivery_budget_v1';
+const PLUGIN=__DIR__.'/../../yt-news/';
+foreach (['campaign-admin','campaigns','campaign-audience-plan','delivery-budget','newsletter-profile',
+    'newsletter-preview','newsletter-single','newsletter-single-record','newsletter-single-admin',
+    'newsletter-group-delivery'] as $file) {
+    require PLUGIN.'includes/class-'.$file.'.php';
+}
+
+$input=json_decode(stream_get_contents(STDIN),true,32,JSON_THROW_ON_ERROR);
+$case=$input['case']??'';
+$size=$input['size']??12;
+if (!is_int($size) || $size<1 || $size>30) { throw new \InvalidArgumentException('Fixture size'); }
+$receipt=['campaign'=>CAMPAIGN,'request_id'=>'10000000-0000-4000-8000-000000000002',
+    'digest'=>hash('sha256','mailing'),'count'=>$size+2];
+$profile=NewsletterProfile::defaults('December news');
+$profile['reply']='reply@example.org';
+$headers=$calls=$actions=$readers=$catalog=[];
+$status=200;
+$action='';
+for ($i=1;$i<=$size+2;$i++) { $readers[]="reader$i@example.org"; }
+$chosen=array_slice($readers,0,$size);
+$readers=array_reverse($readers); // Subscriber order differs from the confirmed order.
+
+if (($input['locale']??'')==='nl') {
+    $mo=file_get_contents(PLUGIN.'languages/yt-news-nl_NL.mo');
+    [$count,$ids,$values]=array_values(unpack('V3',$mo,8));
+    $entry=static function(int $offset) use($mo): string {
+        [$length,$position]=array_values(unpack('V2',$mo,$offset));
+        return substr($mo,$position,$length);
+    };
+    for ($i=1;$i<$count;$i++) { $catalog[$entry($ids+8*$i)]=$entry($values+8*$i); }
+    unset($mo,$entry);
+}
+
+function time(): int { return ($GLOBALS['input']['time']??1800000000)+($GLOBALS['case']==='expired'?601:0); }
+function hrtime(bool $number): float { return $GLOBALS['case']==='slow' && $GLOBALS['calls'] ? 6e9 : 0.0; }
+function is_admin(): bool { return true; }
+function is_ssl(): bool { return true; }
+function is_multisite(): bool { return false; }
+function wp_doing_cron(): bool { return false; }
+function wp_doing_ajax(): bool { return false; }
+function wp_get_current_user(): object { return (object)['roles'=>['administrator']]; }
+function get_current_user_id(): int { return $GLOBALS['case']==='actor'?2:1; }
+function get_current_blog_id(): int { return 1; }
+function wp_get_session_token(): string { return $GLOBALS['case']==='session'?'changed':'fixture'; }
+function wp_salt(string $type): string { return 'local-fixture-'.$type; }
+function wp_generate_uuid4(): string { return '12345678-1234-4567-8901-'.bin2hex(random_bytes(6)); }
+function wp_create_nonce(string $scope): string {
+    return substr(hash('sha256',serialize([$scope,get_current_user_id(),wp_get_session_token()])),0,10);
+}
+function wp_nonce_field(string $scope,string $name,bool $referer): void {
+    echo '<input type="hidden" name="'.$name.'" value="'.wp_create_nonce($scope).'">';
+}
+function wp_verify_nonce(string $nonce,string $scope): bool { return hash_equals(wp_create_nonce($scope),$nonce); }
+function add_action(string $name,callable $handler): void { $GLOBALS['actions'][$name]=$handler; }
+function doing_action(string $name): bool { return $name===$GLOBALS['action']; }
+function home_url(string $path): string { return 'https://example.invalid'.$path; }
+function site_url(string $path): string { return home_url($path); }
+function admin_url(string $file): string { return home_url('/wp-admin/'.$file); }
+function add_query_arg(array $args,string $url): string { return $url.'?'.http_build_query($args); }
+function wp_unslash(string $s): string { return $s; }
+function get_language_attributes(): string { return $GLOBALS['catalog']?'lang="nl-NL"':'lang="en-US"'; }
+function __(string $s): string { return $GLOBALS['catalog'][$s]??$s; }
+function esc_html(string $s): string { return htmlspecialchars($s,ENT_QUOTES,'UTF-8'); }
+function esc_attr(string $s): string { return esc_html($s); }
+function esc_url(string $s): string { return esc_html($s); }
+function esc_html__(string $s): string { return esc_html(__($s)); }
+function esc_attr__(string $s): string { return esc_html(__($s)); }
+function nocache_headers(): void {}
+function header(string $line): void {
+    [$name,$value]=explode(':',$line,2);
+    $GLOBALS['headers'][strtolower($name)]=trim($value);
+}
+function wp_die(string $message,string $title='',array $args=[]): never {
+    $GLOBALS['status']=$args['response']??500;
+    echo $message;
+    exit;
+}
+function wp_safe_redirect(string $target,int $code): bool {
+    $GLOBALS['status']=$code;
+    header('Location: '.$target);
+    return true;
+}
+function wp_send_json(array $payload,?int $code=null): never {
+    $GLOBALS['status']=$code??200;
+    header('Content-Type: application/json; charset=UTF-8');
+    echo json_encode($payload,JSON_THROW_ON_ERROR);
+    exit;
+}
+
+/** Support the plugin's two option rows and transaction rollback. Never execute SQL. */
+final class MemoryDatabase
+{
+    public string $prefix='test_', $options='test_options', $last_error='';
+    public array $rows=[];
+    private ?array $snapshot=null;
+
+    public function suppress_errors(bool $on): bool { return false; }
+    public function prepare(string $sql,...$args): array { return [$sql,...$args]; }
+    public function get_var(array $query): int { return str_contains($query[0],'information_schema.TABLES')?1:0; }
+    public function get_row(array $query,string $format): ?array
+    {
+        $name=$query[2];
+        if (!isset($this->rows[$name])) { return null; }
+        $value=$this->rows[$name];
+        $column=$name===BUDGET?'raw':'record';
+        return ['option_name'=>$name,'autoload'=>'no',$column=>strlen($value)<=($name===BUDGET?16384:768)?$value:null];
+    }
+    public function query(array|string $query): int
+    {
+        if (is_string($query)) {
+            if ($query==='START TRANSACTION') { $this->snapshot=$this->rows; }
+            elseif ($query==='ROLLBACK') { $this->rows=$this->snapshot; $this->snapshot=null; }
+            elseif ($query==='COMMIT') { $this->snapshot=null; }
+            elseif (!str_starts_with($query,'SET TRANSACTION')) { throw new \LogicException($query); }
+            return 1;
+        }
+        if (str_starts_with($query[0],'INSERT')) {
+            [,, $name,$value]=$query;
+            if (isset($this->rows[$name])) { return 0; }
+        } elseif (str_starts_with($query[0],'UPDATE')) {
+            [,, $value,$name]=$query;
+            if (!isset($this->rows[$name]) || (isset($query[4]) && $this->rows[$name]!==$query[4])) { return 0; }
+            if ($GLOBALS['case']==='write' && $name!==BUDGET && $GLOBALS['calls']) { return 0; }
+        } else { throw new \LogicException($query[0]); }
+        $this->rows[$name]=$value;
+        return 1;
+    }
+}
+
+final class Foundation { public static function retired(): bool { return false; } }
+final class Access {
+    public const SETUP=1,TEST=2,OPERATE=3,PREPARE=4,CONTROL=5,AUDIENCE=6,CONSENT=7;
+    public static function can(int $permission): bool { return $GLOBALS['case']!=='permissions'; }
+}
+final class RestoreGuard {
+    public static function open($db): bool { return $GLOBALS['case']!=='restore'; }
+    public static function openForQueue($db,$keys,$session): bool { return self::open($db); }
+    public static function status($db): array { return ['state'=>self::open($db)?'open':'held','revision'=>'v1']; }
+}
+final class SuppressionKeys {
+    private bool $locked=false;
+    public function acquire(): bool { return $this->locked=true; }
+    public function ownsLock(string $session): bool { return $this->locked && $session==='site'; }
+    public function release(): void { $this->locked=false; }
+    public function lockCondition(string $session): string { return $this->ownsLock($session)?'1':'0'; }
+    public static function sessionLockCondition(string $session): string { return $session==='site'?'1':'0'; }
+}
+final class Retirement { public static function safe_table($db,$table): bool { return $table===$db->options; } }
+final class RehearsalWorker {
+    public static function forNewsletter($db,$work): bool { return $work('site'); }
+    public static function owns($db,$session): bool { return $session==='site'; }
+}
+final class NewsletterReadiness { public static function inspect(): array { return ['passed'=>true]; } }
+final class NewsletterWorker {
+    public static function view(): array { return ['state'=>'idle','generation'=>1]; }
+}
+final class Withdrawal {
+    public function newsletterLinks(): self { return $this; }
+    public function binding(): string { return 'issuer'; }
+}
+final class NewsletterApprovals {
+    public static function allowed(): bool { return true; }
+    public static function canOperate(): bool { return true; }
+    public static function simulationStates(): array { return []; }
+    public function history(string $id): ?array { return $id===CAMPAIGN?$GLOBALS['receipt']:null; }
+    public function queue(): self { return $this; }
+    public function status(): array {
+        $count=count($GLOBALS['readers']);
+        return ['simulated'=>$count,'attempted'=>$count,'revision'=>$GLOBALS['case']==='revision'?2:1];
+    }
+    public function allowance(): ?array { return DeliveryBudget::status($GLOBALS['wpdb']); }
+    public function singleView(): ?array {
+        if ($GLOBALS['case']==='consent') { return null; }
+        $people=[];
+        foreach ($GLOBALS['readers'] as $i=>$email) {
+            $people[sprintf('subscriber-%03d',$i)]=[$email,[1=>'News']];
+        }
+        return ['recipients'=>new \ArrayIterator($people),'digest'=>$GLOBALS['receipt']['digest'],
+            'parent'=>['artifact'=>(object)['profile'=>$GLOBALS['profile']]],'settings_revision'=>'settings',
+            'route'=>['label'=>'Recorder','from'=>'editor@example.org','sender'=>'Editor']];
+    }
+    public function lockedSingle($receipt,$view,$revision,$position): ?NewsletterMessage {
+        if ($GLOBALS['case']==='withdraw' && count($GLOBALS['calls'])===1 && $GLOBALS['handoff']) { return null; }
+        $route=$view['route'];
+        return new NewsletterMessage($GLOBALS['readers'][$position-1],$GLOBALS['profile']['subject'],
+            $route['sender'],$route['from'],$GLOBALS['profile']['reply']);
+    }
+}
+final readonly class NewsletterMessage {
+    public function __construct(public string $to,public string $subject,public string $sender,
+        public string $from,public string $reply) {}
+}
+final class WordPressTrial {
+    public const ACTION='yt_news_wordpress_trial';
+    public static function sendNewsletter(NewsletterMessage $copy,array $route,string $request): string {
+        $permit=NewsletterSingle::authorization($copy,$route,$request);
+        $GLOBALS['handoff']=true;
+        try {
+            if (!$permit || !$permit()) { return 'stopped'; }
+            $GLOBALS['calls'][]=$copy->to;
+            return match($GLOBALS['case']) {
+                'fault'=>'rejected',
+                'lost'=>throw new \RuntimeException('Recorder response lost'),
+                default=>'accepted',
+            };
+        } finally { $GLOBALS['handoff']=false; }
+    }
+}
+
+$wpdb=new MemoryDatabase();
+$handoff=false;
+$state=$input['state']??[];
+$key=NewsletterSingleRecord::PREFIX.CAMPAIGN;
+if (isset($state['record'])) { $wpdb->rows[$key]=$state['record']; }
+$times=$state['times']??[];
+$seed=['limit'=>17,'throttle'=>15,'full'=>20][$case]??0;
+while (count(array_filter($times,fn($t)=>$t>time()-60))<$seed) { $times[]=time()-1; }
+if ($times) {
+    sort($times);
+    $json=json_encode($times,JSON_THROW_ON_ERROR);
+    $wpdb->rows[BUDGET]=hash('sha256',$json).'.'.$json;
+}
+$delivery=new NewsletterGroupDelivery(new NewsletterApprovals());
+$delivery->register();
+$_POST=$input['fields']??[];
+$_SERVER['REQUEST_METHOD']=$input['method']??'POST';
+ob_start();
+register_shutdown_function(static function() use($wpdb,$key) {
+    global $calls,$headers,$status;
+    $body=ob_get_clean();
+    $record=$wpdb->rows[$key]??null;
+    $results=$record?(json_decode(substr($record,65),true)['results']??[]):[];
+    $times=isset($wpdb->rows[BUDGET])?json_decode(substr($wpdb->rows[BUDGET],65),true):[];
+    $state=compact('record','results','times');
+    echo json_encode(compact('body','status','headers','state','calls'),JSON_THROW_ON_ERROR);
+});
+if (!$_POST) { $delivery->confirm($receipt,isset($state['record'])?null:$chosen,[]); }
+$action='admin_post_'.($_POST['action']??'');
+if (!isset($actions[$action])) { wp_die('No handler','',['response'=>403]); }
+$actions[$action]();
