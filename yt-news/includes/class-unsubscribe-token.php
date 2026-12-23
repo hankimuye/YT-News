@@ -59,7 +59,13 @@ final class UnsubscribeToken {
             $nonce=random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
             $derived=hash_hmac('sha256',self::NEWSLETTER,$key,true);
             // Fixed header, UUID, one action byte, then big-endian IDs. Fits the 256-character field.
-            $payload=self::NEWSLETTER.$id.($scope==='list'?'L':'A').pack('J*',...$lists);
+            $payload=self::NEWSLETTER.$id.($scope==='list'?'L':'A');
+            if (PHP_INT_SIZE===8) {
+                $payload.=pack('J*',...$lists);
+            } else {
+                // Keep the same eight-byte big-endian format when PHP cannot pack J.
+                foreach ($lists as $list) { $payload.=pack('NN',0,$list); }
+            }
             return self::encode($nonce.sodium_crypto_secretbox($payload,$nonce,$derived));
         } catch (\Throwable) { return false; }
     }
@@ -82,7 +88,17 @@ final class UnsubscribeToken {
             $bytes=substr($payload,$offset+37);
             if (!Subscribers::valid_id($id) || !in_array($action,['L','A'],true)
                 || $bytes==='' || strlen($bytes)%8!==0) { return false; }
-            $lists=array_values(unpack('J*',$bytes));
+            if (PHP_INT_SIZE===8) {
+                $lists=array_values(unpack('J*',$bytes));
+            } else {
+                $lists=[];
+                for ($i=0;$i<strlen($bytes);$i+=8) {
+                    $pair=unpack('Nhigh/Nlow',$bytes,$i);
+                    // Never truncate a list ID issued on a larger host.
+                    if ($pair['high']!==0 || $pair['low']<1) { return false; }
+                    $lists[]=$pair['low'];
+                }
+            }
             if (self::newsletterLists($lists)!==$lists) { return false; }
             return ['id'=>$id,'lists'=>$lists,'scope'=>$action==='L'?'list':'all'];
         } catch (\Throwable) { return false; }

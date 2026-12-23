@@ -37,7 +37,7 @@ def checks(site, candidate):
 
     before = snapshot(site)
     replace_existing(site, candidate)
-    check(site.request('admin', after=VERSION).body == '0.1.0-alpha.117', 'Upgrade in place')
+    check(site.request('admin', after=VERSION).body == '0.1.0-alpha.118', 'Upgrade in place')
     result = cards(page(site).body)
     check(set(result) == {bulk, ids['second'], ids['first'], ids['withdraw']},
           'Keep all four queued rehearsals and omit approvals awaiting queue setup')

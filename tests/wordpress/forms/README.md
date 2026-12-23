@@ -1,0 +1,23 @@
+# YT News alpha.118 and YT Forms 1.1.0-rc.1 on WordPress
+
+Use only on a private, disposable runner with no access to live websites or outbound delivery. Use a fresh loopback MySQL 8.0+ or MariaDB 10.11+ database named `yt_news`. Give the test DB user access only to that database. The runner installs an isolated single site using WordPress core directly, without a web server or WP-CLI.
+
+Use an unconfigured WordPress/WordPress 7.0 checkout pinned to `b16cd68ea199838d8f9daf0ff7e3f35042ba0ad0`. The script checks that commit for Git checkouts. For clean exported sources, verify the commit outside the runner. Use Python 3 and PHP CLI 8.3+ with mysqli, intl, mbstring, OpenSSL and Sodium. Use only the verified plugin archives. Put the disposable password in the private runtime directory in a file named `test-password`. The test uses localhost TCP only. Use an empty scratch directory, separate from core, and set absolute paths.
+
+```sh
+export YT_NEWS_DISPOSABLE=yes
+export YT_NEWS_WP_CORE=/absolute/wordpress
+export YT_NEWS_TEST_RUNTIME=/absolute/runtime
+export YT_NEWS_WP_SCRATCH=/absolute/scratch
+export YT_NEWS_PHP=/absolute/php
+export YT_NEWS_DB_PORT=3306
+export YT_NEWS_DB_USER=rc_fixture
+python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.118.zip /absolute/YT_Forms_1.1.0-rc.1.zip
+python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.118.zip /absolute/YT_Forms_1.1.0-rc.1.zip /absolute/YT_News_0.1.0-alpha.117.zip
+```
+
+Each run uses a separate random table prefix and private content directory. Discard the whole database service afterwards. The runner deletes its temporary plugin, theme, site and token files in a finally block. Never upload or publish the DB or diagnostics. For isolated debugging only, `RC_PRIVATE_DEBUG=yes` retains private failure output in a random subdirectory of the scratch directory.
+
+The default run uses a dummy theme header and version-service names solely to satisfy the two compatibility checks. To exercise an authorized local installation instead, supply `YT_NEWS_THEME` pointing at the extracted 5.0.59 theme directory. The runner copies it into the private directory. Avoid distributing proprietary files. The checks use published layout JSON, a WordPress singular query, internal review and approval functions, a real stored binding, and the anonymous AJAX hook. They do not exercise interactive page building, browser behavior, login, network HTTPS, SMTP or dispatch. The optional upgrade swaps only the News plugin files between bootstraps after seeding the list, notice and suppression on alpha.117.
+
+One request waits after acquiring the plugin's own MySQL site lock. Another PHP process must observe that same lock owner on a different SQL connection, attempt the same signup, report it unavailable, and observe no partial rows while the original still holds the lock. Only then can the original proceed. Sequential runs fail this check. Further checks verify the one pending membership and linked queued records, replay, suppression, revocation and reactivation. Mail is disabled in PHP, WordPress mail attempts fail, and the WordPress HTTP API is blocked. Core's install notice is suppressed.

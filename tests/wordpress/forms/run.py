@@ -1,0 +1,95 @@
+"""No-network paired qualification. Only use with an isolated disposable core and DB."""
+from concurrent.futures import ThreadPoolExecutor
+import os
+import secrets
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from zipfile import ZipFile
+
+CORE_PIN = 'b16cd68ea199838d8f9daf0ff7e3f35042ba0ad0'
+HERE = Path(__file__).resolve().parent
+env = os.environ.copy()
+def need(value, msg):
+    if not value:
+        raise SystemExit(msg)
+
+need(env.get('YT_NEWS_DISPOSABLE') == 'yes', 'Disposable run only')
+need(len(sys.argv) in (3, 4), 'Usage: run.py news118.zip forms-rc1.zip [news117.zip]')
+core = Path(env['YT_NEWS_WP_CORE']).resolve(strict=True)
+scratch = Path(env['YT_NEWS_WP_SCRATCH']).resolve(strict=True)
+runtime = Path(env['YT_NEWS_TEST_RUNTIME']).resolve(strict=True)
+php = Path(env['YT_NEWS_PHP']).resolve(strict=True)
+theme = env.get('YT_NEWS_THEME')
+news, forms, *prior = [Path(p).resolve(strict=True) for p in sys.argv[1:]]
+need((core/'wp-settings.php').is_file() and not (core/'wp-config.php').exists() and
+     not (core.parent/'wp-config.php').exists(), 'Use an unconfigured copy of WordPress')
+if (core/'.git').exists():
+    pin = subprocess.check_output(['git','-C',str(core),'rev-parse','HEAD'],text=True).strip()
+    need(pin == CORE_PIN, 'Expected WordPress/WordPress 7.0 at '+CORE_PIN)
+need((runtime/'test-password').is_file() and (runtime/'test-password').stat().st_size>0,
+     'Missing temporary DB password file')
+env.update(YT_NEWS_WP_CORE=str(core), YT_NEWS_TEST_RUNTIME=str(runtime),
+           RC_THEME_MODE='installed' if theme else 'stub',
+           RC_UPGRADE='yes' if prior else 'no')
+work = scratch / ('rcwp_' + secrets.token_hex(6))
+work.mkdir(mode=0o700)
+env['YT_NEWS_WP_WORK'] = str(work)
+plugins = work/'wp-content/plugins'
+themes = work/'wp-content/themes'
+mu = work/'wp-content/mu-plugins'
+def install(path, slug):
+    with ZipFile(path) as z:
+        names = z.namelist()
+        need(f'{slug}/{slug}.php' in names and len(set(names)) == len(names)
+             and all(n.startswith(slug+'/') and '..' not in n.split('/') and '\\' not in n for n in names)
+             and z.testzip() is None, 'Unexpected plugin archive')
+        z.extractall(plugins)
+
+def run(phase):
+    result = subprocess.run([str(php), '-d', 'disable_functions=mail', '-d', 'sendmail_path=/bin/false',
+        '-d', 'allow_url_fopen=0', '-d', 'memory_limit=512M', '-d', 'display_errors=stderr',
+        '-d', 'log_errors=0', str(HERE/'fixture.php'), phase],
+        cwd=work, env=env, capture_output=True, timeout=90)
+    lines = result.stdout.decode(errors='replace').splitlines()
+    if result.returncode or result.stderr or not lines or lines[-1] != 'PASS complete '+phase or any(
+        not line.startswith('PASS ') for line in lines):
+        if env.get('RC_PRIVATE_DEBUG')=='yes':
+            debug = Path(tempfile.mkdtemp(dir=scratch,prefix='rc-debug-')) / (phase+'.log')
+            debug.write_bytes(result.stdout+b'\n'+result.stderr)
+            print('Private diagnostic file',debug,file=sys.stderr)
+        print(*[line for line in lines if line.startswith('PASS ')],sep='\n')
+        raise SystemExit('FAIL '+phase)
+    print(*lines[:-1], sep='\n',flush=True)
+    return len(lines)-1
+
+try:
+    for directory in [plugins, mu, themes]:
+        directory.mkdir(parents=True)
+    (work/'seed').write_bytes(secrets.token_bytes(48))
+    shutil.copyfile(HERE/'guard.php',mu/'guard.php')
+    if theme:
+        src = Path(theme).resolve(strict=True)
+        need((src/'functions.php').is_file() and (src/'style.css').is_file(), 'Expected a theme directory')
+        shutil.copytree(src, themes/'yootheme')
+    else:
+        mock = themes/'rc-stub'
+        mock.mkdir()
+        (mock/'style.css').write_text('/*\nTheme Name: YOOtheme\nVersion: 5.0.59\nDescription: CLI test stub only\n*/\n')
+        (mock/'index.php').write_text('<?php exit;')
+    install(prior[0] if prior else news, 'yt-news')
+    install(forms, 'yt-forms')
+    total = sum(run(p) for p in ['install','activate','setup'])
+    if prior:
+        (plugins/'yt-news').rename(work/'previous-news')
+        install(news, 'yt-news')
+    total += sum(run(p) for p in ['bind','render','unchecked'])
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        total += sum(pool.map(run, ('checked','collision')))
+    total += sum(run(p) for p in ['replay','suppressed','review',
+                                 'revoked','deactivate','reactivate','finish'])
+    print(f'PAIRED: {total} checks passed, 0 failed. Theme={env["RC_THEME_MODE"]}. Upgrade={env["RC_UPGRADE"]}.')
+finally:
+    shutil.rmtree(work)

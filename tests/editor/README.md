@@ -25,8 +25,8 @@ Use trusted plugin archives. Python assertions must be enabled. The isolated PHP
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
-ZIP=/absolute/path/to/YT_News_0.1.0-alpha.117.zip
-PRIOR116=/absolute/path/to/YT_News_0.1.0-alpha.116.zip
+ZIP=/absolute/path/to/YT_News_0.1.0-alpha.118.zip
+PRIOR117=/absolute/path/to/YT_News_0.1.0-alpha.117.zip
 PRIOR111=/absolute/path/to/YT_News_0.1.0-alpha.111.zip
 PRIOR110=/absolute/path/to/YT_News_0.1.0-alpha.110.zip
 PRIOR109=/absolute/path/to/YT_News_0.1.0-alpha.109.zip
@@ -125,7 +125,7 @@ python3 tests/editor/single-campaign.py "$ZIP" "$SINGLE_PRIOR"
 
 Expect 139 content, 195 layout, 54 media, 203 profile, 25 HTML, 7 text, 95 cross-format, 50 storage and 93 email checks on .59, and 34 explicit theme-upgrade checks. Older .58 layouts are simulated as historical data through the previous plugin release; no .58 installation is used. .59 is the active editor qualification baseline. The email run saves on alpha.44, upgrades, proves preview and exact download parity, saves a profile, exercises permissions, stale revision, changed image bytes and missing image refusal. Each editor run includes an alpha.43 draft with an empty headline. The runner replaces only the plugin files, reopens the existing record and corrects its empty field. It exercises the new example, all supported column arrangements, a real local attachment, validation, the removal of the attachment file in the disposable site and isolation of the existing page. Omit the prior archive to test a clean install instead.
 
-Run the separate [upgrade test](../wordpress/README.md) with alpha.117 first and alpha.116 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
+Run the separate [upgrade test](../wordpress/README.md) with alpha.118 first and alpha.117 second to check existing audience records. A unique prefix separates each installation. The runner removes its temporary WordPress files. Discard the whole test database and its password after all runs.
 
 ## Review saved selection
 
@@ -170,7 +170,7 @@ node tests/editor/group-run-ui.cjs
 
 The [1,000-recipient test](../../docs/M04-alpha.115-thousand-recipients.md) starts with a new selection. It advances the simulated clock across the shared hourly limit and checks every handoff, in sequence, including a separate withdrawal during the final batch. The expiry test keeps the same group active until the two-hour limit. The controller test drives the actual JavaScript through 200 PHP-backed responses from a prepared group. The message test uses the plugin’s HTML and plain-text serializers. With Sodium available it uses the plugin’s token implementation. Otherwise it uses a lookup table local to the test process and reports this explicitly.
 
-To check an upgrade, pass the extracted Alpha 116 plugin directory as the only argument to `group_run.py`. Use a trusted local installer. The script verifies the previous version, runs its fixture from a temporary copy and checks the candidate against the resulting records.
+To check an upgrade, pass the extracted Alpha 117 plugin directory as the only argument to `group_run.py`. Use a trusted local installer. The script verifies the previous version, runs its fixture from a temporary copy and checks the candidate against the resulting records.
 
 ## Delivery in batches
 
@@ -179,10 +179,10 @@ Keep outbound access disabled. Run these on the same disposable installation wit
 ```sh
 python3 tests/editor/newsletter-group-batches.py "$ZIP"
 python3 tests/editor/newsletter-group-batches-browser.py "$ZIP"
-python3 tests/editor/newsletter-group-batches-safety.py "$ZIP" "$PRIOR116"
+python3 tests/editor/newsletter-group-batches-safety.py "$ZIP" "$PRIOR117"
 ```
 
-The main test checks the manual fallback for 20 chosen from 22 and all 22 via the saved selection, including a final batch of two. It checks ordering, message privacy, limits and repeat submissions. The Dutch mobile test confirms a group of six in Advanced, pauses before the last copy, checks Reports and resumes. The safety test upgrades a paused Alpha 116 group. It also checks a rate limit inside a batch, loss of a mail service response and a withdrawal after review.
+The main test checks the manual fallback for 20 chosen from 22 and all 22 via the saved selection, including a final batch of two. It checks ordering, message privacy, limits and repeat submissions. The Dutch mobile test confirms a group of six in Advanced, pauses before the last copy, checks Reports and resumes. The safety test upgrades a paused Alpha 117 group. It also checks a rate limit inside a batch, loss of a mail service response and a withdrawal after review.
 
 ## Delivery to a small group
 
@@ -193,7 +193,7 @@ python3 tests/editor/newsletter-group-delivery.py "$ZIP"
 python3 tests/editor/newsletter-group-delivery-faults.py "$ZIP"
 python3 tests/editor/newsletter-group-delivery-routes.py "$ZIP" "$WPMS"
 python3 tests/editor/newsletter-group-delivery-browser.py "$ZIP"
-python3 tests/editor/newsletter-group-delivery-upgrade.py "$ZIP" "$PRIOR116"
+python3 tests/editor/newsletter-group-delivery-upgrade.py "$ZIP" "$PRIOR117"
 ```
 
 The main test checks three, four and five chosen readers in separate 22-person selections and a two-reader mailing. The fault tests exercise races, consent changes, transport failures and resuming after a site limit. The routes test checks WP Mail SMTP and dedicated SMTP. The upgrade test covers a prior simulation, a pause between readers, a restore hold, missing evidence and repeat submissions. For the separate simulation controls use the next section.
@@ -208,7 +208,7 @@ python3 tests/editor/newsletter-group-faults.py "$ZIP"
 python3 tests/editor/newsletter-group-browser.py "$ZIP"
 python3 tests/editor/newsletter-group-capacity.py "$ZIP"
 python3 tests/editor/newsletter-group-timing.py "$ZIP"
-python3 tests/editor/newsletter-optimization-upgrade.py "$ZIP" "$PRIOR116"
+python3 tests/editor/newsletter-optimization-upgrade.py "$ZIP" "$PRIOR117"
 ```
 
 ## Newsletter delivery history
@@ -216,12 +216,12 @@ python3 tests/editor/newsletter-optimization-upgrade.py "$ZIP" "$PRIOR116"
 Use the same disposable WordPress setup and local recorders as the one-subscriber tests below. These checks run without an external SMTP server or real addresses.
 
 ```sh
-python3 tests/editor/newsletter-delivery-reports.py "$ZIP" "$PRIOR116"
+python3 tests/editor/newsletter-delivery-reports.py "$ZIP" "$PRIOR117"
 python3 tests/editor/newsletter-delivery-history.py "$ZIP"
 python3 tests/editor/newsletter-delivery-reports-browser.py "$ZIP"
 ```
 
-The first test uses a result from Alpha 107 through 116, replaces the plugin, then checks read-only navigation, failed writes, access changes and an invalid result among valid entries. The second seeds a full page of signed synthetic records. Check ordering for tied times, one versus twenty records, missing approvals, private names, a failed query, and no writes. The browser test checks English Easy mode and Dutch Advanced mode. Set `YT_NEWS_REPORT_SHOTS` to a private directory to capture screens.
+The first test uses a result from Alpha 107 through 117, replaces the plugin, then checks read-only navigation, failed writes, access changes and an invalid result among valid entries. The second seeds a full page of signed synthetic records. Check ordering for tied times, one versus twenty records, missing approvals, private names, a failed query, and no writes. The browser test checks English Easy mode and Dutch Advanced mode. Set `YT_NEWS_REPORT_SHOTS` to a private directory to capture screens.
 
 ## Easy and Advanced modes
 
@@ -332,7 +332,7 @@ python3 tests/editor/newsletter-batch.py "$ZIP" --full-overlap
 
 The cost comparison uses a fresh database prefix for each version, identical synthetic permissions and the same 20-reader batch. It counts calls to WordPress's database layer only while the batch is running. The check requires a reduction of at least 70% in total queries and 90% in platform and schema queries on this fixture. It also checks the consent reads, commits and separate records for each reader. These are local regression thresholds. Actual hosting costs depend on the database and other plugins.
 
-The guard test changes stored inputs between readers. The lock test drops the site lock or changes the restore marker during a write. The upgrade test interrupts Alpha 100 through 116 and continues the queue under Alpha 117. The capacity runs print query totals and per-batch counts. Count the candidate run only once in the release evidence.
+The guard test changes stored inputs between readers. The lock test drops the site lock or changes the restore marker during a write. The upgrade test interrupts Alpha 100 through 117 and continues the queue under Alpha 118. The capacity runs print query totals and per-batch counts. Count the candidate run only once in the release evidence.
 
 ## Interrupted simulation recovery
 

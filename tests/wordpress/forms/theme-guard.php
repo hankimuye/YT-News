@@ -1,0 +1,23 @@
+<?php
+/** CLI-only fallback. These names satisfy the theme version check, never the builder. */
+namespace YOOtheme {
+    if (PHP_SAPI !== 'cli' || !defined('RC_ISOLATED') || !RC_ISOLATED) { exit(2); }
+    final class Event {}
+    final class Builder {}
+    final class Url {}
+    final class Config {
+        function get(string $key): string {
+            return match ($key) {
+                'theme.version'=>'5.0.59', 'theme.template'=>get_template(),
+                default=>throw new \RuntimeException('Unexpected theme service'),
+            };
+        }
+    }
+    function app(string $class): Config {
+        if ($class!==Config::class) throw new \RuntimeException('Unexpected theme service');
+        return new Config();
+    }
+}
+namespace YOOtheme\Builder { final class BuilderConfig {} }
+namespace YOOtheme\Theme\Wordpress\Listener { final class LoadCustomizerData {} }
+namespace YOOtheme\Html { final class Html {} }

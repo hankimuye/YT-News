@@ -234,7 +234,7 @@ def main():
         website, frozen, approvals = webstate(site), snapshots(site), decisions(site)
         replace_existing(site,sys.argv[1])
         current = report(site)
-        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.117' and current['enabled']
+        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.118' and current['enabled']
               and current['last']==old['last'] and totals(current)==(None,None,None)
               and journal(site)==prior and cron_hooks(site)==hooks,
               'Upgrade preserves the old settings, history and schedule without inventing legacy totals')

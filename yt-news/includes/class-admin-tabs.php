@@ -67,7 +67,7 @@ final class AdminTabs
             if (in_array($plugin_page, $allowed, true)) { $active = $group; }
         }
         if (!$active) { return; }
-        wp_enqueue_style('yt-news-tabs', plugins_url('assets/admin-tabs.css', dirname(__DIR__) . '/yt-news.php'), [], '0.1.0-alpha.117');
+        wp_enqueue_style('yt-news-tabs', plugins_url('assets/admin-tabs.css', dirname(__DIR__) . '/yt-news.php'), [], '0.1.0-alpha.118');
         if ($plugin_page === 'yt-news-help') { HelpAdmin::prepare($available); }
         add_action($hook, static function () use ($groups, $active, $plugin_page): void {
             self::render($groups, $active, $plugin_page);
@@ -105,7 +105,7 @@ final class AdminTabs
             'yt-news-local-consent' => __('Local Consent', 'yt-news'),
         ];
         echo '<div class="ytn-header"><div class="ytn-brand"><span class="dashicons dashicons-email-alt" aria-hidden="true"></span>'
-            . esc_html__('YT News', 'yt-news') . '<small>' . esc_html__('Alpha 117', 'yt-news') . '</small>';
+            . esc_html__('YT News', 'yt-news') . '<small>' . esc_html__('Alpha 118', 'yt-news') . '</small>';
         if (InterfaceMode::allowed()) {
             echo '<a class="ytn-mode-link" href="' . esc_url(InterfaceMode::url()) . '"><span class="dashicons dashicons-admin-settings" aria-hidden="true"></span>'
                 . (InterfaceMode::advanced() ? esc_html__('Advanced mode', 'yt-news') : esc_html__('Easy mode', 'yt-news')) . '</a>';

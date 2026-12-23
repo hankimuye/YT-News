@@ -47,3 +47,27 @@ foreach ([[],[1,1],[-1],[0],['7'],[1=>7],range(1,11)] as $invalid) {
 check_newsletter_link(UnsubscribeToken::sealNewsletter($id,[7],'invalid',$key)===false
     && UnsubscribeToken::sealNewsletter('invalid',[7],'all',$key)===false,
     'Only valid subscribers, supported choices and one to ten unique list IDs are accepted');
+
+// Use a fixed-width byte representation independent of the local PHP integer size.
+// These synthetic inputs use the same versioned format issued by earlier 64-bit installations.
+$protocol='yt-news:newsletter-unsubscribe:v1';
+$subkey=hash_hmac('sha256',$protocol,$key,true);
+$referenceLink=static function(string $hex) use ($protocol,$subkey,$id): string {
+    $nonce=random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
+    $plain=$protocol.$id.'L'.hex2bin($hex);
+    return rtrim(strtr(base64_encode($nonce.sodium_crypto_secretbox($plain,$nonce,$subkey)),'+/','-_'),'=');
+};
+$expected='00000000000000010000000000000007000000007fffffff';
+$old=$referenceLink($expected);
+check_newsletter_link(UnsubscribeToken::openNewsletter($old,$key)===
+    ['id'=>$id,'lists'=>[1,7,2147483647],'scope'=>'list'],'Read the same list IDs on both integer widths');
+$fresh=UnsubscribeToken::sealNewsletter($id,[2147483647,1,7],'list',$key);
+$bytes=base64_decode(strtr($fresh,'-_','+/'),true);
+$plain=sodium_crypto_secretbox_open(substr($bytes,SODIUM_CRYPTO_SECRETBOX_NONCEBYTES),
+    substr($bytes,0,SODIUM_CRYPTO_SECRETBOX_NONCEBYTES),$subkey);
+check_newsletter_link($plain===$protocol.$id.'L'.hex2bin($expected),'New links preserve all eight bytes per ID in numerical order');
+foreach (['0000000080000000','0000000100000007','7fffffffffffffff'] as $hex) {
+    $want=PHP_INT_SIZE===8?['id'=>$id,'lists'=>[(int)hexdec($hex)],'scope'=>'list']:false;
+    check_newsletter_link(UnsubscribeToken::openNewsletter($referenceLink($hex),$key)===$want,
+        'A larger ID must be read exactly or rejected without truncation ('.$hex.')');
+}
