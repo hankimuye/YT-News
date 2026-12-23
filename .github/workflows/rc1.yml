@@ -1,0 +1,105 @@
+name: RC1 isolated qualification
+'on':
+  push:
+    branches: [rc1-qualification]
+permissions: {}
+jobs:
+  qualification:
+    if: github.repository == 'hankimuye/YT-News' && github.ref == 'refs/heads/rc1-qualification'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Match all plugin files against the three reference archives
+        id: builds
+        run: |
+          set -euo pipefail
+          export GIT_TERMINAL_PROMPT=0
+          checkout_public() {
+            git init -q "$3"
+            git -C "$3" fetch -q --no-tags --depth=1 "https://github.com/$1.git" "$2"
+            git -C "$3" checkout -q --detach FETCH_HEAD
+            test "$(git -C "$3" rev-parse HEAD)" = "$2"
+          }
+          checkout_public hankimuye/YT-News "$GITHUB_SHA" .
+          checkout_public hankimuye/Forms4YT 42df8d56465693990b42a895761728a85aac017b "$RUNNER_TEMP/forms"
+          checkout_public hankimuye/YT-News ee3121d1d705ed61c887d98eef848896e5b2b93d "$RUNNER_TEMP/previous"
+          mkdir -m 700 "$RUNNER_TEMP/zips"
+          python3 tests/rc1/archives.py . "$RUNNER_TEMP/forms" "$RUNNER_TEMP/previous" "$RUNNER_TEMP/zips"
+      - name: Prepare native PHP 8.3 and block mail
+        id: php
+        run: |
+          set -euo pipefail
+          if ! php8.3 -r 'foreach(["openssl","sodium","mysqli","intl","mbstring","sqlite3","dom","fileinfo"] as $e) if(!extension_loaded($e)) exit(1);'; then
+            sudo apt-get -qq update
+            sudo apt-get install -y --no-install-recommends php8.3-cli php8.3-mysql php8.3-intl php8.3-mbstring php8.3-sqlite3 php8.3-xml
+          fi
+          mkdir "$RUNNER_TEMP/bin" "$RUNNER_TEMP/ini"
+          ln -s "$(command -v php8.3)" "$RUNNER_TEMP/bin/php"
+          printf 'disable_functions=mail\nsendmail_path=/bin/false\nzend.exception_ignore_args=1\n' > "$RUNNER_TEMP/ini/rc.ini"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          echo "PHP_INI_SCAN_DIR=:$RUNNER_TEMP/ini" >> "$GITHUB_ENV"
+          echo "YT_NEWS_PHP=$(command -v php8.3)" >> "$GITHUB_ENV"
+      - name: Native token, submission and upgrade tests
+        run: bash tests/rc1/native.sh
+      - name: Actual 1000-recipient fixtures with local recorders
+        if: "!cancelled() && steps.php.outcome == 'success'"
+        run: |
+          python3 -B tests/editor/dispatch_run.py --capacity
+          python3 -B tests/editor/dispatch_run.py --safety
+          python3 -B tests/editor/group_run.py "$RUNNER_TEMP/previous/yt-news"
+          python3 -B tests/editor/saved_selection.py
+      - name: Chrome form submissions and keyboard accessibility
+        if: "!cancelled() && steps.php.outcome == 'success'"
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/browser" --no-save --no-audit --no-fund --ignore-scripts playwright@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+          export CHROMIUM_PATH="$(command -v google-chrome)"
+          "$CHROMIUM_PATH" --version
+          cd "$RUNNER_TEMP/forms"
+          node tests/browser-submit-test.cjs
+          node tests/browser-subscription-test.cjs
+          python3 tests/accessibility-browser-test.py
+      - name: Create isolated WordPress 7.0 and MySQL 8 service
+        id: db
+        if: "!cancelled() && steps.php.outcome == 'success'"
+        run: |
+          set -euo pipefail
+          umask 077
+          root="$RUNNER_TEMP/wp"
+          mkdir -p "$root/core" "$root/private" "$root/sites"
+          pin=b16cd68ea199838d8f9daf0ff7e3f35042ba0ad0
+          git -C "$root/core" init -q
+          git -C "$root/core" fetch -q --no-tags --depth=1 https://github.com/WordPress/WordPress.git "$pin"
+          git -C "$root/core" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$root/core" rev-parse HEAD)" = "$pin"
+          echo "YT_NEWS_WP_CORE=$root/core" >> "$GITHUB_ENV"
+          echo "YT_NEWS_TEST_RUNTIME=$root/private" >> "$GITHUB_ENV"
+          echo "YT_NEWS_WP_SCRATCH=$root/sites" >> "$GITHUB_ENV"
+          echo 'YT_NEWS_DISPOSABLE=yes' >> "$GITHUB_ENV"
+          openssl rand -hex 24 > "$root/private/test-password"
+          export MYSQL_ROOT_PASSWORD="$(cat "$root/private/test-password")"
+          echo "::add-mask::$MYSQL_ROOT_PASSWORD"
+          docker run -d --name rc1-db --rm -p 127.0.0.1:35078:3306 -e MYSQL_ROOT_PASSWORD -e MYSQL_DATABASE=yt_news -e MYSQL_ROOT_HOST=% mysql:8.0
+          for n in {1..65}; do
+            if MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql --protocol=TCP -h127.0.0.1 -P35078 -uroot yt_news -e 'SELECT VERSION()' 2>/dev/null; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Fresh WordPress pair and overlapping form submissions
+        if: "!cancelled() && steps.db.outcome == 'success'"
+        run: python3 tests/wordpress/forms/run.py "$RUNNER_TEMP/zips/news.zip" "$RUNNER_TEMP/zips/forms.zip"
+      - name: Paired plugin upgrade with preserved suppression
+        if: "!cancelled() && steps.db.outcome == 'success'"
+        run: python3 tests/wordpress/forms/run.py "$RUNNER_TEMP/zips/news.zip" "$RUNNER_TEMP/zips/forms.zip" "$RUNNER_TEMP/zips/previous.zip"
+      - name: Core lifecycle, withdrawal and upgrade
+        if: "!cancelled() && steps.db.outcome == 'success'"
+        run: python3 tests/wordpress/run-wp.py "$RUNNER_TEMP/zips/news.zip" "$RUNNER_TEMP/zips/previous.zip"
+      - name: Discard disposable MySQL service
+        if: always()
+        run: |
+          if docker container inspect rc1-db >/dev/null 2>&1; then docker rm -f rc1-db; fi
+          rm -f "$RUNNER_TEMP/wp/private/test-password"
