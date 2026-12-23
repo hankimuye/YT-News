@@ -1,13 +1,26 @@
 === YT News ===
-Version: 0.1.0-alpha.107
+Version: 0.1.0-alpha.108
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Easy and Advanced modes
+M04 · Newsletter delivery reports
 For controlled testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
 You can send one real newsletter to one confirmed subscriber per saved
 mailing. Bulk and scheduled newsletter delivery remain disabled.
+
+== Check a newsletter delivery ==
+In Reports, administrators can see up to ten recent real delivery
+attempts under Newsletter deliveries. The newest three appear first.
+Expand Earlier attempts to see the rest. Open the saved copy for the
+original result. Saved mailings in Easy and Campaigns in Advanced
+also show recorded outcomes. Older copies remain accessible there.
+
+Accepted by mail service means the message was accepted for processing.
+Inbox delivery remains unconfirmed. Check the mail log if the outcome
+is uncertain or missing. YT News never retries an attempt from Reports.
+Test messages, subscription confirmations and rehearsals are separate.
+Existing Alpha 107 results appear without a migration.
 
 == Choose your interface ==
 Open Settings → Interface or click the current mode beside YT News.

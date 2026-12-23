@@ -208,6 +208,12 @@ final class NewsletterApprovals
             $this->table,$campaign),ARRAY_A);
         if ($db->last_error!=='') { return false; }
         if ($row===null) { return null; }
+        return self::decodeHistory($campaign,$row);
+    }
+
+    /** Verify the original receipt identically for single reads and for the private history. */
+    public static function decodeHistory(string $campaign,array $row): array|false
+    {
         $raw=$row['payload'];
         if (!is_string($raw) || !hash_equals(hash('sha256',$raw),$row['digest'])) { return false; }
         $p=json_decode($raw,true,8);

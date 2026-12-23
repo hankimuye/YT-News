@@ -43,6 +43,39 @@ final class RecordNames
         ), ARRAY_A);
         if ($wpdb->last_error !== '') { return false; }
         if ($row === null) { return null; }
+        return self::decode($key, $row);
+    }
+
+    /** Resolve a page of private campaign labels without reading any newsletter bodies. */
+    public static function campaignLabels(array $ids): array|false
+    {
+        global $wpdb;
+        if (!$ids) { return []; }
+        if (count($ids)>20 || !Access::can(Access::PREPARE) || !is_ssl() || is_multisite() || Foundation::retired()) {
+            return false;
+        }
+        $keys = [];
+        foreach ($ids as $id) {
+            if (!is_string($id) || !Campaigns::validId($id)) { return false; }
+            $keys[self::key('campaign', $id)] = $id;
+        }
+        $params = implode(',', array_fill(0, count($keys), '%s'));
+        $rows = $wpdb->get_results($wpdb->prepare(
+            "SELECT option_name, IF(OCTET_LENGTH(option_value)<=4096, option_value, NULL) AS raw, autoload
+             FROM %i WHERE option_name IN ($params)", $wpdb->options, ...array_keys($keys)
+        ), ARRAY_A);
+        if ($wpdb->last_error !== '' || !is_array($rows)) { return false; }
+        $out = [];
+        foreach ($rows as $row) {
+            $key = $row['option_name'];
+            if (!isset($keys[$key])) { return false; }
+            $out[$keys[$key]] = self::decode($key, $row)['name'] ?? null;
+        }
+        return $out;
+    }
+
+    private static function decode(string $key, array $row): array|false
+    {
         if ($row['option_name'] !== $key || $row['autoload'] !== 'no' || !is_string($row['raw'])) { return false; }
         $data = json_decode($row['raw'], true, 4);
         if (!is_array($data) || array_keys($data) !== ['key','name','version','actor','utc']

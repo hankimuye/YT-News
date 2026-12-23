@@ -445,6 +445,10 @@ final class HelpTopics
                 'title' => __('What can I check in Reports?', 'yt-news'),
                 'steps' => [
                     __('Open Reports for recent consent tests and privacy operations. The entries omit subscriber identities.', 'yt-news'),
+                    ... (NewsletterDeliveryHistory::allowed() ? [
+                        __('Open Newsletter deliveries to review up to ten real attempts. Each attempt covers one subscriber. Expand Earlier attempts for older results or open a result to check the original mailing.', 'yt-news'),
+                        __('Accepted by mail service does not confirm inbox delivery. If a result is uncertain or missing, check the mail log before taking further action. Opening Reports never sends another copy.', 'yt-news'),
+                    ] : []),
                     __('Administrators can open Recent email tests → View test history to check the past hour. Accepted means the mail service took the message for processing. Local checks send nothing.', 'yt-news'),
                     $mailings && Access::can(Access::CONTROL)
                         ? __('Under Rehearsal results, choose View report for a queued mailing. The recipient total counts each person once. Simulated attempts include retries. Excluded recipients no longer qualified when checked again.', 'yt-news')

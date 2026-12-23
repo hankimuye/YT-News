@@ -63,6 +63,7 @@ final class NewsletterSingleAdmin
                 default=>__('YT News could not verify the delivery record. Sending is unavailable.','yt-news'),
             };
             echo '<p role="status"><strong>'.esc_html($message).'</strong></p>';
+            NewsletterDeliveryReports::link();
             if ($status!=='invalid') {
                 echo '<p>'.esc_html__('This mailing has used its only attempt. YT News will not retry it or send to the rest of the list.','yt-news').'</p>';
             }

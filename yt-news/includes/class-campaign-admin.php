@@ -426,7 +426,13 @@ final class CampaignAdmin
             return;
         }
         $this->queue->interruptionNotice();
-        $summaries=$this->queue->summaries(array_column($rows,'id'));
+        $ids=array_column($rows,'id');
+        $summaries=$this->queue->summaries($ids);
+        global $wpdb;
+        $deliveries=NewsletterDeliveryHistory::forCampaigns($wpdb,$ids);
+        if ($deliveries===false && NewsletterDeliveryHistory::allowed() && RestoreGuard::open($wpdb)) {
+            echo '<p role="alert">'.esc_html__('Delivery history is unavailable. Check the mail log before taking further action.', 'yt-news').'</p>';
+        }
         $revision=__('Revision','yt-news');
         $route=__('Delivery method','yt-news');
         $saved=__('Saved (UTC)','yt-news');
@@ -444,6 +450,7 @@ final class CampaignAdmin
             NewsletterAdmin::tableField($saved,$r['created_at']);
             echo '<td role="cell"><a class="button" href="'.esc_url(self::url(['campaign'=>$id]+$cursor)).'">'
                 .($advanced ? esc_html__('Open campaign','yt-news') : esc_html__('Open mailing','yt-news')).'</a>';
+            if(isset($deliveries[$id])){NewsletterDeliveryReports::badge($deliveries[$id]['status']);}
             if(array_key_exists($id,$summaries)){RehearsalAdmin::summary($id,$summaries[$id]);}
             echo '</td></tr>';
         }

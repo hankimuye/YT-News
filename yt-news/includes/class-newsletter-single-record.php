@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) { exit; }
  */
 final class NewsletterSingleRecord
 {
-    private const PREFIX='yt_news_single_v1_';
+    public const PREFIX='yt_news_single_v1_';
     private const OUTCOMES=['accepted','rejected','uncertain','blocked','stopped'];
 
     private static function seal($db,array $receipt,array $row): string
@@ -31,6 +31,20 @@ final class NewsletterSingleRecord
              FROM %i WHERE option_name=%s'.($lock?' FOR UPDATE':' LOCK IN SHARE MODE'),$db->options,$key),ARRAY_A);
         if ($db->last_error!=='') { return null; }
         if ($raw===null) { return []; }
+        return self::decode($db,$receipt,$raw);
+    }
+
+    /** Return only the fields used for a historical display after verifying the complete record. */
+    public static function summary($db,array $receipt,array $raw): ?array
+    {
+        $result=self::decode($db,$receipt,$raw);
+        if ($result===null) { return null; }
+        return ['status'=>$result['status'],'started'=>$result['started'],'finished'=>$result['finished']];
+    }
+
+    private static function decode($db,array $receipt,array $raw): ?array
+    {
+        $key=self::PREFIX.$receipt['campaign'];
         if ($raw['option_name']!==$key || $raw['autoload']!=='no' || !is_string($raw['record'])) { return null; }
         $row=json_decode(substr($raw['record'],65),true,4);
         if (!is_array($row) || array_keys($row)!==['request','position','actor','started','status','finished']

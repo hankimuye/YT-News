@@ -2,7 +2,9 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and check delivery before a real send.
 
-**0.1.0-alpha.107** adds a personal [Easy or Advanced interface](docs/M04-alpha.107-interface-mode.md). Install over Alpha 106 and open **Settings → Interface**. Select a mode and choose **Save changes**. The mode beside YT News links back to this setting. Each WordPress account starts in Easy. The interface and Help are available in English and Dutch.
+**0.1.0-alpha.108** adds [newsletter delivery history](docs/M04-alpha.108-delivery-reports.md). Install over Alpha 107 and open **Reports → Newsletter deliveries**. Existing results appear automatically. The same status appears on the saved mailing in either mode.
+
+To change the [Easy or Advanced interface](docs/M04-alpha.107-interface-mode.md), open **Settings → Interface**. Select a mode and choose **Save changes**. The mode beside YT News links back to this setting. Each WordPress account starts in Easy. The interface and Help are available in English and Dutch.
 
 **Easy** keeps [Review and send](docs/M04-alpha.106-review-and-send.md) and the familiar **Newsletters → Saved mailings** path. In **Advanced**, use **Campaigns → Open campaign** to reach the same saved copy. Instructions below use Easy mode unless indicated.
 
@@ -15,7 +17,7 @@ Both modes allow an administrator one real delivery attempt to one explicitly ch
 | Campaigns (Advanced) | Choose a draft and delivery method, name a saved copy, select recipients and review individual checks. |
 | Subscribers | Manage addresses, consent, imports and privacy requests. |
 | Mailing lists | Create and manage lists. |
-| Reports | Check email tests, rehearsal results, consent activity and the privacy journal. |
+| Reports | Review real newsletter attempts, email tests, rehearsal results, consent activity and the privacy journal. |
 | Settings | Choose **Interface** for your account. Administrators can manage email delivery, contact and retention where authorized. |
 | Tools | Check installation, backup and access under **Maintenance**. Review diagnostics or run consent checks. |
 | Help | Find a question, expand the answer and follow the steps. |
@@ -72,6 +74,12 @@ The review requires access to prepare mailings, manage subscribers and review co
 4. **Review and send** shows the subject, effective sender, reply address, HTML and plain text. Enter one confirmed address from the selection. Approve the version and choose **Continue to confirmation**. Leave the tab open for larger lists. YT News prepares the emails, checks consent and waits for available slots. These checks send no email.
 
 On the last screen, choose **Back without sending** to cancel. To send the actual newsletter with personal unsubscribe links, tick the final box and choose **Send newsletter to one subscriber**. Only that subscriber receives a copy. Reopen the mailing to see the [delivery result](docs/M04-alpha.105-single-subscriber.md#delivery-results). A recorded attempt cannot be repeated. Check your mail log before acting on an uncertain result.
+
+## Check a newsletter delivery
+
+An administrator can open **Reports → Newsletter deliveries**. The three most recent attempts appear first. **Earlier attempts** expands the rest of the ten most recent attempts. **Open mailing** or **Open campaign** returns to the original result. Older results remain available in **Saved mailings** or **Campaigns**. Use **View newsletter deliveries** to get back to Reports.
+
+**Accepted by mail service** means the service accepted the message for processing. Inbox arrival is unconfirmed. For an uncertain outcome, check the mail log before taking further action. Looking at a result never repeats the attempt. Test emails and rehearsals have separate reports.
 
 ## Advanced checks
 
@@ -269,6 +277,8 @@ For a newly approved rehearsal, **Optional failure drill** lets an operator rehe
 - [Delivery readiness](docs/M04-alpha.104-delivery-readiness.md)
 - [Review and send](docs/M04-alpha.106-review-and-send.md)
 - [Delivery to one subscriber](docs/M04-alpha.105-single-subscriber.md)
+- [Easy and Advanced modes](docs/M04-alpha.107-interface-mode.md)
+- [Newsletter delivery reports](docs/M04-alpha.108-delivery-reports.md)
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 
