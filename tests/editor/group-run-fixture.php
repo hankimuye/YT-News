@@ -10,6 +10,10 @@ namespace YTNews;
  * state unchanged, and optionally set size, time (Unix seconds), method or locale (nl).
  * With no fields, render a new review or review the saved remainder. Readers are
  * reader1@example.org through readerN@example.org. Two more readers are outside the group.
+ * Set saved=true to start at the guided forms with exactly N eligible subscribers.
+ * Add new=true for an unapproved selection with no queue. Saved mode also accepts
+ * cases duplicate, case_duplicate, invalid, missing, changed, replaced (a different
+ * mailbox with unchanged counts and digest), generation, running and partial.
  *
  * case can be consent, withdraw (during reader two's handoff), lost, fault, write
  * (pending result), actor, session, permissions, restore, expired, revision, slow,
@@ -23,26 +27,32 @@ define('ABSPATH',__DIR__.'/');
 define('DB_NAME','fixture');
 define('ARRAY_A','ARRAY_A');
 const CAMPAIGN='10000000-0000-4000-8000-000000000001';
+const SELECTION='10000000-0000-4000-8000-000000000003';
 const BUDGET='yt_news_delivery_budget_v1';
 const PLUGIN=__DIR__.'/../../yt-news/';
 foreach (['campaign-admin','campaigns','campaign-audience-plan','delivery-budget','newsletter-profile',
     'newsletter-preview','newsletter-single','newsletter-single-record','newsletter-single-admin',
-    'newsletter-group-delivery'] as $file) {
+    'newsletter-group-delivery','newsletter-guided','newsletter-approval-admin','subscribers'] as $file) {
     require PLUGIN.'includes/class-'.$file.'.php';
 }
 
 $input=json_decode(stream_get_contents(STDIN),true,32,JSON_THROW_ON_ERROR);
 $case=$input['case']??'';
 $size=$input['size']??12;
+$saved=$input['saved']??false;
+$state=$input['state']??[];
 if (!is_int($size) || $size<1 || $size>30) { throw new \InvalidArgumentException('Fixture size'); }
-$receipt=['campaign'=>CAMPAIGN,'request_id'=>'10000000-0000-4000-8000-000000000002',
-    'digest'=>hash('sha256','mailing'),'count'=>$size+2];
+$fresh=$saved && ($input['new']??false);
+$receipt=['campaign'=>CAMPAIGN,'subscriber_selection'=>SELECTION,
+    'request_id'=>$state['approval']??($fresh?null:'10000000-0000-4000-8000-000000000002'),
+    'digest'=>hash('sha256','mailing'),'count'=>$saved?$size:$size+2];
+$checked=$state['checked']??($fresh?null:$receipt['count']);
 $profile=NewsletterProfile::defaults('December news');
 $profile['reply']='reply@example.org';
 $headers=$calls=$actions=$readers=$catalog=[];
 $status=200;
 $action='';
-for ($i=1;$i<=$size+2;$i++) { $readers[]="reader$i@example.org"; }
+for ($i=1;$i<=$receipt['count'];$i++) { $readers[]="reader$i@example.org"; }
 $chosen=array_slice($readers,0,$size);
 $readers=array_reverse($readers); // Subscriber order differs from the confirmed order.
 
@@ -85,6 +95,8 @@ function admin_url(string $file): string { return home_url('/wp-admin/'.$file); 
 function add_query_arg(array $args,string $url): string { return $url.'?'.http_build_query($args); }
 function wp_unslash(string $s): string { return $s; }
 function get_language_attributes(): string { return $GLOBALS['catalog']?'lang="nl-NL"':'lang="en-US"'; }
+function wp_timezone(): \DateTimeZone { return new \DateTimeZone('UTC'); }
+function wp_date(string $format,int $stamp,\DateTimeZone $zone): string { return gmdate($format,$stamp); }
 function __(string $s): string { return $GLOBALS['catalog'][$s]??$s; }
 function esc_html(string $s): string { return htmlspecialchars($s,ENT_QUOTES,'UTF-8'); }
 function esc_attr(string $s): string { return esc_html($s); }
@@ -161,7 +173,7 @@ final class Access {
 final class RestoreGuard {
     public static function open($db): bool { return $GLOBALS['case']!=='restore'; }
     public static function openForQueue($db,$keys,$session): bool { return self::open($db); }
-    public static function status($db): array { return ['state'=>self::open($db)?'open':'held','revision'=>'v1']; }
+    public static function status($db): array { return ['state'=>self::open($db)?'open':'held','revision'=>hash('sha256','v1')]; }
 }
 final class SuppressionKeys {
     private bool $locked=false;
@@ -177,33 +189,81 @@ final class RehearsalWorker {
     public static function owns($db,$session): bool { return $session==='site'; }
 }
 final class NewsletterReadiness { public static function inspect(): array { return ['passed'=>true]; } }
+final class InterfaceMode { public static function advanced(): bool { return false; } }
 final class NewsletterWorker {
-    public static function view(): array { return ['state'=>'idle','generation'=>1]; }
+    public static function view(): array {
+        return ['state'=>$GLOBALS['case']==='running'?'running':'idle',
+            'generation'=>hash('sha256',$GLOBALS['case']==='generation'?'changed':'original')];
+    }
 }
 final class Withdrawal {
     public function newsletterLinks(): self { return $this; }
     public function binding(): string { return 'issuer'; }
 }
+/** A minimal simulation queue. Completed checks still consume real budget slots. */
+final class NewsletterQueue {
+    public function needsSetup(): bool { return false; }
+    public function prepare(string $id,string $digest): bool {
+        if ($id!==CAMPAIGN || $GLOBALS['checked']!==null || $digest!==$GLOBALS['receipt']['digest']) { return false; }
+        $GLOBALS['checked']=0;
+        return true;
+    }
+    public function status(): ?array {
+        global $checked,$receipt,$case;
+        if ($checked===null) { return null; }
+        $count=$receipt['count'];
+        return ['simulated'=>$checked,'attempted'=>$checked,'count'=>$count,'held'=>$count-$checked,
+            'skipped'=>0,'uncertain'=>0,'closed'=>0,
+            'revision'=>hash('sha256','queue-'.$checked.($case==='revision'?'-changed':''))];
+    }
+    public function allowance(): ?array { return DeliveryBudget::status($GLOBALS['wpdb']); }
+    public function simulate(string $id,string $digest,string $revision): bool {
+        global $wpdb,$checked,$case,$receipt;
+        if ($id!==CAMPAIGN || $digest!==$receipt['digest'] || $revision!==$this->status()['revision']) { return false; }
+        $end=$case==='partial'?min($checked+2,$receipt['count']):$receipt['count'];
+        while ($checked<$end && DeliveryBudget::reserve($wpdb,'site')===0) { ++$checked; }
+        return true;
+    }
+}
 final class NewsletterApprovals {
     public static function allowed(): bool { return true; }
     public static function canOperate(): bool { return true; }
     public static function simulationStates(): array { return []; }
-    public function history(string $id): ?array { return $id===CAMPAIGN?$GLOBALS['receipt']:null; }
-    public function queue(): self { return $this; }
-    public function status(): array {
-        $count=count($GLOBALS['readers']);
-        return ['simulated'=>$count,'attempted'=>$count,'revision'=>$GLOBALS['case']==='revision'?2:1];
+    public function history(string $id): ?array {
+        return $id===CAMPAIGN && $GLOBALS['receipt']['request_id']!==null ? $GLOBALS['receipt'] : null;
     }
-    public function allowance(): ?array { return DeliveryBudget::status($GLOBALS['wpdb']); }
-    public function singleView(): ?array {
-        if ($GLOBALS['case']==='consent') { return null; }
-        $people=[];
-        foreach ($GLOBALS['readers'] as $i=>$email) {
-            $people[sprintf('subscriber-%03d',$i)]=[$email,[1=>'News']];
+    public function queue(): NewsletterQueue { return new NewsletterQueue(); }
+    public function needsSetup(): bool { return false; }
+    public function approve(string $id,string $selection,string $request,string $digest,bool $confirmed): bool {
+        global $receipt;
+        if (!$confirmed || $id!==CAMPAIGN || $selection!==SELECTION || $receipt['request_id']!==null
+            || $digest!==$receipt['digest']) { return false; }
+        $receipt['request_id']=$request;
+        return true;
+    }
+    private static function recipients(): \Generator {
+        global $readers,$case;
+        foreach ($readers as $i=>$email) {
+            if ($i===0 && $case==='missing') { continue; }
+            if ($i===0 && $case==='invalid') { $email='invalid'; }
+            if ($i===0 && $case==='replaced') { $email='replacement@example.org'; }
+            if ($i===1 && $case==='duplicate') { $email=$readers[0]; }
+            if ($i===1 && $case==='case_duplicate') { $email=ucfirst($readers[0]); }
+            $titles=$i===0 ? [1=>'News',2=>'Events'] : [1=>'News'];
+            yield sprintf('20000000-0000-4000-8000-%012d',$i+1)=>[$email,$titles];
         }
-        return ['recipients'=>new \ArrayIterator($people),'digest'=>$GLOBALS['receipt']['digest'],
-            'parent'=>['artifact'=>(object)['profile'=>$GLOBALS['profile']]],'settings_revision'=>'settings',
+    }
+    public function recipientView(string $id,string $selection): array|string {
+        global $case,$receipt;
+        if ($id!==CAMPAIGN || $selection!==SELECTION || $case==='consent') { return 'selection'; }
+        return ['recipients'=>self::recipients(),'digest'=>$case==='changed'?hash('sha256','changed'):$receipt['digest'],
+            'saved'=>['id'=>SELECTION,'counts'=>['unique'=>$receipt['count']]],
+            'parent'=>['id'=>CAMPAIGN,'artifact'=>(object)['profile'=>$GLOBALS['profile']]],'settings_revision'=>'settings',
             'route'=>['label'=>'Recorder','from'=>'editor@example.org','sender'=>'Editor']];
+    }
+    public function singleView(): ?array {
+        $view=$this->recipientView(CAMPAIGN,SELECTION);
+        return is_array($view) && $view['digest']===$GLOBALS['receipt']['digest']?$view:null;
     }
     public function lockedSingle($receipt,$view,$revision,$position): ?NewsletterMessage {
         if ($GLOBALS['case']==='withdraw' && count($GLOBALS['calls'])===1 && $GLOBALS['handoff']) { return null; }
@@ -235,7 +295,6 @@ final class WordPressTrial {
 
 $wpdb=new MemoryDatabase();
 $handoff=false;
-$state=$input['state']??[];
 $key=NewsletterSingleRecord::PREFIX.CAMPAIGN;
 if (isset($state['record'])) { $wpdb->rows[$key]=$state['record']; }
 $times=$state['times']??[];
@@ -246,20 +305,30 @@ if ($times) {
     $json=json_encode($times,JSON_THROW_ON_ERROR);
     $wpdb->rows[BUDGET]=hash('sha256',$json).'.'.$json;
 }
-$delivery=new NewsletterGroupDelivery(new NewsletterApprovals());
+$approvals=new NewsletterApprovals();
+$delivery=new NewsletterGroupDelivery($approvals);
 $delivery->register();
+$guided=new NewsletterGuided($approvals);
+$guided->register();
+(new NewsletterSingleAdmin($approvals))->register();
 $_POST=$input['fields']??[];
 $_SERVER['REQUEST_METHOD']=$input['method']??'POST';
 ob_start();
 register_shutdown_function(static function() use($wpdb,$key) {
-    global $calls,$headers,$status;
+    global $calls,$headers,$status,$saved,$receipt,$checked;
     $body=ob_get_clean();
     $record=$wpdb->rows[$key]??null;
     $results=$record?(json_decode(substr($record,65),true)['results']??[]):[];
     $times=isset($wpdb->rows[BUDGET])?json_decode(substr($wpdb->rows[BUDGET],65),true):[];
     $state=compact('record','results','times');
+    if ($saved) { $state+=['approval'=>$receipt['request_id'],'checked'=>$checked]; }
     echo json_encode(compact('body','status','headers','state','calls'),JSON_THROW_ON_ERROR);
 });
+if (!$_POST && $saved) {
+    $view=$approvals->recipientView(CAMPAIGN,SELECTION);
+    if (is_array($view)) { $guided->form($view,[],$approvals->history(CAMPAIGN)); }
+    exit;
+}
 if (!$_POST) { $delivery->confirm($receipt,isset($state['record'])?null:$chosen,[]); }
 $action='admin_post_'.($_POST['action']??'');
 if (!isset($actions[$action])) { wp_die('No handler','',['response'=>403]); }

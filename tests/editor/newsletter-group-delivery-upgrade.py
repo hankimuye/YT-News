@@ -1,4 +1,4 @@
-"""Reuse Alpha 111 simulations, stop after a slow handoff and verify protected restore. No external mail."""
+"""Reuse Alpha 112 simulations, stop after a slow handoff and verify protected restore. No external mail."""
 import json
 import os
 from pathlib import Path
@@ -52,14 +52,14 @@ def slow_first(site, data, fields, selected):
 
 
 def exercise(site, candidate):
-    assert site.request(after=VERSION).body == '0.1.0-alpha.111'
+    assert site.request(after=VERSION).body == '0.1.0-alpha.112'
     data = single['setup'](site, 2)
     old = single['state'](site)
     budget = single['usage'](site)
     replace_existing(site,candidate)
-    assert site.request(after=VERSION).body == '0.1.0-alpha.112'
+    assert site.request(after=VERSION).body == '0.1.0-alpha.113'
     check(old == single['state'](site) and budget == single['usage'](site) and not delivery['record'](site,data),
-          'Installing Alpha 112 preserves two prior simulations and never starts a real delivery')
+          'Installing Alpha 113 preserves two prior simulations and never starts a real delivery')
     names = [data[k]['email'] for k in ('first','fresh')]
 
     def prepare():
@@ -101,7 +101,7 @@ def exercise(site, candidate):
 
 if __name__ == '__main__':
     if not __debug__ or len(sys.argv)!=3 or os.getenv('YT_NEWS_DISPOSABLE')!='yes':
-        raise SystemExit('python3 tests/editor/newsletter-group-delivery-upgrade.py CANDIDATE.zip ALPHA111.zip')
+        raise SystemExit('python3 tests/editor/newsletter-group-delivery-upgrade.py CANDIDATE.zip ALPHA112.zip')
     config=OptInSite(plugin=sys.argv[2])
     with TemporaryDirectory(dir=config.work.parent) as folder, upgrade['rooted'](config,folder) as site:
         exercise(site,sys.argv[1])

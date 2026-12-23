@@ -22,6 +22,7 @@ HISTORY = admin['ADMIN'] + 'yt-news-campaigns'
 POST = BASE + '/wp-admin/admin-post.php'
 START, NEXT, SEND = (guided[k].replace('-', '_') for k in ('START', 'NEXT', 'SEND'))
 PANEL = '#' + single['PANEL']
+SAVED = 'yt_news_prepare_selection_delivery'
 
 
 def exercise(browser, site, mobile):
@@ -52,10 +53,14 @@ def exercise(browser, site, mobile):
         if req.method == 'POST' and req.url == POST:
             fields = dict(parse_qsl(req.post_data, keep_blank_values=True))
             action = fields['action']
-            assert action in (START, NEXT, SEND) and not calls
+            assert action in (SAVED, START, NEXT, SEND) and not calls
             assert fields['campaign'] == data['campaign'] and fields['digest'] and fields['_wpnonce']
-            if action == START:
-                assert fields['email'] == address and safe(req.post_data, address)
+            if action in (SAVED, START):
+                if action == SAVED:
+                    assert not mobile and not posts and fields['selection_count'] == '1'
+                    assert 'email' not in fields and 'emails' not in fields and safe(req.post_data)
+                else:
+                    assert fields['email'] == address and safe(req.post_data, address)
                 if posts:
                     assert 'ack' not in fields and fields['digest'] == data['digest']
                 else:
@@ -138,19 +143,26 @@ def exercise(browser, site, mobile):
         expect(review).to_have_accessible_name('Controleren en verzenden' if mobile else 'Review and send')
         activate(review)
         expect(page.locator('.ytn-steps li').nth(3)).to_have_attribute('aria-current', 'step')
-        expect(prepare).to_be_visible()
+        saved = page.locator('#yt-news-prepare-selection-delivery')
         expect(technical).to_have_count(0)
-        expect(email).to_have_value('')
-        expect(approve).not_to_be_checked()
-        check(not posts and param(page.url, 'newsletter_review') == '1' and fits(form),
-              label + ' skips the optional test and opens a blank recipient review without technical controls')
-
-        email.fill(address)
-        activate(prepare)
-        expect(approve).to_be_focused()
-        assert approve.evaluate('e => e.validity.valueMissing') and not posts
-        activate(approve, 'Space')
-        activate(prepare)
+        if mobile:
+            expect(saved).to_have_count(0)
+            expect(email).to_have_value('')
+            email.fill(address)
+            first_button, first_check = prepare, approve
+        else:
+            expect(email).to_be_hidden()
+            first_button = saved.get_by_role('button', name='Review saved selection')
+            first_check = saved.get_by_role('checkbox')
+            assert safe(saved.inner_html())
+        expect(first_check).not_to_be_checked()
+        check(not posts and param(page.url, 'newsletter_review') == '1' and fits(form if mobile else saved),
+              label + ' shows the correct review option for this selection size')
+        activate(first_button)
+        expect(first_check).to_be_focused()
+        assert first_check.evaluate('e => e.validity.valueMissing') and not posts
+        activate(first_check, 'Space')
+        activate(first_button)
         if mobile:
             progress = page.locator('#'+guided['NEXT'])
             expect(progress).to_be_visible()
@@ -165,7 +177,7 @@ def exercise(browser, site, mobile):
                   'The browser automatically continues after the minute limit without an operator action')
         else:
             expect(confirm).to_be_visible()
-            check(posts == [START] and guided['usage'](site)['hour'] == 1,
+            check(posts == [SAVED] and guided['usage'](site)['hour'] == 1,
                   'One subscriber reaches confirmation in one private request with JavaScript disabled')
         expect(main.locator('dd').first).to_have_text(address)
         for field in ('subject', 'sender', 'from', 'reply'):
@@ -177,6 +189,9 @@ def exercise(browser, site, mobile):
         expect(ack).to_be_focused()
         assert ack.evaluate('e => e.validity.valueMissing') and not calls and SEND not in posts
         activate(cancel)
+        if not mobile:
+            expect(saved.get_by_role('checkbox')).to_have_count(0)
+            activate(page.locator('details#yt-news-guided > summary'))
         expect(prepare).to_be_visible()
         expect(technical).to_have_count(0)
         expect(email).to_have_value('')
@@ -185,7 +200,7 @@ def exercise(browser, site, mobile):
         activate(prepare)
         expect(confirm).to_be_visible()
         expect(ack).not_to_be_checked()
-        check(posts.count(START) == 2 and not calls and guided['usage'](site)['hour'] == (22 if mobile else 1),
+        check(posts.count(START) + posts.count(SAVED) == 2 and not calls and guided['usage'](site)['hour'] == (22 if mobile else 1),
               label + ' cancels without sending and resumes without spending more preparation slots')
         activate(ack, 'Space')
         activate(confirm)
@@ -195,6 +210,7 @@ def exercise(browser, site, mobile):
         page.reload()
         expect(panel).to_have_attribute('data-single-status', 'accepted')
         expect(form).to_have_count(0)
+        expect(saved).to_have_count(0)
         check(safe(page.content()) and not external and posts.count(SEND) == 1 and len(calls) == 1,
               label + ' hands one copy to the recorder and keeps the result private across refresh')
 

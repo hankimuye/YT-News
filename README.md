@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and check delivery before a real send.
 
-**0.1.0-alpha.112** adds [one confirmation for group delivery](docs/M04-alpha.112-group-progress.md). Install over Alpha 111 and reopen any group confirmation page. Review up to 20 subscribers once, follow progress and pause before the next batch. Each person gets a separate email with personal unsubscribe links.
+**0.1.0-alpha.113** adds [Review saved selection](docs/M04-alpha.113-saved-selection.md). Install over Alpha 112 and reopen any group confirmation page. Review every subscriber in a saved selection of up to 20 without retyping addresses. The final send still requires explicit confirmation.
 
 For a practice run with two to five people, use [Check a small group](docs/M04-alpha.109-small-group-checks.md) under **Advanced checks**. This sends no email.
 
@@ -12,7 +12,7 @@ To change the [Easy or Advanced interface](docs/M04-alpha.107-interface-mode.md)
 
 **Easy** keeps [Review and send](docs/M04-alpha.106-review-and-send.md) and the familiar **Newsletters → Saved mailings** path. In **Advanced**, use **Campaigns → Open campaign** to reach the same saved copy. Instructions below use Easy mode unless indicated.
 
-Both modes support the same delivery choices. Each saved mailing can go to one subscriber or one small group. Full-list and scheduled newsletter delivery remain disabled.
+Both modes support the same delivery choices. Each saved mailing can go to one subscriber or one group of up to 20. Scheduled newsletter delivery remains disabled.
 
 | Tab | What you can do |
 | --- | --- |
@@ -75,9 +75,15 @@ The review requires access to prepare mailings, manage subscribers and review co
 1. **Write** in YOOtheme, save your changes and open **Preview email**.
 2. **Select recipients** and choose the lists. Choose **Review subscribers** and **Save selection**.
 3. **Test email (optional)** lets you send yourself a sample via **Send a test of this mailing**. Return to the same subscriber selection or skip the test.
-4. **Review and send** shows the subject, effective sender, reply address, HTML and plain text. To send to [a small group](#send-to-a-small-group), follow the steps below. For one subscriber, enter one confirmed address from the selection, approve the version and choose **Continue to confirmation**. Leave the tab open for larger lists. YT News prepares the emails, checks consent and waits for available slots. These checks send no email.
+4. **Review and send** shows the subject, effective sender, reply address, HTML and plain text. For a single saved subscriber choose **Review saved selection**. To reach one person from a larger selection, expand **Choose one subscriber**, enter their confirmed address, approve the version and choose **Continue to confirmation**. Leave the tab open for larger lists. YT News prepares the emails, checks consent and waits for available slots. These checks send no email.
 
 On the last screen, choose **Back without sending** to cancel. To send the actual newsletter with personal unsubscribe links, tick the final box and choose **Send newsletter to one subscriber**. Only that subscriber receives a copy. Reopen the mailing to see the [delivery result](docs/M04-alpha.105-single-subscriber.md#delivery-results). A recorded attempt cannot be repeated. Check your mail log before acting on an uncertain result.
+
+### Use the saved selection
+
+In **Review and send**, check the newsletter, sender and saved subscriber count. For 1 to 20 subscribers, tick the approval box if prompted and choose **Review saved selection**. After the automatic checks, the private confirmation page shows all eligible addresses alphabetically. Review the recipients and the number on the button before you confirm. Choose **Back without sending** to cancel.
+
+For larger selections, choose one subscriber or enter a group of up to 20. YT News never truncates your saved selection. To choose a different order or a subset, follow the steps below.
 
 ### Send to a small group
 
@@ -306,6 +312,7 @@ For a newly approved rehearsal, **Optional failure drill** lets an operator rehe
 - [Delivery to a small group](docs/M04-alpha.110-group-delivery.md)
 - [Delivery in batches](docs/M04-alpha.111-group-batches.md)
 - [One confirmation for group delivery](docs/M04-alpha.112-group-progress.md)
+- [Review saved selection](docs/M04-alpha.113-saved-selection.md)
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 

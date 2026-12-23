@@ -335,6 +335,7 @@ final class HelpTopics
                         : __('Under Newsletters → Saved mailings, open the mailing and choose a saved subscriber selection. It checks consent and unsubscribes each time you open it. Choose Check again to refresh the counts.', 'yt-news'),
                     __('Someone who left one list may still qualify through another. New subscribers stay outside the saved selection. Choose Review current subscribers and save a new selection after changes. Saving never approves or sends a newsletter.', 'yt-news'),
                     __('With an unchanged selection, you can send yourself a test of the saved copy. Then choose Review and send. Only an administrator can confirm a real send to one subscriber or a group of up to 20.', 'yt-news'),
+                    __('For 1 to 20 subscribers, choose Review saved selection. Check the addresses in alphabetical order before confirming. A subscriber on several lists receives one copy.', 'yt-news'),
                     __('For a rehearsal, choose Review test recipients. Only test addresses ending in .invalid with verified consent count here.', 'yt-news'),
                     __('Choose Save recipients. If you can approve rehearsals, continue to step 4, Rehearse. To return later, open the saved mailing and look under Previous selections.', 'yt-news'),
                 ],
@@ -360,8 +361,8 @@ final class HelpTopics
                 'steps' => [
                     __('In Drafts, choose Preview email and then Select recipients. Pick your lists, choose Review subscribers and choose Save selection. For your first send, use a confirmed address you control.', 'yt-news'),
                     __('To try the saved copy in your own inbox, choose Send a test of this mailing. You can skip the test and choose Review and send.', 'yt-news'),
-                    __('Check the message, subject, sender, reply address and lists. Your mail plugin may change the sender. Enter the exact address of one confirmed subscriber from your selection.', 'yt-news'),
-                    __('If this is your first review, tick the box to approve the newsletter, sender and selection. Choose Continue to confirmation and keep the page open. YT News runs the checks without sending anything.', 'yt-news'),
+                    __('Check the message, subject, sender, reply address and lists. Your mail plugin may change the sender. If the selection contains several people, open Choose one subscriber and enter the exact address.', 'yt-news'),
+                    __('Tick the approval box if shown. For a single saved subscriber, choose Review saved selection. For a typed address, choose Continue to confirmation. Keep the page open while YT News checks consent.', 'yt-news'),
                     __('Check the recipient, subject, sender, reply address and delivery method. Choose Back without sending to cancel. The review expires after ten minutes.', 'yt-news'),
                     __('To send the real newsletter, tick the box and choose Send newsletter to one subscriber. YT News checks consent again. The email includes personal unsubscribe links.', 'yt-news'),
                     __('Reopen the mailing to see the result. Acceptance means the mail service took the message for processing. If the result is uncertain, check the mail log. Sending to one person closes the mailing, even if the attempt fails. No other subscribers receive it.', 'yt-news'),
@@ -372,8 +373,8 @@ final class HelpTopics
                 'page' => 'yt-news-campaigns',
                 'title' => __('How do I send the newsletter to a small group?', 'yt-news'),
                 'steps' => [
-                    __('Save a selection with at least two confirmed subscribers. Choose Review and send and expand Send to a small group. The separate Check a small group option only simulates delivery.', 'yt-news'),
-                    __('Enter 2 to 20 different addresses from the selection, one per line, in the order you want to send. Review the newsletter and tick the approval box if shown. Choose Review group delivery. The automatic checks send nothing.', 'yt-news'),
+                    __('Choose Review and send. To include everyone in a saved selection of up to 20 subscribers, tick the approval box if shown and choose Review saved selection. The automatic checks send nothing.', 'yt-news'),
+                    __('For a smaller group, a different order or a selection larger than 20, expand Send to a small group. Enter 2 to 20 confirmed addresses, one per line. Tick the approval box if shown and choose Review group delivery.', 'yt-news'),
                     __('Check the sender and every selected address. Choose Back without sending to cancel. To send, tick the box and choose the button showing the number of subscribers. Each copy has personal unsubscribe links.', 'yt-news'),
                     __('Keep the page open for groups larger than five. YT News sends up to five copies at a time and shows progress after each batch. Pause delivery stops the next batch. Without JavaScript, confirm each batch separately.', 'yt-news'),
                     $advanced

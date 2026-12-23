@@ -175,7 +175,8 @@ def run():
     check(near['status'] == 'paused', 'No continuation if the wait exceeds the original ten-minute window')
     if len(sys.argv) > 1:
         prior = Path(sys.argv[1]).resolve()
-        assert 'Version: 0.1.0-alpha.111' in (prior/'yt-news.php').read_text()
+        header = (prior/'yt-news.php').read_text()
+        version = next(v for v in (111,112) if f'Version: 0.1.0-alpha.{v}' in header)
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             fixture = root/'tests/editor/group-run-fixture.php'
@@ -186,22 +187,27 @@ def run():
             if mapped:
                 os.environ['PHP_FILES'] = mapped + os.pathsep + str(root/'yt-news')
             try:
-                previous = Review(request(fixture=fixture)).fields
+                prior_review = Review(request(fixture=fixture))
+                previous = prior_review.fields
                 old = request(fixture=fixture, fields=previous)
                 assert old['calls'] == readers(0, 5) and old['status'] == 303
                 before = old['state']
-                stale = Review(request(fixture=fixture, state=before)).fields
+                left = Review(request(fixture=fixture, state=before))
+                stale = left.fields
             finally:
                 if mapped:
                     os.environ['PHP_FILES'] = mapped
         reject(previous)
         reject(stale, before)
-        check(True, 'Alpha 111 first and remaining confirmations are invalidated')
+        if version == 112:
+            reject(prior_review.automatic())
+            reject(left.automatic(), before)
+        check(True, f'Alpha {version} first and remaining confirmations are invalidated')
         fresh = Review(request(state=before))
         data, saved, calls = step(fresh.automatic(), before)
         end, saved, remaining = step(follow(fresh.automatic(), data), saved)
         check(calls + remaining == readers(5, 12) and end['status'] == 'complete'
-              and len(saved['times']) == 12, 'Alpha 111 results survive upgrade with no duplicate handoffs')
+              and len(saved['times']) == 12, f'Alpha {version} results survive upgrade with no duplicate handoffs')
     print(f'{len(tested)} isolated cases passed')
 
 
