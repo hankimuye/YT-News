@@ -1,0 +1,50 @@
+# Staging acceptance for YT Forms RC1 and YT News Alpha 118
+
+**Status on 23 December 2026** · Isolated verification passed. The owner-operated staging session is open. No production rollout or campaign is part of this test.
+
+## Start with the editor
+
+1. On the isolated HTTPS site, check the backup and keep delivery blocked. Use **Plugins → Add New → Upload Plugin** to replace older versions in place. Check for **YT News 0.1.0-alpha.118**, **YT Forms 1.1.0-rc.1** and **YOOtheme Pro 5.0.59**. Skip any version already installed.
+2. Use an active staging list with a current English or Dutch notice. YT News needs a published contact page under **Settings → Contact** and initialized confirmations. If the list selector is empty, check these settings and the administrator’s permissions before proceeding.
+3. On a new page in the YOOtheme **Forms** tab (*Formulieren*), insert both presets separately. Select the same test list under **YT News mailing list** (*Mailinglijst van YT News*). Save, leave the editor and reopen the page. Verify the list, field labels and default mappings below.
+
+| Preset | Email position | Consent position | Initial state |
+| --- | --- | --- | --- |
+| Newsletter Subscription · Aanmelden voor de nieuwsbrief | 1 | 2 | Unchecked, required |
+| Contact + Newsletter · Contact en nieuwsbrief | 2 | 4 | Unchecked, optional |
+
+4. Publish the page only on isolated staging. The WordPress page itself must be published without a page password. Under WordPress **Settings → Newsletter forms** (*Instellingen → Nieuwsbriefformulieren*), enter the page ID. Choose **Review published forms** (*Gepubliceerde formulieren controleren*). Review the notice, list and mappings. Authorize just the standalone form with **Authorize form** (*Formulier goedkeuren*). The combined form is for visual inspection because submitting it can notify a contact recipient.
+5. Clear the staging page cache. In a private window, check the published standalone form on desktop and mobile. Verify the notice, keyboard focus and unchecked consent box. A saved page edit requires another review. The editor preview cannot submit a live request.
+
+**Stop here without a separately approved inbox test.** If the expected controls are missing, record the screen and visible error with addresses, private links and login details hidden.
+
+## One confirmation, only in the approved test session
+
+Keep the test confined to the agreed site, route, sender, mailbox and time window. Leave all other recipients and campaigns blocked. If the route cannot be isolated, stop at the editor check.
+
+1. Use the approved mailbox. Try the standalone form with consent unchecked. It must block submission. Then check consent and submit once. The public response alone does not establish that a new request was recorded. Addresses ending in `.invalid` are reserved for rehearsals and cannot complete this path.
+2. Go to **YT News → Subscribers → All subscribers → Form requests awaiting review** (*Abonnees → Alle abonnees → Te controleren aanmeldingen via formulieren*). Expect one pending request, no active membership and no automatic email. If missing, inspect prior enrollment, suppression and the current notice. Leave protections intact.
+3. Within 48 hours open the request and choose **Review confirmation email** (*Bevestigingsmail controleren*). Check the effective sender, method, list and sole recipient. Cancel if anything differs. With permission, approve **Send confirmation email** (*Bevestigingsmail versturen*) once. No separate Settings test is needed. If delivery is uncertain, check the inbox and delivery log without sending again.
+4. Check for one email. **Review subscription** opens the notice. The subscription must remain pending until **Confirm my subscription** is selected. Verify that only the test list gained consent. Use the withdrawal link in that same email and select the test list only. Check that the membership lost eligibility. The confirmation link expires after 48 hours.
+5. Restore the original mail block. Use **Disable form** (*Formulier uitschakelen*), take the staging page out of publication and clear its cache.
+
+Report which steps passed, failed or were skipped. Do not share the confirmation email, private links or codes.
+
+## Evidence against the approved integration plan
+
+The [native runner results](M05-alpha.118-RC1-tests.md) and [extended WordPress run](https://github.com/hankimuye/YT-News/actions/runs/51352523455) cover the two installer hashes. The local follow-up checked both presets with the supplied 5.0.59 Vue runtime, extracted editor methods and PHP Builder classes. Twelve assertions passed across save and reopen, layout recognition, authorization, inert preview, signed visitor rendering and field mapping. WordPress storage and list notices were simulated in that local check. The licensed files stayed local.
+
+The table covers all 27 primary IDs from [IP-01](IP-01-implementation-plan-v1.0.md). It distinguishes test evidence from owner acceptance. Test definitions are in [DD-04](DD-04-yt-forms-integration-v1.0.md) and [DD-07](DD-07-administration-security-operations-v1.0.md).
+
+| Checks | Evidence | Still to observe |
+| --- | --- | --- |
+| F01, F23 | Stable 1.0.0 ZIP digest, preserved cached submissions, rejection of RC1 tokens by both old endpoints, downgrade and reactivation on WordPress | None for the isolated upgrade test |
+| F02, F03, F22, S10 | Missing and incompatible peers, both load orders, deactivation, stale bindings and independent contact handling | None for the tested combinations |
+| F04, F24 | Real Builder and Vue components locally, Dutch catalogs and Chrome focus, errors and keyboard behavior | Visual editor, reopening and published appearance on staging |
+| F05, F06, F07, F08 | Standalone submission, unchecked contact, mapped second email, ordinary contact kept independent | Pending request on staging |
+| F09, F10, F11, F12, F13 | Field and binding changes, invalid tokens, stale notices, duplicate instances and revoked authorization | Confirm the displayed staging list and fields |
+| F14, F15 | Spam, origin, rate and upload checks plus the restricted request payload | Connected challenge providers were excluded |
+| F16, F17, F18 | Concurrent MySQL sessions, replay and suppression, simulated confirmation and withdrawal | Actual one-recipient inbox and consent journey |
+| F19, F20, F21 | Failed notification with preserved pending subscription, unavailable News with contact retained, uncertain outcomes without automatic retries | No external failure injection needed |
+| F25 | Original PHP, JavaScript, CSV, upload, conditional, template and browser regressions. The accessibility fixture was corrected to use the renderer’s JSON format. | Visual confirmation on the installed theme |
+| F26 | Isolated runner captured notifications, blocked delivery, recorded versions and removed the disposable database | Owner’s staging result and confirmation of cleanup |
