@@ -79,6 +79,7 @@ jobs:
           echo "YT_NEWS_WP_CORE=$root/core" >> "$GITHUB_ENV"
           echo "YT_NEWS_TEST_RUNTIME=$root/private" >> "$GITHUB_ENV"
           echo "YT_NEWS_WP_SCRATCH=$root/sites" >> "$GITHUB_ENV"
+          echo "YT_FORMS_100_ZIP=$RUNNER_TEMP/forms/downloads/YT_Forms_1.0.0.zip" >> "$GITHUB_ENV"
           echo 'YT_NEWS_DISPOSABLE=yes' >> "$GITHUB_ENV"
           openssl rand -hex 24 > "$root/private/test-password"
           export MYSQL_ROOT_PASSWORD="$(cat "$root/private/test-password")"

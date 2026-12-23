@@ -1,5 +1,6 @@
 """No-network paired qualification. Only use with an isolated disposable core and DB."""
 from concurrent.futures import ThreadPoolExecutor
+import hashlib
 import os
 import secrets
 import shutil
@@ -90,6 +91,20 @@ try:
         total += sum(pool.map(run, ('checked','collision')))
     total += sum(run(p) for p in ['replay','suppressed','review',
                                  'revoked','deactivate','reactivate','finish'])
+    baseline=env.get('YT_FORMS_100_ZIP')
+    if baseline:
+        old=Path(baseline).resolve(strict=True)
+        need(hashlib.sha256(old.read_bytes()).hexdigest() ==
+             'ac796a77b6c90a4dffaadedef59a21d82d209053ce84542fd7a90ad88e7539f7',
+             'Expected the unchanged 1.0.0 release')
+        total += sum(run(p) for p in ['mix_bind','mix_render','mix_unchecked','mix_failed',
+                                      'mix_suspend','mix_cached','mix_restart','mix_resume','mix_solo'])
+        (plugins/'yt-forms').rename(work/'saved-rc1')
+        install(old,'yt-forms')
+        total += run('mix_old')
+        (plugins/'yt-forms').rename(work/'old-forms')
+        (work/'saved-rc1').rename(plugins/'yt-forms')
+        total += run('mix_restored')
     print(f'PAIRED: {total} checks passed, 0 failed. Theme={env["RC_THEME_MODE"]}. Upgrade={env["RC_UPGRADE"]}.')
 finally:
     shutil.rmtree(work)
