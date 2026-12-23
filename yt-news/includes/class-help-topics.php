@@ -236,6 +236,7 @@ final class HelpTopics
                 'page' => 'yt-news-subscribers',
                 'title' => __('How do I send a real confirmation email?', 'yt-news'),
                 'steps' => [
+                    __('For a YT Forms signup, open Subscribers → All subscribers → Form requests awaiting review. Open the subscriber and check the requested list. A form request expires after 48 hours.', 'yt-news'),
                     __('Start with your own inbox. Save the list notice under Consent & Import and select a published page under Settings → Contact.', 'yt-news'),
                     __('Open Subscribers → All subscribers → Manage subscriber. Add the address to the requested list. Choose Set up confirmations if prompted.', 'yt-news'),
                     __('Under Confirm a subscription, open the list. Enter the sender name and email address. Choose Review confirmation email and check the actual sender, recipient and notice.', 'yt-news'),

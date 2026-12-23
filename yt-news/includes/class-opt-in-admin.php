@@ -26,6 +26,8 @@ final class OptInAdmin
     {
         return match ($state) {
             'confirmed'=>__('Confirmed','yt-news'),
+            'queued'=>__('Form request awaiting review','yt-news'),
+            'form_closed'=>__('New signup required','yt-news'),
             'awaiting'=>__('Awaiting confirmation','yt-news'),
             'expired'=>__('Link expired','yt-news'),
             'failed'=>__('Confirmation failed','yt-news'),
@@ -113,7 +115,13 @@ final class OptInAdmin
                         .esc_html__('Save a consent notice for this list first.','yt-news').'</a></p></details>';
                     continue;
                 }
-                if ($state) {
+                if ($state==='form_closed') {
+                    echo '<p>'.esc_html__('The form request expired or the consent notice changed. Ask the visitor to submit the current form again.','yt-news').'</p></details>';
+                    continue;
+                }
+                if ($state==='queued') {
+                    echo '<p>'.esc_html__('The visitor asked to join through YT Forms. Review the request before sending a confirmation email. The visitor must still confirm.','yt-news').'</p>';
+                } elseif ($state) {
                     echo '<p><strong>'.esc_html(self::label($state)).'</strong></p><p>'
                         .esc_html__('A new request replaces the previous link. Wait at least 15 minutes and check the inbox first.','yt-news').'</p>';
                 }

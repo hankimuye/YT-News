@@ -2,7 +2,9 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and check delivery before a real send.
 
-**0.1.0-alpha.116** adds [background delivery and scheduling](docs/M04-alpha.116-background-delivery.md) for one to 1,000 reviewed subscribers. Install over Alpha 115 and reopen any outstanding confirmation. Earlier delivery results carry over.
+**0.1.0-alpha.117** adds [optional newsletter subscription forms](docs/M05-alpha.117-forms.md) with the separate [YT Forms 1.1.0-rc.1 candidate](https://github.com/hankimuye/Forms4YT/tree/yt-news-subscriptions). Install over Alpha 116 for isolated testing. Reopen outstanding group confirmation pages. Existing delivery history and scheduled mailings carry over.
+
+A form creates a pending request. An administrator reviews the confirmation email in **Subscribers → All subscribers → Form requests awaiting review**. Campaigns can include the address only after the recipient confirms. The existing Contact Form and Blank Form presets never enroll visitors.
 
 For a practice run with two to five people, use [Check a small group](docs/M04-alpha.109-small-group-checks.md) under **Advanced checks**. This sends no email.
 
@@ -324,7 +326,8 @@ For a newly approved rehearsal, **Optional failure drill** lets an operator rehe
 - [Delivery to 100 subscribers](docs/M04-alpha.114-larger-groups.md)
 - [Delivery to 1,000 subscribers](docs/M04-alpha.115-thousand-recipients.md)
 - [Background sending, scheduling and recovery](docs/M04-alpha.116-background-delivery.md)
+- [Subscription requests and administrator review](docs/M05-alpha.117-forms.md)
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 
-Live WordPress scheduling checks, external SMTP qualification and integration with the separate [Forms4YT project](https://github.com/hankimuye/Forms4YT) remain future work. Do not use the older M01 reset and recovery tools on campaign tables.
+Testing the paired plugins on a staging site, live scheduling checks and external SMTP qualification remain open. Do not use the older M01 reset and recovery tools on campaign tables.

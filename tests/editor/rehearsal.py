@@ -1,4 +1,4 @@
-"""M03d. Disposable alpha.50 → alpha.116 upgrade. No network, mail or scheduler."""
+"""M03d. Disposable alpha.50 → alpha.117 upgrade. No network, mail or scheduler."""
 from datetime import datetime, timedelta
 import hashlib
 import json
@@ -379,7 +379,7 @@ def main():
         before, prior, frozen, hooks = webstate(site), decisions(site), snapshots(site), cron_hooks(site)
         check(len(prior) == 8, 'Eight approvals prepared before the upgrade')
         replace_existing(site,sys.argv[1])
-        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.116' and decisions(site) == prior,
+        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.117' and decisions(site) == prior,
               'In-place upgrade preserves earlier decisions')
         controls(site,data)
         scheduled(site,cases['second'],prior)

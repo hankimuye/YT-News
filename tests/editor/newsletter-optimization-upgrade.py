@@ -1,4 +1,4 @@
-"""Preserve an interrupted simulation from Alphas 100 to 115 during an in-place upgrade on disposable WordPress."""
+"""Preserve an interrupted simulation from Alphas 100 to 116 during an in-place upgrade on disposable WordPress."""
 import os
 from pathlib import Path
 from runpy import run_path
@@ -16,7 +16,7 @@ simulate, close, counts = recovery['SIMULATE'], recovery['CLOSE'], recovery['cou
 
 def exercise(site, candidate):
     prior = site.request(after=VERSION).body
-    assert prior in ('0.1.0-alpha.100', '0.1.0-alpha.101', '0.1.0-alpha.102', '0.1.0-alpha.103', '0.1.0-alpha.104', '0.1.0-alpha.105', '0.1.0-alpha.106', '0.1.0-alpha.107', '0.1.0-alpha.108', '0.1.0-alpha.109', '0.1.0-alpha.110', '0.1.0-alpha.111', '0.1.0-alpha.112', '0.1.0-alpha.113', '0.1.0-alpha.114', '0.1.0-alpha.115')
+    assert prior in ('0.1.0-alpha.100', '0.1.0-alpha.101', '0.1.0-alpha.102', '0.1.0-alpha.103', '0.1.0-alpha.104', '0.1.0-alpha.105', '0.1.0-alpha.106', '0.1.0-alpha.107', '0.1.0-alpha.108', '0.1.0-alpha.109', '0.1.0-alpha.110', '0.1.0-alpha.111', '0.1.0-alpha.112', '0.1.0-alpha.113', '0.1.0-alpha.114', '0.1.0-alpha.115', '0.1.0-alpha.116')
     data = approval['setup'](site)
     data['tokens'].append(fixture['confirm'](site, data['fresh']))
     data['selection'] = approval['save'](site, data['campaign'], data['lists'], expected=2)
@@ -49,15 +49,15 @@ def exercise(site, candidate):
           prior + ' records an unresolved first attempt and leaves the second reader waiting')
 
     usage = r'echo json_encode(\YTNews\DeliveryBudget::status($wpdb));'
-    previous = run(site, usage) if prior.endswith(('.102', '.103', '.104', '.105', '.106', '.107', '.108', '.109', '.110', '.111', '.112', '.113', '.114', '.115')) else dict(minute=0, hour=0, wait=0)
-    if prior.endswith(('.102', '.103', '.104', '.105', '.106', '.107', '.108', '.109', '.110', '.111', '.112', '.113', '.114', '.115')):
+    previous = run(site, usage) if prior.endswith(('.102', '.103', '.104', '.105', '.106', '.107', '.108', '.109', '.110', '.111', '.112', '.113', '.114', '.115', '.116')) else dict(minute=0, hour=0, wait=0)
+    if prior.endswith(('.102', '.103', '.104', '.105', '.106', '.107', '.108', '.109', '.110', '.111', '.112', '.113', '.114', '.115', '.116')):
         assert previous['hour'] >= 1 and previous['minute'] >= 1
     replace_existing(site, candidate)
-    assert site.request(after=VERSION).body == '0.1.0-alpha.116'
+    assert site.request(after=VERSION).body == '0.1.0-alpha.117'
     check(run(site, usage) == previous,
           'The upgrade preserves any existing allowance usage without recounting historical receipts')
     check(status() == paused and rows() == original and approval['approvals'](site) == receipts,
-          'Alpha 116 preserves the exact queue revision, receipt, timestamps and unfinished intent')
+          'Alpha 117 preserves the exact queue revision, receipt, timestamps and unfinished intent')
     denied = trial['DENY'].replace('CAP', 'yt_news_operate_delivery')
     check(request(simulate, initial) is False and request(simulate, paused) is False
           and request(close, initial) is False and request(close, paused, early=denied) is False

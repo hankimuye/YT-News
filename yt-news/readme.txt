@@ -1,14 +1,44 @@
 === YT News ===
-Version: 0.1.0-alpha.116
+Version: 0.1.0-alpha.117
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Background delivery and scheduling
+M05 · Optional YT Forms subscription requests
 For controlled testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
-Install over Alpha 115. Previous delivery records and completed checks
+Install over Alpha 116. Previous delivery records and completed checks
 carry over. Reopen any confirmation page left open during the upgrade.
 
+== Connect YT Forms ==
+For controlled testing, use YT Forms 1.1.0-rc.1 with this build. YT Forms
+1.0.0 and ordinary contact forms cannot enroll a visitor. Both plugins
+still work independently.
+
+1. In YT News, publish an English or Dutch consent notice for an active
+   list. Set up confirmations under Subscribers and select a published
+   help page in Settings > Contact. Use HTTPS and PHP Sodium.
+2. In the YOOtheme Forms tab, add Newsletter Subscription or Contact +
+   Newsletter. Select the list. Map a required email field and a separate
+   unchecked newsletter checkbox. Only the subscription-only preset
+   requires the checkbox. Use a new preset for each instance.
+3. Publish the WordPress page or post. Open WordPress Settings > Newsletter
+   forms, enter its ID, check the list, notice and fields, then authorize.
+   Review again after editing the page or changing the notice. Clear old
+   page caches. Signed forms expire after 24 hours.
+4. In YT News > Subscribers > All subscribers, open Form requests awaiting
+   review. Open the subscriber, check the list and review the confirmation
+   email. The request expires after 48 hours. The form sends no newsletter
+   or confirmation by itself. An authorized administrator sends the
+   confirmation email after review. A visitor who follows the link still
+   needs to confirm explicitly within 48 hours of that email being issued.
+5. To stop taking requests, open the page ID in Newsletter forms and choose
+   Disable form. Existing consent and confirmation requests remain in News.
+
+Use published single pages or posts with a directly saved YOOtheme layout.
+Global and dynamic template placements are outside this candidate. A mixed
+contact submission can succeed independently of its optional signup.
+
+== Background delivery and scheduling ==
 Keep the page open while YT News checks the selection. On the private review
 page you can send from the open page or authorize background delivery.
 
@@ -865,7 +895,7 @@ to edit newsletters and WordPress theme options, and an active installation of
 YOOtheme Pro 5.0.59 or later. YOOtheme is supplied by the site owner. Its source
 is not part of this package. The editor uses same-origin assets and navigation.
 The plugin does not add a website page. The canvas is an editing aid only.
-Saved mailings are private. There is no connection to Forms4YT.
+Saved mailings are private. Subscription requests from a compatible YT Forms installation are optional.
 
 The 20 latest drafts are shown. Each private record is a WordPress post with
 an empty body and a protected revision history. Limits are 250 layout items,
@@ -883,7 +913,7 @@ preview and confirmation, simulated consent and withdrawals, suppression,
 privacy requests and retention controls are available. Imports use an email
 column, up to 100 data rows and 64 KiB. Imports never imply consent.
 HTTPS and sodium are required for private test links. Do not share links or
-tokens. Unicode domain conversion uses PHP intl. Public sign-up and Forms4YT integration remain unavailable.
+tokens. Unicode domain conversion uses PHP intl. A form request alone grants no mailing permission.
 
 Keep the private suppression key outside the web root and backed up separately.
 Do not downgrade, clear a hold to run cleanup, or restore old data over a newer

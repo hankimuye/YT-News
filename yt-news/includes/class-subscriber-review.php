@@ -88,6 +88,13 @@ final class SubscriberReview
         if (!$e || (!$e['request_id'] && !$e['grant_id'] && !$e['dispatch_id'])) {
             return !empty($e['old_notice']) ? 'changed' : 'unconfirmed';
         }
+        // Form submissions create a staged request only. No token or grant exists at this point.
+        if (!$e['grant_id'] && $e['request_id'] && $e['sent_for']===$e['request_id']
+            && $e['dispatch_id']>$e['request_id'] && (string)$e['requester']==='0' && (string)$e['sender']==='0'
+            && $e['requested']<=$this->now && $e['expires_at']>$e['requested']
+            && in_array($e['intent'],['queued','expired'],true) && $e['transport']===$e['intent']) {
+            return $e['intent']==='expired' || $e['expires_at']<=$this->now ? 'expired' : 'pending';
+        }
         if (!$e['request_id'] || $e['sent_for']!==$e['request_id'] || $e['dispatch_id']<=$e['request_id']
             || (int)$e['requester']<1 || $e['sender']!==$e['requester'] || !$e['expires_at']
             || $e['requested']>$this->now || $e['expires_at']<=$e['requested']) { return 'invalid'; }

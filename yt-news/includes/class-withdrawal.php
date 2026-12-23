@@ -229,15 +229,17 @@ final class Withdrawal
             "UPDATE %i SET status='removed',updated_at=%s WHERE subscriber_id=%s AND status='pending'".$scope.' AND '.$guard,
             $this->members,$now,$id
         ))===false) { return false; }
+        // Void outstanding proofs and staged confirmations, retaining the signed request receipt.
+        $active="((kind='intent' AND state IN ('pending','queued')) OR (kind='dispatch' AND state='queued'))";
         if ($db->query($db->prepare(
-            "UPDATE %i SET state='revoked',digest='' WHERE subscriber_id=%s AND source=%s
-               AND kind='intent' AND state='pending'".$scope.' AND '.$guard,
+            "UPDATE %i SET state='revoked',digest=IF(kind='intent','',digest) WHERE subscriber_id=%s AND source=%s
+               AND ".$active.$scope.' AND '.$guard,
             $this->events,$id,self::SOURCE
         ))===false) { return false; }
         // Verify both changes before claiming success, even on a repeated request.
         $remaining=$db->get_var($db->prepare(
             "SELECT (SELECT COUNT(*) FROM %i WHERE subscriber_id=%s AND status<>'removed'".$scope.")
-                 + (SELECT COUNT(*) FROM %i WHERE subscriber_id=%s AND source=%s AND kind='intent' AND state='pending'".$scope.')',
+                 + (SELECT COUNT(*) FROM %i WHERE subscriber_id=%s AND source=%s AND ".$active.$scope.')',
             $this->members,$id,$this->events,$id,self::SOURCE
         ));
         return (string)$remaining==='0' && $db->last_error==='';

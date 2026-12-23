@@ -72,7 +72,7 @@ with Site(plugin=sys.argv[2],theme='59') as s:
     oldhash=history(s,a)
     check(start(s,a).status==403,'Alpha.45 protects legacy draft from version mismatch')
     replace_existing(s,sys.argv[1])
-    check(s.request('admin',after=VERSION).body=='0.1.0-alpha.116','Alpha.96 installed over alpha.45')
+    check(s.request('admin',after=VERSION).body=='0.1.0-alpha.117','Alpha.96 installed over alpha.45')
     # The new name version is a view-only field. Compare every existing property
     # and the individual byte hashes of the original history lines.
     check(current(s,a)==dict(old,name_version='initial') and history(s,a)==oldhash,

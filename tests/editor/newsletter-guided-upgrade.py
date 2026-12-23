@@ -25,7 +25,7 @@ def exercise(site, candidate, attempted):
     before = single['state'](site)
     usage = single['usage'](site)
     replace_existing(site, candidate)
-    assert site.request(after=VERSION).body == '0.1.0-alpha.116'
+    assert site.request(after=VERSION).body == '0.1.0-alpha.117'
     assert before == single['state'](site) and usage == single['usage'](site)
     if attempted:
         doc = guided['screen'](site, data, reply.location)

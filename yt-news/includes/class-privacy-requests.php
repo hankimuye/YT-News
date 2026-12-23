@@ -80,7 +80,7 @@ final class PrivacyRequests {
             return $changed!==false&&$this->db->last_error===''?(int)$changed:$this->error('request_uncertain');
         }finally{$this->db->suppress_errors($p);}
     }
-    /** Expired synthetic consent authorizations, independent of privacy-request initialization. */
+    /** Expired consent authorizations, independent of privacy-request initialization. */
     public function expired_consent_count() {
         if(!$this->allowed()){return $this->error('request_storage');}
         $p=$this->db->suppress_errors(true);
@@ -93,11 +93,34 @@ final class PrivacyRequests {
                 if($n===null||$this->db->last_error!==''){return $this->error('request_storage');}$total+=(int)$n;
             }
             if(is_string($local)){
-                $n=$this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM `'.$local.'` WHERE kind=%s AND source IN (%s,%s) AND state=%s AND expires_at<=%s','intent','fixture','double_opt_in','pending',$now));
+                $n=$this->db->get_var($this->db->prepare(
+                    "SELECT COUNT(*) FROM %i WHERE kind='intent' AND expires_at<=%s
+                     AND ((source IN ('fixture','double_opt_in') AND state='pending') OR (source='double_opt_in' AND state='queued'))",
+                    $local,$now));
                 if($n===null||$this->db->last_error!==''){return $this->error('request_storage');}$total+=(int)$n;
             }
             return $total;
         }finally{$this->db->suppress_errors($p);}
+    }
+    /** Expire both rows together. Keep only the request receipt on the never-sent dispatch. */
+    private function expireFormRequests(string $table,string $now,string $session,int $limit): ?int
+    {
+        if ($limit<1) { return 0; }
+        $db=$this->db;
+        $ids=$db->get_col($db->prepare(
+            "SELECT id FROM %i WHERE kind='intent' AND source='double_opt_in' AND actor_id=0 AND state='queued'
+             AND expires_at<=%s ORDER BY expires_at,id LIMIT %d FOR UPDATE",$table,$now,$limit
+        ));
+        if (!is_array($ids) || $db->last_error!=='' || count($ids)>$limit) { return null; }
+        if (!$ids) { return 0; }
+        $slots=implode(',',array_fill(0,count($ids),'%d'));
+        $changed=$db->query($db->prepare(
+            "UPDATE %i SET state='expired',digest=IF(kind='intent','',digest)
+             WHERE source='double_opt_in' AND actor_id=0 AND state='queued'
+               AND ((kind='intent' AND id IN ($slots)) OR (kind='dispatch' AND ref_id IN ($slots))) AND "
+               .Retirement::session_condition($session),[$table,...$ids,...$ids]
+        ));
+        return $changed===2*count($ids) && $db->last_error==='' ? count($ids) : null;
     }
     /** Invalidate expired token digests, retaining timestamps, history and rate-limit accounting. */
     public function close_expired_consent() {
@@ -106,6 +129,8 @@ final class PrivacyRequests {
         try{
             $test=ConsentTest::privacy_table($this->db);$local=LocalConsent::privacy_table($this->db);
             if($test===false||$local===false){return $this->error('request_storage');}
+            $session=(string)$this->db->get_var('SELECT CONNECTION_ID()');
+            if(!ctype_digit($session)){return $this->error('request_storage');}
             if($this->db->query('START TRANSACTION')===false){return $this->error('request_storage');}$started=true;
             $now=gmdate('Y-m-d H:i:s');$total=0;
             if(is_string($test)){
@@ -115,12 +140,15 @@ final class PrivacyRequests {
             if(is_string($local)){
                 $n=$this->db->query($this->db->prepare('UPDATE `'.$local.'` SET state=%s,digest=%s WHERE kind=%s AND source IN (%s,%s) AND state=%s AND expires_at<=%s ORDER BY expires_at,id LIMIT 100','expired','','intent','fixture','double_opt_in','pending',$now));
                 if($n===false||$this->db->last_error!==''){return $this->error('request_uncertain');}$total+=(int)$n;
+                $forms=$this->expireFormRequests($local,$now,$session,100-(int)$n);
+                if($forms===null){return $this->error('request_uncertain');}
+                $total+=$forms;
                 // Expired rehearsal work also needs cleanup when automatic rehearsals are off.
                 // A notification consumes no additional consent authorization.
                 $skipped=$this->db->query($this->db->prepare('UPDATE `'.$local.'` SET state=%s,digest=%s WHERE kind=%s AND source=%s AND state=%s AND expires_at<=%s ORDER BY expires_at,id LIMIT 100','skipped','','notice','fixture','queued',$now));
                 if($skipped===false||$this->db->last_error!==''){return $this->error('request_uncertain');}
             }
-            $done=$this->db->query('COMMIT')!==false;
+            $done=(string)$this->db->get_var('SELECT CONNECTION_ID()')===$session && $this->db->query('COMMIT')!==false;
             return $done?$total:$this->error('request_uncertain');
         }finally{if($started&&!$done){$this->db->query('ROLLBACK');}$this->db->suppress_errors($p);}
     }

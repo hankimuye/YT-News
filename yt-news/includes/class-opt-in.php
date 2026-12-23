@@ -62,13 +62,14 @@ final class OptIn
         if (!Access::can(Access::AUDIENCE) || !Subscribers::valid_id($id)
             || !is_string(LocalConsent::privacy_table($this->db))) { return []; }
         $rows = $this->db->get_results($this->db->prepare(
-            "SELECT e.list_id,e.kind,e.state,e.created_at,e.expires_at,d.state AS result
-             FROM %i e JOIN %i l ON l.id=e.list_id AND l.purpose_version=e.version
+            "SELECT e.list_id,e.kind,e.state,e.actor_id,e.version,l.purpose_version,e.created_at,e.expires_at,d.state AS result
+             FROM %i e JOIN %i l ON l.id=e.list_id
              JOIN %i m ON m.list_id=e.list_id AND m.subscriber_id=e.subscriber_id
              LEFT JOIN %i d ON d.subscriber_id=e.subscriber_id AND d.list_id=e.list_id AND d.source=e.source
                  AND d.version=e.version AND d.kind='dispatch' AND d.ref_id=e.id
              WHERE e.subscriber_id=%s AND e.source=%s AND e.kind IN ('intent','grant')
                  AND l.status='active' AND m.status='pending'
+                 AND (l.purpose_version=e.version OR (e.kind='intent' AND e.actor_id=0 AND e.state IN ('queued','expired')))
              ORDER BY e.id DESC LIMIT 1000",
             $this->events, $this->db->prefix.'yt_news_lists', $this->db->prefix.'yt_news_memberships',
             $this->events, $id, self::SOURCE
@@ -80,6 +81,9 @@ final class OptIn
             if (isset($byList[$list])) { continue; }
             $byList[$list] = match (true) {
                 $row['kind'] === 'grant' && $row['state'] === 'recorded' => 'confirmed',
+                (int)$row['actor_id']===0 && $row['kind']==='intent' =>
+                    $row['state']==='queued' && $row['result']==='queued' && $row['version']===$row['purpose_version']
+                    && $row['expires_at']>gmdate('Y-m-d H:i:s') ? 'queued' : 'form_closed',
                 in_array($row['result'], ['blocked','rejected'], true) => 'failed',
                 $row['expires_at'] <= gmdate('Y-m-d H:i:s') => 'expired',
                 $row['result'] === 'accepted' && $row['state'] === 'pending' => 'awaiting',
@@ -144,24 +148,71 @@ final class OptIn
             || hash_equals($this->signature(['notice',$notice]),$digest);
     }
 
+    /** A visitor request has no mail token. Only the current, intact pair may enter an admin review. */
+    private function formRequest(string $id,array $scope,bool $lock): array|false
+    {
+        $db=$this->db;
+        $notice=$scope['notice'];
+        $rows=$db->get_results($db->prepare(
+            "SELECT id,kind,state,version,generation,ref_id,actor_id,digest,created_at,expires_at
+             FROM %i WHERE subscriber_id=%s AND list_id=%d AND source=%s AND kind IN ('intent','dispatch')
+             ORDER BY id DESC LIMIT 2".($lock?' FOR UPDATE':''),
+            $this->events,$id,$notice['list'],self::SOURCE
+        ),ARRAY_A);
+        if (!is_array($rows) || $db->last_error!=='') { return false; }
+        if (!$rows || !array_filter($rows,static fn($r)=>(int)$r['actor_id']===0 || $r['state']==='queued')) {
+            return [];
+        }
+        if (count($rows)!==2) { return false; }
+        [$dispatch,$intent]=$rows;
+        foreach ($rows as $row) {
+            if ($row['state']!=='queued' || (int)$row['actor_id']!==0 || (int)$row['generation']!==0
+                || (int)$row['version']!==$notice['version'] || !preg_match('/\A[a-f0-9]{64}\z/',$row['digest'])) {
+                return false;
+            }
+        }
+        $now=time();
+        $created=strtotime($intent['created_at'].' UTC');
+        if ($intent['kind']!=='intent' || $dispatch['kind']!=='dispatch' || (int)$intent['ref_id']!==0
+            || (int)$intent['id']<1 || (int)$dispatch['id']<=(int)$intent['id']
+            || $intent['id']!==$dispatch['ref_id'] || $dispatch['expires_at']!==null
+            || $intent['created_at']!==$dispatch['created_at'] || $created===false || $created>$now
+            || gmdate('Y-m-d H:i:s',$created)!==$intent['created_at']
+            || gmdate('Y-m-d H:i:s',$created+LocalConsent::TTL)!==$intent['expires_at']
+            || $created+LocalConsent::TTL<=$now
+            || !FormsSignup::matches($intent['digest'],$id,$scope['email'],$notice,$dispatch['digest'])) { return false; }
+        return ['intent'=>(int)$intent['id'],'dispatch'=>(int)$dispatch['id'],'digest'=>$intent['digest'],
+            'request'=>$dispatch['digest'],'expires'=>$intent['expires_at']];
+    }
+
+    private function approval(array $scope,string $route,array $queued): string
+    {
+        $parts=['approval',$scope,$route];
+        if ($queued) { $parts[]=$queued; }
+        return $this->signature($parts);
+    }
+
     /** Reviewing a message never creates a token, a mail attempt or a grant. */
     public function review(array $form): ?array
     {
         if (!self::allowed() || $this->readiness() !== 'ready' || VisitorContact::status() !== 'ready') { return null; }
         $scope = $this->scope($form['subscriber'], (int)$form['list'], (int)$form['version'], false);
         if (!$scope) { return null; }
+        $queued=$this->formRequest($form['subscriber'],$scope,false);
+        if ($queued===false) { return null; }
         $route = OptInMail::review($scope['email'],$form['sender'],$form['from'],$scope['notice']);
         if (!$route) { return null; }
-        return $scope + ['route'=>$route, 'binding'=>$this->signature(['approval',$scope,$route['binding']])];
+        return $scope + ['route'=>$route, 'binding'=>$this->approval($scope,$route['binding'],$queued)]
+            + ($queued ? ['form_request'=>true] : []);
     }
 
     /** Keep every mutation in one guarded transaction, including a wpdb reconnect. No mail inside the transaction. */
-    private function transaction(callable $work, bool $request = false): mixed
+    private function transaction(callable $work, bool $request = false, bool $admitted = false): mixed
     {
         $db = $this->db;
         $previous = $db->suppress_errors(true);
         $keys = new SuppressionKeys($db);
-        $budget = $request ? new RequestBudget($db) : null;
+        $budget = $request && !$admitted ? new RequestBudget($db) : null;
         $started = $done = false;
         try {
             if (!$keys->acquire() || $this->readiness() !== 'ready' || !Retirement::safe_table($db,$this->events)) {
@@ -206,31 +257,50 @@ final class OptIn
     /** Commit a one-use request before transport. Replays and concurrent requests cannot retry an interrupted call. */
     private function reserve(array $form,array $review): mixed
     {
-        return $this->transaction(function(string $session,RequestBudget $budget) use ($form,$review) {
+        return $this->transaction(function(string $session,?RequestBudget $budget) use ($form,$review) {
             $db=$this->db;
             $id=$form['subscriber']; $list=(int)$form['list']; $version=(int)$form['version'];
             $scope=$this->scope($id,$list,$version,true);
             if (!$scope || $scope['email']!==$review['email'] || $scope['notice']!==$review['notice']) {
                 return new \WP_Error('changed');
             }
+            $queued=$this->formRequest($id,$scope,true);
+            if ($queued===false || (bool)$queued!==($budget===null)
+                || !hash_equals($review['binding'],$this->approval($scope,$review['route']['binding'],$queued))) {
+                return new \WP_Error('changed');
+            }
             $request=$this->signature(['request',$form['request']]);
             $now=time();
+            // The site request slot was charged at form admission. Count the new proof only once.
+            $staged=$queued['intent']??0;
             $usage=$db->get_row($db->prepare(
                 "SELECT COUNT(*) AS total,
                   COUNT(CASE WHEN kind='dispatch' AND digest=%s THEN 1 END) AS replayed,
-                  COUNT(CASE WHEN kind='intent' AND created_at>%s THEN 1 END) AS daily,
-                  COUNT(CASE WHEN kind='intent' AND list_id=%d AND created_at>%s THEN 1 END) AS recent
-                 FROM %i WHERE subscriber_id=%s AND source=%s", $request,gmdate('Y-m-d H:i:s',$now-DAY_IN_SECONDS),
-                $list,gmdate('Y-m-d H:i:s',$now-LocalConsent::COOLDOWN),$this->events,$id,self::SOURCE
+                  COUNT(CASE WHEN kind='intent' AND state<>'handed_off' AND id<>%d AND created_at>%s THEN 1 END) AS daily,
+                  COUNT(CASE WHEN kind='intent' AND state<>'handed_off' AND id<>%d AND list_id=%d AND created_at>%s THEN 1 END) AS recent
+                 FROM %i WHERE subscriber_id=%s AND source=%s", $request,$staged,gmdate('Y-m-d H:i:s',$now-DAY_IN_SECONDS),
+                $staged,$list,gmdate('Y-m-d H:i:s',$now-LocalConsent::COOLDOWN),$this->events,$id,self::SOURCE
             ),ARRAY_A);
             if (!$usage || $db->last_error!=='' || (int)$usage['total']>997) { return new \WP_Error('blocked'); }
             if ((int)$usage['replayed']) { return new \WP_Error('repeated'); }
             if ((int)$usage['recent'] || (int)$usage['daily']>=LocalConsent::DAILY) { return new \WP_Error('limited'); }
-            if (is_wp_error($budget->reserve($session))) { return new \WP_Error('limited'); }
+            if ($budget && is_wp_error($budget->reserve($session))) { return new \WP_Error('limited'); }
             // Reserve before superseding any earlier proof. A refusal rolls
             // back the site request slot and leaves the earlier link usable.
             $wait=DeliveryBudget::reserve($db,$session);
             if ($wait!==0) { return new \WP_Error($wait===null?'delivery_unavailable':'delivery_limit'); }
+            if ($queued) {
+                // Keep the form receipt for idempotency. A separate dispatch records the administrator's request.
+                $changed=$db->query($db->prepare(
+                    "UPDATE %i SET state=IF(kind='intent','handed_off','released')
+                     WHERE subscriber_id=%s AND list_id=%d AND version=%d AND source=%s AND actor_id=0
+                     AND state='queued' AND ((id=%d AND kind='intent' AND digest=%s AND expires_at>%s)
+                       OR (id=%d AND kind='dispatch' AND ref_id=%d AND digest=%s)) AND ".Retirement::session_condition($session),
+                    $this->events,$id,$list,$version,self::SOURCE,$staged,$queued['digest'],gmdate('Y-m-d H:i:s'),
+                    $queued['dispatch'],$staged,$queued['request']
+                ));
+                if ($changed!==2) { return new \WP_Error('changed'); }
+            }
             $count=$db->query($db->prepare(
                 "UPDATE %i SET state='superseded',digest='' WHERE subscriber_id=%s AND list_id=%d
                  AND source=%s AND kind='intent' AND state='pending' AND ".Retirement::session_condition($session),
@@ -247,7 +317,7 @@ final class OptIn
                 return new \WP_Error('blocked');
             }
             return compact('intent','token','request');
-        },true);
+        },true,!empty($review['form_request']));
     }
 
     public function send(array $form): string

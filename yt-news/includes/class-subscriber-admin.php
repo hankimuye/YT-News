@@ -167,6 +167,7 @@ final class SubscriberAdmin
         $id=isset($_GET['subscriber'])&&is_string($_GET['subscriber'])?wp_unslash($_GET['subscriber']):'';
         if ($id!=='') { $this->detail($id); echo '</div>';return; }
         echo '<div class="notice notice-info inline"><p>'.esc_html__('Adding an address sends no email and grants no consent. Only test addresses ending in .invalid can take part in rehearsals.','yt-news').'</p></div>';
+        $this->form_requests();
         if(self::capacity($this->service->subscriber_count())){
             echo '<section class="ytn-add-subscriber"><h2>'.esc_html__('Add subscriber','yt-news').'</h2>';
             $this->form('yt_news_sub_create'); wp_nonce_field('yt_news_sub_create_v2');
@@ -220,6 +221,30 @@ final class SubscriberAdmin
         }
         echo '</tbody></table>';
         $this->pagination($query,$status,$list,$page,$type,$result['more']);echo '</div>';
+    }
+    private function form_requests(): void {
+        global $wpdb;
+        if (!OptIn::allowed() || (new OptIn($wpdb))->readiness()!=='ready') { return; }
+        $table=$wpdb->prefix.'yt_news_local_consent';
+        $rows=$wpdb->get_results($wpdb->prepare(
+            "SELECT i.subscriber_id,s.email,l.title,i.expires_at FROM %i i
+            JOIN %i d ON d.subscriber_id=i.subscriber_id AND d.list_id=i.list_id AND d.version=i.version AND d.ref_id=i.id
+            JOIN %i s ON s.id=i.subscriber_id AND s.status='unverified'
+            JOIN %i l ON l.id=i.list_id AND l.status='active' AND l.purpose_version=i.version
+            JOIN %i m ON m.subscriber_id=i.subscriber_id AND m.list_id=i.list_id AND m.status='pending'
+            WHERE i.source='double_opt_in' AND i.kind='intent' AND i.state='queued' AND i.actor_id=0
+            AND d.kind='dispatch' AND d.state='queued' AND d.source=i.source AND d.actor_id=0
+            AND i.expires_at>%s ORDER BY i.id LIMIT 50",
+            $table,$table,$wpdb->prefix.'yt_news_subscribers',$wpdb->prefix.'yt_news_lists',
+            $wpdb->prefix.'yt_news_memberships',gmdate('Y-m-d H:i:s')),ARRAY_A);
+        if (!$rows || $wpdb->last_error!=='') { return; }
+        echo '<details class="ytn-add-subscriber"><summary><strong>'.esc_html__('Form requests awaiting review','yt-news').'</strong></summary><p>'
+            .esc_html__('Up to 50 requests are shown, oldest first. Open a subscriber to review the confirmation email. Expiry times are in UTC.','yt-news').'</p><ul>';
+        foreach ($rows as $r) {
+            echo '<li><a href="'.esc_url($this->detail_url($r['subscriber_id'])).'">'.esc_html($r['email']).'</a> · '
+                .esc_html($r['title']).' · '.esc_html($r['expires_at']).' UTC</li>';
+        }
+        echo '</ul></details>';
     }
     private function search_error(): void {
         echo '<p>'.esc_html__('Subscriber search could not be completed. Clear the filters and try again.','yt-news').' <a href="'.esc_url(admin_url('admin.php?page=yt-news-subscribers')).'">'.esc_html__('Clear filters','yt-news').'</a></p></div>';
