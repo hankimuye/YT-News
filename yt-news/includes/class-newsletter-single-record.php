@@ -12,9 +12,10 @@ if (!defined('ABSPATH')) { exit; }
 final class NewsletterSingleRecord
 {
     public const PREFIX='yt_news_single_v1_';
-    // Includes the seal, up to 100 selection positions (1–1,000) and their ordered results.
-    public const MAX_BYTES=2048;
+    // Includes the seal, up to 1,000 selection positions (1–1,000) and their ordered results.
+    public const MAX_BYTES=16384;
     private const OUTCOMES=['accepted','rejected','uncertain','blocked','stopped'];
+    private const GROUP_STATES=['pending','waiting',...self::OUTCOMES];
 
     private static function seal($db,array $receipt,array $row): string
     {
@@ -82,7 +83,7 @@ final class NewsletterSingleRecord
             $seen[$position]=true;
             $status=$results[$index];
             if (($stopped && $status!=='waiting')
-                || !in_array($status,['pending','waiting',...self::OUTCOMES],true)) { return false; }
+                || !in_array($status,self::GROUP_STATES,true)) { return false; }
             if ($status!=='accepted') { $stopped=true; }
         }
         return in_array('pending',$results,true) ? $row['finished']===0 : $row['finished']>=$row['started'];

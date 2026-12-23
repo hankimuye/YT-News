@@ -1,4 +1,4 @@
-"""Upgrade an active Alpha 113 mailing, then interrupt larger groups. Local recorders only."""
+"""Upgrade an active Alpha 114 mailing, then interrupt larger groups. Local recorders only."""
 import os
 from pathlib import Path
 from runpy import run_path
@@ -17,7 +17,7 @@ RESUME = 'yt-news-review-group-remainder'
 
 
 def check_upgrade(site, candidate):
-    assert site.request(after=VERSION).body == '0.1.0-alpha.113'
+    assert site.request(after=VERSION).body == '0.1.0-alpha.114'
     data = single['setup'](site)
     names = [data[k]['email'] for k in ('fresh', 'first')]
     start = d['form'](site, data, approved=True) | {'emails':'\n'.join(names)}
@@ -27,11 +27,11 @@ def check_upgrade(site, candidate):
     prior = record(site, data)
     budget = usage(site)
     replace_existing(site, candidate)
-    assert site.request(after=VERSION).body == '0.1.0-alpha.114'
+    assert site.request(after=VERSION).body == '0.1.0-alpha.115'
     d['reject'](site, data, old, 409)
     d['reject'](site, data, first, 409)
     check(prior == record(site, data) and usage(site) == budget,
-          'An Alpha 113 pause survives the upgrade and neither old confirmation can send another copy')
+          'An Alpha 114 pause survives the upgrade and neither old confirmation can send another copy')
     fresh = single['ready']['screen'](site, data).forms[RESUME]
     final = d['advance'](site, data, fresh, names)
     reply, calls = post(site, final)
@@ -39,7 +39,7 @@ def check_upgrade(site, candidate):
     d['inspect'](calls, names[1:])
     d['reject'](site, data, final, 409)
     check(record(site,data)['results'] == ['accepted','accepted'] and usage(site)['hour'] == budget['hour']+1,
-          'The new review preserves the original order and resumes only the second Alpha 113 reader')
+          'The new review preserves the original order and resumes only the second Alpha 114 reader')
 
 
 def pause(site, limited):
@@ -92,7 +92,7 @@ def pause(site, limited):
 
 if __name__ == '__main__':
     if not __debug__ or len(sys.argv)!=3 or os.getenv('YT_NEWS_DISPOSABLE')!='yes':
-        raise SystemExit('python3 tests/editor/newsletter-group-batches-safety.py CANDIDATE.zip ALPHA113.zip')
+        raise SystemExit('python3 tests/editor/newsletter-group-batches-safety.py CANDIDATE.zip ALPHA114.zip')
     config=OptInSite(plugin=sys.argv[2])
     with TemporaryDirectory(dir=config.work.parent) as folder, upgrade['upgrade']['rooted'](config,folder) as site:
         check_upgrade(site, sys.argv[1])

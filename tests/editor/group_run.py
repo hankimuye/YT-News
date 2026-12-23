@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import shutil
 import sys
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, TemporaryFile
 import subprocess
 
 HERE = Path(__file__).resolve().parent
@@ -13,8 +13,12 @@ NOW = 1800000000
 
 
 def request(*, fixture=HERE / 'group-run-fixture.php', **params):
-    proc = subprocess.run([os.getenv('YT_NEWS_PHP', 'php'), str(fixture)],
-                          input=json.dumps(params), capture_output=True, text=True, timeout=20)
+    # Large forms can exceed a single nonblocking pipe read in the Playground CLI.
+    with TemporaryFile() as incoming:
+        incoming.write(json.dumps(params).encode())
+        incoming.seek(0)
+        proc = subprocess.run([os.getenv('YT_NEWS_PHP', 'php'), str(fixture)],
+                              stdin=incoming, capture_output=True, text=True, timeout=20)
     assert proc.returncode == 0 and not proc.stderr, (proc.stderr[:500], proc.stdout[:500])
     return json.loads(proc.stdout)
 
@@ -94,7 +98,7 @@ def run():
         tested.append(name)
         print('PASS', name)
 
-    for n in (1, 101):
+    for n in (1, 1001):
         bad = request(size=n)
         check(bad['status'] == 409 and not bad['calls'], f'Invalid size {n} blocked')
     for n in (2, 5):
@@ -150,7 +154,7 @@ def run():
             assert request(state=interrupted, time=now, **pool)['status'] == 409
             check(True, 'Consent is rechecked after the 20th handoff and a mid-batch withdrawal closes that run')
         if end == 40:
-            now = NOW + 601
+            now += 601
             reject(fields, state, time=now, **pool)
             fields = Review(request(state=state, time=now, **pool)).automatic()
             check(int(fields['issued']) == now, 'Expired confirmation requires a fresh review at 40 of 100')
@@ -159,7 +163,7 @@ def run():
     check(len(proofs) == 2, 'Signed rows above 768 bytes retain accurate summaries and distinct restore proofs')
     reject(fields, state, time=now, **pool)
     assert request(state=state, time=now, **pool)['status'] == 409
-    damaged = state | {'record':state['record'].ljust(2049)}
+    damaged = state | {'record':state['record'].ljust(16385)}
     assert request(state=damaged, time=now, **pool)['status'] == 409
     audit = request(audit=True, state=damaged, time=now, **pool)
     check(json.loads(audit['body']) == {'summary':None,'proof':None} and not audit['calls'],
@@ -223,7 +227,7 @@ def run():
     if len(sys.argv) > 1:
         prior = Path(sys.argv[1]).resolve()
         header = (prior/'yt-news.php').read_text()
-        version = next(v for v in (111,112,113) if f'Version: 0.1.0-alpha.{v}' in header)
+        version = next(v for v in (111,112,113,114) if f'Version: 0.1.0-alpha.{v}' in header)
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             fixture = root/'tests/editor/group-run-fixture.php'

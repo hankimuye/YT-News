@@ -62,7 +62,7 @@ def exercise(site,candidate):
           'Alpha 99 completes its first 20 readers and leaves two waiting in the same queue')
 
     replace_existing(site,candidate)
-    assert site.request(after=VERSION).body=='0.1.0-alpha.114'
+    assert site.request(after=VERSION).body=='0.1.0-alpha.115'
     current=call(site,data,'status')
     check(all(current[key]==partial[key] for key in ('held','simulated','skipped','count','checked_at'))
           and not any(current.get(key,0) for key in ('attempted','closed','uncertain'))

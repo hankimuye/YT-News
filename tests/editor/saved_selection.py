@@ -54,7 +54,7 @@ def start(size, new=False, **options):
     assert '@' not in r['body'] and not r['state']['record'] and not r['state']['times']
     forms = Forms(r).forms
     assert ONE in forms and (GROUP in forms) == (size > 1)
-    if size > 100:
+    if size > 1000:
         assert START not in forms
         return forms, r['state']
     begin = forms[START]
@@ -174,27 +174,27 @@ def dutch_fallback():
 
 
 def manual_limit():
-    # A list larger than the group limit still permits an explicitly chosen subset.
-    initial = request(saved=True, size=101, long=True)
+    # Exercise maximum-width addresses plus CRLF at the same limit as the saved selection.
+    initial = request(saved=True, size=1000, long=True)
     forms = Forms(initial).forms
-    assert START not in forms
+    assert START in forms
     addresses = [f'reader{i}'.ljust(64,'x') + '@' + ('a'*58 + '.')*2 + 'a'*59 + '.example.org'
-                 for i in range(1, 102)]
+                 for i in range(1, 1002)]
     assert all(len(address) == 254 for address in addresses)
-    chosen = addresses[1:][::-1]
+    chosen = addresses[:-1][::-1]
     text = '\r\n'.join(chosen) + '\r\n'
     limit = int(re.search(r'<textarea[^>]+name="emails"[^>]+maxlength="(\d+)"', initial['body'])[1])
-    assert 25600 == len(text) <= limit
+    assert 256000 == len(text) <= limit
     submitted = forms[GROUP] | {'emails': text}
-    review = post(101, submitted, initial['state'], long=True)
+    review = post(1000, submitted, initial['state'], long=True)
     manual = Review(review)
-    assert len(manual.automatic()['binding'].split('.')) == 100
+    assert len(manual.automatic()['binding'].split('.')) == 1000
     assert re.findall(r'reader\d+x+@[a-z.]+', review['body']) == chosen
-    fallback = post(101, manual.fields, review['state'], long=True)
+    fallback = post(1000, manual.fields, review['state'], long=True)
     assert fallback['status'] == 303 and fallback['calls'] == chosen[:5]
-    assert fallback['state']['results'] == ['accepted']*5 + ['waiting']*95
-    for invalid in ('\n'.join(addresses), text.ljust(limit+1), '\n'.join(chosen[:99]+[chosen[0].upper()])):
-        bad = post(101, forms[GROUP] | {'emails': invalid}, initial['state'], long=True)
+    assert fallback['state']['results'] == ['accepted']*5 + ['waiting']*995
+    for invalid in ('\n'.join(addresses), text.ljust(limit+1), '\n'.join(chosen[:-1]+[chosen[0].upper()])):
+        bad = post(1000, forms[GROUP] | {'emails': invalid}, initial['state'], long=True)
         assert bad['status'] == 422 and not bad['calls'] and bad['state'] == initial['state']
         assert '@' not in bad['body']
 
@@ -210,12 +210,12 @@ def run():
         deliver(size, new)
         check(f'{size} saved {"recipient" if size==1 else "recipients"}, {"new" if new else "existing"} approval, exact review order and no repeats')
 
-    start(101)
-    forms, state = start(100, True)
-    blocked(101, forms[START], state, new=True)
-    check('A 101-person selection has no shortcut and cannot accept a stale 100-person review')
+    start(1001)
+    forms, state = start(1000, True)
+    blocked(1001, forms[START], state, new=True)
+    check('A 1,001-person selection has no shortcut and cannot accept a stale 1,000-person review')
     manual_limit()
-    check('100 full-length addresses preserve typed order and fallback batches. 101, overlong and duplicate input fail')
+    check('1,000 full-length addresses preserve typed order and fallback batches. 1,001, overlong and duplicate input fail')
 
     forms, state = start(6, True)
     begin = forms[START]
@@ -223,7 +223,7 @@ def run():
         'Recipient injection': {'email': 'other@example.org'},
         'List injection': {'emails': 'other@example.org'},
         'Wrong count': {'selection_count': '5'},
-        'Oversized count': {'selection_count': '101'},
+        'Oversized count': {'selection_count': '1001'},
         'Array count': {'selection_count': ['6']},
         'Manual nonce': {'_wpnonce': forms[GROUP]['_wpnonce']},
         'Crossed action': {'action': GROUP},

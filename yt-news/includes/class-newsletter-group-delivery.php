@@ -181,7 +181,7 @@ final class NewsletterGroupDelivery
         echo '<!doctype html><html '.get_language_attributes().'><head><meta charset="utf-8">'
             .'<meta name="viewport" content="width=device-width,initial-scale=1"><title>'.esc_html($title).' · YT News</title>';
         NewsletterSingleAdmin::styles();
-        echo '<style>ol{padding-inline-start:2.6rem}li{padding:8px 0;border-bottom:1px solid #dcdcde}'
+        echo '<style>ol{padding-inline-start:3.2rem}li{padding:8px 0;border-bottom:1px solid #dcdcde}'
             .'li small,li span{display:block;font-weight:600;color:#185938}main>a{display:inline-block}
             li[data-batch=now]{background:#eef6ff;border-inline-start:3px solid #2271b1;padding-inline:10px}
             li[data-batch=now] small{color:#135e96}li[data-batch=later] small{color:#50575e}
@@ -255,7 +255,9 @@ final class NewsletterGroupDelivery
             };
             echo '<li data-batch="'.$state.'"><bdi>'.NewsletterPreview::literal($address).'</bdi><small>'.$label.'</small></li>';
         }
-        echo '</ol><p>'.esc_html__('This confirmation expires in ten minutes. If delivery pauses, reopen the mailing to check progress.','yt-news').'</p>';
+        echo '</ol><p>'.(count($review['addresses'])>NewsletterSingle::SHORT_GROUP && $later>0
+            ? esc_html__('Confirm within ten minutes. Automatic delivery can run for up to two hours. After ten minutes without progress, reopen the mailing to review the remaining copies.','yt-news')
+            : esc_html__('This confirmation expires in ten minutes. If delivery pauses, reopen the mailing to check progress.','yt-news')).'</p>';
         self::form(self::SEND,$fields,$cursor);
         echo '<label><input type="checkbox" name="ack" value="yes" required><span>'
             .esc_html__('I checked the recipients selected for this send and want to send their copies now.','yt-news').'</span></label>'

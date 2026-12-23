@@ -67,18 +67,30 @@ $wpdb->approval=['id'=>MAILING,'campaign_id'=>MAILING,'draft_revision'=>'3','sna
     'digest'=>hash('sha256',$payload),'subject'=>'Newsletter','route_intent'=>'wordpress'];
 
 $sign=new \ReflectionMethod(NewsletterSingleRecord::class,'seal');
-foreach ([20,100,101] as $size) {
-    $row=['request'=>REQUEST,'positions'=>range(1001-$size,1000),'actor'=>PHP_INT_MAX,'started'=>1798000000,
+foreach ([1000,1001,101,100,20] as $size) {
+    $row=['request'=>REQUEST,'positions'=>range(max(1,1001-$size),max($size,1000)),'actor'=>PHP_INT_MAX,'started'=>1798000000,
         'status'=>'group','finished'=>1798000100,'results'=>array_fill(0,$size,'accepted')];
     $wpdb->record=$sign->invoke(null,$wpdb,$receipt,$row);
+    if ($size===1000) {
+        check(NewsletterSingleRecord::MAX_BYTES===16384 && strlen($wpdb->record)>2048 &&
+            strlen($wpdb->record)<=NewsletterSingleRecord::MAX_BYTES, '1,000 positions and outcomes fit the 16 KiB record limit');
+    }
     if ($size===100) {
         check(strlen($wpdb->record)>768 && strlen($wpdb->record)<=NewsletterSingleRecord::MAX_BYTES,
             '100 high selection positions and their results fit the new record limit');
     }
-    $expected=[MAILING=>$size>100 ? ['status'=>'invalid'] : ['started'=>$row['started'],'status'=>'group','finished'=>$row['finished'],
+    $expected=[MAILING=>$size>1000 ? ['status'=>'invalid'] : ['started'=>$row['started'],'status'=>'group','finished'=>$row['finished'],
         'results'=>$row['results'],'revision'=>3,'name'=>'Newsletter','route'=>'wordpress']];
     check(NewsletterDeliveryHistory::recent($wpdb)===$expected, "Reports classify $size positions without revealing ordinals");
     check(NewsletterDeliveryHistory::forCampaigns($wpdb,[MAILING])===$expected, "Saved mailings classify $size positions consistently");
+    if ($size===1000) {
+        $row['results']=array_fill(0,995,'accepted')+array_fill(995,5,'waiting');
+        $wpdb->record=$sign->invoke(null,$wpdb,$receipt,$row);
+        $expected[MAILING]['results']=$row['results'];
+        check(NewsletterDeliveryHistory::recent($wpdb)===$expected &&
+            NewsletterDeliveryHistory::forCampaigns($wpdb,[MAILING])===$expected,
+            'Both history views preserve the last five unattempted positions at 995 of 1,000');
+    }
 }
 $wpdb->record=str_repeat('x',NewsletterSingleRecord::MAX_BYTES+1);
 check(NewsletterDeliveryHistory::recent($wpdb)===[MAILING=>['status'=>'invalid']], 'Oversized rows remain invalid');

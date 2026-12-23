@@ -103,7 +103,7 @@ def main():
         delegate = data['users']['both']
         first, bulk = ids['first'], ids['bulk']
         site.now = run(site, 'echo json_encode(time()+900);')
-        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.114'
+        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.115'
               and submit(site, forms(site, first)['init']).status == 303
               and submit(site, settings(site, first)['enable']).status == 303
               and all(apply(site, ids[k], 'stage', 0) == 'ok' for k in ('first','withdraw','expand','second')),

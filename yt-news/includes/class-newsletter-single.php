@@ -7,9 +7,11 @@ if (!defined('ABSPATH')) { exit; }
 /** Confirmed, individual newsletter handoffs. One frozen choice per mailing. No background caller or retry. */
 final class NewsletterSingle
 {
-    public const GROUP_LIMIT=100;
+    public const GROUP_LIMIT=CampaignAudiencePlan::MAX_RECIPIENTS;
+    public const SHORT_GROUP=100;
     public const BATCH_LIMIT=5;
     private const LIFETIME=600;
+    private const MAX_RUN=7200;
     private static ?\Closure $permit=null;
 
     public function __construct(private NewsletterApprovals $approvals) {}
@@ -32,9 +34,20 @@ final class NewsletterSingle
     }
 
     /** Only the server keeps the per-reader key. A submitted binding matches one exact result record. */
-    private static function groupTag(string $readerKey,array $row): string
+    private static function groupTag(string $readerKey,string $state): string
     {
-        return hash_hmac('sha256',serialize($row),$readerKey);
+        return hash_hmac('sha256',$state,$readerKey);
+    }
+
+    /**
+     * Only a confirmed, advancing automatic run may outlive the review. A new review or a
+     * manual POST always has ten minutes. Only the signed row can establish recent progress.
+     * The binding also ties that exact row to the session, request and original issue time.
+     */
+    private static function deadline(int $issued,bool $run,array $row): int
+    {
+        if (!$run || !$row || count($row['positions'])<=self::SHORT_GROUP) { return $issued+self::LIFETIME; }
+        return min($issued+self::MAX_RUN,max($issued,$row['finished'])+self::LIFETIME);
     }
 
     public static function allowed(): bool
@@ -60,10 +73,10 @@ final class NewsletterSingle
         finally { $wpdb->suppress_errors($old); }
     }
 
-    private static function current(int $actor,int $issued): bool
+    private static function current(int $actor,int $issued,int $deadline): bool
     {
         $now=time();
-        return $actor>0 && $issued>0 && $issued<=$now && $now-$issued<=self::LIFETIME
+        return $actor>0 && $issued>0 && $issued<=$now && $now<=$deadline
             && self::allowed() && NewsletterApprovals::canOperate() && get_current_user_id()===$actor;
     }
 
@@ -72,16 +85,18 @@ final class NewsletterSingle
      * choice. No posted address, stored test address or arbitrary queue ordinal is a destination.
      */
     private function context(array $receipt,string $request,int $issued,#[\SensitiveParameter] ?array $emails,
-        ?array $bindings,bool $group=false): ?array
+        ?array $bindings,bool $group=false,bool $run=false): ?array
     {
         global $wpdb;
         $actor=get_current_user_id();
-        if (!self::current($actor,$issued) || !Campaigns::validId($request) || !NewsletterApprovals::allowed()
+        if (!self::current($actor,$issued,$issued+($run?self::MAX_RUN:self::LIFETIME)) || !Campaigns::validId($request) || !NewsletterApprovals::allowed()
             || !Campaigns::validId($receipt['campaign'])) { return null; }
         $campaign=$receipt['campaign'];
         $before=NewsletterSingleRecord::read($wpdb,$receipt);
         if ($before===null || ($before && (!$group || $emails!==null || $before['actor']!==$actor
             || !NewsletterSingleRecord::resumable($before)))) { return null; }
+        $deadline=self::deadline($issued,$run,$before);
+        if (!self::current($actor,$issued,$deadline) || ($before && $before['finished']>time())) { return null; }
         $choices=$bindings??$emails??($before['positions']??[]);
         $count=count($choices);
         if (!array_is_list($choices) || ($group ? $count<2 || $count>self::GROUP_LIMIT : $count!==1)
@@ -105,17 +120,20 @@ final class NewsletterSingle
         $generation=$auto['generation'];
         $scope=[DB_NAME,$wpdb->prefix,get_current_blog_id(),home_url('/'),site_url('/'),$actor,wp_get_session_token(),
             $receipt,$view['digest'],$request,$issued,$guard,$generation,$revision,$issuer->binding()];
-        $scope=$group ? ['yt-news-group-delivery-v5',$scope,self::BATCH_LIMIT,self::GROUP_LIMIT] : ['yt-news-single-choice-v1',$scope];
+        $scope=$group ? ['yt-news-group-delivery-v6',$scope,self::BATCH_LIMIT,self::GROUP_LIMIT] : ['yt-news-single-choice-v1',$scope];
         $key=hash_hmac('sha256',serialize($scope),wp_salt('auth'),true);
         $position=0;
         $selected=[];
+        // Hash the signed state once per batch, then bind each reader to the same digest.
+        $state=$group ? hash('sha256',serialize($before),true) : '';
+        $indexes=array_flip($choices);
         foreach ($people as $subscriber=>[$address,$titles]) {
             ++$position;
             $readerKey=hash_hmac('sha256',serialize([$position,$subscriber,$address,$titles]),$key);
-            $tag=$group ? self::groupTag($readerKey,$before) : $readerKey;
+            $tag=$group ? self::groupTag($readerKey,$state) : $readerKey;
             $lookup=$bindings!==null ? $tag : ($emails!==null ? $address : $position);
-            $index=array_search($lookup,$choices,true);
-            if ($index===false) { continue; }
+            $index=$indexes[$lookup]??null;
+            if ($index===null || $choices[$index]!==$lookup) { continue; }
             if (isset($selected[$index]) || !NewsletterProfile::mailAddress($address)) { return null; }
             $selected[$index]=['email'=>$address,'position'=>$position,'binding'=>$tag];
             if ($group) { $selected[$index]['readerKey']=$readerKey; }
@@ -123,14 +141,14 @@ final class NewsletterSingle
         ksort($selected);
         if (count($selected)!==$count || count(array_unique(array_column($selected,'email')))!==$count
             || ($before && array_column($selected,'position')!==$before['positions'])
-            || !self::current($actor,$issued) || NewsletterSingleRecord::read($wpdb,$receipt)!==$before
+            || !self::current($actor,$issued,$deadline) || NewsletterSingleRecord::read($wpdb,$receipt)!==$before
             || RestoreGuard::status($wpdb)!==$guard || NewsletterWorker::view($campaign)!==$auto
             || $this->approvals->queue()->status($campaign)!==$queue
             || ($this->approvals->queue()->allowance()['wait']??null)!==0) { return null; }
         $view['states']=NewsletterApprovals::simulationStates();
         $route=$view['route']+['campaign'=>$campaign,'settings_revision'=>$view['settings_revision']];
         $chosen=$group ? compact('selected','before') : $selected[0];
-        return $chosen+compact('actor','issued','request','receipt','view','guard','generation','revision','issuer','route');
+        return $chosen+compact('actor','issued','deadline','request','receipt','view','guard','generation','revision','issuer','route');
     }
 
     public function review(array $decision,#[\SensitiveParameter] string $email,string $request,int $issued): ?array
@@ -149,7 +167,7 @@ final class NewsletterSingle
     private static function owns($db,SuppressionKeys $keys,string $session,#[\SensitiveParameter] array $plan): bool
     {
         $state=NewsletterWorker::view($plan['receipt']['campaign']);
-        return self::current($plan['actor'],$plan['issued'])
+        return self::current($plan['actor'],$plan['issued'],$plan['deadline'])
             && in_array($state['state'],['idle','paused'],true) && $state['generation']===$plan['generation']
             && RestoreGuard::status($db)===$plan['guard'] && RestoreGuard::openForQueue($db,$keys,$session)
             && RehearsalWorker::owns($db,$session) && $keys->ownsLock($session);
@@ -292,7 +310,7 @@ final class NewsletterSingle
         $last=null;
         $advance=false;
         try {
-            $context=$this->context($receipt,$request,$issued,null,explode('.',$binding),true);
+            $context=$this->context($receipt,$request,$issued,null,explode('.',$binding),true,$run);
             if (!$context) { return null; }
             $ok=RehearsalWorker::forNewsletter($wpdb,function(string $session) use (
                 $wpdb,$context,$receipt,$run,&$recorded,&$last,&$advance
@@ -347,15 +365,16 @@ final class NewsletterSingle
             $progress=compact('total','accepted')+['next'=>null,'wait'=>0,'status'=>$accepted===$total?'complete':'stopped'];
             if (!$run || !$ok || !NewsletterSingleRecord::resumable($last)) { return $progress; }
             $progress['status']='paused';
-            if (!$advance || !self::current($context['actor'],$issued)
+            if (!$advance || !self::current($context['actor'],$issued,$context['deadline'])
                 || NewsletterSingleRecord::read($wpdb,$receipt)!==$last
                 || RestoreGuard::status($wpdb)!==$context['guard']) { return $progress; }
             $wait=DeliveryBudget::status($wpdb)['wait']??null;
-            if ($wait===null || time()+max(1,$wait)>=$issued+self::LIFETIME) { return $progress; }
+            if ($wait===null || time()+max(1,$wait+1)>=self::deadline($issued,$run,$last)) { return $progress; }
             // Rebind only to the exact result this request committed. Retain the original
-            // session, selection, consent scope, sender, restore generation and expiry.
+            // session, selection, consent scope, sender, restore generation and issue time.
+            $state=hash('sha256',serialize($last),true);
             $progress['next']=implode('.',array_map(
-                static fn($reader)=>self::groupTag($reader['readerKey'],$last),$context['selected']));
+                static fn($reader)=>self::groupTag($reader['readerKey'],$state),$context['selected']));
             $progress['status']='more';
             $progress['wait']=$wait;
             return $progress;

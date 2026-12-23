@@ -18,7 +18,7 @@ def upgrade(site, archive):
     data=review['setup'](site)
     before=review['storage'](site)
     replace_existing(site,archive)
-    assert site.request(after=VERSION).body=='0.1.0-alpha.114'
+    assert site.request(after=VERSION).body=='0.1.0-alpha.115'
     first=Document(review['page'](site,data).body)
     check(review['INIT'] in first.forms and review['APPROVE'] not in first.forms
           and review['storage'](site)==before,

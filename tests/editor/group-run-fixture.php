@@ -9,8 +9,9 @@ namespace YTNews;
  * One JSON request per process. Supply fields (POST dictionary), pass the previous
  * state unchanged, and optionally set size, time (Unix seconds), method or locale (nl).
  * With no fields, render a new review or review the saved remainder. Readers are
- * reader1@example.org through readerN@example.org. Two more readers are outside the group
- * unless audience specifies a larger pool. Set long=true for 254-byte addresses.
+ * reader1@example.org through readerN@example.org. Two extra readers are included where the
+ * audience limit allows. Set audience to test a larger pool or size=1001 for rejection.
+ * Set long=true for 254-byte addresses.
  * Set audit=true to inspect the stored result summary and restore proof without sending.
  * Set saved=true to start at the guided forms with exactly N eligible subscribers.
  * Add new=true for an unapproved selection with no queue. Saved mode also accepts
@@ -43,9 +44,9 @@ $case=$input['case']??'';
 $size=$input['size']??12;
 $saved=$input['saved']??false;
 $state=$input['state']??[];
-if (!is_int($size) || $size<1 || $size>101) { throw new \InvalidArgumentException('Fixture size'); }
-$audience=$saved?$size:($input['audience']??$size+2);
-if (!is_int($audience) || $audience<$size || $audience>1000) { throw new \InvalidArgumentException('Audience'); }
+if (!is_int($size) || $size<1 || $size>1001) { throw new \InvalidArgumentException('Fixture size'); }
+$audience=$saved?$size:($input['audience']??max($size,min($size+2,1000)));
+if (!is_int($audience) || $audience<$size || $audience>max($size,1000)) { throw new \InvalidArgumentException('Audience'); }
 $fresh=$saved && ($input['new']??false);
 $receipt=['campaign'=>CAMPAIGN,'subscriber_selection'=>SELECTION,
     'request_id'=>$state['approval']??($fresh?null:'10000000-0000-4000-8000-000000000002'),

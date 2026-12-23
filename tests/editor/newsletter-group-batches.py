@@ -63,7 +63,7 @@ def exercise(site, saved):
         reject(site, data, chosen | {'emails':emails})
     else:
         start = delivery['form'](site, data, approved=True)
-        for wrong in ([address(i) for i in range(1, 102)], selected[:-1] + [selected[0].upper()], selected[:-1] + ['bad']):
+        for wrong in ([address(i) for i in range(1, 1002)], selected[:-1] + [selected[0].upper()], selected[:-1] + ['bad']):
             reject(site, data, start | {'emails':'\n'.join(wrong)}, 422)
         reject(site, data, start | {'emails':'\n'.join(selected[:-1] + [address(23)])}, 409)
         chosen = start | {'emails':emails}

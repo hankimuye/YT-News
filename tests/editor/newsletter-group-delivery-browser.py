@@ -124,7 +124,7 @@ def exercise(browser, site, mobile):
             expect(emails).to_be_visible()
             expect(emails).to_have_value('')
             expect(emails).to_have_attribute('autocomplete', 'off')
-            assert emails.evaluate('el => !!el.labels.length && el.required && el.maxLength >= 100 * 254 + 99')
+            assert emails.evaluate('el => !!el.labels.length && el.required && el.maxLength >= 1000 * 254 + 999')
             if not attempt:
                 activate(review)
                 expect(emails).to_be_focused()

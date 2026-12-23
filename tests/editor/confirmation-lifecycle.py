@@ -203,7 +203,7 @@ def main():
         check(site.request('admin', after=VERSION).body == '0.1.0-alpha.56' and FORM not in old.forms
               and len(review(site, token)) == 1, 'A visitor intent already exists on alpha.56')
         replace_existing(site, sys.argv[1])
-        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.114'
+        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.115'
               and FORM not in consent(site, cases['old']).forms and len(review(site, token)) == 1
               and state(site) == before, 'Upgrade preserves the link without creating a capture')
         manual = issue(site, cases['manual'], manual=True)

@@ -1,37 +1,40 @@
 === YT News ===
-Version: 0.1.0-alpha.114
+Version: 0.1.0-alpha.115
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Send to up to 100 subscribers
+M04 · Delivery to 1,000 subscribers
 For controlled testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
-Install over Alpha 113. Previous delivery records and completed checks
+Install over Alpha 114. Previous delivery records and completed checks
 carry over. Reopen any confirmation page left open during the upgrade.
 
 Keep the page open during checks and delivery. Both use the shared site
-allowance of 20 attempts per minute and 1,000 per hour by default. A full
-group can take several minutes at each stage. Review the addresses again
-if confirmation expires. YT News skips copies already accepted.
+allowance of 20 attempts per minute and 1,000 per hour by default. For a new
+mailing to 1,000 people, allow about an hour for checks and another hour
+for delivery. Confirm within ten minutes of the private review opening.
+For groups over 100, automatic delivery can continue for up to two hours
+from review while each batch follows within ten minutes of the last one.
+If delivery pauses, review the remaining copies. Accepted copies are skipped.
 
 == Use a saved selection ==
 1. Choose Select recipients, pick the lists and choose Review subscribers.
    Save the selection and open Review and send. Check the subject, sender,
    reply address and newsletter. Tick the approval box if prompted.
-2. For 1 to 100 subscribers, choose Review saved selection. YT News checks
+2. For 1 to 1,000 subscribers, choose Review saved selection. YT News checks
    current consent and shows all addresses in alphabetical order on the
    private confirmation page. Each person appears once, even if they
    belong to several lists. The checks send no email.
 3. Check the addresses and the number on the send button. Cancel with
    Back without sending or tick the final box and confirm delivery.
 
-For more than 100 subscribers, choose one person or enter a smaller group.
-YT News never selects just the first 100 people for you.
+Choose up to 1,000 distinct eligible subscribers. Overlapping lists count
+each person once. The plugin does not truncate a larger selection.
 
 == Send to a small group ==
 1. For a subset or a different order, open Review and send and expand
    Send to a small group in either interface.
-2. Enter 2 to 100 different confirmed addresses from the selection, one
+2. Enter 2 to 1,000 different confirmed addresses from the selection, one
    per line, in the order you want to send. Approve the version if asked.
    Choose Review group delivery. Checks for the full selection send no mail.
 3. Review the subject, sender, reply address and all selected recipients.
@@ -39,8 +42,8 @@ YT News never selects just the first 100 people for you.
    box and choose the button showing how many subscribers will receive one.
 4. For more than five remaining copies, keep the page open. YT News sends
    up to five at a time, checks consent before each email and shows the
-   accepted count after each batch. A short wait for a sending slot can
-   finish automatically within the original ten-minute review window.
+   accepted count after each batch. The page waits automatically for
+   short delays within the time limits described above.
 5. Pause delivery or close the page to stop the next batch. The current
    batch can still finish. Reopen the mailing to check individual results.
    The original sender can choose Review remaining recipients and confirm
@@ -54,7 +57,7 @@ group for that mailing. You can also send to one subscriber instead.
 You cannot combine these choices or send again to an attempted address
 on the same mailing. A failed or uncertain attempt stops the group.
 Check the mail log. Acceptance alone does not confirm inbox delivery.
-The current real delivery limit is 100 per mailing. Scheduling is disabled.
+The current real delivery limit is 1,000 per mailing. Scheduling is disabled.
 
 == Check a small group ==
 As an administrator, select at least two confirmed subscribers. Under

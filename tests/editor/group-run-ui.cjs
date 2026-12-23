@@ -22,7 +22,10 @@ function check(name, value) {
 }
 
 function harness({size=12, locale='en', scenario='', initial=null, delay=false, error='', script=true}={}) {
-    const view = run({size,locale,state:initial});
+    const audience = Math.min(size + 2, 1000);
+    const view = run({size,audience,locale,state:initial});
+    assert.equal(view.status,200);
+    assert.deepEqual(view.calls,[]);
     const html = view.body;
     const fields = {};
     for (let tag of html.matchAll(/<input [^>]+>/g)) {
@@ -59,7 +62,7 @@ function harness({size=12, locale='en', scenario='', initial=null, delay=false, 
         assert.equal(submitted.request, fields.request);
         assert.ok(!JSON.stringify(submitted).includes('@'));
         posts++;
-        const reply=run({fields:submitted, size, locale, state, time:now, case:posts===1?scenario:''});
+        const reply=run({fields:submitted, size, audience, locale, state, time:now, case:posts===1?scenario:''});
         state=reply.state;
         calls.push(...reply.calls);
         if (delay) await new Promise(resolve=>{release=resolve;});
@@ -87,28 +90,38 @@ function harness({size=12, locale='en', scenario='', initial=null, delay=false, 
 }
 
 (async()=>{
-    let app=harness({size:100});
-    check('Review shows all 100 with no handoff', app.posts===0 && !app.ack.checked && app.panel.hidden &&
-        app.later.length===95 && app.later.every(el=>el.dataset.batch==='now') &&
-        app.form.button.textContent==='Send newsletter to 100 subscribers');
+    let app=harness({size:1000});
+    check('Review shows all 1,000 with no handoff', app.posts===0 && !app.ack.checked && app.panel.hidden &&
+        app.later.length===995 && app.later.every(el=>el.dataset.batch==='now') &&
+        app.panel.progress.max===1000 && app.form.button.textContent==='Send newsletter to 1000 subscribers');
     await app.submit(false);
     check('Unchecked submission is inert',!app.posts);
     await app.submit();
     await app.submit();
     check('Double submit is ignored, remaining progress is visible', app.posts===1 && app.panel.focused &&
         !app.panel.hidden && app.message===app.labels.next && app.panel.progress.value===5);
-    for (let n=10; n<=100; n+=5) {
+    let quotaWindows=0;
+    for (let n=10; n<=1000; n+=5) {
         const waiting = (n-5)%20===0;
-        if (waiting) assert.ok(app.message.startsWith('Site limit reached.'));
+        if (waiting) {
+            assert.ok(app.message.startsWith('Site limit reached.'));
+            quotaWindows++;
+        }
         // After 20, each prior batch frees five slots in turn. The controller adds one second.
         assert.equal(await app.advance(),waiting?55000:(n<=20?1800:2000));
-        assert.equal(app.panel.progress.value,n);
-        assert.equal(app.ids['ytn-count'].textContent,n+' of 100 accepted by the mail service');
+        assert.equal(app.panel.progress.value,n,app.message);
+        assert.equal(app.ids['ytn-count'].textContent,n+' of 1000 accepted by the mail service');
         assert.equal(app.posts,n/5);
+        assert.equal(app.calls.length,n);
+        if (n%100===0) console.log('Controller progress',n,'of 1000');
     }
-    check('20 batches of five complete in order across five rolling site windows',
-        app.calls.length===100 && app.calls.every((email,i)=>email==='reader'+(i+1)+'@example.org') &&
+    check('200 batches of five complete in order across 50 rolling site windows',
+        quotaWindows===49 && app.posts===200 && new Set(app.calls).size===1000 &&
+        app.calls.every((email,i)=>email==='reader'+(i+1)+'@example.org') &&
         !app.timers.size && app.message===app.labels.complete && !app.panel.a.hidden);
+    check('The last batch fills the 1,000 hourly allowance with all results accepted',
+        app.state.results.length===1000 && app.state.results.every(s=>s==='accepted') &&
+        app.state.times.length===1000 && app.state.times.every((stamp,i,times)=>i<20 || stamp-times[i-20]>=60));
     app=harness({size:100,scenario:'throttle'});
     await app.submit();
     assert.ok(app.message.startsWith('Site limit reached.'));
