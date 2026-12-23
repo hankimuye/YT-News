@@ -233,7 +233,7 @@ final class CampaignAudienceAdmin
             if ($guided) {
                 echo '<p>'.($saved['counts']['unique']<=NewsletterSingle::GROUP_LIMIT
                     ? esc_html__('You can review the entire saved selection without entering email addresses again.', 'yt-news')
-                    : esc_html__('Choose up to 20 confirmed subscribers. Review the whole group before sending.', 'yt-news')).'</p>';
+                    : esc_html__('Choose up to 100 confirmed subscribers. Review the whole group before sending.', 'yt-news')).'</p>';
             }
             echo '<div class="ytn-review-actions"><a class="button button-primary" data-final-review href="'
                 . esc_url(self::url($campaign,$cursor+['subscriber_selection'=>$id,'newsletter_review'=>'1'])) . '">'

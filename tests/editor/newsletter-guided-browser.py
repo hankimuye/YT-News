@@ -145,16 +145,19 @@ def exercise(browser, site, mobile):
         expect(page.locator('.ytn-steps li').nth(3)).to_have_attribute('aria-current', 'step')
         saved = page.locator('#yt-news-prepare-selection-delivery')
         expect(technical).to_have_count(0)
+        expect(saved).to_be_visible()
+        expect(saved.locator('input[name=selection_count]')).to_have_value('22' if mobile else '1')
+        expect(email).to_be_hidden()
+        assert safe(saved.inner_html()) and fits(saved)
         if mobile:
-            expect(saved).to_have_count(0)
+            activate(page.locator('details#yt-news-guided > summary'))
+            expect(email).to_be_visible()
             expect(email).to_have_value('')
             email.fill(address)
             first_button, first_check = prepare, approve
         else:
-            expect(email).to_be_hidden()
             first_button = saved.get_by_role('button', name='Review saved selection')
             first_check = saved.get_by_role('checkbox')
-            assert safe(saved.inner_html())
         expect(first_check).not_to_be_checked()
         check(not posts and param(page.url, 'newsletter_review') == '1' and fits(form if mobile else saved),
               label + ' shows the correct review option for this selection size')
@@ -189,9 +192,10 @@ def exercise(browser, site, mobile):
         expect(ack).to_be_focused()
         assert ack.evaluate('e => e.validity.valueMissing') and not calls and SEND not in posts
         activate(cancel)
-        if not mobile:
-            expect(saved.get_by_role('checkbox')).to_have_count(0)
-            activate(page.locator('details#yt-news-guided > summary'))
+        expect(saved).to_be_visible()
+        expect(saved.get_by_role('checkbox')).to_have_count(0)
+        expect(email).to_be_hidden()
+        activate(page.locator('details#yt-news-guided > summary'))
         expect(prepare).to_be_visible()
         expect(technical).to_have_count(0)
         expect(email).to_have_value('')

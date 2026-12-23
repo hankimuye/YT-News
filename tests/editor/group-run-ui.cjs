@@ -87,22 +87,34 @@ function harness({size=12, locale='en', scenario='', initial=null, delay=false, 
 }
 
 (async()=>{
-    let app=harness({size:20});
-    check('Review shows all 20 with no handoff', app.posts===0 && !app.ack.checked && app.panel.hidden &&
-        app.later.every(el=>el.dataset.batch==='now') && app.form.button.textContent==='Send newsletter to 20 subscribers');
+    let app=harness({size:100});
+    check('Review shows all 100 with no handoff', app.posts===0 && !app.ack.checked && app.panel.hidden &&
+        app.later.length===95 && app.later.every(el=>el.dataset.batch==='now') &&
+        app.form.button.textContent==='Send newsletter to 100 subscribers');
     await app.submit(false);
     check('Unchecked submission is inert',!app.posts);
     await app.submit();
     await app.submit();
     check('Double submit is ignored, remaining progress is visible', app.posts===1 && app.panel.focused &&
         !app.panel.hidden && app.message===app.labels.next && app.panel.progress.value===5);
-    for (const n of [10,15,20]) {
-        await app.advance();
-        check('Live progress reaches '+n,app.panel.progress.value===n &&
-            app.ids['ytn-count'].textContent===n+' of 20 accepted by the mail service');
+    for (let n=10; n<=100; n+=5) {
+        const waiting = (n-5)%20===0;
+        if (waiting) assert.ok(app.message.startsWith('Site limit reached.'));
+        // After 20, each prior batch frees five slots in turn. The controller adds one second.
+        assert.equal(await app.advance(),waiting?55000:(n<=20?1800:2000));
+        assert.equal(app.panel.progress.value,n);
+        assert.equal(app.ids['ytn-count'].textContent,n+' of 100 accepted by the mail service');
+        assert.equal(app.posts,n/5);
     }
-    check('Complete closes the loop after four batches',app.calls.length===20 && new Set(app.calls).size===20 &&
-        app.posts===4 && !app.timers.size && app.message===app.labels.complete && !app.panel.a.hidden);
+    check('20 batches of five complete in order across five rolling site windows',
+        app.calls.length===100 && app.calls.every((email,i)=>email==='reader'+(i+1)+'@example.org') &&
+        !app.timers.size && app.message===app.labels.complete && !app.panel.a.hidden);
+    app=harness({size:100,scenario:'throttle'});
+    await app.submit();
+    assert.ok(app.message.startsWith('Site limit reached.'));
+    app.panel.button.click();
+    check('Pause cancels the scheduled quota wait and leaves 95 untouched', !app.timers.size &&
+        app.posts===1 && app.message===app.labels.paused && app.state.results.filter(r=>r==='waiting').length===95);
     app=harness({locale:'nl',delay:true});
     await app.submit();
     app.panel.button.click();

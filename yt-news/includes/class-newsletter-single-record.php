@@ -12,6 +12,8 @@ if (!defined('ABSPATH')) { exit; }
 final class NewsletterSingleRecord
 {
     public const PREFIX='yt_news_single_v1_';
+    // Includes the seal, up to 100 selection positions (1–1,000) and their ordered results.
+    public const MAX_BYTES=2048;
     private const OUTCOMES=['accepted','rejected','uncertain','blocked','stopped'];
 
     private static function seal($db,array $receipt,array $row): string
@@ -27,7 +29,7 @@ final class NewsletterSingleRecord
     {
         $key=self::PREFIX.$receipt['campaign'];
         $raw=$db->get_row($db->prepare(
-            'SELECT option_name,autoload,IF(OCTET_LENGTH(option_value)<=768,option_value,NULL) AS record
+            'SELECT option_name,autoload,IF(OCTET_LENGTH(option_value)<='.self::MAX_BYTES.',option_value,NULL) AS record
              FROM %i WHERE option_name=%s'.($lock?' FOR UPDATE':' LOCK IN SHARE MODE'),$db->options,$key),ARRAY_A);
         if ($db->last_error!=='') { return null; }
         if ($raw===null) { return []; }
@@ -48,7 +50,8 @@ final class NewsletterSingleRecord
     private static function decode($db,array $receipt,array $raw): ?array
     {
         $key=self::PREFIX.$receipt['campaign'];
-        if ($raw['option_name']!==$key || $raw['autoload']!=='no' || !is_string($raw['record'])) { return null; }
+        if ($raw['option_name']!==$key || $raw['autoload']!=='no' || !is_string($raw['record'])
+            || strlen($raw['record'])>self::MAX_BYTES) { return null; }
         $row=json_decode(substr($raw['record'],65),true,4);
         if (!is_array($row) || !isset($row['status'])) { return null; }
         $group=$row['status']==='group';
@@ -164,14 +167,15 @@ final class NewsletterSingleRecord
         $after='';
         do {
             $rows=$db->get_results($db->prepare(
-                'SELECT option_name,autoload,IF(OCTET_LENGTH(option_value)<=768,option_value,NULL) AS record
+                'SELECT option_name,autoload,IF(OCTET_LENGTH(option_value)<='.self::MAX_BYTES.',option_value,NULL) AS record
                  FROM %i WHERE option_name LIKE %s AND option_name>%s ORDER BY option_name LIMIT 128',
                 $db->options,$db->esc_like(self::PREFIX).'%',$after),ARRAY_A);
             if ($db->last_error!=='' || !is_array($rows)) { return null; }
             foreach ($rows as $row) {
                 $after=$row['option_name'];
                 if (!str_starts_with($after,self::PREFIX) || !Campaigns::validId(substr($after,strlen(self::PREFIX)))
-                    || $row['autoload']!=='no' || !is_string($row['record'])) { return null; }
+                    || $row['autoload']!=='no' || !is_string($row['record'])
+                    || strlen($row['record'])>self::MAX_BYTES) { return null; }
                 hash_update($hash,serialize($row));
             }
         } while (count($rows)===128);

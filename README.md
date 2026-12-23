@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and check delivery before a real send.
 
-**0.1.0-alpha.113** adds [Review saved selection](docs/M04-alpha.113-saved-selection.md). Install over Alpha 112 and reopen any group confirmation page. Review every subscriber in a saved selection of up to 20 without retyping addresses. The final send still requires explicit confirmation.
+**0.1.0-alpha.114** supports [delivery to 100 subscribers](docs/M04-alpha.114-larger-groups.md) in one saved mailing. Review the whole selection or enter a group in your preferred order. Install over Alpha 113 and reopen group confirmations. Earlier delivery results carry over.
 
 For a practice run with two to five people, use [Check a small group](docs/M04-alpha.109-small-group-checks.md) under **Advanced checks**. This sends no email.
 
@@ -12,7 +12,7 @@ To change the [Easy or Advanced interface](docs/M04-alpha.107-interface-mode.md)
 
 **Easy** keeps [Review and send](docs/M04-alpha.106-review-and-send.md) and the familiar **Newsletters → Saved mailings** path. In **Advanced**, use **Campaigns → Open campaign** to reach the same saved copy. Instructions below use Easy mode unless indicated.
 
-Both modes support the same delivery choices. Each saved mailing can go to one subscriber or one group of up to 20. Scheduled newsletter delivery remains disabled.
+Both modes support the same delivery choices. Each saved mailing can go to one subscriber or one group of up to 100. Scheduled newsletter delivery remains disabled.
 
 | Tab | What you can do |
 | --- | --- |
@@ -81,14 +81,16 @@ On the last screen, choose **Back without sending** to cancel. To send the actua
 
 ### Use the saved selection
 
-In **Review and send**, check the newsletter, sender and saved subscriber count. For 1 to 20 subscribers, tick the approval box if prompted and choose **Review saved selection**. After the automatic checks, the private confirmation page shows all eligible addresses alphabetically. Review the recipients and the number on the button before you confirm. Choose **Back without sending** to cancel.
+In **Review and send**, check the newsletter, sender and saved subscriber count. For 1 to 100 subscribers, tick the approval box if prompted and choose **Review saved selection**. After the automatic checks, the private confirmation page shows all eligible addresses alphabetically. Review the recipients and the number on the button before you confirm. Choose **Back without sending** to cancel.
 
-For larger selections, choose one subscriber or enter a group of up to 20. YT News never truncates your saved selection. To choose a different order or a subset, follow the steps below.
+For larger selections, choose one subscriber or enter a group of up to 100. YT News never truncates your saved selection. To choose a different order or a subset, follow the steps below.
+
+Checks and delivery share the site allowance. With the default 20 attempts per minute, allow several minutes for each stage of a 100-person mailing. The ten-minute confirmation window starts after the checks. If it expires, reopen the mailing and review the remaining addresses.
 
 ### Send to a small group
 
 1. After saving a selection with at least two confirmed subscribers, open **Review and send → Send to a small group**.
-2. Enter 2 to 20 different addresses from that selection in the order you want to send, one per line. Approve the version if prompted. Choose **Review group delivery**. YT News checks the whole selection without sending email.
+2. Enter 2 to 100 different addresses from that selection in the order you want to send, one per line. Approve the version if prompted. Choose **Review group delivery**. YT News checks the whole selection without sending email.
 3. Check the subject, sender, reply address and each selected address. Choose **Back without sending** to cancel. To send real copies, tick the confirmation box and choose the button showing the number of subscribers.
 4. With more than five recipients left, keep the page open. The accepted count updates after each batch of up to five. A short wait for a site limit can finish automatically. Without JavaScript, confirm each batch separately.
 5. **Pause delivery** prevents the next batch from starting. Closing the tab has the same effect. The current batch can finish. Open the mailing to check the results. The original administrator can choose **Review remaining recipients** to confirm the unsent copies.
@@ -313,6 +315,7 @@ For a newly approved rehearsal, **Optional failure drill** lets an operator rehe
 - [Delivery in batches](docs/M04-alpha.111-group-batches.md)
 - [One confirmation for group delivery](docs/M04-alpha.112-group-progress.md)
 - [Review saved selection](docs/M04-alpha.113-saved-selection.md)
+- [Delivery to 100 subscribers](docs/M04-alpha.114-larger-groups.md)
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 

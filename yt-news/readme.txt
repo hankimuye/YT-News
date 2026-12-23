@@ -1,32 +1,37 @@
 === YT News ===
-Version: 0.1.0-alpha.113
+Version: 0.1.0-alpha.114
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Review the saved selection
+M04 · Send to up to 100 subscribers
 For controlled testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
-Install over Alpha 112. Previous delivery records and completed checks
+Install over Alpha 113. Previous delivery records and completed checks
 carry over. Reopen any confirmation page left open during the upgrade.
+
+Keep the page open during checks and delivery. Both use the shared site
+allowance of 20 attempts per minute and 1,000 per hour by default. A full
+group can take several minutes at each stage. Review the addresses again
+if confirmation expires. YT News skips copies already accepted.
 
 == Use a saved selection ==
 1. Choose Select recipients, pick the lists and choose Review subscribers.
    Save the selection and open Review and send. Check the subject, sender,
    reply address and newsletter. Tick the approval box if prompted.
-2. For 1 to 20 subscribers, choose Review saved selection. YT News checks
+2. For 1 to 100 subscribers, choose Review saved selection. YT News checks
    current consent and shows all addresses in alphabetical order on the
    private confirmation page. Each person appears once, even if they
    belong to several lists. The checks send no email.
 3. Check the addresses and the number on the send button. Cancel with
    Back without sending or tick the final box and confirm delivery.
 
-For more than 20 subscribers, choose one person or enter a smaller group.
-YT News never selects just the first 20 people for you.
+For more than 100 subscribers, choose one person or enter a smaller group.
+YT News never selects just the first 100 people for you.
 
 == Send to a small group ==
 1. For a subset or a different order, open Review and send and expand
    Send to a small group in either interface.
-2. Enter 2 to 20 different confirmed addresses from the selection, one
+2. Enter 2 to 100 different confirmed addresses from the selection, one
    per line, in the order you want to send. Approve the version if asked.
    Choose Review group delivery. Checks for the full selection send no mail.
 3. Review the subject, sender, reply address and all selected recipients.
@@ -49,7 +54,7 @@ group for that mailing. You can also send to one subscriber instead.
 You cannot combine these choices or send again to an attempted address
 on the same mailing. A failed or uncertain attempt stops the group.
 Check the mail log. Acceptance alone does not confirm inbox delivery.
-The current real delivery limit is 20 per mailing. Scheduling is disabled.
+The current real delivery limit is 100 per mailing. Scheduling is disabled.
 
 == Check a small group ==
 As an administrator, select at least two confirmed subscribers. Under

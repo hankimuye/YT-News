@@ -94,7 +94,7 @@ def run():
         tested.append(name)
         print('PASS', name)
 
-    for n in (1, 21):
+    for n in (1, 101):
         bad = request(size=n)
         check(bad['status'] == 409 and not bad['calls'], f'Invalid size {n} blocked')
     for n in (2, 5):
@@ -117,6 +117,53 @@ def run():
         check(calls == readers(0, size) and data['status'] == 'complete' and len(state['times']) == size,
               f'{size} ordered handoffs, one authorization, no repeats or extra readers')
         check(request(size=size, state=state)['status'] == 409, f'Completed group of {size} stays closed')
+
+    # Exercise high recipient ordinals, four quota pauses, consent changes, and an expired review.
+    pool = {'size': 100, 'audience': 1000}
+    fields = Review(request(**pool)).automatic()
+    assert len(fields['binding'].split('.')) == 100
+    calls, state, now, proofs = [], None, NOW, set()
+    for end in range(5, 101, 5):
+        data, state, batch = step(fields, state, time=now, **pool)
+        assert batch == readers(end-5, end) and data['accepted'] == end
+        calls.extend(batch)
+        assert 768 < len(state['record']) <= 2048
+        assert json.loads(state['record'][65:])['positions'] == list(range(1000, 900, -1))
+        if end in (5, 100):
+            audit = request(audit=True, state=state, time=now, **pool)
+            info = json.loads(audit['body'])
+            assert not audit['calls'] and audit['state'] == state and '@' not in audit['body']
+            assert info['summary']['results'] == ['accepted']*end + ['waiting']*(100-end)
+            assert set(info['summary']) == {'status','started','finished','results'}
+            assert len(info['proof']) == 64
+            proofs.add(info['proof'])
+        if end == 100:
+            break
+        fields = follow(fields, data)
+        assert data['wait'] == (60 if end % 20 == 0 else 0)
+        now += data['wait']
+        if end == 20:
+            reject(fields, state, time=now-1, **pool)
+            reject(fields, state, time=now, case='consent', **pool)
+            _, interrupted, actual = step(fields, state, time=now, case='withdraw', **pool)
+            assert actual == readers(20, 21) and interrupted['results'] == ['accepted']*21 + ['stopped'] + ['waiting']*78
+            assert request(state=interrupted, time=now, **pool)['status'] == 409
+            check(True, 'Consent is rechecked after the 20th handoff and a mid-batch withdrawal closes that run')
+        if end == 40:
+            now = NOW + 601
+            reject(fields, state, time=now, **pool)
+            fields = Review(request(state=state, time=now, **pool)).automatic()
+            check(int(fields['issued']) == now, 'Expired confirmation requires a fresh review at 40 of 100')
+    check(calls == readers(0,100) and data['status'] == 'complete' and len(state['times']) == 100,
+          '100 ordered handoffs from a selection of 1,000, with site limits and no duplicate after reopening')
+    check(len(proofs) == 2, 'Signed rows above 768 bytes retain accurate summaries and distinct restore proofs')
+    reject(fields, state, time=now, **pool)
+    assert request(state=state, time=now, **pool)['status'] == 409
+    damaged = state | {'record':state['record'].ljust(2049)}
+    assert request(state=damaged, time=now, **pool)['status'] == 409
+    audit = request(audit=True, state=damaged, time=now, **pool)
+    check(json.loads(audit['body']) == {'summary':None,'proof':None} and not audit['calls'],
+          'An oversized record cannot be reopened, reported as successful or used in a restore proof')
 
     review = Review(request())
     form = review.automatic()
@@ -176,7 +223,7 @@ def run():
     if len(sys.argv) > 1:
         prior = Path(sys.argv[1]).resolve()
         header = (prior/'yt-news.php').read_text()
-        version = next(v for v in (111,112) if f'Version: 0.1.0-alpha.{v}' in header)
+        version = next(v for v in (111,112,113) if f'Version: 0.1.0-alpha.{v}' in header)
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             fixture = root/'tests/editor/group-run-fixture.php'
@@ -199,7 +246,7 @@ def run():
                     os.environ['PHP_FILES'] = mapped
         reject(previous)
         reject(stale, before)
-        if version == 112:
+        if version >= 112:
             reject(prior_review.automatic())
             reject(left.automatic(), before)
         check(True, f'Alpha {version} first and remaining confirmations are invalidated')

@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) { exit; }
 /** Confirmed, individual newsletter handoffs. One frozen choice per mailing. No background caller or retry. */
 final class NewsletterSingle
 {
-    public const GROUP_LIMIT=20;
+    public const GROUP_LIMIT=100;
     public const BATCH_LIMIT=5;
     private const LIFETIME=600;
     private static ?\Closure $permit=null;
@@ -105,7 +105,7 @@ final class NewsletterSingle
         $generation=$auto['generation'];
         $scope=[DB_NAME,$wpdb->prefix,get_current_blog_id(),home_url('/'),site_url('/'),$actor,wp_get_session_token(),
             $receipt,$view['digest'],$request,$issued,$guard,$generation,$revision,$issuer->binding()];
-        $scope=$group ? ['yt-news-group-delivery-v4',$scope,self::BATCH_LIMIT] : ['yt-news-single-choice-v1',$scope];
+        $scope=$group ? ['yt-news-group-delivery-v5',$scope,self::BATCH_LIMIT,self::GROUP_LIMIT] : ['yt-news-single-choice-v1',$scope];
         $key=hash_hmac('sha256',serialize($scope),wp_salt('auth'),true);
         $position=0;
         $selected=[];

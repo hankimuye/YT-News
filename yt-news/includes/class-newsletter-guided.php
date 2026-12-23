@@ -70,7 +70,7 @@ final class NewsletterGuided
             echo '<button type="submit" class="button button-primary">'.esc_html__('Review saved selection','yt-news').'</button></form></section>';
             $fields['request_id']=wp_generate_uuid4();
         } elseif ($count>NewsletterSingle::GROUP_LIMIT) {
-            echo '<p class="ytn-scope">'.sprintf(esc_html__('This selection has %d subscribers. Choose one subscriber or enter a group of up to 20 below.','yt-news'),$count).'</p>';
+            echo '<p class="ytn-scope">'.sprintf(esc_html__('This selection has %d subscribers. Choose one subscriber or enter a group of up to 100 below.','yt-news'),$count).'</p>';
         }
         if ($whole) {
             echo '<details class="ytn-guided ytn-group-send" id="yt-news-guided"><summary>'
@@ -91,11 +91,11 @@ final class NewsletterGuided
         if ($view['saved']['counts']['unique']<2) { return; }
         echo '<details class="ytn-guided ytn-group-send" id="yt-news-group-delivery"><summary>'
             .esc_html__('Send to a small group','yt-news').'</summary>'
-            .'<p id="ytn-delivery-note">'.esc_html__('Enter 2 to 20 confirmed addresses in the order you want to send. Check the whole group before you confirm. The first send fixes the group.','yt-news').'</p>';
+            .'<p id="ytn-delivery-note">'.esc_html__('Enter 2 to 100 confirmed addresses in the order you want to send. Check the whole group before you confirm. The first send fixes the group.','yt-news').'</p>';
         $fields['request_id']=wp_generate_uuid4();
         self::open(self::GROUP,$fields,$cursor);
         echo '<label for="ytn-delivery-emails">'.esc_html__('Subscriber email addresses, one per line','yt-news').'</label>'
-            .'<textarea id="ytn-delivery-emails" name="emails" dir="ltr" rows="6" required maxlength="5600" '
+            .'<textarea id="ytn-delivery-emails" name="emails" dir="ltr" rows="6" required maxlength="'.(NewsletterSingle::GROUP_LIMIT*NewsletterProfile::GROUP_LINE_BYTES).'" '
             .'aria-describedby="ytn-delivery-note" autocapitalize="none" autocomplete="off" spellcheck="false"></textarea>';
         self::approvalBox($receipt);
         echo '<p>'.esc_html__('Check the addresses on the next screen. No newsletter goes out until you confirm.','yt-news').'</p>'
@@ -140,7 +140,7 @@ final class NewsletterGuided
             || array_diff(array_keys($_POST),[...$names,...$extra,...array_keys($cursor),'action','_wpnonce'])
             || !Campaigns::validId($fields['campaign']) || !Campaigns::validId($fields['subscriber_selection'])
             || !Campaigns::validId($fields['request_id']) || !CampaignAudiencePlan::hex($fields['digest'])
-            || ($saved && (!preg_match('/\A[1-9][0-9]?\z/',$fields['selection_count'])
+            || ($saved && (!preg_match('/\A[1-9][0-9]{0,2}\z/',$fields['selection_count'])
                 || (int)$fields['selection_count']>NewsletterSingle::GROUP_LIMIT
                 || ($next && $group!==((int)$fields['selection_count']>1))))
             || (!$new && !Campaigns::validId($fields['approval'])) || !CampaignAudiencePlan::hex($fields['guard'])
@@ -192,7 +192,7 @@ final class NewsletterGuided
         if ($action===self::GROUP) {
             $emails=NewsletterProfile::groupAddresses(wp_unslash($_POST['emails']??''),NewsletterSingle::GROUP_LIMIT);
             if (!$emails) {
-                self::stop(__('Enter 2 to 20 different email addresses, one per line.','yt-news'),$fields,$cursor,422);
+                self::stop(__('Enter 2 to 100 different email addresses, one per line.','yt-news'),$fields,$cursor,422);
             }
             $fields['choice']=implode('.',array_map(static fn($email)=>self::choice($fields,$email),$emails));
             unset($emails);

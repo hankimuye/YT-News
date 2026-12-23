@@ -9,7 +9,9 @@ namespace YTNews;
  * One JSON request per process. Supply fields (POST dictionary), pass the previous
  * state unchanged, and optionally set size, time (Unix seconds), method or locale (nl).
  * With no fields, render a new review or review the saved remainder. Readers are
- * reader1@example.org through readerN@example.org. Two more readers are outside the group.
+ * reader1@example.org through readerN@example.org. Two more readers are outside the group
+ * unless audience specifies a larger pool. Set long=true for 254-byte addresses.
+ * Set audit=true to inspect the stored result summary and restore proof without sending.
  * Set saved=true to start at the guided forms with exactly N eligible subscribers.
  * Add new=true for an unapproved selection with no queue. Saved mode also accepts
  * cases duplicate, case_duplicate, invalid, missing, changed, replaced (a different
@@ -41,18 +43,24 @@ $case=$input['case']??'';
 $size=$input['size']??12;
 $saved=$input['saved']??false;
 $state=$input['state']??[];
-if (!is_int($size) || $size<1 || $size>30) { throw new \InvalidArgumentException('Fixture size'); }
+if (!is_int($size) || $size<1 || $size>101) { throw new \InvalidArgumentException('Fixture size'); }
+$audience=$saved?$size:($input['audience']??$size+2);
+if (!is_int($audience) || $audience<$size || $audience>1000) { throw new \InvalidArgumentException('Audience'); }
 $fresh=$saved && ($input['new']??false);
 $receipt=['campaign'=>CAMPAIGN,'subscriber_selection'=>SELECTION,
     'request_id'=>$state['approval']??($fresh?null:'10000000-0000-4000-8000-000000000002'),
-    'digest'=>hash('sha256','mailing'),'count'=>$saved?$size:$size+2];
+    'digest'=>hash('sha256','mailing'),'count'=>$audience];
 $checked=$state['checked']??($fresh?null:$receipt['count']);
 $profile=NewsletterProfile::defaults('December news');
 $profile['reply']='reply@example.org';
 $headers=$calls=$actions=$readers=$catalog=[];
 $status=200;
 $action='';
-for ($i=1;$i<=$receipt['count'];$i++) { $readers[]="reader$i@example.org"; }
+for ($i=1;$i<=$receipt['count'];$i++) {
+    $readers[]=($input['long']??false)
+        ? str_pad("reader$i",64,'x').'@'.str_repeat(str_repeat('a',58).'.',2).str_repeat('a',59).'.example.org'
+        : "reader$i@example.org";
+}
 $chosen=array_slice($readers,0,$size);
 $readers=array_reverse($readers); // Subscriber order differs from the confirmed order.
 
@@ -135,13 +143,28 @@ final class MemoryDatabase
     public function suppress_errors(bool $on): bool { return false; }
     public function prepare(string $sql,...$args): array { return [$sql,...$args]; }
     public function get_var(array $query): int { return str_contains($query[0],'information_schema.TABLES')?1:0; }
+    public function esc_like(string $value): string { return addcslashes($value, '_%\\'); }
+    /** Only the restore-proof scan, over at most one campaign. */
+    public function get_results(array $query,string $format): array
+    {
+        $name=NewsletterSingleRecord::PREFIX.CAMPAIGN;
+        if ($query[2]!==$this->esc_like(NewsletterSingleRecord::PREFIX).'%' || !isset($query[3])) {
+            throw new \LogicException('Unexpected scan');
+        }
+        if (!isset($this->rows[$name]) || $query[3]>=$name) { return []; }
+        return [$this->get_row([$query[0],$query[1],$name],$format)];
+    }
     public function get_row(array $query,string $format): ?array
     {
         $name=$query[2];
         if (!isset($this->rows[$name])) { return null; }
         $value=$this->rows[$name];
         $column=$name===BUDGET?'raw':'record';
-        return ['option_name'=>$name,'autoload'=>'no',$column=>strlen($value)<=($name===BUDGET?16384:768)?$value:null];
+        // Respect the production SELECT bound in both the current plugin and older upgrade fixtures.
+        if (!preg_match('/OCTET_LENGTH\(option_value\)\s*<=\s*(\d+)/',$query[0],$matches)) {
+            throw new \LogicException('Unbounded option read');
+        }
+        return ['option_name'=>$name,'autoload'=>'no',$column=>strlen($value)<=(int)$matches[1]?$value:null];
     }
     public function query(array|string $query): int
     {
@@ -220,7 +243,7 @@ final class NewsletterQueue {
     public function simulate(string $id,string $digest,string $revision): bool {
         global $wpdb,$checked,$case,$receipt;
         if ($id!==CAMPAIGN || $digest!==$receipt['digest'] || $revision!==$this->status()['revision']) { return false; }
-        $end=$case==='partial'?min($checked+2,$receipt['count']):$receipt['count'];
+        $end=min($checked+($case==='partial'?2:20),$receipt['count']);
         while ($checked<$end && DeliveryBudget::reserve($wpdb,'site')===0) { ++$checked; }
         return true;
     }
@@ -324,6 +347,11 @@ register_shutdown_function(static function() use($wpdb,$key) {
     if ($saved) { $state+=['approval'=>$receipt['request_id'],'checked'=>$checked]; }
     echo json_encode(compact('body','status','headers','state','calls'),JSON_THROW_ON_ERROR);
 });
+if ($input['audit']??false) {
+    $summary=isset($wpdb->rows[$key]) ? NewsletterSingleRecord::summary($wpdb,$receipt,
+        ['option_name'=>$key,'autoload'=>'no','record'=>$wpdb->rows[$key]]) : null;
+    wp_send_json(['summary'=>$summary,'proof'=>NewsletterSingleRecord::proof($wpdb)]);
+}
 if (!$_POST && $saved) {
     $view=$approvals->recipientView(CAMPAIGN,SELECTION);
     if (is_array($view)) { $guided->form($view,[],$approvals->history(CAMPAIGN)); }

@@ -54,7 +54,7 @@ def start(size, new=False, **options):
     assert '@' not in r['body'] and not r['state']['record'] and not r['state']['times']
     forms = Forms(r).forms
     assert ONE in forms and (GROUP in forms) == (size > 1)
-    if size > 20:
+    if size > 100:
         assert START not in forms
         return forms, r['state']
     begin = forms[START]
@@ -114,19 +114,22 @@ def deliver(size, new):
     review = post(size, begin, state, new=new)
     if new:
         assert review['state']['approval'] == begin['request_id']
-        assert len(review['state']['times']) == size
+        assert len(review['state']['times']) == min(size,20)
         blocked(size, begin, review['state'])
     else:
         assert review['state'] == state
-    if new and size == 20:
-        # The 20 checks consumed this minute's slots. Reopening the waiting form is harmless.
-        pending = progress(review, size, size)
-        before = review['state']
-        waiting = post(size, pending, before, time=NOW+59)
-        assert progress(waiting, size, size) == pending and waiting['state'] == before
-        now += 60
-        review = post(size, pending, before, time=now)
-        assert review['state'] == before
+    if new:
+        for checked in range(20, size+1, 20):
+            # A page may be reopened during a pause, both between checks and before the final review.
+            pending = progress(review, size, checked)
+            before = review['state']
+            waiting = post(size, pending, before, time=now+59)
+            assert progress(waiting, size, checked) == pending and waiting['state'] == before
+            now += 60
+            review = post(size, pending, before, time=now)
+            assert len(review['state']['times']) == min(size, checked+20)
+            if checked == size:
+                assert review['state'] == before
     final = confirmation(review, expected)
     state = review['state']
     blocked(size, {k:v for k,v in final.items() if k != 'ack'}, state, time=now)
@@ -137,6 +140,7 @@ def deliver(size, new):
         result = json.loads(state['record'][65:])
         assert result['status'] == 'accepted' if size == 1 else result['results'] == ['accepted'] * size
     else:
+        assert int(final['issued']) == now
         fields, calls = final, []
         while len(calls) < size:
             data, state, batch = step(fields, state, size=size, saved=True, time=now)
@@ -169,6 +173,32 @@ def dutch_fallback():
     blocked(6, manual, result['state'], locale='nl')
 
 
+def manual_limit():
+    # A list larger than the group limit still permits an explicitly chosen subset.
+    initial = request(saved=True, size=101, long=True)
+    forms = Forms(initial).forms
+    assert START not in forms
+    addresses = [f'reader{i}'.ljust(64,'x') + '@' + ('a'*58 + '.')*2 + 'a'*59 + '.example.org'
+                 for i in range(1, 102)]
+    assert all(len(address) == 254 for address in addresses)
+    chosen = addresses[1:][::-1]
+    text = '\r\n'.join(chosen) + '\r\n'
+    limit = int(re.search(r'<textarea[^>]+name="emails"[^>]+maxlength="(\d+)"', initial['body'])[1])
+    assert 25600 == len(text) <= limit
+    submitted = forms[GROUP] | {'emails': text}
+    review = post(101, submitted, initial['state'], long=True)
+    manual = Review(review)
+    assert len(manual.automatic()['binding'].split('.')) == 100
+    assert re.findall(r'reader\d+x+@[a-z.]+', review['body']) == chosen
+    fallback = post(101, manual.fields, review['state'], long=True)
+    assert fallback['status'] == 303 and fallback['calls'] == chosen[:5]
+    assert fallback['state']['results'] == ['accepted']*5 + ['waiting']*95
+    for invalid in ('\n'.join(addresses), text.ljust(limit+1), '\n'.join(chosen[:99]+[chosen[0].upper()])):
+        bad = post(101, forms[GROUP] | {'emails': invalid}, initial['state'], long=True)
+        assert bad['status'] == 422 and not bad['calls'] and bad['state'] == initial['state']
+        assert '@' not in bad['body']
+
+
 def run():
     passed = []
 
@@ -176,14 +206,16 @@ def run():
         passed.append(name)
         print('PASS', name, flush=True)
 
-    for size, new in ((1, True), (2, False), (6, False), (20, True)):
+    for size, new in ((1, True), (2, False), (6, False), (20, True), (21, False), (100, True)):
         deliver(size, new)
         check(f'{size} saved {"recipient" if size==1 else "recipients"}, {"new" if new else "existing"} approval, exact review order and no repeats')
 
-    start(21)
-    forms, state = start(20, True)
-    blocked(21, forms[START], state, new=True)
-    check('A 21-person selection has no shortcut and cannot accept a stale 20-person review')
+    start(101)
+    forms, state = start(100, True)
+    blocked(101, forms[START], state, new=True)
+    check('A 101-person selection has no shortcut and cannot accept a stale 100-person review')
+    manual_limit()
+    check('100 full-length addresses preserve typed order and fallback batches. 101, overlong and duplicate input fail')
 
     forms, state = start(6, True)
     begin = forms[START]
@@ -191,7 +223,7 @@ def run():
         'Recipient injection': {'email': 'other@example.org'},
         'List injection': {'emails': 'other@example.org'},
         'Wrong count': {'selection_count': '5'},
-        'Oversized count': {'selection_count': '21'},
+        'Oversized count': {'selection_count': '101'},
         'Array count': {'selection_count': ['6']},
         'Manual nonce': {'_wpnonce': forms[GROUP]['_wpnonce']},
         'Crossed action': {'action': GROUP},

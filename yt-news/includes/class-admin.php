@@ -159,7 +159,7 @@ final class Admin
         } else {
             RestoreAdmin::warning();
         }
-        echo '<p>' . esc_html__('An administrator can send a test email or confirm delivery to a group of up to 20 subscribers.', 'yt-news') . '</p>';
+        echo '<p>' . esc_html__('An administrator can send a test email or confirm delivery to a group of up to 100 subscribers.', 'yt-news') . '</p>';
         $metrics = [];
         if ($ready && Access::can(Access::NEWSLETTERS)) {
             $metrics[] = ['yt-news-newsletters', __('Newsletter drafts', 'yt-news'), NewsletterDrafts::count()];

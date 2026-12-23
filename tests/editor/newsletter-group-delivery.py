@@ -239,7 +239,7 @@ def five(site):
     start = form(site, data, approved=True, cursor={'older':str(uuid4())})
     chosen = start | {'emails':'\r\n'.join(selected).replace('@example.org','@EXAMPLE.ORG')}
     before = state(site)
-    for wrong in ('', selected[0], '\n'.join([address(i) for i in range(1,22)]),
+    for wrong in ('', selected[0], '\n'.join([address(i) for i in range(1,102)]),
                   selected[0]+'\n'+selected[0].replace('@example.org','@EXAMPLE.ORG'), 'bad\n'+selected[1]):
         reject(site, data, start | {'emails':wrong}, 422)
     reject(site, data, start | {'emails':selected[0]+'\n'+address(23)}, 409)

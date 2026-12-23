@@ -181,7 +181,7 @@ final class NewsletterGroupDelivery
         echo '<!doctype html><html '.get_language_attributes().'><head><meta charset="utf-8">'
             .'<meta name="viewport" content="width=device-width,initial-scale=1"><title>'.esc_html($title).' · YT News</title>';
         NewsletterSingleAdmin::styles();
-        echo '<style>ol{padding-inline-start:1.6rem}li{padding:8px 0;border-bottom:1px solid #dcdcde}'
+        echo '<style>ol{padding-inline-start:2.6rem}li{padding:8px 0;border-bottom:1px solid #dcdcde}'
             .'li small,li span{display:block;font-weight:600;color:#185938}main>a{display:inline-block}
             li[data-batch=now]{background:#eef6ff;border-inline-start:3px solid #2271b1;padding-inline:10px}
             li[data-batch=now] small{color:#135e96}li[data-batch=later] small{color:#50575e}
@@ -240,6 +240,9 @@ final class NewsletterGroupDelivery
         if ($later>0) {
             echo '<p><strong id="ytn-scope">'.sprintf(esc_html__('This confirmation covers %1$d of the %2$d remaining recipients.','yt-news'),
                 $count,$count+$later).'</strong></p>';
+        }
+        if ($count+$later>DeliveryBudget::minuteLimit()) {
+            echo '<p>'.esc_html__('This group exceeds the site’s per-minute limit. Allow several minutes for delivery and keep this page open.','yt-news').'</p>';
         }
         echo '<ol>';
         foreach ($review['addresses'] as $index=>$address) {

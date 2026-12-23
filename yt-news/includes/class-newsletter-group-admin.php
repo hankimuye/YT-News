@@ -46,7 +46,7 @@ final class NewsletterGroupAdmin
             .'<p id="ytn-group-note">'.esc_html__('Enter two to five different addresses from the approved selection, one per line. This simulation sends no email.','yt-news').'</p>';
         self::form(self::REVIEW,['campaign'=>$receipt['campaign'],'digest'=>$receipt['digest'],'guard'=>$guard['revision']],$cursor);
         echo '<label for="ytn-group-emails">'.esc_html__('Subscriber email addresses','yt-news').'</label>'
-            .'<textarea id="ytn-group-emails" name="emails" dir="ltr" rows="4" maxlength="1400" required '
+            .'<textarea id="ytn-group-emails" name="emails" dir="ltr" rows="4" maxlength="'.(5*NewsletterProfile::GROUP_LINE_BYTES).'" required '
             .'aria-describedby="ytn-group-note" autocapitalize="none" autocomplete="off" spellcheck="false"></textarea>'
             .'<button type="submit" class="button">'.esc_html__('Review group','yt-news').'</button></form></section>';
     }

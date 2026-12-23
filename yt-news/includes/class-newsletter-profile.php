@@ -8,6 +8,8 @@ if (!defined('ABSPATH')) { exit; }
 final class NewsletterProfile
 {
     public const VERSION = 1;
+    // Allow a 254-byte address, a CRLF and surrounding spaces for each line.
+    public const GROUP_LINE_BYTES = 280;
 
     private const DEFAULTS = [
         'subject' => 'YT News', 'sender' => 'YT News',
@@ -124,7 +126,7 @@ final class NewsletterProfile
     public static function groupAddresses(#[\SensitiveParameter] mixed $input,int $limit=5): ?array
     {
         $raw=is_string($input)?$input:'';
-        if (strlen($raw)>5600) { return null; }
+        if (strlen($raw)>$limit*self::GROUP_LINE_BYTES) { return null; }
         $result=[];
         foreach (preg_split('/\r\n|\r|\n/',$raw) as $line) {
             if (trim($line,' ')==='') { continue; }

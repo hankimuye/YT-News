@@ -39,7 +39,7 @@ final class NewsletterDeliveryHistory
             if (!RestoreGuard::open($db)) { return false; }
             if ($ids === []) { return []; }
             $prefix = NewsletterSingleRecord::PREFIX;
-            $select = 'SELECT option_name,autoload,IF(OCTET_LENGTH(option_value)<=768,option_value,NULL) AS record FROM %i ';
+            $select = 'SELECT option_name,autoload,IF(OCTET_LENGTH(option_value)<='.NewsletterSingleRecord::MAX_BYTES.',option_value,NULL) AS record FROM %i ';
             if ($ids === null) {
                 $sql = $db->prepare($select . 'WHERE option_name LIKE %s ORDER BY option_id DESC LIMIT 10',
                     $db->options, $db->esc_like($prefix) . '%');
