@@ -18,7 +18,7 @@ define('RC_ISOLATED',true);
 $table_prefix=basename($work).'_';
 $phase=$argv[1]??'';
 $install=$phase==='install';
-$ajax=in_array($phase,['collision','checked','unchecked','replay','suppressed','revoked'],true);
+$ajax=in_array($phase,['collision','checked','unchecked','replay','suppressed','revoked','mix_unchecked','mix_failed','mix_cached','mix_old'],true);
 $stub=getenv('RC_THEME_MODE')==='stub';
 $upgrade=getenv('RC_UPGRADE')==='yes';
 define('ABSPATH',$core.'/');
@@ -32,7 +32,7 @@ define('DB_COLLATE','');
 define('WP_ENVIRONMENT_TYPE','local');
 define('WP_HOME','https://rc1.example.invalid');
 define('WP_SITEURL',WP_HOME);
-define('WP_ADMIN',$phase!=='render');
+define('WP_ADMIN',!in_array($phase,['render','mix_render'],true));
 define('WP_USE_THEMES',false);
 define('WP_INSTALLING',$install);
 define('WP_DISABLE_FATAL_ERROR_HANDLER',true);
@@ -46,7 +46,7 @@ foreach(['AUTH_KEY','SECURE_AUTH_KEY','LOGGED_IN_KEY','NONCE_KEY','AUTH_SALT','S
     define($name,hash_hmac('sha256',$name,file_get_contents($work.'/seed')));
 $route=$ajax?'/wp-admin/admin-ajax.php':(WP_ADMIN?'/wp-admin/admin.php':'/index.php');
 $_SERVER=array_merge($_SERVER,['HTTP_HOST'=>'rc1.example.invalid','SERVER_NAME'=>'rc1.example.invalid',
-    'REMOTE_ADDR'=>'192.0.2.10','SERVER_PROTOCOL'=>'HTTP/1.1','REQUEST_URI'=>$route,'PHP_SELF'=>$route,
+    'REMOTE_ADDR'=>str_starts_with($phase,'mix_')?'192.0.2.11':'192.0.2.10','SERVER_PROTOCOL'=>'HTTP/1.1','REQUEST_URI'=>$route,'PHP_SELF'=>$route,
     'HTTPS'=>'on','SERVER_PORT'=>443,'REQUEST_METHOD'=>$ajax?'POST':'GET','DOCUMENT_ROOT'=>$work,'HTTP_ORIGIN'=>WP_HOME]);
 $GLOBALS['rc_mail_attempts']=0;
 function rc_check(string $label,bool $ok): void {
@@ -75,7 +75,13 @@ if ($install) {
 }
 $news='yt-news/yt-news.php';
 $forms='yt-forms/yt-forms.php';
-wp_set_current_user($ajax||$phase==='render'?0:1);
+wp_set_current_user($ajax||!WP_ADMIN?0:1);
+if (str_starts_with($phase,'mix_')) {
+    if ($stub) require __DIR__.'/theme-guard.php';
+    $prefix=$wpdb->prefix.'yt_news_';
+    require __DIR__.'/mixed.php';
+    throw new RuntimeException('Unknown combined form phase');
+}
 if ($phase==='activate'||$phase==='reactivate') {
     rc_check($phase.' News on core',activate_plugin($news)===null&&is_plugin_active($news)
         &&get_option(F::STATE)['dispatch_inhibited']===true);
