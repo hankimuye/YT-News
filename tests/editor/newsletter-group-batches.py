@@ -23,9 +23,7 @@ def review(site, data, fields, selected, sent):
     assert [li['data-batch'] for li in doc.all('li')] == [
         'accepted' if i < sent else 'now' if i < sent + 5 else 'later' for i in range(len(selected))]
     assert f'Send newsletter to {min(5, len(selected) - sent)} subscribers' in ''.join(doc.text)
-    assert set(doc.forms) == {delivery['SEND']}
-    box, = [a for a in doc.all('input') if a.get('name') == 'ack']
-    assert box['type'] == 'checkbox' and 'required' in box and 'checked' not in box and box['value'] == 'yes'
+    assert (delivery['single']['SCHEDULE'] in doc.forms) == (sent == 0)
     form = doc.forms[delivery['SEND']]
     assert form['campaign'] == data['campaign'] and form['digest'] == data['digest']
     assert form['action'] == 'yt_news_send_group' and form['request'] and form['binding'] and form['_wpnonce']

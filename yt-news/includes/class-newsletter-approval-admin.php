@@ -559,7 +559,9 @@ final class NewsletterApprovalAdmin
         $guided=NewsletterSingle::allowed();
         $status=$guided ? (new NewsletterSingle($this->approvals))->status($decision) : null;
         $available=$status==='available';
-        if ($status==='group') {
+        if ($status==='dispatch' && class_exists(NewsletterDispatchAdmin::class)) {
+            NewsletterDispatchAdmin::panel($decision,$cursor,$current);
+        } elseif ($status==='group') {
             NewsletterGroupDelivery::panel($decision,$cursor,$current);
         } elseif ($guided && !$available) {
             (new NewsletterSingleAdmin($this->approvals))->panel($decision,$cursor,false);

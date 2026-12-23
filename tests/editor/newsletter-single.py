@@ -17,6 +17,7 @@ approval, worker, CORE = ready['approval'], ready['worker'], ready['CORE']
 messages, state = ready['queue']['messages'], ready['state']
 usage = worker['usage']
 REVIEW, SEND = 'yt-news-review-single', 'yt-news-send-single'
+SCHEDULE = 'yt-news-schedule-dispatch'
 PANEL = 'yt-news-single-delivery'
 CAPS = (*approval['CAPS'], ready['OPERATE'], 'yt_news_test_transport', 'yt_news_setup_site', 'manage_options')
 PREFIX = 'yt_news_single_v1_'
@@ -74,7 +75,33 @@ def post(site, fields, early='', uid=1, case='normal'):
     return reply, calls
 
 
-def review(site, fields, email, *, expected=(), data=None):
+def review_forms(doc, foreground, *, schedule, confirmation=True):
+    """Each send path must separately confirm the same private, server-bound review."""
+    expected = [foreground, SCHEDULE] if schedule else [foreground]
+    assert list(doc.forms) == expected and len(doc.all('form')) == len(expected)
+    for form in doc.all('form'):
+        assert form['method'].lower() == 'post' and urlsplit(form['action']).path == '/wp-admin/admin-post.php'
+    boxes = [a for a in doc.all('input') if a.get('name') == 'ack']
+    assert len(boxes) == (len(expected) if confirmation else 0)
+    for box in boxes:
+        assert box['type'] == 'checkbox' and 'required' in box and 'checked' not in box and box['value'] == 'yes'
+    send = doc.forms[foreground]
+    if schedule:
+        queued = doc.forms[SCHEDULE]
+        assert queued['action'] == 'yt_news_schedule_dispatch' and queued['zone']
+        assert queued['_wpnonce'] and queued['_wpnonce'] != send['_wpnonce']
+        assert set(queued) == set(send) | {'zone', 'when', 'local'}
+        assert all(send[k] == queued[k] for k in set(send) - {'action', '_wpnonce'})
+        assert queued['ack'] == 'yes' and queued['when'] == queued['local'] == ''
+        when, = doc.all('select')
+        assert when['name'] == 'when' and 'required' in when
+        assert [option['value'] for option in doc.all('option')] == ['', 'now', 'later']
+        local, = [a for a in doc.all('input') if a.get('name') == 'local']
+        assert local['type'] == 'datetime-local' and local['step'] == '60'
+    return send
+
+
+def review(site, fields, email, *, expected=(), data=None, schedule=True):
     reply, calls = post(site, fields | {'email':email})
     assert reply.status == 200 and not reply.location and not calls and not reply.stderr
     cache = str(reply.headers.get('cache-control', [])).lower()
@@ -92,11 +119,7 @@ def review(site, fields, email, *, expected=(), data=None):
     if data:
         assert all(v not in reply.body for v in approval['private'](data) if v != address)
         assert REVIEW not in ready['screen'](site, data, back['href']).forms
-    form, = [a for a in doc.all('form') if a.get('id') == SEND]
-    assert form['method'].lower() == 'post' and urlsplit(form['action']).path == '/wp-admin/admin-post.php'
-    ack, = [a for a in doc.all('input') if a.get('name') == 'ack']
-    assert ack['type'] == 'checkbox' and 'required' in ack and 'checked' not in ack and ack['value'] == 'yes'
-    send = doc.forms[SEND]
+    send = review_forms(doc, SEND, schedule=schedule)
     assert set(send) == set(fields) | {'request','issued','binding','ack'}
     assert send['action'] == 'yt_news_send_single' and send['_wpnonce'] != fields['_wpnonce']
     assert all(send[k] == fields[k] for k in set(fields)-{'action','_wpnonce'})

@@ -50,7 +50,7 @@ final class DeliverySettings
     }
 
     /** A campaign keeps its own route. Only an SMTP campaign depends on the saved login. */
-    public static function forCampaign(array $campaign,?NewsletterWorker $worker=null): ?array
+    public static function forCampaign(array $campaign,NewsletterWorker|NewsletterDispatch|null $worker=null): ?array
     {
         $route = $campaign['route_intent'];
         $profile = [];
@@ -71,7 +71,7 @@ final class DeliverySettings
     /** Keep the reviewed dedicated SMTP account stable while recording an approval.
      * An unrelated change to the default route for new newsletters is harmless.
      */
-    public static function approvalMatches(array $campaign,string $revision,bool $lock,?NewsletterWorker $worker=null): bool
+    public static function approvalMatches(array $campaign,string $revision,bool $lock,NewsletterWorker|NewsletterDispatch|null $worker=null): bool
     {
         global $wpdb;
         if ($campaign['route_intent']==='wordpress') { return true; }

@@ -82,7 +82,7 @@ def upgrade(site, candidate):
     assert prior['events'][-1]['kind']=='grant'
     before = snapshot(site,data)
     replace_existing(site,candidate)
-    check(site.request(after=VERSION).body=='0.1.0-alpha.115' and snapshot(site,data)==before,
+    check(site.request(after=VERSION).body=='0.1.0-alpha.116' and snapshot(site,data)==before,
           'The Alpha 92 pending record survives an in-place upgrade without a new attempt')
     start = screen(site,old).forms['yt-news-unsubscribe-'+str(old['list'])]
     staff = Document(site.request('post',post=start).body).forms['withdrawal']

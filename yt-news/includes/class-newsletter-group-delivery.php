@@ -85,7 +85,7 @@ final class NewsletterGroupDelivery
         if (!$send) {
             $row=NewsletterSingleRecord::read($wpdb,$receipt);
             $guard=RestoreGuard::status($wpdb);
-            if (($row['status']??null)!=='group' || $guard['state']!=='open'
+            if (!in_array($row['status']??null,$action===self::LOOKUP?['group','dispatch']:['group'],true) || $guard['state']!=='open'
                 || !hash_equals(self::state($receipt,$row,$guard['revision']),$fields['state'])) { self::stop($id,$cursor); }
             if ($action===self::LOOKUP) { $this->lookup($receipt,$row,$guard,$cursor); }
             if (!NewsletterSingleRecord::resumable($row) || $row['actor']!==get_current_user_id()) { self::stop($id,$cursor); }
@@ -108,6 +108,13 @@ final class NewsletterGroupDelivery
         exit;
     }
 
+    /** Address resolution requires a separate POST bound to the current signed results. */
+    public static function lookupForm(array $receipt,array $row,string $guard,array $cursor): void
+    {
+        self::form(self::LOOKUP,['campaign'=>$receipt['campaign'],'state'=>self::state($receipt,$row,$guard)],$cursor);
+        echo '<button class="button" type="submit">'.esc_html__('View recipients and results','yt-news').'</button></form>';
+    }
+
     public static function panel(array $receipt,array $cursor,bool $current): void
     {
         global $wpdb;
@@ -118,17 +125,14 @@ final class NewsletterGroupDelivery
         echo '<section id="yt-news-single-delivery" class="ytn-single" tabindex="-1" data-single-status="group">'
             .'<h3>'.esc_html__('Group delivery','yt-news').'</h3>';
         self::results($row['results']);
-        $fields=['campaign'=>$receipt['campaign'],'state'=>self::state($receipt,$row,$guard['revision'])];
-        if ($current) {
-            self::form(self::LOOKUP,$fields,$cursor);
-            echo '<button class="button" type="submit">'.esc_html__('View recipients and results','yt-news').'</button></form>';
-        }
+        if ($current) { self::lookupForm($receipt,$row,$guard['revision'],$cursor); }
         if (!$current && NewsletterSingleRecord::resumable($row)) {
             echo '<p>'.esc_html__('The original approval is no longer current. You cannot send the remaining copies.','yt-news').'</p>';
         }
         if ($current && NewsletterSingleRecord::resumable($row) && $row['actor']===get_current_user_id()) {
             $wait=DeliveryBudget::status($wpdb)['wait']??null;
             if ($wait===0) {
+                $fields=['campaign'=>$receipt['campaign'],'state'=>self::state($receipt,$row,$guard['revision'])];
                 self::form(self::RESUME,$fields,$cursor);
                 echo '<button class="button button-primary" type="submit">'.esc_html__('Review remaining recipients','yt-news').'</button></form>';
             } elseif ($wait!==null) {
@@ -242,7 +246,7 @@ final class NewsletterGroupDelivery
                 $count,$count+$later).'</strong></p>';
         }
         if ($count+$later>DeliveryBudget::minuteLimit()) {
-            echo '<p>'.esc_html__('This group exceeds the site’s per-minute limit. Allow several minutes for delivery and keep this page open.','yt-news').'</p>';
+            echo '<p>'.esc_html__('This group exceeds the site’s per-minute limit. If you send from this page, keep it open until delivery finishes.','yt-news').'</p>';
         }
         echo '<ol>';
         foreach ($review['addresses'] as $index=>$address) {
@@ -264,7 +268,11 @@ final class NewsletterGroupDelivery
             .'<div><button type="submit">'.($count===1 ? esc_html__('Send to one remaining subscriber','yt-news')
                 : sprintf(esc_html__('Send newsletter to %d subscribers','yt-news'),$count)).'</button>'
             .'<a href="'.esc_url(CampaignAdmin::reviewUrl($receipt['campaign'],$cursor).'#yt-news-newsletter-receipt').'">'
-            .esc_html__('Back without sending','yt-news').'</a></div></form></div>';
+            .esc_html__('Back without sending','yt-news').'</a></div></form>';
+        if ($emails!==null && class_exists(NewsletterDispatchAdmin::class)) {
+            NewsletterDispatchAdmin::scheduleForm($fields,$cursor,count($review['addresses']));
+        }
+        echo '</div>';
         if ($later>0) {
             self::progress($fields,$cursor,$nonce,count($review['addresses']),$count+$later);
         }

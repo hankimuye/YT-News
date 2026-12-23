@@ -57,7 +57,7 @@ final class Withdrawal
     }
 
     /** One issuer for the current checked mailing. Do not query WordPress for every list or address. */
-    public function newsletterLinks(?NewsletterWorker $worker=null): ?NewsletterLinks
+    public function newsletterLinks(NewsletterWorker|NewsletterDispatch|null $worker=null): ?NewsletterLinks
     {
         if (!NewsletterApprovals::allowed($worker) || !$this->ready()) { return null; }
         $url=self::endpoint();

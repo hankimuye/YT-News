@@ -136,7 +136,15 @@ def exercise(browser, site, mobile):
             expect(main.locator('li bdi')).to_have_text(chosen)
             for field in ('subject', 'sender', 'from', 'reply'):
                 expect(main).to_contain_text(data['profile'][field])
-            expect(main.locator('form')).to_have_count(1)
+            expect(main.locator('form')).to_have_count(2)
+            queued = main.locator('#'+single['SCHEDULE'])
+            expect(queued).to_be_hidden()
+            toggle = main.locator('details.ytn-dispatch > summary')
+            activate(toggle)
+            expect(queued).to_be_visible()
+            expect(queued.get_by_role('checkbox')).not_to_be_checked()
+            assert safe(queued.inner_html()) and fits(main) and queued.evaluate('form => !form.checkValidity()')
+            activate(toggle)
             expect(page.locator('script,link,iframe,img')).to_have_count(0)
             assert safe(confirm.inner_html()) and safe(page.content(), True) and fits(main)
             assert param(cancel.get_attribute('href'), 'campaign') == data['campaign']

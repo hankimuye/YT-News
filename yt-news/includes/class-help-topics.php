@@ -392,6 +392,8 @@ final class HelpTopics
                     __('You can review the saved newsletter before you confirm anything. Once you continue, YT News checks consent, the sender, both email formats and the personal unsubscribe links automatically.', 'yt-news'),
                     __('If an address no longer qualifies, review the current subscribers. Never add someone back just to pass a check. If the message or audience needs to change after approval, start again from the draft preview.', 'yt-news'),
                     __('A test email lets you check your inbox. The automatic checks send nothing. For more detail on an approved mailing, open Advanced checks → Check delivery readiness.', 'yt-news'),
+                    __('To close the page after confirmation, expand Send in the background or schedule for later. Choose the next batch or enter a future time in the site time zone. Check the recipients, tick the box and choose Queue newsletter. This authorizes real email.', 'yt-news'),
+                    __('Reopen the saved mailing to check progress, pause delivery or cancel the remaining copies. Only the original sender can resume. A quiet site can run late. If a result is uncertain, check the mail log before taking further action.', 'yt-news'),
                 ],
             ],
             'check-group' => [

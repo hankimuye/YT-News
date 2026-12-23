@@ -295,7 +295,7 @@ final class CampaignAudience
     }
 
     /** Retrieve only the original selection metadata for a signed approval. */
-    public function queueSelection(array $parent,string $id,?NewsletterWorker $worker=null): ?array
+    public function queueSelection(array $parent,string $id,NewsletterWorker|NewsletterDispatch|null $worker=null): ?array
     {
         if (!Campaigns::validId($parent['id']) || !NewsletterApprovals::allowed($worker,$parent['id'])
             || !($worker!==null ? $this->tablesReady() : $this->readiness())
@@ -326,7 +326,7 @@ final class CampaignAudience
      * on every transaction. Only the original recipient and surviving scopes can qualify.
      */
     public function simulationReader(array $view,SuppressionKeys $keys,NewsletterLinks $issuer,
-        ?NewsletterWorker $worker=null): ?\Closure
+        NewsletterWorker|NewsletterDispatch|null $worker=null): ?\Closure
     {
         $campaign=$view['parent']['id'];
         if (!Campaigns::validId($campaign) || !NewsletterApprovals::allowed($worker,$campaign)
@@ -350,6 +350,15 @@ final class CampaignAudience
                 || !CampaignApprovalLocks::people($db,[$id])) { return null; }
             $review=new SubscriberReview($db,$notices,$plan['campaign'],[$id=>true]);
             if (!$review->consume($rows,$keys,true)) { return null; }
+            if ($worker instanceof NewsletterDispatch) {
+                // Ambiguous or missing proof for an approved scope must not be recorded as a withdrawal.
+                $reasons=$review->result('all',1)['rows'][0]['reasons']??[];
+                foreach ($plan['lists'] as $index=>$list) {
+                    if (($prior & (1<<$index)) && in_array($reasons[$list['id']]??null,['invalid','unconfirmed'],true)) {
+                        return null;
+                    }
+                }
+            }
             $single=['lists'=>$plan['lists'],'recipients'=>[$person]];
             $mask=$prior & $review->queueMasks($single,$lists)[1];
             $message=null;

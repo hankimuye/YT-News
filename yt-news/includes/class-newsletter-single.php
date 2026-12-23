@@ -120,7 +120,7 @@ final class NewsletterSingle
         $generation=$auto['generation'];
         $scope=[DB_NAME,$wpdb->prefix,get_current_blog_id(),home_url('/'),site_url('/'),$actor,wp_get_session_token(),
             $receipt,$view['digest'],$request,$issued,$guard,$generation,$revision,$issuer->binding()];
-        $scope=$group ? ['yt-news-group-delivery-v6',$scope,self::BATCH_LIMIT,self::GROUP_LIMIT] : ['yt-news-single-choice-v1',$scope];
+        $scope=$group ? ['yt-news-group-delivery-v7',$scope,self::BATCH_LIMIT,self::GROUP_LIMIT] : ['yt-news-single-choice-v1',$scope];
         $key=hash_hmac('sha256',serialize($scope),wp_salt('auth'),true);
         $position=0;
         $selected=[];
@@ -149,6 +149,18 @@ final class NewsletterSingle
         $route=$view['route']+['campaign'=>$campaign,'settings_revision'=>$view['settings_revision']];
         $chosen=$group ? compact('selected','before') : $selected[0];
         return $chosen+compact('actor','issued','deadline','request','receipt','view','guard','generation','revision','issuer','route');
+    }
+
+    /** Revalidate a private, unused review before granting a background send. */
+    public function dispatchPlan(array $receipt,string $request,int $issued,string $binding): ?array
+    {
+        $group=self::validGroupBinding($binding);
+        if ((!$group && !CampaignAudiencePlan::hex($binding)) || !self::allowed()) { return null; }
+        $plan=$this->context($receipt,$request,$issued,null,explode('.',$binding),$group);
+        if (!$plan || !empty($plan['before'])) { return null; }
+        return ['positions'=>$group ? array_column($plan['selected'],'position') : [$plan['position']],
+            'revision'=>$plan['revision'],'actor'=>$plan['actor'],'guard'=>$plan['guard'],
+            'issuer'=>hash('sha256',$plan['issuer']->binding())];
     }
 
     public function review(array $decision,#[\SensitiveParameter] string $email,string $request,int $issued): ?array
@@ -214,7 +226,9 @@ final class NewsletterSingle
     {
         $permit=self::$permit;
         self::$permit=null;
-        return $permit ? $permit($message,$route,$request) : null;
+        if ($permit) { return $permit($message,$route,$request); }
+        return class_exists(NewsletterDispatch::class,false)
+            ? NewsletterDispatch::authorization($message,$route,$request) : null;
     }
 
     private function handoff($db,SuppressionKeys $keys,string $session,#[\SensitiveParameter] array $plan,

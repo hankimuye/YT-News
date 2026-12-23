@@ -49,13 +49,10 @@ def confirm(site, data, start=None):
     reply, calls = post(site, start)
     assert reply.status == 200 and not reply.location and not calls, reply.status
     page = Document(reply.body)
-    assert set(page.forms) == {SEND}
-    send = page.forms[SEND]
+    send = single['review_forms'](page, SEND, schedule=start['action'] != 'yt_news_review_group_remainder')
     assert send['ack'] == 'yes' and send['action'] == 'yt_news_send_group'
     assert 'emails' not in send and '@' not in unquote_plus(str(send))
     assert all(address not in str(reply.headers) for address in single['approval']['private'](data))
-    ack, = [el for el in page.all('input') if el.get('name') == 'ack']
-    assert ack['type'] == 'checkbox' and 'required' in ack and 'checked' not in ack
     return send
 
 

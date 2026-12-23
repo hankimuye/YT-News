@@ -1,15 +1,38 @@
 === YT News ===
-Version: 0.1.0-alpha.115
+Version: 0.1.0-alpha.116
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Delivery to 1,000 subscribers
+M04 · Background delivery and scheduling
 For controlled testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
-Install over Alpha 114. Previous delivery records and completed checks
+Install over Alpha 115. Previous delivery records and completed checks
 carry over. Reopen any confirmation page left open during the upgrade.
 
-Keep the page open during checks and delivery. Both use the shared site
+Keep the page open while YT News checks the selection. On the private review
+page you can send from the open page or authorize background delivery.
+
+== Send in the background or schedule for later ==
+1. Check the recipients and open Send in the background or schedule for later
+   on the final confirmation page for a new mailing.
+2. Choose the next WordPress batch or a future date and time in the site
+   time zone. Avoid times that repeat or do not exist when clocks change.
+3. Tick the separate authorization box and choose Queue newsletter. This
+   permits real email. Once the mailing shows Queued you can close the page.
+4. Open the saved mailing to see results, pause or cancel remaining copies.
+   Only the original sender can resume. Cancelling is permanent. A copy
+   already in progress may finish. Accepted copies cannot be recalled.
+
+WordPress checks once a minute when its scheduler runs. Quiet sites can run
+late. A delay over 24 hours pauses the mailing for review. Each run handles
+up to 20 copies. YT News skips subscribers who no longer qualify. A temporary
+SMTP refusal can be retried after five minutes and then after 30 minutes.
+A permanent refusal ends that copy. An uncertain result stops the mailing.
+Check the mail log before taking any further action. Acceptance by the
+mail service does not confirm inbox delivery.
+
+== Send from the open page ==
+Keep the page open during delivery. Checks and sending share the site
 allowance of 20 attempts per minute and 1,000 per hour by default. For a new
 mailing to 1,000 people, allow about an hour for checks and another hour
 for delivery. Confirm within ten minutes of the private review opening.
@@ -31,7 +54,7 @@ If delivery pauses, review the remaining copies. Accepted copies are skipped.
 Choose up to 1,000 distinct eligible subscribers. Overlapping lists count
 each person once. The plugin does not truncate a larger selection.
 
-== Send to a small group ==
+== Send to a small group from the open page ==
 1. For a subset or a different order, open Review and send and expand
    Send to a small group in either interface.
 2. Enter 2 to 1,000 different confirmed addresses from the selection, one
@@ -57,7 +80,7 @@ group for that mailing. You can also send to one subscriber instead.
 You cannot combine these choices or send again to an attempted address
 on the same mailing. A failed or uncertain attempt stops the group.
 Check the mail log. Acceptance alone does not confirm inbox delivery.
-The current real delivery limit is 1,000 per mailing. Scheduling is disabled.
+The current real delivery limit is 1,000 per mailing.
 
 == Check a small group ==
 As an administrator, select at least two confirmed subscribers. Under
@@ -211,7 +234,7 @@ Use Check queue to review waiting readers. Readers who leave one selected
 list can still qualify through another list they originally confirmed.
 Readers with no remaining permission are skipped. Later signups stay
 outside this mailing. The totals describe the last successful check.
-This version cannot send a queued newsletter or schedule it for later.
+Preparing or checking the queue alone never authorizes delivery.
 
 == Check individual emails ==
 Under Newsletters > Saved mailings, open a currently approved newsletter.
@@ -457,8 +480,8 @@ confirms it. These simulations use test addresses only.
 == WordPress mail checks ==
 The isolated WordPress test compares mail plugins and delivery settings
 with a previous local capture. A changed setup requires a fresh check.
-A late response after handoff leaves the result uncertain. Automatic
-delivery stays disabled. The Settings screen still prepares a local sample.
+A late response after handoff leaves the result uncertain. This test
+never authorizes a mailing. The Settings screen prepares a local sample.
 
 == SMTP server checks ==
 The isolated SMTP test uses an encrypted login saved for the same site
@@ -842,7 +865,7 @@ to edit newsletters and WordPress theme options, and an active installation of
 YOOtheme Pro 5.0.59 or later. YOOtheme is supplied by the site owner. Its source
 is not part of this package. The editor uses same-origin assets and navigation.
 The plugin does not add a website page. The canvas is an editing aid only.
-Saved mailings are private. Mailing lists stay offline and there is no connection to Forms4YT.
+Saved mailings are private. There is no connection to Forms4YT.
 
 The 20 latest drafts are shown. Each private record is a WordPress post with
 an empty body and a protected revision history. Limits are 250 layout items,
@@ -860,8 +883,7 @@ preview and confirmation, simulated consent and withdrawals, suppression,
 privacy requests and retention controls are available. Imports use an email
 column, up to 100 data rows and 64 KiB. Imports never imply consent.
 HTTPS and sodium are required for private test links. Do not share links or
-tokens. Unicode domain conversion uses PHP intl. Public sign-up, delivery and Forms4YT integration
-remain unavailable.
+tokens. Unicode domain conversion uses PHP intl. Public sign-up and Forms4YT integration remain unavailable.
 
 Keep the private suppression key outside the web root and backed up separately.
 Do not downgrade, clear a hold to run cleanup, or restore old data over a newer

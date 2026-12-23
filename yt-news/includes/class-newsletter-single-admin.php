@@ -159,7 +159,7 @@ final class NewsletterSingleAdmin
             .'<meta name="viewport" content="width=device-width,initial-scale=1"><title>'.$title.' · YT News</title>';
         self::styles();
         echo '</head><body><main><strong>YT News</strong><h1>'.$title.'</h1>'
-            .'<p class="warning">'.esc_html__('This sends the approved newsletter with personal unsubscribe links. You cannot undo it or try again for this mailing.','yt-news').'</p><dl>';
+            .'<p class="warning">'.esc_html__('This sends the approved newsletter with personal unsubscribe links. You cannot recall a copy once the mail service accepts it.','yt-news').'</p><dl>';
         foreach ([
             [__('Recipient','yt-news'),$review['email']],
             [__('Subject','yt-news'),$review['subject']],
@@ -175,7 +175,11 @@ final class NewsletterSingleAdmin
             .esc_html__('I checked the address and want to send the real newsletter to this one subscriber now.','yt-news').'</span></label>'
             .'<div><button type="submit">'.esc_html__('Send newsletter to one subscriber','yt-news').'</button>'
             .'<a href="'.esc_url(CampaignAdmin::reviewUrl($fields['campaign'],$cursor).'#yt-news-guided').'">'
-            .esc_html__('Back without sending','yt-news').'</a></div></form></main></body></html>';
+            .esc_html__('Back without sending','yt-news').'</a></div></form>';
+        if (class_exists(NewsletterDispatchAdmin::class)) {
+            NewsletterDispatchAdmin::scheduleForm($fields,$cursor,1);
+        }
+        echo '</main></body></html>';
     }
 
     public static function styles(): void
@@ -199,6 +203,11 @@ button,a{font:inherit;padding:10px 14px;min-height:44px;text-align:center;cursor
 button{background:#135e96;color:#fff;border:0;border-radius:3px;font-weight:600}
 a{color:#135e96}
 button:hover{background:#0a4b78}
+.ytn-dispatch{margin-top:24px;border-top:1px solid #c3c4c7}
+.ytn-dispatch summary{padding:16px 0;color:#135e96;font-weight:600;cursor:pointer}
+.ytn-dispatch p{margin-top:0}
+.ytn-dispatch label[for]{display:block;border:0;font-weight:600;padding:0 0 4px}
+.ytn-dispatch select,.ytn-dispatch input[type=datetime-local]{display:block;position:static;width:100%;min-width:0;max-width:100%;height:auto;min-height:44px;margin:0 0 16px;padding:8px;border:1px solid #646970;border-radius:3px;font:inherit;background:#fff;color:#1d2327}
 :focus-visible{outline:3px solid #2271b1;outline-offset:3px}
 @media(max-width:36rem){main{margin:0;border:0}dl{display:block;padding:0}dt{margin-top:12px}button,a{width:100%}}
 </style>

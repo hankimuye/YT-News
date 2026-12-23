@@ -42,6 +42,9 @@ final class NewsletterSingleRecord
     {
         $result=self::decode($db,$receipt,$raw);
         if ($result===null) { return null; }
+        if ($result['status']==='dispatch') {
+            return array_intersect_key($result,array_flip(['started','finished','status','results','state','scheduled','due','attempts','reason']));
+        }
         if ($result['status']==='group') {
             return array_intersect_key($result,array_flip(['started','finished','status','results']));
         }
@@ -55,6 +58,10 @@ final class NewsletterSingleRecord
             || strlen($raw['record'])>self::MAX_BYTES) { return null; }
         $row=json_decode(substr($raw['record'],65),true,4);
         if (!is_array($row) || !isset($row['status'])) { return null; }
+        if ($row['status']==='dispatch') {
+            return hash_equals(self::seal($db,$receipt,$row),$raw['record']) && NewsletterDispatch::valid($receipt,$row)
+                ? $row : null;
+        }
         $group=$row['status']==='group';
         $fields=$group ? ['request','positions','actor','started','status','finished','results']
             : ['request','position','actor','started','status','finished'];
@@ -66,6 +73,26 @@ final class NewsletterSingleRecord
         if (!is_int($row['position']) || $row['position']<1 || $row['position']>$receipt['count']) { return null; }
         return ($row['status']==='pending' ? $row['finished']===0
             : in_array($row['status'],self::OUTCOMES,true) && $row['finished']>=$row['started']) ? $row : null;
+    }
+
+    /** First scheduling and immediate sends contend for the same unique mailing key. */
+    public static function dispatch($db,array $receipt,array $before,array $next,SuppressionKeys $keys,string $session): bool
+    {
+        if (!NewsletterDispatch::valid($receipt,$next) || !RehearsalWorker::owns($db,$session)
+            || !$keys->ownsLock($session) || !Retirement::safe_table($db,$db->options)
+            || strlen(self::seal($db,$receipt,$next))>self::MAX_BYTES
+            || self::read($db,$receipt,true)!==$before) { return false; }
+        if ($before) {
+            foreach (['request','positions','actor','started','status','revision','issuer','scheduled'] as $field) {
+                if (($before[$field]??null)!==$next[$field]) { return false; }
+            }
+            return self::replace($db,$receipt,$before,$next,$keys,$session);
+        }
+        $guard=$keys->lockCondition($session);
+        return $db->query($db->prepare(
+            "INSERT INTO %i (option_name,option_value,autoload) SELECT %s,%s,'no' WHERE $guard",
+            $db->options,self::PREFIX.$receipt['campaign'],self::seal($db,$receipt,$next)))===1
+            && self::read($db,$receipt,true)===$next;
     }
 
     /** A verified group is an accepted prefix, at most one other result, then untouched readers. */

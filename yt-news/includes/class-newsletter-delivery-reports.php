@@ -20,6 +20,14 @@ final class NewsletterDeliveryReports
     {
         return match ($status) {
             'group' => __('Group delivery', 'yt-news'),
+            'dispatch' => __('Background delivery', 'yt-news'),
+            'queued' => __('Scheduled', 'yt-news'),
+            'paused' => __('Paused', 'yt-news'),
+            'complete' => __('Finished', 'yt-news'),
+            'cancelled' => __('Cancelled', 'yt-news'),
+            'held' => __('Needs review', 'yt-news'),
+            'skipped' => __('Skipped', 'yt-news'),
+            'transient' => __('Temporary failure', 'yt-news'),
             'waiting' => __('Not attempted', 'yt-news'),
             'accepted' => __('Accepted by mail service', 'yt-news'),
             'pending' => __('Awaiting a result', 'yt-news'),
@@ -75,15 +83,16 @@ final class NewsletterDeliveryReports
             return;
         }
         echo '<div class="ytn-results-heading"><h3><bdi>' . NewsletterPreview::literal($entry['name']) . '</bdi></h3>';
-        self::badge($status);
+        self::badge($entry['state']??$status);
         $route = $entry['route'] === 'wordpress' ? __('WordPress mail', 'yt-news') : __('Dedicated SMTP', 'yt-news');
         echo '</div><p class="description">' . sprintf(esc_html__('Revision %d', 'yt-news'), $entry['revision'])
-            . ' · ' . esc_html($route) . ' · ' . esc_html__('Started', 'yt-news') . ' <time dir="ltr" datetime="'
+            . ' · ' . esc_html($route) . ' · ' . ($status==='dispatch' ? esc_html__('Confirmed', 'yt-news') : esc_html__('Started', 'yt-news')) . ' <time dir="ltr" datetime="'
             . esc_attr(gmdate('Y-m-d\TH:i:s\Z', $entry['started'])) . '">'
             . esc_html(gmdate('Y-m-d H:i:s', $entry['started'])) . ' UTC</time></p>';
         if ($status === 'group') { NewsletterGroupDelivery::results($entry['results']); }
+        if ($status === 'dispatch') { NewsletterDispatchAdmin::results($entry); }
         $note = match ($status) {
-            'group' => '',
+            'group','dispatch' => '',
             'accepted' => __('The mail service accepted the newsletter for processing. Inbox delivery is unconfirmed.', 'yt-news'),
             'pending' => __('Check again later. If the result stays unknown, check the mail log before taking further action.', 'yt-news'),
             'stopped' => __('The final checks stopped this attempt before sending. Review the approval and current consent.', 'yt-news'),

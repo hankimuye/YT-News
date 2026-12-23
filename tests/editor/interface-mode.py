@@ -154,7 +154,7 @@ def exercise(site, candidate, upgrade):
         replace_existing(site, candidate)
         check(protected_state(site, draft, campaign) == before,
               'Replacing Alpha 106 keeps existing campaign data, options, scheduling and draft revisions')
-    assert site.request(after=VERSION).body == '0.1.0-alpha.115'
+    assert site.request(after=VERSION).body == '0.1.0-alpha.116'
     fields, _ = panel(site, 'easy')
     listing = Document(newsletters(site).body)
     assert 'YOOtheme Pro' not in listing.text and not any('data-new-campaign' in a for a in listing.all('a'))

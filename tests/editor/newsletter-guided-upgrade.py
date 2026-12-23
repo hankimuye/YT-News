@@ -17,7 +17,7 @@ def exercise(site, candidate, attempted):
     data = single['setup'](site, 1)
     address = data['first']['email']
     if attempted:
-        form = single['review'](site, single['readiness'](site, data), address)
+        form = single['review'](site, single['readiness'](site, data), address, schedule=False)
         reply, calls = single['post'](site, form)
         assert single['redirected'](reply, data) and len(calls) == 1 and calls[0]['to'] == address
         receipt = single['record'](site, data)
@@ -25,7 +25,7 @@ def exercise(site, candidate, attempted):
     before = single['state'](site)
     usage = single['usage'](site)
     replace_existing(site, candidate)
-    assert site.request(after=VERSION).body == '0.1.0-alpha.115'
+    assert site.request(after=VERSION).body == '0.1.0-alpha.116'
     assert before == single['state'](site) and usage == single['usage'](site)
     if attempted:
         doc = guided['screen'](site, data, reply.location)

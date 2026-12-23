@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and check delivery before a real send.
 
-**0.1.0-alpha.115** supports [delivery to 1,000 subscribers](docs/M04-alpha.115-thousand-recipients.md) in one saved mailing. Install over Alpha 114 and reopen any group confirmation. Earlier results carry over.
+**0.1.0-alpha.116** adds [background delivery and scheduling](docs/M04-alpha.116-background-delivery.md) for one to 1,000 reviewed subscribers. Install over Alpha 115 and reopen any outstanding confirmation. Earlier delivery results carry over.
 
 For a practice run with two to five people, use [Check a small group](docs/M04-alpha.109-small-group-checks.md) under **Advanced checks**. This sends no email.
 
@@ -12,7 +12,7 @@ To change the [Easy or Advanced interface](docs/M04-alpha.107-interface-mode.md)
 
 **Easy** keeps [Review and send](docs/M04-alpha.106-review-and-send.md) and the familiar **Newsletters → Saved mailings** path. In **Advanced**, use **Campaigns → Open campaign** to reach the same saved copy. Instructions below use Easy mode unless indicated.
 
-Both modes support the same delivery choices. Each saved mailing can go to one subscriber or one group of up to 1,000. Scheduled newsletter delivery remains disabled.
+Both modes support the same delivery choices. Each saved mailing can go to one subscriber or one group of up to 1,000. You can send from the open page or confirm background delivery.
 
 | Tab | What you can do |
 | --- | --- |
@@ -85,9 +85,15 @@ In **Review and send**, check the newsletter, sender and saved subscriber count.
 
 A mailing can include up to 1,000 distinct subscribers. YT News counts overlapping list memberships once and never truncates the selection. To choose a different order or a subset, follow the steps below.
 
-Checks and delivery share the site allowance. At the default 20 attempts per minute and 1,000 per hour, allow about an hour for checks and another hour for delivery to 1,000 people. Confirm within ten minutes after checks finish. For groups over 100, automatic delivery can continue for up to two hours from review, provided each new batch starts within ten minutes of the previous one finishing. If the page closes or delivery pauses, reopen the mailing and review the remaining addresses.
+Checks and delivery share the site allowance. At the default 20 attempts per minute and 1,000 per hour, allow about an hour for checks and another hour for delivery to 1,000 people. Confirm within ten minutes after checks finish. When sending from the open page to groups over 100, automatic delivery can continue for up to two hours from review, provided each new batch starts within ten minutes of the previous one finishing. If the page closes or delivery pauses, reopen the mailing and review the remaining addresses.
 
-### Send to a small group
+### Send in the background or schedule for later
+
+Keep the page open through the initial checks. On a new mailing’s private confirmation page expand **Send in the background or schedule for later**. Choose the next WordPress batch or enter a future time in the site time zone. Check the addresses, tick the separate authorization box and choose **Queue newsletter**. This permits real delivery. Once the status is **Queued** you can close the page.
+
+Reopen the mailing to see results, pause or permanently cancel the remaining copies. Only the original sender can resume. A copy already in progress can finish. WordPress checks up to 20 recipients per scheduled run. A quiet site may run late. A delay over 24 hours pauses delivery for review. An uncertain outcome stops the mailing for investigation. Check the mail log before taking further action.
+
+### Send to a small group from the open page
 
 1. After saving a selection with at least two confirmed subscribers, open **Review and send → Send to a small group**.
 2. Enter 2 to 1,000 different addresses from that selection in the order you want to send, one per line. Approve the version if prompted. Choose **Review group delivery**. YT News checks the whole selection without sending email.
@@ -317,7 +323,8 @@ For a newly approved rehearsal, **Optional failure drill** lets an operator rehe
 - [Review saved selection](docs/M04-alpha.113-saved-selection.md)
 - [Delivery to 100 subscribers](docs/M04-alpha.114-larger-groups.md)
 - [Delivery to 1,000 subscribers](docs/M04-alpha.115-thousand-recipients.md)
+- [Background sending, scheduling and recovery](docs/M04-alpha.116-background-delivery.md)
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 
-Bulk newsletter delivery, external SMTP qualification and integration with the separate [Forms4YT project](https://github.com/hankimuye/Forms4YT) remain future work. Do not use the older M01 reset and recovery tools on campaign tables.
+Live WordPress scheduling checks, external SMTP qualification and integration with the separate [Forms4YT project](https://github.com/hankimuye/Forms4YT) remain future work. Do not use the older M01 reset and recovery tools on campaign tables.

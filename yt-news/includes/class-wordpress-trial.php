@@ -202,20 +202,22 @@ final readonly class WordPressTrial
     }
 
     /** Each confirmed recipient requires an individual recorded intent and a one-use handoff. */
-    public static function sendNewsletter(#[\SensitiveParameter] NewsletterMessage $message, array $route, string $request): string
+    public static function sendNewsletter(#[\SensitiveParameter] NewsletterMessage $message, array $route, string $request,
+        ?NewsletterDispatch $dispatch = null): string
     {
         global $wpdb;
         try {
             $id = $route['campaign'] ?? null;
             $revision = $route['settings_revision'] ?? null;
-            if (!NewsletterSingle::allowed() || !is_string($id) || !Campaigns::validId($id)
+            if (!is_string($id) || !Campaigns::validId($id)
+                || !($dispatch ? $dispatch->permits($id) : NewsletterSingle::allowed())
                 || !Campaigns::validId($request) || !CampaignAudiencePlan::hex($revision)) { return 'blocked'; }
 
             // The mailing's saved method is authoritative even if the default for new mailings has changed.
-            $campaign = (new Campaigns($wpdb, new Foundation($wpdb)))->find($id);
-            $settings = $campaign ? DeliverySettings::forCampaign($campaign) : null;
+            $campaign = (new Campaigns($wpdb, new Foundation($wpdb)))->find($id, $dispatch);
+            $settings = $campaign ? DeliverySettings::forCampaign($campaign, $dispatch) : null;
             if (!$settings || !hash_equals($revision, $settings['revision'])
-                || !DeliverySettings::approvalMatches($campaign, $revision, false)) { return 'blocked'; }
+                || !DeliverySettings::approvalMatches($campaign, $revision, false, $dispatch)) { return 'blocked'; }
             $profile = $campaign['artifact']->profile;
             $current = self::confirmationRoute($settings, $profile['sender'], $profile['from']);
             if (!$current || $message->sender !== $current['sender'] || $message->from !== $current['from']
@@ -234,13 +236,14 @@ final readonly class WordPressTrial
             return 'blocked';
         }
         try {
-            return self::handoff($trial, $settings);
+            return self::handoff($trial, $settings, $dispatch !== null);
         } catch (\Throwable) {
             return 'uncertain';
         }
     }
 
-    private static function handoff(#[\SensitiveParameter] self $trial, #[\SensitiveParameter] array $settings): string
+    private static function handoff(#[\SensitiveParameter] self $trial, #[\SensitiveParameter] array $settings,
+        bool $scheduled = false): string
     {
         if ($trial->method === 'smtp') {
             if (!$trial->maySubmit()) { return 'blocked'; }
@@ -248,7 +251,11 @@ final readonly class WordPressTrial
             return match ($reply['status']) {
                 'accepted' => $reply['stage'] === 'final' ? 'accepted' : 'uncertain',
                 'blocked' => 'blocked',
-                'transient', 'permanent' => 'rejected',
+                // Only a complete negative SMTP reply proves that the relay did not accept this copy.
+                'transient' => !$scheduled ? 'rejected'
+                    : (in_array($reply['stage'] ?? null, ['sender','recipient','data','final'], true)
+                        ? 'transient' : 'uncertain'),
+                'permanent' => 'rejected',
                 default => 'uncertain',
             };
         }

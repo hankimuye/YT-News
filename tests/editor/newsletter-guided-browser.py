@@ -125,7 +125,9 @@ def exercise(browser, site, mobile):
         prepare = form.get_by_role('button', exact=True, name=(
             'Verder naar bevestiging' if mobile else 'Continue to confirmation'))
         main = page.get_by_role('main')
-        ack = main.get_by_role('checkbox')
+        direct = main.locator('#'+guided['SEND'])
+        queued = main.locator('#'+single['SCHEDULE'])
+        ack = direct.get_by_role('checkbox')
         confirm = main.get_by_role('button', exact=True, name=(
             'Nieuwsbrief naar één abonnee verzenden' if mobile else 'Send newsletter to one subscriber'))
         cancel = main.get_by_role('link', exact=True, name='Terug zonder te verzenden' if mobile else 'Back without sending')
@@ -185,7 +187,17 @@ def exercise(browser, site, mobile):
         expect(main.locator('dd').first).to_have_text(address)
         for field in ('subject', 'sender', 'from', 'reply'):
             expect(main).to_contain_text(profile[field])
-        assert safe(page.url) and safe(main.locator('form').inner_html()) and safe(cancel.get_attribute('href'))
+        expect(main.locator('form')).to_have_count(2)
+        assert safe(page.url) and safe(direct.inner_html()) and safe(queued.inner_html()) and safe(cancel.get_attribute('href'))
+        toggle = main.locator('details.ytn-dispatch > summary')
+        expect(queued).to_be_hidden()
+        activate(toggle)
+        expect(queued).to_be_visible()
+        expect(queued.get_by_role('combobox')).to_have_value('')
+        expect(queued.get_by_role('checkbox')).not_to_be_checked()
+        assert fits(main) and queued.evaluate('form => !form.checkValidity()')
+        activate(toggle)
+        expect(queued).to_be_hidden()
         assert safe(page.content(), address) and fits(main) and not external
         expect(ack).not_to_be_checked()
         activate(confirm)

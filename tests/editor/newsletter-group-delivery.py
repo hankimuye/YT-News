@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 from runpy import run_path
 import sys
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import urlencode
 from uuid import uuid4
 
 from audience import Document, URL, run
@@ -45,7 +45,7 @@ def reject(site, data, fields, code=403, **params):
     assert not {SEND, single['SEND']}.intersection(Document(reply.body).forms)
 
 
-def advance(site, data, fields, selected=None, *, document=False):
+def advance(site, data, fields, selected=None, *, document=False, schedule=True):
     """Only the private last step displays addresses. Its signed form contains no cleartext choices."""
     expected = SEND if selected else NEXT
     reply, calls = post(site, fields)
@@ -55,10 +55,8 @@ def advance(site, data, fields, selected=None, *, document=False):
     doc = Document(reply.body)
     assert private(reply.headers, data) and private(reply.body, data, selected or ())
     assert private([attrs for _, attrs in doc.tags], data) and private(doc.forms, data)
-    assert set(doc.forms) == {expected}, list(doc.forms)
-    submitted, = doc.all('form')
-    assert submitted['method'].lower() == 'post' and urlsplit(submitted['action']).path == '/wp-admin/admin-post.php'
-    next_form = doc.forms[expected]
+    fresh = schedule and expected == SEND and fields['action'] != 'yt_news_review_group_remainder'
+    next_form = single['review_forms'](doc, expected, schedule=fresh, confirmation=expected == SEND)
     assert next_form['action'] == expected.replace('-', '_') and next_form['_wpnonce'] != fields['_wpnonce']
     assert next_form['campaign'] == data['campaign'] and next_form['digest'] == data['digest']
     assert 'email' not in next_form and 'emails' not in next_form
@@ -76,8 +74,6 @@ def advance(site, data, fields, selected=None, *, document=False):
     else:
         assert not doc.all('script')
     assert next_form['binding'] and next_form['request'] and int(next_form['issued']) == site.now
-    ack, = [a for a in doc.all('input') if a.get('name') == 'ack']
-    assert ack['type'] == 'checkbox' and 'required' in ack and 'checked' not in ack and ack['value'] == 'yes'
     plain = ''.join(doc.text)
     assert all(plain.count(value) == 1 for value in selected)
     assert sorted(selected, key=plain.index) == selected

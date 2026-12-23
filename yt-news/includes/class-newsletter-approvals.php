@@ -34,22 +34,40 @@ final class NewsletterApprovals
 
     /** Repeat approval, signed simulation and current consent checks under the original site locks. */
     public function lockedSingle(array $receipt,array $view,string $revision,int $position,
-        SuppressionKeys $keys,NewsletterLinks $issuer): ?NewsletterMessage
+        SuppressionKeys $keys,NewsletterLinks $issuer,?NewsletterDispatch $dispatch=null,
+        ?int &$scopeMask=null): NewsletterMessage|string|null
     {
-        if (!NewsletterSingle::allowed() || !$this->lockSimulation($view,$receipt)
-            || !CampaignApprovalLocks::subscribers($this->db,array_column($view['saved']['lists'],'id'))) {
-            return null;
+        if (!($dispatch ? $dispatch->permits($receipt['campaign']) : NewsletterSingle::allowed())
+            || $view['parent']['id']!==$receipt['campaign'] || $view['saved']['id']!==$receipt['subscriber_selection']
+            || $view['parent']['artifact']->revision!==$receipt['revision']
+            || $view['saved']['counts']['unique']!==$receipt['count'] || !hash_equals($receipt['digest'],$view['digest'])
+            || !$this->lockSimulation($view,$receipt,$dispatch)) { return null; }
+        if ($dispatch) {
+            // The signed simulation fixes the original ordinal. The reader below locks the
+            // matching identity, memberships and consent, then intersects their current grants.
+            $mask=$this->queue()->dispatchMask($receipt,$revision,$position,$dispatch);
+        } else {
+            if (!CampaignApprovalLocks::subscribers($this->db,array_column($view['saved']['lists'],'id'))) { return null; }
+            $masks=$this->audience->queueMasksLocked($view['parent'],$view['saved'],$keys,false);
+            if (!$masks || !$this->queue()->completeForSingle($receipt,$revision,$masks)) { return null; }
+            $mask=$masks[$position]??null;
         }
-        $masks=$this->audience->queueMasksLocked($view['parent'],$view['saved'],$keys,false);
-        if (!$masks || empty($masks[$position]) || !$this->queue()->completeForSingle($receipt,$revision,$masks)
-            || !NewsletterMedia::unchanged($view['parent']['artifact']->images)
-            || !($reader=$this->audience->simulationReader($view,$keys,$issuer))) { return null; }
-        $copy=$reader($position,$masks[$position],true);
-        return $copy && $copy['mask']===$masks[$position] ? $copy['message'] : null;
+        if (!$mask || !NewsletterMedia::unchanged($view['parent']['artifact']->images)
+            || !($reader=$this->audience->simulationReader($view,$keys,$issuer,$dispatch))) { return null; }
+        $copy=$reader($position,$mask,true);
+        if (!$copy || (!$dispatch && $copy['mask']!==$mask)) { return null; }
+        if ($dispatch) {
+            if ($copy['mask']===0) { return 'skipped'; }
+            // The buffered envelope already contains private links for the first pass's list set.
+            // A partial change during mailer setup also invalidates that copy.
+            if ($scopeMask!==null && $scopeMask!==$copy['mask']) { return null; }
+            $scopeMask=$copy['mask'];
+        }
+        return $copy['message'];
     }
 
-    /** Only a running simulation may supply a worker. Never grant its rights to the current WP user. */
-    public static function allowed(?NewsletterWorker $worker=null,string $campaign=''): bool
+    /** Read-only access for a running simulation or dispatch. Never grant rights to the current WP user. */
+    public static function allowed(NewsletterWorker|NewsletterDispatch|null $worker=null,string $campaign=''): bool
     {
         if ($worker!==null) {
             global $wpdb;
@@ -58,8 +76,8 @@ final class NewsletterApprovals
         return SubscriberReview::allowed() && Access::can(Access::CONTROL);
     }
 
-    /** Only for an admitted simulation. Recheck mutable rights without repeating platform discovery. */
-    public static function canOperate(?NewsletterWorker $worker=null,string $campaign=''): bool
+    /** Recheck mutable rights during a running job without repeating platform discovery. */
+    public static function canOperate(NewsletterWorker|NewsletterDispatch|null $worker=null,string $campaign=''): bool
     {
         $state=get_option(Foundation::STATE,[]);
         return is_ssl() && !is_multisite() && is_array($state) && ($state['phase']??null)==='ready'
@@ -109,13 +127,13 @@ final class NewsletterApprovals
     }
 
     /** Rebind the immutable inputs. The queue checks each original grant under lock. */
-    public function queueView(string $campaign,string $selection,?NewsletterWorker $worker=null): array|string
+    public function queueView(string $campaign,string $selection,NewsletterWorker|NewsletterDispatch|null $worker=null): array|string
     {
         return $this->inspect($campaign,$selection,false,true,$worker);
     }
 
     private function inspect(string $campaign,string $selection,bool $forMessages,bool $queue=false,
-        ?NewsletterWorker $worker=null): array|string
+        NewsletterWorker|NewsletterDispatch|null $worker=null): array|string
     {
         if (($worker!==null && (!$queue || $forMessages)) || !self::allowed($worker,$campaign)
             || !RestoreGuard::open($this->db)) { return 'access'; }
@@ -197,7 +215,7 @@ final class NewsletterApprovals
     }
 
     /** A historical receipt survives later withdrawals. Current eligibility is checked separately. */
-    public function history(string $campaign,?NewsletterWorker $worker=null): array|false|null
+    public function history(string $campaign,NewsletterWorker|NewsletterDispatch|null $worker=null): array|false|null
     {
         if (!Campaigns::validId($campaign) || !self::allowed($worker,$campaign) || !RestoreGuard::open($this->db)) { return false; }
         if ($this->needsSetup()) { return null; }
@@ -246,7 +264,7 @@ final class NewsletterApprovals
      * payloads with the values verified at admission, including their stored hashes.
      * This is a locking read and must not establish an earlier consent snapshot.
      */
-    public function lockSimulation(array $view,array $receipt,?NewsletterWorker $worker=null): bool
+    public function lockSimulation(array $view,array $receipt,NewsletterWorker|NewsletterDispatch|null $worker=null): bool
     {
         $db=$this->db;
         $parent=$view['parent'];

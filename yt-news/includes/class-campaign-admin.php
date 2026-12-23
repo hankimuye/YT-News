@@ -15,6 +15,7 @@ final class CampaignAdmin
     private CampaignAudienceAdmin $audience;
     private CampaignApprovalAdmin $approval;
     private NewsletterApprovalAdmin $newsletter;
+    private NewsletterDispatchAdmin $dispatch;
     private RehearsalAdmin $queue;
     public function __construct(private Campaigns $campaigns,?CampaignAudience $audience=null){
         global $wpdb;
@@ -23,7 +24,9 @@ final class CampaignAdmin
         $this->audience=new CampaignAudienceAdmin($audience);
         $approvals=new CampaignApprovals($wpdb,$campaigns,$audience);
         $this->approval=new CampaignApprovalAdmin($approvals);
-        $this->newsletter=new NewsletterApprovalAdmin(new NewsletterApprovals($wpdb,$campaigns,$audience));
+        $service=new NewsletterApprovals($wpdb,$campaigns,$audience);
+        $this->newsletter=new NewsletterApprovalAdmin($service);
+        $this->dispatch=new NewsletterDispatchAdmin($service);
         $this->queue=new RehearsalAdmin(new RehearsalQueue($wpdb,$campaigns,$audience,$approvals));
     }
     public function register(): void
@@ -36,6 +39,7 @@ final class CampaignAdmin
         $this->audience->register();
         $this->approval->register();
         $this->newsletter->register();
+        $this->dispatch->register();
         $this->queue->register();
     }
     public function menu(): void
@@ -450,7 +454,7 @@ final class CampaignAdmin
             NewsletterAdmin::tableField($saved,$r['created_at']);
             echo '<td role="cell"><a class="button" href="'.esc_url(self::url(['campaign'=>$id]+$cursor)).'">'
                 .($advanced ? esc_html__('Open campaign','yt-news') : esc_html__('Open mailing','yt-news')).'</a>';
-            if(isset($deliveries[$id])){NewsletterDeliveryReports::badge($deliveries[$id]['status']);}
+            if(isset($deliveries[$id])){NewsletterDeliveryReports::badge($deliveries[$id]['state']??$deliveries[$id]['status']);}
             if(array_key_exists($id,$summaries)){RehearsalAdmin::summary($id,$summaries[$id]);}
             echo '</td></tr>';
         }

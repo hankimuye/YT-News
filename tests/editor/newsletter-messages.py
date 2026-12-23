@@ -289,7 +289,7 @@ def upgrade(site,candidate):
     digest=approve(site,data)
     before=state(site)
     replace_existing(site,candidate)
-    assert site.request(after=VERSION).body=='0.1.0-alpha.115'
+    assert site.request(after=VERSION).body=='0.1.0-alpha.116'
     screen=approval['page'](site,data).body
     check(approval['receipt'](screen,True) and FORM in Document(screen).forms and before==state(site),
           'An Alpha 96 approval reopens in place with no new decision, table or scheduled job')

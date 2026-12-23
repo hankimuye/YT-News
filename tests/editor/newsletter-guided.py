@@ -84,10 +84,7 @@ def advance(site, data, fields, expected, visible=None):
     assert 'no-store' in str(reply.headers.get('cache-control', [])).lower()
     assert 'no-referrer' in str(reply.headers.get('referrer-policy', [])).lower()
     doc = Document(reply.body)
-    assert set(doc.forms) == {expected}, list(doc.forms)
-    only, = doc.all('form')
-    assert only['method'].lower() == 'post' and urlsplit(only['action']).path == '/wp-admin/admin-post.php'
-    result = doc.forms[expected]
+    result = single['review_forms'](doc, expected, schedule=expected == SEND, confirmation=expected == SEND)
     assert result['action'] == expected.replace('-', '_') and result['_wpnonce']
     assert result['campaign'] == fields['campaign'] and result['digest'] == fields['digest']
     assert 'email' not in result and private(str(result), data)
@@ -99,8 +96,6 @@ def advance(site, data, fields, expected, visible=None):
         assert button['type'] == 'submit' and 'hidden' not in button
         return result
     assert visible in ''.join(doc.text) and result['ack'] == 'yes'
-    ack, = [a for a in doc.all('input') if a.get('name') == 'ack']
-    assert ack['type'] == 'checkbox' and 'checked' not in ack and 'required' in ack
     assert result['binding'] and result['request'] and int(result['issued']) == site.now
     assert not any(doc.all(tag) for tag in ('script', 'iframe', 'link', 'img'))
     back, = doc.all('a')
