@@ -4,7 +4,7 @@ namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
 
-/** One deliberate administrator submission per approved newsletter. No automatic caller or retry. */
+/** Confirmed, individual newsletter handoffs. One frozen choice per mailing, with no automatic caller or retry. */
 final class NewsletterSingle
 {
     private const LIFETIME=600;
@@ -46,14 +46,21 @@ final class NewsletterSingle
      * Rebuild the selection each time. The confirmation form carries an opaque, session-bound
      * choice. No posted address, stored test address or arbitrary queue ordinal is a destination.
      */
-    private function context(array $receipt,string $request,int $issued,#[\SensitiveParameter] ?string $email,
-        ?string $binding): ?array
+    private function context(array $receipt,string $request,int $issued,#[\SensitiveParameter] ?array $emails,
+        ?array $bindings,bool $group=false): ?array
     {
         global $wpdb;
         $actor=get_current_user_id();
-        if (!self::current($actor,$issued) || !Campaigns::validId($request)
-            || $this->status($receipt)!=='available' || !NewsletterApprovals::allowed()) { return null; }
+        if (!self::current($actor,$issued) || !Campaigns::validId($request) || !NewsletterApprovals::allowed()
+            || !Campaigns::validId($receipt['campaign'])) { return null; }
         $campaign=$receipt['campaign'];
+        $before=NewsletterSingleRecord::read($wpdb,$receipt);
+        if ($before===null || ($before && (!$group || $emails!==null || $before['actor']!==$actor
+            || !NewsletterSingleRecord::resumable($before)))) { return null; }
+        $choices=$bindings??$emails??($before['positions']??[]);
+        $count=count($choices);
+        if (!array_is_list($choices) || ($group ? $count<2 || $count>5 : $count!==1)
+            || count(array_unique($choices))!==$count || ($before && count($before['positions'])!==$count)) { return null; }
         $guard=RestoreGuard::status($wpdb);
         $auto=NewsletterWorker::view($campaign);
         $queue=$this->approvals->queue()->status($campaign);
@@ -73,22 +80,29 @@ final class NewsletterSingle
         $generation=$auto['generation'];
         $scope=[DB_NAME,$wpdb->prefix,get_current_blog_id(),home_url('/'),site_url('/'),$actor,wp_get_session_token(),
             $receipt,$view['digest'],$request,$issued,$guard,$generation,$revision,$issuer->binding()];
-        $key=hash_hmac('sha256',serialize(['yt-news-single-choice-v1',$scope]),wp_salt('auth'),true);
+        $scope=$group ? ['yt-news-group-delivery-v1',$scope,$before] : ['yt-news-single-choice-v1',$scope];
+        $key=hash_hmac('sha256',serialize($scope),wp_salt('auth'),true);
         $position=0;
-        $chosen=null;
+        $selected=[];
         foreach ($people as $subscriber=>[$address,$titles]) {
             ++$position;
             $tag=hash_hmac('sha256',serialize([$position,$subscriber,$address,$titles]),$key);
-            if ($binding!==null ? !hash_equals($tag,$binding) : $address!==$email) { continue; }
-            if ($chosen!==null || !NewsletterProfile::mailAddress($address)) { return null; }
-            $chosen=['email'=>$address,'position'=>$position,'binding'=>$tag];
+            $lookup=$bindings!==null ? $tag : ($emails!==null ? $address : $position);
+            $index=array_search($lookup,$choices,true);
+            if ($index===false) { continue; }
+            if (isset($selected[$index]) || !NewsletterProfile::mailAddress($address)) { return null; }
+            $selected[$index]=['email'=>$address,'position'=>$position,'binding'=>$tag];
         }
-        if (!$chosen || !self::current($actor,$issued) || $this->status($receipt)!=='available'
+        ksort($selected);
+        if (count($selected)!==$count || count(array_unique(array_column($selected,'email')))!==$count
+            || ($before && array_column($selected,'position')!==$before['positions'])
+            || !self::current($actor,$issued) || NewsletterSingleRecord::read($wpdb,$receipt)!==$before
             || RestoreGuard::status($wpdb)!==$guard || NewsletterWorker::view($campaign)!==$auto
             || $this->approvals->queue()->status($campaign)!==$queue
             || ($this->approvals->queue()->allowance()['wait']??null)!==0) { return null; }
         $view['states']=NewsletterApprovals::simulationStates();
         $route=$view['route']+['campaign'=>$campaign,'settings_revision'=>$view['settings_revision']];
+        $chosen=$group ? compact('selected','before') : $selected[0];
         return $chosen+compact('actor','issued','request','receipt','view','guard','generation','revision','issuer','route');
     }
 
@@ -97,7 +111,7 @@ final class NewsletterSingle
         try {
             $canonical=Subscribers::canonical($email);
             if (!is_string($canonical) || !NewsletterProfile::mailAddress($canonical)
-                || !($plan=$this->context($decision,$request,$issued,$canonical,null))) { return null; }
+                || !($plan=$this->context($decision,$request,$issued,[$canonical],null))) { return null; }
             $profile=$plan['view']['parent']['artifact']->profile;
             $route=$plan['route'];
             return ['email'=>$plan['email'],'sender'=>$route['sender'],'from'=>$route['from'],'reply'=>$profile['reply'],
@@ -134,8 +148,13 @@ final class NewsletterSingle
             if (!$message || !hash_equals($plan['email'],$message->to) || !self::owns($db,$keys,$session,$plan)) {
                 return null;
             }
-            if ($reserve && (DeliveryBudget::reserve($db,$session)!==0
-                || !NewsletterSingleRecord::insert($db,$receipt,$pending,$keys,$session))) { return null; }
+            if ($reserve) {
+                if (DeliveryBudget::reserve($db,$session)!==0) { return null; }
+                $stored=$pending['status']==='group'
+                    ? NewsletterSingleRecord::reserveGroup($db,$receipt,$plan['before'],$pending,$keys,$session)
+                    : NewsletterSingleRecord::insert($db,$receipt,$pending,$keys,$session);
+                if (!$stored) { return null; }
+            }
             if (NewsletterSingleRecord::read($db,$receipt,true)!==$pending || !self::owns($db,$keys,$session,$plan)
                 || $db->query('COMMIT')===false) { return null; }
             $committed=true;
@@ -190,7 +209,7 @@ final class NewsletterSingle
             || ($_POST['ack']??null)!=='yes' || !CampaignAudiencePlan::hex($binding)) { return 'invalid'; }
         $outcome='invalid';
         try {
-            $plan=$this->context($decision,$request,$issued,null,$binding);
+            $plan=$this->context($decision,$request,$issued,null,[$binding]);
             if (!$plan) { return 'invalid'; }
             RehearsalWorker::forNewsletter($wpdb,function(string $session) use ($wpdb,$plan,$decision,&$outcome): bool {
                 $keys=new SuppressionKeys($wpdb);
@@ -211,5 +230,71 @@ final class NewsletterSingle
             });
         } catch (\Throwable) { /* An interrupted submission remains sealed as pending. */ }
         return $outcome;
+    }
+
+    /** Null means review the exact unattempted remainder of an existing group. */
+    public function reviewGroup(array $receipt,#[\SensitiveParameter] ?array $emails,string $request,int $issued): ?array
+    {
+        try {
+            $plan=$this->context($receipt,$request,$issued,$emails,null,true);
+            if (!$plan) { return null; }
+            $profile=$plan['view']['parent']['artifact']->profile;
+            $route=$plan['route'];
+            return ['addresses'=>array_column($plan['selected'],'email'),
+                'results'=>$plan['before']['results']??array_fill(0,count($plan['selected']),'waiting'),
+                'binding'=>implode('.',array_column($plan['selected'],'binding')),
+                'sender'=>$route['sender'],'from'=>$route['from'],'reply'=>$profile['reply'],
+                'subject'=>$profile['subject'],'method'=>$route['label']];
+        } catch (\Throwable) { return null; }
+    }
+
+    /**
+     * Only an explicit group confirmation can enter this loop. Each copy needs its own
+     * durable intent and its own slot. Do not continue past a non-acceptance or lost reply.
+     */
+    public function deliverGroup(array $receipt,string $request,int $issued,string $binding): bool
+    {
+        global $wpdb;
+        if (self::$permit || !doing_action('admin_post_yt_news_send_group') || ($_SERVER['REQUEST_METHOD']??'')!=='POST'
+            || ($_POST['ack']??null)!=='yes' || !preg_match('/\A[a-f0-9]{64}(?:\.[a-f0-9]{64}){1,4}\z/',$binding)) {
+            return false;
+        }
+        $recorded=false;
+        try {
+            $context=$this->context($receipt,$request,$issued,null,explode('.',$binding),true);
+            if (!$context) { return false; }
+            RehearsalWorker::forNewsletter($wpdb,function(string $session) use ($wpdb,$context,$receipt,&$recorded): bool {
+                $keys=new SuppressionKeys($wpdb);
+                if (!$keys->acquire()) { return false; }
+                try {
+                    $before=$context['before'];
+                    $selected=$context['selected'];
+                    $started=hrtime(true);
+                    foreach ($selected as $index=>$reader) {
+                        if (($before['results'][$index]??'waiting')==='accepted') { continue; }
+                        if ($recorded && hrtime(true)-$started>=5e9) { break; }
+                        $plan=$reader+$context;
+                        $plan['before']=$before;
+                        // Each adapter derives its own message ID from this per-reader UUID.
+                        $plan['request']=wp_generate_uuid4();
+                        $pending=$before ?: ['request'=>$context['request'],'positions'=>array_column($selected,'position'),
+                            'actor'=>$context['actor'],'started'=>time(),'status'=>'group','finished'=>0,
+                            'results'=>array_fill(0,count($selected),'waiting')];
+                        $pending['results'][$index]='pending';
+                        $pending['finished']=0;
+                        $message=$this->prepare($wpdb,$keys,$session,$plan,$pending,true);
+                        if (!$message) { break; }
+                        $recorded=true;
+                        $result=$this->handoff($wpdb,$keys,$session,$plan,$pending,$message);
+                        unset($message);
+                        if (!RehearsalWorker::owns($wpdb,$session)) { break; }
+                        $before=NewsletterSingleRecord::finishGroup($wpdb,$receipt,$pending,$result,$keys,$session);
+                        if (!$before || $result!=='accepted') { break; }
+                    }
+                    return $recorded;
+                } finally { $keys->release(); }
+            });
+        } catch (\Throwable) { /* Leave any durable pending result untouched. */ }
+        return $recorded;
     }
 }

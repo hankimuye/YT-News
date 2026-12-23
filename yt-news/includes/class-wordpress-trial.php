@@ -201,7 +201,7 @@ final readonly class WordPressTrial
         return self::handoff($trial, $settings);
     }
 
-    /** Called only from the confirmed single-recipient operation after it has recorded its intent. */
+    /** Each confirmed recipient requires an individual recorded intent and a one-use handoff. */
     public static function sendNewsletter(#[\SensitiveParameter] NewsletterMessage $message, array $route, string $request): string
     {
         global $wpdb;

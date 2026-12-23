@@ -9,12 +9,16 @@ final class NewsletterGuided
 {
     private const START='yt_news_prepare_delivery';
     private const NEXT='yt_news_continue_delivery';
+    private const GROUP='yt_news_prepare_group_delivery';
+    private const MORE='yt_news_continue_group_delivery';
     private const MAX_AGE=7200;
 
     public function __construct(private NewsletterApprovals $approvals) {}
 
     public function register(): void
     {
+        add_action('admin_post_'.self::GROUP,fn()=>$this->submit(false,true));
+        add_action('admin_post_'.self::MORE,fn()=>$this->submit(true,true));
         add_action('admin_post_'.self::START,fn()=>$this->submit(false));
         add_action('admin_post_'.self::NEXT,fn()=>$this->submit(true));
     }
@@ -59,6 +63,21 @@ final class NewsletterGuided
         echo '<p>'.esc_html__('YT News will check the newsletter and consent automatically. You decide whether to send on the next screen.','yt-news').'</p>'
             .'<button type="submit" class="button button-primary">'.esc_html__('Continue to confirmation','yt-news').'</button>'
             .'</form></section>';
+        if ($view['saved']['counts']['unique']<2) { return; }
+        echo '<details class="ytn-guided ytn-group-send" id="yt-news-group-delivery"><summary>'
+            .esc_html__('Send to a small group','yt-news').'</summary>'
+            .'<p id="ytn-delivery-note">'.esc_html__('Choose two to five confirmed subscribers from this selection. Each person receives a separate email. Sending to this group uses the mailing’s only delivery.','yt-news').'</p>';
+        $fields['request_id']=wp_generate_uuid4();
+        self::open(self::GROUP,$fields,$cursor);
+        echo '<label for="ytn-delivery-emails">'.esc_html__('Subscriber email addresses, one per line','yt-news').'</label>'
+            .'<textarea id="ytn-delivery-emails" name="emails" dir="ltr" rows="4" required maxlength="1400" '
+            .'aria-describedby="ytn-delivery-note" autocapitalize="none" autocomplete="off" spellcheck="false"></textarea>';
+        if (!$receipt) {
+            echo '<label class="ytn-guided-ack"><input type="checkbox" name="ack" value="yes" required> <span>'
+                .esc_html__('I approve this version, sender and subscriber selection.','yt-news').'</span></label>';
+        }
+        echo '<p>'.esc_html__('Check the addresses on the next screen. No newsletter goes out until you confirm.','yt-news').'</p>'
+            .'<button type="submit" class="button">'.esc_html__('Review group delivery','yt-news').'</button></form></details>';
     }
 
     private static function stop(string $message,array $fields,array $cursor,int $status=409): never
@@ -76,11 +95,11 @@ final class NewsletterGuided
         exit;
     }
 
-    private static function input(bool $next): array
+    private static function input(bool $next,bool $group): array
     {
         global $wpdb;
         NewsletterPreview::headers();
-        $action=$next?self::NEXT:self::START;
+        $action=$group ? ($next?self::MORE:self::GROUP) : ($next?self::NEXT:self::START);
         $cursor=CampaignAdmin::cursor($_POST);
         $names=['campaign','subscriber_selection','request_id','digest','approval','started','guard'];
         if ($next) { array_push($names,'choice','revision','generation'); }
@@ -90,7 +109,8 @@ final class NewsletterGuided
             $fields[$name]=wp_unslash($_POST[$name]);
         }
         $new=$fields['approval']==='new';
-        $extra=$next?[]:($new?['email','ack']:['email']);
+        $field=$group?'emails':'email';
+        $extra=$next?[]:($new?[$field,'ack']:[$field]);
         if (($_SERVER['REQUEST_METHOD']??'')!=='POST' || ($_POST['action']??null)!==$action
             || !NewsletterSingle::allowed() || !NewsletterApprovals::allowed() || !NewsletterApprovals::canOperate()
             || !RestoreGuard::open($wpdb) || $cursor===false
@@ -99,7 +119,9 @@ final class NewsletterGuided
             || !Campaigns::validId($fields['request_id']) || !CampaignAudiencePlan::hex($fields['digest'])
             || (!$new && !Campaigns::validId($fields['approval'])) || !CampaignAudiencePlan::hex($fields['guard'])
             || !preg_match('/\A[0-9]{10}\z/',$fields['started']) || !is_string($_POST['_wpnonce']??null)
-            || ($next && ($new || !CampaignAudiencePlan::hex($fields['choice'])
+            || ($next && ($new || ($group
+                ? !preg_match('/\A[a-f0-9]{64}(?:\.[a-f0-9]{64}){1,4}\z/',$fields['choice'])
+                : !CampaignAudiencePlan::hex($fields['choice']))
                 || !CampaignAudiencePlan::hex($fields['revision']) || !CampaignAudiencePlan::hex($fields['generation'])))
             || !wp_verify_nonce(wp_unslash($_POST['_wpnonce']),self::scope($action,$fields,$cursor))) { self::deny(); }
         $age=time()-(int)$fields['started'];
@@ -119,10 +141,17 @@ final class NewsletterGuided
             wp_get_session_token(),$fields['request_id'],$fields['digest'],$fields['guard'],$email]),wp_salt('auth'));
     }
 
-    public function submit(bool $next): never
+    public function submit(bool $next,bool $group=false): never
     {
-        [$fields,$cursor]=self::input($next);
-        if (!$next) {
+        [$fields,$cursor]=self::input($next,$group);
+        if (!$next && $group) {
+            $emails=NewsletterProfile::groupAddresses(wp_unslash($_POST['emails']??''));
+            if (!$emails) {
+                self::stop(__('Enter two to five different email addresses, one per line.','yt-news'),$fields,$cursor,422);
+            }
+            $fields['choice']=implode('.',array_map(static fn($email)=>self::choice($fields,$email),$emails));
+            unset($emails);
+        } elseif (!$next) {
             $email=is_string($_POST['email']??null) ? Subscribers::canonical(wp_unslash($_POST['email'])) : null;
             if (!is_string($email) || !NewsletterProfile::mailAddress($email)) {
                 self::stop(__('Enter one valid subscriber email address.','yt-news'),$fields,$cursor,422);
@@ -143,22 +172,26 @@ final class NewsletterGuided
             self::stop($changed,$fields,$cursor);
         }
 
-        // Validate current consent and the one intended reader before even first-use setup.
+        // Validate current consent and all intended readers before even first-use setup.
         $view=$this->approvals->recipientView($id,$selection);
         if (is_string($view)) { self::stop(NewsletterApprovalAdmin::blocked($view),$fields,$cursor); }
         if (!hash_equals($view['digest'],$digest)) {
             self::stop(__('The sender, delivery settings or newsletter changed. Review the latest version before continuing.','yt-news'),$fields,$cursor);
         }
-        $address=null;
+        $choices=explode('.',$fields['choice']);
+        $addresses=[];
         foreach ($view['recipients'] as [$email]) {
-            if (!hash_equals($fields['choice'],self::choice($fields,$email))) { continue; }
-            if ($address!==null) { self::stop($changed,$fields,$cursor); }
-            $address=$email;
+            $index=array_search(self::choice($fields,$email),$choices,true);
+            if ($index===false) { continue; }
+            if (isset($addresses[$index])) { self::stop($changed,$fields,$cursor); }
+            $addresses[$index]=$email;
         }
         unset($view,$email);
-        if ($address===null) {
-            self::stop(__('This address is outside the confirmed selection. Check the address and the selected lists.','yt-news'),$fields,$cursor);
+        if (count($addresses)!==count($choices)) {
+            self::stop($group ? __('Check that every address belongs to a confirmed subscriber in this selection.','yt-news')
+                : __('This address is outside the confirmed selection. Check the address and the selected lists.','yt-news'),$fields,$cursor);
         }
+        ksort($addresses);
         $auto=NewsletterWorker::view($id);
         if (!in_array($auto['state'],['idle','paused'],true)) {
             $reason=match($auto['state']) {
@@ -191,7 +224,7 @@ final class NewsletterGuided
             $status=$queue->status($id);
         }
         $fields['generation']=$auto['generation'];
-        $this->advance($queue,$status,$fields,$cursor,$receipt,$address);
+        $this->advance($queue,$status,$fields,$cursor,$receipt,$addresses);
     }
 
     private static function checkProgress(array|false|null $status,array $fields,array $cursor): void
@@ -204,7 +237,7 @@ final class NewsletterGuided
 
     /** Advance at most one bounded batch per POST. Only the explicit next screen can offer delivery. */
     private function advance(NewsletterQueue $queue,array|false|null $status,array $fields,array $cursor,array $receipt,
-        #[\SensitiveParameter] string $address): never
+        #[\SensitiveParameter] array $addresses): never
     {
         global $wpdb;
         self::checkProgress($status,$fields,$cursor);
@@ -224,14 +257,17 @@ final class NewsletterGuided
         }
         if ($status['held'] || $allowance['wait']>0) {
             $fields['revision']=$status['revision'];
-            self::progress($fields,$cursor,$status,$allowance['wait']);
+            self::progress($fields,$cursor,$status,$allowance['wait'],count($addresses)>1);
         }
         // The same private confirmation service repeats all seven checks and binds this exact recipient.
-        (new NewsletterSingleAdmin($this->approvals))->confirmRecipient($receipt,$address,$cursor);
+        if (count($addresses)>1) {
+            (new NewsletterGroupDelivery($this->approvals))->confirm($receipt,$addresses,$cursor);
+        }
+        (new NewsletterSingleAdmin($this->approvals))->confirmRecipient($receipt,$addresses[0],$cursor);
     }
 
     /** No mail action or recipient field exists on this page. Closing the tab stops further work. */
-    private static function progress(array $fields,array $cursor,array $status,int $wait): never
+    private static function progress(array $fields,array $cursor,array $status,int $wait,bool $group): never
     {
         $nonce=base64_encode(random_bytes(18));
         header('Content-Type: text/html; charset=UTF-8');
@@ -249,10 +285,11 @@ final class NewsletterGuided
                 esc_html(wp_date('j M Y, H:i:s \U\T\CP',time()+$wait,wp_timezone()))).'</p>';
         }
         echo '<p>'.(InterfaceMode::advanced() ? esc_html__('Keep this page open. Nothing will be sent until you confirm the recipient. You can leave and resume from Campaigns.','yt-news') : esc_html__('Keep this page open. Nothing will be sent until you confirm the recipient. You can leave and resume from Saved mailings.','yt-news')).'</p>';
-        self::open(self::NEXT,$fields,$cursor);
+        $action=$group?self::MORE:self::NEXT;
+        self::open($action,$fields,$cursor);
         echo '<div><button type="submit">'.esc_html__('Continue checks','yt-news').'</button>'
             .'<a href="'.esc_url(CampaignAdmin::reviewUrl($fields['campaign'],$cursor)).'">'.esc_html__('Back without sending','yt-news').'</a></div>'
-            .'</form></main><script nonce="'.esc_attr($nonce).'">const form=document.getElementById("yt-news-continue-delivery");'
+            .'</form></main><script nonce="'.esc_attr($nonce).'">const form=document.getElementById("'.str_replace('_','-',$action).'");'
             .'form.querySelector("button").hidden=true;const timer=setTimeout(()=>form.requestSubmit(),'.(int)(max(1,$wait)*1000).');'
             .'window.addEventListener("pagehide",()=>clearTimeout(timer));</script></body></html>';
         exit;

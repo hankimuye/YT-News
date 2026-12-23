@@ -36,7 +36,7 @@ def active(site, candidate):
     limit = usage(site)
     assert limit['minute'] == 20 and len(events) == 1 and call(site, data, 'status')['held'] == 2
     replace_existing(site, candidate)
-    assert site.request(after=VERSION).body == '0.1.0-alpha.109'
+    assert site.request(after=VERSION).body == '0.1.0-alpha.110'
     check(review(site, data, 'attention', queue='waiting', automatic='running', limits='wait')
           and rows(site, data) == original and worker['events'](site) == events and usage(site) == limit,
           'The Alpha 103 recurring event, first 20 results and allowance survive the upgrade and inspection')
@@ -59,7 +59,7 @@ def legacy(site, candidate):
     original = rows(site, data)
     assert call(site, data, 'status')['simulated'] == 22 and len(original) == 23
     replace_existing(site, candidate)
-    assert site.request(after=VERSION).body == '0.1.0-alpha.109'
+    assert site.request(after=VERSION).body == '0.1.0-alpha.110'
     check(review(site, data, 'attention', queue='legacy', messages='pass')
           and rows(site, data) == original and usage(site)['hour'] == 0 and not worker['events'](site),
           'Alpha 99 results remain visible without backfilling missing attempt records or claiming a clean pass')

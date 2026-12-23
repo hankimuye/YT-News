@@ -119,4 +119,21 @@ final class NewsletterProfile
         }
         return '';
     }
+
+    /** One address per line. Reject case variants of a mailbox within the same group. */
+    public static function groupAddresses(#[\SensitiveParameter] mixed $input): ?array
+    {
+        $raw=is_string($input)?$input:'';
+        if (strlen($raw)>5600) { return null; }
+        $result=[];
+        foreach (preg_split('/\r\n|\r|\n/',$raw) as $line) {
+            if (trim($line,' ')==='') { continue; }
+            $email=Subscribers::canonical($line);
+            if (count($result)>=5 || !is_string($email) || !NewsletterProfile::mailAddress($email)
+                || isset($result[strtolower($email)])) { return null; }
+            $result[strtolower($email)]=$email;
+        }
+        if (count($result)<2) { return null; }
+        return array_values($result);
+    }
 }

@@ -19,6 +19,8 @@ final class NewsletterDeliveryReports
     private static function label(string $status): string
     {
         return match ($status) {
+            'group' => __('Group delivery', 'yt-news'),
+            'waiting' => __('Not attempted', 'yt-news'),
             'accepted' => __('Accepted by mail service', 'yt-news'),
             'pending' => __('Awaiting a result', 'yt-news'),
             'uncertain' => __('Outcome uncertain', 'yt-news'),
@@ -47,7 +49,7 @@ final class NewsletterDeliveryReports
         } elseif (!$entries) {
             echo '<p>' . esc_html__('No newsletter delivery attempts recorded. Test emails and rehearsals are listed separately.', 'yt-news') . '</p>';
         } else {
-            echo '<p>' . esc_html__('Up to 10 recent attempts, newest first. Each attempt is for one subscriber. Test emails and rehearsals are excluded.', 'yt-news') . '</p>';
+            echo '<p>' . esc_html__('Up to 10 recent mailings, newest first. Group deliveries show each recipient separately. Test emails and rehearsals are excluded.', 'yt-news') . '</p>';
             $shown = 0;
             foreach ($entries as $id => $entry) {
                 if ($shown === 3) {
@@ -79,7 +81,9 @@ final class NewsletterDeliveryReports
             . ' · ' . esc_html($route) . ' · ' . esc_html__('Started', 'yt-news') . ' <time dir="ltr" datetime="'
             . esc_attr(gmdate('Y-m-d\TH:i:s\Z', $entry['started'])) . '">'
             . esc_html(gmdate('Y-m-d H:i:s', $entry['started'])) . ' UTC</time></p>';
+        if ($status === 'group') { NewsletterGroupDelivery::results($entry['results']); }
         $note = match ($status) {
+            'group' => '',
             'accepted' => __('The mail service accepted the newsletter for processing. Inbox delivery is unconfirmed.', 'yt-news'),
             'pending' => __('Check again later. If the result stays unknown, check the mail log before taking further action.', 'yt-news'),
             'stopped' => __('The final checks stopped this attempt before sending. Review the approval and current consent.', 'yt-news'),
@@ -87,7 +91,8 @@ final class NewsletterDeliveryReports
             'rejected' => __('The mail service reported a failure. Check the mail log before taking further action.', 'yt-news'),
             default => __('The result is uncertain. The newsletter may have gone out. Check the mail log before taking further action.', 'yt-news'),
         };
-        echo '<p>' . esc_html($note) . '</p><a class="ytn-delivery-open" href="'
+        if ($note !== '') { echo '<p>' . esc_html($note) . '</p>'; }
+        echo '<a class="ytn-delivery-open" href="'
             . esc_url(CampaignAdmin::reviewUrl($id) . '#yt-news-single-delivery') . '">'
             . (InterfaceMode::advanced() ? esc_html__('Open campaign', 'yt-news') : esc_html__('Open mailing', 'yt-news'))
             . '<span class="screen-reader-text"> ' . NewsletterPreview::literal($entry['name']) . '</span></a></article>';

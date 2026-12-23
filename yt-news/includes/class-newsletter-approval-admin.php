@@ -27,6 +27,7 @@ final class NewsletterApprovalAdmin
         (new NewsletterSingleAdmin($this->approvals))->register();
         (new NewsletterGuided($this->approvals))->register();
         (new NewsletterGroupAdmin($this->approvals))->register();
+        (new NewsletterGroupDelivery($this->approvals))->register();
         add_action('admin_post_'.self::CHECK,[$this,'check']);
         add_action('admin_post_'.self::READINESS,[$this,'requestReadiness']);
         add_action('admin_post_'.self::INIT,fn()=>$this->submit(true));
@@ -556,8 +557,11 @@ final class NewsletterApprovalAdmin
             .sprintf(esc_html__('Approved on %1$s UTC · Recipients %2$d · Revision %3$d','yt-news'),
                 esc_html($decision['date']),$decision['count'],$decision['revision']).'</p>';
         $guided=NewsletterSingle::allowed();
-        $available=$guided && (new NewsletterSingle($this->approvals))->status($decision)==='available';
-        if ($guided && !$available) {
+        $status=$guided ? (new NewsletterSingle($this->approvals))->status($decision) : null;
+        $available=$status==='available';
+        if ($status==='group') {
+            NewsletterGroupDelivery::panel($decision,$cursor,$current);
+        } elseif ($guided && !$available) {
             (new NewsletterSingleAdmin($this->approvals))->panel($decision,$cursor,false);
         } elseif ($current && $available) {
             echo '<h2>'.esc_html__('Review and send','yt-news').'</h2>';

@@ -45,7 +45,7 @@ def form(site, data, cursor=None):
     assert fields['action'] == REVIEW.replace('-', '_') and fields['_wpnonce']
     assert fields['campaign'] == data['campaign'] and fields['digest'] == data['digest']
     assert (cursor or {}).items() <= fields.items()
-    box, = [a for a in doc.all('textarea') if a.get('name') == 'emails']
+    box, = [a for a in doc.all('textarea') if a.get('name') == 'emails' and a.get('id') == 'ytn-group-emails']
     assert 'required' in box and box['id'] in {a.get('for') for a in doc.all('label')}
     return fields
 

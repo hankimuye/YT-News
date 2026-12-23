@@ -45,7 +45,7 @@ final class NewsletterSingleAdmin
             .esc_html__('Delivery to one subscriber','yt-news').'</h3>';
         if ($status==='available') {
             echo '<p id="ytn-single-hint">'.esc_html__('Enter the exact email address of one subscriber in the approved selection. You can review it before sending.','yt-news').'</p>'
-                .'<p><strong>'.esc_html__('This mailing allows one real delivery attempt.','yt-news').'</strong> '
+                .'<p><strong>'.esc_html__('This option uses the mailing’s only delivery for one subscriber.','yt-news').'</strong> '
                 .esc_html__('The other subscribers will receive nothing.','yt-news').'</p>';
             self::openForm(self::REVIEW,['campaign'=>$decision['campaign'],'digest'=>$decision['digest']],$cursor);
             echo '<label for="ytn-single-email">'.esc_html__('Subscriber email address','yt-news').'</label>'

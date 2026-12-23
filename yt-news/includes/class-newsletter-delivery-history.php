@@ -4,7 +4,7 @@ namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
 
-/** Read existing one-subscriber attempts, independently of later consent and sender changes. */
+/** Read individual and group delivery results, independently of later consent and sender changes. */
 final class NewsletterDeliveryHistory
 {
     public static function allowed(): bool

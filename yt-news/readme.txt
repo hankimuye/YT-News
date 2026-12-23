@@ -1,13 +1,37 @@
 === YT News ===
-Version: 0.1.0-alpha.109
+Version: 0.1.0-alpha.110
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Small group checks
+M04 · Delivery to a small group
 For controlled testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
-You can send one real newsletter to one confirmed subscriber per saved
-mailing. Bulk and scheduled newsletter delivery remain disabled.
+An administrator can choose one confirmed subscriber or a group of two
+to five per saved mailing. Full-list and scheduled delivery stay disabled.
+Install over Alpha 109. Existing single attempts stay closed. Completed
+simulations are preserved and never authorize a real send.
+
+== Send to a small group ==
+1. Save a selection with at least two confirmed subscribers. Choose
+   Review and send. Expand Send to a small group.
+2. Enter two to five distinct addresses from the selection, one per
+   line. Approve the newsletter if prompted. Choose Review group delivery.
+   YT News checks the full selection without contacting recipients.
+3. Check the sender, reply address, subject and all recipients. Choose
+   Back without sending to cancel. To send, tick the confirmation box
+   and choose the button showing the number of subscribers.
+4. Open the mailing to see a separate result for each person, numbered
+   in the order you entered. Choose View recipients and results while
+   the approval is current to see their addresses privately.
+
+Each person gets an individual email with personal unsubscribe links.
+The first attempt fixes the group for this mailing. A separate send to
+one subscriber cannot be combined with a group send.
+
+If delivery pauses, wait for a slot if needed. The same administrator
+can choose Review remaining recipients and confirm only the unsent
+copies. A failed or uncertain attempt stops the group. Check the mail
+log before taking further action. No automatic retry takes place.
 
 == Check a small group ==
 As an administrator, select at least two confirmed subscribers. Under
@@ -28,8 +52,9 @@ the same addresses again. Completed checks are kept and never use
 a second slot. If the queue shows Uncertain, see After an interruption.
 
 == Check a newsletter delivery ==
-In Reports, administrators can see up to ten recent real delivery
-attempts under Newsletter deliveries. The newest three appear first.
+In Reports, administrators can see up to ten recent mailings under
+Newsletter deliveries. Each group shows individual results in the
+confirmed order. The newest three mailings appear first.
 Expand Earlier attempts to see the rest. Open the saved copy for the
 original result. Saved mailings in Easy and Campaigns in Advanced
 also show recorded outcomes. Older copies remain accessible there.

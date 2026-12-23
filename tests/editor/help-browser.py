@@ -58,8 +58,8 @@ def exercise(browser, site, mobile=False, javascript=True):
 
         articles = guide.locator('details.ytn-article')
         total = articles.count()
-        check(total == 44 and len(headings) == 9 and len(set(articles.locator('summary').all_inner_texts())) == total,
-              label + ' offers an administrator 44 distinct questions in nine sections')
+        check(total == 45 and len(headings) == 9 and len(set(articles.locator('summary').all_inner_texts())) == total,
+              label + ' offers an administrator 45 distinct questions in nine sections')
         check(articles.evaluate_all("""items => items.every(item =>
             item.querySelector('summary')?.textContent.trim() && item.querySelector('ol li')?.textContent.trim()
         )"""), label + ' presents questions with ordered instructions')
@@ -82,6 +82,11 @@ def exercise(browser, site, mobile=False, javascript=True):
         check(all(term in group for term in (('Groep bekijken', 'Groep controleren', 'Groepscontrole voortzetten')
               if mobile else ('Review group', 'Check group', 'Continue group check'))),
               label + ' explains how to review, simulate and resume a small group')
+        delivery = guide.locator('#ytn-guide-group-delivery').text_content()
+        check(all(term in delivery for term in (('Naar een kleine groep verzenden', 'Groepsverzending controleren',
+               'Resterende ontvangers controleren', 'Ontvangers en resultaten bekijken') if mobile else
+               ('Send to a small group', 'Review group delivery', 'Review remaining recipients', 'View recipients and results'))),
+              label + ' distinguishes private group review, delivery, remaining recipients and results')
         ready = guide.locator('#ytn-guide-delivery-readiness')
         check(ready.locator('a').get_attribute('href') == HOME + '-campaigns' and
               all(term in ready.text_content() for term in

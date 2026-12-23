@@ -2,7 +2,9 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and check delivery before a real send.
 
-**0.1.0-alpha.109** adds [small group checks](docs/M04-alpha.109-small-group-checks.md). Install over Alpha 108. You can simulate a newsletter for two to five confirmed subscribers before checking the rest. This uses the existing delivery queue. It sends no email.
+**0.1.0-alpha.110** adds [sending to a small group](docs/M04-alpha.110-group-delivery.md). Install over Alpha 109. Under **Review and send**, an administrator can choose two to five confirmed subscribers. Each gets an individual newsletter with personal unsubscribe links.
+
+For a practice run, use [Check a small group](docs/M04-alpha.109-small-group-checks.md) under **Advanced checks**. This sends no email.
 
 Previous [newsletter delivery results](docs/M04-alpha.108-delivery-reports.md) remain available under **Reports → Newsletter deliveries** and on the saved mailing in both modes.
 
@@ -10,7 +12,7 @@ To change the [Easy or Advanced interface](docs/M04-alpha.107-interface-mode.md)
 
 **Easy** keeps [Review and send](docs/M04-alpha.106-review-and-send.md) and the familiar **Newsletters → Saved mailings** path. In **Advanced**, use **Campaigns → Open campaign** to reach the same saved copy. Instructions below use Easy mode unless indicated.
 
-Both modes allow an administrator one real delivery attempt to one explicitly chosen confirmed subscriber per approved mailing. Bulk and scheduled newsletter delivery remain disabled.
+Both modes support the same delivery choices. Each saved mailing can go to one subscriber or one small group. Full-list and scheduled newsletter delivery remain disabled.
 
 | Tab | What you can do |
 | --- | --- |
@@ -24,7 +26,7 @@ Both modes allow an administrator one real delivery attempt to one explicitly ch
 | Tools | Check installation, backup and access under **Maintenance**. Review diagnostics or run consent checks. |
 | Help | Find a question, expand the answer and follow the steps. |
 
-On a new installation open **Tools → Maintenance → Installation details**. On an existing site replace the plugin in place. An administrator’s first review sets up the necessary approval and delivery storage when they choose **Continue to confirmation**.
+On a new installation open **Tools → Maintenance → Installation details**. On an existing site replace the plugin in place. An administrator’s first review sets up the necessary approval and delivery storage when they choose **Continue to confirmation** or **Review group delivery**.
 
 ## Prepare addresses without sending
 
@@ -73,13 +75,23 @@ The review requires access to prepare mailings, manage subscribers and review co
 1. **Write** in YOOtheme, save your changes and open **Preview email**.
 2. **Select recipients** and choose the lists. Choose **Review subscribers** and **Save selection**.
 3. **Test email (optional)** lets you send yourself a sample via **Send a test of this mailing**. Return to the same subscriber selection or skip the test.
-4. **Review and send** shows the subject, effective sender, reply address, HTML and plain text. Enter one confirmed address from the selection. Approve the version and choose **Continue to confirmation**. Leave the tab open for larger lists. YT News prepares the emails, checks consent and waits for available slots. These checks send no email.
+4. **Review and send** shows the subject, effective sender, reply address, HTML and plain text. To send to [a small group](#send-to-a-small-group), follow the steps below. For one subscriber, enter one confirmed address from the selection, approve the version and choose **Continue to confirmation**. Leave the tab open for larger lists. YT News prepares the emails, checks consent and waits for available slots. These checks send no email.
 
 On the last screen, choose **Back without sending** to cancel. To send the actual newsletter with personal unsubscribe links, tick the final box and choose **Send newsletter to one subscriber**. Only that subscriber receives a copy. Reopen the mailing to see the [delivery result](docs/M04-alpha.105-single-subscriber.md#delivery-results). A recorded attempt cannot be repeated. Check your mail log before acting on an uncertain result.
+
+### Send to a small group
+
+1. After saving a selection with at least two confirmed subscribers, open **Review and send → Send to a small group**.
+2. Enter two to five different addresses from that selection, one per line. Approve the version if prompted. Choose **Review group delivery**. YT News checks the whole selection without sending email.
+3. Check the addresses, subject, sender and reply address. Choose **Back without sending** to cancel. To send real copies, tick the confirmation box and choose the button showing the number of subscribers. Only the people listed on this screen will be included.
+
+The first attempt fixes the group for this mailing. You cannot add another subscriber or start a second group. See [delivery safeguards and recovery](docs/M04-alpha.110-group-delivery.md#when-delivery-pauses).
 
 ## Check a newsletter delivery
 
 An administrator can open **Reports → Newsletter deliveries**. The three most recent attempts appear first. **Earlier attempts** expands the rest of the ten most recent attempts. **Open mailing** or **Open campaign** returns to the original result. Older results remain available in **Saved mailings** or **Campaigns**. Use **View newsletter deliveries** to get back to Reports.
+
+Group results are numbered in the order you entered the addresses. Open the mailing and choose **View recipients and results** to see the addresses privately while the approval is current. If the group paused between successful attempts, the same administrator can choose **Review remaining recipients** and confirm only the people still waiting.
 
 **Accepted by mail service** means the service accepted the message for processing. Inbox arrival is unconfirmed. For an uncertain outcome, check the mail log before taking further action. Looking at a result never repeats the attempt. Test emails and rehearsals have separate reports.
 
@@ -288,6 +300,8 @@ For a newly approved rehearsal, **Optional failure drill** lets an operator rehe
 - [Delivery to one subscriber](docs/M04-alpha.105-single-subscriber.md)
 - [Easy and Advanced modes](docs/M04-alpha.107-interface-mode.md)
 - [Newsletter delivery reports](docs/M04-alpha.108-delivery-reports.md)
+- [Small group checks](docs/M04-alpha.109-small-group-checks.md)
+- [Delivery to a small group](docs/M04-alpha.110-group-delivery.md)
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 

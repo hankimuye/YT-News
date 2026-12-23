@@ -145,6 +145,9 @@ def exercise(browser, site, mobile):
             assert ack.evaluate('e => e.validity.valueMissing') and not calls and SEND not in posts
             if recipient == 'first':
                 activate(cancel)
+                # Let the browser finish navigating and focusing the fragment
+                # before sending the next keyboard or touch event.
+                page.wait_for_url('**#yt-news-guided', wait_until='load')
                 expect(page.locator('#yt-news-guided')).to_be_visible()
                 screens['open_advanced'](page, mobile)
                 expect(button).to_be_visible()

@@ -334,7 +334,7 @@ final class HelpTopics
                         ? __('Go to Campaigns → Open campaign and choose a saved selection. Use Check again to see the latest subscription counts.', 'yt-news')
                         : __('Under Newsletters → Saved mailings, open the mailing and choose a saved subscriber selection. It checks consent and unsubscribes each time you open it. Choose Check again to refresh the counts.', 'yt-news'),
                     __('Someone who left one list may still qualify through another. New subscribers stay outside the saved selection. Choose Review current subscribers and save a new selection after changes. Saving never approves or sends a newsletter.', 'yt-news'),
-                    __('With an unchanged selection, you can send yourself a test of the saved copy. Then choose Review and send. Only an administrator can confirm a real send to one subscriber.', 'yt-news'),
+                    __('With an unchanged selection, you can send yourself a test of the saved copy. Then choose Review and send. Only an administrator can confirm a real send to one subscriber or a group of up to five.', 'yt-news'),
                     __('For a rehearsal, choose Review test recipients. Only test addresses ending in .invalid with verified consent count here.', 'yt-news'),
                     __('Choose Save recipients. If you can approve rehearsals, continue to step 4, Rehearse. To return later, open the saved mailing and look under Previous selections.', 'yt-news'),
                 ],
@@ -364,7 +364,22 @@ final class HelpTopics
                     __('If this is your first review, tick the box to approve the newsletter, sender and selection. Choose Continue to confirmation and keep the page open. YT News runs the checks without sending anything.', 'yt-news'),
                     __('Check the recipient, subject, sender, reply address and delivery method. Choose Back without sending to cancel. The review expires after ten minutes.', 'yt-news'),
                     __('To send the real newsletter, tick the box and choose Send newsletter to one subscriber. YT News checks consent again. The email includes personal unsubscribe links.', 'yt-news'),
-                    __('Reopen the mailing to see the result. Acceptance means the mail service took the message for processing. If the result is uncertain, check the mail log. Each mailing allows only one attempt, even if it fails. No other subscribers receive it.', 'yt-news'),
+                    __('Reopen the mailing to see the result. Acceptance means the mail service took the message for processing. If the result is uncertain, check the mail log. Sending to one person closes the mailing, even if the attempt fails. No other subscribers receive it.', 'yt-news'),
+                ],
+            ],
+            'group-delivery' => [
+                'group' => 'campaigns',
+                'page' => 'yt-news-campaigns',
+                'title' => __('How do I send the newsletter to a small group?', 'yt-news'),
+                'steps' => [
+                    __('Save a selection with at least two confirmed subscribers. Choose Review and send and expand Send to a small group. The separate Check a small group option only simulates delivery.', 'yt-news'),
+                    __('Enter two to five different addresses from the selection, one per line. Review the newsletter and tick the approval box if shown. Choose Review group delivery. The automatic checks send nothing.', 'yt-news'),
+                    __('Check every address and the sender. Choose Back without sending to cancel. To send, tick the final box and choose the button showing the number of subscribers. Each person receives a separate email with personal unsubscribe links.', 'yt-news'),
+                    __('Once delivery starts, the group is fixed. Nobody outside the group can receive this mailing. YT News never repeats an attempted delivery.', 'yt-news'),
+                    $advanced
+                        ? __('Open Campaigns → Open campaign to see each result. If delivery pauses, wait for an available slot, choose Review remaining recipients and confirm again.', 'yt-news')
+                        : __('Open Newsletters → Saved mailings → Open mailing to see each result. If delivery pauses, wait for an available slot, choose Review remaining recipients and confirm again.', 'yt-news'),
+                    __('The results follow the order you confirmed. Choose View recipients and results to check addresses while the approval is current. If the mail service reports a failure or a result is uncertain, delivery stops. Check the mail log.', 'yt-news'),
                 ],
             ],
             'delivery-readiness' => [
@@ -388,7 +403,7 @@ final class HelpTopics
                         : __('In Newsletters → Saved mailings, open the approved mailing and expand Advanced checks → Check a small group.', 'yt-news'),
                     __('Enter two to five different subscriber addresses, one per line. Choose Review group and check the addresses. Choose Check group to simulate delivery. This uses the shared sending limit. Nobody receives email.', 'yt-news'),
                     __('Large checks can pause between subscribers. Choose Continue group check to resume. If a time is shown, wait until then. If you close the page, review the same group again. Completed checks count toward the full newsletter and are skipped automatically.', 'yt-news'),
-                    __('If a result is uncertain, review the delivery queue before continuing. A real delivery still requires a separate confirmation for one subscriber.', 'yt-news'),
+                    __('If a result is uncertain, review the delivery queue before continuing. For a real delivery, choose Review and send and confirm the recipients separately.', 'yt-news'),
                 ],
             ],
             'delivery-queue' => [
@@ -460,7 +475,7 @@ final class HelpTopics
                 'steps' => [
                     __('Open Reports for recent consent tests and privacy operations. The entries omit subscriber identities.', 'yt-news'),
                     ... (NewsletterDeliveryHistory::allowed() ? [
-                        __('Open Newsletter deliveries to review up to ten real attempts. Each attempt covers one subscriber. Expand Earlier attempts for older results or open a result to check the original mailing.', 'yt-news'),
+                        __('Open Newsletter deliveries to review up to ten mailings. Group deliveries show a result for each recipient. Expand Earlier attempts for older results or open a result to check the original mailing.', 'yt-news'),
                         __('Accepted by mail service does not confirm inbox delivery. If a result is uncertain or missing, check the mail log before taking further action. Opening Reports never sends another copy.', 'yt-news'),
                     ] : []),
                     __('Administrators can open Recent email tests → View test history to check the past hour. Accepted means the mail service took the message for processing. Local checks send nothing.', 'yt-news'),

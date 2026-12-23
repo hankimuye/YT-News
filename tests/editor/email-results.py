@@ -75,7 +75,7 @@ def exercise(site, candidate):
     prior = trial['state'](site)
     check(len(prior[1]) == 5 and len(prior[1][0]) == 3, 'Five reservations include one download without a result')
     replace_existing(site, candidate)
-    check(site.request(after=VERSION).body == '0.1.0-alpha.109' and trial['state'](site) == prior,
+    check(site.request(after=VERSION).body == '0.1.0-alpha.110' and trial['state'](site) == prior,
           'Upgrade preserves the existing receipt window')
     tied = [(value, timestamp(start)) for value in ('local-wordpress', 'failed', 'uncertain', 'accepted')]
     entries, html = read(site)

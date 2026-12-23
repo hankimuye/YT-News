@@ -22,7 +22,7 @@ final class NewsletterApprovals
         return new NewsletterQueue($this->db,$this,$this->campaigns,$this->audience);
     }
 
-    /** The selection is consumed privately by the two explicit one-reader requests. */
+    /** Resolve the approved selection privately for an individual delivery, a group or a protected results lookup. */
     public function singleView(array $receipt): ?array
     {
         if (!NewsletterSingle::allowed() || $this->history($receipt['campaign'])!==$receipt) { return null; }

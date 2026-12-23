@@ -68,6 +68,6 @@ if __name__=='__main__':
     if not __debug__ or len(sys.argv)!=3 or os.getenv('YT_NEWS_DISPOSABLE')!='yes':
         raise SystemExit('YT_NEWS_DISPOSABLE=yes python3 tests/editor/newsletter-optimization-cost.py CANDIDATE.zip ALPHA100.zip')
     before,metadata=measure(sys.argv[2],'100')
-    after,repeated=measure(sys.argv[1],'109')
+    after,repeated=measure(sys.argv[1],'110')
     check(0<after*10<=before*3 and 0<repeated*10<=metadata,
           'The matched fixture reduces total queries by at least 70% and schema queries by at least 90%')

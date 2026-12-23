@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: YT News
- * Description: Create and preview newsletters in YOOtheme. Choose recipients, send an optional test and review one real delivery with automatic checks.
- * Version: 0.1.0-alpha.109
+ * Description: Create and preview newsletters in YOOtheme. Choose recipients, send an optional test and confirm delivery to up to five subscribers.
+ * Version: 0.1.0-alpha.110
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -102,6 +102,7 @@ require_once __DIR__ . '/includes/class-newsletter-single-record.php';
 require_once __DIR__ . '/includes/class-newsletter-single.php';
 require_once __DIR__ . '/includes/class-newsletter-single-admin.php';
 require_once __DIR__ . '/includes/class-newsletter-group-admin.php';
+require_once __DIR__ . '/includes/class-newsletter-group-delivery.php';
 require_once __DIR__ . '/includes/class-newsletter-delivery-history.php';
 require_once __DIR__ . '/includes/class-newsletter-delivery-reports.php';
 require_once __DIR__ . '/includes/class-newsletter-guided.php';

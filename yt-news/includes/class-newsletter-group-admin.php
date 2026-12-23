@@ -106,18 +106,9 @@ final class NewsletterGroupAdmin
 
     private static function addresses(array $fields,array $cursor): array
     {
-        $raw=is_string($_POST['emails']??null)?wp_unslash($_POST['emails']):'';
-        if (strlen($raw)>5600) { self::stop($fields,$cursor,'input'); }
-        $result=[];
-        foreach (preg_split('/\r\n|\r|\n/',$raw) as $line) {
-            if (trim($line,' ')==='') { continue; }
-            $email=Subscribers::canonical($line);
-            if (count($result)>=5 || !is_string($email) || !NewsletterProfile::mailAddress($email)
-                || isset($result[$email])) { self::stop($fields,$cursor,'input'); }
-            $result[$email]=true;
-        }
-        if (count($result)<2) { self::stop($fields,$cursor,'input'); }
-        return array_keys($result);
+        $addresses=NewsletterProfile::groupAddresses(wp_unslash($_POST['emails']??''));
+        if (!$addresses) { self::stop($fields,$cursor,'input'); }
+        return $addresses;
     }
 
     /** Recreate the same ordinals as the approved queue. No address or ordinal is posted for execution. */
