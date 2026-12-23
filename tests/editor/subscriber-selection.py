@@ -328,7 +328,7 @@ def from_94(site,zipfile):
     """)
     before=storage(site)
     fixture['replace_existing'](site,zipfile)
-    assert site.request(after=fixture['VERSION']).body=='0.1.0-alpha.108'
+    assert site.request(after=fixture['VERSION']).body=='0.1.0-alpha.109'
     now=review(site,campaign,lists)
     check(now.pop('digest') and now==prior and storage(site)==before,
           'Replacing Alpha 94 preserves the entire subscriber review, mailing, mail log and rehearsal records')

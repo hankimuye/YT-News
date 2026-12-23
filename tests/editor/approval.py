@@ -1,4 +1,4 @@
-"""M03c. Upgrade disposable WordPress from alpha.48 or alpha.84 through alpha.90 to alpha.108 with YOOtheme 5.0.59."""
+"""M03c. Upgrade disposable WordPress from alpha.48 or alpha.84 through alpha.90 to alpha.109 with YOOtheme 5.0.59."""
 import calendar
 import datetime
 import hashlib
@@ -252,7 +252,7 @@ def main():
         check(len(prior_rows) == 6 and main_case[0] == cases['competing'][0]
               and main_case[1] != cases['competing'][1], 'Two eligible plans of one campaign, other independent cases')
         replace_existing(site, sys.argv[1])
-        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.108', 'In-place alpha.108 replacement')
+        check(site.request('admin', after=VERSION).body == '0.1.0-alpha.109', 'In-place alpha.109 replacement')
         init = Document(page(site, main_case).body).forms[INIT]
         check(run(site, r"""echo json_encode($wpdb->get_var($wpdb->prepare(
             'SHOW TABLES LIKE %s',$wpdb->esc_like($wpdb->prefix.'yt_news_rehearsal_approvals')))===null);"""),

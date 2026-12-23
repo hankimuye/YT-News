@@ -132,9 +132,9 @@ def exercise(site, candidate, upgrade):
     original = attempt(site, data, 'accepted')
     before = snapshot(site)
     if upgrade:
-        assert site.request(after=VERSION).body == '0.1.0-alpha.107'
+        assert site.request(after=VERSION).body in ('0.1.0-alpha.107','0.1.0-alpha.108')
         replace_existing(site, candidate)
-    assert site.request(after=VERSION).body == '0.1.0-alpha.108'
+    assert site.request(after=VERSION).body == '0.1.0-alpha.109'
     first = cards(site, [original])
     listing(site, data, 'accepted')
     receipt = Document(page(site, admin['ADMIN']+'yt-news-campaigns&campaign='+data['campaign']))
@@ -176,7 +176,7 @@ def exercise(site, candidate, upgrade):
 
 if __name__ == '__main__':
     if not __debug__ or len(sys.argv) not in (2,3) or os.getenv('YT_NEWS_DISPOSABLE') != 'yes':
-        raise SystemExit('YT_NEWS_DISPOSABLE=yes python3 tests/editor/newsletter-delivery-reports.py CANDIDATE.zip [ALPHA107.zip]')
+        raise SystemExit('YT_NEWS_DISPOSABLE=yes python3 tests/editor/newsletter-delivery-reports.py CANDIDATE.zip [ALPHA107_OR_108.zip]')
     with OptInSite(plugin=sys.argv[1]) as site:
         check(not Document(cards(site, [])).all('article'), 'A fresh site reports no real delivery attempts')
     with OptInSite(plugin=sys.argv[-1]) as site:

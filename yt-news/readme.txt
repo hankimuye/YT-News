@@ -1,13 +1,31 @@
 === YT News ===
-Version: 0.1.0-alpha.108
+Version: 0.1.0-alpha.109
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Newsletter delivery reports
+M04 · Small group checks
 For controlled testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
 You can send one real newsletter to one confirmed subscriber per saved
 mailing. Bulk and scheduled newsletter delivery remain disabled.
+
+== Check a small group ==
+As an administrator, select at least two confirmed subscribers. Under
+Review and send, expand Advanced checks and choose Approve newsletter.
+If prompted, set up newsletter approvals first. Open the approved copy
+under Newsletters > Saved mailings in Easy or Campaigns in Advanced.
+
+Under Advanced checks, find Check a small group. Enter two to five
+different subscriber addresses, one per line. Choose Review group.
+Check the subject and the addresses, then choose Check group.
+This is a simulation. It sends and schedules no email.
+
+The first check prepares the full selection. Only the group uses
+simulation slots. Large checks may pause between subscribers. Choose
+Continue group check, waiting until the time shown if necessary.
+If the page closes or the ten-minute review expires, review
+the same addresses again. Completed checks are kept and never use
+a second slot. If the queue shows Uncertain, see After an interruption.
 
 == Check a newsletter delivery ==
 In Reports, administrators can see up to ten recent real delivery

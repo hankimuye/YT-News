@@ -2,7 +2,9 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and check delivery before a real send.
 
-**0.1.0-alpha.108** adds [newsletter delivery history](docs/M04-alpha.108-delivery-reports.md). Install over Alpha 107 and open **Reports → Newsletter deliveries**. Existing results appear automatically. The same status appears on the saved mailing in either mode.
+**0.1.0-alpha.109** adds [small group checks](docs/M04-alpha.109-small-group-checks.md). Install over Alpha 108. You can simulate a newsletter for two to five confirmed subscribers before checking the rest. This uses the existing delivery queue. It sends no email.
+
+Previous [newsletter delivery results](docs/M04-alpha.108-delivery-reports.md) remain available under **Reports → Newsletter deliveries** and on the saved mailing in both modes.
 
 To change the [Easy or Advanced interface](docs/M04-alpha.107-interface-mode.md), open **Settings → Interface**. Select a mode and choose **Save changes**. The mode beside YT News links back to this setting. Each WordPress account starts in Easy. The interface and Help are available in English and Dutch.
 
@@ -84,6 +86,13 @@ An administrator can open **Reports → Newsletter deliveries**. The three most 
 ## Advanced checks
 
 The controls below are optional. Expand **Advanced checks** to inspect a previous record or investigate a problem. For an approval without automatic preparation, use **Advanced checks** on the review page. Readers with delegated review access retain their existing controls.
+
+### Check a small group
+
+1. Save a selection that includes at least two confirmed subscribers. As an administrator, expand **Advanced checks** on **Review and send**. Set up approvals if prompted. Review the message, sender and selection, tick the approval box and choose **Approve newsletter**. You can skip this step for an already approved mailing.
+2. Open the approved copy in **Newsletters → Saved mailings** or **Campaigns**. Under **Advanced checks → Check a small group**, enter two to five different addresses from that selection, one per line.
+3. Choose **Review group**. Check the subject, addresses and **Already checked** labels. Choose **Check group** to run the local simulation. No email is sent. Initial setup prepares the full selection and leaves everyone outside this group waiting.
+4. For large selections, YT News may pause after preparing the queue or completing a subscriber. Choose **Continue group check** to resume. If you reach the site limit, wait until the time shown. If the page closes or the review expires, enter the same addresses again. Completed checks carry over to other groups and the usual workflow. An uncertain result blocks another group check. See [interrupted checks](#simulate-a-batch-manually).
 
 ### Check individual emails
 

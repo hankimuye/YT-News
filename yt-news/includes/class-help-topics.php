@@ -377,6 +377,20 @@ final class HelpTopics
                     __('A test email lets you check your inbox. The automatic checks send nothing. For more detail on an approved mailing, open Advanced checks → Check delivery readiness.', 'yt-news'),
                 ],
             ],
+            'check-group' => [
+                'group' => 'campaigns',
+                'page' => 'yt-news-campaigns',
+                'title' => __('How can I check a small group without sending email?', 'yt-news'),
+                'steps' => [
+                    __('Save a selection with at least two confirmed subscribers. On Review and send, expand Advanced checks. Set up newsletter approvals if prompted, review the newsletter and choose Approve newsletter.', 'yt-news'),
+                    $advanced
+                        ? __('In Campaigns, open the approved campaign and find Check a small group under Advanced checks.', 'yt-news')
+                        : __('In Newsletters → Saved mailings, open the approved mailing and expand Advanced checks → Check a small group.', 'yt-news'),
+                    __('Enter two to five different subscriber addresses, one per line. Choose Review group and check the addresses. Choose Check group to simulate delivery. This uses the shared sending limit. Nobody receives email.', 'yt-news'),
+                    __('Large checks can pause between subscribers. Choose Continue group check to resume. If a time is shown, wait until then. If you close the page, review the same group again. Completed checks count toward the full newsletter and are skipped automatically.', 'yt-news'),
+                    __('If a result is uncertain, review the delivery queue before continuing. A real delivery still requires a separate confirmation for one subscriber.', 'yt-news'),
+                ],
+            ],
             'delivery-queue' => [
                 'group' => 'campaigns',
                 'page' => 'yt-news-campaigns',

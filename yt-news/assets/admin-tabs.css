@@ -553,3 +553,9 @@ td .ytn-delivery-status { display: block; width: fit-content; margin-top: 7px; }
 .ytn-earlier > summary { padding-block: 12px; cursor: pointer; font-size: 14px; font-weight: 600; color: #135e96; }
 .ytn-earlier { border-top: 1px solid #dcdcde; }
 .ytn-delivery time { display: inline-block; max-width: 100%; }
+
+.ytn-group { max-width: 44rem; margin: 6px 0 24px; padding: clamp(14px, 3vw, 24px); border: 1px solid #c3c4c7; background: #fff; }
+.ytn-group h3 { margin-top: 0; }
+.ytn-group label { display: block; font-weight: 600; }
+.ytn-group textarea { display: block; width: 100%; max-width: 30rem; margin: 6px 0 14px; padding: 8px; font: inherit; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+.ytn-group .button { min-height: 42px; padding: 8px 14px; white-space: normal; line-height: 1.4; }

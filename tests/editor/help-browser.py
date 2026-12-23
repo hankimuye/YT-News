@@ -58,8 +58,8 @@ def exercise(browser, site, mobile=False, javascript=True):
 
         articles = guide.locator('details.ytn-article')
         total = articles.count()
-        check(total == 43 and len(headings) == 9 and len(set(articles.locator('summary').all_inner_texts())) == total,
-              label + ' offers an administrator 43 distinct questions in nine sections')
+        check(total == 44 and len(headings) == 9 and len(set(articles.locator('summary').all_inner_texts())) == total,
+              label + ' offers an administrator 44 distinct questions in nine sections')
         check(articles.evaluate_all("""items => items.every(item =>
             item.querySelector('summary')?.textContent.trim() && item.querySelector('ol li')?.textContent.trim()
         )"""), label + ' presents questions with ordered instructions')
@@ -78,6 +78,10 @@ def exercise(browser, site, mobile=False, javascript=True):
               label + ' explains the two display modes and links directly to the personal preference')
         start = guide.locator('#ytn-guide-prepare-campaign')
         review = guide.locator('#ytn-guide-campaign-audience')
+        group = guide.locator('#ytn-guide-check-group').text_content()
+        check(all(term in group for term in (('Groep bekijken', 'Groep controleren', 'Groepscontrole voortzetten')
+              if mobile else ('Review group', 'Check group', 'Continue group check'))),
+              label + ' explains how to review, simulate and resume a small group')
         ready = guide.locator('#ytn-guide-delivery-readiness')
         check(ready.locator('a').get_attribute('href') == HOME + '-campaigns' and
               all(term in ready.text_content() for term in

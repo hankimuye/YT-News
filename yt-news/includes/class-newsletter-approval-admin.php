@@ -26,6 +26,7 @@ final class NewsletterApprovalAdmin
     {
         (new NewsletterSingleAdmin($this->approvals))->register();
         (new NewsletterGuided($this->approvals))->register();
+        (new NewsletterGroupAdmin($this->approvals))->register();
         add_action('admin_post_'.self::CHECK,[$this,'check']);
         add_action('admin_post_'.self::READINESS,[$this,'requestReadiness']);
         add_action('admin_post_'.self::INIT,fn()=>$this->submit(true));
@@ -170,6 +171,9 @@ final class NewsletterApprovalAdmin
                 (new NewsletterGuided($this->approvals))->form($view,$cursor);
                 echo '<details class="ytn-advanced"'.(InterfaceMode::advanced()?' open':'').'><summary>'
                     .esc_html__('Advanced checks','yt-news').'</summary>';
+            }
+            if ($guided && $view['saved']['counts']['unique']>=2) {
+                echo '<p>'.esc_html__('To check a small group without sending, approve the newsletter here. Then open Advanced checks on the approved mailing.','yt-news').'</p>';
             }
             if ($this->approvals->ready()) { self::form(false,$view,$cursor); }
             elseif ($this->approvals->needsSetup() && Access::can(Access::SETUP)) { self::form(true,$view,$cursor); }
@@ -569,6 +573,7 @@ final class NewsletterApprovalAdmin
         $expanded=InterfaceMode::advanced() || isset($_GET['readiness_check']) || isset($_GET['message_check']) || isset($_GET['advanced']);
         echo '<details class="ytn-advanced" id="yt-news-advanced"'.($expanded?' open':'').'><summary>'
             .esc_html__('Advanced checks','yt-news').'</summary>';
+        if ($current && $available) { NewsletterGroupAdmin::panel($decision,$cursor); }
         if ($current) { self::checkForm($decision,$view,$cursor); }
         $this->readiness($decision,$cursor,$current,$available);
         $this->queuePanel($decision,$current,$cursor);
