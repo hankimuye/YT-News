@@ -27,7 +27,7 @@ def upgrade(site, candidate):
     """), 'The same ten lists exceed the previous maximum')
     before = journal(site), saved(site), rows(site), status(site,old)
     replace_existing(site,candidate)
-    check(site.request('admin',after=VERSION).body=='0.1.0-alpha.110'
+    check(site.request('admin',after=VERSION).body=='0.1.0-alpha.111'
           and (journal(site),saved(site),rows(site),status(site,old))==before,
           'In-place upgrade preserves every event, approval, snapshot and paused count')
     return cid,lists,old,before[0]

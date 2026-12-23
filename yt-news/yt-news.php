@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: YT News
- * Description: Create and preview newsletters in YOOtheme. Choose recipients, send an optional test and confirm delivery to up to five subscribers.
- * Version: 0.1.0-alpha.110
+ * Description: Create and preview newsletters in YOOtheme. Choose recipients, send an optional test and send to up to 20 subscribers in batches of five.
+ * Version: 0.1.0-alpha.111
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only

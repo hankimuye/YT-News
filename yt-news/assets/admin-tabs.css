@@ -567,3 +567,6 @@ td .ytn-delivery-status { display: block; width: fit-content; margin-top: 7px; }
 .ytn-group-results { list-style: none; max-width: 36rem; padding: 0; margin: 14px 0; }
 .ytn-group-results > li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid #dcdcde; margin: 0; padding: 8px 0; }
 #yt-news-group-results, #yt-news-review-group-remainder { margin-block: 12px; }
+
+.ytn-batch-progress > summary { cursor: pointer; color: #135e96; font-weight: 600; padding-block: 12px; }
+.ytn-batch-progress > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

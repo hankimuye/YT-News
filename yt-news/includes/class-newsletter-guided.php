@@ -66,11 +66,11 @@ final class NewsletterGuided
         if ($view['saved']['counts']['unique']<2) { return; }
         echo '<details class="ytn-guided ytn-group-send" id="yt-news-group-delivery"><summary>'
             .esc_html__('Send to a small group','yt-news').'</summary>'
-            .'<p id="ytn-delivery-note">'.esc_html__('Choose two to five confirmed subscribers from this selection. Each person receives a separate email. Sending to this group uses the mailing’s only delivery.','yt-news').'</p>';
+            .'<p id="ytn-delivery-note">'.esc_html__('Enter 2 to 20 confirmed addresses in the order you want to send. You’ll review up to 5 at a time. Once you start sending, the group is fixed.','yt-news').'</p>';
         $fields['request_id']=wp_generate_uuid4();
         self::open(self::GROUP,$fields,$cursor);
         echo '<label for="ytn-delivery-emails">'.esc_html__('Subscriber email addresses, one per line','yt-news').'</label>'
-            .'<textarea id="ytn-delivery-emails" name="emails" dir="ltr" rows="4" required maxlength="1400" '
+            .'<textarea id="ytn-delivery-emails" name="emails" dir="ltr" rows="6" required maxlength="5600" '
             .'aria-describedby="ytn-delivery-note" autocapitalize="none" autocomplete="off" spellcheck="false"></textarea>';
         if (!$receipt) {
             echo '<label class="ytn-guided-ack"><input type="checkbox" name="ack" value="yes" required> <span>'
@@ -120,7 +120,7 @@ final class NewsletterGuided
             || (!$new && !Campaigns::validId($fields['approval'])) || !CampaignAudiencePlan::hex($fields['guard'])
             || !preg_match('/\A[0-9]{10}\z/',$fields['started']) || !is_string($_POST['_wpnonce']??null)
             || ($next && ($new || ($group
-                ? !preg_match('/\A[a-f0-9]{64}(?:\.[a-f0-9]{64}){1,4}\z/',$fields['choice'])
+                ? !NewsletterSingle::validGroupBinding($fields['choice'])
                 : !CampaignAudiencePlan::hex($fields['choice']))
                 || !CampaignAudiencePlan::hex($fields['revision']) || !CampaignAudiencePlan::hex($fields['generation'])))
             || !wp_verify_nonce(wp_unslash($_POST['_wpnonce']),self::scope($action,$fields,$cursor))) { self::deny(); }
@@ -145,9 +145,9 @@ final class NewsletterGuided
     {
         [$fields,$cursor]=self::input($next,$group);
         if (!$next && $group) {
-            $emails=NewsletterProfile::groupAddresses(wp_unslash($_POST['emails']??''));
+            $emails=NewsletterProfile::groupAddresses(wp_unslash($_POST['emails']??''),NewsletterSingle::GROUP_LIMIT);
             if (!$emails) {
-                self::stop(__('Enter two to five different email addresses, one per line.','yt-news'),$fields,$cursor,422);
+                self::stop(__('Enter 2 to 20 different email addresses, one per line.','yt-news'),$fields,$cursor,422);
             }
             $fields['choice']=implode('.',array_map(static fn($email)=>self::choice($fields,$email),$emails));
             unset($emails);
@@ -284,7 +284,7 @@ final class NewsletterGuided
             echo '<p>'.sprintf(esc_html__('The site has reached its sending limit. Checks will resume automatically at %s.','yt-news'),
                 esc_html(wp_date('j M Y, H:i:s \U\T\CP',time()+$wait,wp_timezone()))).'</p>';
         }
-        echo '<p>'.(InterfaceMode::advanced() ? esc_html__('Keep this page open. Nothing will be sent until you confirm the recipient. You can leave and resume from Campaigns.','yt-news') : esc_html__('Keep this page open. Nothing will be sent until you confirm the recipient. You can leave and resume from Saved mailings.','yt-news')).'</p>';
+        echo '<p>'.(InterfaceMode::advanced() ? esc_html__('Keep this page open. Nothing will be sent until you confirm delivery. You can leave and resume from Campaigns.','yt-news') : esc_html__('Keep this page open. Nothing will be sent until you confirm delivery. You can leave and resume from Saved mailings.','yt-news')).'</p>';
         $action=$group?self::MORE:self::NEXT;
         self::open($action,$fields,$cursor);
         echo '<div><button type="submit">'.esc_html__('Continue checks','yt-news').'</button>'

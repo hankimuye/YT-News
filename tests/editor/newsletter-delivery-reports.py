@@ -132,9 +132,9 @@ def exercise(site, candidate, upgrade):
     original = attempt(site, data, 'accepted')
     before = snapshot(site)
     if upgrade:
-        assert site.request(after=VERSION).body in ('0.1.0-alpha.107','0.1.0-alpha.108','0.1.0-alpha.109')
+        assert site.request(after=VERSION).body in ('0.1.0-alpha.107','0.1.0-alpha.108','0.1.0-alpha.109','0.1.0-alpha.110')
         replace_existing(site, candidate)
-    assert site.request(after=VERSION).body == '0.1.0-alpha.110'
+    assert site.request(after=VERSION).body == '0.1.0-alpha.111'
     first = cards(site, [original])
     listing(site, data, 'accepted')
     receipt = Document(page(site, admin['ADMIN']+'yt-news-campaigns&campaign='+data['campaign']))

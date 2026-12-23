@@ -22,7 +22,7 @@ def exercise(site, candidate):
     before = single['state'](site)
     limit = single['usage'](site)
     replace_existing(site, candidate)
-    assert site.request(after=VERSION).body == '0.1.0-alpha.110'
+    assert site.request(after=VERSION).body == '0.1.0-alpha.111'
     check(before == single['state'](site) and single['usage'](site) == limit
           and single['record'](site, data) is None,
           'Upgrade preserves a fully simulated Alpha 104 mailing without creating a real attempt')

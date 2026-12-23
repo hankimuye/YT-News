@@ -218,7 +218,7 @@ def main():
         raise SystemExit('python3 tests/editor/confirmation-notice.py CANDIDATE.zip')
     config = WorkerSite(plugin=sys.argv[1],theme='59')
     with TemporaryDirectory(dir=config.work.parent) as scratch, privacy['rooted'](config,scratch) as site:
-        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.110','Install the candidate on a fresh site')
+        check(site.request('admin',after=VERSION).body=='0.1.0-alpha.111','Install the candidate on a fresh site')
         _,cases = run(site,flow['SEED'])
         site.now = run(site,'echo json_encode(time()+90);')
         flow['issue'](site,cases['old'])

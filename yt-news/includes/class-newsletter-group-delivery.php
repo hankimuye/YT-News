@@ -74,7 +74,7 @@ final class NewsletterGroupDelivery
             || array_diff(array_keys($_POST),['action','_wpnonce',...$names,...array_keys($cursor),...($send?['ack']:[])])
             || ($send && (($_POST['ack']??null)!=='yes' || !CampaignAudiencePlan::hex($fields['digest'])
                 || !Campaigns::validId($fields['request']) || !preg_match('/\A[0-9]{10}\z/',$fields['issued'])
-                || !preg_match('/\A[a-f0-9]{64}(?:\.[a-f0-9]{64}){1,4}\z/',$fields['binding'])))
+                || !NewsletterSingle::validGroupBinding($fields['binding'])))
             || !is_string($_POST['_wpnonce']??null)
             || !wp_verify_nonce(wp_unslash($_POST['_wpnonce']),self::scope($action,$fields,$cursor))) { self::deny(); }
         $receipt=$this->approvals->history($id);
@@ -133,6 +133,13 @@ final class NewsletterGroupDelivery
     /** Report and normal admin views never need to resolve a mailbox. */
     public static function results(array $results): void
     {
+        $large=count($results)>NewsletterSingle::BATCH_LIMIT;
+        if ($large) {
+            $counts=array_count_values($results);
+            echo '<p><strong>'.sprintf(esc_html__('%1$d of %2$d accepted by the mail service','yt-news'),
+                $counts['accepted']??0,count($results)).'</strong></p>'
+                .'<details class="ytn-batch-progress"><summary>'.esc_html__('Show individual results','yt-news').'</summary>';
+        }
         echo '<p>'.esc_html__('Recipients are numbered in the order you confirmed. Acceptance by the mail service does not confirm inbox delivery.','yt-news').'</p>'
             .'<ol class="ytn-group-results">';
         foreach ($results as $index=>$status) {
@@ -142,6 +149,7 @@ final class NewsletterGroupDelivery
             echo '</li>';
         }
         echo '</ol>';
+        if ($large) { echo '</details>'; }
         if (in_array('pending',$results,true)) {
             echo '<p role="status">'.esc_html__('A result is pending. Reopen this mailing later. If it stays pending, check the mail log. YT News will never repeat the attempt.','yt-news').'</p>';
         } elseif (array_diff($results,['accepted','waiting'])) {
@@ -161,7 +169,9 @@ final class NewsletterGroupDelivery
             .'<meta name="viewport" content="width=device-width,initial-scale=1"><title>'.esc_html($title).' · YT News</title>';
         NewsletterSingleAdmin::styles();
         echo '<style>ol{padding-inline-start:1.6rem}li{padding:8px 0;border-bottom:1px solid #dcdcde}'
-            .'li small,li span{display:block;font-weight:600;color:#185938}main>a{display:inline-block}</style></head>'
+            .'li small,li span{display:block;font-weight:600;color:#185938}main>a{display:inline-block}
+            li[data-batch=now]{background:#eef6ff;border-inline-start:3px solid #2271b1;padding-inline:10px}
+            li[data-batch=now] small{color:#135e96}li[data-batch=later] small{color:#50575e}</style></head>'
             .'<body><main><strong>YT News</strong><h1>'.esc_html($title).'</h1>';
     }
 
@@ -198,7 +208,8 @@ final class NewsletterGroupDelivery
         if (!$review) { self::stop($receipt['campaign'],$cursor); }
         $fields=['campaign'=>$receipt['campaign'],'digest'=>$receipt['digest'],'request'=>$request,
             'issued'=>(string)$issued,'binding'=>$review['binding']];
-        $count=count(array_keys($review['results'],'waiting',true));
+        $count=count($review['batch']);
+        $later=count(array_keys($review['results'],'waiting',true))-$count;
         self::page($emails===null ? __('Review remaining recipients','yt-news') : __('Review group delivery','yt-news'));
         echo '<p class="warning">'.esc_html__('This sends a real newsletter. Each recipient gets a separate email with personal unsubscribe links. You cannot undo a send.','yt-news').'</p><dl>';
         foreach ([
@@ -209,16 +220,26 @@ final class NewsletterGroupDelivery
         ] as [$label,$value]) {
             echo '<dt>'.esc_html($label).'</dt><dd><bdi>'.NewsletterPreview::literal($value).'</bdi></dd>';
         }
-        echo '</dl><h2>'.esc_html__('Recipients','yt-news').'</h2><ol>';
+        echo '</dl><h2>'.esc_html__('Recipients','yt-news').'</h2>';
+        if ($later>0) {
+            echo '<p><strong>'.sprintf(esc_html__('This confirmation covers %1$d of the %2$d remaining recipients.','yt-news'),
+                $count,$count+$later).'</strong></p>';
+        }
+        echo '<ol>';
         foreach ($review['addresses'] as $index=>$address) {
-            echo '<li><bdi>'.NewsletterPreview::literal($address).'</bdi><small>'
-                .($review['results'][$index]==='accepted' ? esc_html__('Already accepted. No second copy.','yt-news')
-                    : esc_html__('Selected for this send','yt-news')).'</small></li>';
+            $state=$review['results'][$index]==='accepted' ? 'accepted'
+                : (in_array($index,$review['batch'],true) ? 'now' : 'later');
+            $label=match($state) {
+                'accepted'=>esc_html__('Already accepted. No second copy.','yt-news'),
+                'now'=>esc_html__('Selected for this send','yt-news'),
+                'later'=>esc_html__('Waiting for a later confirmation','yt-news'),
+            };
+            echo '<li data-batch="'.$state.'"><bdi>'.NewsletterPreview::literal($address).'</bdi><small>'.$label.'</small></li>';
         }
         echo '</ol><p>'.esc_html__('This confirmation expires in ten minutes. If delivery pauses, reopen the mailing to check progress.','yt-news').'</p>';
         self::form(self::SEND,$fields,$cursor);
         echo '<label><input type="checkbox" name="ack" value="yes" required><span>'
-            .esc_html__('I checked the recipients and want to send the newsletter now.','yt-news').'</span></label>'
+            .esc_html__('I checked the recipients selected for this send and want to send their copies now.','yt-news').'</span></label>'
             .'<div><button type="submit">'.($count===1 ? esc_html__('Send to one remaining subscriber','yt-news')
                 : sprintf(esc_html__('Send newsletter to %d subscribers','yt-news'),$count)).'</button>'
             .'<a href="'.esc_url(CampaignAdmin::reviewUrl($receipt['campaign'],$cursor).'#yt-news-newsletter-receipt').'">'

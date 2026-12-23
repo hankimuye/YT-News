@@ -14,8 +14,8 @@ final class HelpAdmin
     {
         self::$pages = $available;
         $url = plugins_url('assets/', dirname(__DIR__) . '/yt-news.php');
-        wp_enqueue_style('yt-news-help', $url . 'help.css', ['yt-news-tabs'], '0.1.0-alpha.110');
-        wp_enqueue_script('yt-news-help', $url . 'help.js', [], '0.1.0-alpha.110', true);
+        wp_enqueue_style('yt-news-help', $url . 'help.css', ['yt-news-tabs'], '0.1.0-alpha.111');
+        wp_enqueue_script('yt-news-help', $url . 'help.js', [], '0.1.0-alpha.111', true);
     }
 
     private static function destinations(): array

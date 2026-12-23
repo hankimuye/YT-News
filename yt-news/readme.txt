@@ -1,37 +1,38 @@
 === YT News ===
-Version: 0.1.0-alpha.110
+Version: 0.1.0-alpha.111
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
-M04 · Delivery to a small group
+M04 · Group delivery in batches
 For controlled testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
-An administrator can choose one confirmed subscriber or a group of two
-to five per saved mailing. Full-list and scheduled delivery stay disabled.
-Install over Alpha 109. Existing single attempts stay closed. Completed
-simulations are preserved and never authorize a real send.
+Install over Alpha 110. Previous delivery records and completed checks
+carry over. Reopen any confirmation page left open during the upgrade.
 
 == Send to a small group ==
-1. Save a selection with at least two confirmed subscribers. Choose
-   Review and send. Expand Send to a small group.
-2. Enter two to five distinct addresses from the selection, one per
-   line. Approve the newsletter if prompted. Choose Review group delivery.
-   YT News checks the full selection without contacting recipients.
-3. Check the sender, reply address, subject and all recipients. Choose
-   Back without sending to cancel. To send, tick the confirmation box
-   and choose the button showing the number of subscribers.
-4. Open the mailing to see a separate result for each person, numbered
-   in the order you entered. Choose View recipients and results while
-   the approval is current to see their addresses privately.
+1. Save a selection with at least two confirmed subscribers. In either
+   interface, open Review and send and expand Send to a small group.
+2. Enter 2 to 20 different confirmed addresses from the selection, one
+   per line, in the order you want to send. Approve the version if asked.
+   Choose Review group delivery. Checks for the full selection send no mail.
+3. Check the sender, reply address, subject and addresses. Up to 5 people
+   are marked Selected for this send. Others wait. To cancel, choose
+   Back without sending. To send real email, tick the final box and
+   choose the button showing the number of people in this batch.
+4. Open the mailing to see progress. Choose Show individual results for
+   larger groups. While the approval is current, View recipients and
+   results shows the addresses privately in the order you confirmed.
+5. The same administrator can choose Review remaining recipients,
+   then check and confirm the next batch. If a limit is reached, wait
+   until the time shown and refresh. Delivery can pause early between
+   recipients. Further batches always need a new confirmation.
 
-Each person gets an individual email with personal unsubscribe links.
-The first attempt fixes the group for this mailing. A separate send to
-one subscriber cannot be combined with a group send.
-
-If delivery pauses, wait for a slot if needed. The same administrator
-can choose Review remaining recipients and confirm only the unsent
-copies. A failed or uncertain attempt stops the group. Check the mail
-log before taking further action. No automatic retry takes place.
+Each copy has personal unsubscribe links. The first attempt fixes the
+group for that mailing. You can also send to one subscriber instead.
+You cannot combine these choices or send again to an attempted address
+on the same mailing. A failed or uncertain attempt stops the group.
+Check the mail log. Acceptance alone does not confirm inbox delivery.
+Full-list and scheduled delivery remain disabled.
 
 == Check a small group ==
 As an administrator, select at least two confirmed subscribers. Under

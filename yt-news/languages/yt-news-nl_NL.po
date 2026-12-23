@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.110\n"
+"Project-Id-Version: YT News 0.1.0-alpha.111\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-23 00:00+0000\n"
@@ -548,8 +548,8 @@ msgid "Local Consent"
 msgstr "Lokale toestemming"
 
 #: includes/class-admin-tabs.php:108
-msgid "Alpha 110"
-msgstr "Alfa 110"
+msgid "Alpha 111"
+msgstr "Alfa 111"
 
 #: includes/class-admin-tabs.php:108 includes/class-admin-tabs.php:115
 #: includes/class-admin.php:28
@@ -713,8 +713,8 @@ msgid "Mailing-list storage is not ready. Contact your site administrator."
 msgstr "De opslag voor mailinglijsten is nog niet gereed. Neem contact op met je sitebeheerder."
 
 #: includes/class-admin.php:162
-msgid "An administrator can send a test email or confirm a newsletter for up to five subscribers. Sending to an entire list is disabled."
-msgstr "Een beheerder kan een testmail versturen of een nieuwsbrief voor maximaal vijf abonnees bevestigen. Verzending naar een hele lijst is uitgeschakeld."
+msgid "An administrator can send a test email or choose up to 20 confirmed subscribers. Each batch of up to 5 needs a separate confirmation."
+msgstr "Een beheerder kan een testmail sturen of maximaal 20 bevestigde abonnees kiezen. Je bevestigt elke groep van maximaal 5 ontvangers apart."
 
 #: includes/class-admin.php:165
 msgid "Newsletter drafts"
@@ -1078,7 +1078,7 @@ msgstr "Mailing niet beschikbaar."
 #: includes/class-campaign-admin.php:322 includes/class-campaign-admin.php:447
 #: includes/class-campaign-admin.php:490
 #: includes/class-newsletter-group-admin.php:240
-#: includes/class-newsletter-group-delivery.php:205
+#: includes/class-newsletter-group-delivery.php:216
 #: includes/class-newsletter-preview.php:250
 #: includes/class-newsletter-single-admin.php:165
 #: includes/class-wordpress-trial.php:500
@@ -1105,7 +1105,7 @@ msgstr "Deze selectie is niet goedgekeurd. Open de gecontroleerde selectie hierb
 
 #: includes/class-campaign-admin.php:390 includes/class-campaign-admin.php:437
 #: includes/class-newsletter-approval-admin.php:139
-#: includes/class-newsletter-group-delivery.php:208
+#: includes/class-newsletter-group-delivery.php:219
 #: includes/class-newsletter-single-admin.php:168
 #: includes/class-opt-in-admin.php:194 includes/class-wordpress-trial.php:508
 msgid "Delivery method"
@@ -1205,7 +1205,7 @@ msgstr "Opgeslagen e-mail bekijken"
 
 #: includes/class-campaign-admin.php:490
 #: includes/class-newsletter-approval-admin.php:136
-#: includes/class-newsletter-group-delivery.php:206
+#: includes/class-newsletter-group-delivery.php:217
 #: includes/class-newsletter-preview.php:205
 #: includes/class-newsletter-single-admin.php:166
 msgid "From"
@@ -1485,8 +1485,8 @@ msgid "A list name or consent notice has changed."
 msgstr "De naam of de toestemmingstekst van een lijst is gewijzigd."
 
 #: includes/class-campaign-audience-admin.php:234
-msgid "You can choose up to five confirmed subscribers. Review their addresses before sending any email."
-msgstr "Je kunt maximaal vijf bevestigde abonnees kiezen. Controleer hun adressen voordat je e-mail verstuurt."
+msgid "Choose up to 20 confirmed subscribers. Review and confirm up to 5 at a time."
+msgstr "Kies maximaal 20 bevestigde abonnees. Controleer en bevestig er maximaal 5 tegelijk."
 
 #: includes/class-campaign-audience-admin.php:238
 #: includes/class-newsletter-admin.php:100
@@ -3464,8 +3464,8 @@ msgid "Someone who left one list may still qualify through another. New subscrib
 msgstr "Wie zich voor één lijst afmeldt, kan via een andere lijst nog in aanmerking komen. Nieuwe abonnees blijven buiten de opgeslagen selectie. Kies na wijzigingen Huidige abonnees bekijken en sla een nieuwe selectie op. Bij het opslaan wordt de nieuwsbrief niet goedgekeurd of verzonden."
 
 #: includes/class-help-topics.php:337
-msgid "With an unchanged selection, you can send yourself a test of the saved copy. Then choose Review and send. Only an administrator can confirm a real send to one subscriber or a group of up to five."
-msgstr "Is de selectie ongewijzigd, dan kun je jezelf een testmail sturen van de opgeslagen versie. Kies daarna Controleren en verzenden. Alleen een beheerder kan de verzending naar één abonnee of naar een groep van maximaal vijf abonnees bevestigen."
+msgid "With an unchanged selection, you can send yourself a test of the saved copy. Then choose Review and send. Only an administrator can confirm a real send to one subscriber or a group of up to 20."
+msgstr "Is de selectie ongewijzigd, dan kun je jezelf een testmail sturen van de opgeslagen versie. Kies daarna Controleren en verzenden. Alleen een beheerder kan de verzending naar één abonnee of naar een groep van maximaal 20 abonnees bevestigen."
 
 #: includes/class-help-topics.php:338
 msgid "For a rehearsal, choose Review test recipients. Only test addresses ending in .invalid with verified consent count here."
@@ -3540,24 +3540,24 @@ msgid "Save a selection with at least two confirmed subscribers. Choose Review a
 msgstr "Sla een selectie met minstens twee bevestigde abonnees op. Kies Controleren en verzenden en klap Naar een kleine groep verzenden uit. Met de aparte optie Een kleine groep controleren simuleer je alleen de verzending."
 
 #: includes/class-help-topics.php:376
-msgid "Enter two to five different addresses from the selection, one per line. Review the newsletter and tick the approval box if shown. Choose Review group delivery. The automatic checks send nothing."
-msgstr "Vul twee tot vijf verschillende adressen uit de selectie in, elk op een aparte regel. Controleer de nieuwsbrief en vink het vakje voor goedkeuring aan als dat verschijnt. Kies Groepsverzending controleren. Tijdens de automatische controles wordt niets verstuurd."
+msgid "Enter 2 to 20 different addresses from the selection, one per line, in the order you want to send. Review the newsletter and tick the approval box if shown. Choose Review group delivery. The automatic checks send nothing."
+msgstr "Voer 2 tot 20 verschillende adressen uit de selectie in, één per regel, in de gewenste volgorde. Controleer de nieuwsbrief en vink zo nodig het vakje voor goedkeuring aan. Kies Groepsverzending controleren. De automatische controles versturen geen e-mail."
 
 #: includes/class-help-topics.php:377
-msgid "Check every address and the sender. Choose Back without sending to cancel. To send, tick the final box and choose the button showing the number of subscribers. Each person receives a separate email with personal unsubscribe links."
-msgstr "Controleer elk adres en de afzender. Kies Terug zonder te verzenden om te annuleren. Wil je verzenden? Vink dan het laatste vakje aan en kies de knop met het aantal abonnees. Iedereen ontvangt een aparte e-mail met persoonlijke afmeldlinks."
+msgid "Check the sender and the addresses marked Selected for this send. Each confirmation covers up to 5 people. Choose Back without sending to cancel or tick the box and choose the button showing the number of subscribers. Each copy has personal unsubscribe links."
+msgstr "Controleer de afzender en de adressen met de vermelding Geselecteerd voor deze verzending. Je bevestigt maximaal 5 ontvangers tegelijk. Kies Terug zonder te verzenden om te annuleren. Wil je verzenden, vink dan het vakje aan en kies de knop met het aantal abonnees. Elke e-mail heeft persoonlijke afmeldlinks."
 
 #: includes/class-help-topics.php:378
-msgid "Once delivery starts, the group is fixed. Nobody outside the group can receive this mailing. YT News never repeats an attempted delivery."
-msgstr "Zodra de verzending begint, staat de groep vast. Niemand buiten de groep kan deze mailing ontvangen. YT News herhaalt een verzendpoging nooit."
+msgid "The first send fixes the whole group. Only the administrator who started it can confirm the next batch. YT News never repeats an attempted delivery or sends the next batch automatically."
+msgstr "Zodra de verzending begint, ligt de groep vast. Alleen de beheerder die de verzending heeft gestart, kan de volgende reeks bevestigen. YT News herhaalt geen verzendpogingen en verstuurt de volgende reeks nooit automatisch."
 
 #: includes/class-help-topics.php:380
-msgid "Open Campaigns → Open campaign to see each result. If delivery pauses, wait for an available slot, choose Review remaining recipients and confirm again."
-msgstr "Kies Campagnes → Campagne openen om de resultaten te bekijken. Wacht bij een pauze tot er weer ruimte is, kies Resterende ontvangers controleren en bevestig opnieuw."
+msgid "Open Campaigns → Open campaign to see each result. For the next batch, wait for an available slot if needed, choose Review remaining recipients and confirm again."
+msgstr "Open Campagnes → Campagne openen om elk resultaat te bekijken. Wacht zo nodig tot er weer ruimte is, kies Resterende ontvangers controleren en bevestig de volgende reeks."
 
 #: includes/class-help-topics.php:381
-msgid "Open Newsletters → Saved mailings → Open mailing to see each result. If delivery pauses, wait for an available slot, choose Review remaining recipients and confirm again."
-msgstr "Kies Nieuwsbrieven → Opgeslagen mailings → Mailing openen om de resultaten te bekijken. Wacht bij een pauze tot er weer ruimte is, kies Resterende ontvangers controleren en bevestig opnieuw."
+msgid "Open Newsletters → Saved mailings → Open mailing to see each result. For the next batch, wait for an available slot if needed, choose Review remaining recipients and confirm again."
+msgstr "Open Nieuwsbrieven → Opgeslagen mailings → Mailing openen om elk resultaat te bekijken. Wacht zo nodig tot er weer ruimte is, kies Resterende ontvangers controleren en bevestig de volgende reeks."
 
 #: includes/class-help-topics.php:382
 msgid "The results follow the order you confirmed. Choose View recipients and results to check addresses while the approval is current. If the mail service reports a failure or a result is uncertain, delivery stops. Check the mail log."
@@ -4517,7 +4517,7 @@ msgid "Preview & test"
 msgstr "Voorbeeld en test"
 
 #: includes/class-newsletter-admin.php:100
-#: includes/class-newsletter-group-delivery.php:212
+#: includes/class-newsletter-group-delivery.php:223
 msgid "Recipients"
 msgstr "Ontvangers"
 
@@ -4618,7 +4618,7 @@ msgid "Newsletter approval is unavailable. Check your permissions and site setup
 msgstr "De nieuwsbrief kan niet worden goedgekeurd. Controleer je rechten en de instellingen van de site."
 
 #: includes/class-newsletter-approval-admin.php:137
-#: includes/class-newsletter-group-delivery.php:207
+#: includes/class-newsletter-group-delivery.php:218
 #: includes/class-newsletter-preview.php:206
 #: includes/class-newsletter-preview.php:253
 #: includes/class-newsletter-single-admin.php:167
@@ -5134,12 +5134,11 @@ msgid "Back to campaign"
 msgstr "Terug naar de campagne"
 
 #: includes/class-newsletter-group-admin.php:57
-#: includes/class-newsletter-group-delivery.php:189
+#: includes/class-newsletter-group-delivery.php:199
 msgid "Back to mailing"
 msgstr "Terug naar de mailing"
 
 #: includes/class-newsletter-group-admin.php:69
-#: includes/class-newsletter-guided.php:150
 msgid "Enter two to five different email addresses, one per line."
 msgstr "Vul twee tot vijf verschillende e-mailadressen in, elk op een aparte regel."
 
@@ -5237,70 +5236,88 @@ msgid "The original approval is no longer current. You cannot send the remaining
 msgstr "De oorspronkelijke goedkeuring is niet meer geldig. Je kunt de resterende exemplaren niet versturen."
 
 #: includes/class-newsletter-group-delivery.php:121
-#: includes/class-newsletter-group-delivery.php:202
+#: includes/class-newsletter-group-delivery.php:213
 msgid "Review remaining recipients"
 msgstr "Resterende ontvangers controleren"
 
-#: includes/class-newsletter-group-delivery.php:136
+#: includes/class-newsletter-group-delivery.php:139
+#, php-format
+msgid "%1$d of %2$d accepted by the mail service"
+msgstr "%1$d van de %2$d geaccepteerd door de maildienst"
+
+#: includes/class-newsletter-group-delivery.php:141
+msgid "Show individual results"
+msgstr "Individuele resultaten tonen"
+
+#: includes/class-newsletter-group-delivery.php:143
 msgid "Recipients are numbered in the order you confirmed. Acceptance by the mail service does not confirm inbox delivery."
 msgstr "De ontvangers zijn genummerd in de volgorde die je hebt bevestigd. Acceptatie door de maildienst geeft geen zekerheid over de ontvangst in het postvak."
 
-#: includes/class-newsletter-group-delivery.php:140
+#: includes/class-newsletter-group-delivery.php:147
 #, php-format
 msgid "Recipient %d"
 msgstr "Ontvanger %d"
 
-#: includes/class-newsletter-group-delivery.php:146
+#: includes/class-newsletter-group-delivery.php:154
 msgid "A result is pending. Reopen this mailing later. If it stays pending, check the mail log. YT News will never repeat the attempt."
 msgstr "Er ontbreekt nog een resultaat. Open de mailing later opnieuw. Blijft het resultaat uit? Controleer dan het e-maillogboek. YT News herhaalt de verzendpoging nooit."
 
-#: includes/class-newsletter-group-delivery.php:148
+#: includes/class-newsletter-group-delivery.php:156
 msgid "Group delivery stopped. Check the mail log. YT News will not retry any recipient or send the remaining copies."
 msgstr "Groepsverzending gestopt. Controleer het e-maillogboek. YT News herhaalt geen verzendpogingen en verstuurt de resterende exemplaren niet."
 
-#: includes/class-newsletter-group-delivery.php:150
+#: includes/class-newsletter-group-delivery.php:158
 msgid "Delivery paused. Continuing requires a current approval and a new confirmation from the original sender."
 msgstr "Verzending gepauzeerd. Je kunt alleen verder met een geldige goedkeuring en een nieuwe bevestiging van de oorspronkelijke verzender."
 
-#: includes/class-newsletter-group-delivery.php:181
+#: includes/class-newsletter-group-delivery.php:191
 msgid "Recipients and results"
 msgstr "Ontvangers en resultaten"
 
-#: includes/class-newsletter-group-delivery.php:202
+#: includes/class-newsletter-group-delivery.php:213
 #: includes/class-newsletter-guided.php:80
 msgid "Review group delivery"
 msgstr "Groepsverzending controleren"
 
-#: includes/class-newsletter-group-delivery.php:203
+#: includes/class-newsletter-group-delivery.php:214
 msgid "This sends a real newsletter. Each recipient gets a separate email with personal unsubscribe links. You cannot undo a send."
 msgstr "Je verstuurt een echte nieuwsbrief. Elke ontvanger krijgt een aparte e-mail met persoonlijke afmeldlinks. Je kunt de verzending niet ongedaan maken."
 
-#: includes/class-newsletter-group-delivery.php:215
+#: includes/class-newsletter-group-delivery.php:225
+#, php-format
+msgid "This confirmation covers %1$d of the %2$d remaining recipients."
+msgstr "Je bevestigt nu %1$d van de %2$d resterende ontvangers."
+
+#: includes/class-newsletter-group-delivery.php:233
 msgid "Already accepted. No second copy."
 msgstr "Al geaccepteerd. Geen tweede exemplaar."
 
-#: includes/class-newsletter-group-delivery.php:216
+#: includes/class-newsletter-group-delivery.php:234
 msgid "Selected for this send"
 msgstr "Geselecteerd voor deze verzending"
 
-#: includes/class-newsletter-group-delivery.php:218
+#: includes/class-newsletter-group-delivery.php:235
+msgid "Waiting for a later confirmation"
+msgstr "Wacht op een volgende bevestiging"
+
+#: includes/class-newsletter-group-delivery.php:239
 msgid "This confirmation expires in ten minutes. If delivery pauses, reopen the mailing to check progress."
 msgstr "Dit bevestigingsscherm is tien minuten geldig. Open de mailing opnieuw om bij een pauze de voortgang te bekijken."
 
-#: includes/class-newsletter-group-delivery.php:221
-msgid "I checked the recipients and want to send the newsletter now."
-msgstr "Ik heb de ontvangers gecontroleerd en wil de nieuwsbrief nu versturen."
+#: includes/class-newsletter-group-delivery.php:242
+msgid "I checked the recipients selected for this send and want to send their copies now."
+msgstr "Ik heb de geselecteerde ontvangers gecontroleerd en wil hun exemplaren nu verzenden."
 
-#: includes/class-newsletter-group-delivery.php:222
+#: includes/class-newsletter-group-delivery.php:243
 msgid "Send to one remaining subscriber"
 msgstr "Naar de laatste abonnee verzenden"
 
-#: includes/class-newsletter-group-delivery.php:223
+#: includes/class-newsletter-group-delivery.php:244
 #, php-format
 msgid "Send newsletter to %d subscribers"
 msgstr "Nieuwsbrief naar %d abonnees verzenden"
 
-#: includes/class-newsletter-group-delivery.php:225
+#: includes/class-newsletter-group-delivery.php:246
 #: includes/class-newsletter-guided.php:291
 #: includes/class-newsletter-single-admin.php:178
 msgid "Back without sending"
@@ -5337,8 +5354,8 @@ msgid "Send to a small group"
 msgstr "Naar een kleine groep verzenden"
 
 #: includes/class-newsletter-guided.php:69
-msgid "Choose two to five confirmed subscribers from this selection. Each person receives a separate email. Sending to this group uses the mailing’s only delivery."
-msgstr "Kies twee tot vijf bevestigde abonnees uit deze selectie. Iedereen ontvangt een aparte e-mail. Zodra je naar deze groep verzendt, kun je deze mailing alleen nog voor deze groep gebruiken."
+msgid "Enter 2 to 20 confirmed addresses in the order you want to send. You’ll review up to 5 at a time. Once you start sending, the group is fixed."
+msgstr "Voer 2 tot 20 bevestigde adressen in de gewenste verzendvolgorde in. Je controleert er maximaal 5 tegelijk. Zodra je begint met verzenden, ligt de groep vast."
 
 #: includes/class-newsletter-guided.php:72
 msgid "Subscriber email addresses, one per line"
@@ -5355,6 +5372,10 @@ msgstr "Deze controle is verlopen. Open de nieuwsbrief opnieuw om verder te gaan
 #: includes/class-newsletter-guided.php:132
 msgid "Check the newsletter, sender and selection before continuing."
 msgstr "Controleer de nieuwsbrief, de afzender en de selectie voordat je verdergaat."
+
+#: includes/class-newsletter-guided.php:150
+msgid "Enter 2 to 20 different email addresses, one per line."
+msgstr "Voer 2 tot 20 verschillende e-mailadressen in, één per regel."
 
 #: includes/class-newsletter-guided.php:157
 msgid "Enter one valid subscriber email address."
@@ -5422,12 +5443,12 @@ msgid "The site has reached its sending limit. Checks will resume automatically 
 msgstr "De site heeft de verzendlimiet bereikt. De controles gaan automatisch verder om %s."
 
 #: includes/class-newsletter-guided.php:287
-msgid "Keep this page open. Nothing will be sent until you confirm the recipient. You can leave and resume from Campaigns."
-msgstr "Houd deze pagina open. Er wordt niets verzonden totdat je de ontvanger bevestigt. Je kunt later verdergaan via Campagnes."
+msgid "Keep this page open. Nothing will be sent until you confirm delivery. You can leave and resume from Campaigns."
+msgstr "Houd deze pagina open. Er wordt niets verzonden totdat je de verzending bevestigt. Je kunt later verdergaan via Campagnes."
 
 #: includes/class-newsletter-guided.php:287
-msgid "Keep this page open. Nothing will be sent until you confirm the recipient. You can leave and resume from Saved mailings."
-msgstr "Laat deze pagina open. Pas als je de ontvanger bevestigt, wordt de nieuwsbrief verzonden. Je kunt ook later verdergaan via Opgeslagen mailings."
+msgid "Keep this page open. Nothing will be sent until you confirm delivery. You can leave and resume from Saved mailings."
+msgstr "Houd deze pagina open. Er wordt niets verzonden totdat je de verzending bevestigt. Je kunt later verdergaan via Opgeslagen mailings."
 
 #: includes/class-newsletter-guided.php:290
 msgid "Continue checks"

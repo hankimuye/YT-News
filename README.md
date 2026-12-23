@@ -2,9 +2,9 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and check delivery before a real send.
 
-**0.1.0-alpha.110** adds [sending to a small group](docs/M04-alpha.110-group-delivery.md). Install over Alpha 109. Under **Review and send**, an administrator can choose two to five confirmed subscribers. Each gets an individual newsletter with personal unsubscribe links.
+**0.1.0-alpha.111** adds [delivery in batches](docs/M04-alpha.111-group-batches.md). Install over Alpha 110 and reopen any confirmation page. Choose up to 20 confirmed subscribers in one mailing and confirm up to 5 at a time. Each person gets a separate newsletter with personal unsubscribe links.
 
-For a practice run, use [Check a small group](docs/M04-alpha.109-small-group-checks.md) under **Advanced checks**. This sends no email.
+For a practice run with two to five people, use [Check a small group](docs/M04-alpha.109-small-group-checks.md) under **Advanced checks**. This sends no email.
 
 Previous [newsletter delivery results](docs/M04-alpha.108-delivery-reports.md) remain available under **Reports → Newsletter deliveries** and on the saved mailing in both modes.
 
@@ -82,16 +82,17 @@ On the last screen, choose **Back without sending** to cancel. To send the actua
 ### Send to a small group
 
 1. After saving a selection with at least two confirmed subscribers, open **Review and send → Send to a small group**.
-2. Enter two to five different addresses from that selection, one per line. Approve the version if prompted. Choose **Review group delivery**. YT News checks the whole selection without sending email.
-3. Check the addresses, subject, sender and reply address. Choose **Back without sending** to cancel. To send real copies, tick the confirmation box and choose the button showing the number of subscribers. Only the people listed on this screen will be included.
+2. Enter 2 to 20 different addresses from that selection in the order you want to send, one per line. Approve the version if prompted. Choose **Review group delivery**. YT News checks the whole selection without sending email.
+3. Check the subject, sender and reply address. Up to 5 people are marked **Selected for this send**. Choose **Back without sending** to cancel. To send real copies, tick the confirmation box and choose the button showing the number in this batch.
+4. Review the results. If any copies are waiting, the same administrator can choose **Review remaining recipients** and confirm the next batch. If the site limit is reached, wait until the time shown and refresh. Each batch needs a new confirmation.
 
-The first attempt fixes the group for this mailing. You cannot add another subscriber or start a second group. See [delivery safeguards and recovery](docs/M04-alpha.110-group-delivery.md#when-delivery-pauses).
+The first attempt fixes the group for this mailing. You cannot add another subscriber or start a second group. See [delivery safeguards and recovery](docs/M04-alpha.111-group-batches.md#when-delivery-pauses).
 
 ## Check a newsletter delivery
 
 An administrator can open **Reports → Newsletter deliveries**. The three most recent attempts appear first. **Earlier attempts** expands the rest of the ten most recent attempts. **Open mailing** or **Open campaign** returns to the original result. Older results remain available in **Saved mailings** or **Campaigns**. Use **View newsletter deliveries** to get back to Reports.
 
-Group results are numbered in the order you entered the addresses. Open the mailing and choose **View recipients and results** to see the addresses privately while the approval is current. If the group paused between successful attempts, the same administrator can choose **Review remaining recipients** and confirm only the people still waiting.
+For groups larger than five, choose **Show individual results** below the accepted count. Results are numbered in the order you entered the addresses. Open the mailing and choose **View recipients and results** to see the addresses privately while the approval is current.
 
 **Accepted by mail service** means the service accepted the message for processing. Inbox arrival is unconfirmed. For an uncertain outcome, check the mail log before taking further action. Looking at a result never repeats the attempt. Test emails and rehearsals have separate reports.
 
@@ -302,6 +303,7 @@ For a newly approved rehearsal, **Optional failure drill** lets an operator rehe
 - [Newsletter delivery reports](docs/M04-alpha.108-delivery-reports.md)
 - [Small group checks](docs/M04-alpha.109-small-group-checks.md)
 - [Delivery to a small group](docs/M04-alpha.110-group-delivery.md)
+- [Delivery in batches](docs/M04-alpha.111-group-batches.md)
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 

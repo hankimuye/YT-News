@@ -76,7 +76,7 @@ def exercise(site, zipfile):
     assert post(forms()[SETTINGS] | auth | dict(route='smtp',port='587')) == 'saved'
     replace_existing(site,zipfile)
     first = forms()
-    check(site.request(after=VERSION).body == '0.1.0-alpha.110' and FORM not in first and first[SETTINGS]['route']=='smtp',
+    check(site.request(after=VERSION).body == '0.1.0-alpha.111' and FORM not in first and first[SETTINGS]['route']=='smtp',
           'Upgrade preserves an offline SMTP login without granting it a real send')
     check(post(first[SETTINGS] | dict(host=HOST)) == 'invalid', 'A new host requires new credentials')
     check(post(first[SETTINGS] | auth | dict(host=' SMTP.Example.Org ')) == 'saved', 'A real hostname is normalized at save')

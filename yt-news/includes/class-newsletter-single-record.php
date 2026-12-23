@@ -69,7 +69,7 @@ final class NewsletterSingleRecord
     {
         $positions=$row['positions'];
         $results=$row['results'];
-        if (!is_array($positions) || !array_is_list($positions) || count($positions)<2 || count($positions)>5
+        if (!is_array($positions) || !array_is_list($positions) || count($positions)<2 || count($positions)>NewsletterSingle::GROUP_LIMIT
             || !is_array($results) || !array_is_list($results) || count($results)!==count($positions)
             || $results[0]==='waiting') { return false; }
         $seen=[];

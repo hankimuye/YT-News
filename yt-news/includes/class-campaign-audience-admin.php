@@ -231,7 +231,7 @@ final class CampaignAudienceAdmin
         $final=$result['unchanged'] && NewsletterApprovals::allowed();
         if ($final) {
             if ($guided) {
-                echo '<p>'.esc_html__('You can choose up to five confirmed subscribers. Review their addresses before sending any email.', 'yt-news').'</p>';
+                echo '<p>'.esc_html__('Choose up to 20 confirmed subscribers. Review and confirm up to 5 at a time.', 'yt-news').'</p>';
             }
             echo '<div class="ytn-review-actions"><a class="button button-primary" data-final-review href="'
                 . esc_url(self::url($campaign,$cursor+['subscriber_selection'=>$id,'newsletter_review'=>'1'])) . '">'

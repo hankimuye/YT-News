@@ -7,10 +7,29 @@ if (!defined('ABSPATH')) { exit; }
 /** Confirmed, individual newsletter handoffs. One frozen choice per mailing, with no automatic caller or retry. */
 final class NewsletterSingle
 {
+    public const GROUP_LIMIT=20;
+    public const BATCH_LIMIT=5;
     private const LIFETIME=600;
     private static ?\Closure $permit=null;
 
     public function __construct(private NewsletterApprovals $approvals) {}
+
+    public static function validGroupBinding(string $binding): bool
+    {
+        if (strlen($binding)>self::GROUP_LIMIT*65-1) { return false; }
+        $parts=explode('.',$binding);
+        if (count($parts)<2 || count($parts)>self::GROUP_LIMIT) { return false; }
+        foreach ($parts as $part) {
+            if (!CampaignAudiencePlan::hex($part)) { return false; }
+        }
+        return count(array_unique($parts))===count($parts);
+    }
+
+    /** The signed state fixes the group. Review and delivery use the very same waiting indexes. */
+    private static function batch(array $results): array
+    {
+        return array_slice(array_keys($results,'waiting',true),0,self::BATCH_LIMIT);
+    }
 
     public static function allowed(): bool
     {
@@ -59,7 +78,7 @@ final class NewsletterSingle
             || !NewsletterSingleRecord::resumable($before)))) { return null; }
         $choices=$bindings??$emails??($before['positions']??[]);
         $count=count($choices);
-        if (!array_is_list($choices) || ($group ? $count<2 || $count>5 : $count!==1)
+        if (!array_is_list($choices) || ($group ? $count<2 || $count>self::GROUP_LIMIT : $count!==1)
             || count(array_unique($choices))!==$count || ($before && count($before['positions'])!==$count)) { return null; }
         $guard=RestoreGuard::status($wpdb);
         $auto=NewsletterWorker::view($campaign);
@@ -80,7 +99,7 @@ final class NewsletterSingle
         $generation=$auto['generation'];
         $scope=[DB_NAME,$wpdb->prefix,get_current_blog_id(),home_url('/'),site_url('/'),$actor,wp_get_session_token(),
             $receipt,$view['digest'],$request,$issued,$guard,$generation,$revision,$issuer->binding()];
-        $scope=$group ? ['yt-news-group-delivery-v1',$scope,$before] : ['yt-news-single-choice-v1',$scope];
+        $scope=$group ? ['yt-news-group-delivery-v2',$scope,$before,self::BATCH_LIMIT] : ['yt-news-single-choice-v1',$scope];
         $key=hash_hmac('sha256',serialize($scope),wp_salt('auth'),true);
         $position=0;
         $selected=[];
@@ -240,8 +259,9 @@ final class NewsletterSingle
             if (!$plan) { return null; }
             $profile=$plan['view']['parent']['artifact']->profile;
             $route=$plan['route'];
+            $results=$plan['before']['results']??array_fill(0,count($plan['selected']),'waiting');
             return ['addresses'=>array_column($plan['selected'],'email'),
-                'results'=>$plan['before']['results']??array_fill(0,count($plan['selected']),'waiting'),
+                'results'=>$results,'batch'=>self::batch($results),
                 'binding'=>implode('.',array_column($plan['selected'],'binding')),
                 'sender'=>$route['sender'],'from'=>$route['from'],'reply'=>$profile['reply'],
                 'subject'=>$profile['subject'],'method'=>$route['label']];
@@ -256,7 +276,7 @@ final class NewsletterSingle
     {
         global $wpdb;
         if (self::$permit || !doing_action('admin_post_yt_news_send_group') || ($_SERVER['REQUEST_METHOD']??'')!=='POST'
-            || ($_POST['ack']??null)!=='yes' || !preg_match('/\A[a-f0-9]{64}(?:\.[a-f0-9]{64}){1,4}\z/',$binding)) {
+            || ($_POST['ack']??null)!=='yes' || !self::validGroupBinding($binding)) {
             return false;
         }
         $recorded=false;
@@ -269,9 +289,10 @@ final class NewsletterSingle
                 try {
                     $before=$context['before'];
                     $selected=$context['selected'];
+                    $results=$before['results']??array_fill(0,count($selected),'waiting');
                     $started=hrtime(true);
-                    foreach ($selected as $index=>$reader) {
-                        if (($before['results'][$index]??'waiting')==='accepted') { continue; }
+                    foreach (self::batch($results) as $index) {
+                        $reader=$selected[$index];
                         if ($recorded && hrtime(true)-$started>=5e9) { break; }
                         $plan=$reader+$context;
                         $plan['before']=$before;
@@ -279,7 +300,7 @@ final class NewsletterSingle
                         $plan['request']=wp_generate_uuid4();
                         $pending=$before ?: ['request'=>$context['request'],'positions'=>array_column($selected,'position'),
                             'actor'=>$context['actor'],'started'=>time(),'status'=>'group','finished'=>0,
-                            'results'=>array_fill(0,count($selected),'waiting')];
+                            'results'=>$results];
                         $pending['results'][$index]='pending';
                         $pending['finished']=0;
                         $message=$this->prepare($wpdb,$keys,$session,$plan,$pending,true);
