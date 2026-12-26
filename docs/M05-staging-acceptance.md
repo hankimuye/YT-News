@@ -40,6 +40,8 @@ Report which steps passed, failed or were skipped. Do not share the confirmation
 
 ## Evidence against the approved integration plan
 
+The [Alpha 122 run](https://github.com/hankimuye/YT-News/actions/runs/51913779066) passed all 529 WordPress checks, including the fresh setup wizard and the upgrade from Alpha 121. See [wizard verification](M05-alpha.122-first-newsletter.md#verification) for the browser checks and limitations.
+
 The [26 December WordPress run](https://github.com/hankimuye/YT-News/actions/runs/51907887315) checked the Alpha 120 and Forms RC1 files against the reference installers. It passed 166 paired checks on a clean site, 164 after upgrading News from Alpha 119, and 60 separate News lifecycle checks. Both sites used WordPress 7.0, PHP 8.3.6, MySQL 8.0.46 and a theme compatibility stub. The [test instructions](../tests/wordpress/forms/README.md) describe the isolated setup.
 
 The original anonymous signup survived the reviewed cleanup of 1,000 synthetic subscribers. Administrator review alone left the request pending. The approval step produced one local multipart message with matching links in Dutch HTML and plain text. Repeating approval produced no second message. Opening either link or previewing the choice made no consent change. The campaign audience counted zero eligible readers before confirmation, one after the explicit confirmation, and zero after list-only withdrawal. A reused confirmation could not restore consent. The second membership, suppressions and other records stayed intact.

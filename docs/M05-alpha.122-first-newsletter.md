@@ -14,3 +14,11 @@ An upgrade or reactivation keeps the site's current setup. To try the wizard on 
 Use **Skip setup** (*Instellen overslaan*) on any screen, even when a required field is empty. **Resume setup** (*Doorgaan met instellen*) returns to the unfinished step. Progress is shared by site administrators. Completed steps stay saved. Unsaved field edits are discarded. Setup never adds a subscriber, publishes a form, schedules delivery or sends mail.
 
 ## Verification
+
+The [26 December 2026 verification run](https://github.com/hankimuye/YT-News/actions/runs/51913779066) passed 529 WordPress checks. The fresh pair passed 236, the upgrade pair passed 233 and the separate lifecycle tests passed 60. The environment used WordPress 7.0, PHP 8.3.6, MySQL 8.0.46 and a compatibility stub for YOOtheme Pro 5.0.59.
+
+The run verified single and bulk activation, reactivation after skipping, resume with a saved list, invalid consent and contact settings, confirmation setup, optional deferral, private draft creation and repeat submissions. No subscriber or message was created by setup. The separate 1,000-recipient delivery simulations used local recorders. Offline Chrome checked all four steps at 320, 402, 768 and 1200 pixels, including keyboard skip with empty required fields.
+
+The editor check stops at the authenticated handoff. Saving a layout inside the licensed YOOtheme editor remains a staging check.
+
+The verified installer contains 130 files and has SHA-256 `2cb6af4613c542330981829a19bc36978e47110e4009ad8017156342985f0b0d`.
