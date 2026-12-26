@@ -1,7 +1,10 @@
 """No-network paired qualification. Only use with an isolated disposable core and DB."""
 from concurrent.futures import ThreadPoolExecutor
+from email import policy
+from email.parser import BytesParser
 import hashlib
 import os
+import re
 import secrets
 import shutil
 import subprocess
@@ -62,10 +65,48 @@ def run(phase):
             debug.write_bytes(result.stdout+b'\n'+result.stderr)
             print('Private diagnostic file',debug,file=sys.stderr)
         print(*[line for line in lines if line.startswith('PASS ') or
-                (phase in ('cleanup','cleanup_disabled') and line.startswith('FAIL '))],sep='\n')
+                ((phase in ('cleanup','cleanup_disabled') or phase.startswith('journey_'))
+                 and line.startswith('FAIL '))],sep='\n')
+        if phase.startswith('journey_'):
+            for name, line in re.findall(rb'/(confirmation|guard|fixture)\.php(?: on line |:)(\d+)',result.stderr)[:3]:
+                print('Fixture location',name.decode(),line.decode())
         raise SystemExit('FAIL '+phase)
     print(*lines[:-1], sep='\n',flush=True)
     return len(lines)-1
+
+def read_message():
+    """Inspect the actual serialized MIME locally. Only fixed labels may leave this fixture."""
+    path = work/'confirmation.eml'
+    try:
+        msg = BytesParser(policy=policy.default).parsebytes(path.read_bytes())
+        need(not msg.defects and msg.get_content_type()=='multipart/alternative'
+             and msg['Subject']=='Bevestig je aanmelding voor de nieuwsbrief'
+             and not any(k in msg for k in ('Cc','Bcc','Resent-To','Resent-Cc','Resent-Bcc')),
+             'FAIL confirmation headers')
+        for field, local in [('To','reader'),('From','sender'),('Reply-To','sender')]:
+            need(len(msg.get_all(field,[]))==1 and
+                 [a.addr_spec for a in msg[field].addresses]==[local+'@example.org'],
+                 'FAIL confirmation addressing')
+        parts=list(msg.iter_parts())
+        need([p.get_content_type() for p in parts]==['text/plain','text/html'] and
+             all(not p.defects and not p.is_attachment() for p in parts),'FAIL confirmation alternatives')
+        plain, html = [p.get_content() for p in parts]
+        links = re.findall(r'https?://\S+',plain)
+        need(len(links)==2 and links==re.findall(r'href="([^"]+)"',html)
+             and all('Één nieuwsbrief' in body and '48 uur' in body and 'reader@example.org' not in body
+                     for body in (plain,html)), 'FAIL confirmation content')
+        for url, name, action in zip(links,['confirm','withdraw'],['yt_news_confirm_subscription','yt_news_unsubscribe']):
+            base, sep, code=url.partition('#')
+            need(base=='https://rc1.example.invalid/wp-admin/admin-post.php?action='+action and sep
+                 and re.fullmatch('[a-zA-Z0-9_-]{80,384}',code),'FAIL confirmation link')
+            (work/(name+'.code')).write_text(code)
+        need((work/'confirm.code').read_bytes()!=(work/'withdraw.code').read_bytes(),'FAIL distinct codes')
+    except Exception:
+        raise SystemExit('FAIL private MIME parsing') from None
+    finally:
+        path.unlink(missing_ok=True)
+    print('PASS One private multipart message with matching Dutch HTML and plain-text links')
+    return 1
 
 try:
     for directory in [plugins, mu, themes]:
@@ -111,6 +152,15 @@ try:
         subprocess.run(['node',str(HERE/'list-creation.cjs')], cwd=work, env=env, check=True, timeout=50)
     total += run('cleanup')
     total += run('cleanup_disabled')
+    total += sum(run('journey_'+p) for p in ['prepare','review','deny','send','repeat'])
+    total += read_message()
+    for action, check in [('confirm','eligible'),('withdraw','excluded')]:
+        total += sum(run('journey_'+action+'_'+p) for p in ['entry','preview','implicit','accept','replay'])
+        if action=='withdraw':
+            total += run('journey_confirm_after')
+        total += run('journey_'+check)
+    if env.get('RC_LIST_BROWSER')=='yes':
+        subprocess.run(['node',str(HERE/'visitor.cjs')],cwd=work,env=env,check=True,timeout=50)
     print(f'PAIRED: {total} checks passed, 0 failed. Theme={env["RC_THEME_MODE"]}. Upgrade={env["RC_UPGRADE"]}.')
 finally:
     shutil.rmtree(work)
