@@ -7,7 +7,7 @@ const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const content = html.match(/<textarea id="yt-news-report"[^>]*>([\s\S]*?)<\/textarea>/)[1].replace(/&quot;/g, '"');
 const d = JSON.parse(content);
 assert.deepEqual(Object.keys(d).sort(),['build','checks','format','recorded_utc']);
-assert.equal(d.build,'0.1.0-alpha.120');
+assert.equal(d.build,'0.1.0-alpha.121');
 assert.equal(d.checks.dispatch_inhibited,'ready');
 assert.ok(Object.values(d.checks).every(v=>['ready','attention','not_initialized','not_checked'].includes(v)));
 assert.ok(!content.match(/@|https?:|checkpoint|[a-f0-9]{32}/i));

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: YT News
  * Description: Create and preview newsletters in YOOtheme. Review up to 1,000 subscribers and send now or schedule background delivery.
- * Version: 0.1.0-alpha.120
+ * Version: 0.1.0-alpha.121
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -170,7 +170,10 @@ add_action('plugins_loaded', static function (): void {
         if (AlphaCleanup::enabled()) {
             require_once __DIR__ . '/includes/class-alpha-cleanup-mailings.php';
             require_once __DIR__ . '/includes/class-alpha-cleanup-admin.php';
+            require_once __DIR__ . '/includes/class-alpha-reset.php';
+            require_once __DIR__ . '/includes/class-alpha-reset-admin.php';
             AlphaCleanupAdmin::register();
+            AlphaResetAdmin::register();
         }
         AdminTabs::register();
         InterfaceMode::register();

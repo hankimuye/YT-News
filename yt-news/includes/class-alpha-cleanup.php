@@ -90,7 +90,7 @@ final class AlphaCleanup
             if ($db->query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ')===false
                 || $db->query('START TRANSACTION')===false) { return new \WP_Error($error); }
             $started = true;
-            $tables = $this->tables();
+            $tables = self::inventoryTables($db,$this->write);
             $mail = AlphaCleanupMailings::inspect($db,$tables,$this->write);
             $plan = $this->plan($tables,$mail);
             if (!$this->safe()) { return new \WP_Error($error); }
@@ -127,9 +127,8 @@ final class AlphaCleanup
     }
 
     /** Reject missing, unexpected and partial stores. Unused features need no initialization. */
-    private function tables(): array
+    public static function inventoryTables($db,bool $write,bool $optionalJournal=false): array
     {
-        $db = $this->db;
         $base = $db->prefix.'yt_news_';
         $names = $db->get_col($db->prepare('SELECT TABLE_NAME FROM information_schema.TABLES
             WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME LIKE %s ORDER BY TABLE_NAME',$db->esc_like($base).'%'));
@@ -144,8 +143,10 @@ final class AlphaCleanup
             $tables[$key]=$name;
         }
         $foundation = new Foundation($db);
-        if (!isset($tables['lists'],$tables['privacy_audit']) || !$foundation->readiness()['ready']
-            || AuditTrail::status($db)!=='ready') { throw new \RuntimeException(); }
+        $audit=AuditTrail::status($db);
+        if (!isset($tables['lists']) || !$foundation->readiness()['ready']
+            || ($audit!=='ready' && !($optionalJournal && $audit==='uninitialized'))
+            || isset($tables['privacy_audit'])!==($audit==='ready')) { throw new \RuntimeException(); }
         $subscriber = (new Subscribers($db,$foundation))->readiness();
         $purpose = $foundation->list_notices()->readiness();
         if ($subscriber['ready'] !== isset($tables['subscribers']) || $subscriber['ready'] !== isset($tables['memberships'])
@@ -160,8 +161,8 @@ final class AlphaCleanup
         foreach (self::MAIL as $key=>$option) {
             if (isset($tables[$key]) !== (get_option($option,false)!==false)) { throw new \RuntimeException(); }
         }
-        $clear = isset($tables['rehearsal_queue']) ? RehearsalRecovery::current($db,$this->write)===null
-            : RehearsalRecovery::unmarked($db,$this->write);
+        $clear = isset($tables['rehearsal_queue']) ? RehearsalRecovery::current($db,$write)===null
+            : RehearsalRecovery::unmarked($db,$write);
         if (!$clear) { throw new \RuntimeException(); }
         return $tables;
     }

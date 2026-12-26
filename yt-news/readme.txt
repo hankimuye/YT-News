@@ -1,15 +1,31 @@
 === YT News ===
-Version: 0.1.0-alpha.120
+Version: 0.1.0-alpha.121
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
 M05 · Optional YT Forms subscription requests
 For controlled testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
-Install over Alpha 119. Previous delivery records and completed checks
+Install over Alpha 120. Previous delivery records and completed checks
 carry over. Reopen any confirmation page left open during the upgrade.
 
-== Temporary test cleanup in Alpha 120 ==
+== Full reset for test sites in Alpha 121 ==
+Back up the database first. Use YT News > Tools > Maintenance > Start
+with a clean slate to review the totals. Only proceed on a site where
+every YT News record is test data. Check the box, type RESET YT NEWS
+and choose Delete all YT News test data. Installing the plugin, opening
+the review and cancelling it leave the data intact.
+
+The reset permanently deletes all lists and subscribers, including
+consent and withdrawal history, suppression records, privacy requests,
+drafts, saved mailings and reports. An enabled privacy journal keeps
+one new reset entry. Site settings, delivery credentials, request and
+delivery limits, WordPress content and YT Forms remain in place.
+Create new lists and reconnect any subscription forms after resetting.
+Active holds and deliveries block the reset. Both cleanup options are
+disabled automatically outside the alpha series.
+
+== Selective test cleanup ==
 Back up the database first. Sign in as an administrator over HTTPS.
 Under YT News > Tools > Maintenance choose Review test data. Review
 the choices and select only records you know were created for testing.

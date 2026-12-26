@@ -227,7 +227,7 @@ def run():
     if len(sys.argv) > 1:
         prior = Path(sys.argv[1]).resolve()
         header = (prior/'yt-news.php').read_text()
-        version = next(v for v in (111,112,113,114,115,116,117,118,119) if f'Version: 0.1.0-alpha.{v}' in header)
+        version = next(v for v in (111,112,113,114,115,116,117,118,119,120) if f'Version: 0.1.0-alpha.{v}' in header)
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             fixture = root/'tests/editor/group-run-fixture.php'

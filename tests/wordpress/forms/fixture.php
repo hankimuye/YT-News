@@ -20,6 +20,7 @@ $phase=$argv[1]??'';
 $journey=str_starts_with($phase,'journey_');
 $guest=str_starts_with($phase,'journey_confirm_') || str_starts_with($phase,'journey_withdraw_');
 if ($phase==='cleanup_disabled') define('YT_NEWS_ALPHA_CLEANUP',false);
+if ($phase==='reset_release') define('YT_NEWS_ALPHA_CLEANUP',true);
 $install=$phase==='install';
 $ajax=in_array($phase,['collision','checked','unchecked','replay','suppressed','revoked','mix_unchecked','mix_failed','mix_cached','mix_old'],true);
 $stub=getenv('RC_THEME_MODE')==='stub';
@@ -55,7 +56,7 @@ $GLOBALS['rc_mail_attempts']=0;
 function rc_check(string $label,bool $ok): void {
     if (!$ok) {
         // Only fixed labels. Keep request, database and PHP output private.
-        if ($GLOBALS['journey'] || in_array($GLOBALS['phase'],['cleanup','cleanup_disabled'],true)) echo 'FAIL '.$label.PHP_EOL;
+        if ($GLOBALS['journey'] || in_array($GLOBALS['phase'],['cleanup','cleanup_disabled','reset','reset_release','setup'],true)) echo 'FAIL '.$label.PHP_EOL;
         throw new RuntimeException('FAIL '.$label);
     }
     echo 'PASS '.$label.PHP_EOL;
@@ -103,14 +104,23 @@ $p=new PurposeImport($wpdb,$s);
 $consent=new LocalConsent($wpdb,$s,$p);
 $prefix=$wpdb->prefix.'yt_news_';
 if ($phase==='setup') {
-    $version=$upgrade?'0.1.0-alpha.119':'0.1.0-alpha.120';
+    $version=$upgrade?'0.1.0-alpha.120':'0.1.0-alpha.121';
     rc_check("News $version with Forms 1.1.0-rc.1",get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']===$version
         && YTForms\VERSION==='1.1.0-rc.1' && Access::can(Access::SETUP) && Access::can(Access::AUDIENCE));
     foreach ([[$f,'initialize'],[$s,'initialize'],[$p,'initialize'],[new ConsentTest($wpdb,$s,$p),'initialize'],
         [$consent,'initialize'],[$consent,'initialize_legacy'],[$consent,'initialize_budget'],[new PrivacyRequests($wpdb,$s),'initialize']] as [$obj,$method]) {
         $ret=$obj->$method();
         rc_check(get_class($obj).' '.$method,$ret===true);
-        if ($obj===$f && !$upgrade) require __DIR__.'/list-creation.php';
+        if ($obj===$f && !$upgrade) {
+            rc_check('Seed only a list without a privacy journal or optional stores',
+                $f->create_list('Only a test','',wp_generate_uuid4())===true && AuditTrail::status($wpdb)==='uninitialized');
+            $minimal=YTNews\AlphaReset::preview();
+            rc_check('Full reset works on a lists-only site and leaves it ready',
+                is_array($minimal) && $minimal['counts']['lists']===1
+                && is_array(YTNews\AlphaReset::apply($minimal['stamp'],true,'RESET YT NEWS'))
+                && $f->lists()===[] && AuditTrail::status($wpdb)==='uninitialized');
+            require __DIR__.'/list-creation.php';
+        }
     }
     rc_check('Real consent storage and audit',AuditTrail::initialize($wpdb)===true&&$s->readiness()['ready']);
     if ($upgrade) rc_check('Create audience',$f->create_list('Één nieuwsbrief','Test',wp_generate_uuid4())===true);
@@ -133,8 +143,8 @@ if ($journey) {
 }
 if ($phase==='bind') {
     $blocked=$s->create('BLOCKED@example.org');
-    rc_check(($upgrade?'Upgrade alpha.119 to alpha.120':'Fresh alpha.120').' preserves audience and suppression',
-        get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']==='0.1.0-alpha.120'
+    rc_check(($upgrade?'Upgrade alpha.120 to alpha.121':'Fresh alpha.121').' preserves audience and suppression',
+        get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']==='0.1.0-alpha.121'
         &&is_wp_error($blocked)&&$blocked->get_error_code()==='subscriber_suppressed'&&$f->list_detail($list)['title']==='Één nieuwsbrief');
     rc_check($stub?'Theme version guard STUB only':'Installed theme 5.0.59',YTForms\supports_theme()&&NewsletterEditor::version()==='5.0.59');
     rc_check('Opt-in services ready',(new OptIn($wpdb))->readiness()==='ready');
@@ -183,20 +193,27 @@ if ($phase==='list_setup') {
     require __DIR__.'/list-creation.php';
     rc_done();
 }
+if ($phase==='reset') {
+    require __DIR__.'/reset.php';
+    rc_done();
+}
 if ($phase==='cleanup') {
     require __DIR__.'/cleanup.php';
     rc_done();
 }
-if ($phase==='cleanup_disabled') {
+if ($phase==='cleanup_disabled' || $phase==='reset_release') {
     rc_check('Disabling alpha cleanup removes both admin routes',
         !YTNews\AlphaCleanup::enabled() && !has_action('admin_post_yt_news_alpha_cleanup')
         && !has_action('admin_post_nopriv_yt_news_alpha_cleanup'));
-    $_GET=['page'=>'yt-news-tools','alpha_cleanup'=>'review'];
+    rc_check('Disabling alpha cleanup removes the full reset service and action',
+        !class_exists(YTNews\AlphaReset::class,false) && !class_exists(YTNews\AlphaResetAdmin::class,false)
+        && !has_action('admin_post_yt_news_alpha_reset') && !has_action('admin_post_nopriv_yt_news_alpha_reset'));
+    $_GET=['page'=>'yt-news-tools','alpha_cleanup'=>'review','alpha_reset'=>'review'];
     ob_start();
     (new YTNews\Admin($f))->tools();
     $html=ob_get_clean();
     rc_check('Disabled cleanup has no maintenance panel or preview even on a saved review URL',
-        !str_contains($html,'id="yt-news-alpha-cleanup"') && !str_contains($html,'yt_news_alpha_cleanup')
+        !str_contains($html,'yt-news-alpha-reset') && !str_contains($html,'id="yt-news-alpha-cleanup"') && !str_contains($html,'yt_news_alpha_cleanup')
         && is_wp_error(YTNews\AlphaCleanup::preview()));
     rc_done();
 }
