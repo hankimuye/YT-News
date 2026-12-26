@@ -9,12 +9,14 @@ final class NewsletterPreview
 {
     private const SAVE = 'yt_news_email_settings';
     private const GET_FILE = 'yt_news_download_email';
+    private const REFRESH = 'yt_news_refresh_articles';
 
     public static function register(): void
     {
         TestCapture::register();
         add_action('admin_post_' . self::SAVE, [self::class,'save']);
         add_action('admin_post_' . self::GET_FILE, [self::class,'download']);
+        add_action('admin_post_' . self::REFRESH, [self::class,'refreshArticles']);
     }
 
     public static function url(int $id): string
@@ -114,6 +116,47 @@ final class NewsletterPreview
         exit;
     }
 
+    /** Rebuild from the saved revision on both requests. No layout or article text comes from the form. */
+    private static function articleChanges(array $record): array|\WP_Error
+    {
+        if ($record['theme'] !== NewsletterEditor::version()) {
+            return new \WP_Error('version', __('Reopen this draft with the builder version that saved it.', 'yt-news'));
+        }
+        $issue = NewsletterLayout::issue($record['layout'], $record['theme']);
+        if ($issue !== '') { return new \WP_Error('layout', $issue); }
+        $review = NewsletterArticles::refresh($record['layout']);
+        if (is_wp_error($review) || !$review['changes']) { return $review; }
+        $record['layout'] = $review['layout'];
+        ++$record['revision'];
+        $result = self::current($record);
+        if ($result['issue'] !== '') { return new \WP_Error('preview', $result['issue']); }
+        $review['digest'] = hash('sha256', serialize([$review['stamp'], $review['changes'], $result['artifact']->digest]));
+        return $review;
+    }
+
+    public static function refreshArticles(): never
+    {
+        global $wpdb;
+        $digest = $_POST['digest'] ?? null;
+        if (!is_string($digest) || !preg_match('/\A[a-f0-9]{64}\z/', $digest)) { NewsletterEditor::deny(); }
+        $record = self::authorize(self::REFRESH, $digest);
+        if (!RestoreGuard::open($wpdb)) { NewsletterEditor::deny(); }
+        $review = self::articleChanges($record);
+        if (is_wp_error($review)) { self::stop($review->get_error_message(), 409); }
+        if (!$review['changes'] || !hash_equals($review['digest'], $digest)) {
+            self::stop(__('The articles changed since your review. Open Preview email and choose Refresh articles again.', 'yt-news'), 409);
+        }
+        $saved = NewsletterDrafts::save($record['id'], $record['revision'], $review['layout'], $record['theme']);
+        if (is_wp_error($saved)) {
+            if ($saved->get_error_code() === 'stale_revision') { self::stale(); }
+            self::stop($saved->get_error_message());
+        }
+        if (!wp_safe_redirect(add_query_arg('refreshed', $saved['revision'], self::url($record['id'])), 303)) {
+            NewsletterEditor::deny();
+        }
+        exit;
+    }
+
     public static function download(): never
     {
         $digest = $_POST['digest'] ?? null;
@@ -183,15 +226,49 @@ final class NewsletterPreview
         return str_replace('<head>', '<head>' . $meta, $html);
     }
 
+    /** A separate read-only view keeps proposed changes out of the saved preview and mailing controls. */
+    private static function articleReview(array $record): void
+    {
+        if (($_GET['review_articles'] ?? null) !== (string)$record['revision']) { self::stale(); }
+        $back = esc_url(self::url($record['id']));
+        echo '<div class="wrap yt-proof"><p><a href="' . $back . '">' . esc_html__('Back to email preview', 'yt-news')
+            . '</a></p><h1>' . esc_html__('Refresh articles', 'yt-news') . '</h1><p>' . self::literal($record['title'])
+            . ' &middot; ' . sprintf(esc_html__('Revision %d', 'yt-news'), $record['revision']) . '</p>';
+        $review = self::articleChanges($record);
+        if (is_wp_error($review)) {
+            echo '<div class="notice notice-error inline"><p>' . esc_html($review->get_error_message()) . '</p></div>';
+        } elseif (!$review['changes']) {
+            echo '<p>' . esc_html__('There are no article changes to apply.', 'yt-news') . '</p>';
+        } else {
+            echo '<p>' . esc_html__('Compare the saved draft with the proposed updates. Applying changes replaces the article blocks shown below, including your edits to them. The rest of the draft stays as it is.', 'yt-news') . '</p>';
+            foreach ($review['changes'] as $index=>$change) {
+                echo '<section class="yt-paper"><h2>' . sprintf(esc_html__('Change %d', 'yt-news'), $index + 1)
+                    . '</h2><div class="yt-grid">';
+                foreach (['before'=>__('Saved draft', 'yt-news'), 'after'=>__('Proposed update', 'yt-news')] as $key=>$label) {
+                    echo '<div><h3>' . esc_html($label) . '</h3><p dir="auto" style="white-space:pre-wrap">'
+                        . self::literal($change[$key]) . '</p></div>';
+                }
+                echo '</div></section>';
+            }
+            echo '<form id="yt-news-refresh-articles" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+            self::hidden(self::REFRESH, $record['id'], $record['revision'], $review['digest']);
+            echo '<p>' . esc_html__('Close the builder first. This saves a new draft revision without changing any saved mailings or sending email.', 'yt-news')
+                . '</p><p><button class="button button-primary" type="submit">' . esc_html__('Apply article changes', 'yt-news')
+                . '</button> <a class="button" href="' . $back . '">' . esc_html__('Cancel', 'yt-news') . '</a></p></form>';
+        }
+        echo '</div>';
+    }
+
     public static function screen(): void
     {
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET' || !class_exists(\WP_HTML_Tag_Processor::class)) {
             NewsletterEditor::deny();
         }
         $record = self::load(self::positive($_GET['preview'] ?? null));
+        self::styles();
+        if (isset($_GET['review_articles'])) { self::articleReview($record); return; }
         $result = self::current($record);
         $p = $record['profile'];
-        self::styles();
         echo '<div class="wrap yt-proof"><p><a href="' . esc_url(NewsletterAdmin::url()) . '">'
             . esc_html__('Back to newsletters', 'yt-news') . '</a></p><h1>'
             . esc_html__('Email preview', 'yt-news') . '</h1>';
@@ -199,12 +276,20 @@ final class NewsletterPreview
         if (($_GET['saved'] ?? null) === (string)$record['revision']) {
             echo '<div class="notice notice-success inline"><p>' . esc_html__('Email settings saved.', 'yt-news') . '</p></div>';
         }
+        if (($_GET['refreshed'] ?? null) === (string)$record['revision']) {
+            echo '<div class="notice notice-success inline"><p>' . esc_html__('Articles updated. Check the new draft preview below.', 'yt-news') . '</p></div>';
+        }
         echo '<p>' . self::literal($record['title']) . ' &middot; '
             . sprintf(esc_html__('Revision %d', 'yt-news'), $record['revision']) . '</p>';
         echo '<div class="yt-paper"><h2 dir="auto">' . self::literal($p['subject']) . '</h2><p>'
             . esc_html__('From', 'yt-news') . ' <strong>' . self::literal($p['sender']) . '</strong> &lt;'
             . self::literal($p['from']) . '&gt; &middot; ' . esc_html__('Reply to', 'yt-news') . ' ' . self::literal($p['reply']) . '</p>';
         self::settings($record);
+        if (NewsletterArticles::hasArticles($record['layout'])) {
+            echo '<p><a class="button" href="' . esc_url(add_query_arg('review_articles', $record['revision'], self::url($record['id'])))
+                . '">' . esc_html__('Refresh articles', 'yt-news') . '</a> '
+                . esc_html__('Review changes before updating this draft.', 'yt-news') . '</p>';
+        }
         echo '</div>';
         DeliverySettings::draftTrial($record['id'], $result['artifact']);
         if ($result['issue'] !== '') {

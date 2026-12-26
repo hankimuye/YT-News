@@ -1,10 +1,10 @@
-# Testing YT Forms RC2 with YT News Alpha 127
+# Testing YT Forms RC2 with YT News Alpha 128
 
-**Status on 26 December 2026** · The owner reached the confirmation result on Alpha 126. The new page designs still need an installed-theme check. The build sends real confirmation emails for eligible form submissions. Campaign sending remains separate.
+**Status on 26 December 2026** · The owner reached the confirmation result on Alpha 126. All five template assignments passed local checks with YOOtheme Pro 5.0.59. A live phone and desktop check remains open. The build sends real confirmation emails for eligible form submissions. Campaign sending remains separate.
 
 ## Design the confirmation result
 
-Follow the [YOOtheme subscription page walkthrough](M05-alpha.127-subscription-pages.md) on a controlled site. Confirm that the five YT News page choices appear alongside the existing template types. Save a custom result, reload it and verify an actual subscription journey on desktop and a phone. Disable it and confirm the built-in page returns. Opening the existing 404 template should still display the ordinary error page.
+Follow the [YOOtheme subscription page walkthrough](M05-alpha.128-subscription-pages.md) on a controlled site. Confirm that the five YT News page choices appear alongside the existing template types. Save a custom result, reload it and verify an actual subscription journey on desktop and a phone. Disable it and confirm the built-in page returns. Opening the existing 404 template should still display the ordinary error page.
 
 ## Guided setup
 
@@ -24,7 +24,7 @@ Only on an installation containing exclusively test data, see [Start with a clea
 
 ## Start with the editor
 
-1. On the isolated HTTPS site, check the backup and keep delivery blocked. Use **Plugins → Add New → Upload Plugin** to replace older versions in place. Check for **YT News 0.1.0-alpha.127**, **YT Forms 1.1.0-rc.2** and **YOOtheme Pro 5.0.59**. Skip any version already installed.
+1. On the isolated HTTPS site, check the backup and keep delivery blocked. Use **Plugins → Add New → Upload Plugin** to replace older versions in place. Check for **YT News 0.1.0-alpha.128**, **YT Forms 1.1.0-rc.2** and **YOOtheme Pro 5.0.59**. Skip any version already installed.
 2. Open **YT News → Mailing lists**. If you still need a test list, enter a name, choose the language, review the organization and notice, then choose **Create list**. For an older list without a notice, use **Add consent notice** (*Toestemmingstekst toevoegen*) and **Save changes**. Verify version 1 and the same list ID after editing. Check the list on a phone. The title and actions should be readable without horizontal scrolling. Check any site setup messages after saving. YT Forms requires a published contact page under **Settings → Contact** and initialized confirmations. Reopen the builder to refresh the choices.
 3. In YOOtheme, open a published staging page without a password. Insert **Newsletter Subscription** via **Elements** or **Forms** (*Formulieren*). Select your test list under **YT News mailing list** (*Mailinglijst van YT News*) and save the page. Wait for **Newsletter form connected.** On an existing RC1 form, select **Choose a mailing list**, select the intended list again and save once. Check the default mappings below.
 
@@ -38,7 +38,7 @@ Only on an installation containing exclusively test data, see [Start with a clea
 
 ## Live signup test
 
-For an already connected standalone form, leave YT Forms RC2 and the existing page in place. Replace YT News with Alpha 127. Installing the plugin sends nothing. Once installed, all connected forms can send confirmations to eligible people who request them.
+For an already connected standalone form, leave YT Forms RC2 and the existing page in place. Replace YT News with Alpha 128. Installing the plugin sends nothing. Once installed, all connected forms can send confirmations to eligible people who request them.
 
 1. Open the published page, enter an address you control, check the newsletter box and choose **Subscribe** once. If an earlier request is still waiting for review, use that same address. A valid unsent request can be used once. Already issued links are not resent automatically.
 2. Check for one confirmation email. The default sender is the site title and the standard WordPress address on the site domain. A configured mailer may enforce its own sender.
@@ -48,6 +48,16 @@ For an already connected standalone form, leave YT Forms RC2 and the existing pa
 If no email arrives, check the status beside the list. **Awaiting confirmation** means the mailer accepted the message. Check the inbox, spam folder and provider log. **Delivery uncertain** means the provider may have accepted it, so avoid repeating the request. **Confirmation failed** means the attempted handoff was refused. A queued request without an attempt can indicate an unavailable delivery route or a site limit. The earlier review action remains available for recovery. Never include a private link or a confirmation code in a test report.
 
 ## Evidence against the approved integration plan
+
+### Alpha 128
+
+The [Alpha 128 run](https://github.com/hankimuye/YT-News/actions/runs/51964169077) passed 35 template editor checks, 412 fresh paired checks, 407 upgrade checks from Alpha 127 and 60 core lifecycle checks on WordPress 7.0, PHP 8.3 and MySQL 8. The public runner used simulated theme services and recorded mail locally. This covered confirmation, replay, withdrawal, thirteen fallback cases and an offline simulation of 1,000 recipients. The runner verified all 146 plugin files. ZIP SHA-256 is `2788d91c01f907f55a0b07de46f0d425b6768f5a640b2b10faa6dfc6230cdc07`.
+
+A separate private WordPress 7.0 installation used PHP 8.4.29, SQLite and YOOtheme Pro 5.0.59 with the same 146 installer files. All seven native theme checks and ten guidance and image checks passed. The native template controller saved and reopened each of the five page types with a picture, a section background and a plain layout. All fifteen signed-out renders retained the sample controls. The picture check enabled both AVIF and WebP. The authenticated preview displayed guidance for an empty, missing, duplicated, hidden or unsupported design and left valid previews clear. Signed-out requests exercised the confirmation, unsubscribe and invalid-link endpoints. Separate JavaScript checks used the actual theme editor components with simulated responses.
+
+An offline Qt WebEngine check used the resulting markup and default theme stylesheet for 90 layout cases at 320, 375, 402, 768 and 1320 CSS pixels. It checked overflow, headings, button and input sizing. The width test blocked network resources and did not verify image downloads or site-specific styles. Actual editing in the site's browser, phone appearance and a real confirmation on this version remain owner checks. No external delivery occurred.
+
+### Alpha 127
 
 The [Alpha 127 run](https://github.com/hankimuye/YT-News/actions/runs/51959937067) passed 35 template editor checks, 402 fresh paired checks, 407 upgrade checks and 60 core lifecycle checks on WordPress 7.0, PHP 8.3 and MySQL 8. It exercised the five page assignments, 13 fallback cases, confirmation and withdrawal, plus a separate 1,000-recipient simulation. All 146 plugin files matched the installer. ZIP SHA-256 is `da72ceafb8423793c30a0800514db8e48c5deebccced62e67e5aff20e212bd5a`.
 

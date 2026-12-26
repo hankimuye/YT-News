@@ -1,4 +1,4 @@
-# YT News alpha.128 and YT Forms 1.1.0-rc.2 on WordPress
+# YT News alpha.129 and YT Forms 1.1.0-rc.2 on WordPress
 
 Use only on a private, disposable runner with no access to live websites or outbound delivery. Use a fresh loopback MySQL 8.0+ or MariaDB 10.11+ database named `yt_news`. Give the test DB user access only to that database. The runner installs isolated single sites using WordPress core directly. The default run also starts a temporary PHP server on a random port on 127.0.0.1 for the editor requests.
 
@@ -12,13 +12,13 @@ export YT_NEWS_WP_SCRATCH=/absolute/scratch
 export YT_NEWS_PHP=/absolute/php
 export YT_NEWS_DB_PORT=3306
 export YT_NEWS_DB_USER=rc_fixture
-python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.128.zip /absolute/YT_Forms_1.1.0-rc.2.zip
-python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.128.zip /absolute/YT_Forms_1.1.0-rc.2.zip /absolute/YT_News_0.1.0-alpha.127.zip
+python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.129.zip /absolute/YT_Forms_1.1.0-rc.2.zip
+python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.129.zip /absolute/YT_Forms_1.1.0-rc.2.zip /absolute/YT_News_0.1.0-alpha.128.zip
 ```
 
 Each run uses a separate random table prefix and private content directory. Discard the whole database service afterwards. The runner deletes its temporary plugin, theme, site and token files in a finally block. Never upload or publish the DB or diagnostics. For isolated debugging only, `RC_PRIVATE_DEBUG=yes` retains private failure output in a random subdirectory of the scratch directory.
 
-The default run uses a dummy theme header and simulated services. For the fresh signed-out subscription journey, a test double also supplies template layouts and rendered placeholders. To exercise an authorized local installation instead, supply `YT_NEWS_THEME` pointing at the extracted 5.0.59 theme directory. The runner copies it into the private directory. Avoid distributing proprietary files. The checks use published layout JSON, a WordPress singular query, internal review and approval functions, a real stored binding, and the anonymous AJAX hook. They do not exercise interactive page building, the login screen, network HTTPS, SMTP or external delivery. The optional upgrade swaps only the News plugin files between bootstraps after seeding the list, notice, suppression and two queued requests while the mail route is unavailable on alpha.127. The synthetic site uses the reserved host `rc1.example.org` to exercise the built-in WordPress sender. HTTP and external delivery are blocked.
+The default run uses a dummy theme header and simulated services. For the fresh signed-out subscription journey, a test double also supplies template layouts and rendered placeholders. To exercise an authorized local installation instead, supply `YT_NEWS_THEME` pointing at the extracted 5.0.59 theme directory. The runner copies it into the private directory. Avoid distributing proprietary files. The checks use published layout JSON, a WordPress singular query, internal review and approval functions, a real stored binding, and the anonymous AJAX hook. They do not exercise interactive page building, the login screen, network HTTPS, SMTP or external delivery. The optional upgrade swaps only the News plugin files between bootstraps after seeding the list, notice, suppression and two queued requests while the mail route is unavailable on alpha.128. The synthetic site uses the reserved host `rc1.example.org` to exercise the built-in WordPress sender. HTTP and external delivery are blocked.
 
 One request waits after acquiring the plugin's own MySQL site lock. Another PHP process must observe that same lock owner on a different SQL connection, attempt the same signup, report it unavailable, and observe no partial rows while the original still holds the lock. Only then can the original proceed. Sequential runs fail this check. Further checks verify a single automatic confirmation for the winning request, the linked admission and dispatch records, replay, suppression, revocation and reactivation. Mail is disabled in PHP, unexpected WordPress mail attempts fail, and the WordPress HTTP API is blocked. Core's install notice is suppressed.
 
@@ -46,9 +46,11 @@ The cleanup phase runs on the same disposable installation. It preserves protect
 
 Run `php tests/editor/subscription-templates.php` to check assignment registration, ordinary 404 preservation, the private editor boundary, the element picker definition and inert previews against test doubles. The fresh WordPress visitor journey selects all five templates and decorates the real confirmation and withdrawal forms. Thirteen unusable layouts check the fallback, including mobile visibility, duplicated elements, conflicting forms and exceptions. The replay and withdrawal assertions examine both the rendered result and the stored events. On the upgrade path the same endpoints use the standalone fallback. Keep the tests separate from the [installed theme walkthrough](../../../docs/M05-alpha.128-subscription-pages.md).
 
+The fresh run also includes ten checks in `subscription-markup.php` for editor guidance, consecutive picture sources, local section images, thumbnail paths and rejection of unsuitable assets. With a private theme directory, `subscription-native.php` adds seven checks for the native page menu, component resolution and signed-out rendering of the five in-memory layouts. It restores the original template collection and user after the checks. The public runner never includes the commercial theme.
+
 ## Confirmation and list withdrawal
 
-The fresh-install run follows an anonymous signup through the automatic confirmation email, explicit recipient decision and list withdrawal. The upgrade run verifies that installing Alpha 128 sends no backlog. A fresh public submission claims just one of the two Alpha 127 requests. The other remains available for the legacy administrator review tests. Both paths verify that signup and opening a link alone leave the reader ineligible. A private mailing checks that explicit confirmation enables the selected list, withdrawal ends eligibility, and missing automatic delivery evidence fails closed.
+The fresh-install run follows an anonymous signup through the automatic confirmation email, explicit recipient decision and list withdrawal. The upgrade run verifies that installing Alpha 129 sends no backlog. A fresh public submission claims just one of the two Alpha 128 requests. The other remains available for the legacy administrator review tests. Both paths verify that signup and opening a link alone leave the reader ineligible. A private mailing checks that explicit confirmation enables the selected list, withdrawal ends eligibility, and missing automatic delivery evidence fails closed.
 
 Native PHP mail stays disabled and the sendmail path stays set to `/bin/false`. A separate check verifies that a `pre_wp_mail` interceptor prevents native confirmation review. In selected processes the disposable must-use plugin defines an inert PHP function in place of the disabled transport. WordPress and PHPMailer build the message. The recorder enforces a single allowed envelope and rejects unexpected addresses, headers, attachments and more than one attempt. The runner parses the actual MIME alternatives, extracts matching links and removes the message. The codes and rendered pages stay inside that directory until the runner removes it.
 
@@ -64,7 +66,7 @@ The fresh install also tests an installation with only the foundation and a list
 
 ## Alpha 122 first newsletter wizard
 
-Each run also creates two isolated installations under separate database prefixes. The first follows the activation redirect, skips and reactivates, resumes through consent and confirmations, then opens a private draft through the local theme route stub. The second checks bulk activation, signup deferral and leaving setup without an editor. The upgrade path checks that skipping setup under Alpha 127 persists through upgrade and reactivation.
+Each run also creates two isolated installations under separate database prefixes. The first follows the activation redirect, skips and reactivates, resumes through consent and confirmations, then opens a private draft through the local theme route stub. The second checks bulk activation, signup deferral and leaving setup without an editor. The upgrade path checks that skipping setup under Alpha 128 persists through upgrade and reactivation.
 
 With `RC_LIST_BROWSER=yes`, the offline browser renders all four steps from the WordPress fixture at 320, 402, 768 and 1200 pixels. It checks keyboard skip with blank required fields and the editable Dutch notice suggestion. The stub only checks handoff parameters. The licensed editor still needs a separate visual check.
 

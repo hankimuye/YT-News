@@ -264,9 +264,10 @@ final class NewsletterGuided
         if ($next && !hash_equals($fields['generation'],$auto['generation'])) { self::stop($changed,$fields,$cursor); }
         if (!$receipt) {
             if (($this->approvals->needsSetup() && !$this->approvals->initialize($id,$selection))
-                || !$this->approvals->approve($id,$selection,$fields['request_id'],$digest,true)
+                || !$this->approvals->approve($id,$selection,$fields['request_id'],$digest,true,$articleIssue)
                 || !is_array($receipt=$this->approvals->history($id)) || $receipt['request_id']!==$fields['request_id']
                 || $receipt['digest']!==$digest || $receipt['subscriber_selection']!==$selection) {
+                if (isset($articleIssue)) { self::stop($articleIssue->get_error_message(),$fields,$cursor); }
                 self::stop(__('The approval could not be saved. Reopen the newsletter and check the selection.','yt-news'),$fields,$cursor);
             }
             $fields['approval']=$receipt['request_id'];

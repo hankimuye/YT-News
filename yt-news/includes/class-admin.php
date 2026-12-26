@@ -85,7 +85,7 @@ final class Admin
         ];
         $fallback = ['en'=>'this newsletter','nl'=>'deze nieuwsbrief'];
         $draft = sprintf($patterns[$locale], $title !== '' ? $title : $fallback[$locale]);
-        wp_enqueue_script('yt-news-list-notice', plugins_url('assets/list-notice.js', dirname(__DIR__) . '/yt-news.php'), [], '0.1.0-alpha.128', true);
+        wp_enqueue_script('yt-news-list-notice', plugins_url('assets/list-notice.js', dirname(__DIR__) . '/yt-news.php'), [], '0.1.0-alpha.129', true);
         echo '<h3>' . esc_html__('Consent notice', 'yt-news') . '</h3>';
         echo '<p>' . esc_html__('Readers see this wording when they sign up. Check who sends the newsletter, what readers will receive and how often.', 'yt-news') . '</p>';
         echo '<table class="form-table"><tr><th scope="row"><label for="yt-controller">' . esc_html__('Controller name','yt-news') . '</label></th><td>';

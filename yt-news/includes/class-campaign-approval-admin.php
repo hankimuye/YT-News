@@ -68,7 +68,8 @@ final class CampaignApprovalAdmin
         $cursor=self::authorize(self::APPROVE,$fields);
         $ack=self::post('ack')==='yes';
         if(!$ack){self::fail(__('Confirm the rehearsal before approving it.','yt-news'),422);}
-        if(!$this->approvals->approve($fields,$ack)){
+        if(!$this->approvals->approve($fields,$ack,$articleIssue)){
+            if ($articleIssue) { self::fail($articleIssue->get_error_message(),409); }
             self::fail(__('Approval could not be confirmed. Reopen the mailing to check its status, recipients, images and time before trying again.','yt-news'),409);
         }
         self::redirect($fields,$cursor);
@@ -142,7 +143,9 @@ final class CampaignApprovalAdmin
             . '<h2 id="yt-news-rehearse-heading">' . esc_html__('Rehearse', 'yt-news') . '</h2><p>'
             . esc_html__('This is a simulation. No one will receive an email.', 'yt-news') . '</p>';
         $base = ['campaign'=>$campaign['id'], 'snapshot'=>$selection['id']];
-        if (!$this->approvals->ready()) {
+        if (($check = Campaigns::checkArticles($campaign)) !== true) {
+            echo '<p role="alert">'.esc_html($check->get_error_message()).'</p>';
+        } elseif (!$this->approvals->ready()) {
             if (Access::can(Access::SETUP) && get_option(CampaignApprovalStorage::STATE, false) === false) {
                 echo '<p>' . esc_html__('Set up rehearsals once for this site. You can check the details and choose a time before approving.', 'yt-news') . '</p>'
                     . '<form id="yt-news-init-approval" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';

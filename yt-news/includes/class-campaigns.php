@@ -133,6 +133,26 @@ final class Campaigns
 
     private function allowed(): bool {return self::canPrepare()&&$this->readiness();}
 
+    public static function articleError(): \WP_Error
+    {
+        return new \WP_Error('article_unavailable', __('An article could not be verified. Check its visibility and link in the draft, then save a new mailing.', 'yt-news'));
+    }
+
+    /** Check only the references frozen with this mailing. Never inspect a newer draft or rerun a selection. */
+    public static function checkArticles(array $campaign): true|\WP_Error
+    {
+        if (empty($campaign['articles'])) { return true; }
+        try { return NewsletterArticles::checkReferences($campaign['articles']); }
+        catch (\Throwable) { return self::articleError(); }
+    }
+
+    public static function checkDraftArticles(object $layout, ?array &$articles = null): true|\WP_Error
+    {
+        try { $articles = NewsletterArticles::references($layout); }
+        catch (\Throwable) { return self::articleError(); }
+        return self::checkArticles(['articles'=>$articles]);
+    }
+
     /** Render a current review from a protected source; nothing is persisted. */
     public function review(int $draft): array|\WP_Error
     {
@@ -141,6 +161,8 @@ final class Campaigns
         if(!$source){return $this->error('campaign_invalid');}
         $result=NewsletterPreview::current($source['record']);
         if($result['issue']!==''||!($result['artifact'] instanceof EmailArtifact)){return $this->error('campaign_review');}
+        $check = self::checkDraftArticles($source['record']['layout']);
+        if ($check !== true) { return $check; }
         return ['title'=>$source['record']['title'],'artifact'=>$result['artifact']];
     }
 
@@ -154,10 +176,11 @@ final class Campaigns
         if($this->db->last_error!==''||!is_array($row)||$row['id']!==$id||$row['state']!=='draft'
             ||!in_array($row['route_intent'],self::ROUTES,true)||!is_string($row['artifact'])
             ||!is_string($row['artifact_hash'])||!hash_equals($row['artifact_hash'],hash('sha256',$row['artifact']))){return null;}
-        $a=CampaignArtifact::open($row['artifact'],$row['artifact_digest']);
+        $a=CampaignArtifact::open($row['artifact'],$row['artifact_digest'],$articles);
         if(!$a||$a->draft!==(int)$row['draft_id']||$a->revision!==(int)$row['draft_revision']
             ||$a->profile['subject']!==$row['subject']||(int)$row['created_by']<1){return null;}
         $row['artifact']=$a;
+        if ($articles) { $row['articles']=$articles; }
         return $row;
     }
 
@@ -198,7 +221,9 @@ final class Campaigns
             $result=NewsletterPreview::current($source['record']);
             $a=$result['artifact'];
             if(!$a instanceof EmailArtifact||!hash_equals($digest,$a->digest)){return $this->error('campaign_stale');}
-            $payload=CampaignArtifact::pack($a);
+            $check = self::checkDraftArticles($source['record']['layout'], $articles);
+            if ($check !== true) { return $check; }
+            $payload=CampaignArtifact::pack($a,$articles);
             if($payload===null||!$this->allowed()){return $this->error('campaign_storage');}
             // A single atomic insert selects only the exact current protected post and history.
             // There is no separate mutable snapshot or recipient row, and no transaction crosses network calls.

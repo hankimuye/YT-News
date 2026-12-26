@@ -22,7 +22,7 @@ def need(value, msg):
         raise SystemExit(msg)
 
 need(env.get('YT_NEWS_DISPOSABLE') == 'yes', 'Disposable run only')
-need(len(sys.argv) in (3, 4), 'Usage: run.py news128.zip forms-rc2.zip [news127.zip]')
+need(len(sys.argv) in (3, 4), 'Usage: run.py news129.zip forms-rc2.zip [news128.zip]')
 core = Path(env['YT_NEWS_WP_CORE']).resolve(strict=True)
 scratch = Path(env['YT_NEWS_WP_SCRATCH']).resolve(strict=True)
 runtime = Path(env['YT_NEWS_TEST_RUNTIME']).resolve(strict=True)
@@ -143,7 +143,7 @@ try:
     install(forms, 'yt-forms')
     total = sum(run(p) for p in ['install','activate','setup','bind','render'])
     if prior:
-        # Seed both through the real Alpha 127 public endpoint before swapping files.
+        # Seed both through the real Alpha 128 public endpoint before swapping files.
         total += sum(run(p) for p in ['prior_reader','prior_recovery'])
         (plugins/'yt-news').rename(work/'previous-news')
         install(news, 'yt-news')
@@ -210,8 +210,8 @@ try:
     # Alter only the disposable copy after the original package tests.
     header=plugins/'yt-news/yt-news.php'
     source=header.read_text()
-    need('Version: 0.1.0-alpha.128' in source,'Missing alpha build header')
-    header.write_text(source.replace('Version: 0.1.0-alpha.128','Version: 1.0.0-rc.1'))
+    need('Version: 0.1.0-alpha.129' in source,'Missing alpha build header')
+    header.write_text(source.replace('Version: 0.1.0-alpha.129','Version: 1.0.0-rc.1'))
     total += run('reset_release')
     print(f'PAIRED: {total} checks passed, 0 failed. Theme={env["RC_THEME_MODE"]}. Upgrade={env["RC_UPGRADE"]}.')
 finally:

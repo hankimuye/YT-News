@@ -1,7 +1,7 @@
 <?php
 /** Signed editor AJAX contracts on the disposable wizard site, without the theme's JavaScript. */
 declare(strict_types=1);
-use YTNews\{Foundation,NewsletterDrafts,NewsletterEditor,NewsletterEditorLibrary,NewsletterLayout,
+use YTNews\{Foundation,NewsletterArticles,NewsletterDrafts,NewsletterEditor,NewsletterEditorLibrary,NewsletterLayout,
     NewsletterMedia,NewsletterRenderer,NewsletterTemplates};
 if (!defined('RC_ISOLATED') || !RC_ISOLATED || PHP_SAPI!=='cli' || function_exists('mail')
     || getenv('YT_NEWS_DISPOSABLE')!=='yes' || getenv('RC_WIZARD')!=='yes'
@@ -207,6 +207,9 @@ rc_check('The selected template and extra article validate together before a dra
 $saved=NewsletterDrafts::save($sourceId,$source['revision'],$layout,$theme,hash('sha256',$ticket));
 rc_check('Save appends one private draft revision',is_array($saved) && $saved['revision']===$source['revision']+1
     && $saved==NewsletterDrafts::find($sourceId) && get_post_status($sourceId)==='private');
+$refs=NewsletterArticles::references($saved['layout']);
+rc_check('Library and picker both retain article references on save',
+    array_column($refs,'id')===[$old,$archive] && NewsletterArticles::checkReferences($refs)===true);
 $before=NewsletterRenderer::render($saved,$media['images'])['artifact'];
 rc_check('HTML and plain text contain both articles, excerpts, alt text and original links',
     $before instanceof YTNews\EmailArtifact
@@ -221,6 +224,9 @@ rc_check('The same editor sees fresh availability but an existing issue stays un
     array_keys((array)rc_library_get($library))===[$baseKey]
     && str_contains(wp_json_encode(rc_library_get($pick)->section),'A different day')
     && $after && $after->digest===$before->digest);
+rc_check('Removing an article from publication blocks approval and refresh without altering the saved email',
+    is_wp_error(NewsletterArticles::checkReferences($refs)) && is_wp_error(NewsletterArticles::refresh($saved['layout']))
+    && NewsletterDrafts::find($sourceId)==$saved);
 $stale=$sourceId.'.'.$source['revision'].'.'.bin2hex(random_bytes(16));
 $other=['yt_news_editor'=>$stale,'yt_news_guard'=>wp_create_nonce('yt_news_draft_'.$stale.'_save')];
 rc_check('A different editor with a stale signed revision must reopen the draft',

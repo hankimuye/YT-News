@@ -12,7 +12,7 @@ echo "PHP ",PHP_VERSION," 64-bit, ",OPENSSL_VERSION_TEXT,", Sodium ",SODIUM_LIBR
 find yt-news "$forms/yt-forms" -name '*.php' -print0 | xargs -0 -n1 php -l > "$temp/syntax"
 test "$(grep -c 'No syntax errors' "$temp/syntax")" = 161
 echo "PASS 161 PHP files parsed"
-for t in subscription-templates forms-signup forms-confirmation newsletter-token paired-tokens group-messages dispatch-services group-history; do
+for t in campaign-articles subscription-templates forms-signup forms-confirmation newsletter-token paired-tokens group-messages dispatch-services group-history; do
     run_php "tests/editor/$t.php" > "$temp/$t"
     if [[ $t == forms-confirmation || $t == group-messages ]]; then
         grep -qx 'Using the plugin token implementation' "$temp/$t"

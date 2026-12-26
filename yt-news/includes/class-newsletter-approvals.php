@@ -330,8 +330,10 @@ final class NewsletterApprovals
         return $post===$contact && $db->last_error==='';
     }
 
-    public function approve(string $campaign,string $selection,string $request,string $digest,bool $ack): bool
+    public function approve(string $campaign,string $selection,string $request,string $digest,bool $ack,
+        ?\WP_Error &$articleIssue = null): bool
     {
+        $articleIssue = null;
         if (!$ack || !self::allowed() || !$this->ready() || !Campaigns::validId($campaign)
             || !Campaigns::validId($selection) || !Campaigns::validId($request)
             || !CampaignAudiencePlan::hex($digest)) { return false; }
@@ -345,6 +347,8 @@ final class NewsletterApprovals
         $view=$this->review($campaign,$selection);
         if (!is_array($view) || !hash_equals($digest,$view['digest'])) { return false; }
         $db=$this->db;
+        $articles = CampaignApprovalLocks::reviewArticles($db, $view['parent'], $articleIssue);
+        if ($articles === null) { return false; }
         $keys=new SuppressionKeys($db);
         $started=false;
         $old=$db->suppress_errors(true);
@@ -354,7 +358,9 @@ final class NewsletterApprovals
                 || $db->query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ')===false
                 || $db->query('START TRANSACTION')===false) { return false; }
             $started=true;
-            if (!$this->lockInputs($view) || $session!==(string)$db->get_var('SELECT CONNECTION_ID()')) { return false; }
+            if (!$this->lockInputs($view)
+                || ($articles && CampaignApprovalLocks::articleState($db, $view['parent'], true) !== $articles)
+                || $session!==(string)$db->get_var('SELECT CONNECTION_ID()')) { return false; }
             $parent=$this->campaigns->find($campaign);
             $saved=$view['saved'];
             $rehearsal=new CampaignApprovalStorage($db);

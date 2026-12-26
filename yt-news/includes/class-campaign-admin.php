@@ -227,6 +227,8 @@ final class CampaignAdmin
                 wp_die(esc_html__('The newsletter or its images changed. Review the current revision again.', 'yt-news'),
                     '', ['response'=>409,'back_link'=>true]);
             }
+            $check = Campaigns::checkDraftArticles($source['record']['layout']);
+            if ($check !== true) { self::fail($check); }
             if (get_option(Campaigns::STATE, false) === false) {
                 $result = $this->campaigns->initialize();
                 if (is_wp_error($result)) { self::fail($result); }
