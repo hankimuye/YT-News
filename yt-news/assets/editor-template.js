@@ -51,12 +51,39 @@
         return Boolean(entries[key]);
     }
 
+    // The native page saver leaves edits in place after an error but can hide the reason.
+    // Match this draft's exact POST route only. Preserve the theme's rejected promise.
+    function saveFeedback(url, labels) {
+        const ui = window.yootheme;
+        if (!Array.isArray(ui?.http?.addons) || !ui.config?.route || !url) return;
+        const signed = new URL(url, location.href);
+        signed.searchParams.set('yootheme', 'page');
+        if (signed.origin !== location.origin || signed.searchParams.get('action') !== 'yt_news_builder'
+            || !signed.searchParams.get('yt_news_editor') || !signed.searchParams.get('yt_news_guard')) return;
+        ui.http.addons.push({
+            beforeRequest(request, options) {
+                if (options.method !== 'POST' || typeof request.catcher !== 'function'
+                    || (request._url !== 'page' && request._url !== signed.href)) return request;
+                if (request._url === 'page') {
+                    const target = new URL(ui.config.route, location.href);
+                    target.searchParams.set('yootheme', 'page');
+                    if (target.href !== signed.href) return request;
+                }
+                return request.catcher([409, 422], error => {
+                    ui.uikit?.notify?.(error.status === 409 ? labels.conflict : labels.invalid, 'danger');
+                    throw error;
+                });
+            },
+        });
+    }
+
     function install() {
         const config = document.getElementById('yt-news-articles-config');
         const Vue = window.Vue;
         if (!config || !Vue?.events?.on) return;
         const {templateUrl, nonce, template: labels} = JSON.parse(config.textContent);
         syncDraft(Vue.events);
+        saveFeedback(templateUrl, labels);
         let open = false;
         let pending = false;
 

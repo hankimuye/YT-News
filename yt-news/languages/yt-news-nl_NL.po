@@ -5654,65 +5654,73 @@ msgstr "Sjabloon opgeslagen. Open de editor opnieuw om het onder Mijn lay-outs t
 msgid "Could not confirm the save. Check My templates in YT News before trying again."
 msgstr "Het opslaan kon niet worden bevestigd. Controleer Mijn sjablonen in YT News voordat je het opnieuw probeert."
 
-#: includes/class-newsletter-editor-library.php:29
+#: includes/class-newsletter-editor-library.php:27
+msgid "Draft not saved. Copy your edits before reopening the latest revision from YT News."
+msgstr "Concept niet opgeslagen. Kopieer je wijzigingen voordat je de nieuwste versie vanuit YT News opent."
+
+#: includes/class-newsletter-editor-library.php:28
+msgid "Draft not saved. Check the layout and images in the preview, then save again."
+msgstr "Concept niet opgeslagen. Controleer de lay-out en de afbeeldingen in het voorbeeld en sla het concept opnieuw op."
+
+#: includes/class-newsletter-editor-library.php:31
 msgid "Search"
 msgstr "Zoeken"
 
-#: includes/class-newsletter-editor-library.php:30
+#: includes/class-newsletter-editor-library.php:32
 msgid "Article title"
 msgstr "Artikeltitel"
 
-#: includes/class-newsletter-editor-library.php:31
+#: includes/class-newsletter-editor-library.php:33
 msgid "Matching articles"
 msgstr "Gevonden artikelen"
 
-#: includes/class-newsletter-editor-library.php:32
+#: includes/class-newsletter-editor-library.php:34
 msgid "Choose an article"
 msgstr "Kies een artikel"
 
-#: includes/class-newsletter-editor-library.php:33
+#: includes/class-newsletter-editor-library.php:35
 msgid "Insert below this section"
 msgstr "Onder deze sectie invoegen"
 
-#: includes/class-newsletter-editor-library.php:34
+#: includes/class-newsletter-editor-library.php:36
 msgid "Search published posts by title, or leave the search blank for recent articles."
 msgstr "Zoek gepubliceerde berichten op titel of laat het zoekveld leeg voor recente artikelen."
 
-#: includes/class-newsletter-editor-library.php:35
+#: includes/class-newsletter-editor-library.php:37
 #: includes/class-template-view.php:219
 msgid "Featured image"
 msgstr "Uitgelichte afbeelding"
 
-#: includes/class-newsletter-editor-library.php:36
+#: includes/class-newsletter-editor-library.php:38
 msgid "Publication date"
 msgstr "Publicatiedatum"
 
-#: includes/class-newsletter-editor-library.php:37
+#: includes/class-newsletter-editor-library.php:39
 #: includes/class-template-view.php:220
 msgid "Excerpt"
 msgstr "Samenvatting"
 
-#: includes/class-newsletter-editor-library.php:38
+#: includes/class-newsletter-editor-library.php:40
 msgid "Read more button"
 msgstr "Knop ‘Lees meer’"
 
-#: includes/class-newsletter-editor-library.php:39
+#: includes/class-newsletter-editor-library.php:41
 msgid "Loading articles…"
 msgstr "Artikelen laden…"
 
-#: includes/class-newsletter-editor-library.php:40
+#: includes/class-newsletter-editor-library.php:42
 msgid "No public articles found. Try a different title."
 msgstr "Geen openbare artikelen gevonden. Probeer een andere titel."
 
-#: includes/class-newsletter-editor-library.php:41
+#: includes/class-newsletter-editor-library.php:43
 msgid "Could not load the article. Search again or reopen the draft."
 msgstr "Kan het artikel niet laden. Zoek opnieuw of open het concept opnieuw."
 
-#: includes/class-newsletter-editor-library.php:42
+#: includes/class-newsletter-editor-library.php:44
 msgid "Article inserted. Review it and save the draft."
 msgstr "Artikel ingevoegd. Controleer het en sla het concept op."
 
-#: includes/class-newsletter-editor-library.php:43
+#: includes/class-newsletter-editor-library.php:45
 msgid "No suitable featured image was available."
 msgstr "Er was geen geschikte uitgelichte afbeelding beschikbaar."
 

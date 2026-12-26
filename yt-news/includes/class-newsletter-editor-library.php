@@ -24,6 +24,8 @@ final class NewsletterEditorLibrary
                 'saved'=>__('Template saved in My Layouts. Save the draft separately to keep your edits in this issue.', 'yt-news'),
                 'reload'=>__('Template saved. Reopen the editor to see it in My Layouts.', 'yt-news'),
                 'failed'=>__('Could not confirm the save. Check My templates in YT News before trying again.', 'yt-news'),
+                'conflict'=>__('Draft not saved. Copy your edits before reopening the latest revision from YT News.', 'yt-news'),
+                'invalid'=>__('Draft not saved. Check the layout and images in the preview, then save again.', 'yt-news'),
             ],
             'labels'=>[
                 'search'=>__('Search', 'yt-news'),

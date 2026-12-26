@@ -187,6 +187,8 @@ try:
     if not theme:
         total += editor_roundtrip(php, work, env, run)
     if env.get('RC_LIST_BROWSER')=='yes':
+        subprocess.run(['node',str(HERE/'editor-state.cjs'),str(plugins/'yt-news/assets/editor-template.js')],
+                       cwd=work,env=env,check=True,timeout=10)
         subprocess.run(['node',str(HERE/'wizard.cjs')],cwd=work,env=env,check=True,timeout=45)
         subprocess.run(['node',str(HERE/'templates.cjs')],cwd=work,env=env,check=True,timeout=45)
     env['RC_WIZARD']='later'
