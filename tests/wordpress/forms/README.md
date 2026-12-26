@@ -1,4 +1,4 @@
-# YT News alpha.119 and YT Forms 1.1.0-rc.1 on WordPress
+# YT News alpha.120 and YT Forms 1.1.0-rc.1 on WordPress
 
 Use only on a private, disposable runner with no access to live websites or outbound delivery. Use a fresh loopback MySQL 8.0+ or MariaDB 10.11+ database named `yt_news`. Give the test DB user access only to that database. The runner installs an isolated single site using WordPress core directly, without a web server or WP-CLI.
 
@@ -12,13 +12,13 @@ export YT_NEWS_WP_SCRATCH=/absolute/scratch
 export YT_NEWS_PHP=/absolute/php
 export YT_NEWS_DB_PORT=3306
 export YT_NEWS_DB_USER=rc_fixture
-python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.119.zip /absolute/YT_Forms_1.1.0-rc.1.zip
-python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.119.zip /absolute/YT_Forms_1.1.0-rc.1.zip /absolute/YT_News_0.1.0-alpha.118.zip
+python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.120.zip /absolute/YT_Forms_1.1.0-rc.1.zip
+python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.120.zip /absolute/YT_Forms_1.1.0-rc.1.zip /absolute/YT_News_0.1.0-alpha.119.zip
 ```
 
 Each run uses a separate random table prefix and private content directory. Discard the whole database service afterwards. The runner deletes its temporary plugin, theme, site and token files in a finally block. Never upload or publish the DB or diagnostics. For isolated debugging only, `RC_PRIVATE_DEBUG=yes` retains private failure output in a random subdirectory of the scratch directory.
 
-The default run uses a dummy theme header and version-service names solely to satisfy the two compatibility checks. To exercise an authorized local installation instead, supply `YT_NEWS_THEME` pointing at the extracted 5.0.59 theme directory. The runner copies it into the private directory. Avoid distributing proprietary files. The checks use published layout JSON, a WordPress singular query, internal review and approval functions, a real stored binding, and the anonymous AJAX hook. They do not exercise interactive page building, login, network HTTPS, SMTP or dispatch. The optional upgrade swaps only the News plugin files between bootstraps after seeding the list, notice and suppression on alpha.118.
+The default run uses a dummy theme header and version-service names solely to satisfy the two compatibility checks. To exercise an authorized local installation instead, supply `YT_NEWS_THEME` pointing at the extracted 5.0.59 theme directory. The runner copies it into the private directory. Avoid distributing proprietary files. The checks use published layout JSON, a WordPress singular query, internal review and approval functions, a real stored binding, and the anonymous AJAX hook. They do not exercise interactive page building, login, network HTTPS, SMTP or dispatch. The optional upgrade swaps only the News plugin files between bootstraps after seeding the list, notice and suppression on alpha.119.
 
 One request waits after acquiring the plugin's own MySQL site lock. Another PHP process must observe that same lock owner on a different SQL connection, attempt the same signup, report it unavailable, and observe no partial rows while the original still holds the lock. Only then can the original proceed. Sequential runs fail this check. Further checks verify the one pending membership and linked queued records, replay, suppression, revocation and reactivation. Mail is disabled in PHP, unexpected WordPress mail attempts fail, and the WordPress HTTP API is blocked. Core's install notice is suppressed.
 
@@ -31,3 +31,7 @@ For optional offline browser coverage set `RC_LIST_BROWSER=yes`, point `CHROMIUM
 ## Optional combined form and rollback checks
 
 Set `YT_FORMS_100_ZIP` to the absolute path of the original `downloads/YT_Forms_1.0.0.zip` from the Forms4YT repository. The fixture verifies its digest before swapping a private copy of the plugin. The extended run exercises both plugin load orders, unchecked consent, notification failure with an independent pending subscription, disabling each plugin, a cached request with News disabled, temporary replacement by 1.0.0 and the return to RC1. The only allowed contact notifications are intercepted by the must-use plugin before transport. The three combined submissions expect one attempt each to the reserved example address. Any other mail attempt fails the test.
+
+## Alpha cleanup checks
+
+The cleanup phase runs last, on the same disposable installation. It preserves protected data for comparison, seeds synthetic records, renders the administrator controls and submits a reviewed selection to the WordPress action. It checks access, nonces, stale submissions, dependencies, holds and rollback. A final bootstrap defines `YT_NEWS_ALPHA_CLEANUP` as false and checks that no panel or write action remains. Keep the synthetic seeding and controlled database faults inside the disposable runner.

@@ -85,7 +85,7 @@ final class Admin
         ];
         $fallback = ['en'=>'this newsletter','nl'=>'deze nieuwsbrief'];
         $draft = sprintf($patterns[$locale], $title !== '' ? $title : $fallback[$locale]);
-        wp_enqueue_script('yt-news-list-notice', plugins_url('assets/list-notice.js', dirname(__DIR__) . '/yt-news.php'), [], '0.1.0-alpha.119', true);
+        wp_enqueue_script('yt-news-list-notice', plugins_url('assets/list-notice.js', dirname(__DIR__) . '/yt-news.php'), [], '0.1.0-alpha.120', true);
         echo '<h3>' . esc_html__('Consent notice', 'yt-news') . '</h3>';
         echo '<p>' . esc_html__('Readers see this wording when they sign up. Check who sends the newsletter, what readers will receive and how often.', 'yt-news') . '</p>';
         echo '<table class="form-table"><tr><th scope="row"><label for="yt-controller">' . esc_html__('Controller name','yt-news') . '</label></th><td>';
@@ -295,7 +295,10 @@ final class Admin
         $readiness = $this->foundation->readiness();
         echo '<div class="wrap ytn-maintenance"><h1>' . esc_html__('Maintenance', 'yt-news') . '</h1>';
         $this->notice();
-        if ($readiness['ready']) { RestoreAdmin::panel(); }
+        if ($readiness['ready']) {
+            RestoreAdmin::panel();
+            if (class_exists(AlphaCleanupAdmin::class, false)) { AlphaCleanupAdmin::panel(); }
+        }
         $checks=$this->foundation->platform();
         $theme=wp_get_theme();if($theme->parent()){$theme=$theme->parent();}
         echo '<details id="yt-news-installation"'.(!$readiness['ready']?' open':'').'><summary>'.esc_html__('Installation details','yt-news').'</summary>';
