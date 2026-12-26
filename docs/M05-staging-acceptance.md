@@ -1,6 +1,10 @@
-# Testing YT Forms RC2 with YT News Alpha 126
+# Testing YT Forms RC2 with YT News Alpha 127
 
-**Status on 26 December 2026** · The owner will install the candidate and test a live signup. The build sends real confirmation emails for eligible form submissions. Campaign sending remains separate.
+**Status on 26 December 2026** · The owner reached the confirmation result on Alpha 126. The new page designs still need an installed-theme check. The build sends real confirmation emails for eligible form submissions. Campaign sending remains separate.
+
+## Design the confirmation result
+
+Follow the [YOOtheme subscription page walkthrough](M05-alpha.127-subscription-pages.md) on a controlled site. Confirm that the five YT News page choices appear alongside the existing template types. Save a custom result, reload it and verify an actual subscription journey on desktop and a phone. Disable it and confirm the built-in page returns. Opening the existing 404 template should still display the ordinary error page.
 
 ## Guided setup
 
@@ -20,7 +24,7 @@ Only on an installation containing exclusively test data, see [Start with a clea
 
 ## Start with the editor
 
-1. On the isolated HTTPS site, check the backup and keep delivery blocked. Use **Plugins → Add New → Upload Plugin** to replace older versions in place. Check for **YT News 0.1.0-alpha.126**, **YT Forms 1.1.0-rc.2** and **YOOtheme Pro 5.0.59**. Skip any version already installed.
+1. On the isolated HTTPS site, check the backup and keep delivery blocked. Use **Plugins → Add New → Upload Plugin** to replace older versions in place. Check for **YT News 0.1.0-alpha.127**, **YT Forms 1.1.0-rc.2** and **YOOtheme Pro 5.0.59**. Skip any version already installed.
 2. Open **YT News → Mailing lists**. If you still need a test list, enter a name, choose the language, review the organization and notice, then choose **Create list**. For an older list without a notice, use **Add consent notice** (*Toestemmingstekst toevoegen*) and **Save changes**. Verify version 1 and the same list ID after editing. Check the list on a phone. The title and actions should be readable without horizontal scrolling. Check any site setup messages after saving. YT Forms requires a published contact page under **Settings → Contact** and initialized confirmations. Reopen the builder to refresh the choices.
 3. In YOOtheme, open a published staging page without a password. Insert **Newsletter Subscription** via **Elements** or **Forms** (*Formulieren*). Select your test list under **YT News mailing list** (*Mailinglijst van YT News*) and save the page. Wait for **Newsletter form connected.** On an existing RC1 form, select **Choose a mailing list**, select the intended list again and save once. Check the default mappings below.
 
@@ -34,7 +38,7 @@ Only on an installation containing exclusively test data, see [Start with a clea
 
 ## Live signup test
 
-For an already connected standalone form, leave YT Forms RC2 and the existing page in place. Replace YT News with Alpha 126. Installing the plugin sends nothing. Once installed, all connected forms can send confirmations to eligible people who request them.
+For an already connected standalone form, leave YT Forms RC2 and the existing page in place. Replace YT News with Alpha 127. Installing the plugin sends nothing. Once installed, all connected forms can send confirmations to eligible people who request them.
 
 1. Open the published page, enter an address you control, check the newsletter box and choose **Subscribe** once. If an earlier request is still waiting for review, use that same address. A valid unsent request can be used once. Already issued links are not resent automatically.
 2. Check for one confirmation email. The default sender is the site title and the standard WordPress address on the site domain. A configured mailer may enforce its own sender.
@@ -44,6 +48,12 @@ For an already connected standalone form, leave YT Forms RC2 and the existing pa
 If no email arrives, check the status beside the list. **Awaiting confirmation** means the mailer accepted the message. Check the inbox, spam folder and provider log. **Delivery uncertain** means the provider may have accepted it, so avoid repeating the request. **Confirmation failed** means the attempted handoff was refused. A queued request without an attempt can indicate an unavailable delivery route or a site limit. The earlier review action remains available for recovery. Never include a private link or a confirmation code in a test report.
 
 ## Evidence against the approved integration plan
+
+The [Alpha 127 run](https://github.com/hankimuye/YT-News/actions/runs/51959937067) passed 35 template editor checks, 402 fresh paired checks, 407 upgrade checks and 60 core lifecycle checks on WordPress 7.0, PHP 8.3 and MySQL 8. It exercised the five page assignments, 13 fallback cases, confirmation and withdrawal, plus a separate 1,000-recipient simulation. All 146 plugin files matched the installer. ZIP SHA-256 is `da72ceafb8423793c30a0800514db8e48c5deebccced62e67e5aff20e212bd5a`.
+
+The runner used simulated theme services and an offline mail recorder. Local checks used the installed 5.0.59 source for the extension points and its default stylesheet for 100 sample mobile and desktop cases. Interactive editing with the full theme and real delivery on this candidate remain unverified.
+
+### Earlier automatic signup test
 
 The [Alpha 126 run](https://github.com/hankimuye/YT-News/actions/runs/51956704385) used WordPress 7.0, PHP 8.3, MySQL 8 and YT Forms RC2. The paired plugins passed 388 checks on a fresh install and 396 on upgrade from Alpha 125. All 60 WordPress lifecycle checks passed. The runner verified all 139 installer files. The ZIP has SHA-256 `10175b682123585dd1751cf8a320b5f770f968396c79f280eb6ecf922f32b071`.
 

@@ -75,6 +75,33 @@ final class WithdrawalPage
             $method === 'GET' || is_array($result) => __('Unsubscribe', 'yt-news'),
             default => __('Unable to unsubscribe', 'yt-news'),
         };
+        ob_start();
+        echo '<h1>' . esc_html($heading) . '</h1>';
+        if ($method === 'GET') {
+            self::entry($action, $nonce);
+        } elseif ($result === true) {
+            echo '<p role="status">' . esc_html($scope === 'all'
+                ? __('You have unsubscribed from all newsletters on this website.', 'yt-news')
+                : ($listCount>1
+                    ? __('You have unsubscribed from the selected lists. Your other subscriptions are unchanged.', 'yt-news')
+                    : __('You have unsubscribed from this list. Your other subscriptions are unchanged.', 'yt-news'))) . '</p>';
+        } elseif (is_array($result)) {
+            if ($adminToken !== null) {
+                echo '<p>' . esc_html__('You are acting for the subscriber. Choose only the option they requested.', 'yt-news') . '</p>';
+            }
+            self::choices($action, $token, $result);
+        } else {
+            echo '<p role="alert">' . esc_html__('Open the original unsubscribe link and try again. If it no longer works, contact the website owner.', 'yt-news') . '</p>';
+        }
+        echo '<footer>' . VisitorContact::footer() . '</footer>';
+        $controls = ob_get_clean();
+        $type = match (true) {
+            $result === true => 'yt-news-unsubscribed',
+            $method === 'GET' || is_array($result) => 'yt-news-unsubscribe',
+            default => 'yt-news-invalid',
+        };
+        if ($adminToken === null && SubscriptionLayout::show($type, $heading, $controls, $nonce)) { exit; }
+
         echo '<!doctype html><html lang="' . esc_attr(get_bloginfo('language')) . '" dir="' . (is_rtl() ? 'rtl' : 'ltr') . '">'
             . '<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             . '<title>' . esc_html($heading) . '</title><style nonce="' . esc_attr($nonce) . '">';
@@ -103,24 +130,7 @@ footer p:last-child{margin-bottom:0}
 a{color:#135e96;text-underline-offset:.18em}
 :focus-visible{outline:3px solid #135e96;outline-offset:3px}
 CSS;
-        echo '</style></head><body><main><h1>' . esc_html($heading) . '</h1>';
-        if ($method === 'GET') {
-            self::entry($action, $nonce);
-        } elseif ($result === true) {
-            echo '<p role="status">' . esc_html($scope === 'all'
-                ? __('You have unsubscribed from all newsletters on this website.', 'yt-news')
-                : ($listCount>1
-                    ? __('You have unsubscribed from the selected lists. Your other subscriptions are unchanged.', 'yt-news')
-                    : __('You have unsubscribed from this list. Your other subscriptions are unchanged.', 'yt-news'))) . '</p>';
-        } elseif (is_array($result)) {
-            if ($adminToken !== null) {
-                echo '<p>' . esc_html__('You are acting for the subscriber. Choose only the option they requested.', 'yt-news') . '</p>';
-            }
-            self::choices($action, $token, $result);
-        } else {
-            echo '<p role="alert">' . esc_html__('Open the original unsubscribe link and try again. If it no longer works, contact the website owner.', 'yt-news') . '</p>';
-        }
-        echo '<footer>' . VisitorContact::footer() . '</footer></main></body></html>';
+        echo '</style></head><body><main>' . $controls . '</main></body></html>';
         exit;
     }
 

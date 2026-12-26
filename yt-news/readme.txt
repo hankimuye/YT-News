@@ -1,13 +1,29 @@
 === YT News ===
-Version: 0.1.0-alpha.126
+Version: 0.1.0-alpha.127
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
 M05 · Optional YT Forms subscription requests
 For controlled testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
-Install over Alpha 125. Previous delivery records and completed checks
+Install over Alpha 126. Previous delivery records and completed checks
 carry over. Reopen any confirmation page left open during the upgrade.
+
+== Design subscription pages with YOOtheme in Alpha 127 ==
+Open YOOtheme > Templates > New Template. Under Page, choose YT News
+and the state you want to design. Start with Subscription confirmed.
+Save, edit the layout and place one YT News Subscription element in a
+visible column. Adjust the panel, heading, button and alignment settings.
+Add sections, text, a local image, a link to your homepage or a grid of
+articles. Save the template. Repeat for other states as needed.
+
+The editor shows examples only. YT News supplies each real notice, action,
+result and help link. These private pages use the local theme stylesheet
+without the site header, footer or tracking scripts. Use simple layouts
+with local images and links. Remote media, custom scripts, forms, embeds,
+custom CSS and interactive widgets are outside this first version.
+An unassigned or incompatible layout leaves the built-in page in place.
+Disable the template to switch back. Existing email links still work.
 
 == Automatic signup confirmation in Alpha 126 ==
 Eligible signups on connected YT Forms now send one real confirmation
