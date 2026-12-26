@@ -18,7 +18,7 @@ jobs:
             git init -q "$2"
             git -C "$2" fetch -q --no-tags --depth=1 "https://github.com/$1.git" "$3"
             test "$(git -C "$2" rev-parse FETCH_HEAD)" = "$3"
-            git -C "$2" archive FETCH_HEAD | tar -xf - -C "$2"
+            git -C "$2" checkout -q --detach FETCH_HEAD
             mv "$2/.git" "metadata-$2"
             mv "$2" fixture/
           }
