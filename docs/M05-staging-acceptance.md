@@ -1,4 +1,4 @@
-# Testing YT Forms RC2 with YT News Alpha 128
+# Testing YT Forms RC2 with YT News Alpha 129
 
 **Status on 26 December 2026** · The owner reached the confirmation result on Alpha 126. All five template assignments passed local checks with YOOtheme Pro 5.0.59. A live phone and desktop check remains open. The build sends real confirmation emails for eligible form submissions. Campaign sending remains separate.
 
@@ -9,6 +9,10 @@ Follow the [YOOtheme subscription page walkthrough](M05-alpha.128-subscription-p
 ## Guided setup
 
 On a fresh installation, try the [first newsletter wizard](M05-alpha.122-first-newsletter.md). Upgraded sites can open it from the YT News dashboard. If you create a list during setup, reuse it in the editor checks.
+
+## Feature freeze and article checks
+
+The [Alpha 129 walkthrough](M05-alpha.129-article-review.md) records the version 1.0 freeze. Test a new handpicked article and a recent group. Check the proposed replacements, cancellation and one explicit refresh. Prepare a practice mailing and withdraw a referenced test post before approval. Verify the explanation and the absence of an approval. Keep the existing saved issue unchanged.
 
 ## Reusable templates
 
@@ -24,7 +28,7 @@ Only on an installation containing exclusively test data, see [Start with a clea
 
 ## Start with the editor
 
-1. On the isolated HTTPS site, check the backup and keep delivery blocked. Use **Plugins → Add New → Upload Plugin** to replace older versions in place. Check for **YT News 0.1.0-alpha.128**, **YT Forms 1.1.0-rc.2** and **YOOtheme Pro 5.0.59**. Skip any version already installed.
+1. On the isolated HTTPS site, check the backup and keep delivery blocked. Use **Plugins → Add New → Upload Plugin** to replace older versions in place. Check for **YT News 0.1.0-alpha.129**, **YT Forms 1.1.0-rc.2** and **YOOtheme Pro 5.0.59**. Skip any version already installed.
 2. Open **YT News → Mailing lists**. If you still need a test list, enter a name, choose the language, review the organization and notice, then choose **Create list**. For an older list without a notice, use **Add consent notice** (*Toestemmingstekst toevoegen*) and **Save changes**. Verify version 1 and the same list ID after editing. Check the list on a phone. The title and actions should be readable without horizontal scrolling. Check any site setup messages after saving. YT Forms requires a published contact page under **Settings → Contact** and initialized confirmations. Reopen the builder to refresh the choices.
 3. In YOOtheme, open a published staging page without a password. Insert **Newsletter Subscription** via **Elements** or **Forms** (*Formulieren*). Select your test list under **YT News mailing list** (*Mailinglijst van YT News*) and save the page. Wait for **Newsletter form connected.** On an existing RC1 form, select **Choose a mailing list**, select the intended list again and save once. Check the default mappings below.
 
@@ -38,7 +42,7 @@ Only on an installation containing exclusively test data, see [Start with a clea
 
 ## Live signup test
 
-For an already connected standalone form, leave YT Forms RC2 and the existing page in place. Replace YT News with Alpha 128. Installing the plugin sends nothing. Once installed, all connected forms can send confirmations to eligible people who request them.
+For an already connected standalone form, leave YT Forms RC2 and the existing page in place. Replace YT News with Alpha 129. Installing the plugin sends nothing. Once installed, all connected forms can send confirmations to eligible people who request them.
 
 1. Open the published page, enter an address you control, check the newsletter box and choose **Subscribe** once. If an earlier request is still waiting for review, use that same address. A valid unsent request can be used once. Already issued links are not resent automatically.
 2. Check for one confirmation email. The default sender is the site title and the standard WordPress address on the site domain. A configured mailer may enforce its own sender.
@@ -48,6 +52,14 @@ For an already connected standalone form, leave YT Forms RC2 and the existing pa
 If no email arrives, check the status beside the list. **Awaiting confirmation** means the mailer accepted the message. Check the inbox, spam folder and provider log. **Delivery uncertain** means the provider may have accepted it, so avoid repeating the request. **Confirmation failed** means the attempted handoff was refused. A queued request without an attempt can indicate an unavailable delivery route or a site limit. The earlier review action remains available for recovery. Never include a private link or a confirmation code in a test report.
 
 ## Evidence against the approved integration plan
+
+### Alpha 129
+
+The [Alpha 129 run](https://github.com/hankimuye/YT-News/actions/runs/51970258539) passed 437 fresh paired checks, 432 checks upgrading from Alpha 128 and 60 separate lifecycle checks on WordPress 7.0, PHP 8.3 and MySQL 8. All 146 plugin files matched the installer. ZIP SHA-256 is `25a387c6a4d61b5712a1066c265655b77932876ae8772b935cb090bc8955efcc`.
+
+The tests covered a changed permalink, a membership restriction, losing public access, an edited selection, nonce and revision checks, a rejected stale refresh and a single successful revision. A WordPress rehearsal declined approval after a post became private, accepted after publication was restored and retained the recorded approval after removal. Thirteen offline checks exercised the saved reference format, locking and compatibility with earlier copies. A separate local recorder received 1,000 unique simulated handoffs. No external delivery occurred.
+
+Local verification used PHP 8.4.29, WordPress 7.0 with SQLite and the licensed YOOtheme Pro 5.0.59 builder. Native PHP save and reload retained the article reference. A real WordPress post passed the check while public and failed when password-protected, private or deleted. The generated email omitted the private section data. The separate offline JavaScript exercise used the real editor components and simulated HTTP responses. The public MySQL runner used a theme stub. Interactive editing on the intended site, connected delivery and email client checks remain open for release qualification.
 
 ### Alpha 128
 

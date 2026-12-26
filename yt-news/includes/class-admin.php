@@ -85,7 +85,7 @@ final class Admin
         ];
         $fallback = ['en'=>'this newsletter','nl'=>'deze nieuwsbrief'];
         $draft = sprintf($patterns[$locale], $title !== '' ? $title : $fallback[$locale]);
-        wp_enqueue_script('yt-news-list-notice', plugins_url('assets/list-notice.js', dirname(__DIR__) . '/yt-news.php'), [], '0.1.0-alpha.129', true);
+        wp_enqueue_script('yt-news-list-notice', plugins_url('assets/list-notice.js', dirname(__DIR__) . '/yt-news.php'), [], Foundation::build(), true);
         echo '<h3>' . esc_html__('Consent notice', 'yt-news') . '</h3>';
         echo '<p>' . esc_html__('Readers see this wording when they sign up. Check who sends the newsletter, what readers will receive and how often.', 'yt-news') . '</p>';
         echo '<table class="form-table"><tr><th scope="row"><label for="yt-controller">' . esc_html__('Controller name','yt-news') . '</label></th><td>';
@@ -178,7 +178,7 @@ final class Admin
         if ($confirmations === 'setup') {
             $hints[] = __('YT Forms also needs confirmations set up for this site under Subscribers.', 'yt-news');
         } elseif ($confirmations !== 'ready') {
-            $hints[] = __('Confirmations need HTTPS, sodium, working consent storage and no restore hold. Check Tools and Diagnostics.','yt-news');
+            $hints[] = __('Confirmations need HTTPS, sodium, working consent storage and no restore hold. Check Tools → Diagnostics.','yt-news');
         }
         return $saved . ' ' . ($hints ? implode(' ', $hints) : __('Reopen the YOOtheme builder to refresh the mailing lists.', 'yt-news'));
     }
@@ -318,7 +318,7 @@ final class Admin
         printf('<p><strong>%s:</strong> %s — %s %d</p>', esc_html__('Readiness', 'yt-news'), esc_html($readiness['ready'] ? __('Ready', 'yt-news') : __('Not ready', 'yt-news')), esc_html__('Schema', 'yt-news'), $readiness['schema']);
         if (!$readiness['ready']) {
             printf('<p>%s: <code>%s</code></p>', esc_html__('Diagnostic', 'yt-news'), esc_html($readiness['reason'] ?: $readiness['phase']));
-            echo '<p>' . esc_html__('Initialize only on the approved isolated staging site. This creates one plugin-owned InnoDB table and verifies a write followed by rollback.', 'yt-news') . '</p>';
+            echo '<p>' . esc_html__('Setup creates the mailing list table and checks that the database can undo a test change.', 'yt-news') . '</p>';
             echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="yt_news_initialize">';
             wp_nonce_field('yt_news_initialize');
             submit_button(__('Initialize and verify database', 'yt-news'));

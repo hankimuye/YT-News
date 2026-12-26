@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.129\n"
+"Project-Id-Version: YT News 0.1.0-alpha.130\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-26 00:00+0000\n"
@@ -76,7 +76,7 @@ msgstr "Indeling"
 #: includes/class-delivery-settings.php:224
 #: includes/class-delivery-test.php:253
 #: includes/class-diagnostics-admin.php:126
-#: includes/class-expiry-maintenance.php:58 includes/class-foundation.php:216
+#: includes/class-expiry-maintenance.php:58 includes/class-foundation.php:233
 #: includes/class-help-admin.php:76 includes/class-interface-mode.php:44
 #: includes/class-interface-mode.php:56
 #: includes/class-local-consent-admin.php:24
@@ -110,13 +110,14 @@ msgstr "Indeling"
 #: includes/class-rehearsal-admin.php:68 includes/class-rehearsal-admin.php:81
 #: includes/class-rehearsal-admin.php:100
 #: includes/class-rehearsal-admin.php:103
-#: includes/class-rehearsal-admin.php:113
-#: includes/class-rehearsal-admin.php:129 includes/class-restore-admin.php:37
+#: includes/class-rehearsal-admin.php:114
+#: includes/class-rehearsal-admin.php:130 includes/class-restore-admin.php:37
 #: includes/class-retention-policy.php:81
-#: includes/class-subscriber-admin.php:38
-#: includes/class-subscriber-admin.php:73
-#: includes/class-subscriber-admin.php:90
-#: includes/class-subscriber-admin.php:156
+#: includes/class-subscriber-admin.php:40
+#: includes/class-subscriber-admin.php:72
+#: includes/class-subscriber-admin.php:76
+#: includes/class-subscriber-admin.php:93
+#: includes/class-subscriber-admin.php:159
 #: includes/class-visitor-contact.php:78 includes/class-visitor-contact.php:90
 #: includes/class-wordpress-trial.php:548
 msgid "Permission denied."
@@ -314,7 +315,7 @@ msgid "Unrecognized operation"
 msgstr "Onbekende actie"
 
 #: includes/class-activity-admin.php:90 includes/class-activity-admin.php:158
-#: includes/class-activity-admin.php:174 includes/class-admin-tabs.php:94
+#: includes/class-activity-admin.php:174 includes/class-admin-tabs.php:104
 #: includes/class-help-admin.php:31 includes/class-help-admin.php:86
 msgid "Reports"
 msgstr "Rapporten"
@@ -323,8 +324,8 @@ msgstr "Rapporten"
 msgid "Identity check recorded"
 msgstr "Identiteitscontrole vastgelegd"
 
-#: includes/class-activity-admin.php:97 includes/class-rehearsal-admin.php:401
-#: includes/class-subscriber-admin.php:382
+#: includes/class-activity-admin.php:97 includes/class-rehearsal-admin.php:404
+#: includes/class-subscriber-admin.php:385
 msgid "Pending"
 msgstr "In afwachting"
 
@@ -339,7 +340,7 @@ msgstr "Simulatie bevestigd"
 #: includes/class-activity-admin.php:99
 #: includes/class-newsletter-delivery-reports.php:27
 #: includes/class-newsletter-dispatch-admin.php:154
-#: includes/class-privacy-admin.php:174 includes/class-rehearsal-admin.php:402
+#: includes/class-privacy-admin.php:174 includes/class-rehearsal-admin.php:405
 msgid "Cancelled"
 msgstr "Geannuleerd"
 
@@ -375,7 +376,7 @@ msgstr "In de wachtrij"
 #: includes/class-activity-admin.php:102
 #: includes/class-local-consent-admin.php:83
 #: includes/class-newsletter-approval-admin.php:500
-#: includes/class-rehearsal-admin.php:401
+#: includes/class-rehearsal-admin.php:404
 msgid "Simulated"
 msgstr "Gesimuleerd"
 
@@ -482,7 +483,7 @@ msgstr "Correctie voltooid"
 msgid "Erasure completed"
 msgstr "Wissen voltooid"
 
-#: includes/class-activity-admin.php:180 includes/class-admin-tabs.php:89
+#: includes/class-activity-admin.php:180 includes/class-admin-tabs.php:99
 #: includes/class-admin.php:29 includes/class-admin.php:234
 #: includes/class-admin.php:341 includes/class-help-admin.php:24
 msgid "Dashboard"
@@ -504,9 +505,9 @@ msgstr "Verloop van toestemming"
 msgid "Latest 50 fixture events by creation order; statuses can change after the recorded time."
 msgstr "De laatste 50 testgebeurtenissen op volgorde van aanmaak. De status kan na registratie veranderen."
 
-#: includes/class-activity-admin.php:190 includes/class-admin-tabs.php:104
+#: includes/class-activity-admin.php:190 includes/class-admin-tabs.php:114
 #: includes/class-help-admin.php:30 includes/class-privacy-admin.php:134
-#: includes/class-subscriber-admin.php:406
+#: includes/class-subscriber-admin.php:409
 msgid "Privacy requests"
 msgstr "Privacyverzoeken"
 
@@ -522,117 +523,118 @@ msgstr "Toestemmingstests"
 msgid "Latest 50 test records by issue or confirmation time."
 msgstr "De laatste 50 tests, gesorteerd op het tijdstip van uitgifte of bevestiging."
 
-#: includes/class-admin-tabs.php:90 includes/class-help-admin.php:25
+#: includes/class-admin-tabs.php:15
+#, php-format
+msgid "Alpha %s"
+msgstr "Alfa %s"
+
+#: includes/class-admin-tabs.php:100 includes/class-help-admin.php:25
 #: includes/class-help-admin.php:81 includes/class-newsletter-admin.php:14
 #: includes/class-newsletter-admin.php:68
 msgid "Newsletters"
 msgstr "Nieuwsbrieven"
 
-#: includes/class-admin-tabs.php:91 includes/class-campaign-admin.php:62
+#: includes/class-admin-tabs.php:101 includes/class-campaign-admin.php:62
 msgid "Campaigns"
 msgstr "Campagnes"
 
-#: includes/class-admin-tabs.php:92 includes/class-alpha-reset-admin.php:101
+#: includes/class-admin-tabs.php:102 includes/class-alpha-reset-admin.php:101
 #: includes/class-help-admin.php:28 includes/class-help-admin.php:84
-#: includes/class-subscriber-admin.php:34
-#: includes/class-subscriber-admin.php:157
+#: includes/class-subscriber-admin.php:36
+#: includes/class-subscriber-admin.php:160
 msgid "Subscribers"
 msgstr "Abonnees"
 
-#: includes/class-admin-tabs.php:93 includes/class-alpha-reset-admin.php:101
+#: includes/class-admin-tabs.php:103 includes/class-alpha-reset-admin.php:101
 #: includes/class-campaign-audience-admin.php:156
 #: includes/class-diagnostics-admin.php:91 includes/class-help-admin.php:27
-#: includes/class-help-admin.php:83 includes/class-subscriber-admin.php:322
+#: includes/class-help-admin.php:83 includes/class-subscriber-admin.php:325
 msgid "Mailing lists"
 msgstr "Mailinglijsten"
 
-#: includes/class-admin-tabs.php:95 includes/class-help-admin.php:87
+#: includes/class-admin-tabs.php:105 includes/class-help-admin.php:87
 #: includes/class-visitor-contact.php:54 includes/class-visitor-contact.php:92
 msgid "Settings"
 msgstr "Instellingen"
 
-#: includes/class-admin-tabs.php:96 includes/class-admin.php:31
+#: includes/class-admin-tabs.php:106 includes/class-admin.php:31
 #: includes/class-help-admin.php:88
 msgid "Tools"
 msgstr "Gereedschap"
 
-#: includes/class-admin-tabs.php:97 includes/class-admin.php:32
+#: includes/class-admin-tabs.php:107 includes/class-admin.php:32
 #: includes/class-help-admin.php:107
 msgid "Help"
 msgstr "Help"
 
-#: includes/class-admin-tabs.php:100
+#: includes/class-admin-tabs.php:110
 msgid "Drafts"
 msgstr "Concepten"
 
-#: includes/class-admin-tabs.php:101 includes/class-alpha-cleanup-admin.php:174
+#: includes/class-admin-tabs.php:111 includes/class-alpha-cleanup-admin.php:174
 #: includes/class-alpha-reset-admin.php:102
 #: includes/class-campaign-admin.php:62
 msgid "Saved mailings"
 msgstr "Opgeslagen mailings"
 
-#: includes/class-admin-tabs.php:102
+#: includes/class-admin-tabs.php:112
 msgid "All subscribers"
 msgstr "Alle abonnees"
 
-#: includes/class-admin-tabs.php:103 includes/class-help-admin.php:29
+#: includes/class-admin-tabs.php:113 includes/class-help-admin.php:29
 #: includes/class-purpose-import-admin.php:14
 #: includes/class-purpose-import-admin.php:80
 msgid "Consent & Import"
 msgstr "Toestemming en import"
 
-#: includes/class-admin-tabs.php:105 includes/class-admin.php:298
+#: includes/class-admin-tabs.php:115 includes/class-admin.php:298
 #: includes/class-help-admin.php:32
 msgid "Maintenance"
 msgstr "Onderhoud"
 
-#: includes/class-admin-tabs.php:106 includes/class-diagnostics-admin.php:14
+#: includes/class-admin-tabs.php:116 includes/class-diagnostics-admin.php:14
 #: includes/class-diagnostics-admin.php:130 includes/class-help-admin.php:33
 msgid "Diagnostics"
 msgstr "Diagnose"
 
-#: includes/class-admin-tabs.php:107 includes/class-consent-test-admin.php:13
+#: includes/class-admin-tabs.php:117 includes/class-consent-test-admin.php:13
 #: includes/class-consent-test-admin.php:55 includes/class-help-admin.php:34
 msgid "Consent Test"
 msgstr "Toestemmingstest"
 
-#: includes/class-admin-tabs.php:108 includes/class-help-admin.php:35
+#: includes/class-admin-tabs.php:118 includes/class-help-admin.php:35
 #: includes/class-local-consent-admin.php:15
 #: includes/class-local-consent-admin.php:113
 msgid "Local Consent"
 msgstr "Lokale toestemming"
 
-#: includes/class-admin-tabs.php:111
-msgid "Alpha 129"
-msgstr "Alfa 129"
-
-#: includes/class-admin-tabs.php:111 includes/class-admin-tabs.php:118
+#: includes/class-admin-tabs.php:121 includes/class-admin-tabs.php:128
 #: includes/class-admin.php:28
 msgid "YT News"
 msgstr "YT News"
 
-#: includes/class-admin-tabs.php:114
+#: includes/class-admin-tabs.php:124
 msgid "Advanced mode"
 msgstr "Geavanceerde modus"
 
-#: includes/class-admin-tabs.php:114
+#: includes/class-admin-tabs.php:124
 msgid "Easy mode"
 msgstr "Eenvoudige modus"
 
-#: includes/class-admin-tabs.php:126 includes/class-admin.php:272
+#: includes/class-admin-tabs.php:136 includes/class-admin.php:272
 #: includes/class-help-admin.php:39 includes/class-newsletter-admin.php:123
 #: includes/class-newsletter-admin.php:173 includes/class-template-view.php:38
 msgid "New newsletter"
 msgstr "Nieuwe nieuwsbrief"
 
-#: includes/class-admin-tabs.php:127 includes/class-template-view.php:18
+#: includes/class-admin-tabs.php:137 includes/class-template-view.php:18
 #: includes/class-template-view.php:30 includes/class-template-view.php:89
 msgid "My templates"
 msgstr "Mijn sjablonen"
 
 #: includes/class-admin.php:30 includes/class-admin.php:376
 #: includes/class-purpose-import-admin.php:112
-#: includes/class-subscriber-admin.php:343
+#: includes/class-subscriber-admin.php:346
 msgid "Mailing Lists"
 msgstr "Mailinglijsten"
 
@@ -682,7 +684,7 @@ msgid "Back to mailing lists"
 msgstr "Terug naar mailinglijsten"
 
 #: includes/class-admin.php:148 includes/class-admin.php:196
-#: includes/class-foundation.php:395
+#: includes/class-foundation.php:412
 msgid "Active mailing list unavailable."
 msgstr "De actieve mailinglijst is niet beschikbaar."
 
@@ -728,9 +730,9 @@ msgstr "Selecteer voor YT Forms een gepubliceerde pagina bij Instellingen → Co
 msgid "YT Forms also needs confirmations set up for this site under Subscribers."
 msgstr "Stel voor YT Forms ook de bevestigingen voor deze site in bij Abonnees."
 
-#: includes/class-admin.php:181 includes/class-opt-in-admin.php:103
-msgid "Confirmations need HTTPS, sodium, working consent storage and no restore hold. Check Tools and Diagnostics."
-msgstr "Voor bevestigingen zijn HTTPS, sodium en werkende toestemmingsopslag nodig. Bevestigingen zijn tijdens een herstelpauze geblokkeerd. Controleer Gereedschap en Diagnostiek."
+#: includes/class-admin.php:181
+msgid "Confirmations need HTTPS, sodium, working consent storage and no restore hold. Check Tools → Diagnostics."
+msgstr "Voor bevestigingen zijn HTTPS, sodium en werkende toestemmingsopslag nodig. Tijdens een herstelblokkade worden geen bevestigingen verzonden. Kijk bij Gereedschap → Diagnose."
 
 #: includes/class-admin.php:183
 msgid "Reopen the YOOtheme builder to refresh the mailing lists."
@@ -849,7 +851,7 @@ msgstr "Een beheerder kan een testmail sturen of de verzending naar een groep va
 msgid "Newsletter drafts"
 msgstr "Conceptnieuwsbrieven"
 
-#: includes/class-admin.php:257 includes/class-subscriber-admin.php:196
+#: includes/class-admin.php:257 includes/class-subscriber-admin.php:199
 msgid "Subscriber records"
 msgstr "Abonneegegevens"
 
@@ -880,13 +882,13 @@ msgid "Detected"
 msgstr "Gedetecteerd"
 
 #: includes/class-admin.php:309 includes/class-admin.php:402
-#: includes/class-privacy-admin.php:173 includes/class-subscriber-admin.php:204
-#: includes/class-subscriber-admin.php:211
+#: includes/class-privacy-admin.php:173 includes/class-subscriber-admin.php:207
+#: includes/class-subscriber-admin.php:214
 msgid "Status"
 msgstr "Status"
 
-#: includes/class-admin.php:314 includes/class-subscriber-admin.php:205
-#: includes/class-subscriber-admin.php:380
+#: includes/class-admin.php:314 includes/class-subscriber-admin.php:208
+#: includes/class-subscriber-admin.php:383
 msgid "Blocked"
 msgstr "Geblokkeerd"
 
@@ -914,7 +916,7 @@ msgstr "Nog niet gereed"
 msgid "Readiness"
 msgstr "Gereedheid"
 
-#: includes/class-admin.php:318 includes/class-rehearsal-admin.php:348
+#: includes/class-admin.php:318 includes/class-rehearsal-admin.php:351
 msgid "Ready"
 msgstr "Gereed"
 
@@ -927,8 +929,8 @@ msgid "Diagnostic"
 msgstr "Diagnosemelding"
 
 #: includes/class-admin.php:321
-msgid "Initialize only on the approved isolated staging site. This creates one plugin-owned InnoDB table and verifies a write followed by rollback."
-msgstr "Initialiseer de database alleen op de goedgekeurde, afgeschermde testsite. De plugin maakt één eigen InnoDB-tabel aan en controleert of een schrijfactie kan worden teruggedraaid."
+msgid "Setup creates the mailing list table and checks that the database can undo a test change."
+msgstr "Bij het instellen maakt YT News de tabel voor mailinglijsten en controleert het of de database een testwijziging ongedaan kan maken."
 
 #: includes/class-admin.php:324
 msgid "Initialize and verify database"
@@ -1075,8 +1077,8 @@ msgstr "Je ziet de 100 nieuwste lijsten. Kies bij een oudere lijst zonder toeste
 
 #: includes/class-admin.php:402 includes/class-campaign-admin.php:445
 #: includes/class-newsletter-admin.php:184 includes/class-privacy-admin.php:173
-#: includes/class-subscriber-admin.php:211
-#: includes/class-subscriber-admin.php:373
+#: includes/class-subscriber-admin.php:214
+#: includes/class-subscriber-admin.php:376
 msgid "Action"
 msgstr "Actie"
 
@@ -1084,8 +1086,8 @@ msgstr "Actie"
 msgid "ID"
 msgstr "ID"
 
-#: includes/class-admin.php:411 includes/class-subscriber-admin.php:207
-#: includes/class-subscriber-admin.php:386
+#: includes/class-admin.php:411 includes/class-subscriber-admin.php:210
+#: includes/class-subscriber-admin.php:389
 msgid "Archived"
 msgstr "Gearchiveerd"
 
@@ -1198,7 +1200,7 @@ msgid "Only choose items you created for testing. Removing them also deletes the
 msgstr "Selecteer alleen wat je voor een test hebt aangemaakt. Bij het verwijderen verdwijnen ook de bijbehorende testgegevens."
 
 #: includes/class-alpha-cleanup-admin.php:170
-#: includes/class-alpha-cleanup.php:266
+#: includes/class-alpha-cleanup.php:265
 msgid "Test subscribers ending in .invalid"
 msgstr "Testabonnees met een adres dat eindigt op .invalid"
 
@@ -1320,10 +1322,10 @@ msgstr "Campagne maken"
 msgid "Dedicated SMTP"
 msgstr "Eigen SMTP-server"
 
-#: includes/class-campaign-admin.php:152 includes/class-foundation.php:102
+#: includes/class-campaign-admin.php:152 includes/class-foundation.php:119
 #: includes/class-local-consent-admin.php:85
-#: includes/class-privacy-admin.php:183 includes/class-rehearsal-admin.php:223
-#: includes/class-rehearsal-admin.php:356
+#: includes/class-privacy-admin.php:183 includes/class-rehearsal-admin.php:224
+#: includes/class-rehearsal-admin.php:359
 msgid "Unavailable"
 msgstr "Niet beschikbaar"
 
@@ -1579,7 +1581,7 @@ msgstr "De opslag voor goedkeuringen van proefverzendingen is niet beschikbaar."
 
 #: includes/class-campaign-approval-admin.php:70
 msgid "Confirm the rehearsal before approving it."
-msgstr "Bevestig de proefverzending voordat u deze goedkeurt."
+msgstr "Bevestig de proefverzending voordat je deze goedkeurt."
 
 #: includes/class-campaign-approval-admin.php:74
 msgid "Approval could not be confirmed. Reopen the mailing to check its status, recipients, images and time before trying again."
@@ -1923,7 +1925,7 @@ msgid "Eligible"
 msgstr "In aanmerking"
 
 #: includes/class-campaign-audience-admin.php:294
-#: includes/class-rehearsal-admin.php:402
+#: includes/class-rehearsal-admin.php:405
 msgid "Excluded"
 msgstr "Uitgesloten"
 
@@ -1940,7 +1942,7 @@ msgid "Subscriber pages"
 msgstr "Abonneepagina’s"
 
 #: includes/class-campaign-audience-admin.php:324
-#: includes/class-subscriber-admin.php:256
+#: includes/class-subscriber-admin.php:259
 msgid "Previous"
 msgstr "Vorige"
 
@@ -1950,7 +1952,7 @@ msgid "Page %1$d of %2$d"
 msgstr "Pagina %1$d van %2$d"
 
 #: includes/class-campaign-audience-admin.php:329
-#: includes/class-subscriber-admin.php:258
+#: includes/class-subscriber-admin.php:261
 msgid "Next"
 msgstr "Volgende"
 
@@ -1966,7 +1968,7 @@ msgid "Unsubscribed from this list"
 msgstr "Afgemeld voor deze lijst"
 
 #: includes/class-campaign-audience-admin.php:341
-#: includes/class-subscriber-admin.php:330
+#: includes/class-subscriber-admin.php:333
 msgid "Unsubscribed from all newsletters"
 msgstr "Afgemeld voor alle nieuwsbrieven"
 
@@ -2243,8 +2245,8 @@ msgstr "Verloopt op (UTC)"
 
 #: includes/class-consent-test-admin.php:84
 #: includes/class-local-consent-admin.php:166
-#: includes/class-subscriber-admin.php:339
-#: includes/class-subscriber-admin.php:373
+#: includes/class-subscriber-admin.php:342
+#: includes/class-subscriber-admin.php:376
 msgid "List"
 msgstr "Lijst"
 
@@ -2833,19 +2835,19 @@ msgstr "Controlewaarde niet beschikbaar. Controleer de opslag, de beveiligingssl
 msgid "Disable expiry housekeeping in YT News → Settings before generating a checkpoint."
 msgstr "Ga naar YT News → Instellingen en schakel het opschonen van verlopen gegevens uit voordat je een controlewaarde genereert."
 
-#: includes/class-diagnostics-admin.php:186
+#: includes/class-diagnostics-admin.php:187
 msgid "Fixture reset blocked by subscriber state or retention hold. No removal performed."
 msgstr "De testgegevens kunnen niet worden teruggezet naar de beginstand vanwege een abonneestatus of een bewaarblokkade. Er is niets verwijderd."
 
-#: includes/class-diagnostics-admin.php:186
+#: includes/class-diagnostics-admin.php:187
 msgid "Synthetic fixture reset eligibility: no protected or non-test subscriber records or active holds found. Offline developer reset only; no removal performed."
 msgstr "Er zijn alleen onbeschermde testgegevens gevonden en er zijn geen actieve bewaarblokkades. Een ontwikkelaar kan de testgegevens offline terugzetten naar de beginstand. Er is niets verwijderd."
 
-#: includes/class-diagnostics-admin.php:188
+#: includes/class-diagnostics-admin.php:190
 msgid "Generate recovery checkpoint"
 msgstr "Controlewaarde voor herstel genereren"
 
-#: includes/class-diagnostics-admin.php:191
+#: includes/class-diagnostics-admin.php:193
 msgid "These checks do not prove full runtime, security, backup or delivery readiness."
 msgstr "Deze controles geven geen uitsluitsel over de volledige werking, de beveiliging, de back-ups of de gereedheid voor verzending."
 
@@ -2886,8 +2888,8 @@ msgstr "Mislukt"
 
 #: includes/class-email-test-reports.php:62
 #: includes/class-newsletter-approval-admin.php:503
-#: includes/class-rehearsal-admin.php:405
-#: includes/class-rehearsal-admin.php:409
+#: includes/class-rehearsal-admin.php:408
+#: includes/class-rehearsal-admin.php:412
 msgid "Uncertain"
 msgstr "Uitkomst onzeker"
 
@@ -3026,144 +3028,144 @@ msgstr "Elk uur automatisch opschonen"
 msgid "Disable housekeeping"
 msgstr "Opschonen uitschakelen"
 
-#: includes/class-foundation.php:37
+#: includes/class-foundation.php:54
 msgid "YT News M01a supports single-site installations only."
 msgstr "YT News M01a ondersteunt alleen WordPress-installaties met één site."
 
-#: includes/class-foundation.php:100
+#: includes/class-foundation.php:117
 msgid "WordPress"
 msgstr "WordPress"
 
-#: includes/class-foundation.php:101
+#: includes/class-foundation.php:118
 msgid "PHP"
 msgstr "PHP"
 
-#: includes/class-foundation.php:102
+#: includes/class-foundation.php:119
 msgid "Database server"
 msgstr "Databaseserver"
 
-#: includes/class-foundation.php:103
+#: includes/class-foundation.php:120
 msgid "Available"
 msgstr "Beschikbaar"
 
-#: includes/class-foundation.php:103
+#: includes/class-foundation.php:120
 msgid "Missing"
 msgstr "Ontbreekt"
 
-#: includes/class-foundation.php:103
+#: includes/class-foundation.php:120
 msgid "mysqli extension"
 msgstr "mysqli-extensie"
 
-#: includes/class-foundation.php:104
+#: includes/class-foundation.php:121
 msgid "Multisite"
 msgstr "Multisite"
 
-#: includes/class-foundation.php:104
+#: includes/class-foundation.php:121
 msgid "Single site"
 msgstr "Eén site"
 
-#: includes/class-foundation.php:105
+#: includes/class-foundation.php:122
 msgid "Invalid"
 msgstr "Ongeldig"
 
-#: includes/class-foundation.php:105
+#: includes/class-foundation.php:122
 msgid "Plugin table namespace"
 msgstr "Naamruimte voor plugintabellen"
 
-#: includes/class-foundation.php:105
+#: includes/class-foundation.php:122
 msgid "Valid"
 msgstr "Geldig"
 
-#: includes/class-foundation.php:213
+#: includes/class-foundation.php:230
 msgid "YT News is retired. Initialization is disabled."
 msgstr "YT News is buiten gebruik gesteld. Initialisatie is uitgeschakeld."
 
-#: includes/class-foundation.php:219
+#: includes/class-foundation.php:236
 msgid "Platform requirements are not met."
 msgstr "Het platform voldoet niet aan de vereisten."
 
-#: includes/class-foundation.php:227
+#: includes/class-foundation.php:244
 msgid "Initialization lock unavailable. No changes were made."
 msgstr "De opslag kon niet worden vergrendeld voor initialisatie. Er is niets gewijzigd."
 
-#: includes/class-foundation.php:232
+#: includes/class-foundation.php:249
 msgid "Unknown schema version; initialization blocked."
 msgstr "Onbekende versie van het databaseschema. Initialisatie is geblokkeerd."
 
-#: includes/class-foundation.php:235
+#: includes/class-foundation.php:252
 msgid "Existing schema failed verification. No repair attempted."
 msgstr "Het bestaande databaseschema is niet door de controle gekomen. Er is geen herstelpoging gedaan."
 
-#: includes/class-foundation.php:238
+#: includes/class-foundation.php:255
 msgid "Recovery review required; no retry attempted."
 msgstr "Controleer eerst of herstel nodig is. Er is geen nieuwe poging gedaan."
 
-#: includes/class-foundation.php:241
+#: includes/class-foundation.php:258
 msgid "Could not persist migration state."
 msgstr "De migratiestatus kon niet worden opgeslagen."
 
-#: includes/class-foundation.php:310
+#: includes/class-foundation.php:327
 msgid "Initialization failed a readiness check; audience actions remain disabled."
 msgstr "Een controle tijdens de initialisatie is mislukt. Het beheer van abonnees en lijsten blijft uitgeschakeld."
 
-#: includes/class-foundation.php:335 includes/class-foundation.php:375
-#: includes/class-foundation.php:386 includes/class-foundation.php:418
+#: includes/class-foundation.php:352 includes/class-foundation.php:392
+#: includes/class-foundation.php:403 includes/class-foundation.php:435
 msgid "Audience storage not ready or permission denied."
 msgstr "De opslag van abonnees en lijsten is nog niet klaar of je hebt geen toegang."
 
-#: includes/class-foundation.php:340
+#: includes/class-foundation.php:357
 msgid "Lists could not be read."
 msgstr "De lijsten konden niet worden gelezen."
 
-#: includes/class-foundation.php:354
+#: includes/class-foundation.php:371
 msgid "Enter a mailing-list title."
 msgstr "Voer een titel voor de mailinglijst in."
 
-#: includes/class-foundation.php:357
+#: includes/class-foundation.php:374
 msgid "Title or description exceeds the byte limit."
 msgstr "De titel of beschrijving overschrijdt het maximumaantal bytes."
 
-#: includes/class-foundation.php:362
+#: includes/class-foundation.php:379
 msgid "Use valid plain text without markup or control characters."
 msgstr "Gebruik geldige platte tekst zonder opmaak of stuurtekens."
 
-#: includes/class-foundation.php:379
+#: includes/class-foundation.php:396
 msgid "Mailing list unavailable."
 msgstr "Mailinglijst niet beschikbaar."
 
-#: includes/class-foundation.php:387
+#: includes/class-foundation.php:404
 msgid "Confirm the edit is administrative only and reload the form if necessary."
 msgstr "Bevestig dat de wijziging alleen administratief is en laad het formulier zo nodig opnieuw."
 
-#: includes/class-foundation.php:393 includes/class-foundation.php:398
+#: includes/class-foundation.php:410 includes/class-foundation.php:415
 msgid "List edit failed."
 msgstr "De lijst kon niet worden gewijzigd."
 
-#: includes/class-foundation.php:396
+#: includes/class-foundation.php:413
 msgid "The list changed after you opened the editor. Review its current values."
 msgstr "De lijst is gewijzigd nadat je de editor hebt geopend. Controleer de huidige waarden."
 
-#: includes/class-foundation.php:401
+#: includes/class-foundation.php:418
 msgid "Result uncertain. Review the current list before retrying."
 msgstr "Het resultaat is onzeker. Controleer de huidige lijst voordat je het opnieuw probeert."
 
-#: includes/class-foundation.php:425
+#: includes/class-foundation.php:442
 msgid "Request identifier is missing or invalid; reload the form."
 msgstr "De verzoek-ID ontbreekt of is ongeldig. Laad het formulier opnieuw."
 
-#: includes/class-foundation.php:449
+#: includes/class-foundation.php:466
 msgid "This request was already used with different values; reload the form."
 msgstr "Dit verzoek is al met andere waarden gebruikt. Laad het formulier opnieuw."
 
-#: includes/class-foundation.php:461
+#: includes/class-foundation.php:478
 msgid "List could not be created; nothing was retried."
 msgstr "De lijst kon niet worden aangemaakt. Er is geen nieuwe poging gedaan."
 
-#: includes/class-foundation.php:470
+#: includes/class-foundation.php:487
 msgid "Invalid action or permission denied."
 msgstr "Ongeldige actie of geen toestemming."
 
-#: includes/class-foundation.php:479
+#: includes/class-foundation.php:496
 msgid "List could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
@@ -3258,16 +3260,16 @@ msgid "How do I set up a new installation?"
 msgstr "Hoe stel ik een nieuwe installatie in?"
 
 #: includes/class-help-topics.php:44
-msgid "On a new test site, use HTTPS and activate YOOtheme Pro 5.0.59 or later. Open Tools → Maintenance → Installation details."
-msgstr "Gebruik op een nieuwe testsite HTTPS en activeer YOOtheme Pro 5.0.59 of hoger. Open Gereedschap → Onderhoud → Installatiegegevens."
+msgid "Use HTTPS and activate YOOtheme Pro 5.0.59 or later. Open the YT News dashboard and choose Get started or Start newsletter setup."
+msgstr "Gebruik HTTPS en activeer YOOtheme Pro 5.0.59 of hoger. Open het dashboard van YT News en kies Aan de slag of Nieuwsbrief instellen."
 
 #: includes/class-help-topics.php:45
-msgid "Review the platform checks. If setup is required, choose Initialize and verify database. Leave existing tables in place when upgrading."
-msgstr "Controleer de systeemvereisten. Kies zo nodig Database initialiseren en controleren. Laat bestaande tabellen bij een update intact."
+msgid "Create your mailing list and review the consent notice. You can set up signups now or choose Continue without signups."
+msgstr "Maak je mailinglijst en controleer de toestemmingsverklaring. Stel aanmeldingen nu in of kies Doorgaan zonder aanmeldingen."
 
 #: includes/class-help-topics.php:46
-msgid "Return to the Dashboard. You can start writing as soon as New newsletter appears. Follow the setup prompts when you first add subscribers or select recipients."
-msgstr "Ga terug naar het dashboard. Zodra Nieuwe nieuwsbrief verschijnt, kun je beginnen met schrijven. Volg de aanwijzingen wanneer je voor het eerst abonnees toevoegt of ontvangers selecteert."
+msgid "Choose Skip setup to leave the wizard. Choose Resume setup on the dashboard when you return."
+msgstr "Kies Instellen overslaan om de wizard te sluiten. Kies Doorgaan met instellen op het dashboard als je terugkomt."
 
 #: includes/class-help-topics.php:47
 msgid "If a check fails, open Tools → Diagnostics and review the warning before trying again."
@@ -4447,7 +4449,7 @@ msgstr "Controleer of de eerder ingestelde opslag klaar is of meld de uitkomst v
 #: includes/class-local-consent-admin.php:128
 #: includes/class-local-consent-admin.php:130
 #: includes/class-local-consent-admin.php:140
-#: includes/class-marker-review.php:142 includes/class-subscriber-admin.php:58
+#: includes/class-marker-review.php:142 includes/class-subscriber-admin.php:60
 msgid "Invalid action."
 msgstr "Ongeldige actie."
 
@@ -4852,8 +4854,8 @@ msgid "One column with a headline and a paragraph"
 msgstr "Eén kolom met een kop en een alinea"
 
 #: includes/class-newsletter-admin.php:73
-msgid "Editing requires an initialized YT News installation with bulk sending disabled, HTTPS and the active YOOtheme Pro builder (5.0.59 or later). Existing drafts are preserved."
-msgstr "Bewerken vereist een geïnitialiseerde YT News-installatie met uitgeschakelde groepsverzending, HTTPS en de actieve YOOtheme Pro-builder (5.0.59 of hoger). Bestaande concepten blijven bewaard."
+msgid "To edit newsletters, complete YT News setup, use HTTPS and activate YOOtheme Pro 5.0.59 or later. Existing drafts are preserved."
+msgstr "Rond het instellen van YT News af, gebruik HTTPS en activeer YOOtheme Pro 5.0.59 of hoger om nieuwsbrieven te bewerken. Bestaande concepten blijven bewaard."
 
 #: includes/class-newsletter-admin.php:79
 msgid "Draft upgraded. Its earlier revisions are preserved. You can now edit it."
@@ -5384,13 +5386,13 @@ msgid "Background delivery"
 msgstr "Verzending op de achtergrond"
 
 #: includes/class-newsletter-delivery-reports.php:24
-#: includes/class-rehearsal-admin.php:345
+#: includes/class-rehearsal-admin.php:348
 msgid "Scheduled"
 msgstr "Gepland"
 
 #: includes/class-newsletter-delivery-reports.php:25
 #: includes/class-newsletter-dispatch-admin.php:153
-#: includes/class-rehearsal-admin.php:352
+#: includes/class-rehearsal-admin.php:355
 msgid "Paused"
 msgstr "Gepauzeerd"
 
@@ -5573,8 +5575,8 @@ msgid "Processing"
 msgstr "In behandeling"
 
 #: includes/class-newsletter-dispatch-admin.php:156
-#: includes/class-rehearsal-admin.php:344
 #: includes/class-rehearsal-admin.php:347
+#: includes/class-rehearsal-admin.php:350
 msgid "On hold"
 msgstr "Geblokkeerd"
 
@@ -5680,8 +5682,8 @@ msgid "This draft cannot be upgraded to the active builder version. Its saved re
 msgstr "Dit concept kan niet worden bijgewerkt naar de actieve builderversie. De opgeslagen revisies zijn intact."
 
 #: includes/class-newsletter-drafts.php:79
-msgid "This test draft reached its revision limit. Your earlier revisions are intact."
-msgstr "Dit testconcept heeft het maximale aantal versies bereikt. De eerdere versies blijven bewaard."
+msgid "This draft reached its revision limit. Your earlier revisions are intact."
+msgstr "Dit concept heeft het maximale aantal versies bereikt. Je eerdere versies blijven bewaard."
 
 #: includes/class-newsletter-drafts.php:80
 msgid "The newsletter draft could not be saved."
@@ -6684,8 +6686,8 @@ msgid "Review"
 msgstr "Controleren"
 
 #: includes/class-newsletter-readiness-admin.php:54
-msgid "Bulk sending is disabled."
-msgstr "Groepsverzending is uitgeschakeld."
+msgid "Delivery requires separate confirmation."
+msgstr "Verzenden vereist een aparte bevestiging."
 
 #: includes/class-newsletter-readiness-admin.php:55
 msgid "This check sends nothing and uses no sending slots. Use a separate test email to check your inbox."
@@ -7037,6 +7039,10 @@ msgstr "Stel eenmalig de opslag van toestemming en de verzoeklimieten voor deze 
 msgid "Set up confirmations"
 msgstr "Bevestigingen instellen"
 
+#: includes/class-opt-in-admin.php:103
+msgid "Confirmations need HTTPS, sodium, working consent storage and no restore hold. Check Tools and Diagnostics."
+msgstr "Voor bevestigingen zijn HTTPS, sodium en werkende toestemmingsopslag nodig. Bevestigingen zijn tijdens een herstelpauze geblokkeerd. Controleer Gereedschap en Diagnostiek."
+
 #: includes/class-opt-in-admin.php:106
 msgid "Choose a published contact page before requesting confirmation."
 msgstr "Kies een gepubliceerde contactpagina voordat je om bevestiging vraagt."
@@ -7075,7 +7081,7 @@ msgstr "Afzender en antwoordadres"
 
 #: includes/class-opt-in-admin.php:203
 #: includes/class-purpose-import-admin.php:115
-#: includes/class-setup-wizard.php:192 includes/class-subscriber-admin.php:206
+#: includes/class-setup-wizard.php:192 includes/class-subscriber-admin.php:209
 msgid "Mailing list"
 msgstr "Mailinglijst"
 
@@ -7129,11 +7135,11 @@ msgstr "Mijn inschrijving bevestigen"
 msgid "If you did not request this newsletter, close this page without confirming."
 msgstr "Heb je deze nieuwsbrief niet aangevraagd? Sluit deze pagina dan zonder de inschrijving te bevestigen."
 
-#: includes/class-privacy-admin.php:10 includes/class-subscriber-admin.php:310
+#: includes/class-privacy-admin.php:10 includes/class-subscriber-admin.php:313
 msgid "Privacy"
 msgstr "Privacy"
 
-#: includes/class-privacy-admin.php:65 includes/class-subscriber-admin.php:78
+#: includes/class-privacy-admin.php:65 includes/class-subscriber-admin.php:81
 msgid "Export cannot be downloaded securely."
 msgstr "Je kunt het exportbestand niet veilig downloaden."
 
@@ -7385,7 +7391,7 @@ msgstr "E-mailadres corrigeren"
 msgid "Create correction request"
 msgstr "Correctieverzoek aanmaken"
 
-#: includes/class-privacy-admin.php:164 includes/class-subscriber-admin.php:408
+#: includes/class-privacy-admin.php:164 includes/class-subscriber-admin.php:411
 msgid "Erase subscriber data"
 msgstr "Abonneegegevens wissen"
 
@@ -7744,7 +7750,7 @@ msgstr "Gegevens komen na %d dagen in aanmerking."
 msgid "Last updated (UTC)"
 msgstr "Laatst bijgewerkt (UTC)"
 
-#: includes/class-privacy-admin.php:305 includes/class-subscriber-admin.php:95
+#: includes/class-privacy-admin.php:305 includes/class-subscriber-admin.php:98
 msgid "Test address"
 msgstr "Testadres"
 
@@ -7802,12 +7808,12 @@ msgstr "Met deze nieuwe adressen komt de site boven de limiet van 5.000 abonnees
 
 #: includes/class-purpose-import-admin.php:46
 #: includes/class-subscriber-admin.php:10
-#: includes/class-subscriber-admin.php:142
+#: includes/class-subscriber-admin.php:145
 msgid "Subscriber data could not be read."
 msgstr "De abonneegegevens konden niet worden gelezen."
 
 #: includes/class-purpose-import-admin.php:47
-#: includes/class-subscriber-admin.php:120
+#: includes/class-subscriber-admin.php:123
 msgid "Another subscriber protection operation is running. Inspect the result before retrying."
 msgstr "Er loopt al een andere bewerking voor de bescherming van abonnees. Controleer het resultaat voordat je het opnieuw probeert."
 
@@ -8080,425 +8086,425 @@ msgstr "Bevestig de automatische verwerking van alle proefverzendingen in de wac
 msgid "The schedule could not be confirmed. Refresh the queue and check the current settings."
 msgstr "De planning kon niet worden bevestigd. Vernieuw de wachtrij en controleer de huidige instellingen."
 
-#: includes/class-rehearsal-admin.php:116
-msgid "Confirm your choice for the interruption drill."
-msgstr "Bevestig je keuze voor de onderbrekingstest."
+#: includes/class-rehearsal-admin.php:117
+msgid "Confirm your choice before continuing."
+msgstr "Bevestig je keuze voordat je verdergaat."
 
-#: includes/class-rehearsal-admin.php:119
+#: includes/class-rehearsal-admin.php:120
 msgid "Confirm the failure drill before queuing this mailing."
 msgstr "Bevestig de storingsoefening voordat je deze mailing in de wachtrij zet."
 
-#: includes/class-rehearsal-admin.php:122
+#: includes/class-rehearsal-admin.php:123
 msgid "Confirm your choice before resuming or stopping the rehearsal."
-msgstr "Bevestig uw keuze om de proefverzending te hervatten of te stoppen."
+msgstr "Bevestig je keuze om de proefverzending te hervatten of te stoppen."
 
-#: includes/class-rehearsal-admin.php:132
-#: includes/class-rehearsal-admin.php:150
+#: includes/class-rehearsal-admin.php:133
+#: includes/class-rehearsal-admin.php:151
 msgid "This request is out of date. Check the current counts before choosing another action."
-msgstr "Dit verzoek is verouderd. Controleer de actuele aantallen voordat u een andere actie kiest."
+msgstr "Dit verzoek is verouderd. Controleer de actuele aantallen voordat je een andere actie kiest."
 
-#: includes/class-rehearsal-admin.php:137
-#: includes/class-rehearsal-admin.php:310
+#: includes/class-rehearsal-admin.php:138
+#: includes/class-rehearsal-admin.php:313
 msgid "Rehearsal queue storage is unavailable."
 msgstr "De opslag voor de wachtrij van proefverzendingen is niet beschikbaar."
 
-#: includes/class-rehearsal-admin.php:145
+#: includes/class-rehearsal-admin.php:146
 msgid "The site reached its rehearsal limit. Wait for capacity before running another batch."
 msgstr "De testlimiet voor deze site is bereikt. Wacht tot er weer ruimte is voor een volgende batch."
 
-#: includes/class-rehearsal-admin.php:146
+#: includes/class-rehearsal-admin.php:147
 msgid "The two-minute wait has not ended yet."
 msgstr "De wachttijd van twee minuten is nog niet verstreken."
 
-#: includes/class-rehearsal-admin.php:147
+#: includes/class-rehearsal-admin.php:148
 msgid "The approved rehearsal time has not arrived yet."
 msgstr "Het goedgekeurde testtijdstip is nog niet bereikt."
 
-#: includes/class-rehearsal-admin.php:148
+#: includes/class-rehearsal-admin.php:149
 msgid "No retries are due yet. Check the next retry time."
 msgstr "Het is nog te vroeg om het opnieuw te proberen. Controleer het tijdstip van de volgende poging."
 
-#: includes/class-rehearsal-admin.php:149
+#: includes/class-rehearsal-admin.php:150
 msgid "Pause the rehearsal and review the remaining work before resuming."
-msgstr "Pauzeer de proefverzending en controleer de resterende taken voordat u verdergaat."
+msgstr "Pauzeer de proefverzending en controleer de resterende taken voordat je verdergaat."
 
-#: includes/class-rehearsal-admin.php:151
+#: includes/class-rehearsal-admin.php:152
 msgid "The action could not be confirmed. Check the queue, audience and images before trying again."
-msgstr "De actie kon niet worden bevestigd. Controleer de wachtrij, de doelgroep en de afbeeldingen voordat u het opnieuw probeert."
+msgstr "De actie kon niet worden bevestigd. Controleer de wachtrij, de doelgroep en de afbeeldingen voordat je het opnieuw probeert."
 
-#: includes/class-rehearsal-admin.php:177
+#: includes/class-rehearsal-admin.php:178
 msgid "Hold all site rehearsals before the next attempt starts."
 msgstr "Zet alle tests op deze site stil voordat de volgende poging begint."
 
-#: includes/class-rehearsal-admin.php:178
+#: includes/class-rehearsal-admin.php:179
 msgid "Hold all site rehearsals and leave one attempt permanently uncertain."
 msgstr "Zet alle tests op deze site stil en laat de uitkomst van één poging definitief onzeker."
 
-#: includes/class-rehearsal-admin.php:179
+#: includes/class-rehearsal-admin.php:180
 msgid "I reviewed the interruption. Release the site hold without retrying an uncertain attempt."
 msgstr "Ik heb de onderbreking beoordeeld. Hef de blokkering op zonder een poging met een onzekere uitkomst te herhalen."
 
-#: includes/class-rehearsal-admin.php:180
+#: includes/class-rehearsal-admin.php:181
 msgid "Use the failure drill for this mailing. This choice is permanent."
 msgstr "Gebruik de storingsoefening voor deze mailing. Deze keuze is definitief."
 
-#: includes/class-rehearsal-admin.php:181
+#: includes/class-rehearsal-admin.php:182
 msgid "I reviewed the approved time and the remaining work."
 msgstr "Ik heb het goedgekeurde tijdstip en de resterende taken gecontroleerd."
 
-#: includes/class-rehearsal-admin.php:182
+#: includes/class-rehearsal-admin.php:183
 msgid "Cancel all pending work and retries permanently. This rehearsal cannot resume."
 msgstr "Alle resterende taken en nieuwe pogingen definitief annuleren. Deze proefverzending kan daarna niet meer worden hervat."
 
-#: includes/class-rehearsal-admin.php:202
+#: includes/class-rehearsal-admin.php:203
 msgid "Automatically process all current and future queued test mailings on this site."
 msgstr "Verwerk automatisch alle huidige en toekomstige proefverzendingen in de wachtrij op deze site."
 
-#: includes/class-rehearsal-admin.php:209
+#: includes/class-rehearsal-admin.php:210
 msgid "Automatic rehearsals across this site"
 msgstr "Automatische verwerking van proefverzendingen op deze site"
 
-#: includes/class-rehearsal-admin.php:210
+#: includes/class-rehearsal-admin.php:211
 msgid "WP-Cron checks for due batches about once a minute. Site traffic and hosting can delay a check."
 msgstr "WP-Cron controleert ongeveer één keer per minuut welke batches aan de beurt zijn. Het siteverkeer en de hosting kunnen deze controle vertragen."
 
-#: includes/class-rehearsal-admin.php:211
+#: includes/class-rehearsal-admin.php:212
 msgid "Mailings that are due share a limit of 20 recipient checks per run. No email is sent."
 msgstr "Voor alle mailings die aan de beurt zijn, worden per ronde samen maximaal 20 ontvangers gecontroleerd. Er wordt geen e-mail verzonden."
 
-#: includes/class-rehearsal-admin.php:213
+#: includes/class-rehearsal-admin.php:214
 msgid "Automatic processing needs attention. Check WP-Cron and the permissions of the administrator who enabled it."
 msgstr "De automatische verwerking vereist aandacht. Controleer WP-Cron en de rechten van de beheerder die de verwerking heeft ingeschakeld."
 
-#: includes/class-rehearsal-admin.php:217
+#: includes/class-rehearsal-admin.php:218
 msgid "No due work"
 msgstr "Geen taken aan de beurt"
 
-#: includes/class-rehearsal-admin.php:218
+#: includes/class-rehearsal-admin.php:219
 msgid "More mailings to check on the next run"
 msgstr "Meer mailings te controleren bij de volgende ronde"
 
-#: includes/class-rehearsal-admin.php:219
+#: includes/class-rehearsal-admin.php:220
 msgid "Batch processed"
 msgstr "Batch verwerkt"
 
-#: includes/class-rehearsal-admin.php:220
+#: includes/class-rehearsal-admin.php:221
 msgid "Processing blocked"
 msgstr "Verwerking geblokkeerd"
 
-#: includes/class-rehearsal-admin.php:221
+#: includes/class-rehearsal-admin.php:222
 msgid "Site limit reached"
 msgstr "Limiet voor deze site bereikt"
 
-#: includes/class-rehearsal-admin.php:222
+#: includes/class-rehearsal-admin.php:223
 msgid "Waiting for work to become due"
 msgstr "Wachten op het geplande tijdstip"
 
-#: includes/class-rehearsal-admin.php:225
+#: includes/class-rehearsal-admin.php:226
 msgid "Last check"
 msgstr "Laatste controle"
 
-#: includes/class-rehearsal-admin.php:228
+#: includes/class-rehearsal-admin.php:229
 #, php-format
 msgid "Test confirmations simulated · %1$d · Skipped · %2$d"
 msgstr "Gesimuleerde testbevestigingen · %1$d · Overgeslagen · %2$d"
 
-#: includes/class-rehearsal-admin.php:234
+#: includes/class-rehearsal-admin.php:235
 #, php-format
 msgid "Mailings processed · %1$d · Recipients checked · %2$d · Simulated attempts · %3$d"
 msgstr "Verwerkte mailings · %1$d · Gecontroleerde ontvangers · %2$d · Gesimuleerde pogingen · %3$d"
 
-#: includes/class-rehearsal-admin.php:238
+#: includes/class-rehearsal-admin.php:239
 msgid "Checked recipients include those excluded before simulation."
 msgstr "Ontvangers die vóór de simulatie zijn uitgesloten, tellen mee bij de gecontroleerde ontvangers."
 
-#: includes/class-rehearsal-admin.php:243
+#: includes/class-rehearsal-admin.php:244
 msgid "Next scheduled check"
 msgstr "Volgende geplande controle"
 
-#: includes/class-rehearsal-admin.php:247
+#: includes/class-rehearsal-admin.php:248
 msgid "Turn off automatic rehearsals"
 msgstr "Automatische verwerking uitschakelen"
 
-#: includes/class-rehearsal-admin.php:251
+#: includes/class-rehearsal-admin.php:252
 msgid "Restore schedule under my account"
 msgstr "Planning herstellen met mijn account"
 
-#: includes/class-rehearsal-admin.php:251
+#: includes/class-rehearsal-admin.php:252
 msgid "Turn on automatic rehearsals"
 msgstr "Automatische verwerking inschakelen"
 
-#: includes/class-rehearsal-admin.php:261
+#: includes/class-rehearsal-admin.php:262
 msgid "The site hold could not be verified. New attempts are blocked. Check the rehearsal records."
 msgstr "De blokkering kon niet worden gecontroleerd. Nieuwe pogingen zijn geblokkeerd. Controleer de gegevens van de proefverzendingen."
 
-#: includes/class-rehearsal-admin.php:263
+#: includes/class-rehearsal-admin.php:264
 msgid "An interrupted mailing is blocking new attempts and test downloads across the site."
 msgstr "Een onderbroken mailing blokkeert nieuwe pogingen en testdownloads op de hele site."
 
-#: includes/class-rehearsal-admin.php:265
+#: includes/class-rehearsal-admin.php:266
 msgid "Review interruption"
 msgstr "Onderbreking beoordelen"
 
-#: includes/class-rehearsal-admin.php:280
-#: includes/class-rehearsal-admin.php:332
+#: includes/class-rehearsal-admin.php:281
+#: includes/class-rehearsal-admin.php:335
 msgid "Rehearsal queue"
 msgstr "Wachtrij voor proefverzendingen"
 
-#: includes/class-rehearsal-admin.php:281
+#: includes/class-rehearsal-admin.php:282
 msgid "This simulation never sends email."
 msgstr "Bij deze simulatie wordt nooit e-mail verzonden."
 
-#: includes/class-rehearsal-admin.php:285
+#: includes/class-rehearsal-admin.php:286
 msgid "Automatic processing is on for all queued test mailings on this site."
 msgstr "Automatische verwerking is ingeschakeld voor alle proefverzendingen in de wachtrij op deze site."
 
-#: includes/class-rehearsal-admin.php:286
+#: includes/class-rehearsal-admin.php:287
 msgid "Automatic processing is off. Batches run only on request."
-msgstr "Automatische verwerking is uitgeschakeld. U start elke batch handmatig."
+msgstr "Automatische verwerking is uitgeschakeld. Je start elke batch handmatig."
 
-#: includes/class-rehearsal-admin.php:294
+#: includes/class-rehearsal-admin.php:295
 msgid "Set up the queue once. At the approved time, choose Simulate next batch to check the results."
 msgstr "Stel de wachtrij eenmalig in. Kies op het goedgekeurde tijdstip Volgende batch simuleren om de resultaten te bekijken."
 
-#: includes/class-rehearsal-admin.php:295
+#: includes/class-rehearsal-admin.php:296
 msgid "Set up and queue rehearsal"
 msgstr "Instellen en in de wachtrij zetten"
 
-#: includes/class-rehearsal-admin.php:296
+#: includes/class-rehearsal-admin.php:298
 msgid "Set up a failure drill instead"
 msgstr "Een foutsimulatie voorbereiden"
 
-#: includes/class-rehearsal-admin.php:297
+#: includes/class-rehearsal-admin.php:299
 msgid "Set up an empty queue. Then open Optional failure drill to simulate delivery problems."
 msgstr "Stel een lege wachtrij in. Open daarna Optionele foutsimulatie om problemen met de bezorging na te bootsen."
 
-#: includes/class-rehearsal-admin.php:298
+#: includes/class-rehearsal-admin.php:300
 msgid "Set up the queue only"
 msgstr "Alleen de wachtrij instellen"
 
-#: includes/class-rehearsal-admin.php:301
+#: includes/class-rehearsal-admin.php:304
 msgid "Queue rehearsal"
 msgstr "Proefverzending in de wachtrij zetten"
 
-#: includes/class-rehearsal-admin.php:303
+#: includes/class-rehearsal-admin.php:306
 msgid "Optional failure drill"
 msgstr "Optionele foutsimulatie"
 
-#: includes/class-rehearsal-admin.php:304
+#: includes/class-rehearsal-admin.php:307
 msgid "The first five audience positions simulate a temporary failure followed by success, a permanent failure, an uncertain result, three temporary failures, and a success. The pattern then repeats."
 msgstr "Voor de eerste vijf ontvangers simuleert het systeem achtereenvolgens een tijdelijke fout gevolgd door succes, een definitieve fout, een onzekere uitkomst, drie tijdelijke fouten en een geslaagde poging. Daarna herhaalt dit patroon zich."
 
-#: includes/class-rehearsal-admin.php:305
+#: includes/class-rehearsal-admin.php:308
 msgid "Only temporary failures can retry, after 5 minutes and then 30 minutes. Uncertain results are never retried."
 msgstr "Alleen bij een tijdelijke fout volgt een nieuwe poging, eerst na 5 minuten en zo nodig nog eens 30 minuten later. Bij een onzekere uitkomst volgt nooit een nieuwe poging."
 
-#: includes/class-rehearsal-admin.php:306
+#: includes/class-rehearsal-admin.php:309
 msgid "Queue a failure drill"
 msgstr "Foutsimulatie in de wachtrij zetten"
 
-#: includes/class-rehearsal-admin.php:333
+#: includes/class-rehearsal-admin.php:336
 #, php-format
 msgid "%d remaining"
 msgstr "Nog %d te verwerken"
 
-#: includes/class-rehearsal-admin.php:335
+#: includes/class-rehearsal-admin.php:338
 msgid "Not queued"
 msgstr "Niet in de wachtrij"
 
-#: includes/class-rehearsal-admin.php:335
+#: includes/class-rehearsal-admin.php:338
 #: includes/class-rehearsal-reports.php:131
 msgid "Queue status unavailable"
 msgstr "Status van de wachtrij niet beschikbaar"
 
-#: includes/class-rehearsal-admin.php:346
+#: includes/class-rehearsal-admin.php:349
 msgid "Waiting for retry"
 msgstr "Wachten op een nieuwe poging"
 
-#: includes/class-rehearsal-admin.php:350
+#: includes/class-rehearsal-admin.php:353
 msgid "Recovery required"
 msgstr "Herstel nodig"
 
-#: includes/class-rehearsal-admin.php:351
+#: includes/class-rehearsal-admin.php:354
 msgid "Stopped · recovery required"
 msgstr "Gestopt · herstel nodig"
 
-#: includes/class-rehearsal-admin.php:353
+#: includes/class-rehearsal-admin.php:356
 msgid "Stopped"
 msgstr "Gestopt"
 
-#: includes/class-rehearsal-admin.php:355
+#: includes/class-rehearsal-admin.php:358
 msgid "Complete"
 msgstr "Voltooid"
 
-#: includes/class-rehearsal-admin.php:355
+#: includes/class-rehearsal-admin.php:358
 msgid "Complete with exceptions"
 msgstr "Voltooid met uitzonderingen"
 
-#: includes/class-rehearsal-admin.php:363
+#: includes/class-rehearsal-admin.php:366
 msgid "Optional interruption drill"
 msgstr "Optionele onderbrekingstest"
 
-#: includes/class-rehearsal-admin.php:364
+#: includes/class-rehearsal-admin.php:367
 msgid "Choose when to interrupt processing for the next test recipient. All mailings and new test downloads on this site will wait for an administrator to review the interruption after two minutes."
 msgstr "Kies wanneer je de verwerking van de volgende testontvanger onderbreekt. Alle mailings en nieuwe testdownloads op deze site wachten totdat een beheerder na twee minuten de onderbreking heeft beoordeeld."
 
-#: includes/class-rehearsal-admin.php:365
+#: includes/class-rehearsal-admin.php:368
 msgid "Before an attempt, the recipient returns to pending after recovery. No test slot is used."
 msgstr "Bij een onderbreking vóór de poging komt de ontvanger na herstel terug in de wachtrij. Dit kost geen testplek."
 
-#: includes/class-rehearsal-admin.php:366
+#: includes/class-rehearsal-admin.php:369
 msgid "Interrupt before attempt"
 msgstr "Vóór de poging onderbreken"
 
-#: includes/class-rehearsal-admin.php:367
+#: includes/class-rehearsal-admin.php:370
 msgid "After an attempt starts, one slot is used. Recovery marks the result uncertain and skips this recipient permanently."
 msgstr "Een gestarte poging kost één testplek. Bij herstel blijft de uitkomst onzeker en wordt deze ontvanger definitief overgeslagen."
 
-#: includes/class-rehearsal-admin.php:368
+#: includes/class-rehearsal-admin.php:371
 msgid "Interrupt after start"
 msgstr "Na de start onderbreken"
 
-#: includes/class-rehearsal-admin.php:378
+#: includes/class-rehearsal-admin.php:381
 msgid "New attempts and test downloads are on hold across the site."
 msgstr "Nieuwe pogingen en testdownloads zijn op de hele site stilgezet."
 
-#: includes/class-rehearsal-admin.php:379
+#: includes/class-rehearsal-admin.php:382
 #, php-format
 msgid "Audience position %d"
 msgstr "Ontvanger op positie %d"
 
-#: includes/class-rehearsal-admin.php:380
+#: includes/class-rehearsal-admin.php:383
 msgid "An attempt started without a result. It cannot be retried."
 msgstr "Een poging is gestart, maar de uitkomst is onbekend. De poging kan niet worden herhaald."
 
-#: includes/class-rehearsal-admin.php:380
+#: includes/class-rehearsal-admin.php:383
 msgid "No attempt started."
 msgstr "Er is geen poging gestart."
 
-#: includes/class-rehearsal-admin.php:382
+#: includes/class-rehearsal-admin.php:385
 msgid "This mailing will stay stopped. Recovery cancels an unstarted claim or marks a started attempt uncertain."
 msgstr "Deze mailing blijft gestopt. Herstel annuleert een nog niet gestarte reservering of markeert een gestarte poging als onzeker."
 
-#: includes/class-rehearsal-admin.php:384
+#: includes/class-rehearsal-admin.php:387
 msgid "Recovery returns this recipient to pending. Review the remaining work before resuming."
 msgstr "Bij herstel komt deze ontvanger terug in de wachtrij. Controleer de resterende taken voordat je de mailing hervat."
 
-#: includes/class-rehearsal-admin.php:386
+#: includes/class-rehearsal-admin.php:389
 msgid "Recovery marks this result uncertain. Any remaining work stays paused until you resume."
 msgstr "Bij herstel blijft de uitkomst onzeker. Resterende taken blijven gepauzeerd totdat je de mailing hervat."
 
-#: includes/class-rehearsal-admin.php:388
+#: includes/class-rehearsal-admin.php:391
 #, php-format
 msgid "Earliest recovery time is %s UTC."
 msgstr "Herstel is mogelijk vanaf %s UTC."
 
-#: includes/class-rehearsal-admin.php:390
+#: includes/class-rehearsal-admin.php:393
 msgid "An administrator with rehearsal permissions must review this interruption."
 msgstr "Een beheerder met rechten voor proefverzendingen moet deze onderbreking beoordelen."
 
-#: includes/class-rehearsal-admin.php:392
+#: includes/class-rehearsal-admin.php:395
 msgid "Release site hold"
 msgstr "Blokkering opheffen"
 
-#: includes/class-rehearsal-admin.php:394
-#: includes/class-rehearsal-admin.php:469
+#: includes/class-rehearsal-admin.php:397
+#: includes/class-rehearsal-admin.php:472
 msgid "Refresh status"
 msgstr "Status vernieuwen"
 
-#: includes/class-rehearsal-admin.php:395
-#: includes/class-rehearsal-admin.php:472
+#: includes/class-rehearsal-admin.php:398
+#: includes/class-rehearsal-admin.php:475
 msgid "Stop rehearsal"
 msgstr "Proefverzending stoppen"
 
-#: includes/class-rehearsal-admin.php:404
+#: includes/class-rehearsal-admin.php:407
 msgid "Permanent failures"
 msgstr "Definitief mislukt"
 
-#: includes/class-rehearsal-admin.php:404
+#: includes/class-rehearsal-admin.php:407
 msgid "Retry scheduled"
 msgstr "Nieuwe poging gepland"
 
-#: includes/class-rehearsal-admin.php:405
+#: includes/class-rehearsal-admin.php:408
 msgid "Retries exhausted"
 msgstr "Maximumaantal pogingen bereikt"
 
-#: includes/class-rehearsal-admin.php:407
+#: includes/class-rehearsal-admin.php:410
 msgid "Claimed"
 msgstr "Gereserveerd"
 
-#: includes/class-rehearsal-admin.php:408
+#: includes/class-rehearsal-admin.php:411
 msgid "In progress"
 msgstr "In uitvoering"
 
-#: includes/class-rehearsal-admin.php:417
+#: includes/class-rehearsal-admin.php:420
 #: includes/class-rehearsal-reports.php:163
 msgid "View report"
 msgstr "Rapport bekijken"
 
-#: includes/class-rehearsal-admin.php:419
+#: includes/class-rehearsal-admin.php:422
 #: includes/class-rehearsal-reports.php:137
 msgid "Failure drill"
 msgstr "Foutsimulatie"
 
-#: includes/class-rehearsal-admin.php:420
+#: includes/class-rehearsal-admin.php:423
 #: includes/class-rehearsal-reports.php:149
 msgid "Approved time"
 msgstr "Goedgekeurd tijdstip"
 
-#: includes/class-rehearsal-admin.php:422
+#: includes/class-rehearsal-admin.php:425
 msgid "Test recipients by status"
 msgstr "Testontvangers per status"
 
-#: includes/class-rehearsal-admin.php:427
+#: includes/class-rehearsal-admin.php:430
 #: includes/class-rehearsal-reports.php:150
 msgid "Simulated attempts"
 msgstr "Gesimuleerde pogingen"
 
-#: includes/class-rehearsal-admin.php:429
+#: includes/class-rehearsal-admin.php:432
 #: includes/class-rehearsal-reports.php:158
 msgid "Uncertain results are held permanently and cannot be retried."
 msgstr "Taken met een onzekere uitkomst blijven geblokkeerd en kunnen niet opnieuw worden uitgevoerd."
 
-#: includes/class-rehearsal-admin.php:432
+#: includes/class-rehearsal-admin.php:435
 msgid "Next retry eligible from"
 msgstr "Volgende poging mogelijk vanaf"
 
-#: includes/class-rehearsal-admin.php:444
+#: includes/class-rehearsal-admin.php:447
 msgid "The approval is unavailable. Pending work cannot run."
 msgstr "De goedkeuring is niet beschikbaar. De resterende taken kunnen niet worden uitgevoerd."
 
-#: includes/class-rehearsal-admin.php:446
+#: includes/class-rehearsal-admin.php:449
 msgid "More than 24 hours have passed. Pause the rehearsal and review it before resuming."
-msgstr "Er is meer dan 24 uur verstreken. Pauzeer de proefverzending en controleer deze voordat u verdergaat."
+msgstr "Er is meer dan 24 uur verstreken. Pauzeer de proefverzending en controleer deze voordat je verdergaat."
 
-#: includes/class-rehearsal-admin.php:448
+#: includes/class-rehearsal-admin.php:451
 msgid "Refresh the status at the approved time to see whether a batch is ready."
 msgstr "Vernieuw de status op het goedgekeurde tijdstip om te zien of er een batch klaarstaat."
 
-#: includes/class-rehearsal-admin.php:451
+#: includes/class-rehearsal-admin.php:454
 #, php-format
 msgid "The site has reached its rehearsal limit. Refresh the status at %s UTC."
 msgstr "De testlimiet voor deze site is bereikt. Vernieuw de status om %s UTC."
 
-#: includes/class-rehearsal-admin.php:454
+#: includes/class-rehearsal-admin.php:457
 msgid "The site has no verified capacity for another batch. Check the queue again later."
 msgstr "Er is geen bevestigde capaciteit voor een volgende batch. Controleer de wachtrij later opnieuw."
 
-#: includes/class-rehearsal-admin.php:457
+#: includes/class-rehearsal-admin.php:460
 msgid "The next batch is more than five minutes overdue."
 msgstr "De volgende batch heeft meer dan vijf minuten vertraging."
 
-#: includes/class-rehearsal-admin.php:463
+#: includes/class-rehearsal-admin.php:466
 #, php-format
 msgid "Simulate next batch (up to %d)"
 msgstr "Volgende batch simuleren (maximaal %d)"
 
-#: includes/class-rehearsal-admin.php:465
+#: includes/class-rehearsal-admin.php:468
 msgid "Pause rehearsal"
 msgstr "Proefverzending pauzeren"
 
-#: includes/class-rehearsal-admin.php:467
+#: includes/class-rehearsal-admin.php:470
 msgid "Resume rehearsal"
 msgstr "Proefverzending hervatten"
 
@@ -8834,480 +8840,480 @@ msgid "Each address counts once across all lists, including unverified and suppr
 msgstr "Elk adres telt één keer mee voor alle lijsten samen, ook als het nog niet is bevestigd of is geblokkeerd. Gewiste adressen tellen niet mee."
 
 #: includes/class-subscriber-admin.php:16
-#: includes/class-subscriber-admin.php:128
+#: includes/class-subscriber-admin.php:131
 msgid "This site has reached its limit of 5,000 subscribers. You can still manage existing subscribers."
 msgstr "Deze site heeft de limiet van 5.000 abonnees bereikt. Je kunt bestaande abonnees blijven beheren."
 
-#: includes/class-subscriber-admin.php:64
-#: includes/class-subscriber-admin.php:71
-#: includes/class-subscriber-admin.php:88
+#: includes/class-subscriber-admin.php:66
+#: includes/class-subscriber-admin.php:74
+#: includes/class-subscriber-admin.php:91
 msgid "Invalid subscriber."
 msgstr "Ongeldige abonnee."
 
-#: includes/class-subscriber-admin.php:66
+#: includes/class-subscriber-admin.php:68
 msgid "Confirm the global block first."
 msgstr "Bevestig eerst de blokkering voor alle lijsten."
 
-#: includes/class-subscriber-admin.php:91
+#: includes/class-subscriber-admin.php:94
 msgid "Confirm private host storage first."
 msgstr "Bevestig eerst dat privéopslag op de server mogelijk is."
 
-#: includes/class-subscriber-admin.php:95
+#: includes/class-subscriber-admin.php:98
 msgid "Real address"
 msgstr "Echt adres"
 
-#: includes/class-subscriber-admin.php:100
+#: includes/class-subscriber-admin.php:103
 msgid "Address removed — re-import blocked"
 msgstr "Adres verwijderd — opnieuw importeren geblokkeerd"
 
-#: includes/class-subscriber-admin.php:101
+#: includes/class-subscriber-admin.php:104
 msgid "Suppressed — blocked from all lists"
 msgstr "Geblokkeerd voor alle lijsten"
 
-#: includes/class-subscriber-admin.php:102
+#: includes/class-subscriber-admin.php:105
 msgid "Review required — not eligible"
 msgstr "Controle nodig — uitgesloten van verzending"
 
-#: includes/class-subscriber-admin.php:103
-#: includes/class-subscriber-admin.php:205
+#: includes/class-subscriber-admin.php:106
+#: includes/class-subscriber-admin.php:208
 msgid "Check consent per list"
 msgstr "Bekijk toestemming per lijst"
 
-#: includes/class-subscriber-admin.php:104
+#: includes/class-subscriber-admin.php:107
 msgid "Unknown status — not eligible"
 msgstr "Onbekende status — uitgesloten van verzending"
 
-#: includes/class-subscriber-admin.php:110
+#: includes/class-subscriber-admin.php:113
 msgid "Address corrected. The old address is blocked. The new record starts without lists or consent."
 msgstr "Adres gecorrigeerd. Het oude adres is geblokkeerd. Het nieuwe profiel begint zonder lijsten of toestemming."
 
-#: includes/class-subscriber-admin.php:111
+#: includes/class-subscriber-admin.php:114
 msgid "Address, list associations and test consent history removed. A fingerprint remains to prevent re-import."
 msgstr "Adres, lijstkoppelingen en toestemmingsgeschiedenis van de test zijn verwijderd. Een vingerafdruk voorkomt dat het adres opnieuw wordt geïmporteerd."
 
-#: includes/class-subscriber-admin.php:112
+#: includes/class-subscriber-admin.php:115
 msgid "Privacy export unavailable. No data downloaded."
 msgstr "De privacy-export is niet beschikbaar. Er zijn geen gegevens gedownload."
 
-#: includes/class-subscriber-admin.php:113
+#: includes/class-subscriber-admin.php:116
 msgid "The export is too large. Nothing was downloaded."
 msgstr "De export is te groot. Er is niets gedownload."
 
-#: includes/class-subscriber-admin.php:114
+#: includes/class-subscriber-admin.php:117
 msgid "Removal not confirmed. Inspect current state before retrying."
 msgstr "De verwijdering is niet bevestigd. Controleer de huidige status voordat je het opnieuw probeert."
 
-#: includes/class-subscriber-admin.php:115
+#: includes/class-subscriber-admin.php:118
 msgid "Removal outcome uncertain. Inspect current state before retrying."
 msgstr "Het is onzeker of de gegevens zijn verwijderd. Controleer de huidige status voordat je het opnieuw probeert."
 
-#: includes/class-subscriber-admin.php:116
+#: includes/class-subscriber-admin.php:119
 msgid "Use a verified privacy request. Block the address before erasure."
 msgstr "Gebruik een geverifieerd privacyverzoek. Blokkeer het adres voordat je de gegevens wist."
 
-#: includes/class-subscriber-admin.php:117
+#: includes/class-subscriber-admin.php:120
 msgid "Protected suppression key initialized. No subscriber data was changed."
 msgstr "De beveiligde sleutel voor blokkeringen is ingesteld. Er zijn geen abonneegegevens gewijzigd."
 
-#: includes/class-subscriber-admin.php:118
+#: includes/class-subscriber-admin.php:121
 msgid "Private key directory is unavailable. The host must allow a private directory outside the web root. No key was placed in the web root."
 msgstr "De privémap voor de sleutel is niet beschikbaar. De server moet een privémap buiten de openbare webmap toestaan. Er is geen sleutel in de openbare webmap geplaatst."
 
-#: includes/class-subscriber-admin.php:119
+#: includes/class-subscriber-admin.php:122
 msgid "Suppression key unavailable or inconsistent. Creating/importing records or removing addresses may be blocked. Do not reset or replace the key."
 msgstr "De sleutel voor blokkeringen ontbreekt of komt niet overeen. Mogelijk kun je geen abonnees toevoegen of importeren en geen adressen verwijderen. Stel de sleutel niet opnieuw in en vervang hem niet."
 
-#: includes/class-subscriber-admin.php:121
+#: includes/class-subscriber-admin.php:124
 msgid "Subscriber suppressed across all lists. Historic associations retained."
 msgstr "De abonnee is voor alle lijsten geblokkeerd. Eerdere koppelingen blijven bewaard."
 
-#: includes/class-subscriber-admin.php:122
+#: includes/class-subscriber-admin.php:125
 msgid "This mailbox is globally suppressed; no new record or association was created."
 msgstr "Dit e-mailadres is voor alle lijsten geblokkeerd. Er is geen nieuwe abonnee of koppeling aangemaakt."
 
-#: includes/class-subscriber-admin.php:123
+#: includes/class-subscriber-admin.php:126
 msgid "Suppression write uncertain. Inspect subscriber status before retrying."
 msgstr "Het is onzeker of de blokkering is opgeslagen. Controleer de status van de abonnee voordat je het opnieuw probeert."
 
-#: includes/class-subscriber-admin.php:124
+#: includes/class-subscriber-admin.php:127
 msgid "Subscriber unavailable or status not supported."
 msgstr "De abonnee is niet beschikbaar of de status wordt niet ondersteund."
 
-#: includes/class-subscriber-admin.php:125
+#: includes/class-subscriber-admin.php:128
 msgid "Subscriber tables initialized and rollback verified."
 msgstr "De tabellen voor abonnees zijn ingesteld. Het terugdraaien van een transactie is getest en werkt."
 
-#: includes/class-subscriber-admin.php:126
+#: includes/class-subscriber-admin.php:129
 msgid "Subscriber recorded as unverified. No consent or email was created."
 msgstr "De abonnee is als ongeverifieerd opgeslagen. Er is geen toestemming vastgelegd en geen e-mail aangemaakt."
 
-#: includes/class-subscriber-admin.php:127
+#: includes/class-subscriber-admin.php:130
 msgid "This exact mailbox is already recorded; no duplicate was created."
 msgstr "Dit e-mailadres staat al in het bestand. Er is geen dubbele vermelding aangemaakt."
 
-#: includes/class-subscriber-admin.php:129
+#: includes/class-subscriber-admin.php:132
 msgid "Enter a single mailbox address with an ASCII part before @. Internationalized domains require PHP intl; otherwise use their ASCII (punycode) form."
 msgstr "Voer één e-mailadres in met alleen ASCII-tekens vóór de @. Voor internationale domeinnamen is de PHP-extensie intl nodig. Gebruik anders de ASCII-vorm (punycode)."
 
-#: includes/class-subscriber-admin.php:130
+#: includes/class-subscriber-admin.php:133
 msgid "A local-part case variant conflicts with an existing mailbox. Existing record marked for review; no duplicate created."
 msgstr "Het deel vóór de @ verschilt alleen in hoofdletters van een bestaand e-mailadres. Het bestaande adres is gemarkeerd voor controle. Er is geen dubbele vermelding aangemaakt."
 
-#: includes/class-subscriber-admin.php:131
+#: includes/class-subscriber-admin.php:134
 msgid "Pending list association recorded. It grants no consent."
 msgstr "De koppeling met de lijst is opgeslagen en wacht op bevestiging. Hiermee is nog geen toestemming gegeven."
 
-#: includes/class-subscriber-admin.php:132
+#: includes/class-subscriber-admin.php:135
 msgid "Association removed; historical record retained."
 msgstr "De koppeling is verwijderd. De geschiedenis blijft bewaard."
 
-#: includes/class-subscriber-admin.php:133
+#: includes/class-subscriber-admin.php:136
 msgid "A removed association cannot be reactivated here. A future verified consent workflow is required."
 msgstr "Je kunt een verwijderde koppeling hier niet opnieuw activeren. Daarvoor moet de abonnee later via een geverifieerde procedure toestemming geven."
 
-#: includes/class-subscriber-admin.php:134
+#: includes/class-subscriber-admin.php:137
 msgid "The subscriber is suppressed or in review, or the list is unavailable/archived."
 msgstr "De abonnee is geblokkeerd of wacht op controle, of de lijst is niet beschikbaar of gearchiveerd."
 
-#: includes/class-subscriber-admin.php:135
+#: includes/class-subscriber-admin.php:138
 msgid "Subscriber storage is not ready or permission is denied."
 msgstr "De opslag voor abonnees is nog niet klaar of je hebt geen toegang."
 
-#: includes/class-subscriber-admin.php:136
+#: includes/class-subscriber-admin.php:139
 msgid "Initialization lock unavailable. No automatic retry."
 msgstr "De opslag kon niet worden vergrendeld voor het instellen. Er volgt geen automatische nieuwe poging."
 
-#: includes/class-subscriber-admin.php:137
+#: includes/class-subscriber-admin.php:140
 msgid "Existing or interrupted subscriber initialization requires recovery review."
 msgstr "De opslag voor abonnees is al geheel of gedeeltelijk ingesteld. Controleer eerst of herstel nodig is."
 
-#: includes/class-subscriber-admin.php:138
+#: includes/class-subscriber-admin.php:141
 msgid "Subscriber schema verification failed. Actions remain disabled."
 msgstr "De controle van de tabelstructuur voor abonnees is mislukt. Bewerkingen blijven uitgeschakeld."
 
-#: includes/class-subscriber-admin.php:139
+#: includes/class-subscriber-admin.php:142
 msgid "Subscriber readiness could not be saved."
 msgstr "De status van de opslag voor abonnees kon niet worden opgeslagen."
 
-#: includes/class-subscriber-admin.php:140
+#: includes/class-subscriber-admin.php:143
 msgid "Transaction verification failed. No automatic retry."
 msgstr "De transactiecontrole is mislukt. Er volgt geen automatische nieuwe poging."
 
-#: includes/class-subscriber-admin.php:141
+#: includes/class-subscriber-admin.php:144
 msgid "Subscriber write was not confirmed. No automatic retry."
 msgstr "Het opslaan van de abonnee is niet bevestigd. Er volgt geen automatische nieuwe poging."
 
-#: includes/class-subscriber-admin.php:143
+#: includes/class-subscriber-admin.php:146
 msgid "Association write was not confirmed."
 msgstr "Het opslaan van de koppeling is niet bevestigd."
 
-#: includes/class-subscriber-admin.php:144
+#: includes/class-subscriber-admin.php:147
 msgid "Association outcome is uncertain; inspect current state before retrying."
 msgstr "Het resultaat van de koppeling is onzeker. Controleer de huidige status voordat je het opnieuw probeert."
 
-#: includes/class-subscriber-admin.php:145
+#: includes/class-subscriber-admin.php:148
 msgid "Invalid search."
 msgstr "Ongeldige zoekopdracht."
 
-#: includes/class-subscriber-admin.php:161
+#: includes/class-subscriber-admin.php:164
 msgid "Subscriber storage not ready."
 msgstr "De opslag voor abonnees is nog niet klaar."
 
-#: includes/class-subscriber-admin.php:163
+#: includes/class-subscriber-admin.php:166
 msgid "Initialize subscriber storage"
 msgstr "Opslag voor abonnees instellen"
 
-#: includes/class-subscriber-admin.php:164
+#: includes/class-subscriber-admin.php:167
 msgid "Check the Dashboard or report the diagnostic. Keep existing tables intact."
 msgstr "Controleer het dashboard of meld de foutcode. Laat de bestaande tabellen intact."
 
-#: includes/class-subscriber-admin.php:169
+#: includes/class-subscriber-admin.php:172
 msgid "Adding an address sends no email and grants no consent. Only test addresses ending in .invalid can take part in rehearsals."
 msgstr "Bij het toevoegen van een adres wordt geen e-mail verstuurd of toestemming verleend. Alleen testadressen die eindigen op .invalid doen mee aan proefverzendingen."
 
-#: includes/class-subscriber-admin.php:172
+#: includes/class-subscriber-admin.php:175
 msgid "Add subscriber"
 msgstr "Abonnee toevoegen"
 
-#: includes/class-subscriber-admin.php:174
-#: includes/class-subscriber-admin.php:198
+#: includes/class-subscriber-admin.php:177
+#: includes/class-subscriber-admin.php:201
 msgid "Email address"
 msgstr "E-mailadres"
 
-#: includes/class-subscriber-admin.php:175
+#: includes/class-subscriber-admin.php:178
 msgid "Use an address you have permission to store. Enter internationalized domains in ASCII (punycode)."
 msgstr "Gebruik een adres dat je mag bewaren. Vul internationale domeinnamen in als ASCII (punycode)."
 
-#: includes/class-subscriber-admin.php:175
+#: includes/class-subscriber-admin.php:178
 msgid "Use an address you have permission to store. Internationalized domains are converted to ASCII."
 msgstr "Gebruik een adres dat je mag bewaren. Internationale domeinnamen worden omgezet naar ASCII."
 
-#: includes/class-subscriber-admin.php:176
+#: includes/class-subscriber-admin.php:179
 msgid "Add unverified subscriber"
 msgstr "Ongeverifieerde abonnee toevoegen"
 
-#: includes/class-subscriber-admin.php:199
+#: includes/class-subscriber-admin.php:202
 msgid "Address type"
 msgstr "Adrestype"
 
-#: includes/class-subscriber-admin.php:200
+#: includes/class-subscriber-admin.php:203
 msgid "All addresses"
 msgstr "Alle adressen"
 
-#: includes/class-subscriber-admin.php:200
+#: includes/class-subscriber-admin.php:203
 msgid "Real addresses"
 msgstr "Echte adressen"
 
-#: includes/class-subscriber-admin.php:200
+#: includes/class-subscriber-admin.php:203
 msgid "Test addresses"
 msgstr "Testadressen"
 
-#: includes/class-subscriber-admin.php:205
-#: includes/class-subscriber-admin.php:301
+#: includes/class-subscriber-admin.php:208
+#: includes/class-subscriber-admin.php:304
 msgid "Address removed"
 msgstr "Adres verwijderd"
 
-#: includes/class-subscriber-admin.php:205
+#: includes/class-subscriber-admin.php:208
 msgid "All statuses"
 msgstr "Alle statussen"
 
-#: includes/class-subscriber-admin.php:205
+#: includes/class-subscriber-admin.php:208
 msgid "Review required"
 msgstr "Controle nodig"
 
-#: includes/class-subscriber-admin.php:206
+#: includes/class-subscriber-admin.php:209
 msgid "All mailing lists"
 msgstr "Alle mailinglijsten"
 
-#: includes/class-subscriber-admin.php:208
+#: includes/class-subscriber-admin.php:211
 msgid "Clear"
 msgstr "Wissen"
 
-#: includes/class-subscriber-admin.php:208
+#: includes/class-subscriber-admin.php:211
 msgid "Filter"
 msgstr "Filteren"
 
-#: includes/class-subscriber-admin.php:209
+#: includes/class-subscriber-admin.php:212
 msgid "50 records per page. List filters include pending and blocked records. Choose All addresses to see erased records."
 msgstr "50 profielen per pagina. Lijstfilters tonen ook wachtende en geblokkeerde profielen. Kies Alle adressen om gewiste profielen te zien."
 
-#: includes/class-subscriber-admin.php:210
+#: includes/class-subscriber-admin.php:213
 msgid "No matching subscriber records on this page."
 msgstr "Op deze pagina zijn geen abonnees gevonden die aan de criteria voldoen."
 
-#: includes/class-subscriber-admin.php:211
+#: includes/class-subscriber-admin.php:214
 msgid "Email"
 msgstr "E-mail"
 
-#: includes/class-subscriber-admin.php:216
+#: includes/class-subscriber-admin.php:219
 msgid "(address removed)"
 msgstr "(adres verwijderd)"
 
-#: includes/class-subscriber-admin.php:220
+#: includes/class-subscriber-admin.php:223
 msgid "Manage subscriber"
 msgstr "Abonnee beheren"
 
-#: includes/class-subscriber-admin.php:241
+#: includes/class-subscriber-admin.php:244
 msgid "Form requests awaiting review"
 msgstr "Te controleren aanmeldingen via formulieren"
 
-#: includes/class-subscriber-admin.php:242
+#: includes/class-subscriber-admin.php:245
 msgid "These requests have no recorded email attempt. Check your delivery settings. A new signup can send the confirmation automatically. Up to 50 requests are shown, oldest first. Expiry times are in UTC."
 msgstr "Voor deze aanmeldingen is geen verzendpoging geregistreerd. Controleer de verzendinstellingen. Bij een nieuwe aanmelding kan de bevestigingsmail automatisch worden verstuurd. Je ziet maximaal 50 aanmeldingen, de oudste eerst. De vervaltijden zijn in UTC."
 
-#: includes/class-subscriber-admin.php:250
+#: includes/class-subscriber-admin.php:253
 msgid "Clear filters"
 msgstr "Filters wissen"
 
-#: includes/class-subscriber-admin.php:250
+#: includes/class-subscriber-admin.php:253
 msgid "Subscriber search could not be completed. Clear the filters and try again."
 msgstr "Het zoeken naar abonnees kon niet worden voltooid. Wis de filters en probeer het opnieuw."
 
-#: includes/class-subscriber-admin.php:257
+#: includes/class-subscriber-admin.php:260
 #, php-format
 msgid "Page %d"
 msgstr "Pagina %d"
 
-#: includes/class-subscriber-admin.php:259
+#: includes/class-subscriber-admin.php:262
 msgid "Refine your filters to view more results."
 msgstr "Verfijn de filters om meer resultaten te bekijken."
 
-#: includes/class-subscriber-admin.php:266
+#: includes/class-subscriber-admin.php:269
 msgid "Back to subscribers"
 msgstr "Terug naar abonnees"
 
-#: includes/class-subscriber-admin.php:305
+#: includes/class-subscriber-admin.php:308
 msgid "This address is excluded from rehearsals. Only confirmed subscriptions qualify for a newsletter."
 msgstr "Dit adres is uitgesloten van proefrondes. Alleen bevestigde aanmeldingen komen in aanmerking voor een nieuwsbrief."
 
-#: includes/class-subscriber-admin.php:309
+#: includes/class-subscriber-admin.php:312
 msgid "Subscriber sections"
 msgstr "Onderdelen voor abonnees"
 
-#: includes/class-subscriber-admin.php:310
+#: includes/class-subscriber-admin.php:313
 msgid "Overview"
 msgstr "Overzicht"
 
-#: includes/class-subscriber-admin.php:314
+#: includes/class-subscriber-admin.php:317
 msgid "Consent"
 msgstr "Toestemming"
 
-#: includes/class-subscriber-admin.php:337
+#: includes/class-subscriber-admin.php:340
 msgid "Add to mailing list"
 msgstr "Aan mailinglijst toevoegen"
 
-#: includes/class-subscriber-admin.php:341
+#: includes/class-subscriber-admin.php:344
 msgid "Add to list (pending consent)"
 msgstr "Aan lijst toevoegen (in afwachting van toestemming)"
 
-#: includes/class-subscriber-admin.php:343
+#: includes/class-subscriber-admin.php:346
 msgid "No active mailing lists available. Create an active list first."
 msgstr "Er zijn geen actieve mailinglijsten beschikbaar. Maak eerst een actieve lijst aan."
 
-#: includes/class-subscriber-admin.php:349
+#: includes/class-subscriber-admin.php:352
 msgid "Email block"
 msgstr "E-mailadres blokkeren"
 
-#: includes/class-subscriber-admin.php:351
+#: includes/class-subscriber-admin.php:354
 msgid "Permanently block this address across all mailing lists. Existing list records are kept; this cannot be undone."
 msgstr "Blokkeer dit adres definitief voor alle mailinglijsten. Bestaande lijstgegevens blijven bewaard. Je kunt deze blokkering niet ongedaan maken."
 
-#: includes/class-subscriber-admin.php:353
+#: includes/class-subscriber-admin.php:356
 msgid "I confirm the global block."
 msgstr "Ik bevestig de blokkering voor alle lijsten."
 
-#: includes/class-subscriber-admin.php:354
+#: includes/class-subscriber-admin.php:357
 msgid "Block subscriber"
 msgstr "Abonnee blokkeren"
 
-#: includes/class-subscriber-admin.php:356
+#: includes/class-subscriber-admin.php:359
 msgid "No reactivation is available. All retained associations are blocked."
 msgstr "Opnieuw activeren is niet mogelijk. Alle bewaarde koppelingen zijn geblokkeerd."
 
-#: includes/class-subscriber-admin.php:356
+#: includes/class-subscriber-admin.php:359
 msgid "Suppressed since (UTC):"
 msgstr "Geblokkeerd sinds (UTC):"
 
-#: includes/class-subscriber-admin.php:360
+#: includes/class-subscriber-admin.php:363
 msgid "Manage data removal"
 msgstr "Verwijdering van gegevens beheren"
 
-#: includes/class-subscriber-admin.php:365
-#: includes/class-subscriber-admin.php:435
+#: includes/class-subscriber-admin.php:368
+#: includes/class-subscriber-admin.php:438
 msgid "Development tools"
 msgstr "Ontwikkelhulpmiddelen"
 
-#: includes/class-subscriber-admin.php:365
+#: includes/class-subscriber-admin.php:368
 msgid "Open consent test"
 msgstr "Toestemmingstest openen"
 
-#: includes/class-subscriber-admin.php:372
+#: includes/class-subscriber-admin.php:375
 msgid "Not on any mailing lists."
 msgstr "Geen lid van een mailinglijst."
 
-#: includes/class-subscriber-admin.php:373
+#: includes/class-subscriber-admin.php:376
 msgid "Association"
 msgstr "Koppeling"
 
-#: includes/class-subscriber-admin.php:373
+#: includes/class-subscriber-admin.php:376
 msgid "List status"
 msgstr "Lijststatus"
 
-#: includes/class-subscriber-admin.php:378
+#: includes/class-subscriber-admin.php:381
 #: includes/class-withdrawal-page.php:74
 msgid "Unsubscribed"
 msgstr "Afgemeld"
 
-#: includes/class-subscriber-admin.php:379
+#: includes/class-subscriber-admin.php:382
 msgid "Removed"
 msgstr "Verwijderd"
 
-#: includes/class-subscriber-admin.php:385
+#: includes/class-subscriber-admin.php:388
 msgid "Active"
 msgstr "Actief"
 
-#: includes/class-subscriber-admin.php:387
-#: includes/class-subscriber-admin.php:389
+#: includes/class-subscriber-admin.php:390
+#: includes/class-subscriber-admin.php:392
 msgid "Missing list"
 msgstr "Lijst ontbreekt"
 
-#: includes/class-subscriber-admin.php:395 includes/class-template-view.php:72
+#: includes/class-subscriber-admin.php:398 includes/class-template-view.php:72
 msgid "Remove"
 msgstr "Verwijderen"
 
-#: includes/class-subscriber-admin.php:406
+#: includes/class-subscriber-admin.php:409
 msgid "Open privacy requests"
 msgstr "Privacyverzoeken openen"
 
-#: includes/class-subscriber-admin.php:406
+#: includes/class-subscriber-admin.php:409
 msgid "Verify the request before exporting data, correcting an address or erasing a record."
 msgstr "Verifieer het verzoek voordat je gegevens exporteert, een adres corrigeert of een profiel wist."
 
-#: includes/class-subscriber-admin.php:410
+#: includes/class-subscriber-admin.php:413
 msgid "Address and list associations removed. A matching fingerprint remains to prevent re-import; it is not anonymous data."
 msgstr "Het adres en de koppelingen met lijsten zijn verwijderd. Om opnieuw importeren te voorkomen blijft een digitale vingerafdruk bewaard. Dit gegeven is niet anoniem."
 
-#: includes/class-subscriber-admin.php:414
+#: includes/class-subscriber-admin.php:417
 msgid "Ask your site administrator to enable protected suppression before erasure."
 msgstr "Vraag de sitebeheerder om de beveiliging van blokkeringen in te schakelen voordat je gegevens wist."
 
-#: includes/class-subscriber-admin.php:416
+#: includes/class-subscriber-admin.php:419
 msgid "First enable re-import protection. This is a one-time site setup and does not erase any subscriber."
 msgstr "Schakel eerst de beveiliging tegen opnieuw importeren in. Dit hoef je maar één keer per site te doen. Er worden geen abonnees gewist."
 
-#: includes/class-subscriber-admin.php:416
+#: includes/class-subscriber-admin.php:419
 msgid "The host must allow a private storage directory outside the web root. Back up the key separately."
 msgstr "De server moet een privémap buiten de openbare webmap toestaan. Maak apart een back-up van de sleutel."
 
-#: includes/class-subscriber-admin.php:418
+#: includes/class-subscriber-admin.php:421
 msgid "I confirm this host permits private storage outside its public web root."
 msgstr "Ik bevestig dat deze host privéopslag buiten de openbare webmap toestaat."
 
-#: includes/class-subscriber-admin.php:419
+#: includes/class-subscriber-admin.php:422
 msgid "Enable protected suppression"
 msgstr "Beveiliging van blokkeringen inschakelen"
 
-#: includes/class-subscriber-admin.php:421
+#: includes/class-subscriber-admin.php:424
 msgid "Re-import protection is unavailable. Removal is blocked. Do not reset or replace the key."
 msgstr "De beveiliging tegen opnieuw importeren is niet beschikbaar. Verwijderen is geblokkeerd. Stel de sleutel niet opnieuw in en vervang hem niet."
 
-#: includes/class-subscriber-admin.php:423
+#: includes/class-subscriber-admin.php:426
 msgid "Re-import protection is ready."
 msgstr "De beveiliging tegen opnieuw importeren is klaar voor gebruik."
 
-#: includes/class-subscriber-admin.php:423
+#: includes/class-subscriber-admin.php:426
 msgid "You can now process a verified erasure request."
 msgstr "Je kunt nu een geverifieerd verzoek om gegevenswissing verwerken."
 
-#: includes/class-subscriber-admin.php:424
+#: includes/class-subscriber-admin.php:427
 msgid "Permanently remove this address, its original timestamps and all list associations. A matching fingerprint, record ID and removal timestamp remain to prevent re-import. This cannot be undone. Before removal, ensure the site administrator has separately backed up the private key. Do not downgrade."
 msgstr "Wis dit adres, de oorspronkelijke tijdstippen en alle lijstkoppelingen definitief. Een vingerafdruk, het profielnummer en het tijdstip van verwijdering blijven bewaard om herimport te voorkomen. Dit kun je niet ongedaan maken. Controleer vooraf of de beheerder een afzonderlijke back-up heeft gemaakt van de privésleutel. Installeer geen oudere versie."
 
-#: includes/class-subscriber-admin.php:425
+#: includes/class-subscriber-admin.php:428
 msgid "Open erasure requests"
 msgstr "Verwijderverzoeken openen"
 
-#: includes/class-subscriber-admin.php:427
+#: includes/class-subscriber-admin.php:430
 msgid "Back up the private key separately. Do not downgrade the plugin after erasure. Key file in the parent of the public web root:"
 msgstr "Maak apart een back-up van de privésleutel. Ga na het wissen niet terug naar een oudere versie van de plugin. Het sleutelbestand staat één map boven de openbare webmap:"
 
-#: includes/class-subscriber-admin.php:427
+#: includes/class-subscriber-admin.php:430
 msgid "Backup details (advanced)"
 msgstr "Back-upgegevens (geavanceerd)"
 
-#: includes/class-subscriber-admin.php:431
+#: includes/class-subscriber-admin.php:434
 msgid "Block the subscriber before erasing their data."
 msgstr "Blokkeer de abonnee voordat je de gegevens wist."
 
-#: includes/class-subscriber-admin.php:431
+#: includes/class-subscriber-admin.php:434
 msgid "Return to overview"
 msgstr "Terug naar overzicht"
 
-#: includes/class-subscriber-admin.php:435
+#: includes/class-subscriber-admin.php:438
 msgid "Download the current test record and list associations. Keep the file private."
 msgstr "Download de huidige testgegevens en de koppelingen met lijsten. Houd het bestand privé."
 
-#: includes/class-subscriber-admin.php:438
+#: includes/class-subscriber-admin.php:441
 msgid "Download subscriber data (JSON)"
 msgstr "Abonneegegevens downloaden (JSON)"
 
@@ -10125,6 +10131,6 @@ msgstr "Eén testmail verzenden"
 msgid "This copy is no longer available. Reopen the test form and review the email again to download a new copy."
 msgstr "Deze kopie is niet meer beschikbaar. Open het testformulier opnieuw en controleer de testmail om een nieuwe kopie te downloaden."
 
-#: yt-news.php:151
+#: yt-news.php:150
 msgid "YT News is retired. Subscriber management and delivery are disabled. The retirement record and any protected key are retained."
 msgstr "YT News is buiten gebruik gesteld. Abonneebeheer en e-mailverzending zijn uitgeschakeld. De registratie van de buitengebruikstelling en de eventueel beveiligde sleutel blijven bewaard."

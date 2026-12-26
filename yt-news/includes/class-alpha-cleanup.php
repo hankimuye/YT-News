@@ -23,8 +23,7 @@ final class AlphaCleanup
     public static function enabled(): bool
     {
         if (defined('YT_NEWS_ALPHA_CLEANUP') && YT_NEWS_ALPHA_CLEANUP !== true) { return false; }
-        $header = get_file_data(dirname(__DIR__).'/yt-news.php',['build'=>'Version']);
-        return preg_match('/\A[0-9]+\.[0-9]+\.[0-9]+-alpha\.[0-9]+\z/', $header['build'] ?? '') === 1;
+        return Foundation::alpha();
     }
 
     public static function allowed(): bool

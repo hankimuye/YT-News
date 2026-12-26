@@ -104,7 +104,7 @@ final class Recovery
     }
     /** CLI-only, explicit offline fixture reset. Never drop tables, forget suppression, or touch other plugins. */
     public function reset(string $checkpoint,bool $backup,bool $offline) {
-        if(!defined('WP_CLI')||!WP_CLI||!defined('YT_NEWS_ALLOW_TEST_RESET')||YT_NEWS_ALLOW_TEST_RESET!==true||!in_array(wp_get_environment_type(),['local','staging'],true)||!$this->allowed()||!$backup||!$offline||!preg_match('/^[a-f0-9]{64}$/D',$checkpoint)){return $this->error('reset_confirmation');}
+        if(!Foundation::alpha()||!defined('WP_CLI')||!WP_CLI||!defined('YT_NEWS_ALLOW_TEST_RESET')||YT_NEWS_ALLOW_TEST_RESET!==true||!in_array(wp_get_environment_type(),['local','staging'],true)||!$this->allowed()||!$backup||!$offline||!preg_match('/^[a-f0-9]{64}$/D',$checkpoint)){return $this->error('reset_confirmation');}
         $p=$this->db->suppress_errors(true);$markers=new SuppressionKeys($this->db);$started=false;$done=false;
         try{
             $session=$this->session_id();
@@ -143,7 +143,7 @@ final class Recovery
     private function apply_retirement(array $plan,array $inventory,string $session): ?int {
         $guard=Retirement::session_condition($session);
         $db=$this->db;
-        if(!defined('WP_CLI')||!WP_CLI||!defined('YT_NEWS_ALLOW_TEST_RETIREMENT')||YT_NEWS_ALLOW_TEST_RETIREMENT!==true||is_multisite()||!in_array(wp_get_environment_type(),['local','staging'],true)||!Access::can(Access::SETUP)||!Access::can(Access::PRIVACY)||!Access::can(Access::ACTIVITY)||!ExpiryMaintenance::quiescent()||Foundation::retired()){return null;}
+        if(!Foundation::alpha()||!defined('WP_CLI')||!WP_CLI||!defined('YT_NEWS_ALLOW_TEST_RETIREMENT')||YT_NEWS_ALLOW_TEST_RETIREMENT!==true||is_multisite()||!in_array(wp_get_environment_type(),['local','staging'],true)||!Access::can(Access::SETUP)||!Access::can(Access::PRIVACY)||!Access::can(Access::ACTIVITY)||!ExpiryMaintenance::quiescent()||Foundation::retired()){return null;}
         $current=Retirement::inventory($db,true);
         if($current!==$inventory||array_diff(array_keys($plan['table_rows']),Retirement::ROW_ORDER)||array_diff(Retirement::ROW_ORDER,array_keys($plan['table_rows']))){return null;}
         $expected_remove=array_values(array_diff(array_keys($inventory),[Foundation::STATE,SuppressionKeys::STATE]));
@@ -173,7 +173,7 @@ final class Recovery
     }
     /** Read-only plan or separately confirmed execution, available only to an offline CLI operator. */
     public function retirement(?string $confirmation=null,bool $backup=false,bool $offline=false,bool $retain_key=false) {
-        if(!defined('WP_CLI')||!WP_CLI||!in_array(wp_get_environment_type(),['local','staging'],true)||!$this->allowed()||Foundation::retired()||!ExpiryMaintenance::quiescent()){
+        if(!Foundation::alpha()||!defined('WP_CLI')||!WP_CLI||!in_array(wp_get_environment_type(),['local','staging'],true)||!$this->allowed()||Foundation::retired()||!ExpiryMaintenance::quiescent()){
             return $this->error('retirement_unavailable');
         }
         $execute=$confirmation!==null;
@@ -207,6 +207,11 @@ final class Recovery
     }
     public function register_cli(): void {
         if(!defined('WP_CLI')||!WP_CLI){return;}
+        \WP_CLI::add_command('yt-news checkpoint',function ():void{
+            $r=$this->checkpoint();if(is_wp_error($r)){\WP_CLI::error($r->get_error_code());}
+            \WP_CLI::line(wp_json_encode($r,JSON_PRETTY_PRINT));
+        });
+        if(!Foundation::alpha()){return;}
         \WP_CLI::add_command('yt-news retirement-plan',function ():void{
             $r=$this->retirement();if(is_wp_error($r)){\WP_CLI::error($r->get_error_code());}
             \WP_CLI::line(wp_json_encode($r,JSON_PRETTY_PRINT));
@@ -217,10 +222,6 @@ final class Recovery
             if(is_wp_error($r)){\WP_CLI::error($r->get_error_code());}
             \WP_CLI::line(wp_json_encode($r,JSON_PRETTY_PRINT));
         },['synopsis'=>'--confirmation=<hex> --backup-confirmed=<yes> --offline-confirmed=<yes> --retain-key-confirmed=<yes>']);
-        \WP_CLI::add_command('yt-news checkpoint',function ():void{
-            $r=$this->checkpoint();if(is_wp_error($r)){\WP_CLI::error($r->get_error_code());}
-            \WP_CLI::line(wp_json_encode($r,JSON_PRETTY_PRINT));
-        });
         \WP_CLI::add_command('yt-news reset-fixtures',function(array $args,array $assoc):void{
             if($args||!is_string($assoc['checkpoint']??null)||($assoc['backup-confirmed']??'')!=='yes'||($assoc['offline-confirmed']??'')!=='yes'){\WP_CLI::error('Explicit checkpoint, backup and offline confirmations required.');}
             $r=$this->reset($assoc['checkpoint'],true,true);

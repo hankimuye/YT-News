@@ -22,7 +22,7 @@ def need(value, msg):
         raise SystemExit(msg)
 
 need(env.get('YT_NEWS_DISPOSABLE') == 'yes', 'Disposable run only')
-need(len(sys.argv) in (3, 4), 'Usage: run.py news129.zip forms-rc2.zip [news128.zip]')
+need(len(sys.argv) in (3, 4), 'Usage: run.py news130.zip forms-rc2.zip [news129.zip]')
 core = Path(env['YT_NEWS_WP_CORE']).resolve(strict=True)
 scratch = Path(env['YT_NEWS_WP_SCRATCH']).resolve(strict=True)
 runtime = Path(env['YT_NEWS_TEST_RUNTIME']).resolve(strict=True)
@@ -81,8 +81,8 @@ def run(phase):
             print('Private diagnostic file',debug,file=sys.stderr)
         print(*[line for line in lines if line.startswith('PASS ') or
                 line.startswith('FAIL ')],sep='\n')
-        if phase.startswith(('journey_','wizard_','reset','auto_','mix_','prior_')) or phase in ('checked','replay','review','upgraded','finish'):
-            for name, line in re.findall(rb'/(confirmation|subscription-theme|class-subscription-[a-z]+|guard|fixture|mixed|automatic|class-forms-signup|class-opt-in|class-opt-in-mail|wizard|class-wizard|class-setup-wizard|class-wizard-draft|reset|class-alpha-reset|class-alpha-reset-admin)\.php(?: on line |:)(\d+)',result.stderr)[:3]:
+        if phase.startswith(('journey_','wizard_','reset','auto_','mix_','prior_')) or phase in ('checked','replay','review','upgraded','finish','cleanup_disabled'):
+            for name, line in re.findall(rb'/(confirmation|subscription-theme|class-subscription-[a-z]+|guard|fixture|mixed|automatic|class-forms-signup|class-opt-in|class-opt-in-mail|wizard|class-wizard|class-setup-wizard|class-wizard-draft|reset|release-controls|class-alpha-reset|class-alpha-reset-admin)\.php(?: on line |:)(\d+)',result.stderr)[:3]:
                 print('Fixture location',name.decode(),line.decode())
         raise SystemExit('FAIL '+phase)
     passed = [line for line in lines[:-1] if line.startswith('PASS ')]
@@ -143,7 +143,7 @@ try:
     install(forms, 'yt-forms')
     total = sum(run(p) for p in ['install','activate','setup','bind','render'])
     if prior:
-        # Seed both through the real Alpha 128 public endpoint before swapping files.
+        # Seed both through the real Alpha 129 public endpoint before swapping files.
         total += sum(run(p) for p in ['prior_reader','prior_recovery'])
         (plugins/'yt-news').rename(work/'previous-news')
         install(news, 'yt-news')
@@ -210,9 +210,15 @@ try:
     # Alter only the disposable copy after the original package tests.
     header=plugins/'yt-news/yt-news.php'
     source=header.read_text()
-    need('Version: 0.1.0-alpha.129' in source,'Missing alpha build header')
-    header.write_text(source.replace('Version: 0.1.0-alpha.129','Version: 1.0.0-rc.1'))
-    total += run('reset_release')
+    need('Version: 0.1.0-alpha.130' in source,'Missing alpha build header')
+    try:
+        for build in ('1.0.0-rc.1','1.0.0'):
+            header.write_text(source.replace('Version: 0.1.0-alpha.130',f'Version: {build}',1))
+            env['RC_EXPECTED_BUILD']=build
+            total += run('reset_release')
+    finally:
+        header.write_text(source)
+        env.pop('RC_EXPECTED_BUILD',None)
     print(f'PAIRED: {total} checks passed, 0 failed. Theme={env["RC_THEME_MODE"]}. Upgrade={env["RC_UPGRADE"]}.')
 finally:
     shutil.rmtree(work)

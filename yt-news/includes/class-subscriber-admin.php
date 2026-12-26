@@ -27,7 +27,9 @@ final class SubscriberAdmin
         add_action('admin_post_yt_news_sub_create',[$this,'create']);
         add_action('admin_post_yt_news_sub_membership',[$this,'membership']);
         add_action('admin_post_yt_news_sub_suppress',[$this,'suppress']);
-        add_action('admin_post_yt_news_sub_export',[$this,'export']);
+        if (Foundation::alpha()) {
+            add_action('admin_post_yt_news_sub_export',[$this,'export']);
+        }
         add_action('admin_post_yt_news_marker_init',[$this,'initialize_markers']);
     }
     public function menu(): void {
@@ -67,6 +69,7 @@ final class SubscriberAdmin
         $this->redirect($this->service->suppress($id),'subscriber_blocked',$id);
     }
     public function export(): void {
+        if (!Foundation::alpha()) { wp_die(esc_html__('Permission denied.','yt-news'),'', ['response'=>403]); }
         $id=$this->field('yt_news_subscriber');
         if (!Subscribers::valid_id($id)) { wp_die(esc_html__('Invalid subscriber.','yt-news'),'', ['response'=>400]); }
         $this->require_post(Access::PRIVACY,'yt_news_export_'.$id);
@@ -361,7 +364,7 @@ final class SubscriberAdmin
             }
             echo '</section>';
         }
-        if ($consent && $row['status']==='unverified') {
+        if (Foundation::alpha() && $consent && $row['status']==='unverified') {
             echo '<section class="ytn-card"><details style="margin-top:0"><summary>'.esc_html__('Development tools','yt-news').'</summary><p><a class="button" href="'.esc_url(add_query_arg(['page'=>'yt-news-consent-test','subscriber'=>$id],admin_url('admin.php'))).'">'.esc_html__('Open consent test','yt-news').'</a></p></details></section>';
         }
         echo '</div>';
@@ -431,7 +434,7 @@ final class SubscriberAdmin
             echo '<p>'.esc_html__('Block the subscriber before erasing their data.','yt-news').' <a href="'.esc_url($this->detail_url($id)).'">'.esc_html__('Return to overview','yt-news').'</a></p>';
         }
         echo '</section>';
-        if(!$synthetic||!Access::can(Access::SETUP)){return;}
+        if(!Foundation::alpha()||!$synthetic||!Access::can(Access::SETUP)){return;}
         echo '<section class="ytn-card"><details style="margin-top:0"><summary>'.esc_html__('Development tools','yt-news').'</summary><p>'.esc_html__('Download the current test record and list associations. Keep the file private.','yt-news').'</p>';
         $this->form('yt_news_sub_export'); wp_nonce_field('yt_news_export_'.$id);
         echo '<input type="hidden" name="yt_news_subscriber" value="'.esc_attr($id).'">';
