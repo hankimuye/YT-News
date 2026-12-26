@@ -21,7 +21,7 @@ def need(value, msg):
         raise SystemExit(msg)
 
 need(env.get('YT_NEWS_DISPOSABLE') == 'yes', 'Disposable run only')
-need(len(sys.argv) in (3, 4), 'Usage: run.py news120.zip forms-rc1.zip [news119.zip]')
+need(len(sys.argv) in (3, 4), 'Usage: run.py news121.zip forms-rc1.zip [news120.zip]')
 core = Path(env['YT_NEWS_WP_CORE']).resolve(strict=True)
 scratch = Path(env['YT_NEWS_WP_SCRATCH']).resolve(strict=True)
 runtime = Path(env['YT_NEWS_TEST_RUNTIME']).resolve(strict=True)
@@ -65,10 +65,10 @@ def run(phase):
             debug.write_bytes(result.stdout+b'\n'+result.stderr)
             print('Private diagnostic file',debug,file=sys.stderr)
         print(*[line for line in lines if line.startswith('PASS ') or
-                ((phase in ('cleanup','cleanup_disabled') or phase.startswith('journey_'))
+                ((phase in ('cleanup','cleanup_disabled','reset','reset_release','setup') or phase.startswith('journey_'))
                  and line.startswith('FAIL '))],sep='\n')
-        if phase.startswith('journey_'):
-            for name, line in re.findall(rb'/(confirmation|guard|fixture)\.php(?: on line |:)(\d+)',result.stderr)[:3]:
+        if phase.startswith('journey_') or phase.startswith('reset'):
+            for name, line in re.findall(rb'/(confirmation|guard|fixture|reset|class-alpha-reset|class-alpha-reset-admin)\.php(?: on line |:)(\d+)',result.stderr)[:3]:
                 print('Fixture location',name.decode(),line.decode())
         raise SystemExit('FAIL '+phase)
     print(*lines[:-1], sep='\n',flush=True)
@@ -161,6 +161,15 @@ try:
         total += run('journey_'+check)
     if env.get('RC_LIST_BROWSER')=='yes':
         subprocess.run(['node',str(HERE/'visitor.cjs')],cwd=work,env=env,check=True,timeout=50)
+    total += run('reset')
+    if env.get('RC_LIST_BROWSER')=='yes':
+        subprocess.run(['node',str(HERE/'reset.cjs')],cwd=work,env=env,check=True,timeout=45)
+    # Alter only the disposable copy after the original package tests.
+    header=plugins/'yt-news/yt-news.php'
+    source=header.read_text()
+    need('Version: 0.1.0-alpha.121' in source,'Missing alpha build header')
+    header.write_text(source.replace('Version: 0.1.0-alpha.121','Version: 1.0.0-rc.1'))
+    total += run('reset_release')
     print(f'PAIRED: {total} checks passed, 0 failed. Theme={env["RC_THEME_MODE"]}. Upgrade={env["RC_UPGRADE"]}.')
 finally:
     shutil.rmtree(work)

@@ -1,14 +1,14 @@
-# Staging acceptance for YT Forms RC1 and YT News Alpha 120
+# Staging acceptance for YT Forms RC1 and YT News Alpha 121
 
 **Status on 26 December 2026** · Isolated verification passed. The owner-operated staging session is open. No production rollout or campaign is part of this test.
 
 ## Optional test cleanup
 
-See [Alpha 120 test cleanup](M05-alpha.120-test-cleanup.md) for the administrator review and the verified installer. Keep any records needed for the ongoing staging checks. Installing the update does not remove any records.
+Only on an installation containing exclusively test data, see [Start with a clean slate](M05-alpha.121-full-reset.md) to clear the entire audience, saved work and history. Complete any tests that need those records first. The [selective cleanup](M05-alpha.120-test-cleanup.md) remains available for removing individual test records. Installing the update leaves the data in place.
 
 ## Start with the editor
 
-1. On the isolated HTTPS site, check the backup and keep delivery blocked. Use **Plugins → Add New → Upload Plugin** to replace older versions in place. Check for **YT News 0.1.0-alpha.120**, **YT Forms 1.1.0-rc.1** and **YOOtheme Pro 5.0.59**. Skip any version already installed.
+1. On the isolated HTTPS site, check the backup and keep delivery blocked. Use **Plugins → Add New → Upload Plugin** to replace older versions in place. Check for **YT News 0.1.0-alpha.121**, **YT Forms 1.1.0-rc.1** and **YOOtheme Pro 5.0.59**. Skip any version already installed.
 2. Open **YT News → Mailing lists**. Create a test list, choose the language, review the organization and notice, then choose **Create list**. For an older list without a notice, use **Add consent notice** (*Toestemmingstekst toevoegen*) and **Save changes**. Verify version 1 and the same list ID after editing. Check the list on a phone. The title and actions should be readable without horizontal scrolling. Check any site setup messages after saving. YT Forms requires a published contact page under **Settings → Contact** and initialized confirmations. Reopen the builder to refresh the choices.
 3. On a new page in the YOOtheme **Forms** tab (*Formulieren*), insert both presets separately. Select the same test list under **YT News mailing list** (*Mailinglijst van YT News*). Save, leave the editor and reopen the page. Verify the list, field labels and default mappings below.
 
