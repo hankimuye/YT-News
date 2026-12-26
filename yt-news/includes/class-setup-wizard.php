@@ -236,6 +236,7 @@ final class SetupWizard
                 self::contact($state);
                 break;
             case 'draft':
+                if (WizardDraft::available() && NewsletterTemplates::all()) { TemplateView::link(); }
                 self::form($state, 'draft');
                 WizardDraft::render();
                 if (WizardDraft::available()) { self::button(__('Create and open draft', 'yt-news')); }

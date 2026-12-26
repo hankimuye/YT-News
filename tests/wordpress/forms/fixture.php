@@ -108,13 +108,21 @@ $consent=new LocalConsent($wpdb,$s,$p);
 $prefix=$wpdb->prefix.'yt_news_';
 if ($wizard) {
     if ($stub && !$defer && $phase!=='wizard_welcome') require __DIR__.'/theme-guard.php';
-    require __DIR__.'/wizard.php';
+    if ($phase==='wizard_templates') {
+        require __DIR__.'/templates.php';
+    } else {
+        require __DIR__.'/wizard.php';
+    }
     rc_done();
 }
 if ($phase==='setup') {
-    $version=$upgrade?'0.1.0-alpha.121':'0.1.0-alpha.122';
+    $version=$upgrade?'0.1.0-alpha.122':'0.1.0-alpha.123';
     rc_check("News $version with Forms 1.1.0-rc.1",get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']===$version
         && YTForms\VERSION==='1.1.0-rc.1' && Access::can(Access::SETUP) && Access::can(Access::AUDIENCE));
+    if ($upgrade) {
+        rc_check('Skip setup before upgrading Alpha 122', (get_option(F::WIZARD,[])['step']??'')==='welcome'
+            && update_option(F::WIZARD,['step'=>'skipped','resume'=>'welcome','revision'=>wp_generate_uuid4()],false));
+    }
     foreach ([[$f,'initialize'],[$s,'initialize'],[$p,'initialize'],[new ConsentTest($wpdb,$s,$p),'initialize'],
         [$consent,'initialize'],[$consent,'initialize_legacy'],[$consent,'initialize_budget'],[new PrivacyRequests($wpdb,$s),'initialize']] as [$obj,$method]) {
         $ret=$obj->$method();
@@ -151,12 +159,12 @@ if ($journey) {
     throw new RuntimeException('Unknown confirmation phase');
 }
 if ($upgrade && in_array($phase,['bind','finish'],true)) {
-    rc_check('No first-install wizard on '.$phase,get_option('yt_news_first_newsletter_v1')===false);
+    rc_check('Upgrade preserves skipped setup on '.$phase,(get_option(F::WIZARD,[])['step']??'')==='skipped');
 }
 if ($phase==='bind') {
     $blocked=$s->create('BLOCKED@example.org');
-    rc_check(($upgrade?'Upgrade alpha.121 to alpha.122':'Fresh alpha.122').' preserves audience and suppression',
-        get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']==='0.1.0-alpha.122'
+    rc_check(($upgrade?'Upgrade alpha.122 to alpha.123':'Fresh alpha.123').' preserves audience and suppression',
+        get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']==='0.1.0-alpha.123'
         &&is_wp_error($blocked)&&$blocked->get_error_code()==='subscriber_suppressed'&&$f->list_detail($list)['title']==='Één nieuwsbrief');
     rc_check($stub?'Theme version guard STUB only':'Installed theme 5.0.59',YTForms\supports_theme()&&NewsletterEditor::version()==='5.0.59');
     rc_check('Opt-in services ready',(new OptIn($wpdb))->readiness()==='ready');

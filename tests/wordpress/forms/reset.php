@@ -2,8 +2,8 @@
 /** Disposable WordPress only, after confirmation, withdrawal and selective cleanup. */
 declare(strict_types=1);
 
-use YTNews\{AlphaReset,AlphaResetAdmin,FormsSignup,Foundation,NewsletterDrafts,OptIn,PrivacyRequests,
-    RecordNames,RetentionHold,SmtpCredentials,VisitorContact};
+use YTNews\{AlphaReset,AlphaResetAdmin,FormsSignup,Foundation,NewsletterDrafts,NewsletterLayout,
+    NewsletterTemplates,OptIn,PrivacyRequests,RecordNames,RetentionHold,SmtpCredentials,VisitorContact};
 use function YTForms\{newsletter_options,newsletter_active_plan,newsletter_authorize,newsletter_review};
 
 if (!defined('RC_ISOLATED') || !RC_ISOLATED || PHP_SAPI!=='cli' || function_exists('mail')
@@ -142,6 +142,23 @@ $receipt=YTNews\NewsletterSingleRecord::PREFIX.$campaign;
 rc_check('An unreadable delivery receipt cannot be silently discarded',
     add_option($receipt,'unknown-test-receipt','',false) && is_wp_error(AlphaReset::preview())
     && get_option($receipt)==='unknown-test-receipt' && delete_option($receipt));
+$badKey=NewsletterTemplates::PREFIX.bin2hex(random_bytes(16));
+rc_check('Invalid template data blocks reset without deleting the option',
+    add_option($badKey,'unknown-test-template','',false) && is_wp_error(AlphaReset::preview())
+    && get_option($badKey)==='unknown-test-template' && delete_option($badKey));
+$basePlan=AlphaReset::preview();
+$design=NewsletterLayout::starter('5.0.59');
+$template=NewsletterTemplates::save('Private reset fixture',$design,'5.0.59',[]);
+rc_check('A reusable design adds a separate reviewed count and leaves history unchanged',
+    is_array($basePlan) && $basePlan['counts']['templates']===0 && is_array($template)
+    && NewsletterTemplates::find($template['id'])==$template
+    && ($withTemplate=AlphaReset::preview()) && is_array($withTemplate)
+    && $withTemplate['counts']['templates']===1 && $withTemplate['counts']['history']===$basePlan['counts']['history']
+    && $withTemplate['stamp']!==$basePlan['stamp'] && !str_contains(rc_reset_panel(true),$template['name']));
+$templateKey=NewsletterTemplates::PREFIX.$template['id'];
+rc_check('Template data is not autoloaded and can be found before the reset',
+    $wpdb->get_var($wpdb->prepare('SELECT autoload FROM %i WHERE option_name=%s',$wpdb->options,$templateKey))==='no'
+    && get_option($templateKey)!==false);
 
 // Top up the original audience to exactly 1,000, including protected records.
 $existing=$s->subscriber_count();
@@ -163,7 +180,7 @@ rc_check('Full review counts active and archived lists, all 1000 subscribers, sa
     is_array($plan) && $plan['counts']['lists']===count($before['lists'])
     && in_array('active',array_column($before['lists'],'status'),true)
     && in_array('archived',array_column($before['lists'],'status'),true)
-    && $plan['counts']['subscribers']===1000 && $plan['counts']['drafts']===1
+    && $plan['counts']['subscribers']===1000 && $plan['counts']['drafts']===1 && $plan['counts']['templates']===1
     && $plan['counts']['campaigns']===1 && $plan['counts']['history']>0
     && in_array('suppressed',array_column($before['subscribers'],'status'),true)
     && in_array('grant',array_column($before['local_consent'],'kind'),true)
@@ -173,6 +190,9 @@ rc_check('Review renders a stamp-bound nonce with empty confirmation controls an
     $fields['stamp']===$plan['stamp'] && wp_verify_nonce($fields['_wpnonce'],'yt_news_alpha_reset|'.$plan['stamp'])
     && rc_reset_snapshot()===$before);
 wp_set_current_user($viewer->ID);
+rc_check('A subscriber cannot inspect or delete private templates',
+    NewsletterTemplates::all()===[] && NewsletterTemplates::find($template['id'])===null
+    && !NewsletterTemplates::remove($template['id'],$template['revision']));
 rc_check('A subscriber cannot inspect or confirm a reset',rc_reset_panel(true)===''
     && is_wp_error(AlphaReset::preview()) && rc_reset_post($fields)==='rejected-403'
     && is_wp_error(AlphaReset::apply($fields['stamp'],true,'RESET YT NEWS')));
@@ -195,6 +215,12 @@ rc_check('An in-flight confirmation blocks reset, even after review',
     && is_wp_error(AlphaReset::preview()) && rc_reset_post($fields)!=='alpha_reset_done'
     && $wpdb->update($prefix.'local_consent',['state'=>'accepted'],['kind'=>'dispatch','state'=>'sending'])===1
     && rc_reset_snapshot()===$before);
+$changedTemplate=NewsletterTemplates::save('Edited reset fixture',$design,'5.0.59',[],$template['id'],$template['revision']);
+rc_check('An edited template invalidates the previous reset and its stale revision cannot be deleted',
+    is_array($changedTemplate) && $changedTemplate['revision']!==$template['revision']
+    && !NewsletterTemplates::remove($template['id'],$template['revision'])
+    && rc_reset_post($fields)==='reset_changed' && NewsletterTemplates::find($template['id'])==$changedTemplate);
+$fields=rc_reset_fields();
 $current=$f->list_detail($list);
 rc_check('A same-count change invalidates a reviewed reset',
     $f->edit_list($list,$current['title'],'Changed since review',Foundation::list_revision($current),true)===true
@@ -213,9 +239,13 @@ add_filter('query',$skip,PHP_INT_MAX);
 try { $failed=rc_reset_post($fields); }
 finally { remove_filter('query',$skip,PHP_INT_MAX); }
 rc_check('A zero-row list deletion rolls back every table, draft and option',
-    $intercepted && $failed!=='alpha_reset_done' && rc_reset_snapshot()===$ready);
+    $intercepted && $failed!=='alpha_reset_done' && rc_reset_snapshot()===$ready
+    && NewsletterTemplates::find($template['id'])==$changedTemplate && get_option($templateKey)!==false);
 rc_check('The reviewed administrator action resets all test records',rc_reset_post($fields)==='alpha_reset_done');
 $after=rc_reset_snapshot();
+rc_check('Full reset clears the reviewed template and its cached value',
+    NewsletterTemplates::all()===[] && NewsletterTemplates::find($template['id'])===null
+    && !isset($after['yt_news_'][$templateKey]) && get_option($templateKey)===false);
 $empty=['subscribers','memberships','lists','purposes','local_consent','legacy_fixture','consent_test',
     'campaigns','audience_snapshots','newsletter_approvals','newsletter_queue','rehearsal_approvals',
     'rehearsal_queue','privacy_requests'];

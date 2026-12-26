@@ -75,7 +75,7 @@ final class AlphaResetAdmin
         } elseif (is_string($code) && str_starts_with($code,'reset_')) {
             echo '<div class="notice notice-error inline" role="alert"><p>' . esc_html(self::message($code)) . '</p></div>';
         }
-        echo '<p>' . esc_html__('This permanently deletes all active and archived lists, subscribers, newsletter drafts, saved mailings and history on this site.', 'yt-news') . '</p>';
+        echo '<p>' . esc_html__('This permanently deletes all active and archived lists, subscribers, newsletter drafts, newsletter templates, saved mailings and history on this site.', 'yt-news') . '</p>';
         if (($_GET['alpha_reset'] ?? '') === 'review') {
             $plan = AlphaReset::preview();
             if (is_wp_error($plan)) {
@@ -100,6 +100,7 @@ final class AlphaResetAdmin
         foreach ([
             'lists'=>__('Mailing lists', 'yt-news'), 'subscribers'=>__('Subscribers', 'yt-news'),
             'campaigns'=>__('Saved mailings', 'yt-news'), 'drafts'=>__('Newsletter drafts', 'yt-news'),
+            'templates'=>__('Newsletter templates', 'yt-news'),
             'history'=>__('Other records and history', 'yt-news'),
         ] as $key=>$label) {
             echo '<li style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #dcdcde"><span>'

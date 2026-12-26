@@ -174,9 +174,9 @@ final class AlphaReset
             $counts[isset($counts[$key])?$key:'history']+=$size;
         }
         $this->drafts();
-        $this->options();
+        $counts['templates']=$this->options();
         $counts['drafts']=count($this->drafts);
-        $counts['history']+=count($this->options);
+        $counts['history']+=count($this->options)-$counts['templates'];
         // A single reset receipt is the clean state of an enabled privacy journal.
         if ($onlyReset && array_sum($counts)===1) { $counts['history']=0; }
         return $counts;
@@ -211,24 +211,32 @@ final class AlphaReset
         }
     }
 
-    /** Never delete by prefix. Check each label or delivery receipt before retaining its exact key. */
-    private function options(): void
+    /** Retain only verified exact keys for deletion. Count reusable templates separately. */
+    private function options(): int
     {
         $db=$this->db;
         $slots=implode(',',array_fill(0,count(self::OPTIONS),'%s'));
         $query=$db->prepare("SELECT option_name,autoload,SHA2(option_value,256) AS digest FROM %i
-            WHERE option_name IN ($slots) OR option_name LIKE %s OR option_name LIKE %s ORDER BY option_name LIMIT %d",
+            WHERE option_name IN ($slots) OR option_name LIKE %s OR option_name LIKE %s
+                OR option_name LIKE %s ORDER BY option_name LIMIT %d",
             [$db->options,...self::OPTIONS,$db->esc_like('yt_news_record_name_v1_').'%',
-                $db->esc_like(NewsletterSingleRecord::PREFIX).'%',Recovery::ROW_LIMIT+1]);
+                $db->esc_like(NewsletterSingleRecord::PREFIX).'%',
+                $db->esc_like(NewsletterTemplates::PREFIX).'%',Recovery::ROW_LIMIT+1]);
         $rows=$this->rows($query);
-        if (!$rows) { return; }
+        if (!$rows) { return 0; }
         if (!Retirement::safe_table($db,$db->options) || count($rows)>Recovery::ROW_LIMIT) { throw new \RuntimeException(); }
         $foundation=new Foundation($db);
         $campaigns=new Campaigns($db,$foundation);
         $approvals=new NewsletterApprovals($db,$campaigns,new CampaignAudience($db,$foundation,$campaigns));
+        $templates=0;
         foreach ($rows as $row) {
             $name=$row['option_name'];
-            if (str_starts_with($name,NewsletterSingleRecord::PREFIX)) {
+            if (str_starts_with($name,NewsletterTemplates::PREFIX)) {
+                $id=substr($name,strlen(NewsletterTemplates::PREFIX));
+                if (++$templates>NewsletterTemplates::LIMIT || !NewsletterTemplates::find($id)) {
+                    throw new \RuntimeException();
+                }
+            } elseif (str_starts_with($name,NewsletterSingleRecord::PREFIX)) {
                 $id=substr($name,strlen(NewsletterSingleRecord::PREFIX));
                 $receipt=$approvals->history($id);
                 if (!is_array($receipt) || !($record=NewsletterSingleRecord::read($db,$receipt,$this->write))) {
@@ -251,6 +259,7 @@ final class AlphaReset
                     || !RecordNames::validTarget($matches[1],$matches[2]))) { throw new \RuntimeException(); }
             $this->options[]=$name;
         }
+        return $templates;
     }
 
     private function delete(string $sql,int $expected): int

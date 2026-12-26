@@ -1,0 +1,145 @@
+/* Private newsletter templates and article choices. Leave YOOtheme and ordinary WordPress forms alone. */
+.ytn-templates {
+    --ytn-accent: var(--wp-admin-theme-color, #2271b1);
+    --ytn-space: clamp(14px, 2.4vw, 24px);
+    max-width: 1050px;
+    color: #2c3338;
+    overflow-wrap: anywhere;
+}
+.ytn-templates [hidden] { display: none !important; }
+.ytn-templates :is(.ytn-template-card, .ytn-template-form, .ytn-review) {
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 6px;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    padding: var(--ytn-space);
+}
+.ytn-template-grid, .ytn-template-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    gap: 16px;
+    margin-block: 18px;
+}
+.ytn-template-card { display: flex; flex-direction: column; align-items: flex-start; }
+.ytn-template-card h2, .ytn-template-form > h2:first-of-type, .ytn-review > h2:first-child {
+    margin-top: 0;
+    font-size: 17px;
+    line-height: 1.4;
+}
+.ytn-template-card p { margin: 0 0 14px; }
+.ytn-template-form, .ytn-review { max-width: 880px; margin-block: 16px; }
+.ytn-template-form > .ytn-review { background: #f6f7f7; border-color: #dcdcde; }
+.ytn-template-form > .ytn-review-prompt:empty { margin: 0; }
+.ytn-template-form > .ytn-review-prompt:not(:empty) {
+    background: #fcf9e8;
+    border-inline-start: 4px solid #dba617;
+    margin: 18px 0 0;
+    padding: 10px 12px;
+}
+.ytn-template-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ytn-template-fields.ytn-latest { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ytn-template-fields > *, .ytn-posts > * { min-width: 0; }
+.ytn-template-fields :is(.ytn-wide, .ytn-manual) { grid-column: 1 / -1; }
+.ytn-template-form label { font-size: 14px; line-height: 1.5; font-weight: 500; }
+.ytn-template-form :is(input:not([type=hidden],[type=checkbox],[type=radio],[type=submit]), select, textarea) {
+    display: block;
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    min-height: 38px;
+    margin: 5px 0 0;
+    font-weight: 400;
+}
+.ytn-templates :is(.button, .button-link) {
+    min-height: 36px;
+    max-width: 100%;
+    box-sizing: border-box;
+    height: auto;
+    white-space: normal;
+    line-height: 1.4;
+    padding-block: 7px;
+    overflow-wrap: anywhere;
+}
+.ytn-templates .ytn-actions, .ytn-show-fields, .ytn-pick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.ytn-templates .ytn-actions { margin-block: 18px 0; }
+.ytn-templates .ytn-template-card .ytn-actions { margin-top: auto; }
+.ytn-article-group {
+    margin: 20px 0 14px;
+    min-inline-size: 0;
+    background: #f6f7f7;
+    border: 1px solid #dcdcde;
+    border-radius: 5px;
+    padding: 8px var(--ytn-space) 14px;
+}
+.ytn-article-group legend {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1d2327;
+    padding-inline: 5px;
+}
+.ytn-show-fields { column-gap: 18px; }
+.ytn-show-fields label { font-weight: 400; }
+.ytn-posts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+    gap: 10px;
+    align-items: end;
+    min-width: 0;
+}
+.ytn-posts .ytn-pick-post { min-height: 38px; }
+.ytn-posts [aria-busy=true] { opacity: .7; }
+.ytn-search-status { color: #8a2424; margin-block: 6px; }
+.ytn-search-status:empty, .ytn-picked:empty { margin: 0; }
+.ytn-manual { margin-bottom: 16px; }
+.ytn-picked { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: picked; }
+.ytn-picked li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #dcdcde;
+    border-radius: 4px;
+    counter-increment: picked;
+}
+.ytn-picked li::before {
+    content: counter(picked);
+    color: var(--ytn-accent);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+.ytn-picked li > span { flex: 1; min-width: 0; line-height: 1.5; }
+.ytn-templates .ytn-pick-actions .button { min-height: 32px; padding: 6px 9px; }
+.ytn-templates :is(.ytn-remove, .ytn-remove-group) { color: #b32d2e; }
+.ytn-templates .ytn-pick-actions .ytn-remove { background: white; border-color: #dcdcde; }
+.ytn-story { display: flex; align-items: flex-start; gap: 16px; padding-block: 16px; }
+.ytn-story + .ytn-story { border-top: 1px solid #dcdcde; }
+.ytn-story > div { min-width: 0; }
+.ytn-story img { width: min(28%, 160px); height: auto; border-radius: 4px; }
+.ytn-story :is(h2,h3,p):first-child { margin-top: 0; }
+.ytn-story p:last-child { margin-bottom: 0; }
+@media (max-width: 782px) {
+    .ytn-template-fields, .ytn-template-fields.ytn-latest, .ytn-posts { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .ytn-templates :is(.button, .button-link, .ytn-pick-actions .button, .ytn-pick-post),
+    .ytn-templates .ytn-template-form :is(input:not([type=checkbox],[type=radio]), select, textarea) {
+        min-height: 44px;
+        font-size: 16px;
+    }
+    .ytn-show-fields label { display: flex; align-items: center; gap: 6px; min-height: 40px; }
+    .ytn-picked li { flex-wrap: wrap; }
+    .ytn-pick-actions { flex: 1 0 100%; gap: 6px; }
+    .ytn-templates .ytn-pick-actions .button { flex: auto; font-size: 14px; }
+}
+@media (max-width: 480px) {
+    .ytn-article-group { padding-inline: 10px; }
+    .ytn-story { flex-direction: column; gap: 12px; }
+    .ytn-story img { width: 100%; }
+    .ytn-templates .ytn-actions > :is(.button, form), .ytn-templates .ytn-actions form .button { width: 100%; }
+}

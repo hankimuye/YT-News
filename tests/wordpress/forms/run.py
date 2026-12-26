@@ -21,7 +21,7 @@ def need(value, msg):
         raise SystemExit(msg)
 
 need(env.get('YT_NEWS_DISPOSABLE') == 'yes', 'Disposable run only')
-need(len(sys.argv) in (3, 4), 'Usage: run.py news122.zip forms-rc1.zip [news121.zip]')
+need(len(sys.argv) in (3, 4), 'Usage: run.py news123.zip forms-rc1.zip [news122.zip]')
 core = Path(env['YT_NEWS_WP_CORE']).resolve(strict=True)
 scratch = Path(env['YT_NEWS_WP_SCRATCH']).resolve(strict=True)
 runtime = Path(env['YT_NEWS_TEST_RUNTIME']).resolve(strict=True)
@@ -181,9 +181,10 @@ try:
         subprocess.run(['node',str(HERE/'reset.cjs')],cwd=work,env=env,check=True,timeout=45)
     # The fresh-install journey gets its own WordPress tables, even when the main run tests an upgrade.
     env['RC_WIZARD']='yes'
-    total += sum(run(p) for p in ['install','activate','wizard_welcome','reactivate','wizard_audience','wizard_draft'])
+    total += sum(run(p) for p in ['install','activate','wizard_welcome','reactivate','wizard_audience','wizard_draft','wizard_templates'])
     if env.get('RC_LIST_BROWSER')=='yes':
         subprocess.run(['node',str(HERE/'wizard.cjs')],cwd=work,env=env,check=True,timeout=45)
+        subprocess.run(['node',str(HERE/'templates.cjs')],cwd=work,env=env,check=True,timeout=45)
     env['RC_WIZARD']='later'
     total += sum(run(p) for p in ['install','activate','wizard_later'])
     del env['RC_WIZARD']
@@ -191,8 +192,8 @@ try:
     # Alter only the disposable copy after the original package tests.
     header=plugins/'yt-news/yt-news.php'
     source=header.read_text()
-    need('Version: 0.1.0-alpha.122' in source,'Missing alpha build header')
-    header.write_text(source.replace('Version: 0.1.0-alpha.122','Version: 1.0.0-rc.1'))
+    need('Version: 0.1.0-alpha.123' in source,'Missing alpha build header')
+    header.write_text(source.replace('Version: 0.1.0-alpha.123','Version: 1.0.0-rc.1'))
     total += run('reset_release')
     print(f'PAIRED: {total} checks passed, 0 failed. Theme={env["RC_THEME_MODE"]}. Upgrade={env["RC_UPGRADE"]}.')
 finally:

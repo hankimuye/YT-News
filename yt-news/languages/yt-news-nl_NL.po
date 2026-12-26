@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.122\n"
+"Project-Id-Version: YT News 0.1.0-alpha.123\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-26 00:00+0000\n"
@@ -46,12 +46,14 @@ msgstr ""
 #: includes/class-newsletter-approval-admin.php:245
 #: includes/class-newsletter-approval-admin.php:281
 #: includes/class-newsletter-approval-admin.php:315
+#: includes/class-newsletter-articles.php:93
 #: includes/class-newsletter-dispatch-admin.php:60
 #: includes/class-newsletter-drafts.php:75
 #: includes/class-newsletter-group-admin.php:62
 #: includes/class-newsletter-group-delivery.php:41
 #: includes/class-newsletter-guided.php:119
 #: includes/class-newsletter-single-admin.php:104
+#: includes/class-newsletter-templates.php:95
 #: includes/class-privacy-admin.php:21 includes/class-privacy-admin.php:24
 #: includes/class-privacy-admin.php:32 includes/class-privacy-admin.php:40
 #: includes/class-privacy-admin.php:133
@@ -556,8 +558,8 @@ msgid "Local Consent"
 msgstr "Lokale toestemming"
 
 #: includes/class-admin-tabs.php:111
-msgid "Alpha 122"
-msgstr "Alfa 122"
+msgid "Alpha 123"
+msgstr "Alfa 123"
 
 #: includes/class-admin-tabs.php:111 includes/class-admin-tabs.php:118
 #: includes/class-admin.php:28
@@ -573,10 +575,15 @@ msgid "Easy mode"
 msgstr "Eenvoudige modus"
 
 #: includes/class-admin-tabs.php:126 includes/class-admin.php:272
-#: includes/class-help-admin.php:39 includes/class-newsletter-admin.php:117
-#: includes/class-newsletter-admin.php:167
+#: includes/class-help-admin.php:39 includes/class-newsletter-admin.php:123
+#: includes/class-newsletter-admin.php:173 includes/class-template-view.php:38
 msgid "New newsletter"
 msgstr "Nieuwe nieuwsbrief"
+
+#: includes/class-admin-tabs.php:127 includes/class-template-view.php:18
+#: includes/class-template-view.php:30 includes/class-template-view.php:89
+msgid "My templates"
+msgstr "Mijn sjablonen"
 
 #: includes/class-admin.php:30 includes/class-admin.php:376
 #: includes/class-purpose-import-admin.php:112
@@ -639,7 +646,7 @@ msgid "Edit mailing list"
 msgstr "Mailinglijst bewerken"
 
 #: includes/class-admin.php:152 includes/class-admin.php:393
-#: includes/class-admin.php:402 includes/class-newsletter-admin.php:176
+#: includes/class-admin.php:402 includes/class-newsletter-admin.php:182
 msgid "Title"
 msgstr "Titel"
 
@@ -905,7 +912,7 @@ msgstr "Je toegang tot YT News"
 #: includes/class-admin.php:342 includes/class-admin.php:358
 #: includes/class-campaign-admin.php:186 includes/class-campaign-admin.php:404
 #: includes/class-campaign-audience-admin.php:78
-#: includes/class-newsletter-admin.php:100
+#: includes/class-newsletter-admin.php:106
 msgid "Select recipients"
 msgstr "Ontvangers selecteren"
 
@@ -1022,7 +1029,7 @@ msgid "Showing the latest 100 lists. For an older list without a notice, choose 
 msgstr "Je ziet de 100 nieuwste lijsten. Kies bij een oudere lijst zonder toestemmingstekst voor Toestemmingstekst toevoegen."
 
 #: includes/class-admin.php:402 includes/class-campaign-admin.php:443
-#: includes/class-newsletter-admin.php:178 includes/class-privacy-admin.php:173
+#: includes/class-newsletter-admin.php:184 includes/class-privacy-admin.php:173
 #: includes/class-subscriber-admin.php:211
 #: includes/class-subscriber-admin.php:373
 msgid "Action"
@@ -1159,7 +1166,7 @@ msgid "Unverified real addresses"
 msgstr "Onbevestigde echte adressen"
 
 #: includes/class-alpha-cleanup-admin.php:178
-#: includes/class-alpha-reset-admin.php:110
+#: includes/class-alpha-reset-admin.php:111
 msgid "Back up the database first. This action cannot be undone."
 msgstr "Maak eerst een back-up van de database. Je kunt deze actie niet ongedaan maken."
 
@@ -1216,8 +1223,8 @@ msgid "YT News test data removed. Create a new mailing list and reconnect any su
 msgstr "De testgegevens van YT News zijn gewist. Maak een nieuwe mailinglijst en koppel je aanmeldformulieren opnieuw."
 
 #: includes/class-alpha-reset-admin.php:78
-msgid "This permanently deletes all active and archived lists, subscribers, newsletter drafts, saved mailings and history on this site."
-msgstr "Hiermee verwijder je alle actieve en gearchiveerde mailinglijsten, abonnees, nieuwsbriefconcepten, opgeslagen mailings en de geschiedenis van deze site definitief."
+msgid "This permanently deletes all active and archived lists, subscribers, newsletter drafts, newsletter templates, saved mailings and history on this site."
+msgstr "Hiermee verwijder je alle actieve en gearchiveerde lijsten, abonnees, nieuwsbriefconcepten, nieuwsbriefsjablonen, opgeslagen mailings en de geschiedenis van deze site definitief."
 
 #: includes/class-alpha-reset-admin.php:90
 msgid "You can review the counts before confirming. YT News settings and mail credentials stay in place."
@@ -1228,27 +1235,31 @@ msgid "Start with a clean slate"
 msgstr "Met een schone lei beginnen"
 
 #: includes/class-alpha-reset-admin.php:103
+msgid "Newsletter templates"
+msgstr "Nieuwsbriefsjablonen"
+
+#: includes/class-alpha-reset-admin.php:104
 msgid "Other records and history"
 msgstr "Overige gegevens en geschiedenis"
 
-#: includes/class-alpha-reset-admin.php:108
+#: includes/class-alpha-reset-admin.php:109
 msgid "This also deletes consent records, unsubscribes, suppressions and prior audit entries. Never use this on a site with real subscribers."
 msgstr "Ook toestemmingen, afmeldingen, blokkeringen en eerdere logboekvermeldingen worden gewist. Gebruik dit nooit op een site met echte abonnees."
 
-#: includes/class-alpha-reset-admin.php:109
+#: includes/class-alpha-reset-admin.php:110
 msgid "YT News settings, mail credentials, WordPress content and YT Forms stay in place. Reconnect subscription forms to your new lists after the reset."
 msgstr "De instellingen van YT News, de inloggegevens voor e-mail, je WordPress-inhoud en YT Forms blijven bewaard. Koppel je aanmeldformulieren na het wissen aan je nieuwe lijsten."
 
-#: includes/class-alpha-reset-admin.php:116
+#: includes/class-alpha-reset-admin.php:117
 msgid "I have a database backup and confirm that all YT News records on this site are test data."
 msgstr "Ik heb een back-up van de database en bevestig dat alle gegevens van YT News op deze site testgegevens zijn."
 
-#: includes/class-alpha-reset-admin.php:118
+#: includes/class-alpha-reset-admin.php:119
 #, php-format
 msgid "Type %s to confirm permanent deletion."
 msgstr "Typ %s om de gegevens definitief te verwijderen."
 
-#: includes/class-alpha-reset-admin.php:122
+#: includes/class-alpha-reset-admin.php:123
 msgid "Delete all YT News test data"
 msgstr "Alle testgegevens van YT News verwijderen"
 
@@ -1428,12 +1439,12 @@ msgid "Delivery history is unavailable. Check the mail log before taking further
 msgstr "De verzendgeschiedenis is niet beschikbaar. Controleer eerst het e-maillogboek."
 
 #: includes/class-campaign-admin.php:440
-#: includes/class-newsletter-admin.php:172
+#: includes/class-newsletter-admin.php:178
 msgid "Revision"
 msgstr "Versie"
 
 #: includes/class-campaign-admin.php:442
-#: includes/class-newsletter-admin.php:173
+#: includes/class-newsletter-admin.php:179
 #: includes/class-purpose-import-admin.php:135
 msgid "Saved (UTC)"
 msgstr "Opgeslagen (UTC)"
@@ -1593,7 +1604,7 @@ msgid "Rehearsals are unavailable during a restore hold."
 msgstr "Proefverzendingen zijn tijdelijk geblokkeerd tijdens het herstellen."
 
 #: includes/class-campaign-approval-admin.php:142
-#: includes/class-newsletter-admin.php:103
+#: includes/class-newsletter-admin.php:109
 msgid "Rehearse"
 msgstr "Proefdraaien"
 
@@ -1770,12 +1781,12 @@ msgid "Choose up to 1,000 confirmed subscribers. Review the whole group before s
 msgstr "Kies maximaal 1.000 bevestigde abonnees. Controleer de hele groep voordat je verzendt."
 
 #: includes/class-campaign-audience-admin.php:236
-#: includes/class-newsletter-admin.php:103
+#: includes/class-newsletter-admin.php:109
 msgid "Final review"
 msgstr "Eindcontrole"
 
 #: includes/class-campaign-audience-admin.php:236
-#: includes/class-newsletter-admin.php:101
+#: includes/class-newsletter-admin.php:107
 #: includes/class-newsletter-approval-admin.php:163
 #: includes/class-newsletter-approval-admin.php:569
 #: includes/class-newsletter-guided.php:112
@@ -4763,11 +4774,12 @@ msgstr "Testblokkering beveiligen"
 msgid "Edit with YOOtheme"
 msgstr "Bewerken met YOOtheme"
 
-#: includes/class-newsletter-admin.php:36 includes/class-setup-wizard.php:241
+#: includes/class-newsletter-admin.php:36 includes/class-setup-wizard.php:242
+#: includes/class-template-view.php:133
 msgid "Create and open draft"
 msgstr "Concept maken en openen"
 
-#: includes/class-newsletter-admin.php:41
+#: includes/class-newsletter-admin.php:41 includes/class-template-view.php:121
 msgid "Draft title"
 msgstr "Titel van het concept"
 
@@ -4795,73 +4807,73 @@ msgstr "Bewerken vereist een geïnitialiseerde YT News-installatie met uitgescha
 msgid "Draft upgraded. Its earlier revisions are preserved. You can now edit it."
 msgstr "Concept bijgewerkt. Eerdere revisies zijn bewaard. Je kunt het nu bewerken."
 
-#: includes/class-newsletter-admin.php:87
+#: includes/class-newsletter-admin.php:93
 msgid "Choose Preview email to check a newsletter, test it or select recipients. A real send requires separate confirmation."
 msgstr "Kies E-mailvoorbeeld om een nieuwsbrief te controleren, te testen of ontvangers te selecteren. Een echte verzending moet je apart bevestigen."
 
-#: includes/class-newsletter-admin.php:88
+#: includes/class-newsletter-admin.php:94
 msgid "Choose Preview email to check a saved newsletter. Your drafts are private."
 msgstr "Kies E-mailvoorbeeld om een opgeslagen nieuwsbrief te controleren. Je concepten zijn privé."
 
-#: includes/class-newsletter-admin.php:98
+#: includes/class-newsletter-admin.php:104
 msgid "Newsletter steps"
 msgstr "Stappen voor de nieuwsbrief"
 
-#: includes/class-newsletter-admin.php:100
-#: includes/class-newsletter-admin.php:102
+#: includes/class-newsletter-admin.php:106
+#: includes/class-newsletter-admin.php:108
 msgid "Write"
 msgstr "Schrijven"
 
-#: includes/class-newsletter-admin.php:101
+#: includes/class-newsletter-admin.php:107
 msgid "Test email (optional)"
 msgstr "Testmail (optioneel)"
 
-#: includes/class-newsletter-admin.php:102
+#: includes/class-newsletter-admin.php:108
 msgid "Preview & test"
 msgstr "Voorbeeld en test"
 
-#: includes/class-newsletter-admin.php:103
+#: includes/class-newsletter-admin.php:109
 #: includes/class-newsletter-group-delivery.php:243
 msgid "Recipients"
 msgstr "Ontvangers"
 
-#: includes/class-newsletter-admin.php:108
+#: includes/class-newsletter-admin.php:114
 msgid "Requires approval access"
 msgstr "Goedkeuringsrechten nodig"
 
-#: includes/class-newsletter-admin.php:118 includes/class-wizard-draft.php:19
+#: includes/class-newsletter-admin.php:124 includes/class-wizard-draft.php:19
 msgid "Choose a layout, then edit the example in YOOtheme. You can add headlines, text, images, buttons and dividers."
 msgstr "Kies een indeling en bewerk het voorbeeld in YOOtheme. Je kunt koppen, tekst, afbeeldingen, knoppen en scheidingslijnen toevoegen."
 
-#: includes/class-newsletter-admin.php:120
+#: includes/class-newsletter-admin.php:126
 msgid "Your WordPress account needs Media Library access to choose an image. You can still edit the text and layout."
 msgstr "Je WordPress-account heeft toegang tot de mediabibliotheek nodig om een afbeelding te kiezen. Je kunt de tekst en indeling wel bewerken."
 
-#: includes/class-newsletter-admin.php:164
+#: includes/class-newsletter-admin.php:170
 msgid "Your drafts will appear here after you create one."
 msgstr "Zodra je een concept hebt gemaakt, verschijnt het hier."
 
-#: includes/class-newsletter-admin.php:171
+#: includes/class-newsletter-admin.php:177
 msgid "The 20 newest drafts appear here. Reopen a draft to check your saved changes."
 msgstr "Hier staan de 20 nieuwste concepten. Open een concept opnieuw om te controleren of je wijzigingen zijn opgeslagen."
 
-#: includes/class-newsletter-admin.php:191
+#: includes/class-newsletter-admin.php:197
 msgid "Preview email"
 msgstr "E-mailvoorbeeld"
 
-#: includes/class-newsletter-admin.php:195
+#: includes/class-newsletter-admin.php:204
 msgid "Saved with another builder version. This draft is preserved for compatibility review."
 msgstr "Opgeslagen met een andere versie van de builder. Het concept blijft bewaard totdat de compatibiliteit is gecontroleerd."
 
-#: includes/class-newsletter-admin.php:215
+#: includes/class-newsletter-admin.php:224
 msgid "Upgrade draft to YOOtheme 5.0.59"
 msgstr "Werk concept bij naar YOOtheme 5.0.59"
 
-#: includes/class-newsletter-admin.php:216
+#: includes/class-newsletter-admin.php:225
 msgid "Adds a new revision without changing previous revisions."
 msgstr "Voegt een nieuwe revisie toe zonder eerdere revisies te wijzigen."
 
-#: includes/class-newsletter-admin.php:278
+#: includes/class-newsletter-admin.php:287
 msgid "The saved draft is intact. Restore the original media or layout before reopening it."
 msgstr "Het opgeslagen concept is intact. Herstel de oorspronkelijke media of indeling voordat je het opnieuw opent."
 
@@ -5264,6 +5276,24 @@ msgstr "Deze goedkeuring is niet meer actueel."
 #: includes/class-newsletter-approval-admin.php:576
 msgid "To prepare a new mailing, open the draft and select recipients again."
 msgstr "Open het concept en selecteer de ontvangers opnieuw om een nieuwe mailing voor te bereiden."
+
+#: includes/class-newsletter-articles.php:94
+#: includes/class-template-admin.php:71
+msgid "Choose one to ten different public articles or check your post filters."
+msgstr "Kies één tot tien verschillende openbare artikelen of controleer de berichtfilters."
+
+#: includes/class-newsletter-articles.php:114
+msgid "No public articles match this selection. Change the filters or choose articles yourself."
+msgstr "Er zijn geen openbare artikelen gevonden. Pas de filters aan of kies zelf artikelen."
+
+#: includes/class-newsletter-articles.php:121
+msgid "A selected article is unavailable. Check that it has a title and a public HTTPS link on this site."
+msgstr "Een gekozen artikel is niet beschikbaar. Controleer of het een titel en een openbare HTTPS-link op deze site heeft."
+
+#: includes/class-newsletter-articles.php:161
+#: includes/class-template-admin.php:58 includes/class-template-view.php:176
+msgid "Read more"
+msgstr "Lees verder"
 
 #: includes/class-newsletter-delivery-reports.php:16
 msgid "View newsletter deliveries"
@@ -6075,6 +6105,7 @@ msgid "Use a simpler layout of up to 512 KiB with valid text."
 msgstr "Gebruik een eenvoudigere indeling van maximaal 512 KiB met geldige tekst."
 
 #: includes/class-newsletter-layout.php:131
+#: includes/class-template-admin.php:96 includes/class-template-view.php:52
 msgid "Reopen this draft with the builder version that saved it."
 msgstr "Open dit concept opnieuw met de versie van de editor waarin je het hebt opgeslagen."
 
@@ -6104,6 +6135,7 @@ msgid "Text"
 msgstr "Tekst"
 
 #: includes/class-newsletter-layout.php:143
+#: includes/class-template-view.php:220
 msgid "Button"
 msgstr "Knop"
 
@@ -6661,6 +6693,26 @@ msgstr "Ik heb het adres gecontroleerd en wil de echte nieuwsbrief nu naar deze 
 #: includes/class-newsletter-single-admin.php:176
 msgid "Send newsletter to one subscriber"
 msgstr "Nieuwsbrief naar één abonnee verzenden"
+
+#: includes/class-newsletter-templates.php:99
+msgid "Enter a plain template name of 1 to 160 characters."
+msgstr "Geef het sjabloon een naam van 1 tot 160 tekens zonder opmaak."
+
+#: includes/class-newsletter-templates.php:104
+msgid "Check the article sections in this template."
+msgstr "Controleer de artikelsecties in dit sjabloon."
+
+#: includes/class-newsletter-templates.php:121
+msgid "The template change could not be confirmed. Reload your templates before trying again."
+msgstr "De wijziging van het sjabloon kon niet worden bevestigd. Laad de sjablonen opnieuw en probeer het nog eens."
+
+#: includes/class-newsletter-templates.php:142
+msgid "You have 32 templates. Remove an unused template before adding another."
+msgstr "Je hebt 32 sjablonen. Verwijder een ongebruikt sjabloon voordat je er een toevoegt."
+
+#: includes/class-newsletter-templates.php:149
+msgid "This template has changed. Reopen it before editing again."
+msgstr "Dit sjabloon is gewijzigd. Open het opnieuw om het te bewerken."
 
 #: includes/class-newsletter-worker.php:25
 msgid "YT News automatic simulation every minute"
@@ -8496,31 +8548,31 @@ msgstr "Wekelijkse updates"
 msgid "Save list and continue"
 msgstr "Lijst opslaan en doorgaan"
 
-#: includes/class-setup-wizard.php:252
+#: includes/class-setup-wizard.php:253
 msgid "Your mailing list is ready. YT Forms needs a contact page and email confirmations before it can accept signups. You can write your newsletter without them."
 msgstr "Je mailinglijst is klaar. YT Forms heeft een contactpagina en e-mailbevestigingen nodig om aanmeldingen te verwerken. Je kunt alvast je nieuwsbrief schrijven."
 
-#: includes/class-setup-wizard.php:266 includes/class-visitor-contact.php:121
+#: includes/class-setup-wizard.php:267 includes/class-visitor-contact.php:121
 msgid "Contact page"
 msgstr "Contactpagina"
 
-#: includes/class-setup-wizard.php:267
+#: includes/class-setup-wizard.php:268
 msgid "Choose a published page"
 msgstr "Kies een gepubliceerde pagina"
 
-#: includes/class-setup-wizard.php:271
+#: includes/class-setup-wizard.php:272
 msgid "Readers can use this page to ask for help. Setting up confirmations sends no email and creates no public form."
 msgstr "Via deze pagina kunnen lezers om hulp vragen. Bij het instellen van bevestigingen wordt geen e-mail verzonden en geen openbaar formulier aangemaakt."
 
-#: includes/class-setup-wizard.php:272
+#: includes/class-setup-wizard.php:273
 msgid "Set up confirmations and continue"
 msgstr "Bevestigingen instellen en doorgaan"
 
-#: includes/class-setup-wizard.php:275
+#: includes/class-setup-wizard.php:276
 msgid "To finish later, choose a published page under Settings → Contact and set up confirmations under Subscribers."
 msgstr "Wil je dit later afronden? Kies dan een gepubliceerde pagina bij Instellingen → Contact en stel de bevestigingen in bij Abonnees."
 
-#: includes/class-setup-wizard.php:277
+#: includes/class-setup-wizard.php:278
 msgid "Continue without signups"
 msgstr "Doorgaan zonder aanmeldingen"
 
@@ -8931,7 +8983,7 @@ msgstr "Actief"
 msgid "Missing list"
 msgstr "Lijst ontbreekt"
 
-#: includes/class-subscriber-admin.php:395
+#: includes/class-subscriber-admin.php:395 includes/class-template-view.php:72
 msgid "Remove"
 msgstr "Verwijderen"
 
@@ -9014,6 +9066,285 @@ msgstr "Abonneegegevens downloaden (JSON)"
 #: includes/class-subscribers.php:27
 msgid "Subscriber action not completed."
 msgstr "De bewerking voor de abonnee is niet voltooid."
+
+#: includes/class-template-admin.php:48
+msgid "Check the article selection, text and position of each group."
+msgstr "Controleer de artikelkeuze, tekst en positie van elke groep."
+
+#: includes/class-template-admin.php:104
+msgid "Choose a position within the saved layout."
+msgstr "Kies een positie binnen de opgeslagen indeling."
+
+#: includes/class-template-admin.php:110
+#, php-format
+msgid "“%s” appears in more than one group. Change a selection to avoid repeating the article."
+msgstr "‘%s’ staat in meerdere groepen. Pas de selectie aan om te voorkomen dat het artikel wordt herhaald."
+
+#: includes/class-template-admin.php:191
+msgid "This template or draft is unavailable. Reopen the newsletter list."
+msgstr "Dit sjabloon of concept is niet beschikbaar. Open het overzicht van nieuwsbrieven opnieuw."
+
+#: includes/class-template-admin.php:207
+msgid "Check your saved work before submitting this form again."
+msgstr "Controleer je opgeslagen werk voordat je dit formulier opnieuw verstuurt."
+
+#: includes/class-template-admin.php:225
+msgid "The template could not be removed. Check the confirmation and reopen your templates."
+msgstr "Het sjabloon kon niet worden verwijderd. Controleer de bevestiging en open je sjablonen opnieuw."
+
+#: includes/class-template-admin.php:234
+msgid "The replacement draft has changed. Check its latest revision before saving."
+msgstr "Het vervangende concept is gewijzigd. Controleer de nieuwste versie voordat je opslaat."
+
+#: includes/class-template-admin.php:249
+msgid "The article selection has changed. Go back and choose Review articles before creating the draft."
+msgstr "De artikelkeuze is gewijzigd. Ga terug en kies Artikelen controleren voordat je het concept aanmaakt."
+
+#: includes/class-template-view.php:24 includes/class-template-view.php:93
+msgid "Save as template"
+msgstr "Opslaan als sjabloon"
+
+#: includes/class-template-view.php:32
+msgid "Template saved. Each newsletter you create from it will have its own editable copy."
+msgstr "Sjabloon opgeslagen. Elke nieuwsbrief die je hiermee maakt, krijgt een eigen bewerkbare kopie."
+
+#: includes/class-template-view.php:34
+msgid "Design a newsletter in YOOtheme, then choose Save as template beside the saved draft. You can include recent posts and handpicked articles."
+msgstr "Ontwerp een nieuwsbrief in YOOtheme en kies daarna Opslaan als sjabloon bij het opgeslagen concept. Je kunt recente berichten en zelfgekozen artikelen opnemen."
+
+#: includes/class-template-view.php:35
+msgid "Back to drafts"
+msgstr "Terug naar concepten"
+
+#: includes/class-template-view.php:45
+#, php-format
+msgid "Layout sections: %1$d · Article groups: %2$d"
+msgstr "Secties: %1$d · Artikelgroepen: %2$d"
+
+#: includes/class-template-view.php:49 includes/class-template-view.php:94
+msgid "Use template"
+msgstr "Sjabloon gebruiken"
+
+#: includes/class-template-view.php:50 includes/class-template-view.php:93
+msgid "Edit template"
+msgstr "Sjabloon bewerken"
+
+#: includes/class-template-view.php:54
+msgid "Delete"
+msgstr "Verwijderen"
+
+#: includes/class-template-view.php:71
+msgid "Your selection changed. Review the articles again before creating the draft."
+msgstr "Je selectie is gewijzigd. Controleer de artikelen opnieuw voordat je het concept aanmaakt."
+
+#: includes/class-template-view.php:72
+msgid "Move down"
+msgstr "Omlaag"
+
+#: includes/class-template-view.php:72
+msgid "Move up"
+msgstr "Omhoog"
+
+#: includes/class-template-view.php:73
+msgid "No matching public posts."
+msgstr "Geen overeenkomende openbare berichten."
+
+#: includes/class-template-view.php:73
+msgid "Search failed. Try again."
+msgstr "Zoeken mislukt. Probeer het opnieuw."
+
+#: includes/class-template-view.php:74
+msgid "Choose up to ten articles per group."
+msgstr "Kies maximaal tien artikelen per groep."
+
+#: includes/class-template-view.php:74
+msgid "This article is already selected."
+msgstr "Dit artikel is al geselecteerd."
+
+#: includes/class-template-view.php:94 includes/class-template-view.php:100
+msgid "Delete template"
+msgstr "Sjabloon verwijderen"
+
+#: includes/class-template-view.php:98
+msgid "Your existing newsletters are independent and will stay in place."
+msgstr "Je bestaande nieuwsbrieven zijn onafhankelijk en blijven behouden."
+
+#: includes/class-template-view.php:99
+msgid "Permanently remove this template."
+msgstr "Dit sjabloon definitief verwijderen."
+
+#: includes/class-template-view.php:105
+msgid "Change the design in YOOtheme"
+msgstr "Ontwerp aanpassen in YOOtheme"
+
+#: includes/class-template-view.php:106
+msgid "Open the base layout as a new draft. After saving it in YOOtheme, return here, choose the revised draft below and save the template. The article groups stay separate."
+msgstr "Open de basisindeling als een nieuw concept. Sla het op in YOOtheme, kom hier terug, kies hieronder het aangepaste concept en sla het sjabloon op. De artikelgroepen blijven apart bewaard."
+
+#: includes/class-template-view.php:107
+msgid "Open a copy of the layout"
+msgstr "Een kopie van de indeling openen"
+
+#: includes/class-template-view.php:108
+msgid "Replace the base layout when saving"
+msgstr "Basisindeling vervangen bij het opslaan"
+
+#: includes/class-template-view.php:109
+msgid "Keep the current design"
+msgstr "Huidig ontwerp behouden"
+
+#: includes/class-template-view.php:119
+msgid "Changes here apply to this issue only. Review the articles, then open the draft to edit the newsletter in YOOtheme."
+msgstr "Deze wijzigingen gelden alleen voor deze editie. Controleer de artikelen en open het concept om de nieuwsbrief in YOOtheme te bewerken."
+
+#: includes/class-template-view.php:120
+msgid "This saves the entire layout and its text, plus any article groups you add below. Recipients, sender settings and delivery history stay separate."
+msgstr "Hiermee sla je de volledige indeling en tekst op, plus de artikelgroepen die je hieronder toevoegt. Ontvangers, afzenderinstellingen en verzendgeschiedenis blijven apart bewaard."
+
+#: includes/class-template-view.php:121
+msgid "Template name"
+msgstr "Naam van het sjabloon"
+
+#: includes/class-template-view.php:132
+msgid "Review articles"
+msgstr "Artikelen controleren"
+
+#: includes/class-template-view.php:137
+msgid "Save template"
+msgstr "Sjabloon opslaan"
+
+#: includes/class-template-view.php:138
+msgid "Save as a new template"
+msgstr "Opslaan als nieuw sjabloon"
+
+#: includes/class-template-view.php:154
+#, php-format
+msgid "Before section %d"
+msgstr "Vóór sectie %d"
+
+#: includes/class-template-view.php:156
+msgid "After the last section"
+msgstr "Na de laatste sectie"
+
+#: includes/class-template-view.php:158
+msgid "All categories"
+msgstr "Alle categorieën"
+
+#: includes/class-template-view.php:159
+msgid "All tags"
+msgstr "Alle tags"
+
+#: includes/class-template-view.php:160
+msgid "Handpicked articles"
+msgstr "Zelfgekozen artikelen"
+
+#: includes/class-template-view.php:160
+msgid "Recent posts"
+msgstr "Recente berichten"
+
+#: includes/class-template-view.php:161
+msgid "One column"
+msgstr "Eén kolom"
+
+#: includes/class-template-view.php:161
+msgid "Two columns"
+msgstr "Twee kolommen"
+
+#: includes/class-template-view.php:170
+msgid "Article groups"
+msgstr "Artikelgroepen"
+
+#: includes/class-template-view.php:171
+msgid "Add up to six groups between your layout sections. The article title always links to the original post."
+msgstr "Voeg maximaal zes groepen toe tussen de secties van je indeling. De titel verwijst altijd naar het oorspronkelijke artikel."
+
+#: includes/class-template-view.php:174
+msgid "Add article group"
+msgstr "Artikelgroep toevoegen"
+
+#: includes/class-template-view.php:191
+msgid "Choose a replacement"
+msgstr "Kies een vervanging"
+
+#: includes/class-template-view.php:198
+msgid "Article group"
+msgstr "Artikelgroep"
+
+#: includes/class-template-view.php:200
+msgid "Heading (optional)"
+msgstr "Kop (optioneel)"
+
+#: includes/class-template-view.php:202
+msgid "Position"
+msgstr "Positie"
+
+#: includes/class-template-view.php:203
+msgid "Choose articles"
+msgstr "Artikelen kiezen"
+
+#: includes/class-template-view.php:204
+msgid "Layout"
+msgstr "Indeling"
+
+#: includes/class-template-view.php:206
+msgid "Category"
+msgstr "Categorie"
+
+#: includes/class-template-view.php:207
+msgid "Tag"
+msgstr "Tag"
+
+#: includes/class-template-view.php:208
+msgid "Number of posts"
+msgstr "Aantal berichten"
+
+#: includes/class-template-view.php:209
+msgid "Search by title"
+msgstr "Zoeken op titel"
+
+#: includes/class-template-view.php:211
+msgid "Public posts"
+msgstr "Openbare berichten"
+
+#: includes/class-template-view.php:215
+msgid "Add article"
+msgstr "Artikel toevoegen"
+
+#: includes/class-template-view.php:217
+msgid "Article IDs in order, separated by commas"
+msgstr "Artikel-ID’s op volgorde, gescheiden door komma’s"
+
+#: includes/class-template-view.php:219
+msgid "Date"
+msgstr "Datum"
+
+#: includes/class-template-view.php:219
+msgid "Featured image"
+msgstr "Uitgelichte afbeelding"
+
+#: includes/class-template-view.php:220
+msgid "Excerpt"
+msgstr "Samenvatting"
+
+#: includes/class-template-view.php:225
+msgid "Button label"
+msgstr "Knoptekst"
+
+#: includes/class-template-view.php:227
+msgid "Remove group"
+msgstr "Groep verwijderen"
+
+#: includes/class-template-view.php:233
+msgid "Articles in this issue"
+msgstr "Artikelen in deze editie"
+
+#: includes/class-template-view.php:234
+msgid "Check the order and links. The saved draft keeps these stories even when new posts appear."
+msgstr "Controleer de volgorde en de links. Deze artikelen blijven in het opgeslagen concept staan, ook als er nieuwe berichten verschijnen."
+
+#: includes/class-template-view.php:248
+msgid "No compatible featured image. This story will appear without a picture."
+msgstr "Geen geschikte uitgelichte afbeelding. Dit artikel verschijnt zonder afbeelding."
 
 #: includes/class-test-capture.php:29
 msgid "Test in a mail app (.eml)"

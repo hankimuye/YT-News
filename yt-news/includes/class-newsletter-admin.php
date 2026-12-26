@@ -13,7 +13,7 @@ final class NewsletterAdmin
         add_action('admin_menu', static function (): void {
             $title = __('Newsletters', 'yt-news');
             $hook = add_submenu_page('yt-news', $title, $title, Access::NEWSLETTERS, self::SLUG, [self::class,'screen'], 1);
-            if ($hook && isset($_GET['preview'])) {
+            if ($hook && (isset($_GET['preview']) || isset($_GET['templates']))) {
                 add_action('load-' . $hook, [NewsletterPreview::class, 'headers']);
             }
         }, 12);
@@ -79,6 +79,12 @@ final class NewsletterAdmin
                 . esc_html__('Draft upgraded. Its earlier revisions are preserved. You can now edit it.', 'yt-news')
                 . '</p></div>';
         }
+        if ($ready && isset($_GET['templates'])) {
+            TemplateAdmin::screen();
+            echo '</div>';
+            return;
+        }
+        if (self::creating() && NewsletterTemplates::all()) { TemplateView::link(); }
         if (self::creating()) {
             self::steps(1);
             self::starter();
@@ -190,7 +196,10 @@ final class NewsletterAdmin
             echo '<a class="button button-primary" href="' . esc_url(NewsletterPreview::url($record['id'])) . '">'
                 . esc_html__('Preview email', 'yt-news') . '</a>';
             if ($campaign) { CampaignAdmin::draftLink((int)$record['id']); }
-            if ($record['theme'] === $version) { self::form($record['id']); }
+            if ($record['theme'] === $version) {
+                self::form($record['id']);
+                TemplateView::draftLink($record['id']);
+            }
             elseif (NewsletterDrafts::canUpgradeTheme($record['theme'], $version)) { self::upgradeForm($record); }
             else { echo esc_html__('Saved with another builder version. This draft is preserved for compatibility review.', 'yt-news'); }
             echo '</div></td></tr>';

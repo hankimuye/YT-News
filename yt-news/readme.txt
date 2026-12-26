@@ -1,13 +1,23 @@
 === YT News ===
-Version: 0.1.0-alpha.122
+Version: 0.1.0-alpha.123
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
 M05 · Optional YT Forms subscription requests
 For controlled testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
-Install over Alpha 121. Previous delivery records and completed checks
+Install over Alpha 122. Previous delivery records and completed checks
 carry over. Reopen any confirmation page left open during the upgrade.
+
+== Newsletter templates and WordPress articles in Alpha 123 ==
+In YT News > Newsletters, choose Save as template beside a saved draft.
+The base design stays private. Add groups of recent posts or handpick
+older articles, choose a position and the fields to show, then save.
+In My templates, choose Use template, review the current matches and
+open a new draft in YOOtheme. Each issue has its own editable copy.
+A saved issue does not fetch newer posts when you reopen or send it.
+Check that every story remains public and its link works before sending.
+The website's shared layout library stays unchanged.
 
 == First newsletter wizard in Alpha 122 ==
 On a fresh installation, open YT News to start the guided setup. Prepare
@@ -28,7 +38,7 @@ the review and cancelling it leave the data intact.
 
 The reset permanently deletes all lists and subscribers, including
 consent and withdrawal history, suppression records, privacy requests,
-drafts, saved mailings and reports. An enabled privacy journal keeps
+drafts, templates, saved mailings and reports. An enabled privacy journal keeps
 one new reset entry. Site settings, delivery credentials, request and
 delivery limits, WordPress content and YT Forms remain in place.
 Create new lists and reconnect any subscription forms after resetting.
