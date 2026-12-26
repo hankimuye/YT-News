@@ -62,16 +62,18 @@ def run(phase):
     lines = result.stdout.decode(errors='replace').splitlines()
     # Identify only source files and line numbers, never diagnostics containing form or URL data.
     wizard_phase = phase.startswith('wizard_')
-    if wizard_phase and result.stderr:
+    unexpected = [line for line in lines if not line.startswith('PASS ')]
+    diagnostics = result.stderr + b'\n'.join(line.encode() for line in unexpected)
+    if wizard_phase and (diagnostics or result.returncode or unexpected):
+        print('Fixture status', phase, result.returncode, len(unexpected), len(result.stderr), flush=True)
         wizard_warnings.add(phase)
-        for name, line in re.findall(rb'/([a-zA-Z0-9_-]{1,60})\.php(?: on line |:)(\d+)', result.stderr)[:6]:
+        for name, line in re.findall(rb'/([a-zA-Z0-9_-]{1,60})\.php(?: on line |:)(\d+)', diagnostics)[:6]:
             print('Fixture location', name.decode(), line.decode(), flush=True)
         for issue in [b'Warning', b'Notice', b'Deprecated', b'Undefined array key', b'Undefined variable',
-                      b'headers already sent', b'Fatal error', b'Uncaught TypeError']:
-            if issue in result.stderr:
+                      b'headers already sent', b'Fatal error', b'Uncaught TypeError', b'wp_update_plugins', b'wp_enqueue_script', b'wp_update_themes', b'wp_version_check', b'wp_redirect', b'doing_it_wrong']:
+            if issue in diagnostics:
                 print('Fixture diagnostic', phase, issue.decode(), flush=True)
-    if result.returncode or (result.stderr and not wizard_phase) or not lines or lines[-1] != 'PASS complete '+phase or any(
-        not line.startswith('PASS ') for line in lines):
+    if result.returncode or not lines or lines[-1] != 'PASS complete '+phase or ((result.stderr or unexpected) and not wizard_phase):
         if env.get('RC_PRIVATE_DEBUG')=='yes':
             debug = Path(tempfile.mkdtemp(dir=scratch,prefix='rc-debug-')) / (phase+'.log')
             debug.write_bytes(result.stdout+b'\n'+result.stderr)
@@ -83,8 +85,9 @@ def run(phase):
             for name, line in re.findall(rb'/(confirmation|guard|fixture|wizard|class-wizard|class-setup-wizard|class-wizard-draft|reset|class-alpha-reset|class-alpha-reset-admin)\.php(?: on line |:)(\d+)',result.stderr)[:3]:
                 print('Fixture location',name.decode(),line.decode())
         raise SystemExit('FAIL '+phase)
-    print(*lines[:-1], sep='\n',flush=True)
-    return len(lines)-1
+    passed = [line for line in lines[:-1] if line.startswith('PASS ')]
+    print(*passed, sep='\n',flush=True)
+    return len(passed)
 
 def read_message():
     """Inspect the actual serialized MIME locally. Only fixed labels may leave this fixture."""

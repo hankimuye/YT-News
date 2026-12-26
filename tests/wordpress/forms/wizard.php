@@ -7,6 +7,11 @@ if (!defined('RC_ISOLATED') || !RC_ISOLATED || PHP_SAPI!=='cli' || function_exis
     || getenv('YT_NEWS_DISPOSABLE')!=='yes' || !in_array(getenv('RC_WIZARD'),['yes','later'],true)
     || !str_starts_with($table_prefix,'wiz_') || WP_HOME!=='https://rc1.example.invalid') exit(2);
 
+// The plugins screen also asks WordPress.org for updates. Keep the fixture offline
+// and exercise the real activation hook without invoking that unrelated request.
+remove_action('load-plugins.php', 'wp_update_plugins');
+ini_set('display_errors', 'stderr');
+
 function rc_step(): string {
     return get_option('yt_news_first_newsletter_v1',[])['step']??'';
 }
