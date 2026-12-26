@@ -150,14 +150,10 @@ final class CampaignAudienceAdmin
                 echo '<p class="description">' . esc_html__('Choose Review subscribers for real recipients or Review test recipients for a rehearsal with fictional .invalid addresses.', 'yt-news') . '</p>';
             }
         } else {
-            echo '<p>' . esc_html__('No lists are available yet. Each active mailing list needs a published consent notice.', 'yt-news') . '</p>';
+            echo '<p>' . esc_html__('No lists are available yet. Create a mailing list with its consent notice or add a notice to an existing list.', 'yt-news') . '</p>';
             if (Access::can(Access::AUDIENCE)) {
                 echo '<a class="button" href="' . esc_url(admin_url('admin.php?page=yt-news-lists')) . '">'
                     . esc_html__('Mailing lists', 'yt-news') . '</a> ';
-            }
-            if (Access::can(Access::CONSENT)) {
-                echo '<a class="button" href="' . esc_url(admin_url('admin.php?page=yt-news-consent')) . '">'
-                    . esc_html__('Consent & Import', 'yt-news') . '</a>';
             }
         }
         $selections = $this->audience->recentSubscribers($campaign);

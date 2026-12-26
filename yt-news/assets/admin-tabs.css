@@ -274,6 +274,50 @@
     .ytn-subscribers .ytn-profile .nav-tab { margin: 4px 4px 0 0; }
 }
 
+/* Keep the column headers for screen readers and show each list as a card on phones. */
+.ytn-mailing-lists td { overflow-wrap: anywhere; }
+@media (max-width: 782px) {
+    .widefat.ytn-mailing-lists { display: block; background: transparent; border: 0; box-shadow: none; }
+    .ytn-mailing-lists thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(100%); }
+    .ytn-mailing-lists tbody { display: block; }
+    .widefat.ytn-mailing-lists > tbody > tr {
+        display: block;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+        border: 1px solid #c3c4c7;
+        border-radius: 5px;
+        background: #fff;
+    }
+    .ytn-mailing-lists td {
+        display: grid;
+        grid-template-columns: min(34%, 8rem) minmax(0, 1fr);
+        gap: 10px;
+        padding: 4px 0;
+    }
+    .ytn-mailing-lists td:not(:last-child)::before {
+        content: attr(data-label);
+        content: attr(data-label) / "";
+        font-weight: 600;
+        color: #1d2327;
+    }
+    .ytn-mailing-lists td:last-child { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0 0; }
+    .ytn-mailing-lists td:last-child > * { flex: 1 1 auto; min-width: 0; }
+    .ytn-mailing-lists td:last-child form { margin: 0 !important; }
+    .ytn-mailing-lists td:last-child .button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+        min-height: 44px;
+        line-height: 1.4;
+        text-align: center;
+    }
+    .ytn-mailing-lists form .button { width: 100%; }
+}
+@media (max-width: 460px) {
+    .ytn-mailing-lists td:last-child > a:first-child { flex-basis: 100%; }
+}
+
 /* Private selection and list-by-list decisions. */
 .ytn-review-actions, .ytn-review-head, .ytn-review-pages, .ytn-filters {
     display: flex;

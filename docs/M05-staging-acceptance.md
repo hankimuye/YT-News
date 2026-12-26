@@ -1,11 +1,11 @@
-# Staging acceptance for YT Forms RC1 and YT News Alpha 118
+# Staging acceptance for YT Forms RC1 and YT News Alpha 119
 
-**Status on 23 December 2026** · Isolated verification passed. The owner-operated staging session is open. No production rollout or campaign is part of this test.
+**Status on 26 December 2026** · Isolated verification passed. The owner-operated staging session is open. No production rollout or campaign is part of this test.
 
 ## Start with the editor
 
-1. On the isolated HTTPS site, check the backup and keep delivery blocked. Use **Plugins → Add New → Upload Plugin** to replace older versions in place. Check for **YT News 0.1.0-alpha.118**, **YT Forms 1.1.0-rc.1** and **YOOtheme Pro 5.0.59**. Skip any version already installed.
-2. Use an active staging list with a current English or Dutch notice. YT News needs a published contact page under **Settings → Contact** and initialized confirmations. If the list selector is empty, check these settings and the administrator’s permissions before proceeding.
+1. On the isolated HTTPS site, check the backup and keep delivery blocked. Use **Plugins → Add New → Upload Plugin** to replace older versions in place. Check for **YT News 0.1.0-alpha.119**, **YT Forms 1.1.0-rc.1** and **YOOtheme Pro 5.0.59**. Skip any version already installed.
+2. Open **YT News → Mailing lists**. Create a test list, choose the language, review the organization and notice, then choose **Create list**. For an older list without a notice, use **Add consent notice** (*Toestemmingstekst toevoegen*) and **Save changes**. Verify version 1 and the same list ID after editing. Check the list on a phone. The title and actions should be readable without horizontal scrolling. Check any site setup messages after saving. YT Forms requires a published contact page under **Settings → Contact** and initialized confirmations. Reopen the builder to refresh the choices.
 3. On a new page in the YOOtheme **Forms** tab (*Formulieren*), insert both presets separately. Select the same test list under **YT News mailing list** (*Mailinglijst van YT News*). Save, leave the editor and reopen the page. Verify the list, field labels and default mappings below.
 
 | Preset | Email position | Consent position | Initial state |
@@ -32,7 +32,7 @@ Report which steps passed, failed or were skipped. Do not share the confirmation
 
 ## Evidence against the approved integration plan
 
-The [native runner results](M05-alpha.118-RC1-tests.md) and [extended WordPress run](https://github.com/hankimuye/YT-News/actions/runs/51352523455) cover the two installer hashes. The local follow-up checked both presets with the supplied 5.0.59 Vue runtime, extracted editor methods and PHP Builder classes. Twelve assertions passed across save and reopen, layout recognition, authorization, inert preview, signed visitor rendering and field mapping. WordPress storage and list notices were simulated in that local check. The licensed files stayed local.
+See [Alpha 119 list setup and verification](M05-alpha.119-inline-list-notices.md) for this pair. The [Alpha 118 runner results](M05-alpha.118-RC1-tests.md) and [earlier WordPress run](https://github.com/hankimuye/YT-News/actions/runs/51352523455) cover the preceding pair. The earlier local follow-up checked both presets with the supplied 5.0.59 Vue runtime, extracted editor methods and PHP Builder classes. Twelve assertions passed across save and reopen, layout recognition, authorization, inert preview, signed visitor rendering and field mapping. WordPress storage and list notices were simulated in that local check. The licensed files stayed local.
 
 The table covers all 27 primary IDs from [IP-01](IP-01-implementation-plan-v1.0.md). It distinguishes test evidence from owner acceptance. Test definitions are in [DD-04](DD-04-yt-forms-integration-v1.0.md) and [DD-07](DD-07-administration-security-operations-v1.0.md).
 

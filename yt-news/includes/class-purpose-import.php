@@ -67,10 +67,113 @@ final class PurposeImport
         } finally { $this->db->suppress_errors($p); }
     }
     private function text_ok(string $value,int $max,bool $multiline): bool{return $value!==''&&strlen($value)<=$max&&preg_match('//u',$value)===1&&!preg_match($multiline?'/[\x00-\x08\x0b-\x1f\x7f]/':'/[\x00-\x1f\x7f]/',$value)&&strpbrk($value,'<>')===false;}
+    private function notice_fields(string $notice, string $controller, string $locale): ?array
+    {
+        $notice = trim(str_replace(["\r\n","\r"], "\n", $notice));
+        $controller = trim($controller);
+        if (!$this->text_ok($notice,4000,true) || !$this->text_ok($controller,191,false)
+            || !in_array($locale,['en','nl'],true)) { return null; }
+        return [$notice,$controller,$locale];
+    }
+
+    /** GET only inspects storage. Only an explicit list save by a setup administrator may initialize it. */
+    public function list_storage(bool $initialize = false): string
+    {
+        if (!current_user_can(Foundation::CAP)) { return 'blocked'; }
+        foreach ([$this->sub,$this] as $service) {
+            $state = $service->readiness();
+            if ($state['ready']) { continue; }
+            if ($state['reason'] !== 'uninitialized' || !Access::can(Access::SETUP)) { return 'blocked'; }
+            if (!$initialize) { return 'initialize'; }
+            if ($service->initialize() !== true) { return 'blocked'; }
+        }
+        return 'ready';
+    }
+
+    /** Create a list or finish an older one with its first notice. No membership is touched. */
+    public function save_list(int $id, string $title, string $description, string $key,
+        string $notice, string $controller, string $locale, bool $initialize)
+    {
+        if ($id < 0 || !current_user_can(Foundation::CAP)) { return $this->error('not_ready'); }
+        $text = (new Foundation($this->db))->list_text($title,$description);
+        if (is_wp_error($text)) { return $text; }
+        [$title,$description] = $text;
+        $fields = $this->notice_fields($notice,$controller,$locale);
+        if (!$fields) { return $this->error('purpose_invalid'); }
+        [$notice,$controller,$locale] = $fields;
+        if ($id === 0) {
+            $key = strtolower($key);
+            if (!Foundation::valid_request_key($key)) { return $this->error('invalid_request'); }
+        } elseif (!preg_match('/^[a-f0-9]{64}$/D',$key)) { return $this->error('list_edit_stale'); }
+        // Any explicit schema setup must finish before starting the data transaction.
+        if ($this->list_storage($initialize) !== 'ready') { return $this->error('not_ready'); }
+
+        $db = $this->db;
+        $previous = $db->suppress_errors(true);
+        $started = $done = false;
+        try {
+            // Prevent a reconnect from replaying a write outside the original transaction.
+            $session = (string)$db->get_var('SELECT CONNECTION_ID()');
+            if (!ctype_digit($session) || $db->query('START TRANSACTION') === false) {
+                return $this->error('purpose_transaction');
+            }
+            $started = true;
+            $now = gmdate('Y-m-d H:i:s');
+            if ($id === 0) {
+                $inserted = $db->query($db->prepare(
+                    "INSERT INTO %i (request_key,title,description,status,purpose_version,created_at,updated_at)
+                     SELECT %s,%s,%s,'active',1,%s,%s WHERE CONNECTION_ID()=%s",
+                    $this->lists,$key,$title,$description,$now,$now,$session
+                ));
+                if ($inserted !== 1) {
+                    // Only a replay of the same complete request can report success.
+                    $prior = $db->get_row($db->prepare(
+                        'SELECT l.title,l.description,p.notice,p.controller,p.locale FROM %i l
+                         LEFT JOIN %i p ON p.list_id=l.id AND p.version=1 WHERE l.request_key=%s FOR UPDATE',
+                        $this->lists,$this->purposes,$key
+                    ),ARRAY_A);
+                    if (!is_array($prior) || $db->last_error !== '') { return $this->error('purpose_write'); }
+                    return $prior === compact('title','description','notice','controller','locale')
+                        ? true : $this->error('request_conflict');
+                }
+                $id = (int)$db->insert_id;
+                if ($id < 1) { return $this->error('purpose_write'); }
+            } else {
+                $row = $db->get_row($db->prepare(
+                    'SELECT id,title,description,status,purpose_version,updated_at FROM %i WHERE id=%d FOR UPDATE',
+                    $this->lists,$id
+                ),ARRAY_A);
+                if (!is_array($row) || $db->last_error !== '' || $row['status'] !== 'active') {
+                    return $this->error('list_missing');
+                }
+                if ((int)$row['purpose_version'] !== 0 || !hash_equals(Foundation::list_revision($row),$key)) {
+                    return $this->error('list_edit_stale');
+                }
+                if ($db->query($db->prepare(
+                    "UPDATE %i SET title=%s,description=%s,purpose_version=1,updated_at=%s
+                     WHERE id=%d AND status='active' AND purpose_version=0 AND CONNECTION_ID()=%s",
+                    $this->lists,$title,$description,$now,$id,$session
+                )) !== 1) { return $this->error('purpose_write'); }
+            }
+            if ($db->query($db->prepare(
+                'INSERT INTO %i (list_id,version,notice,controller,locale,created_at)
+                 SELECT %d,1,%s,%s,%s,%s WHERE CONNECTION_ID()=%s',
+                $this->purposes,$id,$notice,$controller,$locale,$now,$session
+            )) !== 1) { return $this->error('purpose_write'); }
+            $done = $db->query('COMMIT') !== false;
+            return $done && (string)$db->get_var('SELECT CONNECTION_ID()') === $session
+                ? true : $this->error('purpose_uncertain');
+        } finally {
+            if ($started && !$done) { $db->query('ROLLBACK'); }
+            $db->suppress_errors($previous);
+        }
+    }
+
     public function publish(int $id,int $expected,string $notice,string $controller,string $locale){
         if(!$this->allowed()||$id<1){return $this->error('not_ready');}
-        $notice=trim(str_replace(["\r\n","\r"],"\n",$notice));$controller=trim($controller);
-        if(!$this->text_ok($notice,4000,true)||!$this->text_ok($controller,191,false)||!in_array($locale,['en','nl'],true)){return $this->error('purpose_invalid');}
+        $fields=$this->notice_fields($notice,$controller,$locale);
+        if(!$fields){return $this->error('purpose_invalid');}
+        [$notice,$controller,$locale]=$fields;
         $p=$this->db->suppress_errors(true);$started=false;$done=false;
         try{
             if($this->db->query('START TRANSACTION')===false){return $this->error('purpose_transaction');}$started=true;

@@ -331,7 +331,7 @@ final class Foundation
         }
     }
 
-    private function list_text(string $title,string $description)
+    public function list_text(string $title,string $description)
     {
         // A form textarea can arrive with CRLF on one browser and LF on another.
         // Normalize only whitespace at the boundaries and the newline convention;
@@ -390,6 +390,16 @@ final class Foundation
         }finally{if($started&&!$done){$this->db->query('ROLLBACK');}$this->db->suppress_errors($p);}
     }
 
+    public static function valid_request_key(string $key): bool
+    {
+        return preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/D', $key) === 1;
+    }
+
+    public function list_notices(): PurposeImport
+    {
+        return new PurposeImport($this->db, new Subscribers($this->db, $this));
+    }
+
     public function create_list(string $title, string $description, string $request_key)
     {
         if (!$this->can_manage()) {
@@ -399,7 +409,7 @@ final class Foundation
         if(is_wp_error($text)){return $text;}
         [$title,$description]=$text;
         $request_key = strtolower($request_key);
-        if (!preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/D', $request_key)) {
+        if (!self::valid_request_key($request_key)) {
             return $this->error('invalid_request', __('Request identifier is missing or invalid; reload the form.', 'yt-news'));
         }
         $now = gmdate('Y-m-d H:i:s');
