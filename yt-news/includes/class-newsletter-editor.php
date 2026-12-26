@@ -394,7 +394,7 @@ final class NewsletterEditor
         echo '<div class="uk-padding-small uk-text-center uk-text-small">'
             . '<a target="_blank" rel="noopener noreferrer" href="' . esc_url(NewsletterPreview::url($record['id'])) . '">'
             . esc_html__('Preview saved email in a new tab', 'yt-news') . '</a><br>'
-            . esc_html__('Edit a section to insert an article below it. Library → My Layouts shows read-only newsletter templates. Choose Insert to keep your sections. Manage templates in YT News.', 'yt-news')
+            . esc_html__('Edit a section to insert an article. Use Library → My Layouts → Save Layout for a new newsletter template. Choose Insert to keep your sections when loading a design.', 'yt-news')
             . '</div>';
         if ($issue !== '') {
             echo '<div class="uk-alert-warning uk-padding-small" role="alert">' . esc_html($issue) . '<br>'
@@ -423,8 +423,11 @@ final class NewsletterEditor
             wp_send_json([]);
         }
         if ($method === 'GET' && $endpoint === 'builder/schema') { wp_send_json((object)[]); }
-        if ($method !== 'POST' || $endpoint !== 'page'
+        if ($method !== 'POST' || !in_array($endpoint, ['page','yt-news/template'], true)
             || !preg_match('~^application/json(?:\s*;|$)~i', $_SERVER['CONTENT_TYPE'] ?? '')) { self::deny(); }
+        if ($endpoint === 'yt-news/template') {
+            NewsletterEditorLibrary::create($record['theme']);
+        }
         $raw = file_get_contents('php://input', false, null, 0, 1153435);
         $request = is_string($raw) && strlen($raw) <= 1153434 ? json_decode($raw, false, 8) : null;
         $page = self::decode($request->page ?? null);

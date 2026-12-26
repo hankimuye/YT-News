@@ -1,13 +1,25 @@
 === YT News ===
-Version: 0.1.0-alpha.124
+Version: 0.1.0-alpha.125
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
 M05 · Optional YT Forms subscription requests
 For controlled testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
-Install over Alpha 123. Previous delivery records and completed checks
+Install over Alpha 124. Previous delivery records and completed checks
 carry over. Reopen any confirmation page left open during the upgrade.
+
+== Save a newsletter design inside YOOtheme in Alpha 125 ==
+In a private newsletter, choose Library > My Layouts > Save Layout.
+Name the design and choose Save template. This creates an independent
+template from the whole layout, including edits you have yet to save
+in the draft. Save the draft separately to keep those changes there.
+
+Inserted articles become fixed content. For a changing selection of
+posts, save the header and footer, then add article groups through
+YT News > Newsletters > My templates. Manage, rename or delete designs
+there. Saving from the editor always creates a new template. It does
+not overwrite an existing design or modify the website layout library.
 
 == Articles and templates inside YOOtheme in Alpha 124 ==
 In a private newsletter, edit a section and choose Insert an article.
@@ -17,8 +29,8 @@ The linked headline stays editable, even when the post has no image.
 
 Open Library > My Layouts to insert a copy of a newsletter template.
 Choose Insert at the top or Insert at the bottom to keep existing
-sections. Replace layout can discard the current design. This view
-is read-only. Save and manage templates in YT News > Newsletters.
+sections. Replace layout can discard the current design. Manage
+existing templates in YT News > Newsletters.
 Review the saved email before sending. No website layouts are changed.
 
 == Newsletter templates and WordPress articles in Alpha 123 ==

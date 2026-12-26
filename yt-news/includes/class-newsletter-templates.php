@@ -89,7 +89,7 @@ final class NewsletterTemplates
     }
 
     public static function save(string $name, object $layout, string $theme, array $rules,
-        string $id = '', string $revision = ''): array|\WP_Error
+        string $id = '', string $revision = '', bool $requireNewName = false): array|\WP_Error
     {
         if (!NewsletterEditor::allowed() || $theme === '' || $theme !== NewsletterEditor::version()) {
             return new \WP_Error('template_denied', __('Permission denied.', 'yt-news'));
@@ -107,7 +107,7 @@ final class NewsletterTemplates
             'name'=>$name, 'layout'=>$layout, 'theme'=>$theme, 'rules'=>$rules];
         $raw = json_encode($record, self::JSON, 32);
         if (!is_string($raw) || strlen($raw) > self::MAX_RECORD) { return self::failure(); }
-        $result = self::write($id, $revision, $record['id'], $raw);
+        $result = self::write($id, $revision, $record['id'], $raw, $requireNewName ? $name : null);
         return $result === true ? $record : $result;
     }
 
@@ -122,10 +122,12 @@ final class NewsletterTemplates
     }
 
     /** Serialize the site limit. The row check also protects against a reset or a changed revision. */
-    private static function write(string $id, string $revision, string $target, ?string $raw): true|\WP_Error
+    private static function write(string $id, string $revision, string $target, ?string $raw,
+        ?string $newName = null): true|\WP_Error
     {
         global $wpdb;
-        if (($id === '' ? ($revision !== '' || $raw === null) : (!self::key($id) || !self::key($revision)))
+        if (($newName !== null && $id !== '')
+            || ($id === '' ? ($revision !== '' || $raw === null) : (!self::key($id) || !self::key($revision)))
             || !NewsletterEditor::allowed() || !RestoreGuard::open($wpdb)) { return self::failure(); }
         $lock = 'ytnews_templates_' . substr(hash('sha256', DB_NAME . ':' . $wpdb->options), 0, 40);
         $old = $wpdb->suppress_errors(true);
@@ -140,6 +142,19 @@ final class NewsletterTemplates
                 if ($wpdb->last_error !== '' || !ctype_digit((string)$count)) { return self::failure(); }
                 if ((int)$count >= self::LIMIT) {
                     return new \WP_Error('template_limit', __('You have 32 templates. Remove an unused template before adding another.', 'yt-news'));
+                }
+                // A retried builder request must never overwrite a design or create a second copy.
+                // Check the complete collection under the same lock as the insert.
+                if ($newName !== null) {
+                    $rows = self::rows('');
+                    if (count($rows) !== (int)$count || $wpdb->last_error !== '') { return self::failure(); }
+                    foreach ($rows as $row) {
+                        $existing = json_decode($row['raw'] ?? '', false, 32);
+                        if (!is_string($existing->name ?? null)) { return self::failure(); }
+                        if (strcasecmp($existing->name, $newName) === 0) {
+                            return new \WP_Error('template_exists', __('A newsletter template already has that name. Choose a different name to save a new copy.', 'yt-news'));
+                        }
+                    }
                 }
                 $sql = $wpdb->prepare("INSERT INTO %i (option_name,option_value,autoload)
                     SELECT %s,%s,'no' WHERE IS_USED_LOCK(%s)=CONNECTION_ID()", $wpdb->options, $key, $raw, $lock);

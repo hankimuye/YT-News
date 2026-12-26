@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.124\n"
+"Project-Id-Version: YT News 0.1.0-alpha.125\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-26 00:00+0000\n"
@@ -558,8 +558,8 @@ msgid "Local Consent"
 msgstr "Lokale toestemming"
 
 #: includes/class-admin-tabs.php:111
-msgid "Alpha 124"
-msgstr "Alfa 124"
+msgid "Alpha 125"
+msgstr "Alfa 125"
 
 #: includes/class-admin-tabs.php:111 includes/class-admin-tabs.php:118
 #: includes/class-admin.php:28
@@ -5614,65 +5614,105 @@ msgstr "Dit testconcept heeft het maximale aantal versies bereikt. De eerdere ve
 msgid "The newsletter draft could not be saved."
 msgstr "Het concept van de nieuwsbrief kon niet worden opgeslagen."
 
-#: includes/class-newsletter-editor-library.php:17
+#: includes/class-newsletter-editor-library.php:18
+msgid "Save as newsletter template"
+msgstr "Opslaan als nieuwsbriefsjabloon"
+
+#: includes/class-newsletter-editor-library.php:19
+#: includes/class-template-view.php:121
+msgid "Template name"
+msgstr "Naam van het sjabloon"
+
+#: includes/class-newsletter-editor-library.php:20
+msgid "Save the entire layout as a new design, including your current edits. Articles stay fixed. Add groups of recent posts in YT News."
+msgstr "Sla de volledige lay-out op als nieuw ontwerp, inclusief je huidige wijzigingen. De artikelen blijven hetzelfde. Voeg in YT News groepen met recente berichten toe."
+
+#: includes/class-newsletter-editor-library.php:21
+#: includes/class-template-view.php:137
+msgid "Save template"
+msgstr "Sjabloon opslaan"
+
+#: includes/class-newsletter-editor-library.php:22
+msgid "Saving…"
+msgstr "Opslaan…"
+
+#: includes/class-newsletter-editor-library.php:23
+#: includes/class-opt-in-admin.php:213 includes/class-record-name-admin.php:65
+#: includes/class-wordpress-trial.php:538
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: includes/class-newsletter-editor-library.php:24
+msgid "Template saved in My Layouts. Save the draft separately to keep your edits in this issue."
+msgstr "Sjabloon opgeslagen onder Mijn lay-outs. Sla het concept apart op om je wijzigingen in deze editie te bewaren."
+
+#: includes/class-newsletter-editor-library.php:25
+msgid "Template saved. Reopen the editor to see it in My Layouts."
+msgstr "Sjabloon opgeslagen. Open de editor opnieuw om het onder Mijn lay-outs te zien."
+
+#: includes/class-newsletter-editor-library.php:26
+msgid "Could not confirm the save. Check My templates in YT News before trying again."
+msgstr "Het opslaan kon niet worden bevestigd. Controleer Mijn sjablonen in YT News voordat je het opnieuw probeert."
+
+#: includes/class-newsletter-editor-library.php:29
 msgid "Search"
 msgstr "Zoeken"
 
-#: includes/class-newsletter-editor-library.php:18
+#: includes/class-newsletter-editor-library.php:30
 msgid "Article title"
 msgstr "Artikeltitel"
 
-#: includes/class-newsletter-editor-library.php:19
+#: includes/class-newsletter-editor-library.php:31
 msgid "Matching articles"
 msgstr "Gevonden artikelen"
 
-#: includes/class-newsletter-editor-library.php:20
+#: includes/class-newsletter-editor-library.php:32
 msgid "Choose an article"
 msgstr "Kies een artikel"
 
-#: includes/class-newsletter-editor-library.php:21
+#: includes/class-newsletter-editor-library.php:33
 msgid "Insert below this section"
 msgstr "Onder deze sectie invoegen"
 
-#: includes/class-newsletter-editor-library.php:22
+#: includes/class-newsletter-editor-library.php:34
 msgid "Search published posts by title, or leave the search blank for recent articles."
 msgstr "Zoek gepubliceerde berichten op titel of laat het zoekveld leeg voor recente artikelen."
 
-#: includes/class-newsletter-editor-library.php:23
+#: includes/class-newsletter-editor-library.php:35
 #: includes/class-template-view.php:219
 msgid "Featured image"
 msgstr "Uitgelichte afbeelding"
 
-#: includes/class-newsletter-editor-library.php:24
+#: includes/class-newsletter-editor-library.php:36
 msgid "Publication date"
 msgstr "Publicatiedatum"
 
-#: includes/class-newsletter-editor-library.php:25
+#: includes/class-newsletter-editor-library.php:37
 #: includes/class-template-view.php:220
 msgid "Excerpt"
 msgstr "Samenvatting"
 
-#: includes/class-newsletter-editor-library.php:26
+#: includes/class-newsletter-editor-library.php:38
 msgid "Read more button"
 msgstr "Knop ‘Lees meer’"
 
-#: includes/class-newsletter-editor-library.php:27
+#: includes/class-newsletter-editor-library.php:39
 msgid "Loading articles…"
 msgstr "Artikelen laden…"
 
-#: includes/class-newsletter-editor-library.php:28
+#: includes/class-newsletter-editor-library.php:40
 msgid "No public articles found. Try a different title."
 msgstr "Geen openbare artikelen gevonden. Probeer een andere titel."
 
-#: includes/class-newsletter-editor-library.php:29
+#: includes/class-newsletter-editor-library.php:41
 msgid "Could not load the article. Search again or reopen the draft."
 msgstr "Kan het artikel niet laden. Zoek opnieuw of open het concept opnieuw."
 
-#: includes/class-newsletter-editor-library.php:30
+#: includes/class-newsletter-editor-library.php:42
 msgid "Article inserted. Review it and save the draft."
 msgstr "Artikel ingevoegd. Controleer het en sla het concept op."
 
-#: includes/class-newsletter-editor-library.php:31
+#: includes/class-newsletter-editor-library.php:43
 msgid "No suitable featured image was available."
 msgstr "Er was geen geschikte uitgelichte afbeelding beschikbaar."
 
@@ -5717,8 +5757,8 @@ msgid "Preview saved email in a new tab"
 msgstr "Opgeslagen e-mail in een nieuw tabblad bekijken"
 
 #: includes/class-newsletter-editor.php:397
-msgid "Edit a section to insert an article below it. Library → My Layouts shows read-only newsletter templates. Choose Insert to keep your sections. Manage templates in YT News."
-msgstr "Bewerk een sectie om er een artikel onder in te voegen. Onder Bibliotheek → Mijn lay-outs vind je nieuwsbriefsjablonen die je alleen kunt lezen. Kies Invoegen om je secties te behouden. Beheer je sjablonen in YT News."
+msgid "Edit a section to insert an article. Use Library → My Layouts → Save Layout for a new newsletter template. Choose Insert to keep your sections when loading a design."
+msgstr "Bewerk een sectie om een artikel in te voegen. Kies Bibliotheek → Mijn lay-outs → Lay-out opslaan voor een nieuw nieuwsbriefsjabloon. Kies Invoegen om je secties te behouden bij het laden van een ontwerp."
 
 #: includes/class-newsletter-editor.php:401
 msgid "Showing the last saved draft until you finish or undo this change."
@@ -6776,11 +6816,15 @@ msgstr "Controleer de artikelsecties in dit sjabloon."
 msgid "The template change could not be confirmed. Reload your templates before trying again."
 msgstr "De wijziging van het sjabloon kon niet worden bevestigd. Laad de sjablonen opnieuw en probeer het nog eens."
 
-#: includes/class-newsletter-templates.php:142
+#: includes/class-newsletter-templates.php:144
 msgid "You have 32 templates. Remove an unused template before adding another."
 msgstr "Je hebt 32 sjablonen. Verwijder een ongebruikt sjabloon voordat je er een toevoegt."
 
-#: includes/class-newsletter-templates.php:149
+#: includes/class-newsletter-templates.php:155
+msgid "A newsletter template already has that name. Choose a different name to save a new copy."
+msgstr "Er is al een nieuwsbriefsjabloon met die naam. Kies een andere naam om een nieuwe kopie op te slaan."
+
+#: includes/class-newsletter-templates.php:164
 msgid "This template has changed. Reopen it before editing again."
 msgstr "Dit sjabloon is gewijzigd. Open het opnieuw om het te bewerken."
 
@@ -6913,11 +6957,6 @@ msgstr "Deze persoon heeft gevraagd om inschrijving op deze lijst en ik geef toe
 #: includes/class-opt-in-admin.php:212
 msgid "Send confirmation email"
 msgstr "Bevestigingsmail versturen"
-
-#: includes/class-opt-in-admin.php:213 includes/class-record-name-admin.php:65
-#: includes/class-wordpress-trial.php:538
-msgid "Cancel"
-msgstr "Annuleren"
 
 #: includes/class-opt-in-page.php:61
 msgid "Subscription confirmed"
@@ -9271,17 +9310,9 @@ msgstr "Deze wijzigingen gelden alleen voor deze editie. Controleer de artikelen
 msgid "This saves the entire layout and its text, plus any article groups you add below. Recipients, sender settings and delivery history stay separate."
 msgstr "Hiermee sla je de volledige indeling en tekst op, plus de artikelgroepen die je hieronder toevoegt. Ontvangers, afzenderinstellingen en verzendgeschiedenis blijven apart bewaard."
 
-#: includes/class-template-view.php:121
-msgid "Template name"
-msgstr "Naam van het sjabloon"
-
 #: includes/class-template-view.php:132
 msgid "Review articles"
 msgstr "Artikelen controleren"
-
-#: includes/class-template-view.php:137
-msgid "Save template"
-msgstr "Sjabloon opslaan"
 
 #: includes/class-template-view.php:138
 msgid "Save as a new template"

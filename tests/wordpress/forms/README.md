@@ -1,8 +1,8 @@
-# YT News alpha.124 and YT Forms 1.1.0-rc.1 on WordPress
+# YT News alpha.125 and YT Forms 1.1.0-rc.1 on WordPress
 
-Use only on a private, disposable runner with no access to live websites or outbound delivery. Use a fresh loopback MySQL 8.0+ or MariaDB 10.11+ database named `yt_news`. Give the test DB user access only to that database. The runner installs an isolated single site using WordPress core directly, without a web server or WP-CLI.
+Use only on a private, disposable runner with no access to live websites or outbound delivery. Use a fresh loopback MySQL 8.0+ or MariaDB 10.11+ database named `yt_news`. Give the test DB user access only to that database. The runner installs isolated single sites using WordPress core directly. The default run also starts a temporary PHP server on a random port on 127.0.0.1 for the editor requests.
 
-Use an unconfigured WordPress/WordPress 7.0 checkout pinned to `b16cd68ea199838d8f9daf0ff7e3f35042ba0ad0`. The script checks that commit for Git checkouts. For clean exported sources, verify the commit outside the runner. Use Python 3 and PHP CLI 8.3+ with mysqli, intl, mbstring, OpenSSL and Sodium. Use only the verified plugin archives. Put the disposable password in the private runtime directory in a file named `test-password`. The test uses localhost TCP only. Use an empty scratch directory, separate from core, and set absolute paths.
+Use an unconfigured WordPress/WordPress 7.0 checkout pinned to `b16cd68ea199838d8f9daf0ff7e3f35042ba0ad0`. The script checks that commit for Git checkouts. For clean exported sources, verify the commit outside the runner. Use Python 3.9+ and PHP CLI 8.3+ with mysqli, intl, mbstring, OpenSSL and Sodium. Use only the verified plugin archives. Put the disposable password in the private runtime directory in a file named `test-password`. The test uses localhost TCP only. Use an empty scratch directory, separate from core, and set absolute paths.
 
 ```sh
 export YT_NEWS_DISPOSABLE=yes
@@ -12,13 +12,13 @@ export YT_NEWS_WP_SCRATCH=/absolute/scratch
 export YT_NEWS_PHP=/absolute/php
 export YT_NEWS_DB_PORT=3306
 export YT_NEWS_DB_USER=rc_fixture
-python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.124.zip /absolute/YT_Forms_1.1.0-rc.1.zip
-python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.124.zip /absolute/YT_Forms_1.1.0-rc.1.zip /absolute/YT_News_0.1.0-alpha.123.zip
+python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.125.zip /absolute/YT_Forms_1.1.0-rc.1.zip
+python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.125.zip /absolute/YT_Forms_1.1.0-rc.1.zip /absolute/YT_News_0.1.0-alpha.124.zip
 ```
 
 Each run uses a separate random table prefix and private content directory. Discard the whole database service afterwards. The runner deletes its temporary plugin, theme, site and token files in a finally block. Never upload or publish the DB or diagnostics. For isolated debugging only, `RC_PRIVATE_DEBUG=yes` retains private failure output in a random subdirectory of the scratch directory.
 
-The default run uses a dummy theme header and version-service names solely to satisfy the two compatibility checks. To exercise an authorized local installation instead, supply `YT_NEWS_THEME` pointing at the extracted 5.0.59 theme directory. The runner copies it into the private directory. Avoid distributing proprietary files. The checks use published layout JSON, a WordPress singular query, internal review and approval functions, a real stored binding, and the anonymous AJAX hook. They do not exercise interactive page building, login, network HTTPS, SMTP or external delivery. The optional upgrade swaps only the News plugin files between bootstraps after seeding the list, notice and suppression on alpha.123.
+The default run uses a dummy theme header and version-service names solely to satisfy the two compatibility checks. To exercise an authorized local installation instead, supply `YT_NEWS_THEME` pointing at the extracted 5.0.59 theme directory. The runner copies it into the private directory. Avoid distributing proprietary files. The checks use published layout JSON, a WordPress singular query, internal review and approval functions, a real stored binding, and the anonymous AJAX hook. They do not exercise interactive page building, the login screen, network HTTPS, SMTP or external delivery. The optional upgrade swaps only the News plugin files between bootstraps after seeding the list, notice and suppression on alpha.124.
 
 One request waits after acquiring the plugin's own MySQL site lock. Another PHP process must observe that same lock owner on a different SQL connection, attempt the same signup, report it unavailable, and observe no partial rows while the original still holds the lock. Only then can the original proceed. Sequential runs fail this check. Further checks verify the one pending membership and linked queued records, replay, suppression, revocation and reactivation. Mail is disabled in PHP, unexpected WordPress mail attempts fail, and the WordPress HTTP API is blocked. Core's install notice is suppressed.
 
@@ -52,7 +52,7 @@ The fresh install also tests an installation with only the foundation and a list
 
 ## Alpha 122 first newsletter wizard
 
-Each run also creates two isolated installations under separate database prefixes. The first follows the activation redirect, skips and reactivates, resumes through consent and confirmations, then opens a private draft through the local theme route stub. The second checks bulk activation, signup deferral and leaving setup without an editor. The upgrade path checks that skipping setup under Alpha 122 persists through upgrade and reactivation.
+Each run also creates two isolated installations under separate database prefixes. The first follows the activation redirect, skips and reactivates, resumes through consent and confirmations, then opens a private draft through the local theme route stub. The second checks bulk activation, signup deferral and leaving setup without an editor. The upgrade path checks that skipping setup under Alpha 124 persists through upgrade and reactivation.
 
 With `RC_LIST_BROWSER=yes`, the offline browser renders all four steps from the WordPress fixture at 320, 402, 768 and 1200 pixels. It checks keyboard skip with blank required fields and the editable Dutch notice suggestion. The stub only checks handoff parameters. The licensed editor still needs a separate visual check.
 
@@ -60,3 +60,14 @@ With `RC_LIST_BROWSER=yes`, the offline browser renders all four steps from the 
 ## Alpha 123 newsletter templates
 
 The isolated wizard installation continues with WordPress posts and terms. It tests recent and handpicked article selection, editable layouts, protected content, repeated submissions, review changes between issues, independent drafts and stale template edits. The offline browser uses the actual template forms to check adding, removing and ordering articles at four widths. The alpha reset test covers the private template inventory and rollback. The editor route remains a compatibility stub.
+
+## Alpha 124 private newsletter editor
+
+After the template checks, `wizard_library` boots the disposable wizard site in AJAX mode. It calls the signed WordPress action with real nonces, inspects the section field and its configuration, and checks the private library, search, optional fields and insertion. It also checks malformed requests, revoked access, unavailable posts, conflicting revisions and rejection of library writes. The fixture assembles the returned elements, persists a revision through the draft service, changes the source posts and compares both email formats.
+
+
+## Editor saves and reopening a draft
+
+With the default stub, the runner starts PHP’s built-in server with an empty document root and a per-run access guard. It passes real session cookies for the disposable WordPress administrator, signed editor tickets and nonces. Local HTTP requests carry the actual JSON bodies through the PHP input stream. The fixture sets the WordPress HTTPS environment flags locally. It discards server logs, removes temporary credentials and stops the listener on exit. This phase is skipped when an installed theme is supplied.
+
+The test selects a newsletter template and inserts an archived article with its featured image. It saves a new independent template and opens it in a second WordPress session. It then changes the headline and saves the draft. A fresh WordPress process compares the stored sections, media, HTML and plain text against the reviewed design. The test also rejects invalid template writes, duplicate names, stale saves and attempts to change the website library. Test the visual controls separately in the installed builder.

@@ -1,4 +1,4 @@
-"""No-network paired qualification. Only use with an isolated disposable core and DB."""
+"""Loopback-only paired qualification. Only use with an isolated disposable core and DB."""
 from concurrent.futures import ThreadPoolExecutor
 from email import policy
 from email.parser import BytesParser
@@ -12,6 +12,7 @@ import sys
 import tempfile
 from pathlib import Path
 from zipfile import ZipFile
+from editor_http import editor_roundtrip
 
 CORE_PIN = 'b16cd68ea199838d8f9daf0ff7e3f35042ba0ad0'
 HERE = Path(__file__).resolve().parent
@@ -21,7 +22,7 @@ def need(value, msg):
         raise SystemExit(msg)
 
 need(env.get('YT_NEWS_DISPOSABLE') == 'yes', 'Disposable run only')
-need(len(sys.argv) in (3, 4), 'Usage: run.py news124.zip forms-rc1.zip [news123.zip]')
+need(len(sys.argv) in (3, 4), 'Usage: run.py news125.zip forms-rc1.zip [news124.zip]')
 core = Path(env['YT_NEWS_WP_CORE']).resolve(strict=True)
 scratch = Path(env['YT_NEWS_WP_SCRATCH']).resolve(strict=True)
 runtime = Path(env['YT_NEWS_TEST_RUNTIME']).resolve(strict=True)
@@ -183,6 +184,8 @@ try:
     env['RC_WIZARD']='yes'
     total += sum(run(p) for p in ['install','activate','wizard_welcome','reactivate','wizard_audience','wizard_draft',
                                  'wizard_templates','wizard_library'])
+    if not theme:
+        total += editor_roundtrip(php, work, env, run)
     if env.get('RC_LIST_BROWSER')=='yes':
         subprocess.run(['node',str(HERE/'wizard.cjs')],cwd=work,env=env,check=True,timeout=45)
         subprocess.run(['node',str(HERE/'templates.cjs')],cwd=work,env=env,check=True,timeout=45)
@@ -193,8 +196,8 @@ try:
     # Alter only the disposable copy after the original package tests.
     header=plugins/'yt-news/yt-news.php'
     source=header.read_text()
-    need('Version: 0.1.0-alpha.124' in source,'Missing alpha build header')
-    header.write_text(source.replace('Version: 0.1.0-alpha.124','Version: 1.0.0-rc.1'))
+    need('Version: 0.1.0-alpha.125' in source,'Missing alpha build header')
+    header.write_text(source.replace('Version: 0.1.0-alpha.125','Version: 1.0.0-rc.1'))
     total += run('reset_release')
     print(f'PAIRED: {total} checks passed, 0 failed. Theme={env["RC_THEME_MODE"]}. Upgrade={env["RC_UPGRADE"]}.')
 finally:

@@ -5,7 +5,8 @@ use YTNews\{Foundation as F,Access,Subscribers,PurposeImport,ConsentTest,Privacy
     AuditTrail,VisitorContact,OptIn,FormsSignup,NewsletterEditor};
 use function YTForms\{newsletter_options,newsletter_review,newsletter_authorize,newsletter_active_plan,
     newsletter_render,newsletter_document,newsletter_entry,newsletter_revoke,newsletter_resolve,field_schema};
-if (PHP_SAPI!=='cli'||defined('ABSPATH')||function_exists('mail')||getenv('YT_NEWS_DISPOSABLE')!=='yes') exit(2);
+$editorRequest=PHP_SAPI==='cli-server' && defined('RC_EDITOR_LOOPBACK') && RC_EDITOR_LOOPBACK;
+if ((!$editorRequest && PHP_SAPI!=='cli')||defined('ABSPATH')||function_exists('mail')||getenv('YT_NEWS_DISPOSABLE')!=='yes') exit(2);
 $work=realpath(getenv('YT_NEWS_WP_WORK')?:'missing');
 $core=realpath(getenv('YT_NEWS_WP_CORE')?:'missing');
 $runtime=realpath(getenv('YT_NEWS_TEST_RUNTIME')?:'missing');
@@ -18,13 +19,13 @@ define('RC_ISOLATED',true);
 $defer=getenv('RC_WIZARD')==='later';
 $wizard=$defer || getenv('RC_WIZARD')==='yes';
 $table_prefix=($wizard?str_replace('rcwp_',$defer?'wiz_l_':'wiz_',basename($work)):basename($work)).'_';
-$phase=$argv[1]??'';
+$phase=$editorRequest?'wizard_editor_http':($argv[1]??'');
 $journey=str_starts_with($phase,'journey_');
 $guest=str_starts_with($phase,'journey_confirm_') || str_starts_with($phase,'journey_withdraw_');
 if ($phase==='cleanup_disabled') define('YT_NEWS_ALPHA_CLEANUP',false);
 if ($phase==='reset_release') define('YT_NEWS_ALPHA_CLEANUP',true);
 $install=$phase==='install';
-$ajax=in_array($phase,['collision','checked','unchecked','replay','suppressed','revoked','mix_unchecked','mix_failed','mix_cached','mix_old','wizard_library'],true);
+$ajax=$editorRequest || in_array($phase,['collision','checked','unchecked','replay','suppressed','revoked','mix_unchecked','mix_failed','mix_cached','mix_old','wizard_library'],true);
 $stub=getenv('RC_THEME_MODE')==='stub';
 $upgrade=getenv('RC_UPGRADE')==='yes';
 define('ABSPATH',$core.'/');
@@ -53,7 +54,8 @@ foreach(['AUTH_KEY','SECURE_AUTH_KEY','LOGGED_IN_KEY','NONCE_KEY','AUTH_SALT','S
 $route=$journey?'/wp-admin/admin-post.php':($ajax?'/wp-admin/admin-ajax.php':(WP_ADMIN?'/wp-admin/admin.php':'/index.php'));
 $_SERVER=array_merge($_SERVER,['HTTP_HOST'=>'rc1.example.invalid','SERVER_NAME'=>'rc1.example.invalid',
     'REMOTE_ADDR'=>str_starts_with($phase,'mix_')?'192.0.2.11':'192.0.2.10','SERVER_PROTOCOL'=>'HTTP/1.1','REQUEST_URI'=>$route,'PHP_SELF'=>$route,
-    'HTTPS'=>'on','SERVER_PORT'=>443,'REQUEST_METHOD'=>$ajax?'POST':'GET','DOCUMENT_ROOT'=>$work,'HTTP_ORIGIN'=>WP_HOME]);
+    'HTTPS'=>'on','SERVER_PORT'=>443,'REQUEST_METHOD'=>$editorRequest?$_SERVER['REQUEST_METHOD']:($ajax?'POST':'GET'),
+    'DOCUMENT_ROOT'=>$work,'HTTP_ORIGIN'=>WP_HOME]);
 $GLOBALS['rc_mail_attempts']=0;
 function rc_check(string $label,bool $ok): void {
     if (!$ok) {
@@ -85,7 +87,7 @@ if ($install) {
 }
 $news='yt-news/yt-news.php';
 $forms='yt-forms/yt-forms.php';
-wp_set_current_user($ajax||$guest||!WP_ADMIN?0:1);
+if (!$editorRequest) wp_set_current_user($ajax||$guest||!WP_ADMIN?0:1);
 if (str_starts_with($phase,'mix_')) {
     if ($stub) require __DIR__.'/theme-guard.php';
     $prefix=$wpdb->prefix.'yt_news_';
@@ -108,7 +110,14 @@ $consent=new LocalConsent($wpdb,$s,$p);
 $prefix=$wpdb->prefix.'yt_news_';
 if ($wizard) {
     if ($stub && !$defer && $phase!=='wizard_welcome') require __DIR__.'/theme-guard.php';
-    if ($phase==='wizard_library') {
+    if ($editorRequest) {
+        // The real cookies, signed route and nonce must have passed WordPress init.
+        if (get_current_user_id()!==1 || !is_ssl() || !wp_doing_ajax()) wp_die('',403);
+        do_action('wp_ajax_yt_news_builder');
+        wp_die('',500);
+    } elseif (in_array($phase,['wizard_editor_prepare','wizard_editor_review','wizard_editor_reopen'],true)) {
+        require __DIR__.'/wizard-editor.php';
+    } elseif ($phase==='wizard_library') {
         require __DIR__.'/wizard-library.php';
     } elseif ($phase==='wizard_templates') {
         require __DIR__.'/templates.php';
@@ -118,11 +127,11 @@ if ($wizard) {
     rc_done();
 }
 if ($phase==='setup') {
-    $version=$upgrade?'0.1.0-alpha.123':'0.1.0-alpha.124';
+    $version=$upgrade?'0.1.0-alpha.124':'0.1.0-alpha.125';
     rc_check("News $version with Forms 1.1.0-rc.1",get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']===$version
         && YTForms\VERSION==='1.1.0-rc.1' && Access::can(Access::SETUP) && Access::can(Access::AUDIENCE));
     if ($upgrade) {
-        rc_check('Skip setup before upgrading Alpha 123', (get_option(F::WIZARD,[])['step']??'')==='welcome'
+        rc_check('Skip setup before upgrading Alpha 124', (get_option(F::WIZARD,[])['step']??'')==='welcome'
             && update_option(F::WIZARD,['step'=>'skipped','resume'=>'welcome','revision'=>wp_generate_uuid4()],false));
     }
     foreach ([[$f,'initialize'],[$s,'initialize'],[$p,'initialize'],[new ConsentTest($wpdb,$s,$p),'initialize'],
@@ -165,8 +174,8 @@ if ($upgrade && in_array($phase,['bind','finish'],true)) {
 }
 if ($phase==='bind') {
     $blocked=$s->create('BLOCKED@example.org');
-    rc_check(($upgrade?'Upgrade alpha.123 to alpha.124':'Fresh alpha.124').' preserves audience and suppression',
-        get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']==='0.1.0-alpha.124'
+    rc_check(($upgrade?'Upgrade alpha.124 to alpha.125':'Fresh alpha.125').' preserves audience and suppression',
+        get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']==='0.1.0-alpha.125'
         &&is_wp_error($blocked)&&$blocked->get_error_code()==='subscriber_suppressed'&&$f->list_detail($list)['title']==='Één nieuwsbrief');
     rc_check($stub?'Theme version guard STUB only':'Installed theme 5.0.59',YTForms\supports_theme()&&NewsletterEditor::version()==='5.0.59');
     rc_check('Opt-in services ready',(new OptIn($wpdb))->readiness()==='ready');
