@@ -1,4 +1,4 @@
-# Staging acceptance for YT Forms RC1 and YT News Alpha 124
+# Staging acceptance for YT Forms RC1 and YT News Alpha 125
 
 **Status on 26 December 2026** · Isolated verification passed. The owner-operated staging session is open. No production rollout or campaign is part of this test.
 
@@ -12,7 +12,7 @@ Follow the [weekly newsletter walkthrough](M05-alpha.123-newsletter-templates.md
 
 ## Private YOOtheme builder
 
-Follow the [article picker and library checks](M05-alpha.124-builder-articles.md) in a disposable draft. Verify that a section inserted between the header and footer survives saving, reopening and both email previews. Use **Library → My Layouts** for a copy. Manage the original in YT News.
+Follow the [article picker and library checks](M05-alpha.124-builder-articles.md) in a disposable draft. Verify that a section inserted between the header and footer survives saving, reopening and both email previews. Follow the [Save Layout walkthrough](M05-alpha.125-save-layout.md). Save a new design directly from **Library → My Layouts** and check that it remains independent after two quick draft saves. Manage the original in YT News.
 
 ## Optional test cleanup
 
@@ -20,7 +20,7 @@ Only on an installation containing exclusively test data, see [Start with a clea
 
 ## Start with the editor
 
-1. On the isolated HTTPS site, check the backup and keep delivery blocked. Use **Plugins → Add New → Upload Plugin** to replace older versions in place. Check for **YT News 0.1.0-alpha.124**, **YT Forms 1.1.0-rc.1** and **YOOtheme Pro 5.0.59**. Skip any version already installed.
+1. On the isolated HTTPS site, check the backup and keep delivery blocked. Use **Plugins → Add New → Upload Plugin** to replace older versions in place. Check for **YT News 0.1.0-alpha.125**, **YT Forms 1.1.0-rc.1** and **YOOtheme Pro 5.0.59**. Skip any version already installed.
 2. Open **YT News → Mailing lists**. If you still need a test list, enter a name, choose the language, review the organization and notice, then choose **Create list**. For an older list without a notice, use **Add consent notice** (*Toestemmingstekst toevoegen*) and **Save changes**. Verify version 1 and the same list ID after editing. Check the list on a phone. The title and actions should be readable without horizontal scrolling. Check any site setup messages after saving. YT Forms requires a published contact page under **Settings → Contact** and initialized confirmations. Reopen the builder to refresh the choices.
 3. On a new page in the YOOtheme **Forms** tab (*Formulieren*), insert both presets separately. Select the same test list under **YT News mailing list** (*Mailinglijst van YT News*). Save, leave the editor and reopen the page. Verify the list, field labels and default mappings below.
 

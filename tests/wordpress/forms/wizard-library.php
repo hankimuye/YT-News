@@ -97,6 +97,10 @@ rc_check('Picker settings contain the signed local endpoint and labels without p
     str_starts_with($url,admin_url('admin-ajax.php').'?') && $args==$articles
     && wp_verify_nonce($config['nonce']??'') && !empty($config['labels']['insert']) && !empty($config['labels']['search'])
     && !preg_match('/Archive choice|Private story|Protected story|Summary 1|Harbour at sunrise/i',$markup));
+rc_check('Save Layout has a separate signed destination and localized draft feedback',
+    ($config['templateUrl']??'')===add_query_arg('yootheme','yt-news/template',$url)
+    && !empty($config['template']['save']) && !empty($config['template']['conflict'])
+    && !empty($config['template']['invalid']) && substr_count($markup,'/assets/editor-template.js')===1);
 rc_check('An empty private library is a JSON object',(array)rc_library_get($library)===[]);
 
 $posts=$wpdb->get_results("SELECT ID,post_title FROM {$wpdb->posts} WHERE post_type='post'");

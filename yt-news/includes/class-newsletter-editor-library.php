@@ -4,7 +4,7 @@ namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
 
-/** Read-only data for the signed private builder. There is no website library fallback. */
+/** The signed private builder never reads or writes the website layout library. */
 final class NewsletterEditorLibrary
 {
     /** Register the local section field before the customizer mounts. No post data is embedded. */
@@ -12,7 +12,21 @@ final class NewsletterEditorLibrary
     {
         $config = [
             'url'=>add_query_arg('yootheme', 'yt-news/articles', $route),
+            'templateUrl'=>add_query_arg('yootheme', 'yt-news/template', $route),
             'nonce'=>wp_create_nonce(),
+            'template'=>[
+                'title'=>__('Save as newsletter template', 'yt-news'),
+                'name'=>__('Template name', 'yt-news'),
+                'hint'=>__('Save the entire layout as a new design, including your current edits. Articles stay fixed. Add groups of recent posts in YT News.', 'yt-news'),
+                'save'=>__('Save template', 'yt-news'),
+                'saving'=>__('Saving…', 'yt-news'),
+                'cancel'=>__('Cancel', 'yt-news'),
+                'saved'=>__('Template saved in My Layouts. Save the draft separately to keep your edits in this issue.', 'yt-news'),
+                'reload'=>__('Template saved. Reopen the editor to see it in My Layouts.', 'yt-news'),
+                'failed'=>__('Could not confirm the save. Check My templates in YT News before trying again.', 'yt-news'),
+                'conflict'=>__('Draft not saved. Copy your edits before reopening the latest revision from YT News.', 'yt-news'),
+                'invalid'=>__('Draft not saved. Check the layout and images in the preview, then save again.', 'yt-news'),
+            ],
             'labels'=>[
                 'search'=>__('Search', 'yt-news'),
                 'query'=>__('Article title', 'yt-news'),
@@ -35,7 +49,35 @@ final class NewsletterEditorLibrary
         echo '<script id="yt-news-articles-config" type="application/json">'
             . wp_json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)
             . '</script>';
-        echo '<script src="' . esc_url(add_query_arg('ver', '0.1.0-alpha.124', $src)) . '"></script>';
+        echo '<script src="' . esc_url(add_query_arg('ver', '0.1.0-alpha.125', $src)) . '"></script>';
+        $template = plugins_url('assets/editor-template.js', dirname(__DIR__) . '/yt-news.php');
+        echo '<script src="' . esc_url(add_query_arg('ver', '0.1.0-alpha.125', $template)) . '"></script>';
+    }
+
+    /** This endpoint creates a new, independent base design. It cannot address an existing record. */
+    public static function create(string $theme): never
+    {
+        $limit = NewsletterLayout::MAX_BYTES + 8192;
+        $raw = file_get_contents('php://input', false, null, 0, $limit + 1);
+        if (!is_string($raw) || strlen($raw) > $limit) { wp_send_json(null, 413); }
+        $request = json_decode($raw, false, 32);
+        if (!$request instanceof \stdClass || count((array)$request) !== 2
+            || !is_string($request->name ?? null) || !($request->layout ?? null) instanceof \stdClass) {
+            wp_send_json(null, 400);
+        }
+        $layout = $request->layout;
+        $saved = NewsletterTemplates::save($request->name, $layout, $theme, [], requireNewName: true);
+        if (is_wp_error($saved)) {
+            $status = match ($saved->get_error_code()) {
+                'template_denied'=>403,
+                'template_write','template_exists','template_limit'=>409,
+                default=>422,
+            };
+            wp_send_json(['message'=>$saved->get_error_message()], $status);
+        }
+        $element = clone $saved['layout'];
+        $element->name = $saved['name'];
+        wp_send_json(['key'=>'yt-news-template-' . $saved['id'], 'element'=>$element], 201);
     }
 
     /**

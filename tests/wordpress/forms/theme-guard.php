@@ -1,7 +1,8 @@
 <?php
 /** CLI-only fallback. These names satisfy the theme version check, never the builder. */
 namespace YOOtheme {
-    if (PHP_SAPI !== 'cli' || !defined('RC_ISOLATED') || !RC_ISOLATED) { exit(2); }
+    if (!defined('RC_ISOLATED') || !RC_ISOLATED || (PHP_SAPI!=='cli'
+        && !(PHP_SAPI==='cli-server' && defined('RC_EDITOR_LOOPBACK') && RC_EDITOR_LOOPBACK))) { exit(2); }
     final class Event {}
     final class Builder {}
     final class Url {
