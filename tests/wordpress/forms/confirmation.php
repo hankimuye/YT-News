@@ -233,14 +233,20 @@ if ($phase==='journey_eligible' || $phase==='journey_excluded') {
         && (OptInAdmin::states($id)[$list]??null)===($eligible?'confirmed':null)
         && rc_events()===($eligible?$granted:$withdrawn));
     if ($eligible && !$upgrade) {
-        // A valid visitor grant alone is insufficient if the linked automatic receipt is missing.
-        if ($wpdb->query('START TRANSACTION')===false) throw new RuntimeException('Fixture transaction failed');
+        // Audience review sets its own transaction isolation. Save and restore only the
+        // disposable reader's automatic receipt outside that read-only transaction.
+        $receipt=$wpdb->get_row($wpdb->prepare(
+            "SELECT id,digest FROM {$prefix}local_consent WHERE subscriber_id=%s AND list_id=%d
+             AND source='double_opt_in' AND kind='dispatch' AND state='accepted' AND actor_id=0",$id,$list),ARRAY_A);
+        rc_check('The automatic dispatch has a delivery receipt',
+            $receipt && preg_match('/\A[a-f0-9]{64}\z/',$receipt['digest'])===1);
+        rc_check('Remove only the automatic dispatch proof from the disposable reader',
+            $wpdb->update($prefix.'local_consent',['digest'=>''],$receipt)===1);
         try {
-            rc_check('Missing automatic delivery evidence removes eligibility from a confirmed signup',
-                $wpdb->update($prefix.'local_consent',['digest'=>''],['subscriber_id'=>$id,'list_id'=>$list,
-                    'kind'=>'dispatch','state'=>'accepted','actor_id'=>0])===1 && rc_audience('invalid'));
+            rc_check('Missing automatic delivery evidence removes eligibility from a confirmed signup',rc_audience('invalid'));
         } finally {
-            if ($wpdb->query('ROLLBACK')===false) throw new RuntimeException('Fixture rollback failed');
+            rc_check('Restore the original automatic delivery proof',
+                $wpdb->update($prefix.'local_consent',['digest'=>$receipt['digest']],['id'=>$receipt['id'],'digest'=>''])===1);
         }
         rc_check('Intact automatic and visitor records restore eligibility',rc_audience('confirmed'));
     }
