@@ -76,7 +76,7 @@ final class NewsletterDrafts
             'title_invalid' => __('Enter a plain newsletter title of 1 to 160 characters.', 'yt-news'),
             'stale_revision' => __('The draft changed. Reopen it before editing again.', 'yt-news'),
             'upgrade_unavailable' => __('This draft cannot be upgraded to the active builder version. Its saved revisions are intact.', 'yt-news'),
-            'history_full' => __('This test draft reached its revision limit. Your earlier revisions are intact.', 'yt-news'),
+            'history_full' => __('This draft reached its revision limit. Your earlier revisions are intact.', 'yt-news'),
             default => __('The newsletter draft could not be saved.', 'yt-news'),
         };
         return new \WP_Error($code, $message);

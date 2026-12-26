@@ -38,12 +38,12 @@ final class HelpTopics
             ],
             'setup' => [
                 'group' => 'start',
-                'page' => 'yt-news-tools',
+                'page' => 'yt-news',
                 'title' => __('How do I set up a new installation?', 'yt-news'),
                 'steps' => [
-                    __('On a new test site, use HTTPS and activate YOOtheme Pro 5.0.59 or later. Open Tools → Maintenance → Installation details.', 'yt-news'),
-                    __('Review the platform checks. If setup is required, choose Initialize and verify database. Leave existing tables in place when upgrading.', 'yt-news'),
-                    __('Return to the Dashboard. You can start writing as soon as New newsletter appears. Follow the setup prompts when you first add subscribers or select recipients.', 'yt-news'),
+                    __('Use HTTPS and activate YOOtheme Pro 5.0.59 or later. Open the YT News dashboard and choose Get started or Start newsletter setup.', 'yt-news'),
+                    __('Create your mailing list and review the consent notice. You can set up signups now or choose Continue without signups.', 'yt-news'),
+                    __('Choose Skip setup to leave the wizard. Choose Resume setup on the dashboard when you return.', 'yt-news'),
                     __('If a check fails, open Tools → Diagnostics and review the warning before trying again.', 'yt-news'),
                 ],
             ],

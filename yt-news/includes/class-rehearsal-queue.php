@@ -24,6 +24,12 @@ final class RehearsalQueue
     }
 
     public static function allowed(): bool { return CampaignApprovals::allowed(); }
+    /** Only alpha builds can initiate drills. Existing holds must still be recoverable. */
+    public static function permitsAction(string $action): bool
+    {
+        return !in_array($action, ['init','drill','claim','interrupt'], true) || Foundation::alpha();
+    }
+
     public static function canRun(): bool { return self::allowed() && Access::can(Access::OPERATE); }
     public static function canRecover(): bool { return self::canRun() && Access::can(Access::SETUP); }
     public function interruption(): string|false|null
@@ -227,7 +233,7 @@ final class RehearsalQueue
     public function apply(string $campaign, string $action, int $generation, string $request,
         int $limit = RehearsalLedger::BATCH): string
     {
-        if (!in_array($action, ['stage','drill','run','pause','resume','stop','claim','interrupt','recover'], true)) { return 'blocked'; }
+        if (!self::permitsAction($action) || !in_array($action, ['stage','drill','run','pause','resume','stop','claim','interrupt','recover'], true)) { return 'blocked'; }
         if ($limit < 1 || $limit > RehearsalLedger::BATCH || ($action !== 'run' && $limit !== RehearsalLedger::BATCH)) {
             return 'blocked';
         }

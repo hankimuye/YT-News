@@ -18,6 +18,23 @@ final class Foundation
     private $db;
     private $table;
 
+    /** Read the installed plugin header once per request, including after upgrades. */
+    public static function build(): string
+    {
+        static $build = null;
+        if ($build === null) {
+            $header = get_file_data(dirname(__DIR__) . '/yt-news.php', ['build' => 'Version']);
+            $version = $header['build'] ?? '';
+            $build = preg_match('/\A[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z]+\.[0-9]+)?\z/', $version) === 1 ? $version : '';
+        }
+        return $build;
+    }
+
+    public static function alpha(): bool
+    {
+        return preg_match('/-alpha\.[0-9]+\z/', self::build()) === 1;
+    }
+
     public function __construct($db)
     {
         $this->db = $db;

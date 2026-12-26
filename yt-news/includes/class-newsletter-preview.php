@@ -378,7 +378,8 @@ final class NewsletterPreview
         .yt-proof summary{cursor:pointer;color:#135e96;font-weight:600;display:list-item}
         .yt-proof .yt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:16px}
         .yt-proof .yt-grid label{font-weight:600}
-        .yt-proof .yt-grid :is(input,select){display:block;width:100%;margin:4px 0 0;min-height:36px;font-weight:400}
+        .yt-proof .yt-grid input,.yt-proof .yt-grid select{display:block;box-sizing:border-box;width:100%;margin:4px 0 0;min-height:36px;font-weight:400}
+        .yt-proof #yt-news-refresh-articles .button{margin:0 8px 8px 0;max-width:100%;height:auto;white-space:normal}
         .yt-proof .yt-views{min-width:0;margin:16px 0}
         .yt-proof .yt-views>label{display:inline-block;background:white;padding:9px 14px;border:1px solid #8c8f94;margin:0 4px 6px 0;color:#135e96;border-radius:4px;font-weight:600}
         .yt-proof .yt-views input:checked+label{background:#135e96;border-color:#135e96;color:white}
@@ -390,6 +391,9 @@ final class NewsletterPreview
         .yt-proof #yt-view-text:checked~.yt-stage{display:none}
         .yt-proof #yt-view-text:checked~#yt-news-plain{display:block}
         .yt-proof #yt-news-download button{margin:0 6px 8px 0}
+        @media (max-width:782px){
+            .yt-proof .yt-grid input,.yt-proof .yt-grid select,.yt-proof .button,.yt-proof .yt-views>label{box-sizing:border-box;min-height:44px}
+        }
         </style>';
     }
 }

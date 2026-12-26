@@ -51,7 +51,7 @@ final class NewsletterReadinessAdmin
                 .esc_html($label).' <span>'.esc_html($status).'</span></dt><dd>'
                 .esc_html(self::detail($key,$result,$report['counts'])).'</dd></div>';
         }
-        echo '</dl><p><strong>'.esc_html__('Bulk sending is disabled.','yt-news').'</strong> '
+        echo '</dl><p><strong>'.esc_html__('Delivery requires separate confirmation.','yt-news').'</strong> '
             .esc_html__('This check sends nothing and uses no sending slots. Use a separate test email to check your inbox.','yt-news').'</p>';
     }
 

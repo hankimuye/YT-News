@@ -104,6 +104,7 @@ final class RehearsalAdmin
         }
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || self::field('action') !== self::ACTION
             || !Campaigns::validId($campaign) || !Campaigns::validId($request)
+            || !RehearsalQueue::permitsAction($operation)
             || !in_array($operation, self::OPERATIONS, true) || (int)$generation < 0 || (string)(int)$generation !== $generation
             || !RehearsalQueue::allowed() || (in_array($operation, ['init','setup-stage'], true) && !Access::can(Access::SETUP))
             || (in_array($operation, ['run','drill'], true) && !RehearsalQueue::canRun())
@@ -113,7 +114,7 @@ final class RehearsalAdmin
             self::fail(__('Permission denied.', 'yt-news'), 403);
         }
         if (in_array($operation, ['claim','interrupt','recover'], true) && self::field('ack') !== 'yes') {
-            self::fail(__('Confirm your choice for the interruption drill.', 'yt-news'), 422, $campaign);
+            self::fail(__('Confirm your choice before continuing.', 'yt-news'), 422, $campaign);
         }
         if ($operation === 'drill' && self::field('ack') !== 'yes') {
             self::fail(__('Confirm the failure drill before queuing this mailing.', 'yt-news'), 422, $campaign);
@@ -293,13 +294,15 @@ final class RehearsalAdmin
         } elseif (!$installed && Access::can(Access::SETUP)) {
             echo '<p>' . esc_html__('Set up the queue once. At the approved time, choose Simulate next batch to check the results.', 'yt-news') . '</p>';
             self::form($campaign, 'setup-stage', 0, __('Set up and queue rehearsal', 'yt-news'));
-            echo '<details style="margin-top:12px"><summary>' . esc_html__('Set up a failure drill instead', 'yt-news') . '</summary><p>'
-                . esc_html__('Set up an empty queue. Then open Optional failure drill to simulate delivery problems.', 'yt-news') . '</p>';
-            self::form($campaign, 'init', 0, __('Set up the queue only', 'yt-news'));
-            echo '</details>';
+            if (Foundation::alpha()) {
+                echo '<details style="margin-top:12px"><summary>' . esc_html__('Set up a failure drill instead', 'yt-news') . '</summary><p>'
+                    . esc_html__('Set up an empty queue. Then open Optional failure drill to simulate delivery problems.', 'yt-news') . '</p>';
+                self::form($campaign, 'init', 0, __('Set up the queue only', 'yt-news'));
+                echo '</details>';
+            }
         } elseif ($installed && $status === null && $approved) {
             self::form($campaign, 'stage', 0, __('Queue rehearsal', 'yt-news'));
-            if (RehearsalQueue::canRun()) {
+            if (Foundation::alpha() && RehearsalQueue::canRun()) {
                 echo '<details style="margin-top:12px"><summary>' . esc_html__('Optional failure drill', 'yt-news') . '</summary><p>'
                     . esc_html__('The first five audience positions simulate a temporary failure followed by success, a permanent failure, an uncertain result, three temporary failures, and a success. The pattern then repeats.', 'yt-news')
                     . '</p><p>' . esc_html__('Only temporary failures can retry, after 5 minutes and then 30 minutes. Uncertain results are never retried.', 'yt-news') . '</p>';
@@ -467,7 +470,7 @@ final class RehearsalAdmin
             self::form($campaign, 'resume', $generation, __('Resume rehearsal', 'yt-news'));
         }
         echo '<a href="' . esc_url(self::url($campaign)) . '">' . esc_html__('Refresh status', 'yt-news') . '</a></div><hr>';
-        if ($ready && $hold === null && !$status['drill'] && $status['capacity'] && $status['due_count']
+        if (Foundation::alpha() && $ready && $hold === null && !$status['drill'] && $status['capacity'] && $status['due_count']
             && RehearsalQueue::canRecover()) { self::drill($campaign, $generation); }
         self::form($campaign, 'stop', $generation, __('Stop rehearsal', 'yt-news'));
     }

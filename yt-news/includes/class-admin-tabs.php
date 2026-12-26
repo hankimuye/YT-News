@@ -7,6 +7,16 @@ if (!defined('ABSPATH')) { exit; }
 /** Each tab is a real admin page. WordPress still dispatches and authorizes every request. */
 final class AdminTabs
 {
+    private static function versionLabel(): string
+    {
+        $build = Foundation::build();
+        if (preg_match('/-alpha\.([0-9]+)\z/', $build, $match)) {
+            /* translators: %s is the alpha build number. */
+            return sprintf(__('Alpha %s', 'yt-news'), $match[1]);
+        }
+        return $build;
+    }
+
     private const GROUPS = [
         'dashboard' => ['yt-news'],
         'newsletters' => ['yt-news-newsletters', 'yt-news-campaigns'],
@@ -67,9 +77,9 @@ final class AdminTabs
             if (in_array($plugin_page, $allowed, true)) { $active = $group; }
         }
         if (!$active) { return; }
-        wp_enqueue_style('yt-news-tabs', plugins_url('assets/admin-tabs.css', dirname(__DIR__) . '/yt-news.php'), [], '0.1.0-alpha.129');
+        wp_enqueue_style('yt-news-tabs', plugins_url('assets/admin-tabs.css', dirname(__DIR__) . '/yt-news.php'), [], Foundation::build());
         if ($plugin_page === 'yt-news') {
-            wp_enqueue_style('yt-news-wizard', plugins_url('assets/setup-wizard.css', dirname(__DIR__) . '/yt-news.php'), [], '0.1.0-alpha.129');
+            wp_enqueue_style('yt-news-wizard', plugins_url('assets/setup-wizard.css', dirname(__DIR__) . '/yt-news.php'), [], Foundation::build());
         }
         if ($plugin_page === 'yt-news-help') { HelpAdmin::prepare($available); }
         add_action($hook, static function () use ($groups, $active, $plugin_page): void {
@@ -108,7 +118,7 @@ final class AdminTabs
             'yt-news-local-consent' => __('Local Consent', 'yt-news'),
         ];
         echo '<div class="ytn-header"><div class="ytn-brand"><span class="dashicons dashicons-email-alt" aria-hidden="true"></span>'
-            . esc_html__('YT News', 'yt-news') . '<small>' . esc_html__('Alpha 129', 'yt-news') . '</small>';
+            . esc_html__('YT News', 'yt-news') . '<small>' . esc_html(self::versionLabel()) . '</small>';
         if (InterfaceMode::allowed()) {
             echo '<a class="ytn-mode-link" href="' . esc_url(InterfaceMode::url()) . '"><span class="dashicons dashicons-admin-settings" aria-hidden="true"></span>'
                 . (InterfaceMode::advanced() ? esc_html__('Advanced mode', 'yt-news') : esc_html__('Easy mode', 'yt-news')) . '</a>';

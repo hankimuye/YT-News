@@ -1,6 +1,8 @@
-# Testing YT Forms RC2 with YT News Alpha 129
+# Testing YT Forms RC2 with YT News Alpha 130
 
 **Status on 26 December 2026** · The owner reached the confirmation result on Alpha 126. All five template assignments passed local checks with YOOtheme Pro 5.0.59. A live phone and desktop check remains open. The build sends real confirmation emails for eligible form submissions. Campaign sending remains separate.
+
+Read the [Alpha 130 upgrade notes](M05-alpha.130-release-review.md) before testing. Reopen outstanding group delivery confirmations after the update.
 
 ## Design the confirmation result
 
@@ -28,7 +30,7 @@ Only on an installation containing exclusively test data, see [Start with a clea
 
 ## Start with the editor
 
-1. On the isolated HTTPS site, check the backup and keep delivery blocked. Use **Plugins → Add New → Upload Plugin** to replace older versions in place. Check for **YT News 0.1.0-alpha.129**, **YT Forms 1.1.0-rc.2** and **YOOtheme Pro 5.0.59**. Skip any version already installed.
+1. On the isolated HTTPS site, check the backup and keep delivery blocked. Use **Plugins → Add New → Upload Plugin** to replace older versions in place. Check for **YT News 0.1.0-alpha.130**, **YT Forms 1.1.0-rc.2** and **YOOtheme Pro 5.0.59**. Skip any version already installed.
 2. Open **YT News → Mailing lists**. If you still need a test list, enter a name, choose the language, review the organization and notice, then choose **Create list**. For an older list without a notice, use **Add consent notice** (*Toestemmingstekst toevoegen*) and **Save changes**. Verify version 1 and the same list ID after editing. Check the list on a phone. The title and actions should be readable without horizontal scrolling. Check any site setup messages after saving. YT Forms requires a published contact page under **Settings → Contact** and initialized confirmations. Reopen the builder to refresh the choices.
 3. In YOOtheme, open a published staging page without a password. Insert **Newsletter Subscription** via **Elements** or **Forms** (*Formulieren*). Select your test list under **YT News mailing list** (*Mailinglijst van YT News*) and save the page. Wait for **Newsletter form connected.** On an existing RC1 form, select **Choose a mailing list**, select the intended list again and save once. Check the default mappings below.
 
@@ -42,7 +44,7 @@ Only on an installation containing exclusively test data, see [Start with a clea
 
 ## Live signup test
 
-For an already connected standalone form, leave YT Forms RC2 and the existing page in place. Replace YT News with Alpha 129. Installing the plugin sends nothing. Once installed, all connected forms can send confirmations to eligible people who request them.
+For an already connected standalone form, leave YT Forms RC2 and the existing page in place. Replace YT News with Alpha 130. Installing the plugin sends nothing. Once installed, all connected forms can send confirmations to eligible people who request them.
 
 1. Open the published page, enter an address you control, check the newsletter box and choose **Subscribe** once. If an earlier request is still waiting for review, use that same address. A valid unsent request can be used once. Already issued links are not resent automatically.
 2. Check for one confirmation email. The default sender is the site title and the standard WordPress address on the site domain. A configured mailer may enforce its own sender.
@@ -52,6 +54,16 @@ For an already connected standalone form, leave YT Forms RC2 and the existing pa
 If no email arrives, check the status beside the list. **Awaiting confirmation** means the mailer accepted the message. Check the inbox, spam folder and provider log. **Delivery uncertain** means the provider may have accepted it, so avoid repeating the request. **Confirmation failed** means the attempted handoff was refused. A queued request without an attempt can indicate an unavailable delivery route or a site limit. The earlier review action remains available for recovery. Never include a private link or a confirmation code in a test report.
 
 ## Evidence against the approved integration plan
+
+### Alpha 130
+
+The [Alpha 130 run](https://github.com/hankimuye/YT-News/actions/runs/51974240391) passed 509 checks for a fresh install with YT Forms RC2, 504 for the upgrade from Alpha 129, and 60 separate WordPress lifecycle checks. The runner used WordPress 7.0, MySQL 8, PHP 8.3.6, a theme substitute and blocked outbound mail. All 146 installer files matched. SHA-256 `3e40567946a27d083a43a2181f7f125199d402294da293a7f944a126d4f999e6`.
+
+The release-control tests used disposable copies with RC and stable version headers and the cleanup switch forced on. They checked admin actions, privacy links, ordinary batch controls, recovery from an existing hold and the delivery readiness report. The separate CLI checks included beta, malformed and missing version labels. Both the original and upgraded test environments preserved the intended split between alpha-only tools and ordinary rehearsal controls. No RC or stable build was published.
+
+The 1,000-recipient test recorded 50 batches of 20 distinct handoffs each, with no duplicates. Results from Alpha 129 survived the upgrade. PHP 8.5.14 ran in a network-disabled container and parsed 132 YT News PHP files, then passed seven release-control cases, 13 article tests and 35 subscription template checks. The full WordPress suite used PHP 8.3.
+
+Private local tests used WordPress 7.0 with SQLite, PHP 8.4.29 and YOOtheme Pro 5.0.59. The builder saved and reopened real article references and subscriber layouts. The editor JavaScript exercise used simulated responses. Offline Qt WebEngine checks covered 90 subscriber page layouts and 40 newsletter preview and article review cases across 320, 375, 402, 768 and 1320 CSS pixels. The newsletter cases used English and Dutch markup, synthetic service responses and WordPress admin styles. The Dutch catalog matched all 2,415 source messages and retained the format placeholders. Actual phone and desktop editing, connected delivery and inbox rendering remain open.
 
 ### Alpha 129
 

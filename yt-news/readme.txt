@@ -1,13 +1,24 @@
 === YT News ===
-Version: 0.1.0-alpha.129
+Version: 0.1.0-alpha.130
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
 M05 · Optional YT Forms subscription requests
 For controlled testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
-Install over Alpha 128. Previous delivery records and completed checks
+Install over Alpha 129. Previous delivery records and completed checks
 carry over. Reopen any confirmation page left open during the upgrade.
+
+== Release preparation in Alpha 130 ==
+The version shown in the dashboard and diagnostics follows the installed
+plugin. Updated setup instructions cover the skippable wizard. Newsletter
+previews and article reviews have more space for controls on small screens.
+
+This alpha still includes the test cleanup and reset tools. Release builds
+omit them, the separate developer consent exercise and test record download,
+deliberate failure and interruption drills and offline test reset commands.
+Ordinary test emails, rehearsals, existing recovery holds and privacy
+requests remain available. Installing the update never starts a mailing.
 
 == Article review in Alpha 129 ==
 Save your draft and close the builder. In Preview email, choose Refresh
