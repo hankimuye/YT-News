@@ -9,7 +9,7 @@ remove_action('do_pings','do_all_pings',10);
 // Native confirmations refuse pre_wp_mail. PHP mail stays disabled. Only this in-process
 // recorder can see the final MIME bytes after the real WordPress hooks and PHPMailer.
 if (in_array($GLOBALS['phase'],['journey_review','journey_deny','journey_send','journey_repeat',
-    'prior_reader','prior_recovery','upgraded','checked','collision','unchecked','replay','suppressed',
+    'upgraded','checked','collision','unchecked','replay','suppressed',
     'revoked','mix_failed','auto_blocked','auto_uncertain','auto_blocked_repeat','auto_uncertain_repeat'],true)) {
     if (function_exists('mail') || ini_get('sendmail_path')!=='/bin/false' || PHP_SAPI!=='cli'
         || WP_HOME!=='https://rc1.example.org' || getenv('YT_NEWS_DISPOSABLE')!=='yes'
@@ -64,6 +64,8 @@ if (in_array($GLOBALS['phase'],['journey_review','journey_deny','journey_send','
     }
     return;
 }
+// Deliberately keep this interceptor active on both Alpha 126 prior_* requests.
+// An unavailable route leaves genuine unsent receipts for the upgrade.
 add_filter('pre_wp_mail', static function ($result,$atts) {
     if (isset($GLOBALS['rc_recorder']) && ($atts['to']??null)==='owner@example.org') {
         ++$GLOBALS['rc_recorder'];

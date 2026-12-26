@@ -193,9 +193,42 @@ if ($guest) {
         if ($step!=='implicit') $_POST+=($confirm?['confirm'=>'yes']:['scope'=>'list']);
     }
     $_REQUEST=$_POST+$_GET;
+    if ($designed && $step==='entry' && $confirm) {
+        $original = [$_POST,$_GET,$_REQUEST,$GLOBALS['shortcode_tags']];
+        $safe = true;
+        foreach (['none','disabled','zero','double','code','hidden','link','form','script','missing','noise','throw','twice'] as $test_layout) {
+            ob_start();
+            $sentLayout = YTNews\SubscriptionLayout::show('yt-news-confirm','Test','<h1>Test</h1><footer></footer>','SampleNonce');
+            $safe = ob_get_clean()==='' && !$sentLayout && $safe && YTNews\SubscriptionLayout::slot([])===''
+                && [$_POST,$_GET,$_REQUEST,$GLOBALS['shortcode_tags']]===$original;
+        }
+        unset($test_layout);
+        // Emit no output until the actual handler has sent its headers.
+        if (!$safe) throw new RuntimeException('Unexpected design or leaked state');
+    }
     rc_page('admin_post_nopriv_'.$action,static function(string $html) use (
-        $work,$confirm,$type,$step,$code,$sent,$granted,$withdrawn
+        $work,$confirm,$type,$step,$code,$sent,$granted,$withdrawn,$designed
     ) {
+        if ($designed) {
+            $state = match ($step) {
+                'entry','preview'=>$confirm?'confirm':'unsubscribe',
+                'accept'=>$confirm?'confirmed':'unsubscribed',
+                'replay'=>$confirm?'invalid':'unsubscribed',
+                default=>'invalid',
+            };
+            rc_check('Private visitor layout for '.$type.' '.$step.' selects '.$state,
+                str_contains($html,'Édition yt-news-'.$state.'</div>') && str_contains($html,'uk-h3')
+                && str_contains($html,'/css/theme.css?v=') && str_contains($html,'background-color:#f0f3ff')
+                && !str_contains($html,'offsite.example.org') && !str_contains($html,'unwanted')
+                && !str_contains($html,'display:none"') && !str_contains($html,'Sample newsletter')
+                && !str_contains($html,'YTN') && substr_count($html,'class="yt-news-subscription ')===1);
+            if ($confirm && $step==='entry') rc_check('Thirteen invalid designs preserve the fallback and request state',true);
+            if ($step==='preview') rc_check('Protected action receives only the configured button style',
+                str_contains($html,'uk-button-secondary') && substr_count($html,$code)===1);
+        } else {
+            rc_check('Without a matching template the standalone response is intact',
+                !str_contains($html,'yt-news-layout') && !str_contains($html,'rel="stylesheet"'));
+        }
         $before=$confirm?$sent:$granted;
         if ($step==='entry') {
             rc_check($type.' link alone shows a code form without changing consent',
@@ -215,7 +248,7 @@ if ($guest) {
                 str_contains($html,'role="alert"') && rc_events()===($step==='after'?$withdrawn:$granted));
         } elseif ($confirm) {
             rc_check('Explicit confirmation consumes the proof and records exactly one grant',
-                str_contains($html,'<h1>Subscription confirmed</h1>') && rc_events()===$granted);
+                str_contains($html,'>Subscription confirmed</h1>') && rc_events()===$granted);
         } else {
             rc_check('List-only withdrawal is idempotent and keeps historical evidence',
                 str_contains($html,'You have unsubscribed from this list.') && rc_events()===$withdrawn);

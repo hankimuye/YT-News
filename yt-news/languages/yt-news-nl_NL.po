@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.126\n"
+"Project-Id-Version: YT News 0.1.0-alpha.127\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-26 00:00+0000\n"
@@ -11,6 +11,50 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: yt-news\n"
+
+#: elements/subscription/element.php:13
+msgid "Panel style"
+msgstr "Paneelstijl"
+
+#: elements/subscription/element.php:16 elements/subscription/element.php:34
+msgid "Default"
+msgstr "Standaard"
+
+#: elements/subscription/element.php:17 elements/subscription/element.php:32
+msgid "Primary"
+msgstr "Primair"
+
+#: elements/subscription/element.php:18 elements/subscription/element.php:33
+msgid "Secondary"
+msgstr "Secundair"
+
+#: elements/subscription/element.php:19
+msgid "No card"
+msgstr "Geen kaart"
+
+#: elements/subscription/element.php:21
+msgid "Add this element once to each YT News template. The preview uses sample data. YT News supplies the actual message and controls."
+msgstr "Plaats dit element één keer in elk YT News-sjabloon. Het voorbeeld gebruikt fictieve gegevens. YT News vult het bericht en de knoppen in."
+
+#: elements/subscription/element.php:24
+msgid "Heading style"
+msgstr "Kopstijl"
+
+#: elements/subscription/element.php:29
+msgid "Button style"
+msgstr "Knopstijl"
+
+#: elements/subscription/element.php:44
+msgid "YT News Subscription"
+msgstr "YT News-inschrijving"
+
+#: elements/subscription/element.php:57
+msgid "Style"
+msgstr "Stijl"
+
+#: elements/subscription/element.php:58 includes/class-template-view.php:204
+msgid "Layout"
+msgstr "Indeling"
 
 #: includes/class-activity-admin.php:18 includes/class-activity-admin.php:25
 #: includes/class-activity-admin.php:173 includes/class-admin.php:43
@@ -558,8 +602,8 @@ msgid "Local Consent"
 msgstr "Lokale toestemming"
 
 #: includes/class-admin-tabs.php:111
-msgid "Alpha 126"
-msgstr "Alfa 126"
+msgid "Alpha 127"
+msgstr "Alfa 127"
 
 #: includes/class-admin-tabs.php:111 includes/class-admin-tabs.php:118
 #: includes/class-admin.php:28
@@ -1714,7 +1758,8 @@ msgstr "Kies maximaal 10 mailinglijsten. Elke persoon telt één keer mee, tot m
 
 #: includes/class-campaign-audience-admin.php:140
 #: includes/class-campaign-audience-admin.php:380
-#: includes/class-opt-in-page.php:143
+#: includes/class-opt-in-page.php:153
+#: includes/class-subscription-element.php:70
 #, php-format
 msgid "Consent notice version %d"
 msgstr "Toestemmingstekst, versie %d"
@@ -2067,6 +2112,7 @@ msgid "Confirm subscription — YT News test"
 msgstr "Inschrijving bevestigen — YT News-test"
 
 #: includes/class-confirmation-page.php:38 includes/class-opt-in-page.php:62
+#: includes/class-subscription-element.php:13
 msgid "Confirm subscription"
 msgstr "Inschrijving bevestigen"
 
@@ -2083,12 +2129,12 @@ msgstr "Bevestigen is niet gelukt. Open de oorspronkelijke link opnieuw om de ni
 msgid "Your test subscription has been confirmed. No email will be sent."
 msgstr "Je testinschrijving is bevestigd. Je ontvangt geen e-mail."
 
-#: includes/class-confirmation-page.php:46 includes/class-opt-in-page.php:117
+#: includes/class-confirmation-page.php:46 includes/class-opt-in-page.php:127
 msgid "Confirmation code"
 msgstr "Bevestigingscode"
 
 #: includes/class-confirmation-page.php:46 includes/class-opt-in-page.php:60
-#: includes/class-opt-in-page.php:120
+#: includes/class-opt-in-page.php:130
 msgid "Review subscription"
 msgstr "Inschrijving bekijken"
 
@@ -6966,7 +7012,7 @@ msgstr "Deze persoon heeft gevraagd om inschrijving op deze lijst en ik geef toe
 msgid "Send confirmation email"
 msgstr "Bevestigingsmail versturen"
 
-#: includes/class-opt-in-page.php:61
+#: includes/class-opt-in-page.php:61 includes/class-subscription-element.php:14
 msgid "Subscription confirmed"
 msgstr "Inschrijving bevestigd"
 
@@ -6974,27 +7020,29 @@ msgstr "Inschrijving bevestigd"
 msgid "Unable to confirm subscription"
 msgstr "Inschrijving niet bevestigd"
 
-#: includes/class-opt-in-page.php:98
+#: includes/class-opt-in-page.php:71 includes/class-subscription-element.php:74
 msgid "You are subscribed to this newsletter. You can close this page."
 msgstr "Je bent ingeschreven voor deze nieuwsbrief. Je kunt deze pagina sluiten."
 
-#: includes/class-opt-in-page.php:102
+#: includes/class-opt-in-page.php:75 includes/class-subscription-element.php:75
 msgid "Unsubscribe from this list or all newsletters"
 msgstr "Afmelden voor deze of alle nieuwsbrieven"
 
-#: includes/class-opt-in-page.php:107
+#: includes/class-opt-in-page.php:80 includes/class-subscription-element.php:86
 msgid "Open the link in your most recent confirmation email. If you still need help, contact the website owner."
 msgstr "Open de link in de laatste bevestigingsmail. Lukt het nog steeds niet? Neem dan contact op met de eigenaar van de website."
 
-#: includes/class-opt-in-page.php:119
+#: includes/class-opt-in-page.php:129
 msgid "Paste the part of your email link after the # sign. You can review the details before you confirm."
 msgstr "Plak het deel van de link uit de e-mail dat na het #-teken staat. Je kunt de gegevens bekijken voordat je de inschrijving bevestigt."
 
-#: includes/class-opt-in-page.php:148
+#: includes/class-opt-in-page.php:158
+#: includes/class-subscription-element.php:71
 msgid "Confirm my subscription"
 msgstr "Mijn inschrijving bevestigen"
 
-#: includes/class-opt-in-page.php:149
+#: includes/class-opt-in-page.php:159
+#: includes/class-subscription-element.php:72
 msgid "If you did not request this newsletter, close this page without confirming."
 msgstr "Heb je deze nieuwsbrief niet aangevraagd? Sluit deze pagina dan zonder de inschrijving te bevestigen."
 
@@ -9184,6 +9232,79 @@ msgstr "Abonneegegevens downloaden (JSON)"
 msgid "Subscriber action not completed."
 msgstr "De bewerking voor de abonnee is niet voltooid."
 
+#: includes/class-subscription-element.php:15
+#: includes/class-unsubscribe-page.php:33 includes/class-withdrawal-page.php:75
+msgid "Unsubscribe"
+msgstr "Afmelden"
+
+#: includes/class-subscription-element.php:16
+msgid "Unsubscription confirmed"
+msgstr "Afmelding bevestigd"
+
+#: includes/class-subscription-element.php:17
+msgid "Invalid or expired link"
+msgstr "Ongeldige of verlopen link"
+
+#: includes/class-subscription-element.php:66
+msgid "Sample newsletter"
+msgstr "Voorbeeldnieuwsbrief"
+
+#: includes/class-subscription-element.php:69
+msgid "I would like to receive the weekly newsletter by email."
+msgstr "Ik ontvang de wekelijkse nieuwsbrief graag per e-mail."
+
+#: includes/class-subscription-element.php:77
+#: includes/class-withdrawal-page.php:164
+msgid "Unsubscribing takes effect immediately and cannot be undone here. Close this page to keep your subscriptions."
+msgstr "Een afmelding gaat direct in en kan hier niet ongedaan worden gemaakt. Sluit deze pagina om je abonnementen te behouden."
+
+#: includes/class-subscription-element.php:78
+#: includes/class-withdrawal-page.php:195
+msgid "Leave this list and keep your other subscriptions."
+msgstr "Meld je af voor deze lijst en behoud je andere abonnementen."
+
+#: includes/class-subscription-element.php:79
+#: includes/class-unsubscribe-page.php:38
+#: includes/class-withdrawal-page.php:178
+#: includes/class-withdrawal-page.php:196
+msgid "Unsubscribe from this list"
+msgstr "Afmelden voor deze lijst"
+
+#: includes/class-subscription-element.php:80
+#: includes/class-withdrawal-page.php:184
+msgid "All newsletters"
+msgstr "Alle nieuwsbrieven"
+
+#: includes/class-subscription-element.php:81
+#: includes/class-withdrawal-page.php:185
+msgid "Stop all newsletters from this website, including any you requested but have yet to confirm."
+msgstr "Stop alle nieuwsbrieven van deze website, ook als je de inschrijving nog niet hebt bevestigd."
+
+#: includes/class-subscription-element.php:82
+#: includes/class-withdrawal-page.php:186
+msgid "Unsubscribe from all newsletters"
+msgstr "Afmelden voor alle nieuwsbrieven"
+
+#: includes/class-subscription-element.php:84
+#: includes/class-withdrawal-page.php:87
+msgid "You have unsubscribed from this list. Your other subscriptions are unchanged."
+msgstr "Je bent afgemeld voor deze lijst. Je andere abonnementen blijven ongewijzigd."
+
+#: includes/class-subscription-element.php:90
+#: includes/class-visitor-contact.php:36
+msgid "Need help with your subscription? You can contact the website owner without a working link."
+msgstr "Hulp nodig bij je abonnement? Ook zonder werkende link kun je contact opnemen met de eigenaar van de website."
+
+#: includes/class-subscription-element.php:91
+#: includes/class-visitor-contact.php:37
+msgid "Contact the website owner"
+msgstr "Contact opnemen met de eigenaar van de website"
+
+#: includes/class-subscription-element.php:92
+#: includes/class-visitor-contact.php:43
+msgid "Privacy policy"
+msgstr "Privacybeleid"
+
 #: includes/class-template-admin.php:48
 msgid "Check the article selection, text and position of each group."
 msgstr "Controleer de artikelkeuze, tekst en positie van elke groep."
@@ -9391,10 +9512,6 @@ msgstr "Positie"
 msgid "Choose articles"
 msgstr "Artikelen kiezen"
 
-#: includes/class-template-view.php:204
-msgid "Layout"
-msgstr "Indeling"
-
 #: includes/class-template-view.php:206
 msgid "Category"
 msgstr "Categorie"
@@ -9471,10 +9588,6 @@ msgstr "Dit voorbeeld is verlopen of gewijzigd. Open het e-mailvoorbeeld opnieuw
 msgid "Unsubscribe — YT News test"
 msgstr "Afmelden — YT News-test"
 
-#: includes/class-unsubscribe-page.php:33 includes/class-withdrawal-page.php:75
-msgid "Unsubscribe"
-msgstr "Afmelden"
-
 #: includes/class-unsubscribe-page.php:34
 msgid "Your test unsubscribe request has been recorded."
 msgstr "Je afmeldverzoek voor de test is vastgelegd."
@@ -9488,7 +9601,7 @@ msgid "Choose whether to unsubscribe from the associated test list or all test l
 msgstr "Kies of je je wilt afmelden voor de bijbehorende testlijst of voor alle testlijsten."
 
 #: includes/class-unsubscribe-page.php:38
-#: includes/class-withdrawal-page.php:131
+#: includes/class-withdrawal-page.php:141
 msgid "Unsubscribe code"
 msgstr "Afmeldcode"
 
@@ -9496,27 +9609,9 @@ msgstr "Afmeldcode"
 msgid "Unsubscribe from all lists"
 msgstr "Afmelden voor alle lijsten"
 
-#: includes/class-unsubscribe-page.php:38
-#: includes/class-withdrawal-page.php:168
-#: includes/class-withdrawal-page.php:186
-msgid "Unsubscribe from this list"
-msgstr "Afmelden voor deze lijst"
-
-#: includes/class-visitor-contact.php:36
-msgid "Need help with your subscription? You can contact the website owner without a working link."
-msgstr "Hulp nodig bij je abonnement? Ook zonder werkende link kun je contact opnemen met de eigenaar van de website."
-
-#: includes/class-visitor-contact.php:37
-msgid "Contact the website owner"
-msgstr "Contact opnemen met de eigenaar van de website"
-
 #: includes/class-visitor-contact.php:40
 msgid "Visit the website for contact information"
 msgstr "Naar de website voor contactgegevens"
-
-#: includes/class-visitor-contact.php:43
-msgid "Privacy policy"
-msgstr "Privacybeleid"
 
 #: includes/class-visitor-contact.php:61
 msgid "Interface"
@@ -9582,71 +9677,47 @@ msgstr "Open de abonnee opnieuw om de afmeldopties te bekijken."
 msgid "Unable to unsubscribe"
 msgstr "Afmelden is niet gelukt"
 
-#: includes/class-withdrawal-page.php:111
+#: includes/class-withdrawal-page.php:84
 msgid "You have unsubscribed from all newsletters on this website."
 msgstr "Je bent afgemeld voor alle nieuwsbrieven van deze website."
 
-#: includes/class-withdrawal-page.php:113
+#: includes/class-withdrawal-page.php:86
 msgid "You have unsubscribed from the selected lists. Your other subscriptions are unchanged."
 msgstr "Je bent afgemeld voor de geselecteerde lijsten. Je andere abonnementen blijven ongewijzigd."
 
-#: includes/class-withdrawal-page.php:114
-msgid "You have unsubscribed from this list. Your other subscriptions are unchanged."
-msgstr "Je bent afgemeld voor deze lijst. Je andere abonnementen blijven ongewijzigd."
-
-#: includes/class-withdrawal-page.php:117
+#: includes/class-withdrawal-page.php:90
 msgid "You are acting for the subscriber. Choose only the option they requested."
 msgstr "Je handelt namens de abonnee. Kies alleen de optie waar de abonnee om heeft gevraagd."
 
-#: includes/class-withdrawal-page.php:121
+#: includes/class-withdrawal-page.php:94
 msgid "Open the original unsubscribe link and try again. If it no longer works, contact the website owner."
 msgstr "Open de oorspronkelijke afmeldlink en probeer het opnieuw. Werkt de link niet meer? Neem dan contact op met de eigenaar van de website."
 
-#: includes/class-withdrawal-page.php:133
+#: includes/class-withdrawal-page.php:143
 msgid "Paste the part of your unsubscribe link after the # sign. You can review your options before making a change."
 msgstr "Plak het deel van de afmeldlink dat na het #-teken staat. Je kunt eerst de mogelijkheden bekijken voordat je iets wijzigt."
 
-#: includes/class-withdrawal-page.php:134
+#: includes/class-withdrawal-page.php:144
 msgid "View unsubscribe options"
 msgstr "Afmeldopties bekijken"
 
-#: includes/class-withdrawal-page.php:154
-msgid "Unsubscribing takes effect immediately and cannot be undone here. Close this page to keep your subscriptions."
-msgstr "Een afmelding gaat direct in en kan hier niet ongedaan worden gemaakt. Sluit deze pagina om je abonnementen te behouden."
-
-#: includes/class-withdrawal-page.php:161
+#: includes/class-withdrawal-page.php:171
 msgid "Lists used for this newsletter"
 msgstr "Lijsten voor deze nieuwsbrief"
 
-#: includes/class-withdrawal-page.php:163
+#: includes/class-withdrawal-page.php:173
 msgid "Former mailing list"
 msgstr "Voormalige mailinglijst"
 
-#: includes/class-withdrawal-page.php:165
+#: includes/class-withdrawal-page.php:175
 msgid "Your other subscriptions will stay active."
 msgstr "Je andere abonnementen blijven actief."
 
-#: includes/class-withdrawal-page.php:167
+#: includes/class-withdrawal-page.php:177
 msgid "Unsubscribe from these lists"
 msgstr "Afmelden voor deze lijsten"
 
-#: includes/class-withdrawal-page.php:174
-msgid "All newsletters"
-msgstr "Alle nieuwsbrieven"
-
-#: includes/class-withdrawal-page.php:175
-msgid "Stop all newsletters from this website, including any you requested but have yet to confirm."
-msgstr "Stop alle nieuwsbrieven van deze website, ook als je de inschrijving nog niet hebt bevestigd."
-
-#: includes/class-withdrawal-page.php:176
-msgid "Unsubscribe from all newsletters"
-msgstr "Afmelden voor alle nieuwsbrieven"
-
-#: includes/class-withdrawal-page.php:185
-msgid "Leave this list and keep your other subscriptions."
-msgstr "Meld je af voor deze lijst en behoud je andere abonnementen."
-
-#: includes/class-withdrawal-page.php:188
+#: includes/class-withdrawal-page.php:198
 msgid "The original list is unavailable. You can still unsubscribe from all newsletters on this website."
 msgstr "De oorspronkelijke lijst is niet beschikbaar. Je kunt je nog wel afmelden voor alle nieuwsbrieven van deze website."
 
@@ -9944,6 +10015,6 @@ msgstr "Eén testmail verzenden"
 msgid "This copy is no longer available. Reopen the test form and review the email again to download a new copy."
 msgstr "Deze kopie is niet meer beschikbaar. Open het testformulier opnieuw en controleer de testmail om een nieuwe kopie te downloaden."
 
-#: yt-news.php:147
+#: yt-news.php:151
 msgid "YT News is retired. Subscriber management and delivery are disabled. The retirement record and any protected key are retained."
 msgstr "YT News is buiten gebruik gesteld. Abonneebeheer en e-mailverzending zijn uitgeschakeld. De registratie van de buitengebruikstelling en de eventueel beveiligde sleutel blijven bewaard."

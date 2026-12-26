@@ -29,6 +29,10 @@ async function check(context, screen, entry) {
         const request = route.request();
         if (request.method() === 'GET' && request.url().split('#')[0] === url)
             return route.fulfill({contentType:'text/html; charset=utf-8', body:html});
+        if (request.method() === 'GET' && request.resourceType() === 'stylesheet' &&
+            /^https:\/\/rc1\.example\.org\/wp-content\/themes\/rc-stub\/css\/theme\.css\?v=\d+$/.test(request.url()))
+            return route.fulfill({contentType:'text/css',body:
+                'body{margin:0} .uk-container{padding:16px}.uk-input{width:100%;height:44px;box-sizing:border-box} .uk-button{max-width:100%}'});
         ++blocked;
         return route.abort();
     });

@@ -45,6 +45,12 @@ If no email arrives, check the status beside the list. **Awaiting confirmation**
 
 ## Evidence against the approved integration plan
 
+The [Alpha 126 run](https://github.com/hankimuye/YT-News/actions/runs/51956704385) used WordPress 7.0, PHP 8.3, MySQL 8 and YT Forms RC2. The paired plugins passed 388 checks on a fresh install and 396 on upgrade from Alpha 125. All 60 WordPress lifecycle checks passed. The runner verified all 139 installer files. The ZIP has SHA-256 `10175b682123585dd1751cf8a320b5f770f968396c79f280eb6ecf922f32b071`.
+
+Two simultaneous submissions produced one confirmation. Submitting an unattempted Alpha 125 request again sent one email and left the other waiting request untouched. The test read the links from the recorded email, confirmed the subscription and withdrew it. Removing the automatic delivery record’s proof excluded the confirmed address until the proof was restored. The runner also checked interrupted delivery, suppression and a separate simulated campaign of 1,000 recipients. The runner used a theme substitute and a local mail recorder. Live inbox delivery, the installed theme and the site’s mail provider still need the owner’s test.
+
+### Earlier pairing
+
 The [Forms RC2 run](https://github.com/hankimuye/YT-News/actions/runs/51948109834) tested the [candidate](https://github.com/hankimuye/Forms4YT/commit/2495f2eb4b5251cb53a81691d772abf9482f1540) against unchanged News Alpha 125. On WordPress 7.0 the paired suite passed 381 checks on a fresh install and 379 on the News upgrade path. The independent WordPress lifecycle suite passed 60. The tests exercised signed-out homepage rendering, a saved list choice, preserving the connection across unrelated edits, reconnecting after a field edit, changing lists and notices, invalid selections, duplicate instances and explicit revocation. A 1,000-recipient dispatch used a local recorder. No external delivery was enabled.
 
 The runner used a minimal theme substitute. Separately, ten local scenarios exercised the YOOtheme Pro 5.0.59 JavaScript components using synthetic element definitions and simulated HTTP. A session with the complete theme and plugins on staging still needs confirmation. The 45-file Forms installer has SHA-256 `a254eeb040a1d1fc5b99fdf9d5a06e165437b39f5653e795aa2d6cb8ed1f0654`.
