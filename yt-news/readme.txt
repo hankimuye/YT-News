@@ -1,13 +1,25 @@
 === YT News ===
-Version: 0.1.0-alpha.125
+Version: 0.1.0-alpha.126
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
 M05 · Optional YT Forms subscription requests
 For controlled testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
-Install over Alpha 124. Previous delivery records and completed checks
+Install over Alpha 125. Previous delivery records and completed checks
 carry over. Reopen any confirmation page left open during the upgrade.
+
+== Automatic signup confirmation in Alpha 126 ==
+Eligible signups on connected YT Forms now send one real confirmation
+email immediately, using the site delivery method. Installing this build
+sends nothing. It does not process a backlog or start a newsletter.
+The default sender is the site title and wordpress@your-domain. A mail
+plugin may enforce another sender. The recipient must still confirm.
+
+To test an earlier signup that is waiting for review, submit the form
+again with the same address. An intact, unexpired request with no previous
+attempt can be used once. Already issued links are not resent automatically.
+Check the subscriber record before any manual recovery.
 
 == Save a newsletter design inside YOOtheme in Alpha 125 ==
 In a private newsletter, choose Library > My Layouts > Save Layout.
@@ -93,7 +105,7 @@ No subscription is granted and no email is sent. Use Consent & Import
 for later revisions to a published notice or to review earlier versions.
 
 == Connect YT Forms ==
-For controlled testing, use YT Forms 1.1.0-rc.1 with this build. YT Forms
+For controlled testing, use YT Forms 1.1.0-rc.2 with this build. YT Forms
 1.0.0 and ordinary contact forms cannot enroll a visitor. Both plugins
 still work independently.
 
@@ -105,18 +117,15 @@ still work independently.
    Newsletter. Select the list. Map a required email field and a separate
    unchecked newsletter checkbox. Only the subscription-only preset
    requires the checkbox. Use a new preset for each instance.
-3. Publish the WordPress page or post. Open WordPress Settings > Newsletter
-   forms, enter its ID, check the list, notice and fields, then authorize.
-   Review again after editing the page or changing the notice. Clear old
-   page caches. Signed forms expire after 24 hours.
-4. In YT News > Subscribers > All subscribers, open Form requests awaiting
-   review. Open the subscriber, check the list and review the confirmation
-   email. The request expires after 48 hours. The form sends no newsletter
-   or confirmation by itself. An authorized administrator sends the
-   confirmation email after review. A visitor who follows the link still
-   needs to confirm explicitly within 48 hours of that email being issued.
-5. To stop taking requests, open the page ID in Newsletter forms and choose
-   Disable form. Existing consent and confirmation requests remain in News.
+3. For Newsletter Subscription, select the list and save the published
+   page in YOOtheme. For Contact + Newsletter, also review the contact
+   recipient under WordPress Settings > Newsletter forms. A signup only
+   takes place when the visitor checks the newsletter box.
+4. Sign up once using an inbox you control. Open the confirmation email,
+   choose Review subscription, then Confirm my subscription on the site.
+   Check the subscriber record for Confirmed. The link lasts 48 hours.
+5. You can disable the form under Settings > Newsletter forms. Existing
+   consent and confirmation records stay in News.
 
 Use published single pages or posts with a directly saved YOOtheme layout.
 Global and dynamic template placements are outside this candidate. A mixed
@@ -412,8 +421,9 @@ subscriber > Overview. Choose Unsubscribe options beside the list.
 Select only the option requested. No further email goes out.
 Keep private links out of logs, screenshots and forwarded messages.
 
-== Confirm a subscription ==
-Test with an inbox you control. Choose a list with a saved notice.
+== Confirm a manually added subscription ==
+For a YT Forms signup, the confirmation is automatic.
+For a manual request, test with an inbox you control. Choose a list with a saved notice.
 Set a published contact page under Settings > Contact. Open a subscriber
 and assign the requested list. Select Set up confirmations if prompted.
 Under Confirm a subscription, enter the sender name and address. Review

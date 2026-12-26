@@ -5,7 +5,7 @@ namespace YTNews;
 /**
  * Run from the checkout with php tests/editor/forms-signup.php (PHP 8.3+ with SQLite3).
  * Add the path to a trusted yt-forms plugin directory to exercise the actual companion handler.
- * Never boots WordPress or sends mail. The handoff tests use the same disposable database.
+ * The confirmation recorder stops at the post-commit handoff. No WordPress bootstrap or mail.
  */
 if (PHP_SAPI!=='cli' || (defined('ABSPATH') && !defined('YTN_FORMS_DB_ONLY'))) { exit(1); }
 
@@ -165,7 +165,25 @@ if (!defined('YTN_FORMS_DB_ONLY')) {
     final class Foundation { public static function retired(): bool { return false; } }
     final class OptIn {
         public static string $state='ready';
+        public static string $result='accepted';
+        public static array $calls=[];
+        public static ?FormsSignup $retained=null;
         public function readiness(): string { return self::$state; }
+        public function sendForm(FormsSignup $signup): string {
+            global $wpdb;
+            $scope=$signup->notice;
+            $wrong=['version'=>$scope['version']+1]+$scope;
+            self::$retained=$signup;
+            self::$calls[]=[
+                'released'=>!$wpdb->transaction && !SuppressionKeys::$locked && !RequestBudget::$held,
+                'authorized'=>$signup->current() && $signup->permits($signup->email,$scope)
+                    && !$signup->permits('wrong@example.org',$scope) && !$signup->permits($signup->email,$wrong),
+                'subscriber'=>$signup->subscriber,'email'=>$signup->email,'list'=>$scope['list'],
+                'intent'=>$signup->intent,'dispatch'=>$signup->dispatch,'request'=>$signup->request,
+            ];
+            if (self::$result==='exception') { throw new \RuntimeException('Local delivery recorder failed'); }
+            return self::$result;
+        }
     }
     final class LocalConsent { public const TTL=172800, COOLDOWN=900, DAILY=3; }
     final class Retirement {
@@ -220,6 +238,9 @@ if (!defined('YTN_FORMS_DB_ONLY')) {
         $clock=1800000000;
         $secure=$ajax=RestoreGuard::$open=true;
         Access::$rights=[];
+        OptIn::$calls=[];
+        OptIn::$retained=null;
+        OptIn::$result='accepted';
         $_SERVER['REQUEST_METHOD']='POST';
         $wpdb->memory->exec("
             CREATE TABLE reservations (n INTEGER);
@@ -359,34 +380,43 @@ if (isset($argv[1])) {
         if (!$mixed) {
             $data=['f1'=>'reader@example.org','f2'=>'1'];
             $bad=postNewsletter(['f1'=>$data['f1']]);
-            \YTNews\check($bad->status===400 && \YTNews\counts()===$empty,'Unchecked standalone request fails before enrollment');
+            \YTNews\check($bad->status===400 && \YTNews\counts()===$empty && !\YTNews\OptIn::$calls,
+                'Unchecked standalone request fails before enrollment or confirmation');
             $response=postNewsletter($data);
             \YTNews\check($response->data===['code'=>'newsletter','subscription'=>'received','contact'=>'none']
-                && !$contact && \YTNews\counts()===[1,1,2,1],'Standalone form creates a single pending request without contact actions');
+                && !$contact && \YTNews\counts()===[1,1,2,1]
+                && array_column(\YTNews\OptIn::$calls,'email')===['reader@example.org']
+                && \YTNews\OptIn::$calls[0]['authorized'] && \YTNews\OptIn::$calls[0]['released'],
+                'Standalone form hands off exactly one confirmation after commit without contact actions');
             $again=postNewsletter($data);
-            \YTNews\check($again->data===$response->data && \YTNews\counts()===[1,1,2,1],
-                'Reposting the same checked form preserves the original receipt');
+            \YTNews\check($again->data===$response->data && \YTNews\counts()===[1,1,2,1]
+                && \YTNews\OptIn::$calls[1]===\YTNews\OptIn::$calls[0],
+                'While the recorder leaves delivery unattempted, reposting can offer only the original receipt');
             postNewsletter(['f1'=>'second@example.org']+$data);
-            \YTNews\check(\YTNews\counts()===[2,2,4,2],'Another visitor can use the same cached form independently');
+            \YTNews\check(\YTNews\counts()===[2,2,4,2]
+                && array_column(\YTNews\OptIn::$calls,'email')===['reader@example.org','reader@example.org','second@example.org'],
+                'Another visitor can use the same cached form independently');
         } else {
             $ordinary=['f1'=>'reply@example.org','f2'=>'reader@example.org','f4'=>'Private message'];
             $reply=postNewsletter($ordinary);
-            \YTNews\check($reply->data['code']==='sent' && count($contact)===1 && \YTNews\counts()===$empty,
+            \YTNews\check($reply->data['code']==='sent' && count($contact)===1 && \YTNews\counts()===$empty && !\YTNews\OptIn::$calls,
                 'Unchecked mixed submission uses only the ordinary contact handler');
             $mailOk=false;
             $reply=postNewsletter(['f3'=>'1']+$ordinary);
             \YTNews\check($reply->data===['code'=>'newsletter','subscription'=>'received','contact'=>'failed']
                 && count($contact)===2 && \YTNews\counts()===[1,1,2,1]
+                && array_column(\YTNews\OptIn::$calls,'email')===['reader@example.org']
                 && $wpdb->get_var('SELECT email FROM wp_yt_news_subscribers')==='reader@example.org',
                 'A failed contact notification preserves the request for the mapped second email address');
             $mailOk=true;
             $wpdb->fault='dispatch';
             $reply=postNewsletter(['f2'=>'second@example.org','f3'=>'1']+$ordinary);
             \YTNews\check($reply->data===['code'=>'newsletter','subscription'=>'unavailable','contact'=>'sent']
-                && count($contact)===3 && \YTNews\counts()===[1,1,2,1],
+                && count($contact)===3 && \YTNews\counts()===[1,1,2,1] && count(\YTNews\OptIn::$calls)===1,
                 'Failed News admission rolls back only the newsletter request and reports the contact result');
         }
-        \YTNews\check(!$attempts && !$wpdb->transaction && !$wpdb->errors,'No News mail or open transaction after submission');
+        \YTNews\check(!$attempts && !$wpdb->transaction && !$wpdb->errors && !\YTNews\OptIn::$retained->current(),
+            'No direct mail, open transaction or reusable confirmation authority after submission');
     }
     exit(0);
 }
@@ -473,18 +503,20 @@ foreach (["UPDATE wp_yt_news_lists SET status='archived' WHERE id=5",
 foreach (['busy','unsafe','unreadable','membership','dispatch'] as $fault) {
     setup()->fault=$fault;
     check(submit($fields)==='unavailable' && counts()===$empty
+        && !OptIn::$calls
         && $wpdb->failedWrite===in_array($fault,['membership','dispatch'],true),
         'No partial write after '.$fault.' failure');
 }
 foreach (['revoked','expired','changed','lost-lock','restore'] as $fault) {
     setup();
-    check(submit($fields,$fault)==='unavailable' && counts()===$empty
+    check(submit($fields,$fault)==='unavailable' && counts()===$empty && !OptIn::$calls
         && $wpdb->reservations===($fault==='revoked'?0:1),
         'No partial write after source or authority change: '.$fault);
 }
 foreach (['marker','risk','site-limit'] as $fault) {
     setup()->fault=$fault;
-    check(submit($fields)==='received' && counts()===$empty,'Generic acknowledgement without writes for '.$fault);
+    check(submit($fields)==='received' && counts()===$empty && !OptIn::$calls,
+        'Generic acknowledgement without writes or delivery for '.$fault);
 }
 
 setup();
@@ -493,6 +525,12 @@ check(submit($fields)==='received' && counts()===$pair,'One subscriber, one memb
 $person=$wpdb->get_row('SELECT * FROM wp_yt_news_subscribers');
 $member=$wpdb->get_row('SELECT * FROM wp_yt_news_memberships');
 [$intent,$dispatch]=$wpdb->get_results('SELECT * FROM wp_yt_news_local_consent ORDER BY id');
+check(OptIn::$calls===[[
+        'released'=>true,'authorized'=>true,'subscriber'=>$person['id'],'email'=>$person['email'],'list'=>5,
+        'intent'=>(int)$intent['id'],'dispatch'=>(int)$dispatch['id'],'request'=>$dispatch['digest'],
+    ]], 'Only the committed receipt and validated mailbox can reach the confirmation service after releasing both locks');
+check(!OptIn::$retained->current() && !OptIn::$retained->permits($person['email'],OptIn::$retained->notice),
+    'A retained signup cannot authorize delivery after the synchronous handoff');
 check($person['email']===$fields['email'] && $person['status']==='unverified' && $member['status']==='pending'
     && $member['subscriber_id']===$person['id'] && $member['list_id']==='5',
     'The visitor remains unverified and has only a pending list association');
@@ -521,9 +559,18 @@ $nl=['list'=>6,'version'=>1,'locale'=>'nl','notice_id'=>$catalog[1]['notice_id']
 check(submit($nl)==='received' && counts()===[1,2,4,2],
     'An independently checked Dutch mixed form can request a second list for the same mailbox');
 setup()->fault='lost-ack';
-check(submit($fields)==='uncertain' && counts()===$pair,'A lost acknowledgement after commit reports uncertainty');
+check(submit($fields)==='uncertain' && counts()===$pair && !OptIn::$calls,
+    'A lost acknowledgement after commit reports uncertainty without a delivery attempt');
 $wpdb->fault='';
-check(submit($fields)==='received' && counts()===$pair,'Reconciliation after an uncertain commit cannot duplicate work');
+check(submit($fields)==='received' && counts()===$pair && count(OptIn::$calls)===1 && OptIn::$calls[0]['authorized'],
+    'A new validated submission can recover the intact committed receipt without a second request reservation');
+
+foreach (['blocked','rejected','uncertain','exception'] as $outcome) {
+    setup();
+    OptIn::$result=$outcome;
+    check(submit($fields)==='received' && counts()===$pair && count(OptIn::$calls)===1 && !OptIn::$retained->current(),
+        'A '.$outcome.' service response preserves the generic acknowledgement and releases the delivery authority');
+}
 
 foreach (['suppression'=>"UPDATE wp_yt_news_subscribers SET status='suppressed'",
     'removed membership'=>"UPDATE wp_yt_news_memberships SET status='removed'",
@@ -576,6 +623,6 @@ setup()->memory->exec("
     INSERT INTO wp_yt_news_subscribers(id,email,canonical_key,folded_key,status)
     SELECT n,'seed'||n||'@example.org','exact'||n,'folded'||n,'unverified' FROM numbers
 ");
-check(submit($fields)==='received' && counts()===[5000,0,0,0],
+check(submit($fields)==='received' && counts()===[5000,0,0,0] && !OptIn::$calls,
     'At 5,000 subscribers a new mailbox cannot consume a slot or create an orphan');
-check($attempts===0,'The bridge never calls WordPress mail');
+check($attempts===0,'The signup bridge leaves delivery to the opt-in service');

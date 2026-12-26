@@ -239,7 +239,7 @@ final class SubscriberAdmin
             $wpdb->prefix.'yt_news_memberships',gmdate('Y-m-d H:i:s')),ARRAY_A);
         if (!$rows || $wpdb->last_error!=='') { return; }
         echo '<details class="ytn-add-subscriber"><summary><strong>'.esc_html__('Form requests awaiting review','yt-news').'</strong></summary><p>'
-            .esc_html__('Up to 50 requests are shown, oldest first. Open a subscriber to review the confirmation email. Expiry times are in UTC.','yt-news').'</p><ul>';
+            .esc_html__('These requests have no recorded email attempt. Check your delivery settings. A new signup can send the confirmation automatically. Up to 50 requests are shown, oldest first. Expiry times are in UTC.','yt-news').'</p><ul>';
         foreach ($rows as $r) {
             echo '<li><a href="'.esc_url($this->detail_url($r['subscriber_id'])).'">'.esc_html($r['email']).'</a> · '
                 .esc_html($r['title']).' · '.esc_html($r['expires_at']).' UTC</li>';

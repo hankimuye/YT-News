@@ -6,7 +6,7 @@ const path = require('node:path');
 
 async function main() {
     const file = process.argv[2] || path.resolve(__dirname, '../../../yt-news/assets/editor-template.js');
-    const origin = 'https://rc1.example.invalid';
+    const origin = 'https://rc1.example.org';
     const route = origin + '/wp-admin/admin-ajax.php?action=yt_news_builder&yt_news_editor=test&yt_news_guard=test';
     const config = {templateUrl: route + '&yootheme=yt-news/template', nonce: 'synthetic',
         template: {saved: 'ok', failed: 'failed', conflict: 'stale', invalid: 'invalid'}};

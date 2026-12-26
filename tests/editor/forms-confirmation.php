@@ -3,7 +3,7 @@ declare(strict_types=1);
 namespace YTNews;
 
 /**
- * Offline integration test for the administrator handoff of a queued signup.
+ * Offline integration tests for automatic confirmations and legacy queued signups.
  * Run with PHP CLI 8.3+ and SQLite3. No WordPress bootstrap or network transport.
  * The companion command is a local double. Signup, opt-in, message and withdrawal services are real.
  */
@@ -71,14 +71,16 @@ class_alias(TestError::class,'WP_Error');
 function is_wp_error($value): bool { return $value instanceof TestError; }
 function site_url(string $path): string { return home_url($path); }
 function wp_doing_ajax(): bool { return true; }
-function wp_generate_uuid4(): string { return MEMBER; }
+function wp_generate_uuid4(): string { return $GLOBALS['wpdb']->transaction ? MEMBER : REQUEST; }
+function get_bloginfo(string $field): string { return $field==='name'?'Island &amp; News':''; }
+function wp_strip_all_tags(string $value): string { return strip_tags($value); }
 function current_user_can(string $cap): bool { return Access::$actor===7; }
 function get_current_blog_id(): int { return 1; }
 function get_current_user_id(): int { return Access::$actor; }
 function wp_get_current_user(): object { return (object)['roles'=>Access::$actor?['administrator']:[]]; }
 function wp_salt($purpose): string { return 'local-test-'.$purpose; }
 function wp_parse_url($url,$part): mixed { return parse_url($url,$part); }
-function home_url(string $path): string { return 'https://example.invalid'.$path; }
+function home_url(string $path): string { return 'https://www.example.org'.$path; }
 function admin_url(string $path): string { return home_url('/wp-admin/'.$path); }
 function is_ssl(): bool { return true; }
 function is_multisite(): bool { return false; }
@@ -136,8 +138,12 @@ final class VisitorContact {
 }
 final class Campaigns { public static function validId(string $id): bool { return $id===REQUEST; } }
 final class DeliverySettings {
+    public static bool $forms=false;
     public static function allowed(): bool { return Access::$actor===7; }
-    public static function forConfirmation(): array { return ['revision'=>hash('sha256','configuration')]; }
+    public static function forConfirmation(?FormsSignup $signup=null): ?array {
+        if ($signup ? (!self::$forms || !$signup->current()) : !self::allowed()) { return null; }
+        return ['revision'=>hash('sha256','configuration')];
+    }
 }
 final class NewsletterEditor { public static function version(): string { return '5.0.59'; } }
 final class TestCommand {
@@ -153,18 +159,26 @@ final class WordPressTrial {
     public static function confirmationRoute(array $settings,string $sender,string $from): array {
         return compact('sender','from')+['label'=>'Local recorder','method'=>'wordpress'];
     }
-    public static function sendConfirmation(OptInMail $message): string {
+    public static function sendConfirmation(OptInMail $message,?FormsSignup $signup=null,array $notice=[]): string {
+        global $wpdb;
+        if ($wpdb->transaction || !DeliverySettings::forConfirmation($signup)
+            || ($signup && (!$signup->permits($message->to,$notice) || $notice!==NOTICE))
+            || (!$signup && !DeliverySettings::allowed())) return 'blocked';
         self::$messages[]=$message;
         return self::$response;
     }
 }
 
-function stageRequest(SignupDB $db,int $age=30): void {
+function command(): TestCommand {
     $catalog=FormsSignup::catalog();
     if (count($catalog)!==1) { throw new \RuntimeException('Expected one public notice'); }
-    $command=new TestCommand(['site'=>1,'list'=>9,'version'=>2,'locale'=>'nl','notice_id'=>$catalog[0]['notice_id'],
+    return new TestCommand(['site'=>1,'list'=>9,'version'=>2,'locale'=>'nl','notice_id'=>$catalog[0]['notice_id'],
         'binding'=>hash('sha256','binding'),'revision'=>hash('sha256','revision'),'request'=>bin2hex(random_bytes(32)),
         'email'=>EMAIL,'consent'=>true,'mode'=>'subscribe']);
+}
+
+function stageRequest(SignupDB $db,int $age=30): void {
+    $command=command();
     $count=count(states($db));
     Access::$actor=0;
     $_SERVER['REQUEST_METHOD']='POST';
@@ -178,7 +192,7 @@ function stageRequest(SignupDB $db,int $age=30): void {
     }
 }
 
-function fixture(int $age=30): array {
+function fixture(int $age=30,bool $automatic=false): array {
     global $wpdb;
     $db=$wpdb=new SignupDB();
     $db->memory->createFunction('IF',static fn($condition,$yes,$no)=>$condition?$yes:$no,3);
@@ -190,7 +204,9 @@ function fixture(int $age=30): array {
     Access::$actor=7;
     SuppressionKeys::$suppressed=false;
     RequestBudget::$calls=DeliveryBudget::$wait=0;
-    stageRequest($db,$age);
+    DeliverySettings::$forms=$automatic;
+    $_SERVER['REQUEST_METHOD']='POST';
+    if (!$automatic) { stageRequest($db,$age); }
     return [$db,new OptIn($db),new Withdrawal($db)];
 }
 
@@ -226,6 +242,77 @@ function links(OptInMail $mail): array {
     return array_map(static fn($url)=>explode('#',$url)[1],$urls);
 }
 
+// The automatic path uses a fresh command from the visitor. A site with an unconfigured
+// route keeps the receipt intact for later delivery and does not send an unsolicited batch.
+[$db,$opt,$leave]=fixture(0,true);
+$signup=command();
+$another=command();
+Access::$actor=0;
+check(FormsSignup::submit($signup)==='received' && states($db)===['handed_off','released','pending','accepted']
+    && count(WordPressTrial::$messages)===1 && RequestBudget::$calls===1 && audience($db,'pending'),
+    'A visitor with a valid form receives one automatic handoff and remains pending');
+$mail=WordPressTrial::$messages[0];
+[$automaticProof,$automaticLeave]=links($mail);
+check($mail->to===EMAIL && $mail->profile['from']==='wordpress@example.org'
+    && $mail->profile['sender']==='Island & News' && $automaticProof!==$automaticLeave,
+    'Automatic confirmation uses the site sender and two separate private links');
+check(FormsSignup::submit($signup)==='received' && FormsSignup::submit($another)==='received'
+    && count(WordPressTrial::$messages)===1 && RequestBudget::$calls===1 && count(states($db))===4,
+    'Neither replay nor a fresh request while awaiting confirmation duplicates the message');
+Access::$actor=7;
+check($opt->statuses(MEMBER)===[9=>'awaiting'],'An automatically issued link is awaiting recipient confirmation');
+Access::$actor=0;
+$automaticView=$opt->preview($automaticProof);
+check(is_array($automaticView) && audience($db,'pending') && $opt->confirm($automaticProof,$automaticView['review'])===true
+    && audience($db,'confirmed') && is_wp_error($opt->confirm($automaticProof,$automaticView['review'])),
+    'An automatic confirmation is eligible only after a one-use affirmative response');
+check($db->query("UPDATE ".EVENTS." SET digest='' WHERE kind='dispatch' AND state='accepted'")===1
+    && audience($db,'invalid'),'A missing automatic delivery proof blocks campaign eligibility even with a grant');
+
+[$db,$opt]=fixture(0,true);
+$signup=command();
+DeliveryBudget::$wait=15;
+Access::$actor=0;
+check(FormsSignup::submit($signup)==='received' && states($db)===['queued','queued']
+    && !WordPressTrial::$messages && RequestBudget::$calls===1,
+    'No automatic handoff can bypass the rolling site delivery limit');
+DeliveryBudget::$wait=0;
+check(FormsSignup::submit($signup)==='received' && count(WordPressTrial::$messages)===1
+    && states($db)===['handed_off','released','pending','accepted'] && RequestBudget::$calls===1,
+    'The same form can resume its own unattempted receipt once delivery capacity is available');
+
+[$db,$opt]=fixture(0,true);
+$signup=command();
+check(FormsSignup::submit($signup)==='received' && count(WordPressTrial::$messages)===1
+    && $db->get_col('SELECT actor_id FROM '.EVENTS.' ORDER BY id')===['0','0','0','0'],
+    'Testing a public signup while logged in does not record manual administrator approval');
+
+foreach (['rejected','uncertain'] as $outcome) {
+    [$db,$opt]=fixture(0,true);
+    $signup=command();
+    $another=command();
+    WordPressTrial::$response=$outcome;
+    Access::$actor=0;
+    check(FormsSignup::submit($signup)==='received' && FormsSignup::submit($signup)==='received'
+        && FormsSignup::submit($another)==='received' && count(WordPressTrial::$messages)===1
+        && states($db)===['handed_off','released',$outcome==='rejected'?'cancelled':'pending',$outcome],
+        'An automatic '.$outcome.' handoff cannot be repeated by duplicate submissions');
+    Access::$actor=7;
+    check($opt->statuses(MEMBER)===[9=>($outcome==='rejected'?'failed':'uncertain')],
+        'The administrator can distinguish an automatic '.$outcome.' handoff');
+}
+
+[$db,$opt]=fixture(30);
+DeliverySettings::$forms=true;
+check(states($db)===['queued','queued'] && !WordPressTrial::$messages,
+    'Making the route available does not send older queued requests');
+$fresh=command();
+Access::$actor=0;
+check(FormsSignup::submit($fresh)==='received' && count(WordPressTrial::$messages)===1
+    && states($db)===['handed_off','released','pending','accepted'] && RequestBudget::$calls===1,
+    'A fresh signup for the same address resumes an intact unsent request without a second admission charge');
+
+// Keep coverage of the separate operator-initiated path for previously staged requests.
 [$db,$opt,$leave]=fixture();
 $receipt=$db->get_col('SELECT digest FROM '.EVENTS.' ORDER BY id');
 check($opt->statuses(MEMBER)===[9=>'queued'] && audience($db,'pending')

@@ -5,7 +5,7 @@ use YTNews\{Admin,Foundation,NewsletterDrafts,OptIn,VisitorContact};
 use function YTForms\newsletter_options;
 if (!defined('RC_ISOLATED') || !RC_ISOLATED || PHP_SAPI!=='cli' || function_exists('mail')
     || getenv('YT_NEWS_DISPOSABLE')!=='yes' || !in_array(getenv('RC_WIZARD'),['yes','later'],true)
-    || !str_starts_with($table_prefix,'wiz_') || WP_HOME!=='https://rc1.example.invalid') exit(2);
+    || !str_starts_with($table_prefix,'wiz_') || WP_HOME!=='https://rc1.example.org') exit(2);
 
 // The plugins screen also asks WordPress.org for updates. Keep the fixture offline
 // and exercise the real activation hook without invoking that unrelated request.

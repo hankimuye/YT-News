@@ -120,7 +120,7 @@ final class OptInAdmin
                     continue;
                 }
                 if ($state==='queued') {
-                    echo '<p>'.esc_html__('The visitor asked to join through YT Forms. Review the request before sending a confirmation email. The visitor must still confirm.','yt-news').'</p>';
+                    echo '<p>'.esc_html__('No confirmation has been sent for this request. Check the email settings. The visitor can submit the form again, or you can send one confirmation below.','yt-news').'</p>';
                 } elseif ($state) {
                     echo '<p><strong>'.esc_html(self::label($state)).'</strong></p><p>'
                         .esc_html__('A new request replaces the previous link. Wait at least 15 minutes and check the inbox first.','yt-news').'</p>';

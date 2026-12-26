@@ -15,6 +15,26 @@ final class FormsSignup
     private const FIELDS=['site','list','version','locale','notice_id','binding','revision','request','email','consent','mode'];
     private const SOURCE='double_opt_in';
     private static bool $busy=false;
+    private static ?self $active=null;
+
+    /** Only an intact form request committed in this call can authorize a handoff. */
+    private function __construct(
+        private readonly \YTForms\NewsletterRequest $command, private readonly array $projection,
+        public readonly string $subscriber, public readonly string $email, public readonly array $notice,
+        public readonly int $intent, public readonly int $dispatch, public readonly string $request
+    ) {}
+    private function __clone() {}
+
+    public function current(): bool
+    {
+        return self::$active===$this && $this->command->current()
+            && $this->command->projection()===$this->projection;
+    }
+
+    public function permits(string $email,array $notice): bool
+    {
+        return $this->email===$email && $this->notice===$notice && $this->current();
+    }
 
     public static function capability(): array { return self::CONTRACT; }
 
@@ -106,7 +126,7 @@ final class FormsSignup
             $notice['controller'],$notice['notice'],$notice['locale'],$requestDigest]);
     }
 
-    /** A manual confirmation can claim only the mailbox and notice reviewed by the visitor. */
+    /** A confirmation can claim only the mailbox and notice reviewed by the visitor. */
     public static function matches(string $digest,string $id,string $email,array $notice,string $requestDigest): bool
     {
         return self::hex($digest) && self::hex($requestDigest)
@@ -145,12 +165,21 @@ final class FormsSignup
             if (!is_string($email) || Subscribers::isTestAddress($email) || !NewsletterProfile::mailAddress($email)) {
                 return 'invalid';
             }
-            return self::admit($wpdb,$command,$data,$email);
+            $admission=self::admit($wpdb,$command,$data,$email);
+            if (is_string($admission)) { return $admission; }
+
+            // The admission transaction and both locks have ended. Never expose a
+            // transport outcome to a visitor or repeat an uncertain mail attempt.
+            self::$active=$admission;
+            try { (new OptIn($wpdb))->sendForm($admission); }
+            catch (\Throwable) { /* The durable request or attempt is visible in Subscribers. */ }
+            finally { self::$active=null; }
+            return 'received';
         } catch (\Throwable) { return 'unavailable'; }
         finally { $wpdb->suppress_errors($old); self::$busy=false; }
     }
 
-    private static function admit($db,\YTForms\NewsletterRequest $command,array $data,string $email): string
+    private static function admit($db,\YTForms\NewsletterRequest $command,array $data,string $email): string|self
     {
         $keys=new SuppressionKeys($db);
         $budget=new RequestBudget($db);
@@ -173,13 +202,16 @@ final class FormsSignup
             $blocked=$keys->match($email);
             if ($blocked!==false) { return $blocked===true?'received':'unavailable'; }
             $result=self::stage($db,$keys,$session,$budget,$data,$email,$notice);
-            if ($result!=='staged') { return $result; }
+            if (is_string($result)) { return $result; }
             if (!$command->current() || $command->projection()!==$data
                 || !RestoreGuard::openForQueue($db,$keys,$session) || !$keys->ownsLock($session)) { return 'unavailable'; }
             $committing=true;
             if ($db->query('COMMIT')===false) { return 'uncertain'; }
             $done=true;
-            return $keys->ownsLock($session)?'received':'uncertain';
+            if (!$keys->ownsLock($session)) { return 'uncertain'; }
+            unset($notice['notice_id']);
+            return new self($command,$data,$result['id'],$email,$notice,
+                $result['intent'],$result['dispatch'],$result['request']);
         } catch (\Throwable) { return $committing?'uncertain':'unavailable'; }
         finally {
             if ($started && !$done) { $db->query('ROLLBACK'); }
@@ -190,7 +222,7 @@ final class FormsSignup
 
     /** The suppression lock serializes signup with other subscriber writers. */
     private static function stage($db,SuppressionKeys $keys,string $session,RequestBudget $budget,
-        array $data,string $email,array $notice): string
+        array $data,string $email,array $notice): string|array
     {
         $people=$db->prefix.'yt_news_subscribers';
         $members=$db->prefix.'yt_news_memberships';
@@ -208,7 +240,6 @@ final class FormsSignup
             "SELECT id FROM %i WHERE source=%s AND kind='dispatch' AND digest=%s LIMIT 1",
             $events,self::SOURCE,$request));
         if ($db->last_error!=='') { return 'unavailable'; }
-        if ($replay!==null) { return 'received'; }
 
         $fold=hash('sha256',strtolower($email));
         $exact=hash('sha256',$email);
@@ -217,6 +248,7 @@ final class FormsSignup
             $people,$fold),ARRAY_A);
         if ($db->last_error!=='') { return 'unavailable'; }
         if ($person===null) {
+            if ($replay!==null) { return 'received'; }
             $id=wp_generate_uuid4();
             if (!Subscribers::valid_id($id)) { return 'unavailable'; }
             $added=$db->query($db->prepare(
@@ -236,16 +268,46 @@ final class FormsSignup
         if ($db->last_error!=='') { return 'unavailable'; }
         if ($membership!==null && $membership['status']!=='pending') { return 'received'; }
         $prior=$db->get_results($db->prepare(
-            'SELECT id,list_id,version,kind,state,source,created_at,expires_at FROM %i
+            'SELECT id,list_id,version,kind,state,source,created_at,expires_at,ref_id,digest,actor_id FROM %i
              WHERE subscriber_id=%s ORDER BY id DESC LIMIT 1001 FOR UPDATE',$events,$id),ARRAY_A);
         if ($db->last_error!=='' || !is_array($prior)) { return 'unavailable'; }
         if (count($prior)>995) { return 'received'; }
-        $daily=0;
         foreach ($prior as $event) {
             $same=(int)$event['list_id']===$list;
             if ($event['source']!==self::SOURCE || in_array($event['kind'],['withdraw_all','hold'],true)
                 || ($same && (in_array($event['kind'],['withdraw','withdrawal'],true)
                     || ($event['kind']==='grant' && (int)$event['version']===$version)))) { return 'received'; }
+        }
+        // A visitor can repeat a signup from a previous build. Reuse an
+        // unexpired, never-attempted receipt only for this exact list, notice
+        // and mailbox. The consent service locks and consumes both rows once.
+        if ($membership!==null) {
+            $pair=[];
+            foreach ($prior as $row) {
+                if ((int)$row['list_id']===$list && in_array($row['kind'],['intent','dispatch'],true)) {
+                    $pair[]=$row;
+                    if (count($pair)===2) { break; }
+                }
+            }
+            if (count($pair)===2) {
+                [$ticket,$receipt]=$pair;
+                if ($ticket['kind']==='dispatch' && $receipt['kind']==='intent'
+                    && $receipt['state']==='queued' && $ticket['state']==='queued'
+                    && $receipt['source']===self::SOURCE && $ticket['source']===self::SOURCE
+                    && (int)$receipt['actor_id']===0 && (int)$ticket['actor_id']===0
+                    && $ticket['ref_id']===$receipt['id'] && $receipt['expires_at']>$utc
+                    && (int)$receipt['version']===$version && (int)$ticket['version']===$version
+                    && ($replay===null || (int)$replay===(int)$ticket['id'])
+                    && self::matches($receipt['digest'],$id,$email,$notice,$ticket['digest'])) {
+                    return ['id'=>$id,'intent'=>(int)$receipt['id'],'dispatch'=>(int)$ticket['id'],
+                        'request'=>$ticket['digest']];
+                }
+            }
+        }
+        if ($replay!==null) { return 'received'; }
+        $daily=0;
+        foreach ($prior as $event) {
+            $same=(int)$event['list_id']===$list;
             if ($event['kind']!=='intent' || $event['state']==='handed_off') { continue; }
             if ($event['created_at']>gmdate('Y-m-d H:i:s',$now-DAY_IN_SECONDS)) { ++$daily; }
             if ($same && ($event['created_at']>gmdate('Y-m-d H:i:s',$now-LocalConsent::COOLDOWN)
@@ -271,6 +333,7 @@ final class FormsSignup
         $intent=(int)$db->insert_id;
         if ($intent<1 || $db->query($db->prepare($insert."NULL WHERE $guard",
             $events,$id,$list,$version,'dispatch',self::SOURCE,$intent,$request,$utc))!==1) { return 'unavailable'; }
-        return 'staged';
+        $dispatch=(int)$db->insert_id;
+        return $dispatch>$intent ? compact('id','intent','dispatch','request') : 'unavailable';
     }
 }

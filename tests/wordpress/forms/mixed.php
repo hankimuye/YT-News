@@ -6,13 +6,16 @@ use YTNews\{Foundation,Subscribers};
 use function YTForms\{newsletter_options,newsletter_review,newsletter_authorize,newsletter_document,
     newsletter_render,newsletter_resolve,field_schema};
 
-if (!defined('RC_ISOLATED') || !RC_ISOLATED || PHP_SAPI!=='cli' || function_exists('mail')) exit(2);
+if (!defined('RC_ISOLATED') || !RC_ISOLATED || PHP_SAPI!=='cli' || (function_exists('mail')
+    && ($phase!=='mix_failed' || !(new ReflectionFunction('mail'))->isUserDefined()))) exit(2);
 
 function rc_mixed_rows(): bool {
     global $wpdb,$prefix;
     $row=$wpdb->get_row("SELECT s.status AS subscriber,m.status AS membership FROM {$prefix}subscribers s
         JOIN {$prefix}memberships m ON s.id=m.subscriber_id WHERE s.email='mapped@example.org'",ARRAY_A);
-    return rc_counts()===[3,2,4] && $row===['subscriber'=>'unverified','membership'=>'pending']
+    return rc_counts()===rc_expected_counts(true,true)
+        && rc_signup_states('mapped@example.org',['intent:handed_off','dispatch:released','intent:pending','dispatch:accepted'])
+        && $row===['subscriber'=>'unverified','membership'=>'pending']
         && (int)$wpdb->get_var("SELECT COUNT(*) FROM {$prefix}subscribers
             WHERE email IN ('reply@example.org','offline@example.org','skipped@example.org')")===0;
 }
@@ -121,14 +124,15 @@ if (in_array($phase,['mix_unchecked','mix_failed','mix_cached'],true)) {
     $input=['f1'=>'reply@example.org','f2'=>$mailbox,'f4'=>'Synthetic contact message'];
     if ($phase!=='mix_unchecked') $input['f3']='1';
     $reply=rc_mixed_reply('ytf_subscription',$ticket,$input);
-    rc_check($phase.' invokes exactly one local owner notification and no other mail',
+    rc_check($phase.' invokes exactly one contact notification at the local recorder',
         $GLOBALS['rc_recorder']===1 && !empty($reply['success']));
     if ($phase==='mix_unchecked') {
         rc_check('Unchecked contact keeps all newsletter tables unchanged',
-            $reply['data']['code']==='sent'&&rc_counts()===[2,1,2]);
+            $reply['data']['code']==='sent'&&rc_counts()===rc_expected_counts(true));
     } elseif ($phase==='mix_failed') {
-        rc_check('A failed contact notification retains only the mapped pending subscription',
-            $reply['data']===['code'=>'newsletter','subscription'=>'received','contact'=>'failed']&&rc_mixed_rows());
+        rc_check('Only the mapped address gets a confirmation even if the contact notification fails',
+            $reply['data']===['code'=>'newsletter','subscription'=>'received','contact'=>'failed']
+            && $GLOBALS['rc_mail_hooks']===1 && $GLOBALS['rc_envelopes']===1 && rc_mixed_rows());
     } else {
         rc_check('Cached contact still works with News disabled and no enrollment',
             !class_exists('YTNews\\FormsSignup',false)

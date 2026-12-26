@@ -5,7 +5,7 @@ use YTNews\{Foundation,NewsletterAdmin,NewsletterArticles,NewsletterDrafts,Newsl
     NewsletterRenderer,NewsletterTemplates,TemplateAdmin};
 if (!defined('RC_ISOLATED') || !RC_ISOLATED || PHP_SAPI!=='cli' || function_exists('mail')
     || getenv('YT_NEWS_DISPOSABLE')!=='yes' || getenv('RC_WIZARD')!=='yes'
-    || !str_starts_with($table_prefix,'wiz_') || WP_HOME!=='https://rc1.example.invalid'
+    || !str_starts_with($table_prefix,'wiz_') || WP_HOME!=='https://rc1.example.org'
     || $phase!=='wizard_templates') exit(2);
 ini_set('display_errors','stderr');
 

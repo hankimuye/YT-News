@@ -1,5 +1,5 @@
 <?php
-/** Follow the original anonymous signup through the WordPress admin and both visitor actions. */
+/** Follow automatic or legacy confirmation into both anonymous WordPress visitor actions. */
 declare(strict_types=1);
 
 use YTNews\{Campaigns,CampaignAudience,Foundation,NewsletterDrafts,NewsletterLayout,OptInAdmin,OptIn,Subscribers};
@@ -98,8 +98,9 @@ if ($phase==='journey_prepare') {
         is_array($review) && $campaigns->prepare($campaign,$draft['id'],1,$review['artifact']->digest,'wordpress')===true);
     file_put_contents($work.'/campaign',$campaign);
     file_put_contents($work.'/others',rc_others());
-    rc_check('Queued request remains ineligible after form revocation, reactivation and cleanup',
-        rc_events()===$queued && rc_audience('pending') && (OptInAdmin::states($id)[$list]??'')==='queued');
+    rc_check('The pending reader remains ineligible after form revocation, reactivation and cleanup',
+        rc_events()===($upgrade?$queued:$sent) && rc_audience('pending')
+        && (OptInAdmin::states($id)[$list]??'')===($upgrade?'queued':'awaiting'));
     rc_check('An intercepting mail plugin blocks native delivery review',
         !YTNews\WordPressMail::nativePath($reason) && $reason==='hook:pre_wp_mail');
     rc_done();
@@ -231,6 +232,18 @@ if ($phase==='journey_eligible' || $phase==='journey_excluded') {
         $row===($eligible?'pending':'removed') && rc_audience($eligible?'confirmed':'withdrawn')
         && (OptInAdmin::states($id)[$list]??null)===($eligible?'confirmed':null)
         && rc_events()===($eligible?$granted:$withdrawn));
+    if ($eligible && !$upgrade) {
+        // A valid visitor grant alone is insufficient if the linked automatic receipt is missing.
+        if ($wpdb->query('START TRANSACTION')===false) throw new RuntimeException('Fixture transaction failed');
+        try {
+            rc_check('Missing automatic delivery evidence removes eligibility from a confirmed signup',
+                $wpdb->update($prefix.'local_consent',['digest'=>''],['subscriber_id'=>$id,'list_id'=>$list,
+                    'kind'=>'dispatch','state'=>'accepted','actor_id'=>0])===1 && rc_audience('invalid'));
+        } finally {
+            if ($wpdb->query('ROLLBACK')===false) throw new RuntimeException('Fixture rollback failed');
+        }
+        rc_check('Intact automatic and visitor records restore eligibility',rc_audience('confirmed'));
+    }
     rc_check('No audience approval, queue or changes to protected records',
         get_option(Foundation::STATE)['dispatch_inhibited']===true
         && $wpdb->get_var("SELECT COUNT(*) FROM {$prefix}audience_snapshots")==='0'

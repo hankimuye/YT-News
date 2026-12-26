@@ -4,7 +4,7 @@ declare(strict_types=1);
 use function YTForms\{newsletter_document,newsletter_resolve};
 if (!defined('RC_ISOLATED') || !RC_ISOLATED || PHP_SAPI!=='cli' || function_exists('mail')
     || getenv('YT_NEWS_DISPOSABLE')!=='yes' || $phase!=='forms_activation_render'
-    || WP_HOME!=='https://rc1.example.invalid' || is_admin() || wp_doing_ajax() || is_user_logged_in()) exit(2);
+    || WP_HOME!=='https://rc1.example.org' || is_admin() || wp_doing_ajax() || is_user_logged_in()) exit(2);
 
 // Supply only the outer tag helper expected by the plugin's template. The form, notice,
 // status and token are rendered by the installed Forms plugin.
@@ -45,6 +45,7 @@ while ($tags->next_tag('INPUT')) {
 rc_check('The public form has a required email, separate consent and a usable current notice token',
     $fields===['ytf_fields[f1]'=>'email','ytf_fields[f2]'=>'checkbox'] && is_string($token)
     && (newsletter_resolve($token)['notice']['notice']??null)==='Updated subscription wording.');
+file_put_contents($work.'/activated-token',$token);
 remove_filter('pre_option_show_on_front',$static);
 remove_filter('pre_option_page_on_front',$front);
 $GLOBALS['wp_query']=new WP_Query(['post_type'=>'post','posts_per_page'=>1]);

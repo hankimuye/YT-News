@@ -12,8 +12,8 @@ if __name__=="__main__":
     if len(sys.argv)!=5: raise SystemExit('Supply directories containing yt-news, yt-forms, previous yt-news, and test output')
     out = Path(sys.argv[-1])
     for root, slug, label, n, digest in zip(sys.argv[1:-1],["yt-news","yt-forms","yt-news"],
-            ["news","forms","previous"], [139,45,138],
-            ["9935be6c443175bab26e915f49a15e1ece536afe388aabbd193eca1640446474","325bca7735add5c6b7fdad65d389f7eedd136d0dcf1136970a68e722328d0916","9ad85216012ff23428f685d31bde810c7cdd1c88cad0636d39a1ee9af109bea5"]):
+            ["news","forms","previous"], [139,45,139],
+            ["3e334ddcd59833b2e192fccb367f29c3176a582d348e09f923e17b9945f50fb4","325bca7735add5c6b7fdad65d389f7eedd136d0dcf1136970a68e722328d0916","9935be6c443175bab26e915f49a15e1ece536afe388aabbd193eca1640446474"]):
         path=Path(root)
         paths=sorted(p for p in (path/slug).rglob('*') if p.is_file())
         if len(paths)!=n or any(p.is_symlink() for p in paths): raise SystemExit('Unexpected source tree '+label)

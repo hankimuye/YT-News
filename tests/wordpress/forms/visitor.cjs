@@ -22,7 +22,7 @@ async function check(context, screen, entry) {
     const file = screen.name + (entry ? '-entry.html' : '.html');
     stage = file + ' loading';
     const html = readFileSync(file, 'utf8');
-    const url = 'https://rc1.example.invalid/wp-admin/admin-post.php?action=' + screen.action;
+    const url = 'https://rc1.example.org/wp-admin/admin-post.php?action=' + screen.action;
     const page = await context.newPage();
     let blocked = 0;
     await page.route('**/*', route => {

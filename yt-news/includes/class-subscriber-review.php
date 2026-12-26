@@ -36,7 +36,7 @@ final class SubscriberReview
         $scopes = implode(',', array_fill(0, count($lists), '%d'));
         $people = implode(',', array_fill(0, count($ids), '%s'));
         $sql = "SELECT h.*,i.state AS intent,i.created_at AS requested,i.expires_at,i.actor_id AS requester,
-                   d.state AS transport,d.ref_id AS sent_for,d.actor_id AS sender,
+                   d.state AS transport,d.ref_id AS sent_for,d.actor_id AS sender,d.digest AS delivery_proof,
                    g.state AS grant_state,g.ref_id AS granted_for,g.digest,g.created_at AS confirmed_at
             FROM (
                 SELECT e.subscriber_id, CASE WHEN e.list_id IN ($scopes) THEN e.list_id ELSE 0 END AS scope_id,
@@ -95,8 +95,12 @@ final class SubscriberReview
             && in_array($e['intent'],['queued','expired'],true) && $e['transport']===$e['intent']) {
             return $e['intent']==='expired' || $e['expires_at']<=$this->now ? 'expired' : 'pending';
         }
+        // An automatic attempt has no admin actor. Verify the signed delivery
+        // before checking the separate, recipient-confirmed grant below.
+        $automatic=(string)$e['requester']==='0' && $this->optIn->matchesAutomatic(
+            $member['id'],$list,(int)$this->notices[$list]['version'],(int)$e['request_id'],(string)($e['delivery_proof']??''));
         if (!$e['request_id'] || $e['sent_for']!==$e['request_id'] || $e['dispatch_id']<=$e['request_id']
-            || (int)$e['requester']<1 || $e['sender']!==$e['requester'] || !$e['expires_at']
+            || (!$automatic && (int)$e['requester']<1) || $e['sender']!==$e['requester'] || !$e['expires_at']
             || $e['requested']>$this->now || $e['expires_at']<=$e['requested']) { return 'invalid'; }
         if (in_array($e['transport'], ['blocked','rejected'], true)) { return 'failed'; }
         if (!in_array($e['transport'], ['accepted','sending','uncertain'], true)) { return 'invalid'; }
