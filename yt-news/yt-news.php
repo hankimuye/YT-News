@@ -2,7 +2,7 @@
 /**
  * Plugin Name: YT News
  * Description: Create and preview newsletters in YOOtheme. Review up to 1,000 subscribers and send now or schedule background delivery.
- * Version: 0.1.0-alpha.123
+ * Version: 0.1.0-alpha.124
  * Requires at least: 7.0
  * Requires PHP: 8.3
  * License: GPL-3.0-only
@@ -166,6 +166,7 @@ add_action('plugins_loaded', static function (): void {
         global $wpdb;
         require_once __DIR__ . '/includes/class-newsletter-articles.php';
         require_once __DIR__ . '/includes/class-newsletter-templates.php';
+        require_once __DIR__ . '/includes/class-newsletter-editor-library.php';
         require_once __DIR__ . '/includes/class-template-admin.php';
         require_once __DIR__ . '/includes/class-template-view.php';
         require_once __DIR__ . '/includes/class-wizard-draft.php';

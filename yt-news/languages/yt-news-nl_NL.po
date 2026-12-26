@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.123\n"
+"Project-Id-Version: YT News 0.1.0-alpha.124\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-26 00:00+0000\n"
@@ -558,8 +558,8 @@ msgid "Local Consent"
 msgstr "Lokale toestemming"
 
 #: includes/class-admin-tabs.php:111
-msgid "Alpha 123"
-msgstr "Alfa 123"
+msgid "Alpha 124"
+msgstr "Alfa 124"
 
 #: includes/class-admin-tabs.php:111 includes/class-admin-tabs.php:118
 #: includes/class-admin.php:28
@@ -5614,43 +5614,113 @@ msgstr "Dit testconcept heeft het maximale aantal versies bereikt. De eerdere ve
 msgid "The newsletter draft could not be saved."
 msgstr "Het concept van de nieuwsbrief kon niet worden opgeslagen."
 
+#: includes/class-newsletter-editor-library.php:17
+msgid "Search"
+msgstr "Zoeken"
+
+#: includes/class-newsletter-editor-library.php:18
+msgid "Article title"
+msgstr "Artikeltitel"
+
+#: includes/class-newsletter-editor-library.php:19
+msgid "Matching articles"
+msgstr "Gevonden artikelen"
+
+#: includes/class-newsletter-editor-library.php:20
+msgid "Choose an article"
+msgstr "Kies een artikel"
+
+#: includes/class-newsletter-editor-library.php:21
+msgid "Insert below this section"
+msgstr "Onder deze sectie invoegen"
+
+#: includes/class-newsletter-editor-library.php:22
+msgid "Search published posts by title, or leave the search blank for recent articles."
+msgstr "Zoek gepubliceerde berichten op titel of laat het zoekveld leeg voor recente artikelen."
+
+#: includes/class-newsletter-editor-library.php:23
+#: includes/class-template-view.php:219
+msgid "Featured image"
+msgstr "Uitgelichte afbeelding"
+
+#: includes/class-newsletter-editor-library.php:24
+msgid "Publication date"
+msgstr "Publicatiedatum"
+
+#: includes/class-newsletter-editor-library.php:25
+#: includes/class-template-view.php:220
+msgid "Excerpt"
+msgstr "Samenvatting"
+
+#: includes/class-newsletter-editor-library.php:26
+msgid "Read more button"
+msgstr "Knop ‘Lees meer’"
+
+#: includes/class-newsletter-editor-library.php:27
+msgid "Loading articles…"
+msgstr "Artikelen laden…"
+
+#: includes/class-newsletter-editor-library.php:28
+msgid "No public articles found. Try a different title."
+msgstr "Geen openbare artikelen gevonden. Probeer een andere titel."
+
+#: includes/class-newsletter-editor-library.php:29
+msgid "Could not load the article. Search again or reopen the draft."
+msgstr "Kan het artikel niet laden. Zoek opnieuw of open het concept opnieuw."
+
+#: includes/class-newsletter-editor-library.php:30
+msgid "Article inserted. Review it and save the draft."
+msgstr "Artikel ingevoegd. Controleer het en sla het concept op."
+
+#: includes/class-newsletter-editor-library.php:31
+msgid "No suitable featured image was available."
+msgstr "Er was geen geschikte uitgelichte afbeelding beschikbaar."
+
 #: includes/class-newsletter-editor.php:73
 msgid "This private editor session is unavailable. Reopen the draft from YT News → Newsletters."
 msgstr "Deze privésessie is niet beschikbaar. Open het concept opnieuw via YT News → Nieuwsbrieven."
 
-#: includes/class-newsletter-editor.php:266
+#: includes/class-newsletter-editor.php:267
 msgid "Link (HTTPS)"
 msgstr "Link (HTTPS)"
 
-#: includes/class-newsletter-editor.php:271
+#: includes/class-newsletter-editor.php:272
 msgid "Choose a public JPEG, PNG or static GIF from this site’s Media Library. Use the full-size file."
 msgstr "Kies een openbare JPEG, PNG of statische GIF uit de mediabibliotheek van deze site. Gebruik het bestand op volledige grootte."
 
-#: includes/class-newsletter-editor.php:273
+#: includes/class-newsletter-editor.php:274
 msgid "Describe the image for readers who cannot see it. Required."
 msgstr "Beschrijf de afbeelding voor lezers die deze niet kunnen zien. Dit veld is verplicht."
 
-#: includes/class-newsletter-editor.php:275
+#: includes/class-newsletter-editor.php:276
 msgid "Display width in pixels (optional)"
 msgstr "Weergavebreedte in pixels (optioneel)"
 
-#: includes/class-newsletter-editor.php:279
+#: includes/class-newsletter-editor.php:280
 msgid "Buttons (one or two)"
 msgstr "Knoppen (één of twee)"
 
-#: includes/class-newsletter-editor.php:302
+#: includes/class-newsletter-editor.php:288
+msgid "Insert an article"
+msgstr "Artikel invoegen"
+
+#: includes/class-newsletter-editor.php:308
 msgid "Newsletter editor"
 msgstr "Nieuwsbriefeditor"
 
-#: includes/class-newsletter-editor.php:383
+#: includes/class-newsletter-editor.php:389
 msgid "Private newsletter draft"
 msgstr "Privéconcept van de nieuwsbrief"
 
-#: includes/class-newsletter-editor.php:390
+#: includes/class-newsletter-editor.php:396
 msgid "Preview saved email in a new tab"
 msgstr "Opgeslagen e-mail in een nieuw tabblad bekijken"
 
-#: includes/class-newsletter-editor.php:393
+#: includes/class-newsletter-editor.php:397
+msgid "Edit a section to insert an article below it. Library → My Layouts shows read-only newsletter templates. Choose Insert to keep your sections. Manage templates in YT News."
+msgstr "Bewerk een sectie om er een artikel onder in te voegen. Onder Bibliotheek → Mijn lay-outs vind je nieuwsbriefsjablonen die je alleen kunt lezen. Kies Invoegen om je secties te behouden. Beheer je sjablonen in YT News."
+
+#: includes/class-newsletter-editor.php:401
 msgid "Showing the last saved draft until you finish or undo this change."
 msgstr "Je ziet het laatst opgeslagen concept totdat je deze wijziging voltooit of ongedaan maakt."
 
@@ -9317,14 +9387,6 @@ msgstr "Artikel-ID’s op volgorde, gescheiden door komma’s"
 #: includes/class-template-view.php:219
 msgid "Date"
 msgstr "Datum"
-
-#: includes/class-template-view.php:219
-msgid "Featured image"
-msgstr "Uitgelichte afbeelding"
-
-#: includes/class-template-view.php:220
-msgid "Excerpt"
-msgstr "Samenvatting"
 
 #: includes/class-template-view.php:225
 msgid "Button label"

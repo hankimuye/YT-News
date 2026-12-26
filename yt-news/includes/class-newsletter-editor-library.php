@@ -1,0 +1,107 @@
+<?php
+declare(strict_types=1);
+namespace YTNews;
+
+if (!defined('ABSPATH')) { exit; }
+
+/** Read-only data for the signed private builder. There is no website library fallback. */
+final class NewsletterEditorLibrary
+{
+    /** Register the local section field before the customizer mounts. No post data is embedded. */
+    public static function assets(string $route): void
+    {
+        $config = [
+            'url'=>add_query_arg('yootheme', 'yt-news/articles', $route),
+            'nonce'=>wp_create_nonce(),
+            'labels'=>[
+                'search'=>__('Search', 'yt-news'),
+                'query'=>__('Article title', 'yt-news'),
+                'results'=>__('Matching articles', 'yt-news'),
+                'choose'=>__('Choose an article', 'yt-news'),
+                'insert'=>__('Insert below this section', 'yt-news'),
+                'oneline'=>__('Search published posts by title, or leave the search blank for recent articles.', 'yt-news'),
+                'image'=>__('Featured image', 'yt-news'),
+                'date'=>__('Publication date', 'yt-news'),
+                'excerpt'=>__('Excerpt', 'yt-news'),
+                'button'=>__('Read more button', 'yt-news'),
+                'loading'=>__('Loading articles…', 'yt-news'),
+                'empty'=>__('No public articles found. Try a different title.', 'yt-news'),
+                'failed'=>__('Could not load the article. Search again or reopen the draft.', 'yt-news'),
+                'inserted'=>__('Article inserted. Review it and save the draft.', 'yt-news'),
+                'missingImage'=>__('No suitable featured image was available.', 'yt-news'),
+            ],
+        ];
+        $src = plugins_url('assets/editor-articles.js', dirname(__DIR__) . '/yt-news.php');
+        echo '<script id="yt-news-articles-config" type="application/json">'
+            . wp_json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)
+            . '</script>';
+        echo '<script src="' . esc_url(add_query_arg('ver', '0.1.0-alpha.124', $src)) . '"></script>';
+    }
+
+    /**
+     * My Layouts reads the entire collection at startup. Bound the work on a site with many
+     * recurring issues. Every template remains available for individual review in YT News.
+     */
+    public static function layouts(string $theme): object
+    {
+        $entries = [];
+        $remaining = 2 * 1024 * 1024;
+        $stories = 64;
+        foreach (NewsletterTemplates::all() as $template) {
+            if ($template['theme'] !== $theme) { continue; }
+            $cost = 0;
+            foreach ($template['rules'] as $rule) {
+                $cost += ($rule['mode'] ?? '') === 'manual' && is_array($rule['ids'] ?? null)
+                    ? count($rule['ids']) : min(10, max(1, (int)($rule['count'] ?? 10)));
+            }
+            if ($cost > $stories) { continue; }
+            $stories -= $cost;
+            // compose rechecks public access, duplicates, the layout manifest and local media.
+            $copy = TemplateAdmin::compose($template, $template['rules']);
+            if (is_wp_error($copy)) { continue; }
+            $node = $copy['layout'];
+            // This display name belongs to the library entry and is removed by the layout importer.
+            $node->name = $template['name'];
+            $size = strlen(wp_json_encode($node));
+            if ($size > $remaining) { continue; }
+            $remaining -= $size;
+            $entries['yt-news-template-' . $template['id']] = $node;
+        }
+        // Even the empty response must be a keyed object for the native loader.
+        return (object)$entries;
+    }
+
+    /** Called only after the editor ticket, revision, capabilities and both nonces have passed. */
+    public static function articles(string $theme): never
+    {
+        if (isset($_GET['q'])) {
+            $query = is_string($_GET['q']) ? wp_unslash($_GET['q']) : null;
+            if (isset($_GET['id']) || $query === null || strlen($query) > 256
+                || preg_match('/[\p{Cc}]/u', $query) !== 0) { wp_send_json(null, 400); }
+            $items = [];
+            foreach (NewsletterArticles::search($query) as $id=>$title) {
+                $items[] = compact('id', 'title');
+            }
+            wp_send_json(compact('items'));
+        }
+
+        $id = $_GET['id'] ?? null;
+        if (!is_string($id) || (int)$id < 1 || (string)(int)$id !== $id) { wp_send_json(null, 400); }
+        $rule = ['mode'=>'manual', 'ids'=>[(int)$id], 'columns'=>1];
+        foreach (['image','date','excerpt','button'] as $key) {
+            $value = $_GET[$key] ?? null;
+            if (!in_array($value, ['0','1'], true)) { wp_send_json(null, 400); }
+            $rule[$key] = $value === '1';
+        }
+        // A post can become unavailable between search and insertion. Never substitute a newer one.
+        $posts = NewsletterArticles::resolve($rule);
+        if (is_wp_error($posts)) { wp_send_json(null, 404); }
+        $section = NewsletterArticles::section($posts, $rule);
+        $layout = (object)['type'=>'layout', 'version'=>$theme, 'children'=>[$section]];
+        if (NewsletterLayout::issue($layout, $theme) !== '' || NewsletterMedia::issue($layout) !== '') {
+            wp_send_json(null, 422);
+        }
+        $missingImage = $rule['image'] && !$posts[0]['image'];
+        wp_send_json(compact('section', 'missingImage'));
+    }
+}

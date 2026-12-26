@@ -1,13 +1,25 @@
 === YT News ===
-Version: 0.1.0-alpha.123
+Version: 0.1.0-alpha.124
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
 M05 · Optional YT Forms subscription requests
 For controlled testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
-Install over Alpha 122. Previous delivery records and completed checks
+Install over Alpha 123. Previous delivery records and completed checks
 carry over. Reopen any confirmation page left open during the upgrade.
+
+== Articles and templates inside YOOtheme in Alpha 124 ==
+In a private newsletter, edit a section and choose Insert an article.
+Search by title or leave the box empty for recent posts. Choose the
+fields to include and insert the story immediately below the section.
+The linked headline stays editable, even when the post has no image.
+
+Open Library > My Layouts to insert a copy of a newsletter template.
+Choose Insert at the top or Insert at the bottom to keep existing
+sections. Replace layout can discard the current design. This view
+is read-only. Save and manage templates in YT News > Newsletters.
+Review the saved email before sending. No website layouts are changed.
 
 == Newsletter templates and WordPress articles in Alpha 123 ==
 In YT News > Newsletters, choose Save as template beside a saved draft.

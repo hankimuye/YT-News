@@ -200,7 +200,8 @@ final class NewsletterEditor
         // YOOtheme 5.0.59 still inserts its Home panel above a parentless builder.
         // Keep the header space for the native save bar. A nested element adds a
         // sibling panel, so its Back link remains available through the usual UI.
-        add_action('admin_head-yootheme-customizer', static function (): void {
+        add_action('admin_head-yootheme-customizer', static function () use ($route): void {
+            NewsletterEditorLibrary::assets($route);
             echo '<style id="yt-news-editor-navigation">
                 .yo-customizer > .yo-sidebar:has(> .yo-sidebar-content > .yt-news-builder):not(:has(> .yo-sidebar-content > .yt-news-builder ~ .yo-sidebar-section:not(.v-leave-active)))
                 > .yo-sidebar-header > .yo-sidebar-breadcrumb > a {
@@ -281,6 +282,11 @@ final class NewsletterEditor
                 unset($field['description']);
             }
             $fields[$key] = $field;
+        }
+        // The control inserts ordinary sibling elements and never stores picker state in props.
+        if ($type['name'] === 'section') {
+            $fields['yt_news_article'] = ['type'=>'yt-news-article', 'label'=>__('Insert an article', 'yt-news')];
+            $names[] = 'yt_news_article';
         }
         unset($type['panels']);
         $type['fields'] = $fields;
@@ -387,7 +393,9 @@ final class NewsletterEditor
         echo '</head><body>';
         echo '<div class="uk-padding-small uk-text-center uk-text-small">'
             . '<a target="_blank" rel="noopener noreferrer" href="' . esc_url(NewsletterPreview::url($record['id'])) . '">'
-            . esc_html__('Preview saved email in a new tab', 'yt-news') . '</a></div>';
+            . esc_html__('Preview saved email in a new tab', 'yt-news') . '</a><br>'
+            . esc_html__('Edit a section to insert an article below it. Library → My Layouts shows read-only newsletter templates. Choose Insert to keep your sections. Manage templates in YT News.', 'yt-news')
+            . '</div>';
         if ($issue !== '') {
             echo '<div class="uk-alert-warning uk-padding-small" role="alert">' . esc_html($issue) . '<br>'
                 . esc_html__('Showing the last saved draft until you finish or undo this change.', 'yt-news') . '</div>';
@@ -405,7 +413,13 @@ final class NewsletterEditor
         $method = $_SERVER['REQUEST_METHOD'] ?? '';
         $csrf = $_SERVER['HTTP_X_XSRF_TOKEN'] ?? '';
         if (!is_string($csrf) || !wp_verify_nonce($csrf)) { self::deny(); }
-        if ($method === 'GET' && in_array($endpoint, ['builder/pages','builder/library','theme/styles'], true)) {
+        if ($method === 'GET' && $endpoint === 'builder/library') {
+            wp_send_json(NewsletterEditorLibrary::layouts($record['theme']));
+        }
+        if ($method === 'GET' && $endpoint === 'yt-news/articles') {
+            NewsletterEditorLibrary::articles($record['theme']);
+        }
+        if ($method === 'GET' && in_array($endpoint, ['builder/pages','theme/styles'], true)) {
             wp_send_json([]);
         }
         if ($method === 'GET' && $endpoint === 'builder/schema') { wp_send_json((object)[]); }
