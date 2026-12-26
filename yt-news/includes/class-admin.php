@@ -163,6 +163,26 @@ final class Admin
         echo '</form></section>';
     }
 
+    private function list_saved_message(): string
+    {
+        global $wpdb;
+        $saved = __('Mailing list and consent notice saved.', 'yt-news');
+        if (!class_exists(\YTForms\NewsletterRequest::class, false) || !Access::can(Access::SETUP)) {
+            return $saved;
+        }
+        $hints = [];
+        if (VisitorContact::status() !== 'ready') {
+            $hints[] = __('For YT Forms, select a published page under Settings → Contact.', 'yt-news');
+        }
+        $confirmations = (new OptIn($wpdb))->readiness();
+        if ($confirmations === 'setup') {
+            $hints[] = __('YT Forms also needs confirmations set up for this site under Subscribers.', 'yt-news');
+        } elseif ($confirmations !== 'ready') {
+            $hints[] = __('Confirmations need HTTPS, sodium, working consent storage and no restore hold. Check Tools and Diagnostics.','yt-news');
+        }
+        return $saved . ' ' . ($hints ? implode(' ', $hints) : __('Reopen the YOOtheme builder to refresh the mailing lists.', 'yt-news'));
+    }
+
     private function notice(): void
     {
         $code = isset($_GET['yt_news_result']) && is_string($_GET['yt_news_result']) ? sanitize_key(wp_unslash($_GET['yt_news_result'])) : '';
@@ -174,8 +194,6 @@ final class Admin
             'list_edit_failed' => __('List edit could not be completed. Review the current values before retrying.', 'yt-news'),
             'list_edit_uncertain' => __('List edit outcome uncertain. Review the current values before retrying.', 'yt-news'),
             'list_missing' => __('Active mailing list unavailable.', 'yt-news'),
-            'created' => __('Mailing list and consent notice saved. Reopen the YOOtheme builder to refresh the mailing lists.', 'yt-news'),
-            'edited' => __('Mailing list and consent notice saved. Reopen the YOOtheme builder to refresh the mailing lists.', 'yt-news'),
             'purpose_invalid' => __('Enter a plain-text notice, controller name and supported language.', 'yt-news'),
             'purpose_transaction' => __('The list and notice could not be saved together. Check the database connection.', 'yt-news'),
             'purpose_write' => __('The list and notice could not be saved together. Check the database connection.', 'yt-news'),
@@ -195,6 +213,9 @@ final class Admin
             'write_constraint' => __('The database rejected a uniqueness or other constraint.', 'yt-news'),
             'archive' => __('The list could not be archived.', 'yt-news'),
         ];
+        if (in_array($code, ['created','edited'], true) && current_user_can(Foundation::CAP)) {
+            $messages[$code] = $this->list_saved_message();
+        }
         if (isset($messages[$code])) {
             $success = in_array($code, ['initialized', 'created', 'edited', 'archived', 'list_edited'], true);
             printf('<div class="notice %s is-dismissible"><p>%s%s</p></div>', $success ? 'notice-success' : 'notice-error', esc_html($messages[$code]), $success ? '' : ' (' . esc_html($code) . ')');

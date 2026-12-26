@@ -337,7 +337,7 @@ Select only the option requested. No further email goes out.
 Keep private links out of logs, screenshots and forwarded messages.
 
 == Confirm a subscription ==
-Test with an inbox you control. Save the list notice in Consent & Import.
+Test with an inbox you control. Choose a list with a saved notice.
 Set a published contact page under Settings > Contact. Open a subscriber
 and assign the requested list. Select Set up confirmations if prompted.
 Under Confirm a subscription, enter the sender name and address. Review
@@ -387,8 +387,9 @@ Choose Select recipients to save a private copy under Saved mailings.
 Use Review subscribers to save a real selection. Only saved test
 recipients can go to step 4, Rehearse. No list will receive a message.
 
-In Subscribers, open Consent & Import for CSV and consent notices or
-Privacy requests for data requests. Mailing lists has its own tab.
+Create each list with its notice in Mailing lists. Under Subscribers,
+open Consent & Import for CSV or notice revisions, or Privacy requests
+for data requests.
 Reports shows email tests, rehearsal results, consent activity and the privacy journal.
 Settings separates Email delivery, Contact and Retention.
 Tools contains Maintenance, Diagnostics, Consent Test and Local Consent.

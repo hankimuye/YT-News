@@ -56,6 +56,15 @@ function rc_list_post(array $fields): string {
     }
 }
 
+function rc_list_feedback(): string {
+    global $f;
+    $_GET=['yt_news_result'=>'created'];
+    ob_start();
+    (new Admin($f))->list_page();
+    $_GET=[];
+    return wp_strip_all_tags(ob_get_clean());
+}
+
 function rc_list_totals(): array {
     global $wpdb,$prefix;
     $row=$wpdb->get_row("SELECT (SELECT COUNT(*) FROM {$prefix}lists), (SELECT COUNT(*) FROM {$prefix}purposes)",ARRAY_N);
@@ -72,12 +81,17 @@ if ($phase==='setup') {
         && ($form['yt_news_setup_storage']??'')==='yes'
         && $p->list_storage()==='initialize' && $s->readiness()['reason']==='uninitialized'
         && get_option(YTNews\PurposeImport::STATE,false)===false && $f->lists()===[]);
-    $result=rc_list_post(array_replace($form,[
+    $first=array_replace($form,[
         'yt_news_title'=>'Één nieuwsbrief','yt_news_description'=>'Test',
         'notice'=>'Ik ontvang deze testbrief.','controller'=>'Test','locale'=>'nl'
-    ]));
+    ]);
+    rc_check('A stale form cannot silently initialize storage',
+        rc_list_post(array_diff_key($first,['yt_news_setup_storage'=>true]))==='not_ready'
+        && $p->list_storage()==='initialize' && $f->lists()===[]);
+    $result=rc_list_post($first);
     rc_check('First admin save initializes both stores and creates one audience and notice',
         $result==='created' && $p->readiness()['ready'] && rc_list_totals()===[1,1]);
+    rc_check('Saved list flags a missing site contact page',str_contains(rc_list_feedback(),'Settings → Contact'));
     return;
 }
 
@@ -115,6 +129,7 @@ rc_check('Failed first notice rolls back list creation', $intercepted && $failed
 
 rc_check('One admin submission saves the new list and notice',rc_list_post($create)==='created'
     && rc_list_totals()===[$lists+1,$notices+1]);
+rc_check('Ready site prompts a builder refresh after save',str_contains(rc_list_feedback(),'Reopen the YOOtheme builder'));
 $id=(int)$wpdb->get_var($wpdb->prepare("SELECT id FROM {$prefix}lists WHERE request_key=%s",$create['yt_news_request_key']));
 $history=$p->history($id);
 rc_check('Forms immediately offers the saved list with the correct notice',
@@ -157,5 +172,16 @@ rc_check('Later label edits preserve the notice and require confirmation',!array
     && rc_list_post(array_diff_key($labelEdit,['confirm_label'=>true]))==='list_edit_confirm'
     && rc_list_post($labelEdit)==='list_edited'
     && $f->list_detail($legacy)['title']==='Weekbrief' && $p->history($legacy)===$history);
+rc_check('A forged initial notice cannot replace the current version',
+    rc_list_post(['notice'=>'Changed','controller'=>'Editor','locale'=>'en']+rc_list_form($legacy))==='list_edit_stale'
+    && $p->history($legacy)===$history);
+$archivedKey=wp_generate_uuid4();
+if ($f->create_list('Archive during setup','',$archivedKey)!==true) throw new RuntimeException('Archive setup failed');
+$archived=(int)$wpdb->get_var($wpdb->prepare("SELECT id FROM {$prefix}lists WHERE request_key=%s",$archivedKey));
+$pendingEdit=rc_list_form($archived);
+rc_check('Archiving an unfinished list prevents an outstanding form from completing it',
+    $f->archive_list($archived)===true
+    && rc_list_post(['notice'=>'Archived','controller'=>'Weekly','locale'=>'en']+$pendingEdit)==='list_missing'
+    && $f->list_detail($archived)['status']==='archived' && rc_list_totals()===[$lists+3,$notices+2]);
 rc_check('List setup creates no subscribers, memberships, consent evidence or email',rc_counts()===$people
     && $GLOBALS['rc_mail_attempts']===0 && get_option(Foundation::STATE)['dispatch_inhibited']===true);

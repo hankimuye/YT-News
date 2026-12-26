@@ -14,8 +14,8 @@ msgstr ""
 
 #: includes/class-activity-admin.php:18 includes/class-activity-admin.php:25
 #: includes/class-activity-admin.php:173 includes/class-admin.php:43
-#: includes/class-admin.php:207 includes/class-admin.php:272
-#: includes/class-admin.php:347 includes/class-campaign-admin.php:97
+#: includes/class-admin.php:228 includes/class-admin.php:293
+#: includes/class-admin.php:368 includes/class-campaign-admin.php:97
 #: includes/class-campaign-approval-admin.php:42
 #: includes/class-campaign-approval-admin.php:50
 #: includes/class-campaign-approval-admin.php:57
@@ -435,8 +435,8 @@ msgid "Erasure completed"
 msgstr "Wissen voltooid"
 
 #: includes/class-activity-admin.php:180 includes/class-admin-tabs.php:86
-#: includes/class-admin.php:29 includes/class-admin.php:212
-#: includes/class-admin.php:314 includes/class-help-admin.php:24
+#: includes/class-admin.php:29 includes/class-admin.php:233
+#: includes/class-admin.php:335 includes/class-help-admin.php:24
 msgid "Dashboard"
 msgstr "Dashboard"
 
@@ -530,7 +530,7 @@ msgstr "Alle abonnees"
 msgid "Consent & Import"
 msgstr "Toestemming en import"
 
-#: includes/class-admin-tabs.php:102 includes/class-admin.php:275
+#: includes/class-admin-tabs.php:102 includes/class-admin.php:296
 #: includes/class-help-admin.php:32
 msgid "Maintenance"
 msgstr "Onderhoud"
@@ -568,13 +568,13 @@ msgstr "Geavanceerde modus"
 msgid "Easy mode"
 msgstr "Eenvoudige modus"
 
-#: includes/class-admin-tabs.php:123 includes/class-admin.php:249
+#: includes/class-admin-tabs.php:123 includes/class-admin.php:270
 #: includes/class-help-admin.php:39 includes/class-newsletter-admin.php:114
 #: includes/class-newsletter-admin.php:164
 msgid "New newsletter"
 msgstr "Nieuwe nieuwsbrief"
 
-#: includes/class-admin.php:30 includes/class-admin.php:349
+#: includes/class-admin.php:30 includes/class-admin.php:370
 #: includes/class-purpose-import-admin.php:112
 #: includes/class-subscriber-admin.php:343
 msgid "Mailing Lists"
@@ -617,7 +617,7 @@ msgid "Saving this list will also set up storage for subscribers and consent not
 msgstr "Als je deze lijst opslaat, wordt ook de opslag van abonneegegevens en toestemmingsteksten ingesteld."
 
 #: includes/class-admin.php:119 includes/class-admin.php:130
-#: includes/class-admin.php:354
+#: includes/class-admin.php:375
 msgid "Invalid list."
 msgstr "Ongeldige lijst."
 
@@ -625,7 +625,7 @@ msgstr "Ongeldige lijst."
 msgid "Back to mailing lists"
 msgstr "Terug naar mailinglijsten"
 
-#: includes/class-admin.php:148 includes/class-admin.php:176
+#: includes/class-admin.php:148 includes/class-admin.php:196
 #: includes/class-foundation.php:383
 msgid "Active mailing list unavailable."
 msgstr "De actieve mailinglijst is niet beschikbaar."
@@ -634,13 +634,13 @@ msgstr "De actieve mailinglijst is niet beschikbaar."
 msgid "Edit mailing list"
 msgstr "Mailinglijst bewerken"
 
-#: includes/class-admin.php:152 includes/class-admin.php:366
-#: includes/class-admin.php:375 includes/class-newsletter-admin.php:173
+#: includes/class-admin.php:152 includes/class-admin.php:387
+#: includes/class-admin.php:396 includes/class-newsletter-admin.php:173
 msgid "Title"
 msgstr "Titel"
 
-#: includes/class-admin.php:153 includes/class-admin.php:367
-#: includes/class-admin.php:375
+#: includes/class-admin.php:153 includes/class-admin.php:388
+#: includes/class-admin.php:396
 msgid "Description"
 msgstr "Beschrijving"
 
@@ -660,384 +660,400 @@ msgstr "Deze wijziging heeft geen invloed op het doel van de inschrijving."
 msgid "Save changes"
 msgstr "Wijzigingen opslaan"
 
-#: includes/class-admin.php:170
+#: includes/class-admin.php:169
+msgid "Mailing list and consent notice saved."
+msgstr "De mailinglijst en de toestemmingstekst zijn opgeslagen."
+
+#: includes/class-admin.php:175
+msgid "For YT Forms, select a published page under Settings → Contact."
+msgstr "Selecteer voor YT Forms een gepubliceerde pagina bij Instellingen → Contact."
+
+#: includes/class-admin.php:179
+msgid "YT Forms also needs confirmations set up for this site under Subscribers."
+msgstr "Stel voor YT Forms ook de bevestigingen voor deze site in bij Abonnees."
+
+#: includes/class-admin.php:181 includes/class-opt-in-admin.php:103
+msgid "Confirmations need HTTPS, sodium, working consent storage and no restore hold. Check Tools and Diagnostics."
+msgstr "Voor bevestigingen zijn HTTPS, sodium en werkende toestemmingsopslag nodig. Bevestigingen zijn tijdens een herstelpauze geblokkeerd. Controleer Gereedschap en Diagnostiek."
+
+#: includes/class-admin.php:183
+msgid "Reopen the YOOtheme builder to refresh the mailing lists."
+msgstr "Open de YOOtheme-builder opnieuw om de mailinglijsten te vernieuwen."
+
+#: includes/class-admin.php:190
 msgid "Database initialized and transaction rollback verified."
 msgstr "De database is geïnitialiseerd. Het terugdraaien van een transactie is getest en werkt."
 
-#: includes/class-admin.php:171
+#: includes/class-admin.php:191
 msgid "Mailing list saved. Subscriber associations and consent notice are unchanged."
 msgstr "De mailinglijst is opgeslagen. De koppelingen met abonnees en de toestemmingstekst zijn ongewijzigd."
 
-#: includes/class-admin.php:172
+#: includes/class-admin.php:192
 msgid "Confirm this is an administrative edit before saving."
 msgstr "Bevestig voor het opslaan dat dit een administratieve wijziging is."
 
-#: includes/class-admin.php:173
+#: includes/class-admin.php:193
 msgid "The list changed since the editor was opened. Review the current values before saving."
 msgstr "De lijst is gewijzigd sinds je de editor opende. Controleer de huidige waarden voordat je opslaat."
 
-#: includes/class-admin.php:174
+#: includes/class-admin.php:194
 msgid "List edit could not be completed. Review the current values before retrying."
 msgstr "Het bewerken van de lijst is mislukt. Controleer de huidige waarden en probeer het opnieuw."
 
-#: includes/class-admin.php:175
+#: includes/class-admin.php:195
 msgid "List edit outcome uncertain. Review the current values before retrying."
 msgstr "Het is onduidelijk of de lijst is gewijzigd. Controleer de huidige waarden voordat je het opnieuw probeert."
 
-#: includes/class-admin.php:177 includes/class-admin.php:178
-msgid "Mailing list and consent notice saved. Reopen the YOOtheme builder to refresh the mailing lists."
-msgstr "De mailinglijst en de toestemmingstekst zijn opgeslagen. Open de YOOtheme-builder opnieuw om de mailinglijsten te vernieuwen."
-
-#: includes/class-admin.php:179 includes/class-purpose-import-admin.php:41
+#: includes/class-admin.php:197 includes/class-purpose-import-admin.php:41
 msgid "Enter a plain-text notice, controller name and supported language."
 msgstr "Voer de toestemmingstekst als platte tekst in, vul de naam van de verwerkingsverantwoordelijke in en kies een ondersteunde taal."
 
-#: includes/class-admin.php:180 includes/class-admin.php:181
+#: includes/class-admin.php:198 includes/class-admin.php:199
 msgid "The list and notice could not be saved together. Check the database connection."
 msgstr "Het is niet gelukt om de lijst en de toestemmingstekst samen op te slaan. Controleer de verbinding met de database."
 
-#: includes/class-admin.php:182
+#: includes/class-admin.php:200
 msgid "Save could not be confirmed. Check the list and its notice before retrying."
 msgstr "Het is niet zeker of de wijzigingen zijn opgeslagen. Controleer de lijst en de toestemmingstekst voordat je het opnieuw probeert."
 
-#: includes/class-admin.php:183
+#: includes/class-admin.php:201
 msgid "List archived."
 msgstr "De lijst is gearchiveerd."
 
-#: includes/class-admin.php:184
+#: includes/class-admin.php:202
 msgid "The action was not completed. Check readiness and the entered values; no automatic retry."
 msgstr "De actie is niet voltooid. Controleer of de opslag gereed is en of de ingevoerde waarden kloppen. De actie wordt niet automatisch herhaald."
 
-#: includes/class-admin.php:185
+#: includes/class-admin.php:203
 msgid "Audience storage is not ready or permission is denied. Check the Dashboard."
 msgstr "De opslag van abonnees is nog niet gereed of je hebt geen toegang. Kijk op het dashboard."
 
-#: includes/class-admin.php:186
+#: includes/class-admin.php:204
 msgid "Please enter a mailing-list title."
 msgstr "Voer een titel voor de mailinglijst in."
 
-#: includes/class-admin.php:187
+#: includes/class-admin.php:205
 msgid "Title or description exceeds the allowed length in bytes."
 msgstr "De titel of beschrijving is langer dan het toegestane aantal bytes."
 
-#: includes/class-admin.php:188
+#: includes/class-admin.php:206
 msgid "Enter valid plain text without markup or control characters."
 msgstr "Voer geldige platte tekst in zonder opmaak of stuurtekens."
 
-#: includes/class-admin.php:189
+#: includes/class-admin.php:207
 msgid "The request identifier is invalid. Reload this page and try again."
 msgstr "Het verzoek-ID is ongeldig. Laad de pagina opnieuw en probeer het nog eens."
 
-#: includes/class-admin.php:190
+#: includes/class-admin.php:208
 msgid "This request identifier was used with different values. Reload this page."
 msgstr "Dit verzoek-ID is eerder met andere waarden gebruikt. Laad de pagina opnieuw."
 
-#: includes/class-admin.php:191
+#: includes/class-admin.php:209
 msgid "The database write was not confirmed. No automatic retry."
 msgstr "De database heeft het opslaan niet bevestigd. De actie wordt niet automatisch herhaald."
 
-#: includes/class-admin.php:192
+#: includes/class-admin.php:210
 msgid "The database rejected the write due to permissions."
 msgstr "De database heeft het opslaan geweigerd vanwege onvoldoende rechten."
 
-#: includes/class-admin.php:193
+#: includes/class-admin.php:211
 msgid "The database rejected the write due to a schema mismatch."
 msgstr "De database heeft het opslaan geweigerd omdat het schema niet overeenkomt."
 
-#: includes/class-admin.php:194
+#: includes/class-admin.php:212
 msgid "The database rejected the text or data encoding."
 msgstr "De database heeft de tekst of de tekencodering geweigerd."
 
-#: includes/class-admin.php:195
+#: includes/class-admin.php:213
 msgid "The database rejected a uniqueness or other constraint."
 msgstr "De gegevens voldoen niet aan een databasevoorwaarde, zoals een vereiste unieke waarde."
 
-#: includes/class-admin.php:196
+#: includes/class-admin.php:214
 msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
-#: includes/class-admin.php:217
+#: includes/class-admin.php:238
 msgid "Review the installation before creating a newsletter."
 msgstr "Controleer de installatie voordat je een nieuwsbrief maakt."
 
-#: includes/class-admin.php:218 includes/class-admin.php:280
+#: includes/class-admin.php:239 includes/class-admin.php:301
 msgid "Installation details"
 msgstr "Installatiegegevens"
 
-#: includes/class-admin.php:220
+#: includes/class-admin.php:241
 msgid "Mailing-list storage is not ready. Contact your site administrator."
 msgstr "De opslag voor mailinglijsten is nog niet gereed. Neem contact op met je sitebeheerder."
 
-#: includes/class-admin.php:226
+#: includes/class-admin.php:247
 msgid "An administrator can send a test email or confirm delivery to a group of up to 1,000 subscribers."
 msgstr "Een beheerder kan een testmail sturen of de verzending naar een groep van maximaal 1.000 abonnees bevestigen."
 
-#: includes/class-admin.php:229
+#: includes/class-admin.php:250
 msgid "Newsletter drafts"
 msgstr "Conceptnieuwsbrieven"
 
-#: includes/class-admin.php:234 includes/class-subscriber-admin.php:196
+#: includes/class-admin.php:255 includes/class-subscriber-admin.php:196
 msgid "Subscriber records"
 msgstr "Abonneegegevens"
 
-#: includes/class-admin.php:235
+#: includes/class-admin.php:256
 msgid "Active mailing lists"
 msgstr "Actieve mailinglijsten"
 
-#: includes/class-admin.php:257 includes/class-delivery-settings.php:390
+#: includes/class-admin.php:278 includes/class-delivery-settings.php:390
 #: includes/class-delivery-test.php:62 includes/class-help-admin.php:82
 #: includes/class-visitor-contact.php:64
 msgid "Email delivery"
 msgstr "E-mailverzending"
 
-#: includes/class-admin.php:264 includes/class-restore-admin.php:72
+#: includes/class-admin.php:285 includes/class-restore-admin.php:72
 msgid "Backup and restore"
 msgstr "Back-up en herstel"
 
-#: includes/class-admin.php:281
+#: includes/class-admin.php:302
 msgid "Platform readiness"
 msgstr "Platformcontrole"
 
-#: includes/class-admin.php:282
+#: includes/class-admin.php:303
 msgid "Component"
 msgstr "Onderdeel"
 
-#: includes/class-admin.php:282
+#: includes/class-admin.php:303
 msgid "Detected"
 msgstr "Gedetecteerd"
 
-#: includes/class-admin.php:282 includes/class-admin.php:375
+#: includes/class-admin.php:303 includes/class-admin.php:396
 #: includes/class-privacy-admin.php:173 includes/class-subscriber-admin.php:204
 #: includes/class-subscriber-admin.php:211
 msgid "Status"
 msgstr "Status"
 
-#: includes/class-admin.php:287 includes/class-subscriber-admin.php:205
+#: includes/class-admin.php:308 includes/class-subscriber-admin.php:205
 #: includes/class-subscriber-admin.php:380
 msgid "Blocked"
 msgstr "Geblokkeerd"
 
-#: includes/class-admin.php:287
+#: includes/class-admin.php:308
 msgid "Pass"
 msgstr "Geslaagd"
 
-#: includes/class-admin.php:289
+#: includes/class-admin.php:310
 msgid "Active parent theme"
 msgstr "Actief hoofdthema"
 
-#: includes/class-admin.php:289
+#: includes/class-admin.php:310
 msgid "Check editor availability under Newsletters."
 msgstr "Kijk bij Nieuwsbrieven of de editor beschikbaar is."
 
-#: includes/class-admin.php:290
+#: includes/class-admin.php:311
 msgid "Audience storage"
 msgstr "Opslag voor abonnees en lijsten"
 
-#: includes/class-admin.php:291
+#: includes/class-admin.php:312
 msgid "Not ready"
 msgstr "Nog niet gereed"
 
-#: includes/class-admin.php:291
+#: includes/class-admin.php:312
 msgid "Readiness"
 msgstr "Gereedheid"
 
-#: includes/class-admin.php:291 includes/class-rehearsal-admin.php:348
+#: includes/class-admin.php:312 includes/class-rehearsal-admin.php:348
 msgid "Ready"
 msgstr "Gereed"
 
-#: includes/class-admin.php:291
+#: includes/class-admin.php:312
 msgid "Schema"
 msgstr "Schema"
 
-#: includes/class-admin.php:293
+#: includes/class-admin.php:314
 msgid "Diagnostic"
 msgstr "Diagnosemelding"
 
-#: includes/class-admin.php:294
+#: includes/class-admin.php:315
 msgid "Initialize only on the approved isolated staging site. This creates one plugin-owned InnoDB table and verifies a write followed by rollback."
 msgstr "Initialiseer de database alleen op de goedgekeurde, afgeschermde testsite. De plugin maakt één eigen InnoDB-tabel aan en controleert of een schrijfactie kan worden teruggedraaid."
 
-#: includes/class-admin.php:297
+#: includes/class-admin.php:318
 msgid "Initialize and verify database"
 msgstr "Database initialiseren en controleren"
 
-#: includes/class-admin.php:300
+#: includes/class-admin.php:321
 msgid "InnoDB schema verified and rollback test recorded. Mailing lists are available; no list authorizes newsletter delivery."
 msgstr "Het InnoDB-schema is gecontroleerd en de terugdraaitest is vastgelegd. Je kunt mailinglijsten gebruiken. Een lijst geeft op zichzelf geen toestemming om nieuwsbrieven te verzenden."
 
-#: includes/class-admin.php:302
+#: includes/class-admin.php:323
 msgid "Manage mailing lists"
 msgstr "Mailinglijsten beheren"
 
-#: includes/class-admin.php:312
+#: includes/class-admin.php:333
 msgid "Area"
 msgstr "Onderdeel"
 
-#: includes/class-admin.php:312
+#: includes/class-admin.php:333
 msgid "Permission"
 msgstr "Bevoegdheid"
 
-#: includes/class-admin.php:312
+#: includes/class-admin.php:333
 msgid "Your YT News access"
 msgstr "Je toegang tot YT News"
 
-#: includes/class-admin.php:315 includes/class-admin.php:331
+#: includes/class-admin.php:336 includes/class-admin.php:352
 #: includes/class-campaign-admin.php:186 includes/class-campaign-admin.php:404
 #: includes/class-campaign-audience-admin.php:78
 #: includes/class-newsletter-admin.php:97
 msgid "Select recipients"
 msgstr "Ontvangers selecteren"
 
-#: includes/class-admin.php:316
+#: includes/class-admin.php:337
 msgid "Approve and manage rehearsals"
 msgstr "Proefverzendingen goedkeuren en beheren"
 
-#: includes/class-admin.php:317
+#: includes/class-admin.php:338
 msgid "Run simulated batches"
 msgstr "Batches simuleren"
 
-#: includes/class-admin.php:318
+#: includes/class-admin.php:339
 msgid "Mailing lists and subscribers"
 msgstr "Mailinglijsten en abonnees"
 
-#: includes/class-admin.php:319
+#: includes/class-admin.php:340
 msgid "Consent review"
 msgstr "Toestemming beoordelen"
 
-#: includes/class-admin.php:320
+#: includes/class-admin.php:341
 msgid "Privacy requests and removal"
 msgstr "Privacyverzoeken en verwijdering"
 
-#: includes/class-admin.php:321
+#: includes/class-admin.php:342
 msgid "Activity overview"
 msgstr "Activiteitenoverzicht"
 
-#: includes/class-admin.php:322
+#: includes/class-admin.php:343
 msgid "Site setup"
 msgstr "Site instellen"
 
-#: includes/class-admin.php:324
+#: includes/class-admin.php:345
 msgid "Allowed"
 msgstr "Toegestaan"
 
-#: includes/class-admin.php:324
+#: includes/class-admin.php:345
 msgid "Not allowed"
 msgstr "Niet toegestaan"
 
-#: includes/class-admin.php:326
+#: includes/class-admin.php:347
 msgid "These permissions reflect your current account. This update does not assign new roles or permissions."
 msgstr "Dit zijn de huidige rechten van je account. Deze update kent geen nieuwe rollen of rechten toe."
 
-#: includes/class-admin.php:328
+#: includes/class-admin.php:349
 msgid "Access"
 msgstr "Toegang"
 
-#: includes/class-admin.php:328
+#: includes/class-admin.php:349
 msgid "Capability"
 msgstr "Recht"
 
-#: includes/class-admin.php:328
+#: includes/class-admin.php:349
 msgid "Delegating access (advanced)"
 msgstr "Toegang delegeren (geavanceerd)"
 
-#: includes/class-admin.php:328
+#: includes/class-admin.php:349
 msgid "Use your existing WordPress capability management to assign only the permissions needed. All delegated accounts require the ordinary read capability. YT News does not assign roles or provide a role editor."
 msgstr "Gebruik het bestaande rechtenbeheer in WordPress om alleen de benodigde rechten toe te kennen. Elk gedelegeerd account heeft het standaardrecht voor lezen nodig. YT News kent zelf geen rollen toe en bevat geen roleditor."
 
-#: includes/class-admin.php:330
+#: includes/class-admin.php:351
 msgid "Minimal dashboard"
 msgstr "Basisdashboard"
 
-#: includes/class-admin.php:332
+#: includes/class-admin.php:353
 msgid "Approve and manage rehearsals (requires permission to select recipients)"
 msgstr "Proefverzendingen goedkeuren en beheren (vereist het recht om ontvangers te selecteren)"
 
-#: includes/class-admin.php:333
+#: includes/class-admin.php:354
 msgid "Run simulated batches (requires permission to select recipients and manage rehearsals)"
 msgstr "Batches simuleren (vereist het recht om ontvangers te selecteren en proefverzendingen te beheren)"
 
-#: includes/class-admin.php:334
+#: includes/class-admin.php:355
 msgid "Mailing lists, subscribers and import"
 msgstr "Mailinglijsten, abonnees en import"
 
-#: includes/class-admin.php:335
+#: includes/class-admin.php:356
 msgid "Consent review (also requires audience)"
 msgstr "Toestemming beoordelen (vereist ook toegang tot abonnees en lijsten)"
 
-#: includes/class-admin.php:336
+#: includes/class-admin.php:357
 msgid "Privacy requests (also requires audience)"
 msgstr "Privacyverzoeken (vereist ook toegang tot abonnees en lijsten)"
 
-#: includes/class-admin.php:337
+#: includes/class-admin.php:358
 msgid "Redacted activity"
 msgstr "Activiteit zonder persoonsgegevens"
 
-#: includes/class-admin.php:339
+#: includes/class-admin.php:360
 msgid "Site setup, installation diagnostics and private key setup remain restricted to authorized site administrators."
 msgstr "Alleen bevoegde sitebeheerders kunnen de site instellen, de installatie controleren en de privésleutel instellen."
 
-#: includes/class-admin.php:362
+#: includes/class-admin.php:383
 msgid "Go to your lists"
 msgstr "Ga naar je lijsten"
 
-#: includes/class-admin.php:363
+#: includes/class-admin.php:384
 msgid "Create mailing list"
 msgstr "Mailinglijst aanmaken"
 
-#: includes/class-admin.php:368
+#: includes/class-admin.php:389
 msgid "Create list"
 msgstr "Lijst aanmaken"
 
-#: includes/class-admin.php:369
+#: includes/class-admin.php:390
 msgid "Your lists"
 msgstr "Je lijsten"
 
-#: includes/class-admin.php:371
+#: includes/class-admin.php:392
 msgid "No mailing lists yet."
 msgstr "Er zijn nog geen mailinglijsten."
 
-#: includes/class-admin.php:374
+#: includes/class-admin.php:395
 msgid "Showing the latest 100 lists. For an older list without a notice, choose Add consent notice."
 msgstr "Je ziet de 100 nieuwste lijsten. Kies bij een oudere lijst zonder toestemmingstekst voor Toestemmingstekst toevoegen."
 
-#: includes/class-admin.php:375 includes/class-campaign-admin.php:443
+#: includes/class-admin.php:396 includes/class-campaign-admin.php:443
 #: includes/class-newsletter-admin.php:175 includes/class-privacy-admin.php:173
 #: includes/class-subscriber-admin.php:211
 #: includes/class-subscriber-admin.php:373
 msgid "Action"
 msgstr "Actie"
 
-#: includes/class-admin.php:375
+#: includes/class-admin.php:396
 msgid "ID"
 msgstr "ID"
 
-#: includes/class-admin.php:384 includes/class-subscriber-admin.php:207
+#: includes/class-admin.php:405 includes/class-subscriber-admin.php:207
 #: includes/class-subscriber-admin.php:386
 msgid "Archived"
 msgstr "Gearchiveerd"
 
-#: includes/class-admin.php:385
+#: includes/class-admin.php:406
 #, php-format
 msgid "Active — notice v%d"
 msgstr "Actief — toestemmingstekst v%d"
 
-#: includes/class-admin.php:385
+#: includes/class-admin.php:406
 msgid "Needs a consent notice"
 msgstr "Toestemmingstekst ontbreekt"
 
-#: includes/class-admin.php:391 includes/class-purpose-import-admin.php:107
+#: includes/class-admin.php:412 includes/class-purpose-import-admin.php:107
 msgid "View subscribers"
 msgstr "Abonnees bekijken"
 
-#: includes/class-admin.php:393
+#: includes/class-admin.php:414
 msgid "Add consent notice"
 msgstr "Toestemmingstekst toevoegen"
 
-#: includes/class-admin.php:393
+#: includes/class-admin.php:414
 msgid "Edit"
 msgstr "Bewerken"
 
-#: includes/class-admin.php:396
+#: includes/class-admin.php:417
 msgid "Archive"
 msgstr "Archiveren"
 
@@ -6522,10 +6538,6 @@ msgstr "Stel eenmalig de opslag van toestemming en de verzoeklimieten voor deze 
 #: includes/class-opt-in-admin.php:100
 msgid "Set up confirmations"
 msgstr "Bevestigingen instellen"
-
-#: includes/class-opt-in-admin.php:103
-msgid "Confirmations need HTTPS, sodium, working consent storage and no restore hold. Check Tools and Diagnostics."
-msgstr "Voor bevestigingen zijn HTTPS, sodium en werkende toestemmingsopslag nodig. Bevestigingen zijn tijdens een herstelpauze geblokkeerd. Controleer Gereedschap en Diagnostiek."
 
 #: includes/class-opt-in-admin.php:106
 msgid "Choose a published contact page before requesting confirmation."
