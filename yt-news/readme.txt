@@ -1,13 +1,25 @@
 === YT News ===
-Version: 0.1.0-alpha.127
+Version: 0.1.0-alpha.128
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
 M05 · Optional YT Forms subscription requests
 For controlled testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
-Install over Alpha 126. Previous delivery records and completed checks
+Install over Alpha 127. Previous delivery records and completed checks
 carry over. Reopen any confirmation page left open during the upgrade.
+
+== YOOtheme layout guidance and local images in Alpha 128 ==
+A warning at the top of the YOOtheme preview explains how to fix an
+incomplete subscription layout. Add one YT News Subscription element
+and keep its column, row and section visible on all screen sizes.
+The warning disappears when you resolve the layout problem. Visitors
+see the built-in page until a suitable design is available.
+
+Section backgrounds can use static JPG, PNG, GIF, WebP or AVIF images
+from the local media library, /images or the parent theme. The visitor
+page can use the original local image even when automatic AVIF and WebP
+conversions are both enabled. Use web-sized files for backgrounds.
 
 == Design subscription pages with YOOtheme in Alpha 127 ==
 Open YOOtheme > Templates > New Template. Under Page, choose YT News

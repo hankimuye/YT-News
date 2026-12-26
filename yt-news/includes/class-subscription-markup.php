@@ -64,8 +64,9 @@ final class SubscriptionMarkup
             if ($child instanceof \DOMComment) { continue; }
             if (!$child instanceof \DOMElement) { throw new \UnexpectedValueException(); }
             $tag = strtolower($child->tagName);
-            // Responsive image alternatives are optional. A same-origin img is retained.
-            if ($tag === 'source' && $parent->nodeName === 'picture') {
+            // libxml nests consecutive HTML5 source tags, including the final img.
+            // Only descend into this chain inside a picture. Never copy srcsets.
+            if ($tag === 'source' && in_array($parent->nodeName, ['picture','source'], true)) {
                 $out .= $this->children($child, false, $depth + 1);
                 continue;
             }
@@ -80,17 +81,14 @@ final class SubscriptionMarkup
                 }
                 if (preg_match('/\A(?:uk-|tm-)[a-zA-Z0-9_@-]{1,80}\z/', $name)) { $classes[] = $name; }
             }
-            if ($style = $this->style($child->getAttribute('style'))) { $classes[] = $style; }
+            $background = $tag === 'div' && $child->hasAttribute('uk-img')
+                ? self::background($child->getAttribute('data-src')) : '';
+            if ($style = $this->style($child->getAttribute('style'), $background)) { $classes[] = $style; }
             $attrs = $classes ? ' class="' . implode(' ', $classes) . '"' : '';
             if ($tag === 'img' || $tag === 'a') {
                 $attr = $tag === 'a' ? 'href' : 'src';
-                $url = trim($child->getAttribute($attr));
-                if ($url !== '' && !preg_match('~^(?:[a-z][a-z0-9+.-]*:|//|[?#])~i', $url)) {
-                    $url = str_starts_with($url, '/')
-                        ? preg_replace('~^(https://[^/]+).*$~', '$1', home_url('/')) . $url
-                        : home_url('/' . $url);
-                }
-                if (VisitorContact::same_site_https($url)) {
+                $url = self::localUrl($child->getAttribute($attr));
+                if ($url !== '') {
                     $attrs .= ' ' . $attr . '="' . self::escape($url) . '"';
                 } elseif ($tag === 'img') { continue; }
                 if ($tag === 'img') {
@@ -109,10 +107,54 @@ final class SubscriptionMarkup
         return $out;
     }
 
-    /** Move safe presentation values into the nonce-bearing stylesheet. Never emit raw style attributes. */
-    private function style(string $declarations): string
+    private static function localUrl(string $value): string
     {
-        $valid = [];
+        $url = trim($value);
+        if ($url !== '' && !preg_match('~^(?:[a-z][a-z0-9+.-]*:|//|[?#])~i', $url)) {
+            $url = str_starts_with($url, '/')
+                ? preg_replace('~^(https://[^/]+).*$~', '$1', home_url('/')) . $url
+                : home_url('/' . $url);
+        }
+        return VisitorContact::same_site_https($url) ? $url : '';
+    }
+
+    /** Replace the theme's JavaScript background loader with a static local raster.
+     * A thumbnail request may supply the original upload. Never forward its query. */
+    private static function background(string $src): string
+    {
+        if ($src === '' || strlen($src) > 2048 || str_contains($src, '#') || !($url = self::localUrl($src))) { return ''; }
+        $path = (string) wp_parse_url($url, PHP_URL_PATH);
+        $query = (string) wp_parse_url($url, PHP_URL_QUERY);
+        if ($query !== '' && !preg_match('/\A(?:ver|v)=[a-z0-9._-]+\z/i', $query)) {
+            $cache = str_contains($path, '/yootheme/cache/');
+            $ajax = $path === wp_parse_url(admin_url('admin-ajax.php'), PHP_URL_PATH)
+                && preg_match('~(?:^|&)action=yootheme(?:&|$)~', $query)
+                && preg_match('~(?:^|&)yootheme=cache(?:/|%2F)~i', $query);
+            if ((!$cache && !$ajax) || !preg_match('/(?:^|&)src=([^&]+)/', $query, $match)) { return ''; }
+            $original = self::localUrl(urldecode($match[1]));
+            if ($original === '' || strpbrk($original, '?#') !== false) { return ''; }
+            $path = (string) wp_parse_url($original, PHP_URL_PATH);
+        }
+        $path = rawurldecode($path);
+        if (!preg_match('~\A/(?:[\pL\pN_-][\pL\pN._ -]*/)*[\pL\pN_-][\pL\pN._ -]*\.(?:avif|gif|jpe?g|png|webp)\z~iu', $path)) {
+            return '';
+        }
+        $uploads = wp_get_upload_dir();
+        foreach ([$uploads['baseurl'] ?? '', home_url('/images'), get_template_directory_uri()] as $base) {
+            if (!is_string($base) || !VisitorContact::same_site_https($base)) { continue; }
+            $root = rtrim(rawurldecode((string) wp_parse_url($base, PHP_URL_PATH)), '/');
+            if ($root !== '' && str_starts_with($path, $root . '/')) {
+                // Emit a root-relative URL consisting only of encoded path segments.
+                return implode('/', array_map('rawurlencode', explode('/', $path)));
+            }
+        }
+        return '';
+    }
+
+    /** Move safe presentation values into the nonce-bearing stylesheet. Never emit raw style attributes. */
+    private function style(string $declarations, string $background): string
+    {
+        $valid = $background === '' ? [] : ['background-image:url("' . $background . '")'];
         foreach (explode(';', $declarations) as $declaration) {
             [$name,$value] = array_pad(array_map('trim', explode(':', $declaration, 2)), 2, '');
             if (!in_array($name, ['color','background-color','border-color','border-radius','font-weight',

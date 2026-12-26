@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.127\n"
+"Project-Id-Version: YT News 0.1.0-alpha.128\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-26 00:00+0000\n"
@@ -602,8 +602,8 @@ msgid "Local Consent"
 msgstr "Lokale toestemming"
 
 #: includes/class-admin-tabs.php:111
-msgid "Alpha 127"
-msgstr "Alfa 127"
+msgid "Alpha 128"
+msgstr "Alfa 128"
 
 #: includes/class-admin-tabs.php:111 includes/class-admin-tabs.php:118
 #: includes/class-admin.php:28
@@ -9304,6 +9304,38 @@ msgstr "Contact opnemen met de eigenaar van de website"
 #: includes/class-visitor-contact.php:43
 msgid "Privacy policy"
 msgstr "Privacybeleid"
+
+#: includes/class-subscription-templates.php:126
+msgid "Add the YT News Subscription element to show the message and controls on this page."
+msgstr "Voeg het element YT News-inschrijving toe om het bericht en de knoppen op deze pagina te tonen."
+
+#: includes/class-subscription-templates.php:127
+msgid "Keep just one YT News Subscription element in this template."
+msgstr "Behoud één element YT News-inschrijving in dit sjabloon. Verwijder de overige exemplaren."
+
+#: includes/class-subscription-templates.php:128
+msgid "Make the YT News Subscription element and its column, row and section visible on all screen sizes."
+msgstr "Zorg dat het element YT News-inschrijving en de bijbehorende kolom, rij en sectie op alle schermformaten zichtbaar zijn."
+
+#: includes/class-subscription-templates.php:129
+msgid "Remove custom CSS and video backgrounds from this template."
+msgstr "Verwijder aangepaste CSS en achtergrondvideo’s uit dit sjabloon."
+
+#: includes/class-subscription-templates.php:130
+msgid "Use the YT News Subscription element without a dynamic source. You can show articles in a separate grid."
+msgstr "Gebruik het element YT News-inschrijving zonder dynamische bron. Je kunt artikelen in een apart raster tonen."
+
+#: includes/class-subscription-templates.php:131
+msgid "Simplify this template by removing some elements or nested rows."
+msgstr "Vereenvoudig dit sjabloon door enkele elementen of geneste rijen te verwijderen."
+
+#: includes/class-subscription-templates.php:132
+msgid "Use text, local images, buttons or grids. Remove additional forms, custom HTML and interactive widgets."
+msgstr "Gebruik tekst, lokale afbeeldingen, knoppen of rasters. Verwijder extra formulieren, aangepaste HTML en interactieve widgets."
+
+#: includes/class-subscription-templates.php:135
+msgid "Visitors will see the built-in page."
+msgstr "Bezoekers krijgen de standaardpagina te zien."
 
 #: includes/class-template-admin.php:48
 msgid "Check the article selection, text and position of each group."
