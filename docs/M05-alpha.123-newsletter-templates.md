@@ -33,3 +33,9 @@ Source inspection of the supplied YOOtheme Pro 5.0.59 package showed that the bu
 For acceptance in the licensed builder, save an issue from the template, publish another test article, start a second issue and reopen the first. Check that the first issue remains unchanged, the second offers the newer post and neither alters a website layout. Check one- and two-column issues and a missing image on desktop and phone.
 
 ## Isolated verification
+
+The [26 December 2026 run](https://github.com/hankimuye/YT-News/actions/runs/51919694652) passed all 612 WordPress checks. There were 277 in the fresh pair, 275 in the upgrade pair and 60 separate lifecycle checks. Tests used WordPress 7.0, PHP 8.3.6 and MySQL 8.0.46 with an editor compatibility stub. All 152 PHP files across the two plugins passed syntax checks. No external email or real subscriber data was used.
+
+Two successive issues from the same template retained their own titles and content. Changing the post selection invalidated an older review. Private, draft and password-protected posts were excluded. The tests checked the title search, membership veto, featured image with alt text, mixed manual and recent articles, short and long excerpts, links, plain text, HTML, duplicate submissions, template deletion and rollback of a failed full reset. Chrome exercised the captured forms at 320, 402, 768 and 1200 pixels. Separate local recorders handled the 1,000-recipient simulation.
+
+The verified installer contains 136 files. Its SHA-256 is `6091f007146dad1f37edeb9bec5bd095b7d7fe39d34e0a4ffa41f6079bd95d49`.
