@@ -517,7 +517,7 @@ msgstr "Help"
 msgid "Drafts"
 msgstr "Concepten"
 
-#: includes/class-admin-tabs.php:98 includes/class-alpha-cleanup-admin.php:168
+#: includes/class-admin-tabs.php:98 includes/class-alpha-cleanup-admin.php:174
 #: includes/class-campaign-admin.php:62
 msgid "Saved mailings"
 msgstr "Opgeslagen mailings"
@@ -790,7 +790,7 @@ msgstr "De opslag voor mailinglijsten is nog niet gereed. Neem contact op met je
 msgid "An administrator can send a test email or confirm delivery to a group of up to 1,000 subscribers."
 msgstr "Een beheerder kan een testmail sturen of de verzending naar een groep van maximaal 1.000 abonnees bevestigen."
 
-#: includes/class-admin.php:250 includes/class-alpha-cleanup-admin.php:169
+#: includes/class-admin.php:250 includes/class-alpha-cleanup-admin.php:175
 msgid "Newsletter drafts"
 msgstr "Conceptnieuwsbrieven"
 
@@ -1108,56 +1108,60 @@ msgstr "Testgegevens opruimen"
 msgid "Selected test data removed."
 msgstr "De geselecteerde testgegevens zijn verwijderd."
 
-#: includes/class-alpha-cleanup-admin.php:140
+#: includes/class-alpha-cleanup-admin.php:137
+msgid "Enable the privacy journal in Reports before cleanup so YT News can record the removal."
+msgstr "Schakel eerst het privacylogboek in bij Rapporten, zodat YT News de verwijdering kan vastleggen."
+
+#: includes/class-alpha-cleanup-admin.php:146
 msgid "Back to maintenance"
 msgstr "Terug naar onderhoud"
 
-#: includes/class-alpha-cleanup-admin.php:142
+#: includes/class-alpha-cleanup-admin.php:148
 msgid "This temporary alpha tool lets you review test records before deleting them. To remove an unused active list, archive it first."
 msgstr "Met deze tijdelijke functie kun je testgegevens controleren voordat je ze verwijdert. Archiveer een ongebruikte actieve lijst eerst als je die wilt verwijderen."
 
-#: includes/class-alpha-cleanup-admin.php:144
+#: includes/class-alpha-cleanup-admin.php:150
 msgid "Review test data"
 msgstr "Testgegevens controleren"
 
-#: includes/class-alpha-cleanup-admin.php:151
+#: includes/class-alpha-cleanup-admin.php:157
 msgid "Active lists, protected subscribers, real consent history, delivery records and settings are kept."
 msgstr "Actieve lijsten, beschermde abonnees, echte toestemmingsgegevens, verzendgegevens en instellingen blijven behouden."
 
-#: includes/class-alpha-cleanup-admin.php:152
+#: includes/class-alpha-cleanup-admin.php:158
 msgid "Protected records"
 msgstr "Beschermde gegevens"
 
-#: includes/class-alpha-cleanup-admin.php:154
+#: includes/class-alpha-cleanup-admin.php:160
 msgid "No test data is eligible for cleanup."
 msgstr "Er zijn geen testgegevens die je kunt opruimen."
 
-#: includes/class-alpha-cleanup-admin.php:157
+#: includes/class-alpha-cleanup-admin.php:163
 msgid "Only choose items you created for testing. Removing them also deletes their associated test records."
 msgstr "Selecteer alleen wat je voor een test hebt aangemaakt. Bij het verwijderen verdwijnen ook de bijbehorende testgegevens."
 
-#: includes/class-alpha-cleanup-admin.php:164
+#: includes/class-alpha-cleanup-admin.php:170
 #: includes/class-alpha-cleanup.php:265
 msgid "Test subscribers ending in .invalid"
 msgstr "Testabonnees met een adres dat eindigt op .invalid"
 
-#: includes/class-alpha-cleanup-admin.php:170
+#: includes/class-alpha-cleanup-admin.php:176
 msgid "Archived mailing lists"
 msgstr "Gearchiveerde mailinglijsten"
 
-#: includes/class-alpha-cleanup-admin.php:171
+#: includes/class-alpha-cleanup-admin.php:177
 msgid "Unverified real addresses"
 msgstr "Onbevestigde echte adressen"
 
-#: includes/class-alpha-cleanup-admin.php:172
+#: includes/class-alpha-cleanup-admin.php:178
 msgid "Back up the database first. This action cannot be undone."
 msgstr "Maak eerst een back-up van de database. Je kunt deze actie niet ongedaan maken."
 
-#: includes/class-alpha-cleanup-admin.php:175
+#: includes/class-alpha-cleanup-admin.php:181
 msgid "I confirm that every selected item, including any real email address, is test data I want to delete permanently."
 msgstr "Ik bevestig dat alle geselecteerde gegevens, inclusief eventuele echte e-mailadressen, testgegevens zijn die ik definitief wil verwijderen."
 
-#: includes/class-alpha-cleanup-admin.php:177
+#: includes/class-alpha-cleanup-admin.php:183
 msgid "Delete selected test data"
 msgstr "Geselecteerde testgegevens verwijderen"
 

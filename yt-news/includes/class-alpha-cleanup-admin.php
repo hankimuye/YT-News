@@ -131,11 +131,17 @@ final class AlphaCleanupAdmin
             echo '<div class="notice notice-error inline" role="alert"><p>' . esc_html(self::message($code)) . '</p></div>';
         }
         if (($_GET['alpha_cleanup'] ?? '') === 'review') {
-            $plan = AlphaCleanup::preview();
-            if (is_wp_error($plan)) {
-                echo '<p role="alert">' . esc_html(self::message((string)$plan->get_error_code())) . '</p>';
+            global $wpdb;
+            if (AuditTrail::status($wpdb)==='uninitialized') {
+                echo '<p><a href="'.esc_url(admin_url('admin.php?page=yt-news-activity')).'">'
+                    .esc_html__('Enable the privacy journal in Reports before cleanup so YT News can record the removal.', 'yt-news').'</a></p>';
             } else {
-                self::review($plan);
+                $plan = AlphaCleanup::preview();
+                if (is_wp_error($plan)) {
+                    echo '<p role="alert">' . esc_html(self::message((string)$plan->get_error_code())) . '</p>';
+                } else {
+                    self::review($plan);
+                }
             }
             echo '<p><a href="' . esc_url(self::url()) . '">' . esc_html__('Back to maintenance', 'yt-news') . '</a></p>';
         } else {

@@ -201,3 +201,72 @@ rc_check('Inbox selection preserves pending requests, suppression, holds, and ma
     && $final['memberships']===$after['memberships'] && $final['local_consent']===$after['local_consent']
     && RetentionHold::subjects($wpdb)['ids']===[$later] && $GLOBALS['rc_mail_attempts']===0
     && get_option(Foundation::STATE)['dispatch_inhibited']===true);
+
+// Exercise the final setup with every mailing table present. Keep the queue and transport idle.
+$audience=new YTNews\CampaignAudience($wpdb,$f,$campaigns);
+rc_check('Optional audience and queue stores are recognized',
+    $audience->initialize()===true && (new YTNews\CampaignApprovalStorage($wpdb,true))->initialize()
+    && (new YTNews\NewsletterQueueStorage($wpdb))->initialize() && (new YTNews\RehearsalStorage($wpdb))->initialize());
+$bulk=NewsletterDrafts::create('Bulk practice',NewsletterLayout::starter('5.0.59'),'5.0.59');
+$copy=wp_generate_uuid4();
+$review=$campaigns->review($bulk['id']);
+rc_check('Create and rename a test mailing and its draft',
+    $campaigns->prepare($copy,$bulk['id'],1,$review['artifact']->digest,'wordpress')===true
+    && YTNews\RecordNames::rename('campaign',$copy,'initial','Practice mailing')==='saved'
+    && YTNews\RecordNames::rename('newsletter',(string)$bulk['id'],'initial','Practice draft')==='saved');
+$key=wp_generate_uuid4();
+rc_check('Create a test list with one synthetic consent record',
+    $p->save_list(0,'Test recipients','',$key,'Test digest','Editorial','en',false)===true);
+$testList=(int)$wpdb->get_var($wpdb->prepare("SELECT id FROM {$prefix}lists WHERE request_key=%s",$key));
+rc_check('Seed an eligible synthetic recipient', $testList>0
+    && $s->create('reader@example.invalid',$first)===true && $s->membership($first,$testList,false)===true
+    && is_array($consent->admit_legacy($first,$testList,1,'controller_record','TEST-FROZEN','2024-01-01 00:00:00',true)));
+$aud=$audience->review($copy,[$testList]);
+$saved=wp_generate_uuid4();
+rc_check('Capture a fixture-only review',is_array($aud) && $aud['counts']['unique']===1
+    && is_array($audience->capture($copy,[$testList],$saved,$aud['digest'])));
+$approvals=new YTNews\CampaignApprovals($wpdb,$campaigns,$audience);
+$intent=['campaign'=>$copy,'snapshot'=>$saved,'digest'=>$aud['digest'],'request_id'=>wp_generate_uuid4(),
+    'local'=>'','zone'=>wp_timezone_string(),'offset'=>'','utc'=>''];
+rc_check('Record local rehearsal approval without starting delivery',
+    $approvals->initialize($copy,$saved) && $approvals->approve($intent,true));
+$receipt=YTNews\NewsletterSingleRecord::PREFIX.$copy;
+rc_check('Add an opaque receipt to the disposable test site only',add_option($receipt,'reserved-test','',false));
+$keep=AlphaCleanup::preview();
+rc_check('Even an unreadable delivery receipt protects the mailing, its draft and linked subscriber',
+    is_array($keep) && $keep['tests']===0 && !isset($keep['campaigns'][$copy]) && !isset($keep['drafts'][$bulk['id']])
+    && get_option($receipt)==='reserved-test');
+if (!delete_option($receipt)) throw new RuntimeException('Fixture receipt removal');
+rc_check('Archive the test list',$f->archive_list($testList)===true);
+
+// Insert the remaining 999 fictional identities into this process's private test prefix.
+for ($offset=1;$offset<1000;$offset+=100) {
+    $values=[];
+    for ($i=$offset;$i<min($offset+100,1000);$i++) {
+        $email='synthetic-'.$i.'@example.invalid';
+        $hash=hash('sha256',$email);
+        $values[]=$wpdb->prepare("(%s,%s,%s,%s,'unverified',UTC_TIMESTAMP(),UTC_TIMESTAMP())",wp_generate_uuid4(),$email,$hash,$hash);
+    }
+    if ($wpdb->query("INSERT INTO {$prefix}subscribers
+        (id,email,canonical_key,folded_key,status,created_at,updated_at) VALUES ".implode(',',$values))!==count($values)) {
+        throw new RuntimeException('Synthetic bulk seed');
+    }
+}
+$batch=AlphaCleanup::preview();
+rc_check('Review exactly 1000 unprotected test addresses and the renamed mailing',
+    is_array($batch) && $batch['tests']===1000 && ($batch['campaigns'][$copy]??null)==='Practice mailing'
+    && ($batch['drafts'][$bulk['id']]??null)==='Practice draft' && isset($batch['lists'][$testList]));
+rc_check('A frozen audience cannot lose its linked subscriber or archived list',
+    is_wp_error(AlphaCleanup::apply($batch['stamp'],true,[$testList],[],[],true)) && AlphaCleanup::preview()['stamp']===$batch['stamp']);
+$clean=AlphaCleanup::apply($batch['stamp'],true,[$testList],[$copy],[$bulk['id']],true);
+rc_check('One cleanup removes all 1000 test subscribers and the linked practice records',
+    is_array($clean) && $clean['tests']===1000 && $clean['campaigns']===1 && $clean['lists']===1 && $clean['drafts']===1);
+$end=rc_cleanup_snapshot();
+rc_check('Bulk cleanup preserves protected rows, unrelated posts, mail settings and the audit journal',
+    $end['subscribers']===$final['subscribers'] && $end['memberships']===$final['memberships']
+    && $end['lists']===$final['lists'] && $end['purposes']===$final['purposes'] && $end['local_consent']===$final['local_consent']
+    && $end['posts']===$final['posts'] && $end['meta']===$final['meta'] && count($end['privacy_audit'])===count($final['privacy_audit'])+1
+    && $wpdb->get_var("SELECT COUNT(*) FROM {$prefix}audience_snapshots")==='0'
+    && $wpdb->get_var("SELECT COUNT(*) FROM {$prefix}rehearsal_approvals")==='0'
+    && !get_option('yt_news_record_name_v1_campaign_'.$copy) && !get_option('yt_news_record_name_v1_newsletter_'.$bulk['id'])
+    && $GLOBALS['rc_mail_attempts']===0 && get_option(Foundation::STATE)['dispatch_inhibited']===true);
