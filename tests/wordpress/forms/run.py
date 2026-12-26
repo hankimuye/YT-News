@@ -22,7 +22,7 @@ def need(value, msg):
         raise SystemExit(msg)
 
 need(env.get('YT_NEWS_DISPOSABLE') == 'yes', 'Disposable run only')
-need(len(sys.argv) in (3, 4), 'Usage: run.py news125.zip forms-rc2.zip [news124.zip]')
+need(len(sys.argv) in (3, 4), 'Usage: run.py news126.zip forms-rc2.zip [news125.zip]')
 core = Path(env['YT_NEWS_WP_CORE']).resolve(strict=True)
 scratch = Path(env['YT_NEWS_WP_SCRATCH']).resolve(strict=True)
 runtime = Path(env['YT_NEWS_TEST_RUNTIME']).resolve(strict=True)
@@ -80,17 +80,16 @@ def run(phase):
             debug.write_bytes(result.stdout+b'\n'+result.stderr)
             print('Private diagnostic file',debug,file=sys.stderr)
         print(*[line for line in lines if line.startswith('PASS ') or
-                ((phase in ('cleanup','cleanup_disabled','reset','reset_release','setup','forms_activation','forms_activation_render') or phase.startswith(('journey_','wizard_')))
-                 and line.startswith('FAIL '))],sep='\n')
-        if phase.startswith(('journey_','wizard_','reset')):
-            for name, line in re.findall(rb'/(confirmation|guard|fixture|wizard|class-wizard|class-setup-wizard|class-wizard-draft|reset|class-alpha-reset|class-alpha-reset-admin)\.php(?: on line |:)(\d+)',result.stderr)[:3]:
+                line.startswith('FAIL ')],sep='\n')
+        if phase.startswith(('journey_','wizard_','reset','auto_','mix_','prior_')) or phase in ('checked','replay','review','upgraded','finish'):
+            for name, line in re.findall(rb'/(confirmation|guard|fixture|mixed|automatic|class-forms-signup|class-opt-in|class-opt-in-mail|wizard|class-wizard|class-setup-wizard|class-wizard-draft|reset|class-alpha-reset|class-alpha-reset-admin)\.php(?: on line |:)(\d+)',result.stderr)[:3]:
                 print('Fixture location',name.decode(),line.decode())
         raise SystemExit('FAIL '+phase)
     passed = [line for line in lines[:-1] if line.startswith('PASS ')]
     print(*passed, sep='\n',flush=True)
     return len(passed)
 
-def read_message():
+def read_message(recipient, sender):
     """Inspect the actual serialized MIME locally. Only fixed labels may leave this fixture."""
     path = work/'confirmation.eml'
     try:
@@ -99,9 +98,9 @@ def read_message():
              and msg['Subject']=='Bevestig je aanmelding voor de nieuwsbrief'
              and not any(k in msg for k in ('Cc','Bcc','Resent-To','Resent-Cc','Resent-Bcc')),
              'FAIL confirmation headers')
-        for field, local in [('To','reader'),('From','sender'),('Reply-To','sender')]:
+        for field, address in [('To',recipient),('From',sender),('Reply-To',sender)]:
             need(len(msg.get_all(field,[]))==1 and
-                 [a.addr_spec for a in msg[field].addresses]==[local+'@example.org'],
+                 [a.addr_spec for a in msg[field].addresses]==[address],
                  'FAIL confirmation addressing')
         parts=list(msg.iter_parts())
         need([p.get_content_type() for p in parts]==['text/plain','text/html'] and
@@ -109,11 +108,11 @@ def read_message():
         plain, html = [p.get_content() for p in parts]
         links = re.findall(r'https?://\S+',plain)
         need(len(links)==2 and links==re.findall(r'href="([^"]+)"',html)
-             and all('Één nieuwsbrief' in body and '48 uur' in body and 'reader@example.org' not in body
+             and all('Één nieuwsbrief' in body and '48 uur' in body and recipient not in body
                      for body in (plain,html)), 'FAIL confirmation content')
         for url, name, action in zip(links,['confirm','withdraw'],['yt_news_confirm_subscription','yt_news_unsubscribe']):
             base, sep, code=url.partition('#')
-            need(base=='https://rc1.example.invalid/wp-admin/admin-post.php?action='+action and sep
+            need(base=='https://rc1.example.org/wp-admin/admin-post.php?action='+action and sep
                  and re.fullmatch('[a-zA-Z0-9_-]{80,384}',code),'FAIL confirmation link')
             (work/(name+'.code')).write_text(code)
         need((work/'confirm.code').read_bytes()!=(work/'withdraw.code').read_bytes(),'FAIL distinct codes')
@@ -140,13 +139,18 @@ try:
         (mock/'index.php').write_text('<?php exit;')
     install(prior[0] if prior else news, 'yt-news')
     install(forms, 'yt-forms')
-    total = sum(run(p) for p in ['install','activate','setup'])
+    total = sum(run(p) for p in ['install','activate','setup','bind','render'])
     if prior:
+        # Seed both through the real Alpha 125 public endpoint before swapping files.
+        total += sum(run(p) for p in ['prior_reader','prior_recovery'])
         (plugins/'yt-news').rename(work/'previous-news')
         install(news, 'yt-news')
-    total += sum(run(p) for p in ['bind','render','unchecked'])
+        total += run('upgraded')
+        total += run('render')
+    total += run('unchecked')
     with ThreadPoolExecutor(max_workers=2) as pool:
         total += sum(pool.map(run, ('checked','collision')))
+    total += read_message('recovery@example.org' if prior else 'reader@example.org','wordpress@rc1.example.org')
     total += sum(run(p) for p in ['replay','suppressed','review',
                                  'revoked','deactivate','reactivate','finish'])
     baseline=env.get('YT_FORMS_100_ZIP')
@@ -166,12 +170,16 @@ try:
     total += run('list_setup')
     total += run('forms_activation')
     total += run('forms_activation_render')
+    total += sum(run(p) for p in ['auto_blocked','auto_blocked_repeat','auto_uncertain','auto_uncertain_repeat'])
     if env.get('RC_LIST_BROWSER') == 'yes':
         subprocess.run(['node',str(HERE/'list-creation.cjs')], cwd=work, env=env, check=True, timeout=50)
     total += run('cleanup')
     total += run('cleanup_disabled')
-    total += sum(run('journey_'+p) for p in ['prepare','review','deny','send','repeat'])
-    total += read_message()
+    total += run('journey_prepare')
+    if prior:
+        # Use the untouched legacy request for the manual fallback, then follow its own links.
+        total += sum(run('journey_'+p) for p in ['review','deny','send','repeat'])
+        total += read_message('reader@example.org','sender@example.org')
     for action, check in [('confirm','eligible'),('withdraw','excluded')]:
         total += sum(run('journey_'+action+'_'+p) for p in ['entry','preview','implicit','accept','replay'])
         if action=='withdraw':
@@ -200,8 +208,8 @@ try:
     # Alter only the disposable copy after the original package tests.
     header=plugins/'yt-news/yt-news.php'
     source=header.read_text()
-    need('Version: 0.1.0-alpha.125' in source,'Missing alpha build header')
-    header.write_text(source.replace('Version: 0.1.0-alpha.125','Version: 1.0.0-rc.1'))
+    need('Version: 0.1.0-alpha.126' in source,'Missing alpha build header')
+    header.write_text(source.replace('Version: 0.1.0-alpha.126','Version: 1.0.0-rc.1'))
     total += run('reset_release')
     print(f'PAIRED: {total} checks passed, 0 failed. Theme={env["RC_THEME_MODE"]}. Upgrade={env["RC_UPGRADE"]}.')
 finally:

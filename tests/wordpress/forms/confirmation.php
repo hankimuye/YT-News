@@ -1,5 +1,5 @@
 <?php
-/** Follow the original anonymous signup through the WordPress admin and both visitor actions. */
+/** Follow automatic or legacy confirmation into both anonymous WordPress visitor actions. */
 declare(strict_types=1);
 
 use YTNews\{Campaigns,CampaignAudience,Foundation,NewsletterDrafts,NewsletterLayout,OptInAdmin,OptIn,Subscribers};
@@ -98,8 +98,9 @@ if ($phase==='journey_prepare') {
         is_array($review) && $campaigns->prepare($campaign,$draft['id'],1,$review['artifact']->digest,'wordpress')===true);
     file_put_contents($work.'/campaign',$campaign);
     file_put_contents($work.'/others',rc_others());
-    rc_check('Queued request remains ineligible after form revocation, reactivation and cleanup',
-        rc_events()===$queued && rc_audience('pending') && (OptInAdmin::states($id)[$list]??'')==='queued');
+    rc_check('The pending reader remains ineligible after form revocation, reactivation and cleanup',
+        rc_events()===($upgrade?$queued:$sent) && rc_audience('pending')
+        && (OptInAdmin::states($id)[$list]??'')===($upgrade?'queued':'awaiting'));
     rc_check('An intercepting mail plugin blocks native delivery review',
         !YTNews\WordPressMail::nativePath($reason) && $reason==='hook:pre_wp_mail');
     rc_done();
@@ -231,6 +232,24 @@ if ($phase==='journey_eligible' || $phase==='journey_excluded') {
         $row===($eligible?'pending':'removed') && rc_audience($eligible?'confirmed':'withdrawn')
         && (OptInAdmin::states($id)[$list]??null)===($eligible?'confirmed':null)
         && rc_events()===($eligible?$granted:$withdrawn));
+    if ($eligible && !$upgrade) {
+        // Audience review sets its own transaction isolation. Save and restore only the
+        // disposable reader's automatic receipt outside that read-only transaction.
+        $receipt=$wpdb->get_row($wpdb->prepare(
+            "SELECT id,digest FROM {$prefix}local_consent WHERE subscriber_id=%s AND list_id=%d
+             AND source='double_opt_in' AND kind='dispatch' AND state='accepted' AND actor_id=0",$id,$list),ARRAY_A);
+        rc_check('The automatic dispatch has a delivery receipt',
+            $receipt && preg_match('/\A[a-f0-9]{64}\z/',$receipt['digest'])===1);
+        rc_check('Remove only the automatic dispatch proof from the disposable reader',
+            $wpdb->update($prefix.'local_consent',['digest'=>''],$receipt)===1);
+        try {
+            rc_check('Missing automatic delivery evidence removes eligibility from a confirmed signup',rc_audience('invalid'));
+        } finally {
+            rc_check('Restore the original automatic delivery proof',
+                $wpdb->update($prefix.'local_consent',['digest'=>$receipt['digest']],['id'=>$receipt['id'],'digest'=>''])===1);
+        }
+        rc_check('Intact automatic and visitor records restore eligibility',rc_audience('confirmed'));
+    }
     rc_check('No audience approval, queue or changes to protected records',
         get_option(Foundation::STATE)['dispatch_inhibited']===true
         && $wpdb->get_var("SELECT COUNT(*) FROM {$prefix}audience_snapshots")==='0'

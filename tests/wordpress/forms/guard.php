@@ -6,30 +6,55 @@ add_filter('pre_http_request', static fn()=>new WP_Error('blocked','Offline fixt
 add_filter('automatic_updater_disabled','__return_true');
 remove_action('do_pings','do_all_pings',10);
 
-// Native confirmations deliberately refuse pre_wp_mail. Keep native PHP delivery disabled
-// and record only the final MIME bytes from the real WP hook chain and core PHPMailer.
-if (in_array($GLOBALS['phase'],['journey_review','journey_deny','journey_send','journey_repeat'],true)) {
-    if (function_exists('mail') || ini_get('sendmail_path')!=='/bin/false'
-        || getenv('YT_NEWS_DISPOSABLE')!=='yes' || getcwd()!==getenv('YT_NEWS_WP_WORK')) exit(2);
-    $GLOBALS['rc_mail_hooks']=0;
+// Native confirmations refuse pre_wp_mail. PHP mail stays disabled. Only this in-process
+// recorder can see the final MIME bytes after the real WordPress hooks and PHPMailer.
+if (in_array($GLOBALS['phase'],['journey_review','journey_deny','journey_send','journey_repeat',
+    'prior_reader','prior_recovery','upgraded','checked','collision','unchecked','replay','suppressed',
+    'revoked','mix_failed','auto_blocked','auto_uncertain','auto_blocked_repeat','auto_uncertain_repeat'],true)) {
+    if (function_exists('mail') || ini_get('sendmail_path')!=='/bin/false' || PHP_SAPI!=='cli'
+        || WP_HOME!=='https://rc1.example.org' || getenv('YT_NEWS_DISPOSABLE')!=='yes'
+        || getcwd()!==getenv('YT_NEWS_WP_WORK')) exit(2);
+    $GLOBALS['rc_mail_hooks']=$GLOBALS['rc_envelopes']=0;
+    $GLOBALS['rc_recipient']=match ($GLOBALS['phase']) {
+        'checked'=>getenv('RC_UPGRADE')==='yes'?'recovery@example.org':'reader@example.org',
+        'journey_send'=>'reader@example.org',
+        'mix_failed'=>'mapped@example.org',
+        'auto_blocked'=>'altered@example.org',
+        'auto_uncertain'=>'uncertain@example.org',
+        default=>null,
+    };
     add_filter('wp_mail',static function ($args) {
-        if ($GLOBALS['phase']!=='journey_send' || ++$GLOBALS['rc_mail_hooks']!==1
-            || ($args['to']??[])!==['reader@example.org']
+        if ($GLOBALS['phase']==='mix_failed' && ($args['to']??null)==='owner@example.org') {
+            ++$GLOBALS['rc_recorder'];
+            throw new RuntimeException('Simulated contact failure');
+        }
+        if (!$GLOBALS['rc_recipient'] || ++$GLOBALS['rc_mail_hooks']!==1
+            || ($args['to']??[])!==[$GLOBALS['rc_recipient']]
             || ($args['message']??'')!==($args['subject']??null)
-            || str_contains(serialize($args),'admin-post.php')) {
+            || str_contains(serialize($args),'admin-post.php')
+            || ($GLOBALS['phase']!=='journey_send' && (is_user_logged_in() || !wp_doing_ajax()))) {
             ++$GLOBALS['rc_mail_attempts'];
             throw new RuntimeException('Unexpected mail arguments');
         }
+        if ($GLOBALS['phase']==='auto_blocked') $args['to']=['changed@example.org'];
         return $args;
     },PHP_INT_MAX);
     function mail($to,$subject,$message,$headers='',$extra=''): bool {
         global $phpmailer;
-        if ($GLOBALS['phase']!=='journey_send' || $GLOBALS['rc_mail_hooks']!==1
-            || !$phpmailer instanceof YTNews\WordPressTrialMailer || $to!=='reader@example.org'
+        if ($GLOBALS['phase']==='auto_blocked' || !$GLOBALS['rc_recipient']
+            || $GLOBALS['rc_mail_hooks']!==1 || ++$GLOBALS['rc_envelopes']!==1
+            || !$phpmailer instanceof YTNews\WordPressTrialMailer || $to!==$GLOBALS['rc_recipient']
             || $phpmailer->getToAddresses()!==[[$to,'']] || $phpmailer->getCcAddresses()
             || $phpmailer->getBccAddresses() || $phpmailer->getAttachments()
             || !is_string($headers) || preg_match('/[\r\n]/',$to.$subject)
-            || !($file=fopen(getcwd().'/confirmation.eml','xb'))) {
+            || $phpmailer->From!==($GLOBALS['phase']==='journey_send'?'sender@example.org':'wordpress@rc1.example.org')
+            || $phpmailer->FromName!=='Disposable') {
+            ++$GLOBALS['rc_mail_attempts'];
+            return false;
+        }
+        if ($GLOBALS['phase']==='auto_uncertain') return false;
+        if ($GLOBALS['phase']==='mix_failed') return true;
+        if (!($file=fopen(getcwd().'/confirmation.eml','xb'))) {
             ++$GLOBALS['rc_mail_attempts'];
             return false;
         }

@@ -36,10 +36,10 @@ final readonly class WordPressTrial
         public string $transport = '', private ?\Closure $confirm = null
     ) {}
 
-    /** Real newsletters need fresh consent after the mailer's last setup hook. */
+    /** Recheck a newsletter or automatic form permit after the mailer's last setup hook. */
     public function maySubmit(): bool
     {
-        return !($this->mail instanceof NewsletterEnvelope) || ($this->confirm && ($this->confirm)());
+        return $this->confirm ? ($this->confirm)() : !($this->mail instanceof NewsletterEnvelope);
     }
 
     private static function trialSource(array $fields): array
@@ -192,12 +192,16 @@ final readonly class WordPressTrial
     }
 
     /** Only the immutable message can supply its recipient, identifier and reviewed transport. */
-    public static function sendConfirmation(#[\SensitiveParameter] OptInMail $mail): string
+    public static function sendConfirmation(#[\SensitiveParameter] OptInMail $mail, ?FormsSignup $signup = null,
+        array $notice = []): string
     {
-        $settings = DeliverySettings::forConfirmation();
+        if ($signup !== null && !$signup->permits($mail->to, $notice)) { return 'blocked'; }
+        $settings = DeliverySettings::forConfirmation($signup);
         if (!$settings || $settings['revision'] !== $mail->revision) { return 'blocked'; }
         $route = $mail->route;
-        $trial = new self($mail, $mail->to, $mail->request, $route['path'], $route['method'], $route['transport']);
+        $confirm = $signup === null ? null : static fn(): bool => $signup->permits($mail->to, $notice)
+            && (DeliverySettings::forConfirmation($signup)['revision'] ?? null) === $mail->revision;
+        $trial = new self($mail, $mail->to, $mail->request, $route['path'], $route['method'], $route['transport'], $confirm);
         return self::handoff($trial, $settings);
     }
 

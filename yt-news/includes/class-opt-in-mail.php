@@ -22,8 +22,24 @@ final readonly class OptInMail
         return $base;
     }
 
-    private static function prepare(string $email, string $sender, string $from, array $notice): ?array
+    /** Use a public site identity. The selected mailer may still enforce its configured sender. */
+    public static function siteSender(): ?array
     {
+        $host = wp_parse_url(site_url('/'), PHP_URL_HOST);
+        if (!is_string($host) || $host === '') { return null; }
+        $host = strtolower($host);
+        $from = 'wordpress@' . (str_starts_with($host, 'www.') ? substr($host, 4) : $host);
+        $sender = trim(wp_strip_all_tags(html_entity_decode((string)get_bloginfo('name'), ENT_QUOTES, 'UTF-8')));
+        if ($sender === '') { $sender = 'WordPress'; }
+        return NewsletterProfile::senderName($sender) && NewsletterProfile::mailAddress($from)
+            ? compact('sender', 'from') : null;
+    }
+
+    private static function prepare(string $email, string $sender, string $from, array $notice, ?FormsSignup $signup): ?array
+    {
+        if ($signup !== null && (!$signup->permits($email, $notice) || self::siteSender() !== compact('sender', 'from'))) {
+            return null;
+        }
         if (Subscribers::canonical($email) !== $email || Subscribers::isTestAddress($email)
             || !filter_var($email, FILTER_VALIDATE_EMAIL) || !NewsletterProfile::senderName($sender)
             || !NewsletterProfile::mailAddress($from) || !ConfirmationMessage::labelsAllowed($notice, $email)
@@ -36,13 +52,14 @@ final readonly class OptInMail
         $leave = self::endpoint('yt_news_unsubscribe');
         if (!$base || !$leave) { return null; }
 
-        $settings = DeliverySettings::forConfirmation();
+        $settings = DeliverySettings::forConfirmation($signup);
         if (!$settings) { return null; }
         $route = WordPressTrial::confirmationRoute($settings, $sender, $from);
         if (!$route) { return null; }
         $revision = $settings['revision'];
         $binding = hash_hmac('sha256', serialize([
-            'yt-news-opt-in-v2', get_current_blog_id(), get_current_user_id(), $base, $leave, $revision, $route,
+            $signup ? 'yt-news-form-opt-in-v1' : 'yt-news-opt-in-v2',
+            get_current_blog_id(), get_current_user_id(), $base, $leave, $revision, $route,
             $email, $sender, $from, $notice['list'], $notice['version'], $notice['locale'],
             $notice['title'], $notice['controller'], $notice['notice'],
         ]), wp_salt('nonce'));
@@ -50,10 +67,10 @@ final readonly class OptInMail
     }
 
     /** Return the effective identity and method only. A review has no token and cannot send. */
-    public static function review(string $email, string $sender, string $from, array $notice): ?array
+    public static function review(string $email, string $sender, string $from, array $notice, ?FormsSignup $signup = null): ?array
     {
         try {
-            $plan = self::prepare($email, $sender, $from, $notice);
+            $plan = self::prepare($email, $sender, $from, $notice, $signup);
             if (!$plan) { return null; }
             $route = $plan['route'];
             return ['binding'=>$plan['binding'], 'method'=>$route['label'],
@@ -65,11 +82,12 @@ final readonly class OptInMail
 
     /** Recheck the approved route and recipient. Never retry a handoff or expose a provider exception. */
     public static function send(string $email, string $sender, string $from, array $notice, string $binding,
-        #[\SensitiveParameter] string $url, string $request, #[\SensitiveParameter] string $unsubscribe): string
+        #[\SensitiveParameter] string $url, string $request, #[\SensitiveParameter] string $unsubscribe,
+        ?FormsSignup $signup = null): string
     {
         try {
             if (!Campaigns::validId($request) || strlen($url) > 2048 || strlen($unsubscribe) > 2048) { return 'blocked'; }
-            $plan = self::prepare($email, $sender, $from, $notice);
+            $plan = self::prepare($email, $sender, $from, $notice, $signup);
             if (!$plan || !hash_equals($plan['binding'], $binding) || !str_starts_with($url, $plan['base'] . '#')
                 || !str_starts_with($unsubscribe, $plan['leave'] . '#')) { return 'blocked'; }
             $proof = substr($url, strlen($plan['base']) + 1);
@@ -83,7 +101,7 @@ final readonly class OptInMail
             return 'blocked';
         }
         try {
-            return WordPressTrial::sendConfirmation($mail);
+            return WordPressTrial::sendConfirmation($mail, $signup, $notice);
         } catch (\Throwable) {
             return 'uncertain';
         }

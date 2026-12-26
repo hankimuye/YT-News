@@ -25,7 +25,9 @@ $guest=str_starts_with($phase,'journey_confirm_') || str_starts_with($phase,'jou
 if ($phase==='cleanup_disabled') define('YT_NEWS_ALPHA_CLEANUP',false);
 if ($phase==='reset_release') define('YT_NEWS_ALPHA_CLEANUP',true);
 $install=$phase==='install';
-$ajax=$editorRequest || in_array($phase,['collision','checked','unchecked','replay','suppressed','revoked','mix_unchecked','mix_failed','mix_cached','mix_old','wizard_library','forms_activation'],true);
+$auto=str_starts_with($phase,'auto_');
+$priorSignup=in_array($phase,['prior_reader','prior_recovery'],true);
+$ajax=$editorRequest || $auto || $priorSignup || in_array($phase,['collision','checked','unchecked','replay','suppressed','revoked','mix_unchecked','mix_failed','mix_cached','mix_old','wizard_library','forms_activation'],true);
 $stub=getenv('RC_THEME_MODE')==='stub';
 $upgrade=getenv('RC_UPGRADE')==='yes';
 define('ABSPATH',$core.'/');
@@ -37,7 +39,7 @@ define('DB_PASSWORD',trim(file_get_contents($runtime.'/test-password')));
 define('DB_CHARSET','utf8mb4');
 define('DB_COLLATE','');
 define('WP_ENVIRONMENT_TYPE','local');
-define('WP_HOME','https://rc1.example.invalid');
+define('WP_HOME','https://rc1.example.org');
 define('WP_SITEURL',WP_HOME);
 define('WP_ADMIN',!in_array($phase,['render','mix_render','forms_activation_render'],true));
 define('WP_USE_THEMES',false);
@@ -52,21 +54,29 @@ if ($ajax) define('DOING_AJAX',true);
 foreach(['AUTH_KEY','SECURE_AUTH_KEY','LOGGED_IN_KEY','NONCE_KEY','AUTH_SALT','SECURE_AUTH_SALT','LOGGED_IN_SALT','NONCE_SALT'] as $name)
     define($name,hash_hmac('sha256',$name,file_get_contents($work.'/seed')));
 $route=$journey?'/wp-admin/admin-post.php':($ajax?'/wp-admin/admin-ajax.php':(WP_ADMIN?'/wp-admin/admin.php':'/index.php'));
-$_SERVER=array_merge($_SERVER,['HTTP_HOST'=>'rc1.example.invalid','SERVER_NAME'=>'rc1.example.invalid',
-    'REMOTE_ADDR'=>str_starts_with($phase,'mix_')?'192.0.2.11':'192.0.2.10','SERVER_PROTOCOL'=>'HTTP/1.1','REQUEST_URI'=>$route,'PHP_SELF'=>$route,
+$_SERVER=array_merge($_SERVER,['HTTP_HOST'=>'rc1.example.org','SERVER_NAME'=>'rc1.example.org',
+    'REMOTE_ADDR'=>match (true) {
+        str_starts_with($phase,'mix_')=>'192.0.2.11', $priorSignup=>'192.0.2.12', $auto=>'192.0.2.13',
+        $phase==='collision'=>'192.0.2.14', default=>'192.0.2.10',
+    },'SERVER_PROTOCOL'=>'HTTP/1.1','REQUEST_URI'=>$route,'PHP_SELF'=>$route,
     'HTTPS'=>'on','SERVER_PORT'=>443,'REQUEST_METHOD'=>$editorRequest?$_SERVER['REQUEST_METHOD']:($ajax?'POST':'GET'),
     'DOCUMENT_ROOT'=>$work,'HTTP_ORIGIN'=>WP_HOME]);
 $GLOBALS['rc_mail_attempts']=0;
 function rc_check(string $label,bool $ok): void {
     if (!$ok) {
         // Only fixed labels. Keep request, database and PHP output private.
-        if ($GLOBALS['journey'] || $GLOBALS['wizard'] || in_array($GLOBALS['phase'],['cleanup','cleanup_disabled','reset','reset_release','setup','forms_activation','forms_activation_render'],true)) echo 'FAIL '.$label.PHP_EOL;
+        echo 'FAIL '.$label.PHP_EOL;
         throw new RuntimeException('FAIL '.$label);
     }
     echo 'PASS '.$label.PHP_EOL;
 }
 function rc_done(): never {
     if ($GLOBALS['rc_mail_attempts']!==0) throw new RuntimeException('mail attempted');
+    if (isset($GLOBALS['rc_mail_hooks'])) {
+        $expected=isset($GLOBALS['rc_recipient'])?1:0;
+        if ($GLOBALS['rc_mail_hooks']!==$expected || $GLOBALS['rc_envelopes']!==($GLOBALS['phase']==='auto_blocked'?0:$expected))
+            throw new RuntimeException('Unexpected number of confirmation attempts');
+    }
     echo 'PASS complete '.$GLOBALS['phase'].PHP_EOL;
     exit;
 }
@@ -127,11 +137,11 @@ if ($wizard) {
     rc_done();
 }
 if ($phase==='setup') {
-    $version=$upgrade?'0.1.0-alpha.124':'0.1.0-alpha.125';
+    $version=$upgrade?'0.1.0-alpha.125':'0.1.0-alpha.126';
     rc_check("News $version with Forms 1.1.0-rc.2",get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']===$version
         && YTForms\VERSION==='1.1.0-rc.2' && Access::can(Access::SETUP) && Access::can(Access::AUDIENCE));
     if ($upgrade) {
-        rc_check('Skip setup before upgrading Alpha 124', (get_option(F::WIZARD,[])['step']??'')==='welcome'
+        rc_check('Skip setup before upgrading Alpha 125', (get_option(F::WIZARD,[])['step']??'')==='welcome'
             && update_option(F::WIZARD,['step'=>'skipped','resume'=>'welcome','revision'=>wp_generate_uuid4()],false));
     }
     foreach ([[$f,'initialize'],[$s,'initialize'],[$p,'initialize'],[new ConsentTest($wpdb,$s,$p),'initialize'],
@@ -169,13 +179,13 @@ if ($journey) {
     require __DIR__.'/confirmation.php';
     throw new RuntimeException('Unknown confirmation phase');
 }
-if ($upgrade && in_array($phase,['bind','finish'],true)) {
+if ($upgrade && in_array($phase,['bind','upgraded','finish'],true)) {
     rc_check('Upgrade preserves skipped setup on '.$phase,(get_option(F::WIZARD,[])['step']??'')==='skipped');
 }
 if ($phase==='bind') {
     $blocked=$s->create('BLOCKED@example.org');
-    rc_check(($upgrade?'Upgrade alpha.124 to alpha.125':'Fresh alpha.125').' preserves audience and suppression',
-        get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']==='0.1.0-alpha.125'
+    rc_check(($upgrade?'Before upgrade from alpha.125':'Fresh alpha.126').' preserves audience and suppression',
+        get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']===($upgrade?'0.1.0-alpha.125':'0.1.0-alpha.126')
         &&is_wp_error($blocked)&&$blocked->get_error_code()==='subscriber_suppressed'&&$f->list_detail($list)['title']==='Één nieuwsbrief');
     rc_check($stub?'Theme version guard STUB only':'Installed theme 5.0.59',YTForms\supports_theme()&&NewsletterEditor::version()==='5.0.59');
     rc_check('Opt-in services ready',(new OptIn($wpdb))->readiness()==='ready');
@@ -220,6 +230,44 @@ function rc_counts(): array {
     }
     return $counts;
 }
+// The primary flow has one pending reader. An upgrade adds one other legacy queue entry.
+function rc_expected_counts(bool $submitted, bool $mixed=false): array {
+    $old=$GLOBALS['upgrade'];
+    $members=($old?2:(int)$submitted)+(int)$mixed;
+    $events=($old?4:0)+($submitted?($old?2:4):0)+($mixed?4:0);
+    return [1+$members,$members,$events];
+}
+function rc_signup_rows(string $address): array {
+    global $wpdb,$prefix;
+    $rows=$wpdb->get_results($wpdb->prepare(
+        "SELECT i.id,i.kind,i.state,i.actor_id,i.ref_id,i.list_id,s.id AS subscriber,m.status
+         FROM {$prefix}subscribers s JOIN {$prefix}memberships m ON m.subscriber_id=s.id
+         JOIN {$prefix}local_consent i ON i.subscriber_id=s.id AND i.list_id=m.list_id
+         WHERE s.email=%s AND s.status='unverified' AND i.source='double_opt_in' ORDER BY i.id",$address),ARRAY_A);
+    if (!is_array($rows) || $wpdb->last_error!=='') throw new RuntimeException('Unreadable consent history');
+    return $rows;
+}
+function rc_signup_states(string $address,array $expected): bool {
+    $rows=rc_signup_rows($address);
+    if (!$rows || count($rows)!==count($expected)) return false;
+    foreach ($rows as $index=>$row) {
+        if ($row['kind'].':'.$row['state']!==$expected[$index] || (int)$row['actor_id']!==0
+            || $row['status']!=='pending' || $row['list_id']!==$rows[0]['list_id']
+            || $row['subscriber']!==$rows[0]['subscriber']
+            || ($index%2===1 && $rows[$index-1]['id']!==$row['ref_id'])) return false;
+    }
+    return true;
+}
+$queued=['intent:queued','dispatch:queued'];
+$accepted=['intent:handed_off','dispatch:released','intent:pending','dispatch:accepted'];
+if ($phase==='upgraded') {
+    rc_check('Upgrade to Alpha 126 sends no backlog and preserves both unverified requests',
+        $upgrade && get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']==='0.1.0-alpha.126'
+        && rc_counts()===rc_expected_counts(false) && rc_signup_states('reader@example.org',$queued)
+        && rc_signup_states('recovery@example.org',$queued)
+        && !file_exists($work.'/confirmation.eml'));
+    rc_done();
+}
 if ($phase==='forms_activation_render') {
     require __DIR__.'/forms-activation-render.php';
     rc_done();
@@ -258,8 +306,19 @@ if ($phase==='cleanup_disabled' || $phase==='reset_release') {
 }
 if ($ajax) {
     $_FILES=[];
+    $address=match (true) {
+        $phase==='suppressed'=>'blocked@example.org',
+        $phase==='prior_reader'=>'reader@example.org',
+        $auto=>str_starts_with($phase,'auto_blocked')?'altered@example.org':'uncertain@example.org',
+        $upgrade=>'recovery@example.org',
+        default=>'reader@example.org',
+    };
+    if ($auto) {
+        $token=file_get_contents($work.'/activated-token');
+        $before=rc_signup_rows($address);
+    }
     $_POST=$_REQUEST=['action'=>'ytf_subscription','token'=>$token,'website'=>'',
-        'ytf_fields'=>['f1'=>$phase==='suppressed'?'blocked@example.org':'reader@example.org']+
+        'ytf_fields'=>['f1'=>$address]+
             ($phase==='unchecked'?[]:['f2'=>'1'])];
     class RcReply extends RuntimeException {}
     add_filter('wp_die_ajax_handler', static fn()=>static function(){throw new RcReply();},PHP_INT_MAX);
@@ -301,20 +360,45 @@ if ($ajax) {
         do_action('wp_ajax_nopriv_ytf_subscription');
         throw new RuntimeException('No response');
     } catch (RcReply) { $json=json_decode(ob_get_clean(),true,flags:JSON_THROW_ON_ERROR); }
-    if ($phase==='collision') {
+    if ($auto) {
+        $repeat=str_ends_with($phase,'_repeat');
+        $blocked=str_starts_with($phase,'auto_blocked');
+        $expected=['intent:handed_off','dispatch:released',
+            $blocked?'intent:cancelled':'intent:pending',$blocked?'dispatch:blocked':'dispatch:uncertain'];
+        rc_check($phase.' returns a private response and never grants consent',
+            $json===['success'=>true,'data'=>['code'=>'newsletter','subscription'=>'received','contact'=>'none']]
+            && rc_signup_states($address,$expected) && !file_exists($work.'/confirmation.eml'));
+        rc_check($phase.' never sends to a substituted mailbox or retries an ambiguous handoff',
+            $repeat ? ($before===rc_signup_rows($address) && $GLOBALS['rc_mail_hooks']===0)
+            : ($before===[] && $GLOBALS['rc_mail_hooks']===1 && $GLOBALS['rc_envelopes']===($blocked?0:1)));
+    } elseif ($priorSignup) {
+        rc_check($phase.' records a real Alpha 125 queue entry without an email',
+            $upgrade && $json===['success'=>true,'data'=>['code'=>'newsletter','subscription'=>'received','contact'=>'none']]
+            && rc_signup_states($address,$queued) && $GLOBALS['rc_mail_hooks']===0);
+    } elseif ($phase==='collision') {
         rc_check('Independent connection met active site lock, no partial insert',
             $seen && $json===['success'=>true,'data'=>['code'=>'newsletter','subscription'=>'unavailable','contact'=>'none']]
-            && rc_counts()===[1,0,0]&&$owner===(string)$wpdb->get_var($wpdb->prepare('SELECT IS_USED_LOCK(%s)',$lock)));
+            && rc_counts()===rc_expected_counts(false)&&$owner===(string)$wpdb->get_var($wpdb->prepare('SELECT IS_USED_LOCK(%s)',$lock)));
         touch($work.'/collided');
     } elseif (in_array($phase,['unchecked','revoked'],true)) {
         rc_check($phase.' rejected without mutation',
             $json===['success'=>false,'data'=>['code'=>$phase==='unchecked'?'invalid':'token']]
-            &&rc_counts()===($phase==='unchecked'?[1,0,0]:[2,1,2]));
+            &&rc_counts()===rc_expected_counts($phase==='revoked'));
     } else {
         rc_check($phase.' anonymous signup response and SQL counts',
             ($phase!=='checked'||$synced)
             &&$json===['success'=>true,'data'=>['code'=>'newsletter','subscription'=>'received','contact'=>'none']]
-            &&rc_counts()===[2,1,2]);
+            &&rc_counts()===rc_expected_counts(true));
+        if ($phase==='checked') {
+            rc_check($upgrade?'A fresh submission of the pending request sends once without draining the queue'
+                :'Anonymous signup sends one confirmation without an administrator',
+                !is_user_logged_in() && !OptIn::allowed() && rc_signup_states($address,$accepted)
+                && $GLOBALS['rc_mail_hooks']===1 && $GLOBALS['rc_envelopes']===1 && is_file($work.'/confirmation.eml')
+                && (!$upgrade || rc_signup_states('reader@example.org',$queued)));
+        } else {
+            rc_check($phase.' produces no new confirmation attempt',
+                $GLOBALS['rc_mail_hooks']===0 && !file_exists($work.'/confirmation.eml'));
+        }
     }
     rc_done();
 }
@@ -325,15 +409,13 @@ if ($phase==='deactivate') {
     rc_done();
 }
 if ($phase==='review'||$phase==='finish') {
-    $id=(string)$wpdb->get_var("SELECT id FROM {$prefix}subscribers WHERE email='reader@example.org' AND status='unverified'");
-    $row=$wpdb->get_row($wpdb->prepare("SELECT m.status,d.ref_id,i.id,i.actor_id FROM {$prefix}memberships m
-        JOIN {$prefix}local_consent i ON i.subscriber_id=m.subscriber_id AND i.list_id=m.list_id
-        JOIN {$prefix}local_consent d ON d.subscriber_id=m.subscriber_id AND d.list_id=m.list_id
-        WHERE m.subscriber_id=%s AND m.list_id=%d AND i.source='double_opt_in' AND i.source=d.source
-        AND i.version=1 AND d.version=1 AND i.kind='intent' AND d.kind='dispatch' AND i.state='queued' AND d.state='queued'",$id,$list),ARRAY_A);
-    rc_check($phase.' only pending membership and linked queued pair, no grant',Subscribers::valid_id($id)
-        &&rc_counts()===[2,1,2]&&($row['status']??'')==='pending'&&$row['id']===$row['ref_id']&&(int)$row['actor_id']===0
-        &&((new OptIn($wpdb))->statuses($id)[$list]??'')==='queued');
+    $address=$upgrade?'recovery@example.org':'reader@example.org';
+    $rows=rc_signup_rows($address);
+    $id=$rows[0]['subscriber']??'';
+    rc_check($phase.' only the linked unverified subscription is awaiting confirmation, no grant',
+        Subscribers::valid_id($id) && rc_counts()===rc_expected_counts(true)
+        && rc_signup_states($address,$accepted) && ((new OptIn($wpdb))->statuses($id)[$list]??'')==='awaiting'
+        && (!$upgrade || rc_signup_states('reader@example.org',$queued)));
     if ($phase==='review') {
         $old=newsletter_entry($key);
         rc_check('Revoking form invalidates cached token',newsletter_revoke($page,$key,$old['revision'])&&newsletter_resolve($token)===null);

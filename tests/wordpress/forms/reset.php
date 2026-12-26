@@ -7,7 +7,7 @@ use YTNews\{AlphaReset,AlphaResetAdmin,FormsSignup,Foundation,NewsletterDrafts,N
 use function YTForms\{newsletter_options,newsletter_active_plan,newsletter_authorize,newsletter_review};
 
 if (!defined('RC_ISOLATED') || !RC_ISOLATED || PHP_SAPI!=='cli' || function_exists('mail')
-    || getenv('YT_NEWS_DISPOSABLE')!=='yes' || $phase!=='reset' || WP_HOME!=='https://rc1.example.invalid') exit(2);
+    || getenv('YT_NEWS_DISPOSABLE')!=='yes' || $phase!=='reset' || WP_HOME!=='https://rc1.example.org') exit(2);
 
 /** Keep snapshots in memory. Compare original content including otherwise invisible option changes. */
 function rc_reset_snapshot(): array {
@@ -209,11 +209,11 @@ rc_check('Reset needs the backup acknowledgement and exact phrase',
     && is_wp_error(AlphaReset::apply($fields['stamp'],true,''))
     && rc_reset_snapshot()===$before);
 
-$sent=['kind'=>'dispatch','state'=>'accepted'];
+$sent=['kind'=>'dispatch','state'=>'accepted','subscriber_id'=>$subject];
 rc_check('An in-flight confirmation blocks reset, even after review',
     $wpdb->update($prefix.'local_consent',['state'=>'sending'],$sent)===1
     && is_wp_error(AlphaReset::preview()) && rc_reset_post($fields)!=='alpha_reset_done'
-    && $wpdb->update($prefix.'local_consent',['state'=>'accepted'],['kind'=>'dispatch','state'=>'sending'])===1
+    && $wpdb->update($prefix.'local_consent',['state'=>'accepted'],['kind'=>'dispatch','state'=>'sending','subscriber_id'=>$subject])===1
     && rc_reset_snapshot()===$before);
 $changedTemplate=NewsletterTemplates::save('Edited reset fixture',$design,'5.0.59',[],$template['id'],$template['revision']);
 rc_check('An edited template invalidates the previous reset and its stale revision cannot be deleted',

@@ -7,7 +7,7 @@ use function YTForms\{newsletter_active_plan,newsletter_document,newsletter_entr
 
 if (!defined('RC_ISOLATED') || !RC_ISOLATED || PHP_SAPI!=='cli' || function_exists('mail')
     || getenv('YT_NEWS_DISPOSABLE')!=='yes' || $phase!=='forms_activation'
-    || WP_HOME!=='https://rc1.example.invalid' || !is_admin() || !wp_doing_ajax()) exit(2);
+    || WP_HOME!=='https://rc1.example.org' || !is_admin() || !wp_doing_ajax()) exit(2);
 
 /** Keep the form key stable while editing the containing page and moving the section. */
 function rc_activation_content(array $form, string $text='Welcome', bool $move=false, bool $dynamic=false): string {

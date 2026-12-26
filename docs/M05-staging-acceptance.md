@@ -1,6 +1,6 @@
-# Staging acceptance for YT Forms RC2 and YT News Alpha 125
+# Testing YT Forms RC2 with YT News Alpha 126
 
-**Status on 26 December 2026** · Isolated verification passed. The owner-operated staging session is open. No production rollout or campaign is part of this test.
+**Status on 26 December 2026** · The owner will install the candidate and test a live signup. The build sends real confirmation emails for eligible form submissions. Campaign sending remains separate.
 
 ## Guided setup
 
@@ -20,7 +20,7 @@ Only on an installation containing exclusively test data, see [Start with a clea
 
 ## Start with the editor
 
-1. On the isolated HTTPS site, check the backup and keep delivery blocked. Use **Plugins → Add New → Upload Plugin** to replace older versions in place. Check for **YT News 0.1.0-alpha.125**, **YT Forms 1.1.0-rc.2** and **YOOtheme Pro 5.0.59**. Skip any version already installed.
+1. On the isolated HTTPS site, check the backup and keep delivery blocked. Use **Plugins → Add New → Upload Plugin** to replace older versions in place. Check for **YT News 0.1.0-alpha.126**, **YT Forms 1.1.0-rc.2** and **YOOtheme Pro 5.0.59**. Skip any version already installed.
 2. Open **YT News → Mailing lists**. If you still need a test list, enter a name, choose the language, review the organization and notice, then choose **Create list**. For an older list without a notice, use **Add consent notice** (*Toestemmingstekst toevoegen*) and **Save changes**. Verify version 1 and the same list ID after editing. Check the list on a phone. The title and actions should be readable without horizontal scrolling. Check any site setup messages after saving. YT Forms requires a published contact page under **Settings → Contact** and initialized confirmations. Reopen the builder to refresh the choices.
 3. In YOOtheme, open a published staging page without a password. Insert **Newsletter Subscription** via **Elements** or **Forms** (*Formulieren*). Select your test list under **YT News mailing list** (*Mailinglijst van YT News*) and save the page. Wait for **Newsletter form connected.** On an existing RC1 form, select **Choose a mailing list**, select the intended list again and save once. Check the default mappings below.
 
@@ -32,21 +32,24 @@ Only on an installation containing exclusively test data, see [Start with a clea
 4. Check that a signed-out visitor sees the current consent notice, the email field and an unchecked consent box. Check on desktop and mobile, including keyboard focus. Change an unrelated paragraph and move the form section on the same page. Save and verify that the same signup form still works. The editor preview cannot submit a live request.
 5. Inspect **Contact + Newsletter** separately. This combined form can send email to a contact recipient. It retains its separate review under **Settings → Newsletter forms** (*Instellingen → Nieuwsbriefformulieren*). Leave it disabled in this staging session.
 
-**Stop here without a separately approved inbox test.** If the expected controls are missing, record the screen and visible error with addresses, private links and login details hidden.
+## Live signup test
 
-## One confirmation, only in the approved test session
+For an already connected standalone form, leave YT Forms RC2 and the existing page in place. Replace YT News with Alpha 126. Installing the plugin sends nothing. Once installed, all connected forms can send confirmations to eligible people who request them.
 
-Keep the test confined to the agreed site, route, sender, mailbox and time window. Leave all other recipients and campaigns blocked. If the route cannot be isolated, stop at the editor check.
+1. Open the published page, enter an address you control, check the newsletter box and choose **Subscribe** once. If an earlier request is still waiting for review, use that same address. A valid unsent request can be used once. Already issued links are not resent automatically.
+2. Check for one confirmation email. The default sender is the site title and the standard WordPress address on the site domain. A configured mailer may enforce its own sender.
+3. Choose **Review subscription** in the message. Opening that page leaves the subscription pending. Check the list and notice, then choose **Confirm my subscription**. The private link expires after 48 hours.
+4. In **YT News → Subscribers → All subscribers**, check that the correct list now shows **Confirmed**. No mailing needs to be created or sent. To finish testing withdrawal, use the unsubscribe link for that list and check that it is no longer eligible.
 
-1. Use the approved mailbox. Try the standalone form with consent unchecked. It must block submission. Then check consent and submit once. The public response alone does not establish that a new request was recorded. Addresses ending in `.invalid` are reserved for rehearsals and cannot complete this path.
-2. Go to **YT News → Subscribers → All subscribers → Form requests awaiting review** (*Abonnees → Alle abonnees → Te controleren aanmeldingen via formulieren*). Expect one pending request, no active membership and no automatic email. If missing, inspect prior enrollment, suppression and the current notice. Leave protections intact.
-3. Within 48 hours open the request and choose **Review confirmation email** (*Bevestigingsmail controleren*). Check the effective sender, method, list and sole recipient. Cancel if anything differs. With permission, approve **Send confirmation email** (*Bevestigingsmail versturen*) once. No separate Settings test is needed. If delivery is uncertain, check the inbox and delivery log without sending again.
-4. Check for one email. **Review subscription** opens the notice. The subscription must remain pending until **Confirm my subscription** is selected. Verify that only the test list gained consent. Use the withdrawal link in that same email and select the test list only. Check that the membership lost eligibility. The confirmation link expires after 48 hours.
-5. Restore the original mail block. Use **Disable form** (*Formulier uitschakelen*), take the staging page out of publication and clear its cache.
-
-Report which steps passed, failed or were skipped. Do not share the confirmation email, private links or codes.
+If no email arrives, check the status beside the list. **Awaiting confirmation** means the mailer accepted the message. Check the inbox, spam folder and provider log. **Delivery uncertain** means the provider may have accepted it, so avoid repeating the request. **Confirmation failed** means the attempted handoff was refused. A queued request without an attempt can indicate an unavailable delivery route or a site limit. The earlier review action remains available for recovery. Never include a private link or a confirmation code in a test report.
 
 ## Evidence against the approved integration plan
+
+The [Alpha 126 run](https://github.com/hankimuye/YT-News/actions/runs/51956704385) used WordPress 7.0, PHP 8.3, MySQL 8 and YT Forms RC2. The paired plugins passed 388 checks on a fresh install and 396 on upgrade from Alpha 125. All 60 WordPress lifecycle checks passed. The runner verified all 139 installer files. The ZIP has SHA-256 `10175b682123585dd1751cf8a320b5f770f968396c79f280eb6ecf922f32b071`.
+
+Two simultaneous submissions produced one confirmation. Submitting an unattempted Alpha 125 request again sent one email and left the other waiting request untouched. The test read the links from the recorded email, confirmed the subscription and withdrew it. Removing the automatic delivery record’s proof excluded the confirmed address until the proof was restored. The runner also checked interrupted delivery, suppression and a separate simulated campaign of 1,000 recipients. The runner used a theme substitute and a local mail recorder. Live inbox delivery, the installed theme and the site’s mail provider still need the owner’s test.
+
+### Earlier pairing
 
 The [Forms RC2 run](https://github.com/hankimuye/YT-News/actions/runs/51948109834) tested the [candidate](https://github.com/hankimuye/Forms4YT/commit/2495f2eb4b5251cb53a81691d772abf9482f1540) against unchanged News Alpha 125. On WordPress 7.0 the paired suite passed 381 checks on a fresh install and 379 on the News upgrade path. The independent WordPress lifecycle suite passed 60. The tests exercised signed-out homepage rendering, a saved list choice, preserving the connection across unrelated edits, reconnecting after a field edit, changing lists and notices, invalid selections, duplicate instances and explicit revocation. A 1,000-recipient dispatch used a local recorder. No external delivery was enabled.
 

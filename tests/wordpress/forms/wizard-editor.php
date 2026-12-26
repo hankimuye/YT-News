@@ -4,7 +4,7 @@ declare(strict_types=1);
 use YTNews\{Foundation,NewsletterDrafts,NewsletterEditor,NewsletterLayout,NewsletterMedia,NewsletterRenderer,NewsletterTemplates};
 if (!defined('RC_ISOLATED') || !RC_ISOLATED || PHP_SAPI!=='cli' || function_exists('mail')
     || getenv('YT_NEWS_DISPOSABLE')!=='yes' || getenv('RC_WIZARD')!=='yes' || !$stub
-    || !str_starts_with($table_prefix,'wiz_') || WP_HOME!=='https://rc1.example.invalid'
+    || !str_starts_with($table_prefix,'wiz_') || WP_HOME!=='https://rc1.example.org'
     || get_current_user_id()!==1 || !NewsletterEditor::allowed()) exit(2);
 
 function rc_editor_store(string $name, array $data): void {

@@ -39,14 +39,17 @@ final class DeliverySettings
         ];
     }
 
-    /** A single, manually approved confirmation follows the reviewed site default. */
-    public static function forConfirmation(): ?array
+    /** A manual review needs the administrator's rights. A fresh form admission
+     * carries a private, request-scoped permit for one transactional message. */
+    public static function forConfirmation(?FormsSignup $signup = null): ?array
     {
         global $wpdb;
-        if (!self::allowed() || !Access::can(Access::CONSENT)
+        if ($signup !== null) {
+            if (!is_ssl() || is_multisite() || Foundation::retired() || !$signup->current()) { return null; }
+        } elseif (!self::allowed() || !Access::can(Access::CONSENT) || !Access::can(Access::TEST)
             || !in_array('administrator', wp_get_current_user()->roles, true)) { return null; }
         $settings = self::current();
-        return self::trialCurrent($settings) && RestoreGuard::open($wpdb) ? $settings : null;
+        return self::committed($settings['revision']) && RestoreGuard::open($wpdb) ? $settings : null;
     }
 
     /** A campaign keeps its own route. Only an SMTP campaign depends on the saved login. */
@@ -116,7 +119,6 @@ final class DeliverySettings
     /** Recheck the committed option without a possibly stale WordPress object cache. */
     public static function trialCurrent(array $settings): bool
     {
-        global $wpdb;
         if (!self::allowed() || !Access::can(Access::TEST)) { return false; }
         $revision = $settings['revision'];
         if (isset($settings['campaign'])) {
@@ -127,6 +129,12 @@ final class DeliverySettings
             if ($settings['route'] !== 'smtp' || $current['smtp'] !== $settings['smtp']) { return false; }
             $revision = $current['revision'];
         }
+        return self::committed($revision);
+    }
+
+    private static function committed(string $revision): bool
+    {
+        global $wpdb;
         $row = $wpdb->get_row($wpdb->prepare('SELECT option_value FROM %i WHERE option_name=%s',
             $wpdb->options, self::OPTION), ARRAY_A);
         return $wpdb->last_error === '' && hash_equals($revision, hash('sha256', $row['option_value'] ?? serialize([])));

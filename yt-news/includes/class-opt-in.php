@@ -81,7 +81,8 @@ final class OptIn
             if (isset($byList[$list])) { continue; }
             $byList[$list] = match (true) {
                 $row['kind'] === 'grant' && $row['state'] === 'recorded' => 'confirmed',
-                (int)$row['actor_id']===0 && $row['kind']==='intent' =>
+                (int)$row['actor_id']===0 && $row['kind']==='intent'
+                    && in_array($row['result'],['queued','expired'],true) =>
                     $row['state']==='queued' && $row['result']==='queued' && $row['version']===$row['purpose_version']
                     && $row['expires_at']>gmdate('Y-m-d H:i:s') ? 'queued' : 'form_closed',
                 in_array($row['result'], ['blocked','rejected'], true) => 'failed',
@@ -148,7 +149,18 @@ final class OptIn
             || hash_equals($this->signature(['notice',$notice]),$digest);
     }
 
-    /** A visitor request has no mail token. Only the current, intact pair may enter an admin review. */
+    /** Distinguish a server-issued automatic dispatch from an unsent visitor receipt. */
+    private function automaticProof(string $id,int $list,int $version,int $intent): string
+    {
+        return $this->signature(['form-delivery-v1',$id,$list,$version,$intent]);
+    }
+
+    public function matchesAutomatic(string $id,int $list,int $version,int $intent,string $digest): bool
+    {
+        return $intent>0 && hash_equals($this->automaticProof($id,$list,$version,$intent),$digest);
+    }
+
+    /** Only the current, intact visitor receipt can be exchanged for a mail token. */
     private function formRequest(string $id,array $scope,bool $lock): array|false
     {
         $db=$this->db;
@@ -165,6 +177,13 @@ final class OptIn
         }
         if (count($rows)!==2) { return false; }
         [$dispatch,$intent]=$rows;
+        if ($intent['kind']==='intent' && $dispatch['kind']==='dispatch'
+            && (int)$dispatch['actor_id']===0 && (int)$intent['actor_id']===0
+            && $intent['id']===$dispatch['ref_id'] && $intent['version']===$dispatch['version']
+            && $intent['state']!=='queued' && $dispatch['state']!=='queued'
+            && $this->matchesAutomatic($id,$notice['list'],(int)$intent['version'],(int)$intent['id'],$dispatch['digest'])) {
+            return [];
+        }
         foreach ($rows as $row) {
             if ($row['state']!=='queued' || (int)$row['actor_id']!==0 || (int)$row['generation']!==0
                 || (int)$row['version']!==$notice['version'] || !preg_match('/\A[a-f0-9]{64}\z/',$row['digest'])) {
@@ -255,9 +274,9 @@ final class OptIn
     }
 
     /** Commit a one-use request before transport. Replays and concurrent requests cannot retry an interrupted call. */
-    private function reserve(array $form,array $review): mixed
+    private function reserve(array $form,array $review,?FormsSignup $signup=null): mixed
     {
-        return $this->transaction(function(string $session,?RequestBudget $budget) use ($form,$review) {
+        return $this->transaction(function(string $session,?RequestBudget $budget) use ($form,$review,$signup) {
             $db=$this->db;
             $id=$form['subscriber']; $list=(int)$form['list']; $version=(int)$form['version'];
             $scope=$this->scope($id,$list,$version,true);
@@ -269,6 +288,9 @@ final class OptIn
                 || !hash_equals($review['binding'],$this->approval($scope,$review['route']['binding'],$queued))) {
                 return new \WP_Error('changed');
             }
+            if ($signup && (!$signup->permits($scope['email'],$scope['notice']) || !$queued
+                || $queued['intent']!==$signup->intent || $queued['dispatch']!==$signup->dispatch
+                || !hash_equals($signup->request,$queued['request']))) { return new \WP_Error('changed'); }
             $request=$this->signature(['request',$form['request']]);
             $now=time();
             // The site request slot was charged at form admission. Count the new proof only once.
@@ -290,7 +312,7 @@ final class OptIn
             $wait=DeliveryBudget::reserve($db,$session);
             if ($wait!==0) { return new \WP_Error($wait===null?'delivery_unavailable':'delivery_limit'); }
             if ($queued) {
-                // Keep the form receipt for idempotency. A separate dispatch records the administrator's request.
+                // Keep the form receipt for idempotency. A separate dispatch records the single delivery attempt.
                 $changed=$db->query($db->prepare(
                     "UPDATE %i SET state=IF(kind='intent','handed_off','released')
                      WHERE subscriber_id=%s AND list_id=%d AND version=%d AND source=%s AND actor_id=0
@@ -307,11 +329,12 @@ final class OptIn
                 $this->events,$id,$list,self::SOURCE
             ));
             if ($count===false) { return new \WP_Error('blocked'); }
-            $actor=get_current_user_id();
+            $actor=$signup ? 0 : get_current_user_id();
             $raw=bin2hex(random_bytes(32));
             $intent=$this->append($session,$id,$list,$version,'intent','pending',0,
                 $this->signature(['proof',$id,$scope,$raw]),$actor,$now);
             if (!$intent) { return new \WP_Error('blocked'); }
+            if ($signup) { $request=$this->automaticProof($id,$list,$version,$intent); }
             $token=ConfirmationToken::seal($id,$list,$version,$intent,$raw,$this->key());
             if (!$token || !$this->append($session,$id,$list,$version,'dispatch','sending',$intent,$request,$actor,$now)) {
                 return new \WP_Error('blocked');
@@ -324,16 +347,46 @@ final class OptIn
     {
         $review=$this->review($form);
         if (!$review || !hash_equals($review['binding'],$form['binding'])) { return 'changed'; }
-        $job=$this->reserve($form,$review);
+        return $this->deliver($form,$review,null);
+    }
+
+    /** One validated form POST can send only its own fixed confirmation. Neither a
+     * dashboard visit nor an upgrade drains the outstanding requests of other people. */
+    public function sendForm(#[\SensitiveParameter] FormsSignup $signup): string
+    {
+        if (!$signup->current() || $this->readiness()!=='ready' || VisitorContact::status()!=='ready') {
+            return 'blocked';
+        }
+        $id=$signup->subscriber;
+        $list=$signup->notice['list'];
+        $version=$signup->notice['version'];
+        $scope=$this->scope($id,$list,$version,false);
+        if (!$scope || !$signup->permits($scope['email'],$scope['notice'])) { return 'changed'; }
+        $queued=$this->formRequest($id,$scope,false);
+        if (!$queued || $queued['intent']!==$signup->intent || $queued['dispatch']!==$signup->dispatch
+            || !hash_equals($signup->request,$queued['request'])) { return 'changed'; }
+        $sender=OptInMail::siteSender();
+        if (!$sender) { return 'blocked'; }
+        $route=OptInMail::review($signup->email,$sender['sender'],$sender['from'],$scope['notice'],$signup);
+        if (!$route) { return 'blocked'; }
+        $review=$scope+['route'=>$route,'binding'=>$this->approval($scope,$route['binding'],$queued),'form_request'=>true];
+        $form=$sender+['subscriber'=>$id,'list'=>$list,'version'=>$version,'request'=>wp_generate_uuid4()];
+        return $this->deliver($form,$review,$signup);
+    }
+
+    private function deliver(array $form,array $review,?FormsSignup $signup): string
+    {
+        $job=$this->reserve($form,$review,$signup);
         if (is_wp_error($job)) { return $job->get_error_code(); }
         $status='blocked';
         try {
             // Validate the committed proof immediately before handing it to the selected mailer.
-            if (self::allowed() && VisitorContact::status()==='ready' && !is_wp_error($this->preview($job['token']))) {
+            if (($signup ? $signup->permits($review['email'],$review['notice']) : self::allowed())
+                && VisitorContact::status()==='ready' && !is_wp_error($this->preview($job['token']))) {
                 $leave=(new Withdrawal($this->db))->messageUrl($form['subscriber'],(int)$form['list'],$job['intent']);
                 if ($leave!=='') {
                     $status=OptInMail::send($review['email'],$form['sender'],$form['from'],$review['notice'],
-                        $review['route']['binding'],self::url().'#'.$job['token'],$form['request'],$leave);
+                        $review['route']['binding'],self::url().'#'.$job['token'],$form['request'],$leave,$signup);
                 }
             }
         } catch (\Throwable) { $status='uncertain'; }

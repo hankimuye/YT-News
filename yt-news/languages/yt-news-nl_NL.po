@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.125\n"
+"Project-Id-Version: YT News 0.1.0-alpha.126\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-26 00:00+0000\n"
@@ -25,11 +25,11 @@ msgstr ""
 #: includes/class-confirmation-capture.php:68
 #: includes/class-consent-test-admin.php:23
 #: includes/class-consent-test-admin.php:53
-#: includes/class-delivery-settings.php:106
-#: includes/class-delivery-settings.php:139
-#: includes/class-delivery-settings.php:167
-#: includes/class-delivery-settings.php:186
-#: includes/class-delivery-settings.php:216
+#: includes/class-delivery-settings.php:109
+#: includes/class-delivery-settings.php:147
+#: includes/class-delivery-settings.php:175
+#: includes/class-delivery-settings.php:194
+#: includes/class-delivery-settings.php:224
 #: includes/class-delivery-test.php:253
 #: includes/class-diagnostics-admin.php:126
 #: includes/class-expiry-maintenance.php:58 includes/class-foundation.php:216
@@ -73,7 +73,7 @@ msgstr ""
 #: includes/class-subscriber-admin.php:90
 #: includes/class-subscriber-admin.php:156
 #: includes/class-visitor-contact.php:78 includes/class-visitor-contact.php:90
-#: includes/class-wordpress-trial.php:544
+#: includes/class-wordpress-trial.php:548
 msgid "Permission denied."
 msgstr "Geen toegang."
 
@@ -558,8 +558,8 @@ msgid "Local Consent"
 msgstr "Lokale toestemming"
 
 #: includes/class-admin-tabs.php:111
-msgid "Alpha 125"
-msgstr "Alfa 125"
+msgid "Alpha 126"
+msgstr "Alfa 126"
 
 #: includes/class-admin-tabs.php:111 includes/class-admin-tabs.php:118
 #: includes/class-admin.php:28
@@ -812,7 +812,7 @@ msgstr "Abonneegegevens"
 msgid "Active mailing lists"
 msgstr "Actieve mailinglijsten"
 
-#: includes/class-admin.php:280 includes/class-delivery-settings.php:390
+#: includes/class-admin.php:280 includes/class-delivery-settings.php:398
 #: includes/class-delivery-test.php:62 includes/class-help-admin.php:82
 #: includes/class-visitor-contact.php:64
 msgid "Email delivery"
@@ -1268,10 +1268,10 @@ msgid "Create campaign"
 msgstr "Campagne maken"
 
 #: includes/class-campaign-admin.php:152
-#: includes/class-delivery-settings.php:409 includes/class-delivery-test.php:24
+#: includes/class-delivery-settings.php:417 includes/class-delivery-test.php:24
 #: includes/class-newsletter-delivery-reports.php:87
 #: includes/class-wordpress-trial.php:159
-#: includes/class-wordpress-trial.php:301
+#: includes/class-wordpress-trial.php:305
 msgid "Dedicated SMTP"
 msgstr "Eigen SMTP-server"
 
@@ -1283,11 +1283,11 @@ msgid "Unavailable"
 msgstr "Niet beschikbaar"
 
 #: includes/class-campaign-admin.php:152
-#: includes/class-delivery-settings.php:408 includes/class-delivery-test.php:24
+#: includes/class-delivery-settings.php:416 includes/class-delivery-test.php:24
 #: includes/class-newsletter-delivery-reports.php:87
 #: includes/class-wordpress-trial-mailer.php:53
 #: includes/class-wordpress-trial.php:169
-#: includes/class-wordpress-trial.php:301
+#: includes/class-wordpress-trial.php:305
 msgid "WordPress mail"
 msgstr "WordPress-mail"
 
@@ -1357,7 +1357,7 @@ msgid "Set up saved mailings"
 msgstr "Opslag voor mailings instellen"
 
 #: includes/class-campaign-admin.php:308
-#: includes/class-delivery-settings.php:172
+#: includes/class-delivery-settings.php:180
 msgid "Mailing unavailable."
 msgstr "Mailing niet beschikbaar."
 
@@ -1367,7 +1367,7 @@ msgstr "Mailing niet beschikbaar."
 #: includes/class-newsletter-group-delivery.php:236
 #: includes/class-newsletter-preview.php:250
 #: includes/class-newsletter-single-admin.php:165
-#: includes/class-wordpress-trial.php:507
+#: includes/class-wordpress-trial.php:511
 msgid "Subject"
 msgstr "Onderwerp"
 
@@ -1376,7 +1376,7 @@ msgstr "Onderwerp"
 #: includes/class-newsletter-delivery-reports.php:88
 #: includes/class-newsletter-preview.php:203
 #: includes/class-rehearsal-reports.php:135
-#: includes/class-wordpress-trial.php:496
+#: includes/class-wordpress-trial.php:500
 #, php-format
 msgid "Revision %d"
 msgstr "Revisie %d"
@@ -1393,7 +1393,7 @@ msgstr "Deze selectie is niet goedgekeurd. Open de gecontroleerde selectie hierb
 #: includes/class-newsletter-approval-admin.php:139
 #: includes/class-newsletter-group-delivery.php:239
 #: includes/class-newsletter-single-admin.php:168
-#: includes/class-opt-in-admin.php:202 includes/class-wordpress-trial.php:515
+#: includes/class-opt-in-admin.php:202 includes/class-wordpress-trial.php:519
 msgid "Delivery method"
 msgstr "Verzendmethode"
 
@@ -1413,7 +1413,7 @@ msgstr "Deze kopie behoudt de gekozen verzendmethode voor testmails. Bij het sel
 msgid "Choose a newsletter and mail method"
 msgstr "Nieuwsbrief en verzendmethode kiezen"
 
-#: includes/class-campaign-admin.php:417 includes/class-wordpress-trial.php:492
+#: includes/class-campaign-admin.php:417 includes/class-wordpress-trial.php:496
 msgid "Saved newsletter"
 msgstr "Opgeslagen nieuwsbrief"
 
@@ -1507,14 +1507,14 @@ msgstr "In opgeslagen voorbeelden zie je afbeeldingsbeschrijvingen omdat de oors
 #: includes/class-campaign-admin.php:499
 #: includes/class-newsletter-approval-admin.php:153
 #: includes/class-newsletter-preview.php:225
-#: includes/class-wordpress-trial.php:468
+#: includes/class-wordpress-trial.php:472
 msgid "HTML email preview"
 msgstr "Voorbeeld van de HTML-mail"
 
 #: includes/class-campaign-admin.php:501
 #: includes/class-newsletter-approval-admin.php:155
 #: includes/class-newsletter-preview.php:220
-#: includes/class-wordpress-trial.php:458
+#: includes/class-wordpress-trial.php:462
 msgid "Plain text"
 msgstr "Platte tekst"
 
@@ -2252,193 +2252,193 @@ msgstr "Simulatiestatus"
 msgid "Consent test not completed."
 msgstr "De toestemmingstest is niet voltooid."
 
-#: includes/class-delivery-settings.php:193
+#: includes/class-delivery-settings.php:201
 msgid "Reload Settings to start a new WordPress email preview."
 msgstr "Laad de pagina Instellingen opnieuw voor een nieuw voorbeeld van een WordPress-e-mail."
 
-#: includes/class-delivery-settings.php:194
+#: includes/class-delivery-settings.php:202
 msgid "Enter a plain sender name, one sender email and one recipient email. Use a single address in each email field."
 msgstr "Vul de naam van de afzender in zonder opmaak en geef voor de afzender en de ontvanger elk één e-mailadres op."
 
-#: includes/class-delivery-settings.php:288
+#: includes/class-delivery-settings.php:296
 msgid "The draft is no longer available. Choose a saved newsletter to start a new review."
 msgstr "Het concept is niet meer beschikbaar. Kies een opgeslagen nieuwsbrief om opnieuw te beginnen."
 
-#: includes/class-delivery-settings.php:320
+#: includes/class-delivery-settings.php:328
 msgid "YT News reached the sending limit for this site. No email was sent. You can review the email again now."
 msgstr "YT News heeft de verzendlimiet voor deze site bereikt. Er is geen e-mail verstuurd. Je kunt de e-mail nu opnieuw controleren."
 
-#: includes/class-delivery-settings.php:324
+#: includes/class-delivery-settings.php:332
 #, php-format
 msgid "YT News reached the sending limit for this site. No email was sent. Try again at %s or later."
 msgstr "YT News heeft de verzendlimiet voor deze site bereikt. Er is geen e-mail verstuurd. Probeer het opnieuw vanaf %s."
 
-#: includes/class-delivery-settings.php:328
+#: includes/class-delivery-settings.php:336
 msgid "YT News could not verify the sending limit for this site. No email was sent. Check the site configuration and database before trying again."
 msgstr "YT News kon de verzendlimiet voor deze site niet controleren. Er is geen e-mail verstuurd. Controleer de instellingen en de database van de site voordat je het opnieuw probeert."
 
-#: includes/class-delivery-settings.php:336
+#: includes/class-delivery-settings.php:344
 msgid "The selected mail service accepted one test email. Check the recipient’s inbox and spam folder to confirm delivery."
 msgstr "De gekozen e-maildienst heeft één testmail geaccepteerd. Controleer de inbox en de spammap van de ontvanger om de bezorging te bevestigen."
 
-#: includes/class-delivery-settings.php:337
+#: includes/class-delivery-settings.php:345
 msgid "Enter a sender name and two valid email addresses. The preview placeholders cannot receive email."
 msgstr "Vul een afzendernaam en twee geldige e-mailadressen in. De fictieve adressen uit het voorbeeld kunnen geen e-mail ontvangen."
 
-#: includes/class-delivery-settings.php:338
+#: includes/class-delivery-settings.php:346
 msgid "A mail plugin changed the review message or replaced the mailer. YT News could not verify a single recipient. No test email was sent."
 msgstr "Een e-mailplugin heeft het voorbeeldbericht gewijzigd of het e-mailprogramma vervangen. YT News kon niet vaststellen of er precies één ontvanger is. Er is geen testmail verzonden."
 
-#: includes/class-delivery-settings.php:339
+#: includes/class-delivery-settings.php:347
 msgid "This test needs standard WordPress mail or a single SMTP server with verified TLS. Check the active mail plugin. No test email was sent."
 msgstr "Voor deze test is de standaard e-mailfunctie van WordPress of één SMTP-server met geverifieerde TLS nodig. Controleer de actieve e-mailplugin. Er is geen testmail verzonden."
 
-#: includes/class-delivery-settings.php:341
+#: includes/class-delivery-settings.php:349
 msgid "YT News could not verify the WordPress mail setup, recipient or message. Check the one-time test panel and review the details again. No other method was used."
 msgstr "YT News kon de e-mailinstellingen van WordPress, de ontvanger of het bericht niet controleren. Open de eenmalige test en controleer de gegevens opnieuw. Er is geen andere methode gebruikt."
 
-#: includes/class-delivery-settings.php:342
+#: includes/class-delivery-settings.php:350
 msgid "The test could not be completed. Check the selected delivery method and its settings. YT News did not try another method."
 msgstr "De test kon niet worden voltooid. Controleer de gekozen verzendmethode en de bijbehorende instellingen. YT News heeft geen andere methode geprobeerd."
 
-#: includes/class-delivery-settings.php:343
+#: includes/class-delivery-settings.php:351
 msgid "WordPress mail prepared the HTML and plain text locally. No email was sent."
 msgstr "WordPress-mail heeft de HTML en platte tekst lokaal voorbereid. Er is geen e-mail verzonden."
 
-#: includes/class-delivery-settings.php:344
+#: includes/class-delivery-settings.php:352
 msgid "SMTP login unlocked and both message formats prepared locally. No email was sent. The server login was not tested."
 msgstr "De SMTP-inloggegevens zijn ontsleuteld en beide berichtversies zijn lokaal voorbereid. Er is geen e-mail verzonden. Aanmelden bij de server is niet getest."
 
-#: includes/class-delivery-settings.php:345
+#: includes/class-delivery-settings.php:353
 msgid "The shared test limit has been reached. Wait before trying again."
 msgstr "De gezamenlijke testlimiet is bereikt. Wacht even voordat je het opnieuw probeert."
 
-#: includes/class-delivery-settings.php:346
+#: includes/class-delivery-settings.php:354
 msgid "A mailing image changed or is missing. Restore the original image or save a new copy. No test email was sent."
 msgstr "Een afbeelding in de mailing is gewijzigd of ontbreekt. Herstel het origineel of sla een nieuwe kopie op. Er is geen testmail verstuurd."
 
-#: includes/class-delivery-settings.php:348
+#: includes/class-delivery-settings.php:356
 msgid "This test expired or the mailing or its settings changed. Review the saved mailing again."
 msgstr "De test is verlopen of de mailing of de instellingen zijn gewijzigd. Controleer de opgeslagen mailing opnieuw."
 
-#: includes/class-delivery-settings.php:349
+#: includes/class-delivery-settings.php:357
 msgid "This test expired or the draft, images or mail settings changed. Check the latest preview and start a new review."
 msgstr "De test is verlopen of het concept, de afbeeldingen of de mailinstellingen zijn gewijzigd. Controleer de nieuwste versie in het e-mailvoorbeeld en start de controle opnieuw."
 
-#: includes/class-delivery-settings.php:350
+#: includes/class-delivery-settings.php:358
 msgid "This test form expired or the saved settings changed. Check the settings and run a new test."
 msgstr "Dit testformulier is verlopen of de opgeslagen instellingen zijn gewijzigd. Controleer de instellingen en voer een nieuwe test uit."
 
-#: includes/class-delivery-settings.php:352
+#: includes/class-delivery-settings.php:360
 msgid "The local test could not finish. Check the saved method and test storage."
 msgstr "De lokale test kon niet worden voltooid. Controleer de opgeslagen verzendmethode en de opslag van testgegevens."
 
-#: includes/class-delivery-settings.php:353
+#: includes/class-delivery-settings.php:361
 msgid "The test result is uncertain. YT News will not repeat this request."
 msgstr "Het resultaat van de test is onzeker. YT News herhaalt dit verzoek niet."
 
-#: includes/class-delivery-settings.php:354 includes/class-test-capture.php:141
+#: includes/class-delivery-settings.php:362 includes/class-test-capture.php:141
 msgid "Enter one fictional email address ending in @example.invalid."
 msgstr "Vul één fictief e-mailadres in dat eindigt op @example.invalid."
 
-#: includes/class-delivery-settings.php:355
+#: includes/class-delivery-settings.php:363
 msgid "Delivery settings saved. Saving these settings sends no email."
 msgstr "Verzendinstellingen opgeslagen. Bij het opslaan wordt geen e-mail verzonden."
 
-#: includes/class-delivery-settings.php:356
+#: includes/class-delivery-settings.php:364
 msgid "SMTP login removed. New mailings use WordPress mail by default."
 msgstr "SMTP-inloggegevens verwijderd. Nieuwe mailings gebruiken standaard WordPress-mail."
 
-#: includes/class-delivery-settings.php:357
+#: includes/class-delivery-settings.php:365
 msgid "SMTP login protected with the new key."
 msgstr "De SMTP-inloggegevens zijn met de nieuwe sleutel versleuteld."
 
-#: includes/class-delivery-settings.php:358
+#: includes/class-delivery-settings.php:366
 msgid "Check the delivery method and SMTP server name. Enter both login fields when setting up SMTP or changing the server or port."
 msgstr "Controleer de verzendmethode en de naam van de SMTP-server. Vul beide inlogvelden in bij het instellen van SMTP en bij een wijziging van de server of poort."
 
-#: includes/class-delivery-settings.php:359
+#: includes/class-delivery-settings.php:367
 msgid "Settings changed in another window. Review the current values and try again."
 msgstr "De instellingen zijn in een ander venster gewijzigd. Controleer de huidige waarden en probeer het opnieuw."
 
-#: includes/class-delivery-settings.php:360
+#: includes/class-delivery-settings.php:368
 msgid "Settings could not be saved. Check the SMTP key and site storage."
 msgstr "De instellingen konden niet worden opgeslagen. Controleer de SMTP-sleutel en de opslag van de website."
 
-#: includes/class-delivery-settings.php:392
+#: includes/class-delivery-settings.php:400
 msgid "Delivery settings are locked during a restore hold."
 msgstr "Tijdens een herstelblokkade kun je de verzendinstellingen niet wijzigen."
 
-#: includes/class-delivery-settings.php:406
+#: includes/class-delivery-settings.php:414
 msgid "Default delivery method"
 msgstr "Standaardverzendmethode"
 
-#: includes/class-delivery-settings.php:410
+#: includes/class-delivery-settings.php:418
 msgid "If a compatible plugin already handles your email, choose WordPress mail and leave the separate login fields blank."
 msgstr "Verstuurt een compatibele plugin je e-mail al? Kies dan WordPress-mail en laat de aparte inlogvelden leeg."
 
-#: includes/class-delivery-settings.php:411
+#: includes/class-delivery-settings.php:419
 msgid "Save changes before testing. Saved mailings keep their original method."
 msgstr "Sla wijzigingen op voordat je gaat testen. Opgeslagen mailings behouden hun oorspronkelijke verzendmethode."
 
-#: includes/class-delivery-settings.php:413
+#: includes/class-delivery-settings.php:421
 msgid "SMTP test settings"
 msgstr "SMTP-testinstellingen"
 
-#: includes/class-delivery-settings.php:414
+#: includes/class-delivery-settings.php:422
 msgid "Dedicated SMTP uses a separate login and encryption key for YT News."
 msgstr "Eigen SMTP gebruikt aparte inloggegevens en een versleutelingssleutel voor YT News."
 
-#: includes/class-delivery-settings.php:415
+#: includes/class-delivery-settings.php:423
 msgid "SMTP server"
 msgstr "SMTP-server"
 
-#: includes/class-delivery-settings.php:420
+#: includes/class-delivery-settings.php:428
 msgid "Enter the public hostname without a port. Leave it blank only for local tests with fictional credentials."
 msgstr "Vul de openbare hostnaam zonder poortnummer in. Laat dit veld alleen leeg voor lokale tests met fictieve inloggegevens."
 
-#: includes/class-delivery-settings.php:421
+#: includes/class-delivery-settings.php:429
 msgid "Connection"
 msgstr "Verbinding"
 
-#: includes/class-delivery-settings.php:425
+#: includes/class-delivery-settings.php:433
 msgid "SMTP requires OpenSSL and a separate YT_NEWS_SMTP_KEY in the server configuration. WordPress mail needs no SMTP key."
 msgstr "Voor SMTP zijn OpenSSL en een aparte YT_NEWS_SMTP_KEY in de serverconfiguratie nodig. Voor WordPress-mail heb je geen SMTP-sleutel nodig."
 
-#: includes/class-delivery-settings.php:427
+#: includes/class-delivery-settings.php:435
 msgid "SMTP username"
 msgstr "SMTP-gebruikersnaam"
 
-#: includes/class-delivery-settings.php:429
+#: includes/class-delivery-settings.php:437
 msgid "SMTP password"
 msgstr "SMTP-wachtwoord"
 
-#: includes/class-delivery-settings.php:434
+#: includes/class-delivery-settings.php:442
 msgid "This login is for local tests only. To send a test email, enter the SMTP server and both login fields, then save."
 msgstr "Deze inloggegevens zijn alleen voor lokale tests. Vul de SMTP-server en beide inlogvelden in en sla ze op om een testmail te verzenden."
 
-#: includes/class-delivery-settings.php:437
+#: includes/class-delivery-settings.php:445
 msgid "Leave the username and password blank to keep the saved login. Enter both again if you change the server or port."
 msgstr "Laat de gebruikersnaam en het wachtwoord leeg om de opgeslagen inloggegevens te behouden. Vul beide opnieuw in als je de server of poort wijzigt."
 
-#: includes/class-delivery-settings.php:438
+#: includes/class-delivery-settings.php:446
 msgid "The saved login still uses the previous key. Update its protection below."
 msgstr "De opgeslagen inloggegevens zijn nog met de vorige sleutel versleuteld. Werk de beveiliging hieronder bij."
 
-#: includes/class-delivery-settings.php:439
-#: includes/class-wordpress-trial.php:279
+#: includes/class-delivery-settings.php:447
+#: includes/class-wordpress-trial.php:283
 msgid "The saved login cannot be opened. Restore its key, replace the login or remove it."
 msgstr "De opgeslagen inloggegevens kunnen niet worden ontsleuteld. Herstel de sleutel of vervang of verwijder de inloggegevens."
 
-#: includes/class-delivery-settings.php:444
+#: includes/class-delivery-settings.php:452
 msgid "Save delivery settings"
 msgstr "Verzendinstellingen opslaan"
 
-#: includes/class-delivery-settings.php:448
+#: includes/class-delivery-settings.php:456
 msgid "Protect login with new key"
 msgstr "Inloggegevens met de nieuwe sleutel versleutelen"
 
-#: includes/class-delivery-settings.php:454
+#: includes/class-delivery-settings.php:462
 msgid "Remove SMTP login and use WordPress mail"
 msgstr "SMTP-inloggegevens verwijderen en WordPress-mail gebruiken"
 
@@ -2465,21 +2465,21 @@ msgstr "Open een voorbeeld in je e-mailapp. Je kunt hier je eigen adressen gebru
 
 #: includes/class-delivery-test.php:38
 #: includes/class-newsletter-preview.php:251
-#: includes/class-opt-in-admin.php:130 includes/class-wordpress-trial.php:394
-#: includes/class-wordpress-trial.php:509
+#: includes/class-opt-in-admin.php:130 includes/class-wordpress-trial.php:398
+#: includes/class-wordpress-trial.php:513
 msgid "Sender name"
 msgstr "Naam van de afzender"
 
 #: includes/class-delivery-test.php:39
 #: includes/class-newsletter-preview.php:252
-#: includes/class-opt-in-admin.php:131 includes/class-wordpress-trial.php:395
-#: includes/class-wordpress-trial.php:510
+#: includes/class-opt-in-admin.php:131 includes/class-wordpress-trial.php:399
+#: includes/class-wordpress-trial.php:514
 msgid "Sender email"
 msgstr "E-mailadres van de afzender"
 
 #: includes/class-delivery-test.php:40 includes/class-delivery-test.php:93
-#: includes/class-test-capture.php:38 includes/class-wordpress-trial.php:396
-#: includes/class-wordpress-trial.php:508
+#: includes/class-test-capture.php:38 includes/class-wordpress-trial.php:400
+#: includes/class-wordpress-trial.php:512
 msgid "Test recipient"
 msgstr "Testontvanger"
 
@@ -2492,7 +2492,7 @@ msgid "Keep the file private. Reload Settings to change the sender or recipient 
 msgstr "Houd het bestand privé. Laad de pagina Instellingen opnieuw als je na het downloaden de afzender of ontvanger wilt wijzigen."
 
 #: includes/class-delivery-test.php:50 includes/class-test-capture.php:46
-#: includes/class-wordpress-trial.php:407
+#: includes/class-wordpress-trial.php:411
 msgid "The test form is valid for 15 minutes. Each new test uses one rehearsal slot. The site allows up to 5 tests per minute and 50 per hour."
 msgstr "Het testformulier is 15 minuten geldig. Elke nieuwe test gebruikt één plek voor een simulatie. Op deze site zijn maximaal 5 tests per minuut en 50 per uur toegestaan."
 
@@ -2513,7 +2513,7 @@ msgid "Use one fictional address ending in @example.invalid. The site allows 5 t
 msgstr "Gebruik één fictief adres dat eindigt op @example.invalid. De website staat 5 tests per minuut en 50 per uur toe."
 
 #: includes/class-delivery-test.php:100 includes/class-test-capture.php:44
-#: includes/class-wordpress-trial.php:529
+#: includes/class-wordpress-trial.php:533
 msgid "Download test email (.eml)"
 msgstr "Testmail downloaden (.eml)"
 
@@ -2803,7 +2803,7 @@ msgid "Recent email tests"
 msgstr "Recente e-mailtests"
 
 #: includes/class-email-test-reports.php:34
-#: includes/class-wordpress-trial.php:363
+#: includes/class-wordpress-trial.php:367
 msgid "Email delivery settings"
 msgstr "Instellingen voor e-mailverzending"
 
@@ -3551,8 +3551,8 @@ msgid "How do I send a real confirmation email?"
 msgstr "Hoe verstuur ik een echte bevestigingsmail?"
 
 #: includes/class-help-topics.php:239
-msgid "For a YT Forms signup, open Subscribers → All subscribers → Form requests awaiting review. Open the subscriber and check the requested list. A form request expires after 48 hours."
-msgstr "Ga voor een aanmelding via YT Forms naar Abonnees → Alle abonnees → Te controleren aanmeldingen via formulieren. Open de gegevens van de abonnee en controleer de gekozen mailinglijst. De aanmelding vervalt na 48 uur."
+msgid "YT Forms signups send a confirmation email automatically. Check Subscribers → All subscribers for the status. The following steps are for addresses you add manually."
+msgstr "Bij aanmelding via YT Forms wordt automatisch een bevestigingsmail verstuurd. Bekijk de status bij Abonnees → Alle abonnees. De volgende stappen gelden voor adressen die je handmatig toevoegt."
 
 #: includes/class-help-topics.php:240
 msgid "Start with your own inbox. Check the notice under Mailing lists and select a published page under Settings → Contact."
@@ -4938,13 +4938,13 @@ msgstr "De nieuwsbrief kan niet worden goedgekeurd. Controleer je rechten en de 
 #: includes/class-newsletter-preview.php:206
 #: includes/class-newsletter-preview.php:253
 #: includes/class-newsletter-single-admin.php:167
-#: includes/class-wordpress-trial.php:512
+#: includes/class-wordpress-trial.php:516
 msgid "Reply to"
 msgstr "Antwoord aan"
 
 #: includes/class-newsletter-approval-admin.php:138
 #: includes/class-newsletter-preview.php:254
-#: includes/class-wordpress-trial.php:513
+#: includes/class-wordpress-trial.php:517
 msgid "Footer contact"
 msgstr "Contactadres in de voettekst"
 
@@ -5638,7 +5638,7 @@ msgstr "Opslaan…"
 
 #: includes/class-newsletter-editor-library.php:23
 #: includes/class-opt-in-admin.php:213 includes/class-record-name-admin.php:65
-#: includes/class-wordpress-trial.php:538
+#: includes/class-wordpress-trial.php:542
 msgid "Cancel"
 msgstr "Annuleren"
 
@@ -6361,7 +6361,7 @@ msgid "This preview shows your last save. Links are inactive here. Opening the p
 msgstr "Je ziet hier de laatst opgeslagen versie. De links in het voorbeeld zijn inactief. Als je het voorbeeld opent, wordt er niets verstuurd."
 
 #: includes/class-newsletter-preview.php:219
-#: includes/class-wordpress-trial.php:457
+#: includes/class-wordpress-trial.php:461
 msgid "Preview format"
 msgstr "Voorbeeldweergave"
 
@@ -6925,8 +6925,8 @@ msgid "The form request expired or the consent notice changed. Ask the visitor t
 msgstr "De aanmelding is verlopen of de toestemmingstekst is gewijzigd. Vraag de bezoeker om het huidige formulier opnieuw in te vullen."
 
 #: includes/class-opt-in-admin.php:123
-msgid "The visitor asked to join through YT Forms. Review the request before sending a confirmation email. The visitor must still confirm."
-msgstr "De bezoeker heeft zich aangemeld via YT Forms. Controleer de aanmelding voordat je een bevestigingsmail stuurt. De bezoeker moet de aanmelding nog bevestigen."
+msgid "No confirmation has been sent for this request. Check the email settings. The visitor can submit the form again, or you can send one confirmation below."
+msgstr "Voor deze aanmelding is nog geen bevestigingsmail verstuurd. Controleer de e-mailinstellingen. De bezoeker kan het formulier opnieuw invullen of je kunt hieronder één bevestigingsmail versturen."
 
 #: includes/class-opt-in-admin.php:126
 msgid "A new request replaces the previous link. Wait at least 15 minutes and check the inbox first."
@@ -8981,8 +8981,8 @@ msgid "Form requests awaiting review"
 msgstr "Te controleren aanmeldingen via formulieren"
 
 #: includes/class-subscriber-admin.php:242
-msgid "Up to 50 requests are shown, oldest first. Open a subscriber to review the confirmation email. Expiry times are in UTC."
-msgstr "Je ziet maximaal 50 aanmeldingen, de oudste eerst. Klik op het e-mailadres om de bevestigingsmail te controleren. De vervaltijden staan in UTC."
+msgid "These requests have no recorded email attempt. Check your delivery settings. A new signup can send the confirmation automatically. Up to 50 requests are shown, oldest first. Expiry times are in UTC."
+msgstr "Voor deze aanmeldingen is geen verzendpoging geregistreerd. Controleer de verzendinstellingen. Bij een nieuwe aanmelding kan de bevestigingsmail automatisch worden verstuurd. Je ziet maximaal 50 aanmeldingen, de oudste eerst. De vervaltijden zijn in UTC."
 
 #: includes/class-subscriber-admin.php:250
 msgid "Clear filters"
@@ -9755,192 +9755,192 @@ msgstr "YT News kon %s niet controleren."
 msgid "YT News could not verify the WordPress mail configuration."
 msgstr "YT News kon de e-mailconfiguratie van WordPress niet controleren."
 
-#: includes/class-wordpress-trial.php:274
+#: includes/class-wordpress-trial.php:278
 msgid "No separate login saved. You can leave this empty if WordPress handles your email."
 msgstr "Er zijn geen aparte inloggegevens opgeslagen. Gebruikt je site WordPress-mail? Dan kun je deze velden leeg laten."
 
-#: includes/class-wordpress-trial.php:275
+#: includes/class-wordpress-trial.php:279
 msgid "A separate login requires a server key. WordPress mail works without this key."
 msgstr "Voor een apart account is een sleutel op de server nodig. Voor WordPress-mail is die sleutel niet nodig."
 
-#: includes/class-wordpress-trial.php:278
+#: includes/class-wordpress-trial.php:282
 msgid "Choose Protect login with new key before testing this account."
 msgstr "Kies ‘Inloggegevens met de nieuwe sleutel versleutelen’ voordat je dit account test."
 
-#: includes/class-wordpress-trial.php:284
+#: includes/class-wordpress-trial.php:288
 msgid "The test uses the separate login saved in YT News."
 msgstr "De test gebruikt de aparte inloggegevens die je in YT News hebt opgeslagen."
 
-#: includes/class-wordpress-trial.php:288
+#: includes/class-wordpress-trial.php:292
 msgid "WP Mail SMTP sets the sender name and address."
 msgstr "WP Mail SMTP bepaalt de naam en het e-mailadres van de afzender."
 
-#: includes/class-wordpress-trial.php:289
+#: includes/class-wordpress-trial.php:293
 msgid "WP Mail SMTP sets the sender name."
 msgstr "WP Mail SMTP bepaalt de naam van de afzender."
 
-#: includes/class-wordpress-trial.php:290
+#: includes/class-wordpress-trial.php:294
 msgid "WP Mail SMTP sets the sender address."
 msgstr "WP Mail SMTP bepaalt het e-mailadres van de afzender."
 
-#: includes/class-wordpress-trial.php:291
+#: includes/class-wordpress-trial.php:295
 msgid "WP Mail SMTP lets you choose the sender name and address."
 msgstr "Bij WP Mail SMTP kun je zelf de naam en het e-mailadres van de afzender kiezen."
 
-#: includes/class-wordpress-trial.php:295
+#: includes/class-wordpress-trial.php:299
 msgid "Mail plugins can change the sender or method. Check both during review."
 msgstr "Mailplugins kunnen de afzender of de verzendmethode wijzigen. Controleer beide voordat je de test goedkeurt."
 
-#: includes/class-wordpress-trial.php:296
+#: includes/class-wordpress-trial.php:300
 msgid "The test uses your site’s WordPress mail settings."
 msgstr "De test gebruikt de instellingen voor WordPress-mail op je site."
 
-#: includes/class-wordpress-trial.php:304
+#: includes/class-wordpress-trial.php:308
 msgid "Saved default"
 msgstr "Opgeslagen standaard"
 
-#: includes/class-wordpress-trial.php:306
+#: includes/class-wordpress-trial.php:310
 msgid "Test form available"
 msgstr "Testformulier beschikbaar"
 
-#: includes/class-wordpress-trial.php:306
+#: includes/class-wordpress-trial.php:310
 msgid "Test unavailable"
 msgstr "Test niet beschikbaar"
 
-#: includes/class-wordpress-trial.php:315
+#: includes/class-wordpress-trial.php:319
 msgid "Save a default delivery method before testing."
 msgstr "Sla een standaardverzendmethode op voordat je gaat testen."
 
-#: includes/class-wordpress-trial.php:323
+#: includes/class-wordpress-trial.php:327
 msgid "Dedicated SMTP status"
 msgstr "Status van de eigen SMTP-server"
 
-#: includes/class-wordpress-trial.php:323
+#: includes/class-wordpress-trial.php:327
 msgid "WordPress mail status"
 msgstr "Status van WordPress-mail"
 
-#: includes/class-wordpress-trial.php:327
+#: includes/class-wordpress-trial.php:331
 msgid "This check makes no connection and sends no email."
 msgstr "Deze controle maakt geen verbinding en verstuurt geen e-mail."
 
-#: includes/class-wordpress-trial.php:335
+#: includes/class-wordpress-trial.php:339
 msgid "One-time SMTP email test"
 msgstr "Eenmalige SMTP-testmail"
 
-#: includes/class-wordpress-trial.php:335
+#: includes/class-wordpress-trial.php:339
 msgid "One-time WordPress email test"
 msgstr "Eenmalige WordPress-testmail"
 
-#: includes/class-wordpress-trial.php:343
+#: includes/class-wordpress-trial.php:347
 msgid "Send a test of this mailing"
 msgstr "Testmail van deze mailing versturen"
 
-#: includes/class-wordpress-trial.php:344
+#: includes/class-wordpress-trial.php:348
 msgid "Use one inbox you control. The test uses the saved copy and its mail method. Later edits, recipient selections and the queue are unaffected."
 msgstr "Gebruik één postvak dat je zelf beheert. Deze test gebruikt de opgeslagen kopie en verzendmethode. Latere wijzigingen, ontvangers en de wachtrij blijven ongemoeid."
 
-#: includes/class-wordpress-trial.php:348
+#: includes/class-wordpress-trial.php:352
 msgid "Send a test of this draft"
 msgstr "Testmail van dit concept versturen"
 
-#: includes/class-wordpress-trial.php:349
+#: includes/class-wordpress-trial.php:353
 msgid "Use one inbox you control. Your draft stays unchanged."
 msgstr "Gebruik één postvak dat je zelf beheert. Je concept blijft ongewijzigd."
 
-#: includes/class-wordpress-trial.php:355
+#: includes/class-wordpress-trial.php:359
 msgid "This test uses the garden sample. To test your own newsletter, open Preview email in Drafts."
 msgstr "Deze test gebruikt de voorbeeldmail over tuinieren. Wil je je eigen nieuwsbrief testen? Open dan E-mailvoorbeeld bij Concepten."
 
-#: includes/class-wordpress-trial.php:359
+#: includes/class-wordpress-trial.php:363
 msgid "The test keeps the saved reply address and footer contact even if the sender changes."
 msgstr "De testmail behoudt het opgeslagen antwoordadres en het contactadres in de voettekst, ook als de afzender verandert."
 
-#: includes/class-wordpress-trial.php:360
+#: includes/class-wordpress-trial.php:364
 msgid "For this test, the sender also receives replies and replaces the .invalid footer contact."
 msgstr "Antwoorden op deze testmail gaan naar de afzender. Het adres van de afzender vervangt het .invalid-adres in de voettekst."
 
-#: includes/class-wordpress-trial.php:366
+#: includes/class-wordpress-trial.php:370
 msgid "Mail check"
 msgstr "E-mailcontrole"
 
-#: includes/class-wordpress-trial.php:369
+#: includes/class-wordpress-trial.php:373
 msgid "You can still download a preview. Leave your mail settings unchanged while troubleshooting."
 msgstr "Je kunt nog steeds een voorbeeld downloaden. Laat je e-mailinstellingen tijdens het onderzoek ongewijzigd."
 
-#: includes/class-wordpress-trial.php:378
+#: includes/class-wordpress-trial.php:382
 msgid "WP Mail SMTP uses its saved connection. Sender fields enforced by that plugin are read-only here."
 msgstr "WP Mail SMTP gebruikt de opgeslagen verbinding. Afzendergegevens die deze plugin afdwingt, kun je hier alleen bekijken."
 
-#: includes/class-wordpress-trial.php:381
+#: includes/class-wordpress-trial.php:385
 msgid "Review shows the delivery method and sender your mail plugins select. Check both before you approve."
 msgstr "Bij het controleren zie je welke verzendmethode en afzender je e-mailplugins kiezen. Controleer beide voordat je toestemming geeft."
 
-#: includes/class-wordpress-trial.php:384
+#: includes/class-wordpress-trial.php:388
 msgid "Mail logging plugins may store the recipient and a copy of the test message."
 msgstr "Plugins voor e-maillogging kunnen de ontvanger en een kopie van het testbericht opslaan."
 
-#: includes/class-wordpress-trial.php:387
+#: includes/class-wordpress-trial.php:391
 msgid "Use an authorized sender and one inbox you control. Review the details before sending. No one is subscribed and delivery to lists stays disabled."
 msgstr "Gebruik een bevoegde afzender en één postvak dat je zelf beheert. Controleer de gegevens vóór verzending. Niemand wordt aangemeld en verzending naar lijsten blijft uitgeschakeld."
 
-#: includes/class-wordpress-trial.php:405
-#: includes/class-wordpress-trial.php:480
+#: includes/class-wordpress-trial.php:409
+#: includes/class-wordpress-trial.php:484
 msgid "Review test email"
 msgstr "Testmail controleren"
 
-#: includes/class-wordpress-trial.php:458
+#: includes/class-wordpress-trial.php:462
 msgid "HTML"
 msgstr "HTML"
 
-#: includes/class-wordpress-trial.php:465
+#: includes/class-wordpress-trial.php:469
 msgid "Links are inactive in this preview. Images are shown as descriptions."
 msgstr "In dit voorbeeld werken de links niet. Bij afbeeldingen zie je de beschrijving."
 
-#: includes/class-wordpress-trial.php:466
+#: includes/class-wordpress-trial.php:470
 msgid "Links are inactive in this preview."
 msgstr "In dit voorbeeld werken de links niet."
 
-#: includes/class-wordpress-trial.php:489
+#: includes/class-wordpress-trial.php:493
 msgid "Saved mailing"
 msgstr "Opgeslagen mailing"
 
-#: includes/class-wordpress-trial.php:500
+#: includes/class-wordpress-trial.php:504
 msgid "This test goes to one address. Check the sender, reply address and footer contact before approving."
 msgstr "Deze testmail gaat naar één adres. Controleer de afzender, het antwoordadres en het contactadres in de voettekst voordat je toestemming geeft."
 
-#: includes/class-wordpress-trial.php:501
+#: includes/class-wordpress-trial.php:505
 msgid "This test goes to one address. Replies go to the sender shown in the footer."
 msgstr "Deze testmail gaat naar één adres. Antwoorden gaan naar de afzender in de voettekst."
 
-#: includes/class-wordpress-trial.php:503
+#: includes/class-wordpress-trial.php:507
 msgid "Your WordPress mail settings changed the sender. Check the name and address below before approving."
 msgstr "Je e-mailinstellingen in WordPress hebben de afzender gewijzigd. Controleer de onderstaande naam en het e-mailadres voordat je toestemming geeft."
 
-#: includes/class-wordpress-trial.php:516
+#: includes/class-wordpress-trial.php:520
 msgid "Site"
 msgstr "Website"
 
-#: includes/class-wordpress-trial.php:517
+#: includes/class-wordpress-trial.php:521
 msgid "Confirm before"
 msgstr "Bevestig vóór"
 
-#: includes/class-wordpress-trial.php:526
+#: includes/class-wordpress-trial.php:530
 msgid "In the file and the test email, article links work and your mail app may load images. Unsubscribe links stay inactive."
 msgstr "In het bestand en de testmail werken de links naar artikelen en kan je mailapp afbeeldingen laden. De afmeldlinks blijven inactief."
 
-#: includes/class-wordpress-trial.php:531
+#: includes/class-wordpress-trial.php:535
 msgid "Downloading sends nothing. Keep the file private because it contains email addresses. The first download uses one test slot. Sending uses another."
 msgstr "Bij het downloaden wordt niets verstuurd. Bewaar het bestand privé, want het bevat e-mailadressen. De eerste download telt als één test. Versturen telt als een tweede test."
 
-#: includes/class-wordpress-trial.php:535
+#: includes/class-wordpress-trial.php:539
 msgid "I am authorized to use this sender and recipient. I approve one test email now."
 msgstr "Ik mag deze afzender en ontvanger gebruiken en geef toestemming om nu één testmail te verzenden."
 
-#: includes/class-wordpress-trial.php:536
+#: includes/class-wordpress-trial.php:540
 msgid "Send one test email"
 msgstr "Eén testmail verzenden"
 
-#: includes/class-wordpress-trial.php:655
+#: includes/class-wordpress-trial.php:659
 msgid "This copy is no longer available. Reopen the test form and review the email again to download a new copy."
 msgstr "Deze kopie is niet meer beschikbaar. Open het testformulier opnieuw en controleer de testmail om een nieuwe kopie te downloaden."
 
