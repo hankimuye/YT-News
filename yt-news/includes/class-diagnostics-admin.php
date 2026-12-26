@@ -93,7 +93,7 @@ final class DiagnosticsAdmin
             ['subscribers','yt_news_memberships',__('List associations','yt-news')],
             ['notices','yt_news_purposes',__('Consent notice versions','yt-news')],
             ['consent_test','yt_news_consent_test',__('Double opt-in test records','yt-news')],
-            ['local_consent','yt_news_local_consent',__('Local consent test events','yt-news')],
+            ['local_consent','yt_news_local_consent',__('Consent records and withdrawals (including tests)','yt-news')],
             ['legacy_evidence','yt_news_legacy_fixture',__('Reviewed consent test records','yt-news')],
             ['request_budget','yt_news_request_budget',__('Request protection buckets','yt-news')],
             ['privacy_requests','yt_news_privacy_requests',__('Privacy request records','yt-news')],
@@ -105,6 +105,7 @@ final class DiagnosticsAdmin
         $previous=$this->db->suppress_errors(true);
         try{
             foreach($tables as [$check,$suffix,$label]){
+                if ($check==='consent_test' && !isset($checks[$check])) { continue; }
                 $table=$this->db->prefix.$suffix;
                 $display=__('Not checked','yt-news');
                 if(($checks[$check]??'')==='ready'&&$this->valid_names([$table])){
@@ -157,6 +158,8 @@ HTML;
         }
         echo '<div style="max-width:1000px;background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin-top:16px"><h2 style="margin-top:0">'.esc_html__('Installation checks','yt-news').'</h2>';
         echo '<table class="widefat striped"><thead><tr><th scope="col">'.esc_html__('Check','yt-news').'</th><th scope="col">'.esc_html__('Result','yt-news').'</th></tr></thead><tbody>';
+        // Keep the report schema and any legacy store warnings, even after the alpha tools retire.
+        if (!Foundation::alpha() && $checks['consent_test']==='not_initialized') { unset($checks['consent_test']); }
         foreach($checks as $id=>$status){printf('<tr><th scope="row">%s</th><td><strong style="color:%s">%s</strong></td></tr>',esc_html($r['labels'][$id]),esc_attr($colors[$status]),esc_html($labels[$status]));}
         echo '</tbody></table><p>'.esc_html__('Not initialized means a feature has not been set up yet. A warning does not automatically repair or delete anything.','yt-news').'</p>';
         if($checks['privacy_audit']==='not_initialized'&&Access::can(Access::ACTIVITY)){

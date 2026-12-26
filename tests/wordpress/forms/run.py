@@ -22,7 +22,7 @@ def need(value, msg):
         raise SystemExit(msg)
 
 need(env.get('YT_NEWS_DISPOSABLE') == 'yes', 'Disposable run only')
-need(len(sys.argv) in (3, 4), 'Usage: run.py news131.zip forms-rc2.zip [news130.zip]')
+need(len(sys.argv) in (3, 4), 'Usage: run.py news-rc1.zip forms-rc2.zip [news131.zip]')
 core = Path(env['YT_NEWS_WP_CORE']).resolve(strict=True)
 scratch = Path(env['YT_NEWS_WP_SCRATCH']).resolve(strict=True)
 runtime = Path(env['YT_NEWS_TEST_RUNTIME']).resolve(strict=True)
@@ -81,8 +81,8 @@ def run(phase):
             print('Private diagnostic file',debug,file=sys.stderr)
         print(*[line for line in lines if line.startswith('PASS ') or
                 line.startswith('FAIL ')],sep='\n')
-        if phase.startswith(('journey_','wizard_','restore_','reset','auto_','mix_','prior_')) or phase in ('checked','replay','review','upgraded','finish','cleanup_disabled'):
-            for name, line in re.findall(rb'/(confirmation|restore-hold|class-restore-guard|subscription-theme|class-subscription-[a-z]+|guard|fixture|mixed|automatic|class-forms-signup|class-opt-in|class-opt-in-mail|wizard|class-wizard|class-setup-wizard|class-wizard-draft|reset|release-controls|class-alpha-reset|class-alpha-reset-admin)\.php(?: on line |:)(\d+)',result.stderr)[:3]:
+        if phase.startswith(('journey_','wizard_','restore_','mailing_','release_','auto_','mix_','prior_')) or phase in ('checked','replay','review','upgraded','finish'):
+            for name, line in re.findall(rb'/(confirmation|restore-hold|class-restore-guard|subscription-theme|class-subscription-[a-z]+|guard|fixture|mixed|automatic|class-forms-signup|class-opt-in|class-opt-in-mail|wizard|class-wizard|class-setup-wizard|class-wizard-draft|candidate-mailing|release-controls|class-alpha-reset|class-alpha-reset-admin)\.php(?: on line |:)(\d+)',result.stderr)[:3]:
                 print('Fixture location',name.decode(),line.decode())
         raise SystemExit('FAIL '+phase)
     passed = [line for line in lines[:-1] if line.startswith('PASS ')]
@@ -142,13 +142,16 @@ try:
     install(prior[0] if prior else news, 'yt-news')
     install(forms, 'yt-forms')
     total = sum(run(p) for p in ['install','activate','setup','bind','render'])
+    total += run('mailing_save')
     if prior:
-        # Seed both through the real Alpha 130 public endpoint before swapping files.
+        total += run('prior_controls')
+        # Seed both through the real Alpha 131 public endpoint before swapping files.
         total += sum(run(p) for p in ['prior_reader','prior_recovery'])
         (plugins/'yt-news').rename(work/'previous-news')
         install(news, 'yt-news')
         total += run('upgraded')
         total += run('render')
+    total += run('release_default')
     total += run('unchecked')
     with ThreadPoolExecutor(max_workers=2) as pool:
         total += sum(pool.map(run, ('checked','collision')))
@@ -175,8 +178,7 @@ try:
     total += sum(run(p) for p in ['auto_blocked','auto_blocked_repeat','auto_uncertain','auto_uncertain_repeat'])
     if env.get('RC_LIST_BROWSER') == 'yes':
         subprocess.run(['node',str(HERE/'list-creation.cjs')], cwd=work, env=env, check=True, timeout=50)
-    total += run('cleanup')
-    total += run('cleanup_disabled')
+    total += run('mailing_check')
     total += run('journey_prepare')
     if prior:
         # Use the untouched legacy request for the manual fallback, then follow its own links.
@@ -189,9 +191,8 @@ try:
         total += run('journey_'+check)
     if env.get('RC_LIST_BROWSER')=='yes':
         subprocess.run(['node',str(HERE/'visitor.cjs')],cwd=work,env=env,check=True,timeout=50)
-    total += run('reset')
-    if env.get('RC_LIST_BROWSER')=='yes':
-        subprocess.run(['node',str(HERE/'reset.cjs')],cwd=work,env=env,check=True,timeout=45)
+    total += run('mailing_approval')
+    total += run('release_override')
     # The fresh-install journey gets its own WordPress tables, even when the main run tests an upgrade.
     env['RC_WIZARD']='yes'
     total += sum(run(p) for p in ['install','activate','wizard_welcome','reactivate','wizard_audience','wizard_draft',
@@ -216,18 +217,10 @@ try:
                                     'restore_mismatch','restore_pair','restore_review','restore_final'))
         del env['RC_RESTORE']
         env['YT_NEWS_WP_CORE']=str(core)
-    # Alter only the disposable copy after the original package tests.
-    header=plugins/'yt-news/yt-news.php'
-    source=header.read_text()
-    need('Version: 0.1.0-alpha.131' in source,'Missing alpha build header')
-    try:
-        for build in ('1.0.0-rc.1','1.0.0'):
-            header.write_text(source.replace('Version: 0.1.0-alpha.131',f'Version: {build}',1))
-            env['RC_EXPECTED_BUILD']=build
-            total += run('reset_release')
-    finally:
-        header.write_text(source)
-        env.pop('RC_EXPECTED_BUILD',None)
+    # Every assertion used the original RC installer. No version header simulation.
+    with ZipFile(news) as z:
+        need(all((plugins/name).read_bytes()==z.read(name) for name in z.namelist()),
+             'Installed files changed during qualification')
     print(f'PAIRED: {total} checks passed, 0 failed. Theme={env["RC_THEME_MODE"]}. Upgrade={env["RC_UPGRADE"]}.')
 finally:
     shutil.rmtree(work)

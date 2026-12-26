@@ -4,14 +4,15 @@ declare(strict_types=1);
 use YTNews\{AdminTabs,Foundation,NewsletterReadinessAdmin,RehearsalAdmin,RehearsalQueue,SubscriberAdmin};
 
 if (!defined('RC_ISOLATED') || !RC_ISOLATED || PHP_SAPI!=='cli' || function_exists('mail')
-    || getenv('YT_NEWS_DISPOSABLE')!=='yes' || !in_array($phase??'', ['cleanup_disabled','reset_release'],true)
+    || getenv('YT_NEWS_DISPOSABLE')!=='yes' || !in_array($phase??'', ['prior_controls','release_default','release_override'],true)
     || WP_HOME!=='https://rc1.example.org' || get_current_user_id()!==1) exit(2);
 
-$alpha=$phase==='cleanup_disabled';
-$build=$alpha?'0.1.0-alpha.131':getenv('RC_EXPECTED_BUILD');
-if (!$alpha && !in_array($build,['1.0.0-rc.1','1.0.0'],true)) exit(2);
-rc_check("$build identifies the package independently of the cleanup override",
-    Foundation::build()===$build && Foundation::alpha()===$alpha && YT_NEWS_ALPHA_CLEANUP===!$alpha);
+$alpha=$phase==='prior_controls';
+$build=$alpha?'0.1.0-alpha.131':'1.0.0-rc.1';
+$override=defined('YT_NEWS_ALPHA_CLEANUP')?YT_NEWS_ALPHA_CLEANUP:null;
+rc_check("$build identifies the original package independently of the cleanup override",
+    Foundation::build()===$build && Foundation::alpha()===$alpha
+    && $override===match($phase){'prior_controls'=>false,'release_override'=>true,default=>null});
 rc_check("$build displays the correct version in admin tabs",
     (new ReflectionMethod(AdminTabs::class,'versionLabel'))->invoke(null)===($alpha?'Alpha 131':$build));
 
@@ -69,3 +70,26 @@ $readiness=ob_get_clean();
 rc_check("$build distinguishes a passed readiness check from permission to send",
     str_contains($readiness,'data-readiness="passed"') && str_contains($readiness,'Delivery requires separate confirmation.')
     && !str_contains($readiness,'Bulk sending is disabled.'));
+
+if (!$alpha) {
+    $_GET=['inventory'=>'1'];
+    ob_start();
+    (new YTNews\DiagnosticsAdmin($wpdb,$f,$s,$p))->page();
+    $diagnostics=ob_get_clean();
+    $_GET=[];
+    ob_start();
+    (new YTNews\ActivityAdmin($wpdb,$s))->page();
+    $reports=ob_get_clean();
+    $data=preg_match('~<textarea id="yt-news-report"[^>]*>(.*?)</textarea>~s',$diagnostics,$m)
+        ?json_decode(html_entity_decode($m[1],ENT_QUOTES,'UTF-8'),true):null;
+    rc_check('Diagnostic JSON keeps the optional legacy store status and candidate build',
+        ($data['checks']['consent_test']??'')===($upgrade?'ready':'not_initialized')
+        && ($data['build']??'')===$build);
+    rc_check('Only existing alpha test storage is shown in the candidate inventory and reports',
+        str_contains($diagnostics,'Double opt-in test storage')===$upgrade
+        && str_contains($diagnostics,'Double opt-in test records')===$upgrade
+        && str_contains($reports,'<h2 style="margin-top:0">Consent tests</h2>')===$upgrade);
+    rc_check('Inventory identifies consent records and withdrawals without labeling real subscribers as tests',
+        str_contains($diagnostics,'Consent records and withdrawals (including tests)')
+        && !str_contains($diagnostics,'Local consent test events'));
+}

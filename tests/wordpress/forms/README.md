@@ -105,3 +105,9 @@ for version in 0.1.0-alpha.131 1.0.0-beta.1 1.0.0-rc.1 1.0.0 invalid 1.0.0-alpha
     php -d disable_functions=mail -d allow_url_fopen=0 tests/editor/release-controls.php "$version" || exit 1
 done
 ```
+
+## Backup and restore
+
+The fresh run also creates a separate site under a random `bkp_` table prefix. Its private document root, test key, evidence and marker live in the disposable work directory. The test snapshots this site's YT News tables, plugin options and cron record, releases the original hold and suppresses a second synthetic address. It restores the earlier database with the independent configuration override already active. It checks a mismatched marker, a matching pair, a missing private key, both incomplete release forms and explicit reapplication of the later block before a reviewed release. It verifies that both addresses remain suppressed, no work is scheduled and dispatch remains inhibited after a new WordPress bootstrap.
+
+Run `python3 -B tests/editor/restore-delivery.py` from the repository root, with `YT_NEWS_PHP` pointing to a mail-disabled PHP CLI, for the companion delivery check. This uses the plugin's actual dispatch, attempt ledger, budget and restore proof. The database, WordPress, clock and transport are test doubles. It covers an uncertain attempt after the first snapshot, a partial rollback of the record or budget, delayed events, an independent hold and recovery from complete evidence. Never use live recipients or a production database.

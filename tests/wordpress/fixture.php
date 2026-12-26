@@ -25,6 +25,17 @@ if($newsite){
     $conn->close();
 }
 function verify_m01(string $id,bool $ok):void{if(!$ok){throw new RuntimeException('FAIL '.$id);}echo 'PASS '.$id.PHP_EOL;}
+/** Check real registrations after a complete bootstrap, including after reinstall. */
+function m01_build_controls(bool $prior): bool {
+    $expected=$prior?'0.1.0-alpha.131':'1.0.0-rc.1';
+    $header=get_file_data(WP_PLUGIN_DIR.'/yt-news/yt-news.php',['version'=>'Version']);
+    if ($header['version']!==$expected || F::build()!==$expected || F::alpha()!==$prior) return false;
+    foreach (['alpha_cleanup','alpha_reset','test_init','sub_export'] as $action) {
+        if ((bool)has_action('admin_post_yt_news_'.$action)!==$prior
+            || has_action('admin_post_nopriv_yt_news_'.$action)) return false;
+    }
+    return has_action('admin_post_yt_news_local_init') && has_action('admin_post_yt_news_privacy_request');
+}
 require ABSPATH.'wp-settings.php';
 require_once ABSPATH.'wp-admin/includes/admin.php';
 if($newsite){
@@ -100,13 +111,12 @@ if($phase==='setup'){
 [$who,$list,$token,$withdraw]=json_decode(file_get_contents($isolated.'/state'),true,512,JSON_THROW_ON_ERROR);
 if($phase==='before_upgrade' || $phase==='after_upgrade'){
     $prior=$phase==='before_upgrade';
-    $build=get_file_data(WP_PLUGIN_DIR.'/'.$slug,['version'=>'Version'])['version'];
-    verify_m01('P10 verified '.($prior?'alpha.130 source':'alpha.131 replacement').' and dispatch gate',
-        $build===($prior?'0.1.0-alpha.130':'0.1.0-alpha.131')&&get_option(F::STATE)['dispatch_inhibited']===true);
+    verify_m01('P10 verified '.($prior?'Alpha 131 source':'RC1 replacement').', development controls and dispatch gate',
+        m01_build_controls($prior)&&get_option(F::STATE)['dispatch_inhibited']===true);
     if($prior){
         $s->create('blocked@example.invalid');
         $blocked=$wpdb->get_var($wpdb->prepare("SELECT id FROM `{$wpdb->prefix}yt_news_subscribers` WHERE email=%s",'blocked@example.invalid'));
-        verify_m01('P10 blocked record and pending membership seeded on alpha.130',$blocked&&$s->suppress($blocked)===true&&count($s->detail($who)['members'])===1);
+        verify_m01('P10 blocked record and pending membership seeded on Alpha 131',$blocked&&$s->suppress($blocked)===true&&count($s->detail($who)['members'])===1);
     }else{
         $replay=$s->create('BLOCKED@example.invalid');
         verify_m01('P10 pending association, notice and suppression survive upgrade',
@@ -118,7 +128,12 @@ if($phase==='nl'){
     $screen=new YTNews\DiagnosticsAdmin($wpdb,$f,$s,$p);
     ob_start(); $screen->page(); $html=ob_get_clean();
     verify_m01('S25 Dutch News strings load via WordPress gettext',get_locale()==='nl_NL'&&str_contains($html,'<h1>Diagnose</h1>')&&__('Subscribers','yt-news')==='Abonnees');
-    verify_m01('P15 S20 diagnostic report excludes test subjects, links and secrets',str_contains($html,'yt-news-diagnostics-v1')&&!str_contains($html,'test@example.invalid')&&!str_contains($html,$token)&&!str_contains($html,$who)&&!str_contains($html,$withdraw)&&!str_contains($html,AUTH_SALT));
+    $report=preg_match('~<textarea id="yt-news-report"[^>]*>(.*?)</textarea>~s',$html,$parts)
+        ? json_decode(html_entity_decode($parts[1],ENT_QUOTES,'UTF-8'),true,512,JSON_THROW_ON_ERROR) : [];
+    verify_m01('P15 S20 RC1 diagnostic report excludes test subjects, links and secrets',
+        m01_build_controls(false)&&($report['format']??null)==='yt-news-diagnostics-v1'&&($report['build']??null)==='1.0.0-rc.1'
+        &&!str_contains($html,'test@example.invalid')&&!str_contains($html,$token)&&!str_contains($html,$who)
+        &&!str_contains($html,$withdraw)&&!str_contains($html,AUTH_SALT));
     if(!file_exists(__DIR__.'/diagnostics.html')&&!is_link(__DIR__.'/diagnostics.html')&&getenv('YT_NEWS_CAPTURE_PAGE')==='yes'&&!preg_match('/_wpnonce|name="token|name="password|nonce=|[0-9a-f]{48,}/i',$html)){file_put_contents(__DIR__.'/diagnostics.html',$html);}
     exit;
 }
@@ -209,7 +224,8 @@ if($phase==='remove'){
 }
 if($phase==='finish'){
     verify_m01('S24 reinstall preserves associations and unrelated option',get_option('other_plugin_keep')==='preserve'&&count($s->detail($who)['members'])===1&&in_array('withdraw',array_column($consent->inspect($who)['history'],'kind'),true));
-    verify_m01('S24 reinstall stays inhibited with no plugin schedule',get_option(F::STATE)['dispatch_inhibited']===true&&Expiry::quiescent());
+    verify_m01('S24 reinstall stays inhibited with no plugin schedule or development controls',
+        m01_build_controls(false)&&get_option(F::STATE)['dispatch_inhibited']===true&&Expiry::quiescent());
     exit;
 }
 exit(2);
