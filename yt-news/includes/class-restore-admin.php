@@ -53,7 +53,7 @@ final class RestoreAdmin
     {
         global $wpdb;
         if (RestoreGuard::status($wpdb)['state'] === 'open') { return false; }
-        echo '<p role="status">' . esc_html__('Rehearsals, queued confirmations and test email downloads are on hold for a restore review.', 'yt-news');
+        echo '<p role="status">' . esc_html__('Newsletter delivery, rehearsals, queued confirmations and test email downloads are on hold for a restore review.', 'yt-news');
         if (RestoreGuard::canManage()) {
             echo ' <a href="' . esc_url(self::url()) . '">' . esc_html__('Review restore hold', 'yt-news') . '</a>';
         }
@@ -80,7 +80,7 @@ final class RestoreAdmin
         }
         if (!in_array($status['state'], ['open', 'held'], true) || !CampaignAudiencePlan::hex($status['revision'])) {
             echo '<div class="notice notice-error inline"><p>'
-                . esc_html__('Rehearsals are blocked. YT News cannot verify that the database matches this installation. Check the site and restore the matching data. Do not overwrite the recovery records.', 'yt-news')
+                . esc_html__('Newsletter delivery and rehearsals are blocked. YT News cannot verify that the database matches this installation. Keep the site isolated and restore the matching data. Preserve the recovery records.', 'yt-news')
                 . '</p></div></details>';
             return;
         }
@@ -90,11 +90,11 @@ final class RestoreAdmin
         }
         $operation = $open ? 'hold' : 'release';
         if ($open) {
-            echo '<p>' . esc_html__('Before making a backup, place a restore hold. This turns off automatic processing and pauses rehearsals, queued confirmations and test email downloads.', 'yt-news') . '</p>';
+            echo '<p>' . esc_html__('Place a restore hold before making a backup. This turns off automatic processing and pauses newsletter delivery, rehearsals, queued confirmations and test email downloads.', 'yt-news') . '</p>';
         } else {
             echo '<p>' . esc_html__('Preserve the matching private marker separately with this backup. Releasing the hold replaces the marker on this host.', 'yt-news') . '</p>';
             echo '<div class="notice notice-warning inline"><p><strong>' . esc_html__('Restore hold active', 'yt-news') . '</strong> '
-                . esc_html__('Keep the hold in place if any records are missing. Releasing it leaves automatic processing off and all other holds in place.', 'yt-news') . '</p></div>';
+                . esc_html__('Check independent records for deliveries, withdrawals, erasures and blocks since the backup. Keep the hold if anything is missing. Releasing it leaves automatic processing off and all other holds in place.', 'yt-news') . '</p></div>';
         }
         echo '<form id="yt-news-restore-' . $operation . '" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         foreach (['action'=>self::ACTION, 'operation'=>$operation, 'revision'=>$status['revision']] as $name=>$value) {
@@ -105,7 +105,7 @@ final class RestoreAdmin
             echo '<p><label><input type="checkbox" name="evidence" value="yes" required> '
                 . esc_html__('I verified the complete record of attempts, including those with an uncertain outcome.', 'yt-news') . '</label></p>'
                 . '<p><label><input type="checkbox" name="privacy" value="yes" required> '
-                . esc_html__('I verified that all withdrawals and erasures since the backup have been reapplied.', 'yt-news') . '</label></p>';
+                . esc_html__('I verified that all withdrawals, erasures and blocks since the backup have been reapplied.', 'yt-news') . '</label></p>';
         }
         echo '<button type="submit" class="button" style="white-space:normal;max-width:100%;height:auto;min-height:44px">'
             . esc_html($open ? __('Place restore hold', 'yt-news') : __('Release restore hold', 'yt-news')) . '</button></form></details>';

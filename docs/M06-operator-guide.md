@@ -1,0 +1,74 @@
+# YT News · Operator guide for release testing
+
+Use this guide for a controlled test. Start with a private draft and a test list. **Publishing a connected signup form allows real confirmation emails. Sending a test email contacts the mail service. Queuing a newsletter authorizes later delivery.** Keep outbound mail blocked on a disposable site. Use only approved inboxes for a connected test.
+
+## Install or upgrade
+
+Use HTTPS and a single WordPress installation. Minimum versions are WordPress 7.0, PHP 8.3 with mysqli and sodium, MySQL 8.0 or MariaDB 10.11, and YOOtheme Pro 5.0.59. See the [test record](M06-recovery.md) for the environments actually checked. The minimum versions describe installation checks. The supported release combinations still require approval.
+
+1. For an upgrade, [back up the site](#back-up-and-restore) and resolve any outstanding delivery uncertainty first. Use **Plugins → Add New → Upload Plugin** to install the YT News ZIP or replace the existing copy in place. Activate it if needed. Keep YT Forms 1.1.0-rc.2 for connected signups. Leave the alpha cleanup and reset tools alone during an upgrade. Leave existing lists, forms and drafts intact.
+2. Open **YT News → Dashboard**. Check the build and **Tools → Diagnostics**. Close any delivery confirmation page left open across the upgrade and reopen the saved mailing. Installation alone sends nothing.
+3. These instructions use **Settings → Interface → Easy**. In Advanced mode, find saved mailings under **Campaigns**. Check **Your YT News access** on the dashboard or, for administrators, under **Tools → Maintenance**. A missing tab can mean your account lacks access. Editing requires theme editing permission. Subscriber, consent and privacy permissions are separate. Use an authorized administrator for email settings and actual delivery.
+
+## Create the first issue
+
+Choose **Get started** or, on an existing site, **Start newsletter setup** when offered. **Skip setup** keeps completed steps. **Resume setup** returns to the unfinished step.
+
+1. Name the list, for example *The Paper Calf Weekly*. Review the responsible organization, language and consent text. Explain what readers will receive and how often. Save the list and notice together. For a list missing its notice, use **Mailing lists → Add consent notice**.
+2. Choose a published contact page on this HTTPS site and **Set up confirmations and continue**. To work on the newsletter first, choose **Continue without signups**. Finish later under **Settings → Contact** and **Subscribers**.
+3. Choose a layout and **Create and open draft**. Put the introduction and footer in separate sections. In the introduction section, choose **Insert an article**, find a public post and choose **Insert below this section**. Save the draft.
+4. To reuse the design, choose **Library → My Layouts → Save Layout → Save template**. Save the draft separately. Under **Newsletters → My templates → Edit template**, choose **Add article group** and select **Recent posts** or **Handpicked articles**. Choose **Use template** to start a new issue.
+5. Close the builder and open **Newsletters → Drafts → Preview email**. Check desktop, mobile, plain text and links as a signed-out reader. For linked articles, **Refresh articles** compares the saved and proposed sections. **Apply article changes** replaces entire changed sections, including manual edits inside them. Existing saved mailings keep their earlier content.
+
+## Choose the sender and test method
+
+In **Settings → Email delivery**, use **WordPress mail** with an existing compatible mail plugin. Leave the separate login blank. For **Dedicated SMTP**, have the administrator configure OpenSSL and a private `YT_NEWS_SMTP_KEY` on the server. Under **SMTP test settings**, enter the provider’s server and login with STARTTLS on 587 or TLS on 465. Choose **Save delivery settings**. Saving does not test the connection. Existing mailings keep their original method.
+
+In **Preview email → Email settings**, save the subject, sender name, authorized sender address, reply address and footer contact. Check the effective sender during review because a mail plugin may override it.
+
+| To check | Choose | Mail sent |
+| --- | --- | --- |
+| Layout in a mail app | **Preview email → Test in a mail app (.eml)** with an address ending in `.invalid` | None. Opening the file may load images. |
+| Queue behavior | **Select recipients → Review test recipients** with confirmed synthetic addresses, then approve and queue a rehearsal | None |
+| Inbox appearance | **Review test email** and, only after checking the recipient, **Send one test email** | One real test attempt |
+| Actual publication | Final send button with the recipient count or **Queue newsletter** | Authorizes real delivery |
+
+## Connect a signup form
+
+In YOOtheme, add **Newsletter Subscription** to a public page. Choose the **YT News mailing list** and verify that the email and required, initially unchecked consent fields map to the right controls. Save and check for **Newsletter form connected.** The separate **Contact + Newsletter** preset needs review under **Settings → Newsletter forms** in WordPress. Contact alone grants no subscription.
+
+For an approved inbox test, open the published page while signed out. Request one subscription. In the message choose **Review subscription**, then **Confirm my subscription** within 48 hours. Check **Subscribers → All subscribers → Manage subscriber** for **Confirmed** on the intended list. Opening the link alone leaves consent pending. Imports also start unverified.
+
+To customize the result, use **YOOtheme → Templates → New Template** and assign **YT News → Subscription confirmed** under **Page**. Include exactly one visible **YT News Subscription** element on every screen size. See [subscriber page designs](M05-alpha.128-subscription-pages.md) for the other assignments.
+
+## Review recipients and delivery
+
+1. In **Preview email → Select recipients**, choose up to ten active lists. Choose **Review subscribers**, check exclusions and **Save selection**. Overlapping memberships count once. The site limit is 5,000 subscriber records, including blocked and unverified addresses. The mailing limit is 1,000 eligible people.
+2. Open **Review and send → Review saved selection**. Check the version, effective sender and every recipient. If prompted, approve the version and let checks finish. **Back without sending** ends the review. For a first connected test, select only one confirmed address you control. **Send newsletter to one subscriber** sends the actual newsletter with personal unsubscribe links.
+3. For an authorized group, confirm the recipient count and keep the page open through on-page delivery. For background delivery, choose **Send in the background or schedule for later**, verify the site time zone and confirm **Queue newsletter**. Wait for **Queued** before closing. WP-Cron can run late on quiet sites. Default site limits are 20 attempts per minute and 1,000 per hour.
+4. Check **Reports → Newsletter deliveries**. **Accepted by mail service** confirms handoff only. For an uncertain result, pause remaining work and reconcile provider logs. Never repeat an uncertain attempt. A batch already in progress can finish after a pause.
+
+## Manage requests and retention
+
+Readers can unsubscribe from one list or all newsletters. The second choice also blocks the address site-wide. Respect withdrawals when importing or rebuilding a list.
+
+Use **Manage subscriber → Privacy → Open privacy requests** and independently verify identity before approving an export, correction or erasure. Download the private JSON once and protect it. Corrections apply to unverified addresses and start a new record without consent. Erasure of a blocked address is permanent and retains a fingerprint to prevent re-import. Preserve the private key and honor retention holds.
+
+Enable **Reports → Privacy journal** when prompted. In **Settings → Retention**, set review periods and choose **Review old records**. Saving periods deletes nothing. Optional hourly housekeeping clears expired codes and temporary records while retaining subscriber profiles and consent history.
+
+## Back up and restore
+
+Ask the host administrator to handle private files. A restore hold controls YT News processing. It does not create a backup or stop unrelated WordPress mail.
+
+1. Before the hold, record delivery results privately, including uncertain attempts. Keep independent records of later attempts, withdrawals, blocks and erasures. Delivery reports may be unavailable while held.
+2. Under **Tools → Maintenance → Backup and restore**, choose **Place restore hold** and verify that it is active. This stops new mailing attempts, disarms scheduled delivery and pauses confirmations. Visitors can still unsubscribe. If private storage is unavailable, arrange host-level isolation and a verified recovery procedure before relying on a backup.
+3. Back up the database, files, configuration and matching private `rehearsal-v1.marker` in the `.ytnews-private-…` directory above the web root. Protect the matching suppression key, WordPress salts and any SMTP key separately. Releasing the hold replaces the marker on the host.
+4. Before starting a restored copy, isolate it, block outbound traffic and set `YT_NEWS_RESTORE_HOLD` to `true` in a protected `wp-config.php` outside the restored data. Restore matching data and marker together. Verify the held backup in **Backup and restore**. A complete copy can look identical to the original.
+5. Reconcile all attempts against independent records. Do not resend uncertain copies and reapply later withdrawals, blocks and erasures. **If the marker, keys or records are missing, keep the site isolated and the hold active.** A matching marker alone cannot establish what happened after the backup.
+6. Only on an isolated, reconciled installation, remove the external override while the internal hold remains active. Complete both confirmations and choose **Release restore hold**. Check each paused mailing and any interruption separately. Automatic processing remains off. Never reset a queue to clear uncertainty.
+
+## If something is missing
+
+- **Empty list picker or unavailable form** — Check for an active list, a consent notice, a public contact page and enabled confirmations. Reopen YOOtheme, verify the mappings and save the connection again.
+- **No confirmation email** — Check **Tools → Diagnostics**, **Settings → Email delivery**, the spam folder and mail logs. An already issued link is not resent automatically. Avoid repeated submissions.
+- **Blocked or changed mailing** — Recheck public articles, images, consent and sender settings. Review a fresh selection if needed. Keep the original attempt history.

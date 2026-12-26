@@ -544,7 +544,7 @@ final class HelpTopics
                 'page' => 'yt-news-tools',
                 'title' => __('What does a restore hold do?', 'yt-news'),
                 'steps' => [
-                    __('Open Tools → Maintenance → Backup and restore. A hold pauses simulations, rehearsals, queued confirmations and test downloads. Visitors can still unsubscribe.', 'yt-news'),
+                    __('Open Tools → Maintenance → Backup and restore. A hold pauses newsletter delivery, simulations, rehearsals, queued confirmations and test downloads. Visitors can still unsubscribe.', 'yt-news'),
                     __('Before copying a site, have the administrator follow the backup procedure in the plugin readme. If the hold is available, choose Place restore hold first. Preserve the matching private marker with the backup.', 'yt-news'),
                     __('Keep a restored site isolated while reviewing attempts, withdrawals and erasures. Leave the hold active if any evidence is missing. Release it only after completing both checks. Automatic rehearsals remain off.', 'yt-news'),
                 ],
