@@ -1,0 +1,45 @@
+name: YT News temporary WordPress theme test fixture
+'on':
+  push:
+    branches: [rc1-qualification]
+permissions: {}
+jobs:
+  prepare:
+    if: github.repository == 'hankimuye/YT-News' && github.ref == 'refs/heads/rc1-qualification'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Assemble an offline WordPress renderer with no license keys, site configuration, theme or data
+        run: |
+          set -euo pipefail
+          mkdir -p fixture/php
+          export GIT_TERMINAL_PROMPT=0
+          archive() {
+            git init -q "$2"
+            git -C "$2" fetch -q --no-tags --depth=1 "https://github.com/$1.git" "$3"
+            test "$(git -C "$2" rev-parse FETCH_HEAD)" = "$3"
+            git -C "$2" archive FETCH_HEAD | tar -xf - -C "$2"
+            mv "$2/.git" "metadata-$2"
+            mv "$2" fixture/
+          }
+          archive WordPress/WordPress wordpress b16cd68ea199838d8f9daf0ff7e3f35042ba0ad0
+          archive WordPress/sqlite-database-integration sqlite 13cf432a976f8ef3e28e5058a3b8363a037b1fe4
+          docker run --rm -v "$PWD/fixture/php:/fixture" debian:trixie-slim sh -ec '
+            apt-get -qq update
+            cd /fixture
+            apt-get download php8.4-cli php8.4-common php8.4-xml php8.4-mbstring php8.4-sqlite3 php8.4-intl php8.4-gd php8.4-mysql libargon2-1
+            mkdir /tmp/test
+            for deb in *.deb; do dpkg-deb -x "$deb" /tmp/test; done
+            test -f /tmp/test/usr/bin/php8.4
+          '
+          test -f fixture/wordpress/wp-settings.php
+          test -f fixture/sqlite/packages/plugin-sqlite-database-integration/db.copy
+          tar -czf wp-render-test.tar.gz -C fixture .
+          sha256sum wp-render-test.tar.gz
+      - name: Keep the disposable test environment for one day
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: yt-news-offline-render
+          path: wp-render-test.tar.gz
+          retention-days: 1
+          compression-level: 0
