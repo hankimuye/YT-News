@@ -25,7 +25,7 @@ $guest=str_starts_with($phase,'journey_confirm_') || str_starts_with($phase,'jou
 if ($phase==='cleanup_disabled') define('YT_NEWS_ALPHA_CLEANUP',false);
 if ($phase==='reset_release') define('YT_NEWS_ALPHA_CLEANUP',true);
 $install=$phase==='install';
-$ajax=$editorRequest || in_array($phase,['collision','checked','unchecked','replay','suppressed','revoked','mix_unchecked','mix_failed','mix_cached','mix_old','wizard_library'],true);
+$ajax=$editorRequest || in_array($phase,['collision','checked','unchecked','replay','suppressed','revoked','mix_unchecked','mix_failed','mix_cached','mix_old','wizard_library','forms_activation'],true);
 $stub=getenv('RC_THEME_MODE')==='stub';
 $upgrade=getenv('RC_UPGRADE')==='yes';
 define('ABSPATH',$core.'/');
@@ -39,7 +39,7 @@ define('DB_COLLATE','');
 define('WP_ENVIRONMENT_TYPE','local');
 define('WP_HOME','https://rc1.example.invalid');
 define('WP_SITEURL',WP_HOME);
-define('WP_ADMIN',!in_array($phase,['render','mix_render'],true));
+define('WP_ADMIN',!in_array($phase,['render','mix_render','forms_activation_render'],true));
 define('WP_USE_THEMES',false);
 define('WP_INSTALLING',$install);
 define('WP_DISABLE_FATAL_ERROR_HANDLER',true);
@@ -60,7 +60,7 @@ $GLOBALS['rc_mail_attempts']=0;
 function rc_check(string $label,bool $ok): void {
     if (!$ok) {
         // Only fixed labels. Keep request, database and PHP output private.
-        if ($GLOBALS['journey'] || $GLOBALS['wizard'] || in_array($GLOBALS['phase'],['cleanup','cleanup_disabled','reset','reset_release','setup'],true)) echo 'FAIL '.$label.PHP_EOL;
+        if ($GLOBALS['journey'] || $GLOBALS['wizard'] || in_array($GLOBALS['phase'],['cleanup','cleanup_disabled','reset','reset_release','setup','forms_activation','forms_activation_render'],true)) echo 'FAIL '.$label.PHP_EOL;
         throw new RuntimeException('FAIL '.$label);
     }
     echo 'PASS '.$label.PHP_EOL;
@@ -98,7 +98,7 @@ if ($phase==='activate'||$phase==='reactivate') {
     if ($wizard && $phase==='activate') $_REQUEST=$_GET=['action'=>$defer?'activate-selected':'activate','plugin'=>$news];
     rc_check($phase.' News on core',activate_plugin($news)===null&&is_plugin_active($news)
         &&get_option(F::STATE)['dispatch_inhibited']===true);
-    rc_check($phase.' Forms RC1',activate_plugin($forms)===null&&is_plugin_active($forms));
+    rc_check($phase.' Forms RC2',activate_plugin($forms)===null&&is_plugin_active($forms));
     rc_done();
 }
 if (!is_plugin_active($news)||!is_plugin_active($forms)||get_option(F::STATE)['dispatch_inhibited']!==true)
@@ -128,8 +128,8 @@ if ($wizard) {
 }
 if ($phase==='setup') {
     $version=$upgrade?'0.1.0-alpha.124':'0.1.0-alpha.125';
-    rc_check("News $version with Forms 1.1.0-rc.1",get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']===$version
-        && YTForms\VERSION==='1.1.0-rc.1' && Access::can(Access::SETUP) && Access::can(Access::AUDIENCE));
+    rc_check("News $version with Forms 1.1.0-rc.2",get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']===$version
+        && YTForms\VERSION==='1.1.0-rc.2' && Access::can(Access::SETUP) && Access::can(Access::AUDIENCE));
     if ($upgrade) {
         rc_check('Skip setup before upgrading Alpha 124', (get_option(F::WIZARD,[])['step']??'')==='welcome'
             && update_option(F::WIZARD,['step'=>'skipped','resume'=>'welcome','revision'=>wp_generate_uuid4()],false));
@@ -219,6 +219,14 @@ function rc_counts(): array {
         $counts[]=(int)$v;
     }
     return $counts;
+}
+if ($phase==='forms_activation_render') {
+    require __DIR__.'/forms-activation-render.php';
+    rc_done();
+}
+if ($phase==='forms_activation') {
+    require __DIR__.'/forms-activation.php';
+    rc_done();
 }
 if ($phase==='list_setup') {
     require __DIR__.'/list-creation.php';

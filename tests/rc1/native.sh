@@ -10,8 +10,8 @@ foreach (["sodium","openssl","sqlite3","fileinfo","mysqli","intl","mbstring"] as
     if(!extension_loaded($ext)) throw new RuntimeException("Missing ".$ext);
 echo "PHP ",PHP_VERSION," 64-bit, ",OPENSSL_VERSION_TEXT,", Sodium ",SODIUM_LIBRARY_VERSION,PHP_EOL;'
 find yt-news "$forms/yt-forms" -name '*.php' -print0 | xargs -0 -n1 php -l > "$temp/syntax"
-test "$(grep -c 'No syntax errors' "$temp/syntax")" = 153
-echo "PASS 153 PHP files parsed"
+test "$(grep -c 'No syntax errors' "$temp/syntax")" = 154
+echo "PASS 154 PHP files parsed"
 for t in forms-signup forms-confirmation newsletter-token paired-tokens group-messages dispatch-services group-history; do
     run_php "tests/editor/$t.php" > "$temp/$t"
     if [[ $t == forms-confirmation || $t == group-messages ]]; then
@@ -23,6 +23,10 @@ run_php tests/editor/forms-signup.php "$forms/yt-forms" > "$temp/pair"
 test "$(grep -c '^PASS ' "$temp/pair")" = 15
 echo "PASS 15 paired submissions"
 cd "$forms"
+python3 -B tests/translations-test.py
+for js in editor editor-locale subscription-editor subscription-save; do
+    node "tests/$js-test.cjs"
+done
 total=0
 for f in tests/*-test.php; do
     if [[ $f == tests/builder-test.php ]]; then echo "SKIP licensed Builder test"; continue; fi

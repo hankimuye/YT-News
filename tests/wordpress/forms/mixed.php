@@ -94,7 +94,7 @@ if ($phase==='mix_solo') {
     $service=new Subscribers($wpdb,new Foundation($wpdb));
     rc_check('News retains its audience without Forms',!defined('YTForms\\VERSION')
         && $service->readiness()['ready']&&rc_mixed_rows()&&!has_action('wp_ajax_nopriv_ytf_subscription'));
-    rc_check('Restore Forms RC1 without replay',activate_plugin($forms)===null && rc_mixed_rows());
+    rc_check('Restore Forms RC2 without replay',activate_plugin($forms)===null && rc_mixed_rows());
     rc_done();
 }
 if ($phase==='mix_old') {
@@ -102,14 +102,14 @@ if ($phase==='mix_old') {
         YTForms\VERSION==='1.0.0'&&!has_action('wp_ajax_nopriv_ytf_subscription'));
     foreach (['ytf_contact','ytf_form'] as $action) {
         $reply=rc_mixed_reply($action,$ticket,['f1'=>'reply@example.org','f3'=>'1']);
-        rc_check('Cached RC1 submission rejected by '.$action.' on 1.0.0',
+        rc_check('Cached RC2 submission rejected by '.$action.' on 1.0.0',
             $reply===['success'=>false,'data'=>['code'=>'token']] && rc_mixed_rows());
     }
     rc_done();
 }
 if ($phase==='mix_restored') {
-    rc_check('In-place return to RC1 keeps the pending enrollment and sends nothing',
-        YTForms\VERSION==='1.1.0-rc.1'&&has_action('wp_ajax_nopriv_ytf_subscription')
+    rc_check('In-place return to RC2 keeps the pending enrollment and sends nothing',
+        YTForms\VERSION==='1.1.0-rc.2'&&has_action('wp_ajax_nopriv_ytf_subscription')
         &&rc_mixed_rows()&&get_option(Foundation::STATE)['dispatch_inhibited']===true);
     rc_done();
 }

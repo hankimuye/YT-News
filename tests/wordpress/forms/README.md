@@ -1,4 +1,4 @@
-# YT News alpha.125 and YT Forms 1.1.0-rc.1 on WordPress
+# YT News alpha.125 and YT Forms 1.1.0-rc.2 on WordPress
 
 Use only on a private, disposable runner with no access to live websites or outbound delivery. Use a fresh loopback MySQL 8.0+ or MariaDB 10.11+ database named `yt_news`. Give the test DB user access only to that database. The runner installs isolated single sites using WordPress core directly. The default run also starts a temporary PHP server on a random port on 127.0.0.1 for the editor requests.
 
@@ -12,8 +12,8 @@ export YT_NEWS_WP_SCRATCH=/absolute/scratch
 export YT_NEWS_PHP=/absolute/php
 export YT_NEWS_DB_PORT=3306
 export YT_NEWS_DB_USER=rc_fixture
-python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.125.zip /absolute/YT_Forms_1.1.0-rc.1.zip
-python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.125.zip /absolute/YT_Forms_1.1.0-rc.1.zip /absolute/YT_News_0.1.0-alpha.124.zip
+python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.125.zip /absolute/YT_Forms_1.1.0-rc.2.zip
+python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.125.zip /absolute/YT_Forms_1.1.0-rc.2.zip /absolute/YT_News_0.1.0-alpha.124.zip
 ```
 
 Each run uses a separate random table prefix and private content directory. Discard the whole database service afterwards. The runner deletes its temporary plugin, theme, site and token files in a finally block. Never upload or publish the DB or diagnostics. For isolated debugging only, `RC_PRIVATE_DEBUG=yes` retains private failure output in a random subdirectory of the scratch directory.
@@ -28,9 +28,15 @@ The fresh run opens Mailing lists after initializing the foundation. It checks t
 
 For optional offline browser coverage set `RC_LIST_BROWSER=yes`, point `CHROMIUM_PATH` at Chrome, and make Playwright available to Node.js. The test reads the rendered WordPress admin markup in the disposable directory, applies the core and plugin styles, and checks the notice suggestions, preservation of custom text and list layout at 320, 402, 768 and 1024 pixels. No form is submitted to a remote site.
 
+## Activating a subscription from the editor
+
+After setting up the lists, the runner posts a saved standalone form's list choice to the authenticated WordPress action. It verifies that an unchanged form keeps its connection after other page edits or a move. A refresh can reconnect a label edit only on an approved form with the same list and notice. The tests cover changed fields, outdated notices, copied forms, dynamic sources, missing permissions, revocation and combined contact forms.
+
+A separate signed-out request renders the installed Forms subscription template with a minimal outer tag helper. It checks the required email and consent checkbox, current notice and usable token on a static homepage. It also checks that a posts index cannot borrow the form and that a disabled form stays off. The test simulates the builder's save notification after a WordPress update. It does not load the builder interface.
+
 ## Optional combined form and rollback checks
 
-Set `YT_FORMS_100_ZIP` to the absolute path of the original `downloads/YT_Forms_1.0.0.zip` from the Forms4YT repository. The fixture verifies its digest before swapping a private copy of the plugin. The extended run exercises both plugin load orders, unchecked consent, notification failure with an independent pending subscription, disabling each plugin, a cached request with News disabled, temporary replacement by 1.0.0 and the return to RC1. The only allowed contact notifications are intercepted by the must-use plugin before transport. The three combined submissions expect one attempt each to the reserved example address. Any other mail attempt fails the test.
+Set `YT_FORMS_100_ZIP` to the absolute path of the original `downloads/YT_Forms_1.0.0.zip` from the Forms4YT repository. The fixture verifies its digest before swapping a private copy of the plugin. The extended run exercises both plugin load orders, unchecked consent, notification failure with an independent pending subscription, disabling each plugin, a cached request with News disabled, temporary replacement by 1.0.0 and the return to RC2. The only allowed contact notifications are intercepted by the must-use plugin before transport. The three combined submissions expect one attempt each to the reserved example address. Any other mail attempt fails the test.
 
 ## Alpha cleanup checks
 
@@ -70,4 +76,6 @@ After the template checks, `wizard_library` boots the disposable wizard site in 
 
 With the default stub, the runner starts PHP’s built-in server with an empty document root and a per-run access guard. It passes real session cookies for the disposable WordPress administrator, signed editor tickets and nonces. Local HTTP requests carry the actual JSON bodies through the PHP input stream. The fixture sets the WordPress HTTPS environment flags locally. It discards server logs, removes temporary credentials and stops the listener on exit. This phase is skipped when an installed theme is supplied.
 
-The test selects a newsletter template and inserts an archived article with its featured image. It saves a new independent template and opens it in a second WordPress session. It then changes the headline and saves the draft. A fresh WordPress process compares the stored sections, media, HTML and plain text against the reviewed design. The test also rejects invalid template writes, duplicate names, stale saves and attempts to change the website library. Test the visual controls separately in the installed builder.
+The test selects a newsletter template and inserts an archived article with its featured image. It saves a new independent template and opens it in a second WordPress session. It then saves the draft twice in succession, changing the headline between saves and using the new revision token without a preview round trip. A fresh WordPress process compares the stored sections, media, HTML and plain text against the reviewed design. The test also rejects invalid template writes, duplicate names, stale saves and attempts to change the website library. Test the visual controls separately in the installed builder.
+
+With `RC_LIST_BROWSER=yes`, the runner also calls `editor-state.cjs` on the installed editor script. It uses isolated JavaScript doubles for late preview responses, library startup, duplicate names, rejected saves and independent designs. Run it independently with `node tests/wordpress/forms/editor-state.cjs`.
