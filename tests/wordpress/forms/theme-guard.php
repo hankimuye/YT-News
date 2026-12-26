@@ -4,7 +4,13 @@ namespace YOOtheme {
     if (PHP_SAPI !== 'cli' || !defined('RC_ISOLATED') || !RC_ISOLATED) { exit(2); }
     final class Event {}
     final class Builder {}
-    final class Url {}
+    final class Url {
+        public static function route(string $name,array $args): string {
+            if (getenv('RC_WIZARD')!=='yes' || $name!=='customizer' || ($args['section']??'')!=='builder')
+                throw new \RuntimeException('Unexpected editor route');
+            return \add_query_arg($args,\admin_url('customize.php'));
+        }
+    }
     final class Config {
         function get(string $key): string {
             return match ($key) {

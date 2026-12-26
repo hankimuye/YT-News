@@ -1,4 +1,4 @@
-# YT News alpha.121 and YT Forms 1.1.0-rc.1 on WordPress
+# YT News alpha.122 and YT Forms 1.1.0-rc.1 on WordPress
 
 Use only on a private, disposable runner with no access to live websites or outbound delivery. Use a fresh loopback MySQL 8.0+ or MariaDB 10.11+ database named `yt_news`. Give the test DB user access only to that database. The runner installs an isolated single site using WordPress core directly, without a web server or WP-CLI.
 
@@ -12,13 +12,13 @@ export YT_NEWS_WP_SCRATCH=/absolute/scratch
 export YT_NEWS_PHP=/absolute/php
 export YT_NEWS_DB_PORT=3306
 export YT_NEWS_DB_USER=rc_fixture
-python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.121.zip /absolute/YT_Forms_1.1.0-rc.1.zip
-python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.121.zip /absolute/YT_Forms_1.1.0-rc.1.zip /absolute/YT_News_0.1.0-alpha.120.zip
+python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.122.zip /absolute/YT_Forms_1.1.0-rc.1.zip
+python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.122.zip /absolute/YT_Forms_1.1.0-rc.1.zip /absolute/YT_News_0.1.0-alpha.121.zip
 ```
 
 Each run uses a separate random table prefix and private content directory. Discard the whole database service afterwards. The runner deletes its temporary plugin, theme, site and token files in a finally block. Never upload or publish the DB or diagnostics. For isolated debugging only, `RC_PRIVATE_DEBUG=yes` retains private failure output in a random subdirectory of the scratch directory.
 
-The default run uses a dummy theme header and version-service names solely to satisfy the two compatibility checks. To exercise an authorized local installation instead, supply `YT_NEWS_THEME` pointing at the extracted 5.0.59 theme directory. The runner copies it into the private directory. Avoid distributing proprietary files. The checks use published layout JSON, a WordPress singular query, internal review and approval functions, a real stored binding, and the anonymous AJAX hook. They do not exercise interactive page building, login, network HTTPS, SMTP or external delivery. The optional upgrade swaps only the News plugin files between bootstraps after seeding the list, notice and suppression on alpha.120.
+The default run uses a dummy theme header and version-service names solely to satisfy the two compatibility checks. To exercise an authorized local installation instead, supply `YT_NEWS_THEME` pointing at the extracted 5.0.59 theme directory. The runner copies it into the private directory. Avoid distributing proprietary files. The checks use published layout JSON, a WordPress singular query, internal review and approval functions, a real stored binding, and the anonymous AJAX hook. They do not exercise interactive page building, login, network HTTPS, SMTP or external delivery. The optional upgrade swaps only the News plugin files between bootstraps after seeding the list, notice and suppression on alpha.121.
 
 One request waits after acquiring the plugin's own MySQL site lock. Another PHP process must observe that same lock owner on a different SQL connection, attempt the same signup, report it unavailable, and observe no partial rows while the original still holds the lock. Only then can the original proceed. Sequential runs fail this check. Further checks verify the one pending membership and linked queued records, replay, suppression, revocation and reactivation. Mail is disabled in PHP, unexpected WordPress mail attempts fail, and the WordPress HTTP API is blocked. Core's install notice is suppressed.
 
@@ -49,3 +49,9 @@ Each visitor request boots WordPress again with user ID zero. The test reads the
 The reset phase uses the same disposable installation after withdrawal. It exercises active and archived lists, 1,000 subscriber records, prior consent and withdrawals, suppression, a saved campaign, a private newsletter, a closed privacy request, a sealed test login and the original Forms authorization. It simulates a failed deletion in the middle of the transaction and compares all rows after rollback. It then uses the rendered administrator form to confirm a reset. The recreated list must have a higher ID and the existing form must require a new binding.
 
 The fresh install also tests an installation with only the foundation and a list. The last bootstrap changes the version header in the disposable plugin copy to a release candidate and sets the alpha switch to true. Both cleanup routes and panels must stay unavailable. The input archives remain unchanged. When the browser option is enabled, Chrome checks the captured review form, native validation and keyboard submission offline.
+
+## Alpha 122 first newsletter wizard
+
+Each run also creates two isolated installations under separate database prefixes. The first follows the activation redirect, skips and reactivates, resumes through consent and confirmations, then opens a private draft through the local theme route stub. The second checks bulk activation, signup deferral and leaving setup without an editor. The upgrade path checks that an Alpha 121 installation never acquires an automatic setup prompt.
+
+With `RC_LIST_BROWSER=yes`, the offline browser renders all four steps from the WordPress fixture at 320, 402, 768 and 1200 pixels. It checks keyboard skip with blank required fields and the editable Dutch notice suggestion. The stub only checks handoff parameters. The licensed editor still needs a separate visual check.

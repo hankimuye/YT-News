@@ -21,7 +21,7 @@ def need(value, msg):
         raise SystemExit(msg)
 
 need(env.get('YT_NEWS_DISPOSABLE') == 'yes', 'Disposable run only')
-need(len(sys.argv) in (3, 4), 'Usage: run.py news121.zip forms-rc1.zip [news120.zip]')
+need(len(sys.argv) in (3, 4), 'Usage: run.py news122.zip forms-rc1.zip [news121.zip]')
 core = Path(env['YT_NEWS_WP_CORE']).resolve(strict=True)
 scratch = Path(env['YT_NEWS_WP_SCRATCH']).resolve(strict=True)
 runtime = Path(env['YT_NEWS_TEST_RUNTIME']).resolve(strict=True)
@@ -52,27 +52,42 @@ def install(path, slug):
              and z.testzip() is None, 'Unexpected plugin archive')
         z.extractall(plugins)
 
+wizard_warnings = set()
+
 def run(phase):
     result = subprocess.run([str(php), '-d', 'disable_functions=mail', '-d', 'sendmail_path=/bin/false',
         '-d', 'allow_url_fopen=0', '-d', 'memory_limit=512M', '-d', 'display_errors=stderr',
         '-d', 'log_errors=0', str(HERE/'fixture.php'), phase],
         cwd=work, env=env, capture_output=True, timeout=90)
     lines = result.stdout.decode(errors='replace').splitlines()
-    if result.returncode or result.stderr or not lines or lines[-1] != 'PASS complete '+phase or any(
-        not line.startswith('PASS ') for line in lines):
+    # Identify only source files and line numbers, never diagnostics containing form or URL data.
+    wizard_phase = phase.startswith('wizard_')
+    unexpected = [line for line in lines if not line.startswith('PASS ')]
+    diagnostics = result.stderr + b'\n'.join(line.encode() for line in unexpected)
+    if wizard_phase and (diagnostics or result.returncode or unexpected):
+        print('Fixture status', phase, result.returncode, len(unexpected), len(result.stderr), flush=True)
+        wizard_warnings.add(phase)
+        for name, line in re.findall(rb'/([a-zA-Z0-9_-]{1,60})\.php(?: on line |:)(\d+)', diagnostics)[:6]:
+            print('Fixture location', name.decode(), line.decode(), flush=True)
+        for issue in [b'Warning', b'Notice', b'Deprecated', b'Undefined array key', b'Undefined variable',
+                      b'headers already sent', b'Fatal error', b'Uncaught TypeError', b'wp_update_plugins', b'wp_enqueue_script', b'wp_update_themes', b'wp_version_check', b'wp_redirect', b'doing_it_wrong']:
+            if issue in diagnostics:
+                print('Fixture diagnostic', phase, issue.decode(), flush=True)
+    if result.returncode or not lines or lines[-1] != 'PASS complete '+phase or ((result.stderr or unexpected) and not wizard_phase):
         if env.get('RC_PRIVATE_DEBUG')=='yes':
             debug = Path(tempfile.mkdtemp(dir=scratch,prefix='rc-debug-')) / (phase+'.log')
             debug.write_bytes(result.stdout+b'\n'+result.stderr)
             print('Private diagnostic file',debug,file=sys.stderr)
         print(*[line for line in lines if line.startswith('PASS ') or
-                ((phase in ('cleanup','cleanup_disabled','reset','reset_release','setup') or phase.startswith('journey_'))
+                ((phase in ('cleanup','cleanup_disabled','reset','reset_release','setup') or phase.startswith(('journey_','wizard_')))
                  and line.startswith('FAIL '))],sep='\n')
-        if phase.startswith('journey_') or phase.startswith('reset'):
-            for name, line in re.findall(rb'/(confirmation|guard|fixture|reset|class-alpha-reset|class-alpha-reset-admin)\.php(?: on line |:)(\d+)',result.stderr)[:3]:
+        if phase.startswith(('journey_','wizard_','reset')):
+            for name, line in re.findall(rb'/(confirmation|guard|fixture|wizard|class-wizard|class-setup-wizard|class-wizard-draft|reset|class-alpha-reset|class-alpha-reset-admin)\.php(?: on line |:)(\d+)',result.stderr)[:3]:
                 print('Fixture location',name.decode(),line.decode())
         raise SystemExit('FAIL '+phase)
-    print(*lines[:-1], sep='\n',flush=True)
-    return len(lines)-1
+    passed = [line for line in lines[:-1] if line.startswith('PASS ')]
+    print(*passed, sep='\n',flush=True)
+    return len(passed)
 
 def read_message():
     """Inspect the actual serialized MIME locally. Only fixed labels may leave this fixture."""
@@ -164,11 +179,20 @@ try:
     total += run('reset')
     if env.get('RC_LIST_BROWSER')=='yes':
         subprocess.run(['node',str(HERE/'reset.cjs')],cwd=work,env=env,check=True,timeout=45)
+    # The fresh-install journey gets its own WordPress tables, even when the main run tests an upgrade.
+    env['RC_WIZARD']='yes'
+    total += sum(run(p) for p in ['install','activate','wizard_welcome','reactivate','wizard_audience','wizard_draft'])
+    if env.get('RC_LIST_BROWSER')=='yes':
+        subprocess.run(['node',str(HERE/'wizard.cjs')],cwd=work,env=env,check=True,timeout=45)
+    env['RC_WIZARD']='later'
+    total += sum(run(p) for p in ['install','activate','wizard_later'])
+    del env['RC_WIZARD']
+    need(not wizard_warnings, 'FAIL wizard diagnostics '+', '.join(sorted(wizard_warnings)))
     # Alter only the disposable copy after the original package tests.
     header=plugins/'yt-news/yt-news.php'
     source=header.read_text()
-    need('Version: 0.1.0-alpha.121' in source,'Missing alpha build header')
-    header.write_text(source.replace('Version: 0.1.0-alpha.121','Version: 1.0.0-rc.1'))
+    need('Version: 0.1.0-alpha.122' in source,'Missing alpha build header')
+    header.write_text(source.replace('Version: 0.1.0-alpha.122','Version: 1.0.0-rc.1'))
     total += run('reset_release')
     print(f'PAIRED: {total} checks passed, 0 failed. Theme={env["RC_THEME_MODE"]}. Upgrade={env["RC_UPGRADE"]}.')
 finally:

@@ -69,7 +69,7 @@ final class Admin
     }
 
     /** The editable suggestion is the same text that will be saved, including without JavaScript. */
-    private function first_notice(string $title = ''): bool
+    public function first_notice(string $title = ''): bool
     {
         $storage = $this->foundation->list_notices()->list_storage();
         if ($storage === 'blocked') {
@@ -85,7 +85,7 @@ final class Admin
         ];
         $fallback = ['en'=>'this newsletter','nl'=>'deze nieuwsbrief'];
         $draft = sprintf($patterns[$locale], $title !== '' ? $title : $fallback[$locale]);
-        wp_enqueue_script('yt-news-list-notice', plugins_url('assets/list-notice.js', dirname(__DIR__) . '/yt-news.php'), [], '0.1.0-alpha.121', true);
+        wp_enqueue_script('yt-news-list-notice', plugins_url('assets/list-notice.js', dirname(__DIR__) . '/yt-news.php'), [], '0.1.0-alpha.122', true);
         echo '<h3>' . esc_html__('Consent notice', 'yt-news') . '</h3>';
         echo '<p>' . esc_html__('Readers see this wording when they sign up. Check who sends the newsletter, what readers will receive and how often.', 'yt-news') . '</p>';
         echo '<table class="form-table"><tr><th scope="row"><label for="yt-controller">' . esc_html__('Controller name','yt-news') . '</label></th><td>';
@@ -229,9 +229,11 @@ final class Admin
         }
         global $wpdb;
         $setup = Access::can(Access::SETUP);
+        if ($setup && SetupWizard::screen($this)) { return; }
         $ready = $this->foundation->readiness()['ready'];
         echo '<div class="wrap ytn-dashboard"><h1>' . esc_html__('Dashboard', 'yt-news') . '</h1>';
         $this->notice();
+        if ($setup) { SetupWizard::resumeButton(); }
         if (!$ready) {
             echo '<div class="notice notice-warning inline"><p>';
             if ($setup) {

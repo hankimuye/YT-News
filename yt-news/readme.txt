@@ -1,13 +1,23 @@
 === YT News ===
-Version: 0.1.0-alpha.121
+Version: 0.1.0-alpha.122
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
 M05 · Optional YT Forms subscription requests
 For controlled testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
-Install over Alpha 120. Previous delivery records and completed checks
+Install over Alpha 121. Previous delivery records and completed checks
 carry over. Reopen any confirmation page left open during the upgrade.
+
+== First newsletter wizard in Alpha 122 ==
+On a fresh installation, open YT News to start the guided setup. Prepare
+the database, name a mailing list and review its consent notice, then
+choose a public contact page or leave signups for later. Pick a layout
+and open a private draft in YOOtheme. Setup sends no email.
+
+Choose Skip setup at any step. Saved work stays in place. Use YT News >
+Dashboard to resume. Existing installations can start the wizard from
+the dashboard without going through it automatically on upgrade.
 
 == Full reset for test sites in Alpha 121 ==
 Back up the database first. Use YT News > Tools > Maintenance > Start
