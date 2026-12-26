@@ -58,10 +58,57 @@ final class Admin
         $this->redirect('yt-news-tools', is_wp_error($result) ? 'failed' : 'initialized');
     }
 
+    private function save_with_notice(int $id)
+    {
+        return $this->foundation->list_notices()->save_list(
+            $id, $this->field('yt_news_title'), $this->field('yt_news_description'),
+            $this->field($id ? 'yt_news_revision' : 'yt_news_request_key'),
+            $this->field('notice'), $this->field('controller'), $this->field('locale'),
+            $this->field('yt_news_setup_storage') === 'yes'
+        );
+    }
+
+    /** The editable suggestion is the same text that will be saved, including without JavaScript. */
+    private function first_notice(string $title = ''): bool
+    {
+        $storage = $this->foundation->list_notices()->list_storage();
+        if ($storage === 'blocked') {
+            echo '<p class="notice notice-error inline">' . esc_html__('Subscriber or notice storage is unavailable. Ask a site administrator to check the YT News dashboard.', 'yt-news') . '</p>';
+            return false;
+        }
+        $site = trim(wp_strip_all_tags(html_entity_decode((string)get_bloginfo('name'), ENT_QUOTES, 'UTF-8'), true));
+        $locale = str_starts_with(get_locale(),'nl') ? 'nl' : 'en';
+        // These templates are reader-facing content in the selected list language.
+        $patterns = [
+            'en' => 'I agree to receive %s by email. I can unsubscribe at any time using the link in each newsletter.',
+            'nl' => 'Ik ga ermee akkoord dat ik %s per e-mail ontvang. Ik kan me op elk moment afmelden via de link in elke nieuwsbrief.',
+        ];
+        $fallback = ['en'=>'this newsletter','nl'=>'deze nieuwsbrief'];
+        $draft = sprintf($patterns[$locale], $title !== '' ? $title : $fallback[$locale]);
+        wp_enqueue_script('yt-news-list-notice', plugins_url('assets/list-notice.js', dirname(__DIR__) . '/yt-news.php'), [], '0.1.0-alpha.119', true);
+        echo '<h3>' . esc_html__('Consent notice', 'yt-news') . '</h3>';
+        echo '<p>' . esc_html__('Readers see this wording when they sign up. Check who sends the newsletter, what readers will receive and how often.', 'yt-news') . '</p>';
+        echo '<table class="form-table"><tr><th scope="row"><label for="yt-controller">' . esc_html__('Controller name','yt-news') . '</label></th><td>';
+        echo '<input class="regular-text" id="yt-controller" name="controller" required maxlength="191" value="' . esc_attr($site) . '" aria-describedby="yt-controller-help">';
+        echo '<p class="description" id="yt-controller-help">' . esc_html__('The person or organization responsible for this list.', 'yt-news') . '</p></td></tr>';
+        echo '<tr><th scope="row"><label for="yt-locale">' . esc_html__('Language','yt-news') . '</label></th><td><select id="yt-locale" name="locale">';
+        foreach (['en'=>'English','nl'=>'Nederlands'] as $code=>$label) {
+            printf('<option value="%s" data-pattern="%s" data-fallback="%s" %s>%s</option>',
+                esc_attr($code), esc_attr($patterns[$code]), esc_attr($fallback[$code]), selected($locale,$code,false), esc_html($label));
+        }
+        echo '</select></td></tr><tr><th scope="row"><label for="yt-notice">' . esc_html__('Purpose and consent notice (plain text)','yt-news') . '</label></th>';
+        echo '<td><textarea id="yt-notice" class="large-text" name="notice" rows="4" maxlength="4000" required lang="' . esc_attr($locale) . '">' . esc_textarea($draft) . '</textarea>';
+        echo '<p class="description">' . esc_html__('Saving this notice does not subscribe anyone or send email.', 'yt-news') . '</p></td></tr></table>';
+        if ($storage === 'initialize') {
+            echo '<input type="hidden" name="yt_news_setup_storage" value="yes"><p>' . esc_html__('Saving this list will also set up storage for subscribers and consent notices.', 'yt-news') . '</p>';
+        }
+        return true;
+    }
+
     public function create_list(): void
     {
         $this->require_post(Foundation::CAP, 'yt_news_create_list');
-        $result = $this->foundation->create_list($this->field('yt_news_title'), $this->field('yt_news_description'), $this->field('yt_news_request_key'));
+        $result = $this->save_with_notice(0);
         $this->redirect('yt-news-lists', is_wp_error($result) ? $result->get_error_code() : 'created');
     }
 
@@ -83,11 +130,15 @@ final class Admin
         if(!preg_match('/^[1-9][0-9]{0,18}$/D',$raw)||(string)(int)$raw!==$raw){wp_die(esc_html__('Invalid list.','yt-news'),'', ['response'=>400]);}
         $id=(int)$raw;
         $this->require_post(Foundation::CAP,'yt_news_edit_list_'.$id);
-        $r=$this->foundation->edit_list($id,$this->field('yt_news_title'),$this->field('yt_news_description'),$this->field('yt_news_revision'),$this->field('confirm_label')==='yes');
+        $current = $this->foundation->list_detail($id);
+        $initial = isset($_POST['notice']) || isset($_POST['controller']) || isset($_POST['locale'])
+            || (!is_wp_error($current) && (int)$current['purpose_version'] === 0);
+        $r = $initial ? $this->save_with_notice($id)
+            : $this->foundation->edit_list($id,$this->field('yt_news_title'),$this->field('yt_news_description'),$this->field('yt_news_revision'),$this->field('confirm_label')==='yes');
         if(is_wp_error($r)){
             wp_safe_redirect(add_query_arg(['page'=>'yt-news-lists','edit_list'=>$id,'yt_news_result'=>$r->get_error_code()],admin_url('admin.php')));exit;
         }
-        $this->redirect('yt-news-lists','list_edited');
+        $this->redirect('yt-news-lists', $initial ? 'edited' : 'list_edited');
     }
 
     private function edit_page(int $id): void
@@ -100,8 +151,16 @@ final class Admin
         wp_nonce_field('yt_news_edit_list_'.$id);
         echo '<table class="form-table"><tr><th scope="row"><label for="yt-news-title">'.esc_html__('Title','yt-news').'</label></th><td><input class="regular-text" id="yt-news-title" name="yt_news_title" type="text" required maxlength="191" value="'.esc_attr($row['title']).'"></td></tr>';
         echo '<tr><th scope="row"><label for="yt-news-description">'.esc_html__('Description','yt-news').'</label></th><td><textarea class="large-text" id="yt-news-description" name="yt_news_description" rows="3" maxlength="2000">'.esc_textarea($row['description']).'</textarea></td></tr></table>';
-        echo '<p>'.esc_html__('Existing subscriber associations and consent notice versions are preserved. To change the subscription purpose, update the consent notice separately.','yt-news').'</p><p><label><input type="checkbox" name="confirm_label" value="yes" required> '.esc_html__('This edit does not change the subscription purpose.','yt-news').'</label></p>';
-        submit_button(__('Save changes','yt-news'));echo '</form></section>';
+        if ((int)$row['purpose_version'] === 0) {
+            $can_save = $this->first_notice($row['title']);
+        } else {
+            $can_save = true;
+            echo '<p>'.esc_html__('Existing subscriber associations and consent notice versions are preserved. To change the subscription purpose, update the consent notice separately.','yt-news').' ';
+            echo '<a href="'.esc_url(add_query_arg(['page'=>'yt-news-consent','list_id'=>$id],admin_url('admin.php'))).'">'.esc_html__('View notice history and versions','yt-news').'</a></p>';
+            echo '<p><label><input type="checkbox" name="confirm_label" value="yes" required> '.esc_html__('This edit does not change the subscription purpose.','yt-news').'</label></p>';
+        }
+        if ($can_save) { submit_button(__('Save changes','yt-news')); }
+        echo '</form></section>';
     }
 
     private function notice(): void
@@ -115,7 +174,12 @@ final class Admin
             'list_edit_failed' => __('List edit could not be completed. Review the current values before retrying.', 'yt-news'),
             'list_edit_uncertain' => __('List edit outcome uncertain. Review the current values before retrying.', 'yt-news'),
             'list_missing' => __('Active mailing list unavailable.', 'yt-news'),
-            'created' => __('List created or already recorded.', 'yt-news'),
+            'created' => __('Mailing list and consent notice saved. Reopen the YOOtheme builder to refresh the mailing lists.', 'yt-news'),
+            'edited' => __('Mailing list and consent notice saved. Reopen the YOOtheme builder to refresh the mailing lists.', 'yt-news'),
+            'purpose_invalid' => __('Enter a plain-text notice, controller name and supported language.', 'yt-news'),
+            'purpose_transaction' => __('The list and notice could not be saved together. Check the database connection.', 'yt-news'),
+            'purpose_write' => __('The list and notice could not be saved together. Check the database connection.', 'yt-news'),
+            'purpose_uncertain' => __('Save could not be confirmed. Check the list and its notice before retrying.', 'yt-news'),
             'archived' => __('List archived.', 'yt-news'),
             'failed' => __('The action was not completed. Check readiness and the entered values; no automatic retry.', 'yt-news'),
             'not_ready' => __('Audience storage is not ready or permission is denied. Check the Dashboard.', 'yt-news'),
@@ -132,7 +196,7 @@ final class Admin
             'archive' => __('The list could not be archived.', 'yt-news'),
         ];
         if (isset($messages[$code])) {
-            $success = in_array($code, ['initialized', 'created', 'archived', 'list_edited'], true);
+            $success = in_array($code, ['initialized', 'created', 'edited', 'archived', 'list_edited'], true);
             printf('<div class="notice %s is-dismissible"><p>%s%s</p></div>', $success ? 'notice-success' : 'notice-error', esc_html($messages[$code]), $success ? '' : ' (' . esc_html($code) . ')');
         }
     }
@@ -295,29 +359,38 @@ final class Admin
             echo '<p>' . esc_html($rows->get_error_message()) . '</p></div>';
             return;
         }
-        echo '<p>' . esc_html__('Manage up to the latest 100 lists in this development build. Notice versions are managed under Consent & Import. Pending associations are managed under Subscribers.', 'yt-news') . '</p>';
+        if ($rows) { echo '<p><a href="#yt-news-your-lists">' . esc_html__('Go to your lists', 'yt-news') . '</a></p>'; }
         echo '<h2>' . esc_html__('Create mailing list', 'yt-news') . '</h2><form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         echo '<input type="hidden" name="action" value="yt_news_create_list"><input type="hidden" name="yt_news_request_key" value="' . esc_attr(wp_generate_uuid4()) . '">';
         wp_nonce_field('yt_news_create_list');
         echo '<table class="form-table"><tr><th scope="row"><label for="yt-news-title">' . esc_html__('Title', 'yt-news') . '</label></th><td><input class="regular-text" id="yt-news-title" name="yt_news_title" type="text" required maxlength="191"></td></tr>';
         echo '<tr><th scope="row"><label for="yt-news-description">' . esc_html__('Description', 'yt-news') . '</label></th><td><textarea class="large-text" id="yt-news-description" name="yt_news_description" rows="3" maxlength="2000"></textarea></td></tr></table>';
-        submit_button(__('Create list', 'yt-news'));
-        echo '</form><h2>' . esc_html__('Your lists', 'yt-news') . '</h2>';
+        if ($this->first_notice()) { submit_button(__('Create list', 'yt-news')); }
+        echo '</form><h2 id="yt-news-your-lists">' . esc_html__('Your lists', 'yt-news') . '</h2>';
         if (!$rows) {
             echo '<p>' . esc_html__('No mailing lists yet.', 'yt-news') . '</p></div>';
             return;
         }
-        echo '<table class="widefat striped"><thead><tr>';
-        foreach ([__('ID', 'yt-news'), __('Title', 'yt-news'), __('Description', 'yt-news'), __('Status', 'yt-news'), __('Action', 'yt-news')] as $head) {
-            echo '<th scope="col">' . esc_html($head) . '</th>';
+        echo '<p>' . esc_html__('Showing the latest 100 lists. For an older list without a notice, choose Add consent notice.', 'yt-news') . '</p>';
+        $heads = [__('ID', 'yt-news'), __('Title', 'yt-news'), __('Description', 'yt-news'), __('Status', 'yt-news'), __('Action', 'yt-news')];
+        echo '<table class="widefat striped ytn-mailing-lists" role="table" aria-labelledby="yt-news-your-lists"><thead role="rowgroup"><tr role="row">';
+        foreach ($heads as $head) {
+            echo '<th role="columnheader" scope="col">' . esc_html($head) . '</th>';
         }
-        echo '</tr></thead><tbody>';
+        echo '</tr></thead><tbody role="rowgroup">';
         foreach ($rows as $row) {
             $id = (int) $row['id'];
-            printf('<tr><td>%d</td><td>%s</td><td>%s</td><td>%s</td><td>', $id, esc_html($row['title']), esc_html($row['description']), esc_html($row['status'] === 'archived' ? __('Archived', 'yt-news') : ((int)$row['purpose_version']>0 ? sprintf(__('Active — notice v%d', 'yt-news'), (int)$row['purpose_version']) : __('Active — no consent purpose', 'yt-news'))));
+            $version = (int) $row['purpose_version'];
+            $status = $row['status'] === 'archived' ? __('Archived', 'yt-news')
+                : ($version > 0 ? sprintf(__('Active — notice v%d', 'yt-news'), $version) : __('Needs a consent notice', 'yt-news'));
+            echo '<tr role="row">';
+            foreach ([(string)$id,$row['title'],$row['description'],$status] as $i=>$value) {
+                printf('<td role="cell" data-label="%s">%s</td>',esc_attr($heads[$i]),esc_html($value));
+            }
+            echo '<td role="cell" data-label="' . esc_attr($heads[4]) . '">';
             echo '<a class="button button-secondary button-small" href="'.esc_url(add_query_arg(['page'=>'yt-news-subscribers','list'=>$id],admin_url('admin.php'))).'">'.esc_html__('View subscribers','yt-news').'</a> ';
             if ($row['status'] === 'active') {
-                echo '<a class="button button-secondary button-small" href="'.esc_url(add_query_arg(['page'=>'yt-news-lists','edit_list'=>$id],admin_url('admin.php'))).'">'.esc_html__('Edit','yt-news').'</a>';
+                echo '<a class="button button-secondary button-small" href="'.esc_url(add_query_arg(['page'=>'yt-news-lists','edit_list'=>$id],admin_url('admin.php'))).'">'.esc_html($version ? __('Edit','yt-news') : __('Add consent notice','yt-news')).'</a>';
                 echo '<form style="display:inline-block;margin-left:6px" method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="yt_news_archive_list"><input type="hidden" name="list_id" value="' . esc_attr((string) $id) . '">';
                 wp_nonce_field('yt_news_archive_list_' . $id);
                 submit_button(__('Archive', 'yt-news'), 'secondary small', 'submit', false);

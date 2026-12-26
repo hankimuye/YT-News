@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.118\n"
+"Project-Id-Version: YT News 0.1.0-alpha.119\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
-"PO-Revision-Date: 2026-12-23 00:00+0000\n"
+"PO-Revision-Date: 2026-12-26 00:00+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -14,8 +14,8 @@ msgstr ""
 
 #: includes/class-activity-admin.php:18 includes/class-activity-admin.php:25
 #: includes/class-activity-admin.php:173 includes/class-admin.php:43
-#: includes/class-admin.php:143 includes/class-admin.php:208
-#: includes/class-admin.php:283 includes/class-campaign-admin.php:97
+#: includes/class-admin.php:207 includes/class-admin.php:272
+#: includes/class-admin.php:347 includes/class-campaign-admin.php:97
 #: includes/class-campaign-approval-admin.php:42
 #: includes/class-campaign-approval-admin.php:50
 #: includes/class-campaign-approval-admin.php:57
@@ -435,8 +435,8 @@ msgid "Erasure completed"
 msgstr "Wissen voltooid"
 
 #: includes/class-activity-admin.php:180 includes/class-admin-tabs.php:86
-#: includes/class-admin.php:29 includes/class-admin.php:148
-#: includes/class-admin.php:250 includes/class-help-admin.php:24
+#: includes/class-admin.php:29 includes/class-admin.php:212
+#: includes/class-admin.php:314 includes/class-help-admin.php:24
 msgid "Dashboard"
 msgstr "Dashboard"
 
@@ -524,14 +524,13 @@ msgstr "Opgeslagen mailings"
 msgid "All subscribers"
 msgstr "Alle abonnees"
 
-#: includes/class-admin-tabs.php:100
-#: includes/class-campaign-audience-admin.php:160
-#: includes/class-help-admin.php:29 includes/class-purpose-import-admin.php:14
+#: includes/class-admin-tabs.php:100 includes/class-help-admin.php:29
+#: includes/class-purpose-import-admin.php:14
 #: includes/class-purpose-import-admin.php:80
 msgid "Consent & Import"
 msgstr "Toestemming en import"
 
-#: includes/class-admin-tabs.php:102 includes/class-admin.php:211
+#: includes/class-admin-tabs.php:102 includes/class-admin.php:275
 #: includes/class-help-admin.php:32
 msgid "Maintenance"
 msgstr "Onderhoud"
@@ -553,8 +552,8 @@ msgid "Local Consent"
 msgstr "Lokale toestemming"
 
 #: includes/class-admin-tabs.php:108
-msgid "Alpha 118"
-msgstr "Alfa 118"
+msgid "Alpha 119"
+msgstr "Alfa 119"
 
 #: includes/class-admin-tabs.php:108 includes/class-admin-tabs.php:115
 #: includes/class-admin.php:28
@@ -569,416 +568,476 @@ msgstr "Geavanceerde modus"
 msgid "Easy mode"
 msgstr "Eenvoudige modus"
 
-#: includes/class-admin-tabs.php:123 includes/class-admin.php:185
+#: includes/class-admin-tabs.php:123 includes/class-admin.php:249
 #: includes/class-help-admin.php:39 includes/class-newsletter-admin.php:114
 #: includes/class-newsletter-admin.php:164
 msgid "New newsletter"
 msgstr "Nieuwe nieuwsbrief"
 
-#: includes/class-admin.php:30 includes/class-admin.php:285
+#: includes/class-admin.php:30 includes/class-admin.php:349
 #: includes/class-purpose-import-admin.php:112
 #: includes/class-subscriber-admin.php:343
 msgid "Mailing Lists"
 msgstr "Mailinglijsten"
 
-#: includes/class-admin.php:72 includes/class-admin.php:83
-#: includes/class-admin.php:290
+#: includes/class-admin.php:76
+msgid "Subscriber or notice storage is unavailable. Ask a site administrator to check the YT News dashboard."
+msgstr "De opslag van abonneegegevens of toestemmingsteksten is niet beschikbaar. Vraag een sitebeheerder om het dashboard van YT News te controleren."
+
+#: includes/class-admin.php:89
+msgid "Consent notice"
+msgstr "Toestemmingstekst"
+
+#: includes/class-admin.php:90
+msgid "Readers see this wording when they sign up. Check who sends the newsletter, what readers will receive and how often."
+msgstr "Lezers zien deze tekst als ze zich aanmelden. Controleer of duidelijk is wie de nieuwsbrief verstuurt, wat lezers ontvangen en hoe vaak."
+
+#: includes/class-admin.php:91 includes/class-purpose-import-admin.php:126
+msgid "Controller name"
+msgstr "Naam van de verwerkingsverantwoordelijke"
+
+#: includes/class-admin.php:93
+msgid "The person or organization responsible for this list."
+msgstr "De persoon of organisatie die verantwoordelijk is voor deze lijst."
+
+#: includes/class-admin.php:94 includes/class-purpose-import-admin.php:128
+msgid "Language"
+msgstr "Taal"
+
+#: includes/class-admin.php:99 includes/class-purpose-import-admin.php:127
+msgid "Purpose and consent notice (plain text)"
+msgstr "Doel en toestemmingstekst (platte tekst)"
+
+#: includes/class-admin.php:101
+msgid "Saving this notice does not subscribe anyone or send email."
+msgstr "Als je deze tekst opslaat, wordt niemand aangemeld en wordt er geen e-mail verstuurd."
+
+#: includes/class-admin.php:103
+msgid "Saving this list will also set up storage for subscribers and consent notices."
+msgstr "Als je deze lijst opslaat, wordt ook de opslag van abonneegegevens en toestemmingsteksten ingesteld."
+
+#: includes/class-admin.php:119 includes/class-admin.php:130
+#: includes/class-admin.php:354
 msgid "Invalid list."
 msgstr "Ongeldige lijst."
 
-#: includes/class-admin.php:95
+#: includes/class-admin.php:146
 msgid "Back to mailing lists"
 msgstr "Terug naar mailinglijsten"
 
-#: includes/class-admin.php:97 includes/class-admin.php:117
+#: includes/class-admin.php:148 includes/class-admin.php:176
 #: includes/class-foundation.php:383
 msgid "Active mailing list unavailable."
 msgstr "De actieve mailinglijst is niet beschikbaar."
 
-#: includes/class-admin.php:98
+#: includes/class-admin.php:149
 msgid "Edit mailing list"
 msgstr "Mailinglijst bewerken"
 
-#: includes/class-admin.php:101 includes/class-admin.php:302
-#: includes/class-admin.php:311 includes/class-newsletter-admin.php:173
+#: includes/class-admin.php:152 includes/class-admin.php:366
+#: includes/class-admin.php:375 includes/class-newsletter-admin.php:173
 msgid "Title"
 msgstr "Titel"
 
-#: includes/class-admin.php:102 includes/class-admin.php:303
-#: includes/class-admin.php:311
+#: includes/class-admin.php:153 includes/class-admin.php:367
+#: includes/class-admin.php:375
 msgid "Description"
 msgstr "Beschrijving"
 
-#: includes/class-admin.php:103
+#: includes/class-admin.php:158
 msgid "Existing subscriber associations and consent notice versions are preserved. To change the subscription purpose, update the consent notice separately."
 msgstr "Bestaande koppelingen met abonnees en versies van de toestemmingstekst blijven bewaard. Wil je het doel van de inschrijving wijzigen, pas dan ook de toestemmingstekst apart aan."
 
-#: includes/class-admin.php:103
+#: includes/class-admin.php:159
+msgid "View notice history and versions"
+msgstr "Geschiedenis en versies van de toestemmingstekst bekijken"
+
+#: includes/class-admin.php:160
 msgid "This edit does not change the subscription purpose."
 msgstr "Deze wijziging heeft geen invloed op het doel van de inschrijving."
 
-#: includes/class-admin.php:104 includes/class-interface-mode.php:89
+#: includes/class-admin.php:162 includes/class-interface-mode.php:89
 msgid "Save changes"
 msgstr "Wijzigingen opslaan"
 
-#: includes/class-admin.php:111
+#: includes/class-admin.php:170
 msgid "Database initialized and transaction rollback verified."
 msgstr "De database is geïnitialiseerd. Het terugdraaien van een transactie is getest en werkt."
 
-#: includes/class-admin.php:112
+#: includes/class-admin.php:171
 msgid "Mailing list saved. Subscriber associations and consent notice are unchanged."
 msgstr "De mailinglijst is opgeslagen. De koppelingen met abonnees en de toestemmingstekst zijn ongewijzigd."
 
-#: includes/class-admin.php:113
+#: includes/class-admin.php:172
 msgid "Confirm this is an administrative edit before saving."
 msgstr "Bevestig voor het opslaan dat dit een administratieve wijziging is."
 
-#: includes/class-admin.php:114
+#: includes/class-admin.php:173
 msgid "The list changed since the editor was opened. Review the current values before saving."
 msgstr "De lijst is gewijzigd sinds je de editor opende. Controleer de huidige waarden voordat je opslaat."
 
-#: includes/class-admin.php:115
+#: includes/class-admin.php:174
 msgid "List edit could not be completed. Review the current values before retrying."
 msgstr "Het bewerken van de lijst is mislukt. Controleer de huidige waarden en probeer het opnieuw."
 
-#: includes/class-admin.php:116
+#: includes/class-admin.php:175
 msgid "List edit outcome uncertain. Review the current values before retrying."
 msgstr "Het is onduidelijk of de lijst is gewijzigd. Controleer de huidige waarden voordat je het opnieuw probeert."
 
-#: includes/class-admin.php:118
-msgid "List created or already recorded."
-msgstr "De lijst is aangemaakt of bestond al."
+#: includes/class-admin.php:177 includes/class-admin.php:178
+msgid "Mailing list and consent notice saved. Reopen the YOOtheme builder to refresh the mailing lists."
+msgstr "De mailinglijst en de toestemmingstekst zijn opgeslagen. Open de YOOtheme-builder opnieuw om de mailinglijsten te vernieuwen."
 
-#: includes/class-admin.php:119
+#: includes/class-admin.php:179 includes/class-purpose-import-admin.php:41
+msgid "Enter a plain-text notice, controller name and supported language."
+msgstr "Voer de toestemmingstekst als platte tekst in, vul de naam van de verwerkingsverantwoordelijke in en kies een ondersteunde taal."
+
+#: includes/class-admin.php:180 includes/class-admin.php:181
+msgid "The list and notice could not be saved together. Check the database connection."
+msgstr "Het is niet gelukt om de lijst en de toestemmingstekst samen op te slaan. Controleer de verbinding met de database."
+
+#: includes/class-admin.php:182
+msgid "Save could not be confirmed. Check the list and its notice before retrying."
+msgstr "Het is niet zeker of de wijzigingen zijn opgeslagen. Controleer de lijst en de toestemmingstekst voordat je het opnieuw probeert."
+
+#: includes/class-admin.php:183
 msgid "List archived."
 msgstr "De lijst is gearchiveerd."
 
-#: includes/class-admin.php:120
+#: includes/class-admin.php:184
 msgid "The action was not completed. Check readiness and the entered values; no automatic retry."
 msgstr "De actie is niet voltooid. Controleer of de opslag gereed is en of de ingevoerde waarden kloppen. De actie wordt niet automatisch herhaald."
 
-#: includes/class-admin.php:121
+#: includes/class-admin.php:185
 msgid "Audience storage is not ready or permission is denied. Check the Dashboard."
 msgstr "De opslag van abonnees is nog niet gereed of je hebt geen toegang. Kijk op het dashboard."
 
-#: includes/class-admin.php:122
+#: includes/class-admin.php:186
 msgid "Please enter a mailing-list title."
 msgstr "Voer een titel voor de mailinglijst in."
 
-#: includes/class-admin.php:123
+#: includes/class-admin.php:187
 msgid "Title or description exceeds the allowed length in bytes."
 msgstr "De titel of beschrijving is langer dan het toegestane aantal bytes."
 
-#: includes/class-admin.php:124
+#: includes/class-admin.php:188
 msgid "Enter valid plain text without markup or control characters."
 msgstr "Voer geldige platte tekst in zonder opmaak of stuurtekens."
 
-#: includes/class-admin.php:125
+#: includes/class-admin.php:189
 msgid "The request identifier is invalid. Reload this page and try again."
 msgstr "Het verzoek-ID is ongeldig. Laad de pagina opnieuw en probeer het nog eens."
 
-#: includes/class-admin.php:126
+#: includes/class-admin.php:190
 msgid "This request identifier was used with different values. Reload this page."
 msgstr "Dit verzoek-ID is eerder met andere waarden gebruikt. Laad de pagina opnieuw."
 
-#: includes/class-admin.php:127
+#: includes/class-admin.php:191
 msgid "The database write was not confirmed. No automatic retry."
 msgstr "De database heeft het opslaan niet bevestigd. De actie wordt niet automatisch herhaald."
 
-#: includes/class-admin.php:128
+#: includes/class-admin.php:192
 msgid "The database rejected the write due to permissions."
 msgstr "De database heeft het opslaan geweigerd vanwege onvoldoende rechten."
 
-#: includes/class-admin.php:129
+#: includes/class-admin.php:193
 msgid "The database rejected the write due to a schema mismatch."
 msgstr "De database heeft het opslaan geweigerd omdat het schema niet overeenkomt."
 
-#: includes/class-admin.php:130
+#: includes/class-admin.php:194
 msgid "The database rejected the text or data encoding."
 msgstr "De database heeft de tekst of de tekencodering geweigerd."
 
-#: includes/class-admin.php:131
+#: includes/class-admin.php:195
 msgid "The database rejected a uniqueness or other constraint."
 msgstr "De gegevens voldoen niet aan een databasevoorwaarde, zoals een vereiste unieke waarde."
 
-#: includes/class-admin.php:132
+#: includes/class-admin.php:196
 msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
-#: includes/class-admin.php:153
+#: includes/class-admin.php:217
 msgid "Review the installation before creating a newsletter."
 msgstr "Controleer de installatie voordat je een nieuwsbrief maakt."
 
-#: includes/class-admin.php:154 includes/class-admin.php:216
+#: includes/class-admin.php:218 includes/class-admin.php:280
 msgid "Installation details"
 msgstr "Installatiegegevens"
 
-#: includes/class-admin.php:156
+#: includes/class-admin.php:220
 msgid "Mailing-list storage is not ready. Contact your site administrator."
 msgstr "De opslag voor mailinglijsten is nog niet gereed. Neem contact op met je sitebeheerder."
 
-#: includes/class-admin.php:162
+#: includes/class-admin.php:226
 msgid "An administrator can send a test email or confirm delivery to a group of up to 1,000 subscribers."
 msgstr "Een beheerder kan een testmail sturen of de verzending naar een groep van maximaal 1.000 abonnees bevestigen."
 
-#: includes/class-admin.php:165
+#: includes/class-admin.php:229
 msgid "Newsletter drafts"
 msgstr "Conceptnieuwsbrieven"
 
-#: includes/class-admin.php:170 includes/class-subscriber-admin.php:196
+#: includes/class-admin.php:234 includes/class-subscriber-admin.php:196
 msgid "Subscriber records"
 msgstr "Abonneegegevens"
 
-#: includes/class-admin.php:171
+#: includes/class-admin.php:235
 msgid "Active mailing lists"
 msgstr "Actieve mailinglijsten"
 
-#: includes/class-admin.php:193 includes/class-delivery-settings.php:390
+#: includes/class-admin.php:257 includes/class-delivery-settings.php:390
 #: includes/class-delivery-test.php:62 includes/class-help-admin.php:82
 #: includes/class-visitor-contact.php:64
 msgid "Email delivery"
 msgstr "E-mailverzending"
 
-#: includes/class-admin.php:200 includes/class-restore-admin.php:72
+#: includes/class-admin.php:264 includes/class-restore-admin.php:72
 msgid "Backup and restore"
 msgstr "Back-up en herstel"
 
-#: includes/class-admin.php:217
+#: includes/class-admin.php:281
 msgid "Platform readiness"
 msgstr "Platformcontrole"
 
-#: includes/class-admin.php:218
+#: includes/class-admin.php:282
 msgid "Component"
 msgstr "Onderdeel"
 
-#: includes/class-admin.php:218
+#: includes/class-admin.php:282
 msgid "Detected"
 msgstr "Gedetecteerd"
 
-#: includes/class-admin.php:218 includes/class-admin.php:311
+#: includes/class-admin.php:282 includes/class-admin.php:375
 #: includes/class-privacy-admin.php:173 includes/class-subscriber-admin.php:204
 #: includes/class-subscriber-admin.php:211
 msgid "Status"
 msgstr "Status"
 
-#: includes/class-admin.php:223 includes/class-subscriber-admin.php:205
+#: includes/class-admin.php:287 includes/class-subscriber-admin.php:205
 #: includes/class-subscriber-admin.php:380
 msgid "Blocked"
 msgstr "Geblokkeerd"
 
-#: includes/class-admin.php:223
+#: includes/class-admin.php:287
 msgid "Pass"
 msgstr "Geslaagd"
 
-#: includes/class-admin.php:225
+#: includes/class-admin.php:289
 msgid "Active parent theme"
 msgstr "Actief hoofdthema"
 
-#: includes/class-admin.php:225
+#: includes/class-admin.php:289
 msgid "Check editor availability under Newsletters."
 msgstr "Kijk bij Nieuwsbrieven of de editor beschikbaar is."
 
-#: includes/class-admin.php:226
+#: includes/class-admin.php:290
 msgid "Audience storage"
 msgstr "Opslag voor abonnees en lijsten"
 
-#: includes/class-admin.php:227
+#: includes/class-admin.php:291
 msgid "Not ready"
 msgstr "Nog niet gereed"
 
-#: includes/class-admin.php:227
+#: includes/class-admin.php:291
 msgid "Readiness"
 msgstr "Gereedheid"
 
-#: includes/class-admin.php:227 includes/class-rehearsal-admin.php:348
+#: includes/class-admin.php:291 includes/class-rehearsal-admin.php:348
 msgid "Ready"
 msgstr "Gereed"
 
-#: includes/class-admin.php:227
+#: includes/class-admin.php:291
 msgid "Schema"
 msgstr "Schema"
 
-#: includes/class-admin.php:229
+#: includes/class-admin.php:293
 msgid "Diagnostic"
 msgstr "Diagnosemelding"
 
-#: includes/class-admin.php:230
+#: includes/class-admin.php:294
 msgid "Initialize only on the approved isolated staging site. This creates one plugin-owned InnoDB table and verifies a write followed by rollback."
 msgstr "Initialiseer de database alleen op de goedgekeurde, afgeschermde testsite. De plugin maakt één eigen InnoDB-tabel aan en controleert of een schrijfactie kan worden teruggedraaid."
 
-#: includes/class-admin.php:233
+#: includes/class-admin.php:297
 msgid "Initialize and verify database"
 msgstr "Database initialiseren en controleren"
 
-#: includes/class-admin.php:236
+#: includes/class-admin.php:300
 msgid "InnoDB schema verified and rollback test recorded. Mailing lists are available; no list authorizes newsletter delivery."
 msgstr "Het InnoDB-schema is gecontroleerd en de terugdraaitest is vastgelegd. Je kunt mailinglijsten gebruiken. Een lijst geeft op zichzelf geen toestemming om nieuwsbrieven te verzenden."
 
-#: includes/class-admin.php:238
+#: includes/class-admin.php:302
 msgid "Manage mailing lists"
 msgstr "Mailinglijsten beheren"
 
-#: includes/class-admin.php:248
+#: includes/class-admin.php:312
 msgid "Area"
 msgstr "Onderdeel"
 
-#: includes/class-admin.php:248
+#: includes/class-admin.php:312
 msgid "Permission"
 msgstr "Bevoegdheid"
 
-#: includes/class-admin.php:248
+#: includes/class-admin.php:312
 msgid "Your YT News access"
 msgstr "Je toegang tot YT News"
 
-#: includes/class-admin.php:251 includes/class-admin.php:267
+#: includes/class-admin.php:315 includes/class-admin.php:331
 #: includes/class-campaign-admin.php:186 includes/class-campaign-admin.php:404
 #: includes/class-campaign-audience-admin.php:78
 #: includes/class-newsletter-admin.php:97
 msgid "Select recipients"
 msgstr "Ontvangers selecteren"
 
-#: includes/class-admin.php:252
+#: includes/class-admin.php:316
 msgid "Approve and manage rehearsals"
 msgstr "Proefverzendingen goedkeuren en beheren"
 
-#: includes/class-admin.php:253
+#: includes/class-admin.php:317
 msgid "Run simulated batches"
 msgstr "Batches simuleren"
 
-#: includes/class-admin.php:254
+#: includes/class-admin.php:318
 msgid "Mailing lists and subscribers"
 msgstr "Mailinglijsten en abonnees"
 
-#: includes/class-admin.php:255
+#: includes/class-admin.php:319
 msgid "Consent review"
 msgstr "Toestemming beoordelen"
 
-#: includes/class-admin.php:256
+#: includes/class-admin.php:320
 msgid "Privacy requests and removal"
 msgstr "Privacyverzoeken en verwijdering"
 
-#: includes/class-admin.php:257
+#: includes/class-admin.php:321
 msgid "Activity overview"
 msgstr "Activiteitenoverzicht"
 
-#: includes/class-admin.php:258
+#: includes/class-admin.php:322
 msgid "Site setup"
 msgstr "Site instellen"
 
-#: includes/class-admin.php:260
+#: includes/class-admin.php:324
 msgid "Allowed"
 msgstr "Toegestaan"
 
-#: includes/class-admin.php:260
+#: includes/class-admin.php:324
 msgid "Not allowed"
 msgstr "Niet toegestaan"
 
-#: includes/class-admin.php:262
+#: includes/class-admin.php:326
 msgid "These permissions reflect your current account. This update does not assign new roles or permissions."
 msgstr "Dit zijn de huidige rechten van je account. Deze update kent geen nieuwe rollen of rechten toe."
 
-#: includes/class-admin.php:264
+#: includes/class-admin.php:328
 msgid "Access"
 msgstr "Toegang"
 
-#: includes/class-admin.php:264
+#: includes/class-admin.php:328
 msgid "Capability"
 msgstr "Recht"
 
-#: includes/class-admin.php:264
+#: includes/class-admin.php:328
 msgid "Delegating access (advanced)"
 msgstr "Toegang delegeren (geavanceerd)"
 
-#: includes/class-admin.php:264
+#: includes/class-admin.php:328
 msgid "Use your existing WordPress capability management to assign only the permissions needed. All delegated accounts require the ordinary read capability. YT News does not assign roles or provide a role editor."
 msgstr "Gebruik het bestaande rechtenbeheer in WordPress om alleen de benodigde rechten toe te kennen. Elk gedelegeerd account heeft het standaardrecht voor lezen nodig. YT News kent zelf geen rollen toe en bevat geen roleditor."
 
-#: includes/class-admin.php:266
+#: includes/class-admin.php:330
 msgid "Minimal dashboard"
 msgstr "Basisdashboard"
 
-#: includes/class-admin.php:268
+#: includes/class-admin.php:332
 msgid "Approve and manage rehearsals (requires permission to select recipients)"
 msgstr "Proefverzendingen goedkeuren en beheren (vereist het recht om ontvangers te selecteren)"
 
-#: includes/class-admin.php:269
+#: includes/class-admin.php:333
 msgid "Run simulated batches (requires permission to select recipients and manage rehearsals)"
 msgstr "Batches simuleren (vereist het recht om ontvangers te selecteren en proefverzendingen te beheren)"
 
-#: includes/class-admin.php:270
+#: includes/class-admin.php:334
 msgid "Mailing lists, subscribers and import"
 msgstr "Mailinglijsten, abonnees en import"
 
-#: includes/class-admin.php:271
+#: includes/class-admin.php:335
 msgid "Consent review (also requires audience)"
 msgstr "Toestemming beoordelen (vereist ook toegang tot abonnees en lijsten)"
 
-#: includes/class-admin.php:272
+#: includes/class-admin.php:336
 msgid "Privacy requests (also requires audience)"
 msgstr "Privacyverzoeken (vereist ook toegang tot abonnees en lijsten)"
 
-#: includes/class-admin.php:273
+#: includes/class-admin.php:337
 msgid "Redacted activity"
 msgstr "Activiteit zonder persoonsgegevens"
 
-#: includes/class-admin.php:275
+#: includes/class-admin.php:339
 msgid "Site setup, installation diagnostics and private key setup remain restricted to authorized site administrators."
 msgstr "Alleen bevoegde sitebeheerders kunnen de site instellen, de installatie controleren en de privésleutel instellen."
 
-#: includes/class-admin.php:298
-msgid "Manage up to the latest 100 lists in this development build. Notice versions are managed under Consent & Import. Pending associations are managed under Subscribers."
-msgstr "In deze ontwikkelversie kun je de laatste 100 lijsten beheren. Versies van toestemmingsteksten beheer je onder Toestemming en import. Openstaande koppelingen beheer je onder Abonnees."
+#: includes/class-admin.php:362
+msgid "Go to your lists"
+msgstr "Ga naar je lijsten"
 
-#: includes/class-admin.php:299
+#: includes/class-admin.php:363
 msgid "Create mailing list"
 msgstr "Mailinglijst aanmaken"
 
-#: includes/class-admin.php:304
+#: includes/class-admin.php:368
 msgid "Create list"
 msgstr "Lijst aanmaken"
 
-#: includes/class-admin.php:305
+#: includes/class-admin.php:369
 msgid "Your lists"
 msgstr "Je lijsten"
 
-#: includes/class-admin.php:307
+#: includes/class-admin.php:371
 msgid "No mailing lists yet."
 msgstr "Er zijn nog geen mailinglijsten."
 
-#: includes/class-admin.php:311 includes/class-campaign-admin.php:443
+#: includes/class-admin.php:374
+msgid "Showing the latest 100 lists. For an older list without a notice, choose Add consent notice."
+msgstr "Je ziet de 100 nieuwste lijsten. Kies bij een oudere lijst zonder toestemmingstekst voor Toestemmingstekst toevoegen."
+
+#: includes/class-admin.php:375 includes/class-campaign-admin.php:443
 #: includes/class-newsletter-admin.php:175 includes/class-privacy-admin.php:173
 #: includes/class-subscriber-admin.php:211
 #: includes/class-subscriber-admin.php:373
 msgid "Action"
 msgstr "Actie"
 
-#: includes/class-admin.php:311
+#: includes/class-admin.php:375
 msgid "ID"
 msgstr "ID"
 
-#: includes/class-admin.php:317
-msgid "Active — no consent purpose"
-msgstr "Actief — geen toestemmingsdoel"
-
-#: includes/class-admin.php:317
-#, php-format
-msgid "Active — notice v%d"
-msgstr "Actief — toestemmingstekst v%d"
-
-#: includes/class-admin.php:317 includes/class-subscriber-admin.php:207
+#: includes/class-admin.php:384 includes/class-subscriber-admin.php:207
 #: includes/class-subscriber-admin.php:386
 msgid "Archived"
 msgstr "Gearchiveerd"
 
-#: includes/class-admin.php:318 includes/class-purpose-import-admin.php:107
+#: includes/class-admin.php:385
+#, php-format
+msgid "Active — notice v%d"
+msgstr "Actief — toestemmingstekst v%d"
+
+#: includes/class-admin.php:385
+msgid "Needs a consent notice"
+msgstr "Toestemmingstekst ontbreekt"
+
+#: includes/class-admin.php:391 includes/class-purpose-import-admin.php:107
 msgid "View subscribers"
 msgstr "Abonnees bekijken"
 
-#: includes/class-admin.php:320
+#: includes/class-admin.php:393
+msgid "Add consent notice"
+msgstr "Toestemmingstekst toevoegen"
+
+#: includes/class-admin.php:393
 msgid "Edit"
 msgstr "Bewerken"
 
-#: includes/class-admin.php:323
+#: includes/class-admin.php:396
 msgid "Archive"
 msgstr "Archiveren"
 
@@ -1238,7 +1297,7 @@ msgid "Plain text"
 msgstr "Platte tekst"
 
 #: includes/class-campaign-admin.php:502
-#: includes/class-campaign-audience-admin.php:397
+#: includes/class-campaign-audience-admin.php:393
 msgid "Technical details"
 msgstr "Technische gegevens"
 
@@ -1276,8 +1335,8 @@ msgstr "Gecontroleerde selectie"
 
 #: includes/class-campaign-approval-admin.php:98
 #: includes/class-campaign-approval-admin.php:184
-#: includes/class-campaign-audience-admin.php:179
-#: includes/class-campaign-audience-admin.php:380
+#: includes/class-campaign-audience-admin.php:175
+#: includes/class-campaign-audience-admin.php:376
 msgid "Unique test recipients"
 msgstr "Unieke testontvangers"
 
@@ -1310,7 +1369,7 @@ msgid "Review rehearsal"
 msgstr "Proefverzending beoordelen"
 
 #: includes/class-campaign-approval-admin.php:130
-#: includes/class-campaign-audience-admin.php:368
+#: includes/class-campaign-audience-admin.php:364
 msgid "No test recipients qualify. Check their consent for the selected lists before starting a rehearsal."
 msgstr "Er komen geen testontvangers in aanmerking. Controleer eerst of ze toestemming hebben gegeven voor de gekozen lijsten."
 
@@ -1406,8 +1465,8 @@ msgid "Saved audience unavailable."
 msgstr "Opgeslagen doelgroep niet beschikbaar."
 
 #: includes/class-campaign-audience-admin.php:103
-#: includes/class-campaign-audience-admin.php:215
-#: includes/class-campaign-audience-admin.php:269
+#: includes/class-campaign-audience-admin.php:211
+#: includes/class-campaign-audience-admin.php:265
 msgid "Change lists"
 msgstr "Lijsten wijzigen"
 
@@ -1432,7 +1491,7 @@ msgid "Choose up to 10 mailing lists. Each person counts once, up to 1,000 recip
 msgstr "Kies maximaal 10 mailinglijsten. Elke persoon telt één keer mee, tot maximaal 1.000 ontvangers."
 
 #: includes/class-campaign-audience-admin.php:140
-#: includes/class-campaign-audience-admin.php:384
+#: includes/class-campaign-audience-admin.php:380
 #: includes/class-opt-in-page.php:143
 #, php-format
 msgid "Consent notice version %d"
@@ -1448,63 +1507,63 @@ msgid "Choose Review subscribers for real recipients or Review test recipients f
 msgstr "Kies Abonnees controleren voor echte ontvangers of Testontvangers controleren voor een proef met fictieve .invalid-adressen."
 
 #: includes/class-campaign-audience-admin.php:153
-msgid "No lists are available yet. Each active mailing list needs a published consent notice."
-msgstr "Er zijn nog geen lijsten beschikbaar. Voor elke actieve mailinglijst moet een toestemmingstekst gepubliceerd zijn."
+msgid "No lists are available yet. Create a mailing list with its consent notice or add a notice to an existing list."
+msgstr "Er zijn nog geen lijsten beschikbaar. Maak een mailinglijst met een toestemmingstekst aan of voeg een toestemmingstekst toe aan een bestaande lijst."
 
-#: includes/class-campaign-audience-admin.php:165
+#: includes/class-campaign-audience-admin.php:161
 msgid "Saved subscriber selections"
 msgstr "Opgeslagen abonneeselecties"
 
-#: includes/class-campaign-audience-admin.php:176
+#: includes/class-campaign-audience-admin.php:172
 msgid "Previous selections"
 msgstr "Eerdere selecties"
 
-#: includes/class-campaign-audience-admin.php:196
+#: includes/class-campaign-audience-admin.php:192
 msgid "Save selection"
 msgstr "Selectie opslaan"
 
-#: includes/class-campaign-audience-admin.php:197
+#: includes/class-campaign-audience-admin.php:193
 msgid "This saves all eligible subscribers across every page and filter. No email will be sent."
 msgstr "Je slaat alle abonnees op die in aanmerking komen, ongeacht de pagina of het filter. Er wordt geen e-mail verzonden."
 
-#: includes/class-campaign-audience-admin.php:214
+#: includes/class-campaign-audience-admin.php:210
 msgid "Saved subscriber selection"
 msgstr "Opgeslagen abonneeselectie"
 
-#: includes/class-campaign-audience-admin.php:217
+#: includes/class-campaign-audience-admin.php:213
 msgid "This selection could not be checked. Return to the lists and review the current subscribers."
 msgstr "Deze selectie kon niet worden gecontroleerd. Ga terug naar de lijsten en controleer de huidige abonnees."
 
-#: includes/class-campaign-audience-admin.php:223
+#: includes/class-campaign-audience-admin.php:219
 msgid "Opening this selection checks current consent and unsubscribes. This check sends no email."
 msgstr "Bij het openen van deze selectie worden de toestemming en afmeldingen opnieuw gecontroleerd. Deze controle verstuurt geen e-mail."
 
-#: includes/class-campaign-audience-admin.php:225
+#: includes/class-campaign-audience-admin.php:221
 msgid "The saved selection still matches."
 msgstr "De opgeslagen selectie klopt nog."
 
-#: includes/class-campaign-audience-admin.php:226
+#: includes/class-campaign-audience-admin.php:222
 msgid "The selection has changed. Review it again before approval."
 msgstr "De selectie is gewijzigd. Controleer deze opnieuw voordat je goedkeuring geeft."
 
-#: includes/class-campaign-audience-admin.php:228
+#: includes/class-campaign-audience-admin.php:224
 msgid "A list name or consent notice has changed."
 msgstr "De naam of de toestemmingstekst van een lijst is gewijzigd."
 
-#: includes/class-campaign-audience-admin.php:235
+#: includes/class-campaign-audience-admin.php:231
 msgid "You can review the entire saved selection without entering email addresses again."
 msgstr "Je kunt de hele opgeslagen selectie controleren zonder de e-mailadressen opnieuw in te voeren."
 
-#: includes/class-campaign-audience-admin.php:236
+#: includes/class-campaign-audience-admin.php:232
 msgid "Choose up to 1,000 confirmed subscribers. Review the whole group before sending."
 msgstr "Kies maximaal 1.000 bevestigde abonnees. Controleer de hele groep voordat je verzendt."
 
-#: includes/class-campaign-audience-admin.php:240
+#: includes/class-campaign-audience-admin.php:236
 #: includes/class-newsletter-admin.php:100
 msgid "Final review"
 msgstr "Eindcontrole"
 
-#: includes/class-campaign-audience-admin.php:240
+#: includes/class-campaign-audience-admin.php:236
 #: includes/class-newsletter-admin.php:98
 #: includes/class-newsletter-approval-admin.php:163
 #: includes/class-newsletter-approval-admin.php:569
@@ -1512,194 +1571,194 @@ msgstr "Eindcontrole"
 msgid "Review and send"
 msgstr "Controleren en verzenden"
 
-#: includes/class-campaign-audience-admin.php:243
+#: includes/class-campaign-audience-admin.php:239
 msgid "Originally selected"
 msgstr "Oorspronkelijk geselecteerd"
 
-#: includes/class-campaign-audience-admin.php:243
+#: includes/class-campaign-audience-admin.php:239
 msgid "Still eligible"
 msgstr "Komen nog in aanmerking"
 
-#: includes/class-campaign-audience-admin.php:244
+#: includes/class-campaign-audience-admin.php:240
 msgid "No longer eligible"
 msgstr "Komen niet meer in aanmerking"
 
-#: includes/class-campaign-audience-admin.php:244
+#: includes/class-campaign-audience-admin.php:240
 msgid "Of these, consent changed"
 msgstr "Daarvan met gewijzigde toestemming"
 
-#: includes/class-campaign-audience-admin.php:245
+#: includes/class-campaign-audience-admin.php:241
 msgid "Newly eligible outside this selection"
 msgstr "Nieuw buiten deze selectie"
 
-#: includes/class-campaign-audience-admin.php:249
+#: includes/class-campaign-audience-admin.php:245
 msgid "New subscribers stay outside this selection. To include them, review the current subscribers and save a new selection."
 msgstr "Nieuwe abonnees blijven buiten deze selectie. Bekijk de huidige abonnees en sla een nieuwe selectie op om hen op te nemen."
 
-#: includes/class-campaign-audience-admin.php:253
+#: includes/class-campaign-audience-admin.php:249
 msgid "Review current subscribers"
 msgstr "Huidige abonnees bekijken"
 
-#: includes/class-campaign-audience-admin.php:255
+#: includes/class-campaign-audience-admin.php:251
 msgid "Check again"
 msgstr "Opnieuw controleren"
 
-#: includes/class-campaign-audience-admin.php:268
+#: includes/class-campaign-audience-admin.php:264
 msgid "Subscriber review"
 msgstr "Abonnees controleren"
 
-#: includes/class-campaign-audience-admin.php:272
-#: includes/class-campaign-audience-admin.php:363
+#: includes/class-campaign-audience-admin.php:268
+#: includes/class-campaign-audience-admin.php:359
 msgid "Choose between 1 and 10 mailing lists."
 msgstr "Kies minimaal 1 en maximaal 10 mailinglijsten."
 
-#: includes/class-campaign-audience-admin.php:278
+#: includes/class-campaign-audience-admin.php:274
 msgid "Selected lists"
 msgstr "Geselecteerde lijsten"
 
-#: includes/class-campaign-audience-admin.php:280
+#: includes/class-campaign-audience-admin.php:276
 msgid "Only confirmed subscribers count. This review sends nothing. Refresh to check the latest subscriptions."
 msgstr "Alleen bevestigde abonnementen tellen mee. Er wordt niets verstuurd. Vernieuw de pagina voor de actuele stand."
 
-#: includes/class-campaign-audience-admin.php:282
+#: includes/class-campaign-audience-admin.php:278
 #: includes/class-newsletter-approval-admin.php:147
 msgid "Eligible subscribers"
 msgstr "Abonnees die in aanmerking komen"
 
-#: includes/class-campaign-audience-admin.php:282
+#: includes/class-campaign-audience-admin.php:278
 msgid "Excluded subscribers"
 msgstr "Uitgesloten abonnees"
 
-#: includes/class-campaign-audience-admin.php:283
+#: includes/class-campaign-audience-admin.php:279
 msgid "Duplicate entries removed"
 msgstr "Dubbele vermeldingen verwijderd"
 
-#: includes/class-campaign-audience-admin.php:290
+#: includes/class-campaign-audience-admin.php:286
 msgid "More than 1,000 subscribers qualify. Choose fewer lists. No one has been dropped to fit the limit."
 msgstr "Meer dan 1.000 abonnees komen in aanmerking. Kies minder lijsten. Er is niemand weggelaten om binnen de limiet te blijven."
 
-#: includes/class-campaign-audience-admin.php:293
+#: includes/class-campaign-audience-admin.php:289
 msgid "No subscribers qualify. Check the reasons below."
 msgstr "Er komen geen abonnees in aanmerking. Hieronder lees je waarom."
 
-#: includes/class-campaign-audience-admin.php:294
+#: includes/class-campaign-audience-admin.php:290
 msgid "No subscribers were found on these lists. Use the test recipient review for .invalid addresses."
 msgstr "Op deze lijsten zijn geen abonnees gevonden. Gebruik Testontvangers controleren voor adressen die eindigen op .invalid."
 
-#: includes/class-campaign-audience-admin.php:298
+#: includes/class-campaign-audience-admin.php:294
 msgid "All"
 msgstr "Alle"
 
-#: includes/class-campaign-audience-admin.php:298
+#: includes/class-campaign-audience-admin.php:294
 msgid "Eligible"
 msgstr "In aanmerking"
 
-#: includes/class-campaign-audience-admin.php:298
+#: includes/class-campaign-audience-admin.php:294
 #: includes/class-rehearsal-admin.php:402
 msgid "Excluded"
 msgstr "Uitgesloten"
 
-#: includes/class-campaign-audience-admin.php:300
+#: includes/class-campaign-audience-admin.php:296
 msgid "Filter subscribers"
 msgstr "Abonnees filteren"
 
-#: includes/class-campaign-audience-admin.php:320
+#: includes/class-campaign-audience-admin.php:316
 msgid "No subscribers match this filter."
 msgstr "Er zijn geen abonnees die aan dit filter voldoen."
 
-#: includes/class-campaign-audience-admin.php:324
+#: includes/class-campaign-audience-admin.php:320
 msgid "Subscriber pages"
 msgstr "Abonneepagina’s"
 
-#: includes/class-campaign-audience-admin.php:328
+#: includes/class-campaign-audience-admin.php:324
 #: includes/class-subscriber-admin.php:256
 msgid "Previous"
 msgstr "Vorige"
 
-#: includes/class-campaign-audience-admin.php:330
+#: includes/class-campaign-audience-admin.php:326
 #, php-format
 msgid "Page %1$d of %2$d"
 msgstr "Pagina %1$d van %2$d"
 
-#: includes/class-campaign-audience-admin.php:333
+#: includes/class-campaign-audience-admin.php:329
 #: includes/class-subscriber-admin.php:258
 msgid "Next"
 msgstr "Volgende"
 
-#: includes/class-campaign-audience-admin.php:343
+#: includes/class-campaign-audience-admin.php:339
 #: includes/class-consent-test-admin.php:102
 #: includes/class-newsletter-delivery-reports.php:89
 #: includes/class-opt-in-admin.php:28
 msgid "Confirmed"
 msgstr "Bevestigd"
 
-#: includes/class-campaign-audience-admin.php:344
+#: includes/class-campaign-audience-admin.php:340
 msgid "Unsubscribed from this list"
 msgstr "Afgemeld voor deze lijst"
 
-#: includes/class-campaign-audience-admin.php:345
+#: includes/class-campaign-audience-admin.php:341
 #: includes/class-subscriber-admin.php:330
 msgid "Unsubscribed from all newsletters"
 msgstr "Afgemeld voor alle nieuwsbrieven"
 
-#: includes/class-campaign-audience-admin.php:346
+#: includes/class-campaign-audience-admin.php:342
 msgid "Address blocked"
 msgstr "Adres geblokkeerd"
 
-#: includes/class-campaign-audience-admin.php:347
+#: includes/class-campaign-audience-admin.php:343
 msgid "Removed from this list"
 msgstr "Van deze lijst verwijderd"
 
-#: includes/class-campaign-audience-admin.php:348
+#: includes/class-campaign-audience-admin.php:344
 msgid "Address under review"
 msgstr "Adres wordt beoordeeld"
 
-#: includes/class-campaign-audience-admin.php:349
+#: includes/class-campaign-audience-admin.php:345
 #: includes/class-opt-in-admin.php:31
 msgid "Awaiting confirmation"
 msgstr "Wacht op bevestiging"
 
-#: includes/class-campaign-audience-admin.php:350
+#: includes/class-campaign-audience-admin.php:346
 msgid "Confirmation link expired"
 msgstr "Bevestigingslink verlopen"
 
-#: includes/class-campaign-audience-admin.php:351
+#: includes/class-campaign-audience-admin.php:347
 msgid "Consent notice changed"
 msgstr "Toestemmingstekst gewijzigd"
 
-#: includes/class-campaign-audience-admin.php:352
+#: includes/class-campaign-audience-admin.php:348
 msgid "No confirmation requested"
 msgstr "Geen bevestiging aangevraagd"
 
-#: includes/class-campaign-audience-admin.php:353
+#: includes/class-campaign-audience-admin.php:349
 msgid "Confirmation email failed"
 msgstr "Bevestigingsmail mislukt"
 
-#: includes/class-campaign-audience-admin.php:354
+#: includes/class-campaign-audience-admin.php:350
 msgid "Consent could not be verified"
 msgstr "Toestemming kon niet worden gecontroleerd"
 
-#: includes/class-campaign-audience-admin.php:375
+#: includes/class-campaign-audience-admin.php:371
 msgid "Save recipients"
 msgstr "Ontvangers opslaan"
 
-#: includes/class-campaign-audience-admin.php:387
+#: includes/class-campaign-audience-admin.php:383
 msgid "Total list entries"
 msgstr "Totaal aantal vermeldingen op de lijsten"
 
-#: includes/class-campaign-audience-admin.php:388
+#: includes/class-campaign-audience-admin.php:384
 msgid "Excluded entries"
 msgstr "Uitgesloten vermeldingen"
 
-#: includes/class-campaign-audience-admin.php:389
+#: includes/class-campaign-audience-admin.php:385
 msgid "Eligible entries"
 msgstr "Vermeldingen die meetellen"
 
-#: includes/class-campaign-audience-admin.php:390
+#: includes/class-campaign-audience-admin.php:386
 msgid "Duplicates removed"
 msgstr "Verwijderde dubbele vermeldingen"
 
-#: includes/class-campaign-audience-admin.php:397
+#: includes/class-campaign-audience-admin.php:393
 msgid "Audience digest"
 msgstr "Controlehash van de doelgroep"
 
@@ -1916,8 +1975,8 @@ msgid "List"
 msgstr "Lijst"
 
 #: includes/class-consent-test-admin.php:86
-msgid "Associate this subscriber with an active list and publish a consent notice under Consent & Import."
-msgstr "Koppel deze abonnee aan een actieve lijst en publiceer een toestemmingstekst onder Toestemming en import."
+msgid "Choose an active list with a consent notice under Mailing lists and add this subscriber to it."
+msgstr "Kies onder Mailinglijsten een actieve lijst met een toestemmingstekst en voeg deze abonnee eraan toe."
 
 #: includes/class-consent-test-admin.php:91
 msgid "Simulation confirmed for this notice version; no actual consent."
@@ -2774,7 +2833,7 @@ msgid "Initialization failed a readiness check; audience actions remain disabled
 msgstr "Een controle tijdens de initialisatie is mislukt. Het beheer van abonnees en lijsten blijft uitgeschakeld."
 
 #: includes/class-foundation.php:323 includes/class-foundation.php:363
-#: includes/class-foundation.php:374 includes/class-foundation.php:396
+#: includes/class-foundation.php:374 includes/class-foundation.php:406
 msgid "Audience storage not ready or permission denied."
 msgstr "De opslag van abonnees en lijsten is nog niet klaar of je hebt geen toegang."
 
@@ -2814,23 +2873,23 @@ msgstr "De lijst is gewijzigd nadat je de editor hebt geopend. Controleer de hui
 msgid "Result uncertain. Review the current list before retrying."
 msgstr "Het resultaat is onzeker. Controleer de huidige lijst voordat je het opnieuw probeert."
 
-#: includes/class-foundation.php:403
+#: includes/class-foundation.php:413
 msgid "Request identifier is missing or invalid; reload the form."
 msgstr "De verzoek-ID ontbreekt of is ongeldig. Laad het formulier opnieuw."
 
-#: includes/class-foundation.php:427
+#: includes/class-foundation.php:437
 msgid "This request was already used with different values; reload the form."
 msgstr "Dit verzoek is al met andere waarden gebruikt. Laad het formulier opnieuw."
 
-#: includes/class-foundation.php:439
+#: includes/class-foundation.php:449
 msgid "List could not be created; nothing was retried."
 msgstr "De lijst kon niet worden aangemaakt. Er is geen nieuwe poging gedaan."
 
-#: includes/class-foundation.php:448
+#: includes/class-foundation.php:458
 msgid "Invalid action or permission denied."
 msgstr "Ongeldige actie of geen toestemming."
 
-#: includes/class-foundation.php:457
+#: includes/class-foundation.php:467
 msgid "List could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
@@ -3190,16 +3249,16 @@ msgid "How do I create or change a mailing list?"
 msgstr "Hoe maak of wijzig ik een mailinglijst?"
 
 #: includes/class-help-topics.php:195
-msgid "Open Mailing lists. Enter a title such as “Garden news”, add an optional description and choose Create list."
-msgstr "Open Mailinglijsten. Vul een titel in, bijvoorbeeld ‘Tuinnieuws’, voeg eventueel een beschrijving toe en kies Lijst aanmaken."
+msgid "Open Mailing lists. Enter a title such as “Garden news” and an optional description. Review the controller, language and consent notice, then choose Create list."
+msgstr "Open Mailinglijsten. Vul een titel in, bijvoorbeeld ‘Tuinnieuws’, en voeg eventueel een beschrijving toe. Controleer de naam van de verwerkingsverantwoordelijke, de taal en de toestemmingstekst. Kies daarna Lijst aanmaken."
 
 #: includes/class-help-topics.php:196
 msgid "Use View subscribers to see who is on the list. This view also includes pending and blocked addresses."
 msgstr "Kies Abonnees bekijken om te zien wie op de lijst staat. Je ziet ook adressen die op toestemming wachten of geblokkeerd zijn."
 
 #: includes/class-help-topics.php:197
-msgid "Choose Edit to rename a list. Confirm that its purpose is unchanged and choose Save changes."
-msgstr "Kies Bewerken om de naam te wijzigen. Bevestig dat het doel gelijk blijft en kies Wijzigingen opslaan."
+msgid "For older lists without a notice, choose Add consent notice and save your changes. To rename a list that already has a notice, choose Edit and confirm its purpose is unchanged."
+msgstr "Kies bij een oudere lijst zonder toestemmingstekst voor Toestemmingstekst toevoegen en sla je wijzigingen op. Wil je een lijst met een toestemmingstekst een andere naam geven, kies dan Bewerken en bevestig dat het doel van de lijst hetzelfde blijft."
 
 #: includes/class-help-topics.php:198
 msgid "Choose Archive when you no longer want to use a list. Its records remain available for review."
@@ -3210,16 +3269,16 @@ msgid "How do I write the consent notice for a list?"
 msgstr "Hoe stel ik de toestemmingstekst voor een lijst op?"
 
 #: includes/class-help-topics.php:206
-msgid "Open Subscribers → Consent & Import. If prompted, have an administrator initialize consent-purpose storage."
-msgstr "Open Abonnees → Toestemming en import. Laat een beheerder zo nodig de opslag voor toestemmingsdoeleinden instellen."
+msgid "Open Mailing lists. The consent notice is part of the new list form. For an existing list without one, choose Add consent notice."
+msgstr "Open Mailinglijsten. Bij het aanmaken van een lijst vul je ook de toestemmingstekst in. Kies bij een bestaande lijst zonder toestemmingstekst voor Toestemmingstekst toevoegen."
 
 #: includes/class-help-topics.php:207
-msgid "Select an active mailing list and choose Open list."
-msgstr "Selecteer een actieve mailinglijst en kies Lijst openen."
+msgid "Check the name of the responsible person or organization. Choose English or Dutch and explain what readers will receive, how often and how to unsubscribe."
+msgstr "Controleer de naam van de verantwoordelijke persoon of organisatie. Kies Engels of Nederlands en leg uit wat lezers ontvangen, hoe vaak en hoe ze zich kunnen afmelden."
 
 #: includes/class-help-topics.php:208
-msgid "Enter the name of the responsible organization. Explain what readers will receive and how to unsubscribe. Select the language and choose Save notice version."
-msgstr "Vul de naam van de verantwoordelijke organisatie in. Leg uit wat lezers ontvangen en hoe ze zich afmelden. Kies de taal en klik op Versie van de toestemmingstekst opslaan."
+msgid "Choose Create list or Save changes. To revise a published notice later, open Subscribers → Consent & Import and save a new version."
+msgstr "Kies Lijst aanmaken of Wijzigingen opslaan. Wil je een gepubliceerde toestemmingstekst later aanpassen, open dan Abonnees → Toestemming en import en sla een nieuwe versie op."
 
 #: includes/class-help-topics.php:209
 msgid "Saving records the wording. Each subscriber still needs to agree to that version for that list."
@@ -3254,8 +3313,8 @@ msgid "Create one column headed email. Use one address per row, up to 100 data r
 msgstr "Maak één kolom met de kop email. Zet één adres per rij, met maximaal 100 gegevensrijen en 64 KiB. Controleer in het voorbeeld de aanduidingen Echt adres en Testadres."
 
 #: includes/class-help-topics.php:229
-msgid "Under Subscribers → Consent & Import, select the list and choose Open list. Save a consent notice first if the list has none."
-msgstr "Selecteer de lijst bij Abonnees → Toestemming en import en kies Lijst openen. Sla eerst een toestemmingstekst op als de lijst er nog geen heeft."
+msgid "Choose a list with a consent notice. Under Subscribers → Consent & Import, select the list and choose Open list."
+msgstr "Kies een lijst met een toestemmingstekst. Selecteer die lijst onder Abonnees → Toestemming en import en kies Lijst openen."
 
 #: includes/class-help-topics.php:230
 msgid "Select your file and choose Preview CSV. Check the result for each row. You can still cancel without saving anything."
@@ -3274,8 +3333,8 @@ msgid "For a YT Forms signup, open Subscribers → All subscribers → Form requ
 msgstr "Ga voor een aanmelding via YT Forms naar Abonnees → Alle abonnees → Te controleren aanmeldingen via formulieren. Open de gegevens van de abonnee en controleer de gekozen mailinglijst. De aanmelding vervalt na 48 uur."
 
 #: includes/class-help-topics.php:240
-msgid "Start with your own inbox. Save the list notice under Consent & Import and select a published page under Settings → Contact."
-msgstr "Begin met je eigen e-mailadres. Sla de toestemmingsverklaring voor de lijst op onder Toestemming en import en selecteer een gepubliceerde pagina onder Instellingen → Contact."
+msgid "Start with your own inbox. Check the notice under Mailing lists and select a published page under Settings → Contact."
+msgstr "Begin met je eigen inbox. Controleer de toestemmingstekst onder Mailinglijsten en kies een gepubliceerde pagina onder Instellingen → Contact."
 
 #: includes/class-help-topics.php:241
 msgid "Open Subscribers → All subscribers → Manage subscriber. Add the address to the requested list. Choose Set up confirmations if prompted."
@@ -6477,8 +6536,8 @@ msgid "Only send a link when the person asked to join that list. First review th
 msgstr "Stuur alleen een link als de persoon zelf heeft gevraagd om inschrijving op deze lijst. Controleer eerst de afzender, ontvanger en toestemmingsverklaring."
 
 #: includes/class-opt-in-admin.php:115
-msgid "Save a consent notice for this list first."
-msgstr "Sla eerst een toestemmingsverklaring voor deze lijst op."
+msgid "Add a consent notice to this list."
+msgstr "Voeg een toestemmingstekst toe aan deze lijst."
 
 #: includes/class-opt-in-admin.php:119
 msgid "The form request expired or the consent notice changed. Ask the visitor to submit the current form again."
@@ -7218,10 +7277,6 @@ msgstr "Versie van de toestemmingstekst opgeslagen. Geen enkele abonnee heeft hi
 msgid "Notice changed since this page was opened. Review the current version."
 msgstr "De toestemmingstekst is gewijzigd sinds je deze pagina opende. Bekijk de huidige versie."
 
-#: includes/class-purpose-import-admin.php:41
-msgid "Enter a plain-text notice, controller name and supported language."
-msgstr "Voer de toestemmingstekst als platte tekst in, vul de naam van de verwerkingsverantwoordelijke in en kies een ondersteunde taal."
-
 #: includes/class-purpose-import-admin.php:42
 msgid "CSV must have one column headed email."
 msgstr "Het CSV-bestand moet één kolom hebben met de kolomnaam email."
@@ -7401,18 +7456,6 @@ msgstr "Ik ga ermee akkoord dat ik de nieuwsbrief per e-mail ontvang. Ik kan me 
 #: includes/class-purpose-import-admin.php:124
 msgid "Suggested starting text; adapt it to this list before saving."
 msgstr "Dit is een voorbeeldtekst. Pas de tekst aan deze lijst aan voordat je hem opslaat."
-
-#: includes/class-purpose-import-admin.php:126
-msgid "Controller name"
-msgstr "Naam van de verwerkingsverantwoordelijke"
-
-#: includes/class-purpose-import-admin.php:127
-msgid "Purpose and consent notice (plain text)"
-msgstr "Doel en toestemmingstekst (platte tekst)"
-
-#: includes/class-purpose-import-admin.php:128
-msgid "Language"
-msgstr "Taal"
 
 #: includes/class-purpose-import-admin.php:129
 msgid "Save notice version"

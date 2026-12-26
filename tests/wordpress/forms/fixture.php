@@ -96,18 +96,19 @@ $p=new PurposeImport($wpdb,$s);
 $consent=new LocalConsent($wpdb,$s,$p);
 $prefix=$wpdb->prefix.'yt_news_';
 if ($phase==='setup') {
-    $version=$upgrade?'0.1.0-alpha.117':'0.1.0-alpha.118';
+    $version=$upgrade?'0.1.0-alpha.118':'0.1.0-alpha.119';
     rc_check("News $version with Forms 1.1.0-rc.1",get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']===$version
         && YTForms\VERSION==='1.1.0-rc.1' && Access::can(Access::SETUP) && Access::can(Access::AUDIENCE));
     foreach ([[$f,'initialize'],[$s,'initialize'],[$p,'initialize'],[new ConsentTest($wpdb,$s,$p),'initialize'],
         [$consent,'initialize'],[$consent,'initialize_legacy'],[$consent,'initialize_budget'],[new PrivacyRequests($wpdb,$s),'initialize']] as [$obj,$method]) {
         $ret=$obj->$method();
         rc_check(get_class($obj).' '.$method,$ret===true);
+        if ($obj===$f && !$upgrade) require __DIR__.'/list-creation.php';
     }
     rc_check('Real consent storage and audit',AuditTrail::initialize($wpdb)===true&&$s->readiness()['ready']);
-    rc_check('Create audience',$f->create_list('Één nieuwsbrief','Test',wp_generate_uuid4())===true);
+    if ($upgrade) rc_check('Create audience',$f->create_list('Één nieuwsbrief','Test',wp_generate_uuid4())===true);
     $list=(int)$wpdb->get_var("SELECT id FROM {$prefix}lists");
-    rc_check('Publish NL purpose',$list>0&&$p->publish($list,0,'Ik ontvang deze testbrief.','Test','nl')===true);
+    if ($upgrade) rc_check('Publish NL purpose',$list>0&&$p->publish($list,0,'Ik ontvang deze testbrief.','Test','nl')===true);
     rc_check('Seed suppression',$s->create('blocked@example.org')===true
         &&$s->suppress((string)$wpdb->get_var("SELECT id FROM {$prefix}subscribers"))===true);
     $contact=wp_insert_post(['post_title'=>'Contact','post_type'=>'page','post_status'=>'publish','post_content'=>'Contact']);
@@ -121,8 +122,8 @@ if ($stub) require __DIR__.'/theme-guard.php';
 $list=(int)file_get_contents($work.'/list');
 if ($phase==='bind') {
     $blocked=$s->create('BLOCKED@example.org');
-    rc_check(($upgrade?'Upgrade alpha.117 to alpha.118':'Fresh alpha.118').' preserves audience and suppression',
-        get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']==='0.1.0-alpha.118'
+    rc_check(($upgrade?'Upgrade alpha.118 to alpha.119':'Fresh alpha.119').' preserves audience and suppression',
+        get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']==='0.1.0-alpha.119'
         &&is_wp_error($blocked)&&$blocked->get_error_code()==='subscriber_suppressed'&&$f->list_detail($list)['title']==='Één nieuwsbrief');
     rc_check($stub?'Theme version guard STUB only':'Installed theme 5.0.59',YTForms\supports_theme()&&NewsletterEditor::version()==='5.0.59');
     rc_check('Opt-in services ready',(new OptIn($wpdb))->readiness()==='ready');
@@ -166,6 +167,10 @@ function rc_counts(): array {
         $counts[]=(int)$v;
     }
     return $counts;
+}
+if ($phase==='list_setup') {
+    require __DIR__.'/list-creation.php';
+    rc_done();
 }
 if ($ajax) {
     $_FILES=[];

@@ -83,7 +83,7 @@ final class ConsentTestAdmin {
             echo '<div class="notice notice-success inline"><p>'.esc_html__('Test token generated. Copy it now; only its digest is stored. It expires in 15 minutes. Generating a replacement invalidates the previous token.','yt-news').'</p><p><label for="yt-test-generated">'.esc_html__('Test token','yt-news').'</label><br><input id="yt-test-generated" class="large-text code" type="text" readonly autocomplete="off" value="'.esc_attr($issued['token']).'"></p>';
             printf('<p>%s #%d / v%d — %s %s</p>',esc_html__('List','yt-news'),$issued_list,$issued_version,esc_html__('Expires UTC','yt-news'),esc_html($issued['expires_at']));echo '</div>';
         }
-        if(!$data['choices']){echo '<p>'.esc_html__('Associate this subscriber with an active list and publish a consent notice under Consent & Import.','yt-news').'</p>';}
+        if(!$data['choices']){echo '<p>'.esc_html__('Choose an active list with a consent notice under Mailing lists and add this subscriber to it.','yt-news').'</p>';}
         foreach($data['choices'] as $l){
             $list=(int)$l['id'];$version=(int)$l['purpose_version'];
             printf('<hr><h3>%s (#%d / v%d)</h3><p>%s</p>',esc_html($l['title']),$list,$version,nl2br(esc_html($l['notice'])));

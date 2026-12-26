@@ -18,7 +18,7 @@ def need(value, msg):
         raise SystemExit(msg)
 
 need(env.get('YT_NEWS_DISPOSABLE') == 'yes', 'Disposable run only')
-need(len(sys.argv) in (3, 4), 'Usage: run.py news118.zip forms-rc1.zip [news117.zip]')
+need(len(sys.argv) in (3, 4), 'Usage: run.py news119.zip forms-rc1.zip [news118.zip]')
 core = Path(env['YT_NEWS_WP_CORE']).resolve(strict=True)
 scratch = Path(env['YT_NEWS_WP_SCRATCH']).resolve(strict=True)
 runtime = Path(env['YT_NEWS_TEST_RUNTIME']).resolve(strict=True)
@@ -105,6 +105,9 @@ try:
         (plugins/'yt-forms').rename(work/'old-forms')
         (work/'saved-rc1').rename(plugins/'yt-forms')
         total += run('mix_restored')
+    total += run('list_setup')
+    if env.get('RC_LIST_BROWSER') == 'yes':
+        subprocess.run(['node',str(HERE/'list-creation.cjs')], cwd=work, env=env, check=True, timeout=50)
     print(f'PAIRED: {total} checks passed, 0 failed. Theme={env["RC_THEME_MODE"]}. Upgrade={env["RC_UPGRADE"]}.')
 finally:
     shutil.rmtree(work)

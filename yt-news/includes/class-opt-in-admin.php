@@ -111,8 +111,8 @@ final class OptInAdmin
                 $state=$states[$list]??'';
                 echo '<details'.(count($pending)===1 && !$state?' open':'').'><summary>'.esc_html($member['title']).'</summary>';
                 if (!(int)$member['purpose_version']) {
-                    echo '<p><a href="'.esc_url(add_query_arg(['page'=>'yt-news-consent','list_id'=>$list],admin_url('admin.php'))).'">'
-                        .esc_html__('Save a consent notice for this list first.','yt-news').'</a></p></details>';
+                    echo '<p><a href="'.esc_url(add_query_arg(['page'=>'yt-news-lists','edit_list'=>$list],admin_url('admin.php'))).'">'
+                        .esc_html__('Add a consent notice to this list.','yt-news').'</a></p></details>';
                     continue;
                 }
                 if ($state==='form_closed') {
