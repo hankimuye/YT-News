@@ -34,21 +34,41 @@ final class SubscriptionLayout
         return self::$marker;
     }
 
-    private static function inspect(array $node, int &$slots, int &$size, int $depth = 0): bool
+    /** One validation path for the native editor and the private visitor page. */
+    public static function issue(array $layout): string
     {
-        if (++$size > 250 || $depth > 14 || !in_array($node['type'] ?? '', self::TYPES, true)) { return false; }
+        $slots = $size = 0;
+        $layout['type'] ??= 'layout';
+        if ($layout['type'] !== 'layout') { return 'unsupported'; }
+        $issue = self::inspect($layout, $slots, $size);
+        return $issue !== '' ? $issue : ($slots === 1 ? '' : 'missing');
+    }
+
+    private static function inspect(array $node, int &$slots, int &$size, int $depth = 0, bool $hidden = false): string
+    {
+        if (++$size > 250 || $depth > 14) { return 'complex'; }
+        if (!in_array($node['type'] ?? '', self::TYPES, true)) { return 'unsupported'; }
         $props = $node['props'] ?? [];
-        if (!is_array($props) || !empty($props['css']) || !empty($props['video'])) { return false; }
+        if (!is_array($props)) { return 'unsupported'; }
+        if (!empty($props['css']) || !empty($props['video'])) { return 'effects'; }
+        $visibility = $props['visibility'] ?? '';
+        $hidden = $hidden || ($props['status'] ?? '') === 'disabled'
+            || (is_array($visibility) ? (bool) array_filter($visibility) : !empty($visibility));
         if ($node['type'] === 'yt_news_subscription') {
-            if (++$slots > 1 || !empty($node['children']) || !empty($node['source'])
-                || !empty($props['source']) || !empty($props['visibility'])) { return false; }
+            if (++$slots > 1) { return 'duplicate'; }
+            if ($hidden) { return 'hidden'; }
+            if (!empty($node['children']) || !empty($node['source']) || !empty($props['source'])) {
+                return 'dynamic';
+            }
         }
         $children = $node['children'] ?? [];
-        if (!is_array($children)) { return false; }
+        if (!is_array($children)) { return 'unsupported'; }
         foreach ($children as $child) {
-            if (!is_array($child) || !self::inspect($child, $slots, $size, $depth + 1)) { return false; }
+            if (!is_array($child)) { return 'unsupported'; }
+            $issue = self::inspect($child, $slots, $size, $depth + 1, $hidden);
+            if ($issue !== '') { return $issue; }
         }
-        return true;
+        return '';
     }
 
     /** Use the installed style, including a site-specific compiled stylesheet when present. */
@@ -82,8 +102,7 @@ final class SubscriptionLayout
             || !is_array($layout = $template['layout'] ?? null)
             || ($layout['type'] ?? 'layout') !== 'layout') { return null; }
         $layout['type'] = 'layout';
-        $slots = $size = 0;
-        if (!self::inspect($layout, $slots, $size) || $slots !== 1) { return null; }
+        if (self::issue($layout) !== '') { return null; }
         $json = json_encode($layout, JSON_THROW_ON_ERROR, 64);
         if (strlen($json) > 256000 || !($sheet = self::stylesheet($config))) { return null; }
 

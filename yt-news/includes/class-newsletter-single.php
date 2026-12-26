@@ -120,7 +120,7 @@ final class NewsletterSingle
         $generation=$auto['generation'];
         $scope=[DB_NAME,$wpdb->prefix,get_current_blog_id(),home_url('/'),site_url('/'),$actor,wp_get_session_token(),
             $receipt,$view['digest'],$request,$issued,$guard,$generation,$revision,$issuer->binding()];
-        $scope=$group ? ['yt-news-group-delivery-v18',$scope,self::BATCH_LIMIT,self::GROUP_LIMIT] : ['yt-news-single-choice-v1',$scope];
+        $scope=$group ? ['yt-news-group-delivery-v19',$scope,self::BATCH_LIMIT,self::GROUP_LIMIT] : ['yt-news-single-choice-v1',$scope];
         $key=hash_hmac('sha256',serialize($scope),wp_salt('auth'),true);
         $position=0;
         $selected=[];

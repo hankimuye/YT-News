@@ -49,9 +49,9 @@ final class NewsletterEditorLibrary
         echo '<script id="yt-news-articles-config" type="application/json">'
             . wp_json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)
             . '</script>';
-        echo '<script src="' . esc_url(add_query_arg('ver', '0.1.0-alpha.127', $src)) . '"></script>';
+        echo '<script src="' . esc_url(add_query_arg('ver', '0.1.0-alpha.128', $src)) . '"></script>';
         $template = plugins_url('assets/editor-template.js', dirname(__DIR__) . '/yt-news.php');
-        echo '<script src="' . esc_url(add_query_arg('ver', '0.1.0-alpha.127', $template)) . '"></script>';
+        echo '<script src="' . esc_url(add_query_arg('ver', '0.1.0-alpha.128', $template)) . '"></script>';
     }
 
     /** This endpoint creates a new, independent base design. It cannot address an existing record. */
