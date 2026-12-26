@@ -41,6 +41,9 @@ rc_check('RC1 retains the private draft, mailing digest, linked articles and ori
     && $current['artifact']->digest===$digest && get_option(Foundation::STATE)['dispatch_inhibited']===true);
 $audience=new YTNews\CampaignAudience($wpdb,$f,$campaigns);
 if ($phase==='mailing_check') {
+    // The subscription journey checks that both approval and delivery counts stay at zero.
+    rc_check('Initialize the empty rehearsal approval store before checking subscription eligibility',
+        (new YTNews\CampaignApprovalStorage($wpdb))->initialize());
     rc_check('Optional audience and queue stores are recognized',
         $audience->initialize()===true && (new YTNews\CampaignApprovalStorage($wpdb,true))->initialize()
         && (new YTNews\NewsletterQueueStorage($wpdb))->initialize() && (new YTNews\RehearsalStorage($wpdb))->initialize());
