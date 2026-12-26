@@ -15,7 +15,7 @@ if (in_array($GLOBALS['phase'],['journey_review','journey_deny','journey_send','
         || WP_HOME!=='https://rc1.example.org' || getenv('YT_NEWS_DISPOSABLE')!=='yes'
         || getcwd()!==getenv('YT_NEWS_WP_WORK')) exit(2);
     $GLOBALS['rc_mail_hooks']=$GLOBALS['rc_envelopes']=0;
-    // Keep the recorder and counters active, but make the Alpha 129 route
+    // Keep the recorder and counters active, but make the Alpha 130 route
     // unavailable so that the upgrade must preserve genuine unsent receipts.
     if (in_array($GLOBALS['phase'],['prior_reader','prior_recovery'],true)) {
         add_filter('pre_wp_mail',static function () {

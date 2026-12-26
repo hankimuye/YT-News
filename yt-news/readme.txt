@@ -1,13 +1,21 @@
 === YT News ===
-Version: 0.1.0-alpha.130
+Version: 0.1.0-alpha.131
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
 M05 · Optional YT Forms subscription requests
 For controlled testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
-Install over Alpha 129. Previous delivery records and completed checks
+Install over Alpha 130. Previous delivery records and completed checks
 carry over. Reopen any confirmation page left open during the upgrade.
+
+== Backup and recovery review in Alpha 131 ==
+The restore warning now identifies the pause on newsletter delivery.
+Under Tools > Maintenance > Backup and restore, check the matching private
+marker and review independent records of later delivery attempts,
+withdrawals, erasures and blocks. A matching backup cannot show later
+events. Keep processing on hold when records are missing. No database
+migration or reset is required. The feature set remains frozen.
 
 == Release preparation in Alpha 130 ==
 The version shown in the dashboard and diagnostics follows the installed

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.130\n"
+"Project-Id-Version: YT News 0.1.0-alpha.131\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-26 00:00+0000\n"
@@ -4205,8 +4205,8 @@ msgid "What does a restore hold do?"
 msgstr "Wat doet een herstelblokkade?"
 
 #: includes/class-help-topics.php:547
-msgid "Open Tools → Maintenance → Backup and restore. A hold pauses simulations, rehearsals, queued confirmations and test downloads. Visitors can still unsubscribe."
-msgstr "Open Gereedschap → Onderhoud → Back-up en herstel. Een blokkade onderbreekt simulaties, proefverzendingen, bevestigingen in de wachtrij en testdownloads. Bezoekers kunnen zich nog steeds afmelden."
+msgid "Open Tools → Maintenance → Backup and restore. A hold pauses newsletter delivery, simulations, rehearsals, queued confirmations and test downloads. Visitors can still unsubscribe."
+msgstr "Open Gereedschap → Onderhoud → Back-up en herstel. Een herstelblokkade pauzeert nieuwsbrieven, simulaties, proefverzendingen, bevestigingen in de wachtrij en testdownloads. Bezoekers kunnen zich nog steeds afmelden."
 
 #: includes/class-help-topics.php:548
 msgid "Before copying a site, have the administrator follow the backup procedure in the plugin readme. If the hold is available, choose Place restore hold first. Preserve the matching private marker with the backup."
@@ -8574,8 +8574,8 @@ msgid "The change could not be confirmed. Check the restore hold in YT News befo
 msgstr "De wijziging kon niet worden bevestigd. Controleer de herstelblokkade in YT News voordat je verdergaat."
 
 #: includes/class-restore-admin.php:56
-msgid "Rehearsals, queued confirmations and test email downloads are on hold for a restore review."
-msgstr "Proefverzendingen, bevestigingen in de wachtrij en downloads van testmails zijn gepauzeerd voor een herstelcontrole."
+msgid "Newsletter delivery, rehearsals, queued confirmations and test email downloads are on hold for a restore review."
+msgstr "Nieuwsbrieven, proefverzendingen, bevestigingen in de wachtrij en downloads van testmails zijn gepauzeerd voor een herstelcontrole."
 
 #: includes/class-restore-admin.php:58
 msgid "Review restore hold"
@@ -8594,16 +8594,16 @@ msgid "No matching held backup was found. Keep the external hold in place."
 msgstr "Geen bijpassende geblokkeerde back-up gevonden. Laat de externe blokkade staan."
 
 #: includes/class-restore-admin.php:83
-msgid "Rehearsals are blocked. YT News cannot verify that the database matches this installation. Check the site and restore the matching data. Do not overwrite the recovery records."
-msgstr "Proefverzendingen zijn geblokkeerd. YT News kan niet vaststellen of de database bij deze installatie hoort. Controleer de site en zet de bijbehorende gegevens terug. Overschrijf de herstelgegevens niet."
+msgid "Newsletter delivery and rehearsals are blocked. YT News cannot verify that the database matches this installation. Keep the site isolated and restore the matching data. Preserve the recovery records."
+msgstr "Nieuwsbrieven en proefverzendingen zijn geblokkeerd. YT News kan niet vaststellen of de database bij deze installatie hoort. Houd de site geïsoleerd en zet de bijbehorende gegevens terug. Bewaar de herstelgegevens."
 
 #: includes/class-restore-admin.php:88
 msgid "The optional backup hold needs private storage on this host. You can still run manual and automatic rehearsals."
 msgstr "Voor de optionele herstelblokkade is privéopslag op deze server nodig. Je kunt proefverzendingen wel handmatig en automatisch uitvoeren."
 
 #: includes/class-restore-admin.php:93
-msgid "Before making a backup, place a restore hold. This turns off automatic processing and pauses rehearsals, queued confirmations and test email downloads."
-msgstr "Activeer vóór de back-up een herstelblokkade. Dit schakelt de automatische verwerking uit en pauzeert proefverzendingen, bevestigingen in de wachtrij en downloads van testmails."
+msgid "Place a restore hold before making a backup. This turns off automatic processing and pauses newsletter delivery, rehearsals, queued confirmations and test email downloads."
+msgstr "Stel vóór de back-up een herstelblokkade in. Dit schakelt de automatische verwerking uit en pauzeert nieuwsbrieven, proefverzendingen, bevestigingen in de wachtrij en downloads van testmails."
 
 #: includes/class-restore-admin.php:95
 msgid "Preserve the matching private marker separately with this backup. Releasing the hold replaces the marker on this host."
@@ -8614,16 +8614,16 @@ msgid "Restore hold active"
 msgstr "Herstelblokkade actief"
 
 #: includes/class-restore-admin.php:97
-msgid "Keep the hold in place if any records are missing. Releasing it leaves automatic processing off and all other holds in place."
-msgstr "Laat de blokkade staan als er gegevens ontbreken. Als je de blokkade opheft, blijft de automatische verwerking uitgeschakeld en blijven alle andere blokkades van kracht."
+msgid "Check independent records for deliveries, withdrawals, erasures and blocks since the backup. Keep the hold if anything is missing. Releasing it leaves automatic processing off and all other holds in place."
+msgstr "Controleer aan de hand van onafhankelijke gegevens alle verzendpogingen, afmeldingen, verwijderingen en blokkades sinds de back-up. Laat de blokkade staan als er gegevens ontbreken. Na het opheffen blijft de automatische verwerking uit en blijven andere blokkades van kracht."
 
 #: includes/class-restore-admin.php:106
 msgid "I verified the complete record of attempts, including those with an uncertain outcome."
 msgstr "Ik heb alle geregistreerde pogingen gecontroleerd, ook die met een onzekere uitkomst, en vastgesteld dat het overzicht volledig is."
 
 #: includes/class-restore-admin.php:108
-msgid "I verified that all withdrawals and erasures since the backup have been reapplied."
-msgstr "Ik heb gecontroleerd of alle afmeldingen en verwijderingen sinds de back-up opnieuw zijn verwerkt."
+msgid "I verified that all withdrawals, erasures and blocks since the backup have been reapplied."
+msgstr "Ik heb gecontroleerd of alle afmeldingen, verwijderingen en blokkades sinds de back-up opnieuw zijn verwerkt."
 
 #: includes/class-restore-admin.php:111
 msgid "Place restore hold"

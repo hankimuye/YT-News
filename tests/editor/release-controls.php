@@ -34,7 +34,7 @@ foreach (['foundation','admin-tabs','alpha-cleanup','recovery','rehearsal-budget
 }
 
 $reads=0;
-$alpha=$argv[1]==='0.1.0-alpha.130';
+$alpha=$argv[1]==='0.1.0-alpha.131';
 $build=in_array($argv[1],['1.0.0-beta.1','1.0.0-rc.1','1.0.0'],true) || $alpha ? $argv[1] : '';
 $recovery=(new ReflectionClass(Recovery::class))->newInstanceWithoutConstructor();
 $recovery->register_cli();
@@ -54,7 +54,7 @@ if ($alpha) {
 }
 $label=(new ReflectionMethod(AdminTabs::class,'versionLabel'))->invoke(null);
 if (Foundation::build()!==$build || Foundation::alpha()!==$alpha || AlphaCleanup::enabled()!==$alpha
-    || $label!==($alpha?'Alfa 130':$build) || WP_CLI::$commands!==$wanted || $reads!==1) {
+    || $label!==($alpha?'Alfa 131':$build) || WP_CLI::$commands!==$wanted || $reads!==1) {
     throw new RuntimeException('Release controls did not match installed version');
 }
 echo 'PASS release controls for ',($build ?: 'unrecognized version'),PHP_EOL;

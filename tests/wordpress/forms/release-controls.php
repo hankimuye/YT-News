@@ -8,12 +8,12 @@ if (!defined('RC_ISOLATED') || !RC_ISOLATED || PHP_SAPI!=='cli' || function_exis
     || WP_HOME!=='https://rc1.example.org' || get_current_user_id()!==1) exit(2);
 
 $alpha=$phase==='cleanup_disabled';
-$build=$alpha?'0.1.0-alpha.130':getenv('RC_EXPECTED_BUILD');
+$build=$alpha?'0.1.0-alpha.131':getenv('RC_EXPECTED_BUILD');
 if (!$alpha && !in_array($build,['1.0.0-rc.1','1.0.0'],true)) exit(2);
 rc_check("$build identifies the package independently of the cleanup override",
     Foundation::build()===$build && Foundation::alpha()===$alpha && YT_NEWS_ALPHA_CLEANUP===!$alpha);
 rc_check("$build displays the correct version in admin tabs",
-    (new ReflectionMethod(AdminTabs::class,'versionLabel'))->invoke(null)===($alpha?'Alpha 130':$build));
+    (new ReflectionMethod(AdminTabs::class,'versionLabel'))->invoke(null)===($alpha?'Alpha 131':$build));
 
 foreach (['test_init','sub_export'] as $operation) {
     rc_check("$build limits $operation to alpha administrators",

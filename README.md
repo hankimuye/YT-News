@@ -2,7 +2,7 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and check delivery before a real send.
 
-**0.1.0-alpha.129** freezes the feature set for version 1.0. Use the [article refresh and approval walkthrough](docs/M05-alpha.129-article-review.md) to review changes to a draft or deal with a post that has moved. Install over Alpha 128 for controlled testing. Reopen any outstanding group confirmation screen. For an installation checklist and current test evidence see [staging acceptance](docs/M05-staging-acceptance.md).
+**0.1.0-alpha.130** keeps the version 1.0 feature freeze in place. See [release preparation](docs/M05-alpha.130-release-review.md) for the upgrade instructions and the development controls that turn off in release builds. Use the [article refresh and approval walkthrough](docs/M05-alpha.129-article-review.md) to review changes to a draft or deal with a post that has moved. Install over Alpha 129 for controlled testing. Reopen any outstanding group confirmation screen. For an installation checklist and current test evidence see [staging acceptance](docs/M05-staging-acceptance.md).
 
 The optional [YT Forms 1.1.0-rc.2 candidate](https://github.com/hankimuye/Forms4YT/tree/yt-news-subscriptions) supports subscription requests. A connected form can automatically send a confirmation to an eligible visitor. Only an explicit confirmation grants consent. Installing YT News does not itself send an email. The existing Contact Form and Blank Form presets never enroll visitors.
 
