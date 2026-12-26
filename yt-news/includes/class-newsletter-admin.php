@@ -31,18 +31,21 @@ final class NewsletterAdmin
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         echo '<input type="hidden" name="action" value="yt_news_start_draft"><input type="hidden" name="draft" value="' . (int)$id . '">';
         wp_nonce_field('yt_news_start_draft_' . $id, '_wpnonce', false);
-        if (!$id) {
-            echo '<label for="yt-news-title"><strong>' . esc_html__('Draft title', 'yt-news') . '</strong></label>';
-            echo '<p><input id="yt-news-title" name="title" type="text" required maxlength="160" class="regular-text" value="'
-                . esc_attr__('My first newsletter', 'yt-news') . '"></p>';
-            echo '<fieldset><legend><strong>' . esc_html__('Starting layout', 'yt-news') . '</strong></legend>';
-            echo '<p><label><input type="radio" name="layout" value="sample" checked> '
-                . esc_html__('Two columns with a headline, two articles, a divider and a button', 'yt-news') . '</label></p>';
-            echo '<p><label><input type="radio" name="layout" value="simple"> '
-                . esc_html__('One column with a headline and a paragraph', 'yt-news') . '</label></p></fieldset>';
-        }
+        if (!$id) { self::draftFields(); }
         echo '<button class="button' . ($id ? '' : ' button-primary') . '">' . ($id ? esc_html__('Edit with YOOtheme', 'yt-news')
             : esc_html__('Create and open draft', 'yt-news')) . '</button></form>';
+    }
+
+    public static function draftFields(): void
+    {
+        echo '<label for="yt-news-title"><strong>' . esc_html__('Draft title', 'yt-news') . '</strong></label>';
+        echo '<p><input id="yt-news-title" name="title" type="text" required maxlength="160" class="regular-text" value="'
+            . esc_attr__('My first newsletter', 'yt-news') . '"></p>';
+        echo '<fieldset><legend><strong>' . esc_html__('Starting layout', 'yt-news') . '</strong></legend>';
+        echo '<p><label><input type="radio" name="layout" value="sample" checked> '
+            . esc_html__('Two columns with a headline, two articles, a divider and a button', 'yt-news') . '</label></p>';
+        echo '<p><label><input type="radio" name="layout" value="simple"> '
+            . esc_html__('One column with a headline and a paragraph', 'yt-news') . '</label></p></fieldset>';
     }
 
     public static function canCreate(): bool

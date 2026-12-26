@@ -12,7 +12,7 @@ final class Retirement
         'yt_news_memberships','yt_news_subscribers','yt_news_purposes','yt_news_lists',
     ];
     const OPTIONS = [
-        'yt_news_foundation_state','yt_news_subscriber_schema','yt_news_purpose_schema',
+        'yt_news_foundation_state','yt_news_first_newsletter_v1','yt_news_subscriber_schema','yt_news_purpose_schema',
         'yt_news_consent_test_schema','yt_news_local_consent_schema','yt_news_legacy_fixture_schema',
         'yt_news_request_budget_schema','yt_news_privacy_request_schema','yt_news_privacy_audit_schema',
         'yt_news_suppression_key_v1','yt_news_contact_page','yt_news_expiry_housekeeping_enabled',

@@ -13,6 +13,7 @@ final class Foundation
 {
     const SCHEMA = 1;
     const STATE = 'yt_news_foundation_state';
+    const WIZARD = 'yt_news_first_newsletter_v1';
     const CAP = 'yt_news_manage_audience';
     private $db;
     private $table;
@@ -37,7 +38,16 @@ final class Foundation
         }
         if (self::retired()) { return; }
         // Preserve existing schema and readiness across deactivation/reactivation.
-        add_option(self::STATE, ['schema' => 0, 'phase' => 'uninitialized', 'dispatch_inhibited' => true], '', false);
+        $fresh = add_option(self::STATE, ['schema' => 0, 'phase' => 'uninitialized', 'dispatch_inhibited' => true], '', false);
+        if ($fresh && add_option(self::WIZARD, ['step'=>'welcome', 'revision'=>wp_generate_uuid4()], '', false)) {
+            // Never redirect inside activation, during bulk actions or from the command line.
+            if (is_admin() && !wp_doing_ajax() && !(defined('WP_CLI') && WP_CLI)
+                && ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_GET['action'] ?? '') === 'activate'
+                && ($_GET['plugin'] ?? '') === plugin_basename(dirname(__DIR__) . '/yt-news.php')
+                && get_current_user_id()) {
+                set_transient('yt_news_welcome_' . get_current_user_id(), 1, 60);
+            }
+        }
         $role = get_role('administrator');
         if ($role) {
             $role->add_cap(self::CAP);
@@ -47,6 +57,7 @@ final class Foundation
     public static function deactivate(): void
     {
         if (self::retired()) { return; }
+        delete_transient('yt_news_welcome_' . get_current_user_id());
         // Expiry housekeeping is disarmed separately by the plugin deactivation hook.
         $state = get_option(self::STATE, []);
         if (is_array($state)) {
@@ -305,12 +316,13 @@ final class Foundation
     }
 
     /** Count every active list, including records beyond the first page. */
-    public function activeListCount(): ?int
+    public function activeListCount(bool $with_notice = false): ?int
     {
         if (!$this->can_manage()) { return null; }
         $previous = $this->db->suppress_errors(true);
         try {
-            $count = $this->db->get_var($this->db->prepare('SELECT COUNT(*) FROM %i WHERE status=%s', $this->table, 'active'));
+            $sql = 'SELECT COUNT(*) FROM %i WHERE status=%s' . ($with_notice ? ' AND purpose_version > 0' : '');
+            $count = $this->db->get_var($this->db->prepare($sql, $this->table, 'active'));
             return $this->db->last_error === '' && ctype_digit((string)$count) ? (int)$count : null;
         } finally {
             $this->db->suppress_errors($previous);

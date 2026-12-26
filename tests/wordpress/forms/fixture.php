@@ -15,7 +15,9 @@ if (!$work || $work!==getcwd() || !preg_match('/^rcwp_[a-f0-9]{12}$/D',basename(
     || !$runtime || !is_file($runtime.'/test-password') || !is_file($work.'/seed') || $port<1024 || $port>65535) exit(2);
 ob_start();
 define('RC_ISOLATED',true);
-$table_prefix=basename($work).'_';
+$defer=getenv('RC_WIZARD')==='later';
+$wizard=$defer || getenv('RC_WIZARD')==='yes';
+$table_prefix=($wizard?str_replace('rcwp_',$defer?'wiz_l_':'wiz_',basename($work)):basename($work)).'_';
 $phase=$argv[1]??'';
 $journey=str_starts_with($phase,'journey_');
 $guest=str_starts_with($phase,'journey_confirm_') || str_starts_with($phase,'journey_withdraw_');
@@ -56,7 +58,7 @@ $GLOBALS['rc_mail_attempts']=0;
 function rc_check(string $label,bool $ok): void {
     if (!$ok) {
         // Only fixed labels. Keep request, database and PHP output private.
-        if ($GLOBALS['journey'] || in_array($GLOBALS['phase'],['cleanup','cleanup_disabled','reset','reset_release','setup'],true)) echo 'FAIL '.$label.PHP_EOL;
+        if ($GLOBALS['journey'] || $GLOBALS['wizard'] || in_array($GLOBALS['phase'],['cleanup','cleanup_disabled','reset','reset_release','setup'],true)) echo 'FAIL '.$label.PHP_EOL;
         throw new RuntimeException('FAIL '.$label);
     }
     echo 'PASS '.$label.PHP_EOL;
@@ -91,6 +93,7 @@ if (str_starts_with($phase,'mix_')) {
     throw new RuntimeException('Unknown combined form phase');
 }
 if ($phase==='activate'||$phase==='reactivate') {
+    if ($wizard && $phase==='activate') $_REQUEST=$_GET=['action'=>$defer?'activate-selected':'activate','plugin'=>$news];
     rc_check($phase.' News on core',activate_plugin($news)===null&&is_plugin_active($news)
         &&get_option(F::STATE)['dispatch_inhibited']===true);
     rc_check($phase.' Forms RC1',activate_plugin($forms)===null&&is_plugin_active($forms));
@@ -103,8 +106,13 @@ $s=new Subscribers($wpdb,$f);
 $p=new PurposeImport($wpdb,$s);
 $consent=new LocalConsent($wpdb,$s,$p);
 $prefix=$wpdb->prefix.'yt_news_';
+if ($wizard) {
+    if ($stub && !$defer && $phase!=='wizard_welcome') require __DIR__.'/theme-guard.php';
+    require __DIR__.'/wizard.php';
+    rc_done();
+}
 if ($phase==='setup') {
-    $version=$upgrade?'0.1.0-alpha.120':'0.1.0-alpha.121';
+    $version=$upgrade?'0.1.0-alpha.121':'0.1.0-alpha.122';
     rc_check("News $version with Forms 1.1.0-rc.1",get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']===$version
         && YTForms\VERSION==='1.1.0-rc.1' && Access::can(Access::SETUP) && Access::can(Access::AUDIENCE));
     foreach ([[$f,'initialize'],[$s,'initialize'],[$p,'initialize'],[new ConsentTest($wpdb,$s,$p),'initialize'],
@@ -142,10 +150,13 @@ if ($journey) {
     require __DIR__.'/confirmation.php';
     throw new RuntimeException('Unknown confirmation phase');
 }
+if ($upgrade && in_array($phase,['bind','finish'],true)) {
+    rc_check('No first-install wizard on '.$phase,get_option('yt_news_first_newsletter_v1')===false);
+}
 if ($phase==='bind') {
     $blocked=$s->create('BLOCKED@example.org');
-    rc_check(($upgrade?'Upgrade alpha.120 to alpha.121':'Fresh alpha.121').' preserves audience and suppression',
-        get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']==='0.1.0-alpha.121'
+    rc_check(($upgrade?'Upgrade alpha.121 to alpha.122':'Fresh alpha.122').' preserves audience and suppression',
+        get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']==='0.1.0-alpha.122'
         &&is_wp_error($blocked)&&$blocked->get_error_code()==='subscriber_suppressed'&&$f->list_detail($list)['title']==='Één nieuwsbrief');
     rc_check($stub?'Theme version guard STUB only':'Installed theme 5.0.59',YTForms\supports_theme()&&NewsletterEditor::version()==='5.0.59');
     rc_check('Opt-in services ready',(new OptIn($wpdb))->readiness()==='ready');
