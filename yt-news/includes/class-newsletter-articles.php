@@ -56,8 +56,8 @@ final class NewsletterArticles
             $raw = explode('</p>', $raw, 2)[0];
         }
         $copy = self::plain($raw);
-        if (!preg_match('/^(.{1,240})./us', $copy, $m)) { return $copy; }
-        $short = preg_replace('/\s+\S*$/u', '', $m[1]);
+        if (!preg_match('/^(.{239})(.)(.)/us', $copy, $m)) { return $copy; }
+        $short = $m[2] === ' ' ? $m[1] : preg_replace('/\s+\S*$/u', '', $m[1]);
         return rtrim($short ?: $m[1]) . '…';
     }
 

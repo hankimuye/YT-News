@@ -52,6 +52,11 @@ The fresh install also tests an installation with only the foundation and a list
 
 ## Alpha 122 first newsletter wizard
 
-Each run also creates two isolated installations under separate database prefixes. The first follows the activation redirect, skips and reactivates, resumes through consent and confirmations, then opens a private draft through the local theme route stub. The second checks bulk activation, signup deferral and leaving setup without an editor. The upgrade path checks that an Alpha 121 installation never acquires an automatic setup prompt.
+Each run also creates two isolated installations under separate database prefixes. The first follows the activation redirect, skips and reactivates, resumes through consent and confirmations, then opens a private draft through the local theme route stub. The second checks bulk activation, signup deferral and leaving setup without an editor. The upgrade path checks that skipping setup under Alpha 122 persists through upgrade and reactivation.
 
 With `RC_LIST_BROWSER=yes`, the offline browser renders all four steps from the WordPress fixture at 320, 402, 768 and 1200 pixels. It checks keyboard skip with blank required fields and the editable Dutch notice suggestion. The stub only checks handoff parameters. The licensed editor still needs a separate visual check.
+
+
+## Alpha 123 newsletter templates
+
+The isolated wizard installation continues with WordPress posts and terms. It tests recent and handpicked article selection, editable layouts, protected content, repeated submissions, review changes between issues, independent drafts and stale template edits. The offline browser uses the actual template forms to check adding, removing and ordering articles at four widths. The alpha reset test covers the private template inventory and rollback. The editor route remains a compatibility stub.

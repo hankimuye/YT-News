@@ -130,6 +130,9 @@ rc_check('First review produces an editable email layout',is_array($first) && $u
 $one=NewsletterDrafts::create('First weekly issue',$first['layout'],$theme);
 rc_check('Using a template creates an independent private issue',is_array($one) && $one['id']!==$sourceId && get_post_status($one['id'])==='private');
 $before=NewsletterRenderer::render($one,[])['artifact'];
+rc_check('Email rendering accepts this two-column issue',$before instanceof YTNews\EmailArtifact);
+rc_check('Short excerpts stay intact in both message formats',str_contains($before->text,'Summary 2') && str_contains($before->html,'Summary 2'));
+rc_check('Original permalink retained in the HTML issue',str_contains(html_entity_decode($before->html,ENT_QUOTES|ENT_HTML5,'UTF-8'),'href="'.get_permalink($newer).'"'));
 rc_check('Both message formats include ordered stories, excerpts and original links',$before
     && str_contains($before->text,'Recent story') && str_contains($before->text,'Oldest story')
     && strpos($before->text,'Recent story')<strpos($before->text,'Oldest story')
@@ -163,3 +166,40 @@ rc_check('Deleting the template preserves both issues and their source',Newslett
     && $source==NewsletterDrafts::find($sourceId) && $one==NewsletterDrafts::find($one['id']) && $two==NewsletterDrafts::find($two['id']));
 rc_check('Template workflow leaves subscriber and delivery state alone',$s->subscriber_count()===0
     && get_option(Foundation::STATE)['dispatch_inhibited']===true && $GLOBALS['rc_mail_attempts']===0);
+
+// Use a disposable Media Library attachment to exercise the real image path.
+rc_check('Title lookup omits protected posts and finds the archive article',
+    array_keys(NewsletterArticles::search('Archive choice'))===[$archive] && !NewsletterArticles::search('Protected story'));
+$deny=static fn(bool $public,int $id): bool => $id!==$archive && $public;
+add_filter('yt_news_article_public',$deny,10,2);
+rc_check('A membership filter can veto an otherwise published post',
+    is_wp_error(NewsletterArticles::resolve(['ids'=>[$archive]]+$manual)) && !NewsletterArticles::search('Archive choice'));
+remove_filter('yt_news_article_public',$deny,10);
+wp_update_post(['ID'=>$archive,'post_excerpt'=>str_repeat('Zeeën en eilanden. ',25)]);
+$long=NewsletterArticles::resolve(['ids'=>[$archive]]+$manual);
+rc_check('Long Unicode excerpts end on a word boundary within 240 characters',
+    is_array($long) && str_ends_with($long[0]['excerpt'],'…') && mb_strlen($long[0]['excerpt'])<=240
+    && mb_strlen($long[0]['excerpt'])>200);
+wp_update_post(['ID'=>$archive,'post_excerpt'=>'','post_content'=>'[archive_private]']);
+$empty=NewsletterArticles::resolve(['ids'=>[$archive]]+$manual);
+rc_check('Shortcode-only content is never used as a fallback excerpt',is_array($empty) && $empty[0]['excerpt']==='');
+$chunk=static fn(string $tag,string $data): string => pack('N',strlen($data)).$tag.$data.pack('N',crc32($tag.$data));
+$bytes="\x89PNG\r\n\x1a\n".$chunk('IHDR',pack('NNCCCCC',48,32,8,2,0,0,0))
+    .$chunk('IDAT',gzcompress(str_repeat("\x00".str_repeat("\x32\x65\xa4",48),32))).$chunk('IEND','');
+$upload=wp_upload_bits('weekly-article.png',null,$bytes);
+rc_check('Disposable featured image created in the isolated uploads directory',!$upload['error'] && is_file($upload['file']));
+$photo=wp_insert_attachment(['post_mime_type'=>'image/png','post_title'=>'Weekly image','post_status'=>'inherit'],$upload['file'],$archive);
+update_post_meta($photo,'_wp_attachment_metadata',['file'=>_wp_relative_upload_path($upload['file']),'width'=>48,'height'=>32]);
+update_post_meta($photo,'_wp_attachment_image_alt','Harbour at sunrise');
+update_post_meta($archive,'_thumbnail_id',$photo);
+$picture=NewsletterArticles::resolve(['ids'=>[$archive]]+$manual);
+rc_check('A qualified featured image includes alt text and a link to the original post',
+    is_array($picture) && ($picture[0]['image']->props->image_alt??'')==='Harbour at sunrise'
+    && $picture[0]['image']->props->link===get_permalink($archive));
+$withImage=TemplateAdmin::compose($template,[['ids'=>[$archive]]+$manual]);
+$assets=is_array($withImage)?YTNews\NewsletterMedia::inspect($withImage['layout'])['images']:[];
+$demo=$one;
+$demo['layout']=$withImage['layout']??null;
+$rendered=NewsletterRenderer::render($demo,$assets)['artifact'];
+rc_check('Email image and plain text fallback both survive article rendering',count($assets)===1 && $rendered
+    && str_contains($rendered->html,'Harbour at sunrise') && str_contains($rendered->text,'Harbour at sunrise'));
