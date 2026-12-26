@@ -18,7 +18,7 @@ def need(value, msg):
         raise SystemExit(msg)
 
 need(env.get('YT_NEWS_DISPOSABLE') == 'yes', 'Disposable run only')
-need(len(sys.argv) in (3, 4), 'Usage: run.py news119.zip forms-rc1.zip [news118.zip]')
+need(len(sys.argv) in (3, 4), 'Usage: run.py news120.zip forms-rc1.zip [news119.zip]')
 core = Path(env['YT_NEWS_WP_CORE']).resolve(strict=True)
 scratch = Path(env['YT_NEWS_WP_SCRATCH']).resolve(strict=True)
 runtime = Path(env['YT_NEWS_TEST_RUNTIME']).resolve(strict=True)
@@ -61,7 +61,8 @@ def run(phase):
             debug = Path(tempfile.mkdtemp(dir=scratch,prefix='rc-debug-')) / (phase+'.log')
             debug.write_bytes(result.stdout+b'\n'+result.stderr)
             print('Private diagnostic file',debug,file=sys.stderr)
-        print(*[line for line in lines if line.startswith('PASS ')],sep='\n')
+        print(*[line for line in lines if line.startswith('PASS ') or
+                (phase in ('cleanup','cleanup_disabled') and line.startswith('FAIL '))],sep='\n')
         raise SystemExit('FAIL '+phase)
     print(*lines[:-1], sep='\n',flush=True)
     return len(lines)-1
@@ -108,6 +109,8 @@ try:
     total += run('list_setup')
     if env.get('RC_LIST_BROWSER') == 'yes':
         subprocess.run(['node',str(HERE/'list-creation.cjs')], cwd=work, env=env, check=True, timeout=50)
+    total += run('cleanup')
+    total += run('cleanup_disabled')
     print(f'PAIRED: {total} checks passed, 0 failed. Theme={env["RC_THEME_MODE"]}. Upgrade={env["RC_UPGRADE"]}.')
 finally:
     shutil.rmtree(work)

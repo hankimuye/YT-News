@@ -1,14 +1,30 @@
 === YT News ===
-Version: 0.1.0-alpha.119
+Version: 0.1.0-alpha.120
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
 M05 · Optional YT Forms subscription requests
 For controlled testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
-Install over Alpha 118. Previous delivery records and completed checks
+Install over Alpha 119. Previous delivery records and completed checks
 carry over. Reopen any confirmation page left open during the upgrade.
 
+== Temporary test cleanup in Alpha 120 ==
+Back up the database first. Sign in as an administrator over HTTPS.
+Under YT News > Tools > Maintenance choose Review test data. Review
+the choices and select only records you know were created for testing.
+Only eligible fictional .invalid subscribers are preselected. Check
+related saved mailings and drafts together. To discard an unused list,
+archive it first. Confirm only when the selection is correct. Deletion
+is permanent. Changes since the preview require another review.
+
+The tool keeps active lists, real consent and delivery history, blocked
+addresses, privacy records, settings, keys and rate limits. It records
+the cleanup in the privacy journal. No email is sent. Set the constant
+YT_NEWS_ALPHA_CLEANUP to false to turn it off early. Only alpha builds
+register the button and action. This is separate from offline retirement.
+
+== Mailing lists ==
 Alpha 119 saves a new mailing list and its first consent notice together.
 For an active list without a notice, choose Add consent notice in Mailing
 lists. Check the suggested wording, controller name and language, then
