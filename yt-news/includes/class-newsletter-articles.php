@@ -4,7 +4,7 @@ namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
 
-/** Resolve WordPress stories only while editing an issue. The email receives normal, static elements. */
+/** Resolve WordPress content during draft editing. Verify public links before approval. The email receives normal, static elements. */
 final class NewsletterArticles
 {
     /** Keep site visibility filters enabled and recheck every match under the newsletter policy. */
@@ -167,6 +167,172 @@ final class NewsletterArticles
             }
             $rows[] = self::element('row', $pair ? ['layout'=>'1-2,1-2'] : [], $columns);
         }
-        return self::element('section', [], $rows);
+        $heading = $rule['heading'] ?? '';
+        if ($heading !== '') {
+            $headline = self::element('headline', ['content'=>esc_html($heading), 'title_element'=>'h2']);
+            array_unshift($rows, self::element('row', [], [self::element('column', [], [$headline])]));
+        }
+
+        // A single, inert section property survives the native builder's load, clone and save.
+        // Never put this data in either email format or use it as an executable dynamic source.
+        $label = trim($rule['label'] ?? '');
+        $rule = [
+            'mode'=>$rule['mode'], 'count'=>$rule['count'] ?? 1, 'category'=>$rule['category'] ?? 0,
+            'tag'=>$rule['tag'] ?? 0, 'columns'=>$rule['columns'] ?? 1, 'heading'=>$heading,
+            'label'=>$label === '' ? __('Read more', 'yt-news') : $label,
+            'date'=>!empty($rule['date']), 'excerpt'=>!empty($rule['excerpt']),
+            'button'=>!empty($rule['button']), 'image'=>!empty($rule['image']),
+        ];
+        $refs = array_map(static fn($p)=>['id'=>$p['id'], 'url'=>$p['url']], $posts);
+        $source = ['rule'=>$rule, 'refs'=>$refs, 'snapshot'=>hash('sha256', json_encode($rows, JSON_THROW_ON_ERROR))];
+        $section = self::element('section', ['yt_news_articles'=>self::encode($source)], $rows);
+        if ($heading !== '') { $section->name = $heading; }
+        return $section;
+    }
+
+    private static function encode(array $source): string
+    {
+        return base64_encode(json_encode($source, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+    }
+
+    /** Validate untrusted private layout data without running filters or contacting WordPress. */
+    public static function source(mixed $value): ?array
+    {
+        if (!is_string($value) || strlen($value) > 32768 || !($raw = base64_decode($value, true))) { return null; }
+        $data = json_decode($raw, true, 6);
+        if (!is_array($data) || array_keys($data) !== ['rule','refs','snapshot']
+            || !is_string($data['snapshot']) || !preg_match('/\A[a-f0-9]{64}\z/', $data['snapshot'])
+            || !is_array($data['refs']) || !$data['refs'] || count($data['refs']) > 10
+            || !array_is_list($data['refs']) || !is_array($data['rule']) || self::encode($data) !== $value) {
+            return null;
+        }
+        $r = $data['rule'];
+        if (array_keys($r) !== ['mode','count','category','tag','columns','heading','label','date','excerpt','button','image']
+            || !in_array($r['mode'], ['manual','latest'], true) || !in_array($r['columns'], [1,2], true)
+            || !is_int($r['count']) || $r['count'] < 1 || $r['count'] > 10
+            || ($r['mode'] === 'latest' && count($data['refs']) > $r['count'])
+            || !is_int($r['category']) || $r['category'] < 0 || !is_int($r['tag']) || $r['tag'] < 0
+            || !is_string($r['heading']) || strlen($r['heading']) > 160 || !NewsletterContent::plain($r['heading'])
+            || !is_string($r['label']) || strlen($r['label']) > 128 || !NewsletterContent::plain($r['label'])
+            || !is_bool($r['date']) || !is_bool($r['excerpt']) || !is_bool($r['button']) || !is_bool($r['image'])) {
+            return null;
+        }
+        $ids = [];
+        foreach ($data['refs'] as $ref) {
+            if (!self::validReference($ref) || isset($ids[$ref['id']])) { return null; }
+            $ids[$ref['id']] = true;
+        }
+        return $data;
+    }
+
+    private static function validReference(mixed $ref): bool
+    {
+        return is_array($ref) && array_keys($ref) === ['id','url'] && is_int($ref['id']) && $ref['id'] > 0
+            && is_string($ref['url']) && NewsletterContent::url($ref['url']);
+    }
+
+    public static function hasArticles(object $layout): bool
+    {
+        foreach ($layout->children ?? [] as $section) {
+            if (isset($section->props->yt_news_articles)) { return true; }
+        }
+        return false;
+    }
+
+    /** Keep one reference per distinct post and URL, in the order shown. Never infer IDs for old layouts. */
+    public static function references(object $layout): array
+    {
+        $items = [];
+        foreach ($layout->children ?? [] as $section) {
+            if (!isset($section->props->yt_news_articles)) { continue; }
+            $data = self::source($section->props->yt_news_articles);
+            if (!$data) { return [['id'=>0,'url'=>'']]; } // Fail closed even if invoked before layout validation.
+            foreach ($data['refs'] as $ref) { $items[$ref['id'] . ':' . $ref['url']] = $ref; }
+        }
+        return array_values($items);
+    }
+
+    /** No editing privilege required for an authorized mailing reviewer. Never use this in a delivery worker. */
+    public static function checkReferences(array $refs, bool $checkLinks = true): true|\WP_Error
+    {
+        if (!$refs) { return true; }
+        $bad = new \WP_Error('article_source', __('Reopen the draft and replace the damaged article section.', 'yt-news'));
+        if (!array_is_list($refs) || count($refs) > NewsletterLayout::MAX_NODES) { return $bad; }
+        foreach ($refs as $ref) { if (!self::validReference($ref)) { return $bad; } }
+        $ids = array_values(array_unique(array_column($refs, 'id')));
+        $posts = self::candidates(['post__in'=>$ids, 'posts_per_page'=>count($ids), 'orderby'=>'post__in']);
+        foreach ($refs as $ref) {
+            $post = $posts[$ref['id']] ?? null;
+            if (!$post) {
+                return new \WP_Error('article_unavailable', sprintf(
+                    __('Article #%d is no longer available to readers. Remove or replace its section in the draft and prepare a new mailing.', 'yt-news'), $ref['id']
+                ));
+            }
+            if ($checkLinks && $post[2] !== $ref['url']) {
+                return new \WP_Error('article_link', sprintf(
+                    __('The link for article #%d changed. Choose Refresh articles in the draft preview and prepare a new mailing.', 'yt-news'), $ref['id']
+                ));
+            }
+        }
+        return true;
+    }
+
+    /** Describe the actual saved elements, including edits that would be replaced. Output is escaped by the view. */
+    private static function summary(object $section): string
+    {
+        $lines = [];
+        $visit = static function (object $node) use (&$visit, &$lines): void {
+            $p = $node->props ?? null;
+            if (isset($p->content)) {
+                $lines[] = html_entity_decode(wp_strip_all_tags($p->content), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                if (preg_match_all('~<a\s+href=["\x27]([^"\x27]+)~i', $p->content, $matches)) {
+                    foreach ($matches[1] as $link) { $lines[] = html_entity_decode($link, ENT_QUOTES | ENT_HTML5, 'UTF-8'); }
+                }
+            }
+            if (isset($p->image)) { $lines[] = ($p->image_alt ?? '') . ' — ' . $p->image; }
+            if (!empty($p->link)) { $lines[] = $p->link; }
+            foreach ($node->children ?? [] as $child) { $visit($child); }
+        };
+        $visit($section);
+        return implode("\n", $lines);
+    }
+
+    /** Build a proposal from a validated draft. Opening, reviewing or cancelling it never saves any data. */
+    public static function refresh(object $layout): array|\WP_Error
+    {
+        if (!NewsletterEditor::allowed()) { return new \WP_Error('permission', __('Permission denied.', 'yt-news')); }
+        $theme = NewsletterEditor::version();
+        $issue = NewsletterLayout::issue($layout, $theme);
+        if ($issue !== '') { return new \WP_Error('layout', $issue); }
+        // Never replace a hidden story with a different one. Public URL changes can be reviewed explicitly.
+        $check = self::checkReferences(self::references($layout), false);
+        if (is_wp_error($check)) { return $check; }
+        $proposal = clone $layout;
+        $changes = $seen = [];
+        foreach ($layout->children as $index=>$section) {
+            if (!isset($section->props->yt_news_articles)) { continue; }
+            $data = self::source($section->props->yt_news_articles);
+            $rule = $data['rule'];
+            $rule['ids'] = array_column($data['refs'], 'id');
+            $posts = self::resolve($rule);
+            if (is_wp_error($posts)) { return $posts; }
+            foreach ($posts as $post) {
+                if (isset($seen[$post['id']])) {
+                    return new \WP_Error('duplicate', sprintf(__('“%s” appears in more than one group. Change a selection to avoid repeating the article.', 'yt-news'), $post['title']));
+                }
+                $seen[$post['id']] = true;
+            }
+            $new = self::section($posts, $rule);
+            // Builder defaults and manual edits cannot turn an unchanged source into a proposed overwrite.
+            if ($section->props->yt_news_articles === $new->props->yt_news_articles) { continue; }
+            $proposal->children[$index] = $new;
+            $changes[] = ['before'=>self::summary($section), 'after'=>self::summary($new)];
+        }
+        $issue = NewsletterLayout::issue($proposal, $theme);
+        if ($issue !== '') { return new \WP_Error('layout', $issue); }
+        $media = NewsletterMedia::inspect($proposal);
+        if ($media['issue'] !== '') { return new \WP_Error('media', $media['issue']); }
+        $stamp = hash('sha256', serialize([$proposal, $media['images']]));
+        return ['layout'=>$proposal, 'changes'=>$changes, 'stamp'=>$stamp];
     }
 }

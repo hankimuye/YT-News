@@ -14,8 +14,8 @@ final class TemplateAdmin
         add_action('admin_enqueue_scripts', static function (): void {
             if (($_GET['page'] ?? '') !== NewsletterAdmin::SLUG || !isset($_GET['templates'])) { return; }
             $assets = plugins_url('assets/', dirname(__DIR__) . '/yt-news.php');
-            wp_enqueue_style('yt-news-templates', $assets . 'templates.css', [], '0.1.0-alpha.128');
-            wp_enqueue_script('yt-news-templates', $assets . 'templates.js', [], '0.1.0-alpha.128', true);
+            wp_enqueue_style('yt-news-templates', $assets . 'templates.css', [], '0.1.0-alpha.129');
+            wp_enqueue_script('yt-news-templates', $assets . 'templates.js', [], '0.1.0-alpha.129', true);
         });
     }
 
@@ -112,13 +112,6 @@ final class TemplateAdmin
                 $seen[$post['id']] = true;
             }
             $section = NewsletterArticles::section($posts, $rule);
-            $heading = $rule['heading'] ?? '';
-            if ($heading !== '') {
-                $section->name = $heading;
-                $headline = (object)['type'=>'headline','props'=>(object)['content'=>esc_html($heading),'title_element'=>'h2']];
-                $column = (object)['type'=>'column','children'=>[$headline]];
-                array_unshift($section->children, (object)['type'=>'row','children'=>[$column]]);
-            }
             $at[$position][] = [$section, $i, $posts];
         }
         $layout->children = [];

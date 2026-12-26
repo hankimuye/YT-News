@@ -20,9 +20,10 @@ function rc_template_screen(string $screen, array $query): string {
     return $html;
 }
 
-function rc_template_fields(string $html): array {
+function rc_template_fields(string $html, bool $refresh=false): array {
     $tags=new WP_HTML_Tag_Processor($html);
-    if (!$tags->next_tag(['tag_name'=>'FORM','class_name'=>'ytn-template-form'])
+    if (!($refresh ? $tags->next_tag('FORM') && $tags->get_attribute('id')==='yt-news-refresh-articles'
+            : $tags->next_tag(['tag_name'=>'FORM','class_name'=>'ytn-template-form']))
         || strtolower((string)$tags->get_attribute('method'))!=='post'
         || $tags->get_attribute('action')!==admin_url('admin-post.php')) return [];
     $fields=[];
@@ -36,15 +37,20 @@ function rc_template_fields(string $html): array {
 }
 
 class RcTemplateReply extends RuntimeException {}
-function rc_template_submit(array $fields): string {
+function rc_template_submit(array $fields, bool $refresh=false): string {
     $die=static fn()=>static function($message,$title,$opts){
         throw new RcTemplateReply('rejected-'.($opts['response']??0));
     };
-    $redirect=static function(string $url,int $status) {
+    $redirect=static function(string $url,int $status) use ($refresh,$fields) {
         if (!str_starts_with($url,WP_HOME.'/') || !in_array($status,[302,303],true)) {
             throw new RuntimeException('Unexpected template redirect');
         }
         parse_str((string)wp_parse_url($url,PHP_URL_QUERY),$args);
+        if ($refresh) {
+            $ok=$status===303 && ($args['preview']??null)===$fields['draft']
+                && ($args['refreshed']??null)===(string)((int)$fields['revision']+1);
+            throw new RcTemplateReply($ok?'refreshed':'other');
+        }
         if (isset($args['yt_news_editor'],$args['yt_news_guard'])) throw new RcTemplateReply('editor');
         if ($url===NewsletterAdmin::url()) throw new RcTemplateReply('newsletters');
         throw new RcTemplateReply(in_array($args['templates']??'',['use','library'],true)?'saved':'other');
@@ -54,7 +60,7 @@ function rc_template_submit(array $fields): string {
     $_SERVER['REQUEST_METHOD']='POST';
     $_REQUEST=$_POST=wp_slash($fields);
     try {
-        do_action('admin_post_yt_news_template');
+        do_action($refresh?'admin_post_yt_news_refresh_articles':'admin_post_yt_news_template');
         return 'none';
     } catch (RcTemplateReply $r) {
         return $r->getMessage();
@@ -203,3 +209,5 @@ $demo['layout']=$withImage['layout']??null;
 $rendered=NewsletterRenderer::render($demo,$assets)['artifact'];
 rc_check('Email image and plain text fallback both survive article rendering',count($assets)===1 && $rendered
     && str_contains($rendered->html,'Harbour at sunrise') && str_contains($rendered->text,'Harbour at sunrise'));
+
+require __DIR__.'/article-refresh.php';

@@ -8,6 +8,7 @@ if (!defined('ABSPATH')) { exit; }
 final class CampaignArtifact
 {
     const VERSION = 1;
+    private const WITH_ARTICLES = 2;
     const MAX_PAYLOAD = 1048576;
 
     private static function versions(): array
@@ -18,24 +19,44 @@ final class CampaignArtifact
             'url_bytes'=>EmailArtifact::URL_BYTES];
     }
 
-    public static function pack(EmailArtifact $a): ?string
+    /** The outer artifact_hash binds article identities to this mailing without changing email bytes. */
+    public static function pack(EmailArtifact $a, array $articles = []): ?string
     {
         try {
             $data = self::versions() + ['draft'=>$a->draft, 'revision'=>$a->revision, 'theme'=>$a->theme,
                 'profile'=>$a->profile, 'images'=>$a->images, 'html'=>$a->html, 'text'=>$a->text,
                 'warnings'=>$a->warnings, 'digest'=>$a->digest, 'bytes'=>$a->bytes];
+            if ($articles) {
+                $data['envelope'] = self::WITH_ARTICLES;
+                $data['articles'] = $articles;
+            }
             $json = json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             return strlen($json) <= self::MAX_PAYLOAD && self::open($json, $a->digest) ? $json : null;
         } catch (\Throwable $e) { return null; }
     }
 
     /** Unsupported schema or digest mismatch blocks the review, not a rewrite or fallback render. */
-    public static function open(string $payload, string $digest): ?EmailArtifact
+    public static function open(string $payload, string $digest, ?array &$articles = null): ?EmailArtifact
     {
+        $articles = [];
         if (strlen($payload) > self::MAX_PAYLOAD || !preg_match('/\A[a-f0-9]{64}\z/', $digest)) { return null; }
         try {
             $p = json_decode($payload, true, 16, JSON_THROW_ON_ERROR);
             $versions=self::versions();
+            // Opening a frozen message (including on a worker) never queries WordPress posts.
+            if (($p['envelope'] ?? null) === self::WITH_ARTICLES) {
+                $refs = $p['articles'] ?? null;
+                if (!is_array($refs) || !array_is_list($refs) || !$refs || count($refs) > NewsletterLayout::MAX_NODES) { return null; }
+                $seen = [];
+                foreach ($refs as $ref) {
+                    if (!is_array($ref) || count($ref) !== 2 || !is_int($ref['id'] ?? null) || $ref['id'] < 1
+                        || !is_string($ref['url'] ?? null) || !NewsletterContent::url($ref['url'])
+                        || isset($seen[$ref['id']])) { return null; }
+                    $seen[$ref['id']] = true;
+                }
+                $versions['envelope'] = self::WITH_ARTICLES;
+                $versions['articles'] = $refs;
+            }
             $keys=array_keys($versions + array_fill_keys(['draft','revision','theme','profile','images','html','text','warnings','digest','bytes'],null));
             if (!is_array($p) || count($p)!==count($keys) || array_diff(array_keys($p),$keys)) { return null; }
             foreach($versions as $k=>$v) { if($p[$k]!==$v) { return null; } }
@@ -60,7 +81,9 @@ final class CampaignArtifact
             }
             if($budget>102400){return null;}
             $a=new EmailArtifact($p['draft'],$p['revision'],$p['theme'],$p['profile'],$p['images'],$p['html'],$p['text'],$p['warnings']);
-            return hash_equals($digest,$a->digest)?$a:null;
+            if (!hash_equals($digest,$a->digest)) { return null; }
+            $articles = $p['articles'] ?? [];
+            return $a;
         } catch (\Throwable $e) { return null; }
     }
 }

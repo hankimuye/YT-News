@@ -2,9 +2,11 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and check delivery before a real send.
 
-**0.1.0-alpha.117** adds [optional newsletter subscription forms](docs/M05-alpha.117-forms.md) with the separate [YT Forms 1.1.0-rc.1 candidate](https://github.com/hankimuye/Forms4YT/tree/yt-news-subscriptions). Install over Alpha 116 for isolated testing. Reopen outstanding group confirmation pages. Existing delivery history and scheduled mailings carry over.
+**0.1.0-alpha.129** freezes the feature set for version 1.0. Use the [article refresh and approval walkthrough](docs/M05-alpha.129-article-review.md) to review changes to a draft or deal with a post that has moved. Install over Alpha 128 for controlled testing. Reopen any outstanding group confirmation screen. For an installation checklist and current test evidence see [staging acceptance](docs/M05-staging-acceptance.md).
 
-A form creates a pending request. An administrator reviews the confirmation email in **Subscribers → All subscribers → Form requests awaiting review**. Campaigns can include the address only after the recipient confirms. The existing Contact Form and Blank Form presets never enroll visitors.
+The optional [YT Forms 1.1.0-rc.2 candidate](https://github.com/hankimuye/Forms4YT/tree/yt-news-subscriptions) supports subscription requests. A connected form can automatically send a confirmation to an eligible visitor. Only an explicit confirmation grants consent. Installing YT News does not itself send an email. The existing Contact Form and Blank Form presets never enroll visitors.
+
+Use the [setup wizard](docs/M05-alpha.122-first-newsletter.md), [save a newsletter layout](docs/M05-alpha.125-save-layout.md), [insert an article](docs/M05-alpha.124-builder-articles.md) or [design a subscription page](docs/M05-alpha.128-subscription-pages.md).
 
 For a practice run with two to five people, use [Check a small group](docs/M04-alpha.109-small-group-checks.md) under **Advanced checks**. This sends no email.
 

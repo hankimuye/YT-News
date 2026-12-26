@@ -135,8 +135,9 @@ final class CampaignApprovals
         return $intent['zone']===$name&&CampaignApprovalLocks::acquire($db,$ids);
     }
 
-    public function approve(array $intent,bool $ack): bool
+    public function approve(array $intent,bool $ack,?\WP_Error &$articleIssue = null): bool
     {
+        $articleIssue = null;
         if(!$ack||!self::valid($intent)||!$this->ready()){return false;}
         $id=$intent['campaign'];$actor=get_current_user_id();
         $existing=$this->history($id);
@@ -145,6 +146,10 @@ final class CampaignApprovals
         }
         $snapshot=$this->candidate($id,$intent['snapshot']);
         if(!$snapshot||$actor<1||$intent['zone']!==wp_timezone_string()||!hash_equals($snapshot['digest'],$intent['digest'])){return false;}
+        $reviewed = $this->campaigns->find($id);
+        if (!$reviewed) { return false; }
+        $articles = CampaignApprovalLocks::reviewArticles($this->db, $reviewed, $articleIssue);
+        if ($articles === null) { return false; }
         $ids=array_column($snapshot['lists'],'id');
         $db=$this->db;$old=$db->suppress_errors(true);
         $keys=new SuppressionKeys($db);$started=false;$locked=false;
@@ -154,10 +159,13 @@ final class CampaignApprovals
                 ||$db->query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ')===false
                 ||$db->query('START TRANSACTION')===false){return false;}
             $started=true;
-            if(!$this->lockContext($intent,$ids)||(string)$db->get_var('SELECT CONNECTION_ID()')!==$session){return false;}
+            if(!$this->lockContext($intent,$ids)
+                || ($articles && CampaignApprovalLocks::articleState($db, $reviewed, true) !== $articles)
+                || (string)$db->get_var('SELECT CONNECTION_ID()')!==$session){return false;}
             $campaign=$this->campaigns->find($id);
             $snapshot=$this->candidate($id,$intent['snapshot']);
-            if(!$campaign||!$snapshot||!hash_equals($snapshot['digest'],$intent['digest'])
+            if(!$campaign||!$snapshot||$campaign['artifact_hash']!==$reviewed['artifact_hash']
+                || !hash_equals($snapshot['digest'],$intent['digest'])
                 ||!$this->audience->matchesLocked($id,$ids,$intent['digest'],$keys)
                 ||!NewsletterMedia::unchanged($campaign['artifact']->images)){return false;}
             if(!$this->ready()||get_current_user_id()!==$actor||wp_timezone_string()!==$intent['zone']){return false;}

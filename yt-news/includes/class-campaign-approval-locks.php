@@ -6,6 +6,34 @@ if (!defined('ABSPATH')) { exit; }
 /** The caller owns the marker lock, transaction and connection checks. */
 final class CampaignApprovalLocks
 {
+    /** Snapshot the core publication and permalink inputs before invoking site visibility filters.
+     * Repeat only the SQL under lock. No WordPress content hooks run inside the approval transaction. */
+    public static function articleState($db, array $campaign, bool $lock = false): ?array
+    {
+        if (empty($campaign['articles'])) { return []; }
+        $ids = array_column($campaign['articles'], 'id');
+        if (!$ids || count($ids) > NewsletterLayout::MAX_NODES) { return null; }
+        sort($ids, SORT_NUMERIC);
+        $slots = implode(',', array_fill(0, count($ids), '%d'));
+        $sql = "SELECT ID,post_name,post_author,post_date,post_parent,post_modified_gmt
+                FROM %i FORCE INDEX (PRIMARY) WHERE ID IN ($slots)
+                AND post_type='post' AND post_status='publish' AND post_password='' ORDER BY ID";
+        $rows = $db->get_results($db->prepare($sql . ($lock ? ' FOR UPDATE' : ''), $db->posts, ...$ids), ARRAY_A);
+        return $db->last_error === '' && is_array($rows) && array_map('intval', array_column($rows, 'ID')) === $ids
+            ? $rows : null;
+    }
+
+    public static function reviewArticles($db, array $campaign, ?\WP_Error &$issue): ?array
+    {
+        $state = self::articleState($db, $campaign);
+        $check = Campaigns::checkArticles($campaign);
+        if ($check !== true || $state === null) {
+            $issue = $check !== true ? $check : Campaigns::articleError();
+            return null;
+        }
+        return $state;
+    }
+
     private static function reader($db): \Closure
     {
         return static function (string $sql, ...$args) use ($db): ?array {

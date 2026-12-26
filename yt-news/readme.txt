@@ -1,13 +1,25 @@
 === YT News ===
-Version: 0.1.0-alpha.128
+Version: 0.1.0-alpha.129
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
 
 M05 · Optional YT Forms subscription requests
 For controlled testing with WordPress 7.0 and YOOtheme Pro 5.0.59.
-Install over Alpha 127. Previous delivery records and completed checks
+Install over Alpha 128. Previous delivery records and completed checks
 carry over. Reopen any confirmation page left open during the upgrade.
+
+== Article review in Alpha 129 ==
+Save your draft and close the builder. In Preview email, choose Refresh
+articles to compare the saved sections with the latest WordPress content.
+Apply the changes only if you want to replace those whole sections,
+including any edits to them. Other sections and saved mailings stay intact.
+Review a new draft before preparing a replacement mailing.
+
+Articles inserted from Alpha 129 onward are checked when preparing and
+approving a mailing. Remove or replace sections with unavailable posts.
+Refresh changed links before saving a new mailing. Older inserted sections
+and ordinary links remain static. Check those destinations yourself.
 
 == YOOtheme layout guidance and local images in Alpha 128 ==
 A warning at the top of the YOOtheme preview explains how to fix an

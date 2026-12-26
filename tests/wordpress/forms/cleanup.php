@@ -207,7 +207,13 @@ $audience=new YTNews\CampaignAudience($wpdb,$f,$campaigns);
 rc_check('Optional audience and queue stores are recognized',
     $audience->initialize()===true && (new YTNews\CampaignApprovalStorage($wpdb,true))->initialize()
     && (new YTNews\NewsletterQueueStorage($wpdb))->initialize() && (new YTNews\RehearsalStorage($wpdb))->initialize());
-$bulk=NewsletterDrafts::create('Bulk practice',NewsletterLayout::starter('5.0.59'),'5.0.59');
+$storyId=wp_insert_post(['post_type'=>'post','post_status'=>'publish','post_title'=>'Practice post']);
+$storyRule=['mode'=>'manual','ids'=>[$storyId],'columns'=>1];
+$storyPosts=YTNews\NewsletterArticles::resolve($storyRule);
+rc_check('Select a real public WordPress post for the practice review',is_array($storyPosts) && count($storyPosts)===1);
+$bulkLayout=NewsletterLayout::starter('5.0.59');
+$bulkLayout->children[]=YTNews\NewsletterArticles::section($storyPosts,$storyRule);
+$bulk=NewsletterDrafts::create('Bulk practice',$bulkLayout,'5.0.59');
 $copy=wp_generate_uuid4();
 $review=$campaigns->review($bulk['id']);
 rc_check('Create and rename a test mailing and its draft',
@@ -228,8 +234,17 @@ rc_check('Capture a fixture-only review',is_array($aud) && $aud['counts']['uniqu
 $approvals=new YTNews\CampaignApprovals($wpdb,$campaigns,$audience);
 $intent=['campaign'=>$copy,'snapshot'=>$saved,'digest'=>$aud['digest'],'request_id'=>wp_generate_uuid4(),
     'local'=>'','zone'=>wp_timezone_string(),'offset'=>'','utc'=>''];
+rc_check('Set up the rehearsal while its selected story is public', $approvals->initialize($copy,$saved));
+wp_update_post(['ID'=>$storyId,'post_status'=>'private']);
+rc_check('A private post blocks a new approval after preparation with no receipt or handoff',
+    !$approvals->approve($intent,true,$articleIssue) && is_wp_error($articleIssue)
+    && $approvals->history($copy)===null && $GLOBALS['rc_mail_attempts']===0);
+wp_update_post(['ID'=>$storyId,'post_status'=>'publish']);
 rc_check('Record local rehearsal approval without starting delivery',
-    $approvals->initialize($copy,$saved) && $approvals->approve($intent,true));
+    $approvals->approve($intent,true,$articleIssue) && $articleIssue===null);
+wp_delete_post($storyId,true);
+rc_check('The approved rehearsal stays readable without its source post',
+    is_array($approvals->history($copy)) && $GLOBALS['rc_mail_attempts']===0);
 $receipt=YTNews\NewsletterSingleRecord::PREFIX.$copy;
 rc_check('Add an opaque receipt to the disposable test site only',add_option($receipt,'reserved-test','',false));
 $keep=AlphaCleanup::preview();

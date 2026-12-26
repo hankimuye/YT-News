@@ -195,6 +195,12 @@ final class NewsletterLayout
     private static function properties(string $type, array $props, bool $allowBlank): string
     {
         foreach ($props as $key=>$value) {
+            if ($type === 'section' && $key === 'yt_news_articles') {
+                if (!NewsletterArticles::source($value)) {
+                    return __('Remove this damaged article section and insert the articles again.', 'yt-news');
+                }
+                continue;
+            }
             if ($key === 'status' && $type !== 'layout' && $value === '') { continue; }
             $rule = self::FIELDS[$type][$key] ?? null;
             if ($rule !== true && (!$rule || !in_array($value, $rule, true))) {

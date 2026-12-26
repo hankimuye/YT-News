@@ -80,7 +80,9 @@ final class NewsletterApprovalAdmin
             if (($_POST['ack']??null)!=='yes') {
                 self::stop(__('Confirm that you have checked the newsletter, sender and recipients.','yt-news'),422);
             }
-            if (!$this->approvals->approve($campaign,$id,$fields['request_id'],$fields['digest'],true)) {
+            $articleIssue = null;
+            if (!$this->approvals->approve($campaign,$id,$fields['request_id'],$fields['digest'],true,$articleIssue)) {
+                if ($articleIssue) { self::stop($articleIssue->get_error_message(),409); }
                 self::stop(__('Approval could not be confirmed. Reopen the saved mailing to check its status and review any changes. Nothing was sent.','yt-news'),409);
             }
         }
@@ -165,6 +167,8 @@ final class NewsletterApprovalAdmin
             .esc_html__('Back to recipients','yt-news').'</a></div>';
         if (is_string($view)) {
             echo '<p role="alert">'.esc_html(self::blocked($view)).'</p>';
+        } elseif (($check = Campaigns::checkArticles($view['parent'])) !== true) {
+            echo '<p role="alert">'.esc_html($check->get_error_message()).'</p>';
         } else {
             self::overview($view);
             $guided=NewsletterSingle::allowed();

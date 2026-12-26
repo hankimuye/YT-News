@@ -1,7 +1,7 @@
 <?php
 /** Prepare and verify real editor POSTs using only the isolated wizard site's synthetic data. */
 declare(strict_types=1);
-use YTNews\{Foundation,NewsletterDrafts,NewsletterEditor,NewsletterLayout,NewsletterMedia,NewsletterRenderer,NewsletterTemplates};
+use YTNews\{Foundation,NewsletterArticles,NewsletterDrafts,NewsletterEditor,NewsletterLayout,NewsletterMedia,NewsletterRenderer,NewsletterTemplates};
 if (!defined('RC_ISOLATED') || !RC_ISOLATED || PHP_SAPI!=='cli' || function_exists('mail')
     || getenv('YT_NEWS_DISPOSABLE')!=='yes' || getenv('RC_WIZARD')!=='yes' || !$stub
     || !str_starts_with($table_prefix,'wiz_') || WP_HOME!=='https://rc1.example.org'
@@ -78,6 +78,19 @@ rc_check('A new WordPress request reopens the second revision with the edited he
     $phase==='wizard_editor_reopen' && $draft['revision']===$state['revision']+2
     && $draft['layout']==$expected->draft && get_post_status($draft['id'])==='private'
     && $template['revision']===$state['templateRevision'] && $template['layout']!=$draft['layout']);
+$refs=NewsletterArticles::references($draft['layout']);
+$review=NewsletterArticles::refresh($draft['layout']);
+rc_check('Opening a new editor session preserves links and manual edits when the sources have not changed',
+    array_column($refs,'url')===[$state['recent'],$state['archive']] && NewsletterArticles::checkReferences($refs)===true
+    && is_array($review) && $review['changes']===[] && $review['layout']==$draft['layout']);
+wp_update_post(['ID'=>$refs[1]['id'],'post_excerpt'=>'New archive summary']);
+$review=NewsletterArticles::refresh($draft['layout']);
+rc_check('Refresh shows the edited heading alongside the proposed replacement without changing the saved copy',
+    is_array($review) && count($review['changes'])===1
+    && str_contains(implode(' ',array_column($review['changes'],'before')),'Edited harbour edition')
+    && str_contains(implode(' ',array_column($review['changes'],'after')),'Archive choice')
+    && str_contains(implode(' ',array_column($review['changes'],'after')),'New archive summary')
+    && NewsletterDrafts::find($draft['id'])==$draft);
 $reloaded=NewsletterMedia::inspect($draft['layout']);
 rc_check('Reopening independently resolves the same full-size media and digest',
     $reloaded['issue']==='' && $reloaded['images']===$state['images'] && NewsletterMedia::unchanged($state['images']));
