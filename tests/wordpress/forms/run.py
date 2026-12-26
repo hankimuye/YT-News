@@ -52,13 +52,25 @@ def install(path, slug):
              and z.testzip() is None, 'Unexpected plugin archive')
         z.extractall(plugins)
 
+wizard_warnings = set()
+
 def run(phase):
     result = subprocess.run([str(php), '-d', 'disable_functions=mail', '-d', 'sendmail_path=/bin/false',
         '-d', 'allow_url_fopen=0', '-d', 'memory_limit=512M', '-d', 'display_errors=stderr',
         '-d', 'log_errors=0', str(HERE/'fixture.php'), phase],
         cwd=work, env=env, capture_output=True, timeout=90)
     lines = result.stdout.decode(errors='replace').splitlines()
-    if result.returncode or result.stderr or not lines or lines[-1] != 'PASS complete '+phase or any(
+    # Identify only source files and line numbers, never diagnostics containing form or URL data.
+    wizard_phase = phase.startswith('wizard_')
+    if wizard_phase and result.stderr:
+        wizard_warnings.add(phase)
+        for name, line in re.findall(rb'/([a-zA-Z0-9_-]{1,60})\.php(?: on line |:)(\d+)', result.stderr)[:6]:
+            print('Fixture location', name.decode(), line.decode(), flush=True)
+        for issue in [b'Warning', b'Notice', b'Deprecated', b'Undefined array key', b'Undefined variable',
+                      b'headers already sent', b'Fatal error', b'Uncaught TypeError']:
+            if issue in result.stderr:
+                print('Fixture diagnostic', phase, issue.decode(), flush=True)
+    if result.returncode or (result.stderr and not wizard_phase) or not lines or lines[-1] != 'PASS complete '+phase or any(
         not line.startswith('PASS ') for line in lines):
         if env.get('RC_PRIVATE_DEBUG')=='yes':
             debug = Path(tempfile.mkdtemp(dir=scratch,prefix='rc-debug-')) / (phase+'.log')
@@ -172,6 +184,7 @@ try:
     env['RC_WIZARD']='later'
     total += sum(run(p) for p in ['install','activate','wizard_later'])
     del env['RC_WIZARD']
+    need(not wizard_warnings, 'FAIL wizard diagnostics '+', '.join(sorted(wizard_warnings)))
     # Alter only the disposable copy after the original package tests.
     header=plugins/'yt-news/yt-news.php'
     source=header.read_text()
