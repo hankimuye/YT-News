@@ -17,6 +17,8 @@ ob_start();
 define('RC_ISOLATED',true);
 $table_prefix=basename($work).'_';
 $phase=$argv[1]??'';
+$journey=str_starts_with($phase,'journey_');
+$guest=str_starts_with($phase,'journey_confirm_') || str_starts_with($phase,'journey_withdraw_');
 if ($phase==='cleanup_disabled') define('YT_NEWS_ALPHA_CLEANUP',false);
 $install=$phase==='install';
 $ajax=in_array($phase,['collision','checked','unchecked','replay','suppressed','revoked','mix_unchecked','mix_failed','mix_cached','mix_old'],true);
@@ -45,15 +47,15 @@ define('FS_METHOD','direct');
 if ($ajax) define('DOING_AJAX',true);
 foreach(['AUTH_KEY','SECURE_AUTH_KEY','LOGGED_IN_KEY','NONCE_KEY','AUTH_SALT','SECURE_AUTH_SALT','LOGGED_IN_SALT','NONCE_SALT'] as $name)
     define($name,hash_hmac('sha256',$name,file_get_contents($work.'/seed')));
-$route=$ajax?'/wp-admin/admin-ajax.php':(WP_ADMIN?'/wp-admin/admin.php':'/index.php');
+$route=$journey?'/wp-admin/admin-post.php':($ajax?'/wp-admin/admin-ajax.php':(WP_ADMIN?'/wp-admin/admin.php':'/index.php'));
 $_SERVER=array_merge($_SERVER,['HTTP_HOST'=>'rc1.example.invalid','SERVER_NAME'=>'rc1.example.invalid',
     'REMOTE_ADDR'=>str_starts_with($phase,'mix_')?'192.0.2.11':'192.0.2.10','SERVER_PROTOCOL'=>'HTTP/1.1','REQUEST_URI'=>$route,'PHP_SELF'=>$route,
     'HTTPS'=>'on','SERVER_PORT'=>443,'REQUEST_METHOD'=>$ajax?'POST':'GET','DOCUMENT_ROOT'=>$work,'HTTP_ORIGIN'=>WP_HOME]);
 $GLOBALS['rc_mail_attempts']=0;
 function rc_check(string $label,bool $ok): void {
     if (!$ok) {
-        // The cleanup stages use fixed check labels. Keep request, database and PHP output private.
-        if (in_array($GLOBALS['phase'],['cleanup','cleanup_disabled'],true)) echo 'FAIL '.$label.PHP_EOL;
+        // Only fixed labels. Keep request, database and PHP output private.
+        if ($GLOBALS['journey'] || in_array($GLOBALS['phase'],['cleanup','cleanup_disabled'],true)) echo 'FAIL '.$label.PHP_EOL;
         throw new RuntimeException('FAIL '.$label);
     }
     echo 'PASS '.$label.PHP_EOL;
@@ -80,7 +82,7 @@ if ($install) {
 }
 $news='yt-news/yt-news.php';
 $forms='yt-forms/yt-forms.php';
-wp_set_current_user($ajax||!WP_ADMIN?0:1);
+wp_set_current_user($ajax||$guest||!WP_ADMIN?0:1);
 if (str_starts_with($phase,'mix_')) {
     if ($stub) require __DIR__.'/theme-guard.php';
     $prefix=$wpdb->prefix.'yt_news_';
@@ -125,6 +127,10 @@ if ($phase==='setup') {
 }
 if ($stub) require __DIR__.'/theme-guard.php';
 $list=(int)file_get_contents($work.'/list');
+if ($journey) {
+    require __DIR__.'/confirmation.php';
+    throw new RuntimeException('Unknown confirmation phase');
+}
 if ($phase==='bind') {
     $blocked=$s->create('BLOCKED@example.org');
     rc_check(($upgrade?'Upgrade alpha.119 to alpha.120':'Fresh alpha.120').' preserves audience and suppression',

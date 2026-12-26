@@ -31,3 +31,7 @@ For optional offline browser coverage set `RC_LIST_BROWSER=yes`, point `CHROMIUM
 ## Optional combined form and rollback checks
 
 Set `YT_FORMS_100_ZIP` to the absolute path of the original `downloads/YT_Forms_1.0.0.zip` from the Forms4YT repository. The fixture verifies its digest before swapping a private copy of the plugin. The extended run exercises both plugin load orders, unchecked consent, notification failure with an independent pending subscription, disabling each plugin, a cached request with News disabled, temporary replacement by 1.0.0 and the return to RC1. The only allowed contact notifications are intercepted by the must-use plugin before transport. The three combined submissions expect one attempt each to the reserved example address. Any other mail attempt fails the test.
+
+## Alpha cleanup checks
+
+The cleanup phase runs last, on the same disposable installation. It preserves protected data for comparison, seeds synthetic records, renders the administrator controls and submits a reviewed selection to the WordPress action. It checks access, nonces, stale submissions, dependencies, holds and rollback. A final bootstrap defines `YT_NEWS_ALPHA_CLEANUP` as false and checks that no panel or write action remains. Keep the synthetic seeding and controlled database faults inside the disposable runner.
