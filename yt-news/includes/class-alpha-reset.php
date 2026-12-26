@@ -82,11 +82,18 @@ final class AlphaReset
         $started=$committing=false;
         try {
             $this->guard();
-            if (!in_array($this->keys->status(),['ready','uninitialized'],true)
-                || $db->query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ')===false
+            if ($db->query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ')===false
                 || $db->query('START TRANSACTION')===false) { throw new \RuntimeException(); }
             $started=true;
             $tables=AlphaCleanup::inventoryTables($db,$this->write,true);
+            // SuppressionKeys::status searches subscriber rows. A lists-only installation
+            // has no subscriber table yet and must have no dependent audience stores.
+            if (isset($tables['subscribers'])) {
+                if (!in_array($this->keys->status(),['ready','uninitialized'],true)) { throw new \RuntimeException(); }
+            } elseif (get_option(SuppressionKeys::STATE,[])!==[] || array_intersect(array_keys($tables),
+                ['purposes','privacy_requests','local_consent','legacy_fixture','consent_test','audience_snapshots'])) {
+                throw new \RuntimeException();
+            }
             // Keep admission windows, setup state, transport credentials and keys intact.
             unset($tables['request_budget']);
             if (array_diff_key($tables,self::ORDER)) { throw new \RuntimeException(); }

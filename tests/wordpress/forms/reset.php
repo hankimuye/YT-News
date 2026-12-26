@@ -122,6 +122,27 @@ rc_check('Seed a sealed offline credential without opening a connection',
     is_array($delivery['smtp']) && SmtpCredentials::state($delivery['smtp'])==='saved'
     && update_option('yt_news_delivery_v1',$delivery,false));
 
+// Active reservations and unrelated WordPress data must stop a full reset as well.
+$ids=['campaign_id'=>$campaign,'generation'=>1];
+$reservation=$ids+['request_id'=>wp_generate_uuid4(),'actor_id'=>1,'action'=>'run','occurred_at'=>gmdate('Y-m-d H:i:s'),
+    'units'=>1,'digest'=>str_repeat('c',64),'payload'=>'{}'];
+rc_check('Seed a private rehearsal reservation and an inactive simulation',
+    $wpdb->insert($prefix.'rehearsal_queue',$reservation)===1 &&
+    $wpdb->insert($prefix.'newsletter_queue',['campaign_id'=>$campaign,'ordinal'=>1,'state'=>'paused','scope_mask'=>0,
+        'checked_at'=>gmdate('Y-m-d H:i:s'),'seal'=>str_repeat('a',64)])===1);
+$recent=AlphaReset::preview();
+rc_check('A rehearsal inside the rolling hour keeps its reservation',
+    is_wp_error($recent) && $recent->get_error_code()==='reset_recent'
+    && $wpdb->update($prefix.'rehearsal_queue',['occurred_at'=>gmdate('Y-m-d H:i:s',time()-7200)],$ids)===1);
+$foreign=['post_id'=>$draft,'meta_key'=>'other_plugin_note','meta_value'=>'keep'];
+rc_check('Unrelated metadata on a draft prevents removal',
+    $wpdb->insert($wpdb->postmeta,$foreign)===1 && is_wp_error(AlphaReset::preview())
+    && $wpdb->delete($wpdb->postmeta,$foreign)===1);
+$receipt=YTNews\NewsletterSingleRecord::PREFIX.$campaign;
+rc_check('An unreadable delivery receipt cannot be silently discarded',
+    add_option($receipt,'unknown-test-receipt','',false) && is_wp_error(AlphaReset::preview())
+    && get_option($receipt)==='unknown-test-receipt' && delete_option($receipt));
+
 // Top up the original audience to exactly 1,000, including protected records.
 $existing=$s->subscriber_count();
 if (!$existing || $existing>=1000) throw new RuntimeException('Unexpected starting audience');
@@ -215,6 +236,10 @@ rc_check('Mail and contact settings, request limits and dispatch inhibition surv
     && get_option(Foundation::STATE)['dispatch_inhibited']===true && $GLOBALS['rc_mail_attempts']===0);
 rc_check('Replayed reset cannot change the empty database',
     rc_reset_post($fields)!=='alpha_reset_done' && rc_reset_snapshot()===$after && newsletter_options()===[]);
+$cleared=AlphaReset::preview();
+rc_check('An enabled journal keeps exactly one aggregate event and the review shows no remaining work',
+    count($after['privacy_audit'])===1 && $after['privacy_audit'][0]['action']==='fixture_reset'
+    && is_array($cleared) && array_sum($cleared['counts'])===0 && !str_contains(rc_reset_panel(true),'<form'));
 $maxList=max(array_map('intval',array_column($before['lists'],'id')));
 rc_check('A fresh list can immediately use the same name and notice',
     $p->save_list(0,'Één nieuwsbrief','Test',wp_generate_uuid4(),'Ik ontvang deze testbrief.','Test','nl',false)===true);

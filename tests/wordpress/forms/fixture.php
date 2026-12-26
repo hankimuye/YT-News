@@ -115,9 +115,10 @@ if ($phase==='setup') {
             rc_check('Seed only a list without a privacy journal or optional stores',
                 $f->create_list('Only a test','',wp_generate_uuid4())===true && AuditTrail::status($wpdb)==='uninitialized');
             $minimal=YTNews\AlphaReset::preview();
+            rc_check('Lists-only review counts the list before subscriber setup',
+                is_array($minimal) && $minimal['counts']['lists']===1 && array_sum($minimal['counts'])===1);
             rc_check('Full reset works on a lists-only site and leaves it ready',
-                is_array($minimal) && $minimal['counts']['lists']===1
-                && is_array(YTNews\AlphaReset::apply($minimal['stamp'],true,'RESET YT NEWS'))
+                is_array(YTNews\AlphaReset::apply($minimal['stamp'],true,'RESET YT NEWS'))
                 && $f->lists()===[] && AuditTrail::status($wpdb)==='uninitialized');
             require __DIR__.'/list-creation.php';
         }
