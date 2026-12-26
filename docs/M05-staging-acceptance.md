@@ -1,4 +1,4 @@
-# Staging acceptance for YT Forms RC1 and YT News Alpha 125
+# Staging acceptance for YT Forms RC2 and YT News Alpha 125
 
 **Status on 26 December 2026** · Isolated verification passed. The owner-operated staging session is open. No production rollout or campaign is part of this test.
 
@@ -20,17 +20,17 @@ Only on an installation containing exclusively test data, see [Start with a clea
 
 ## Start with the editor
 
-1. On the isolated HTTPS site, check the backup and keep delivery blocked. Use **Plugins → Add New → Upload Plugin** to replace older versions in place. Check for **YT News 0.1.0-alpha.125**, **YT Forms 1.1.0-rc.1** and **YOOtheme Pro 5.0.59**. Skip any version already installed.
+1. On the isolated HTTPS site, check the backup and keep delivery blocked. Use **Plugins → Add New → Upload Plugin** to replace older versions in place. Check for **YT News 0.1.0-alpha.125**, **YT Forms 1.1.0-rc.2** and **YOOtheme Pro 5.0.59**. Skip any version already installed.
 2. Open **YT News → Mailing lists**. If you still need a test list, enter a name, choose the language, review the organization and notice, then choose **Create list**. For an older list without a notice, use **Add consent notice** (*Toestemmingstekst toevoegen*) and **Save changes**. Verify version 1 and the same list ID after editing. Check the list on a phone. The title and actions should be readable without horizontal scrolling. Check any site setup messages after saving. YT Forms requires a published contact page under **Settings → Contact** and initialized confirmations. Reopen the builder to refresh the choices.
-3. On a new page in the YOOtheme **Forms** tab (*Formulieren*), insert both presets separately. Select the same test list under **YT News mailing list** (*Mailinglijst van YT News*). Save, leave the editor and reopen the page. Verify the list, field labels and default mappings below.
+3. In YOOtheme, open a published staging page without a password. Insert **Newsletter Subscription** via **Elements** or **Forms** (*Formulieren*). Select your test list under **YT News mailing list** (*Mailinglijst van YT News*) and save the page. Wait for **Newsletter form connected.** On an existing RC1 form, select **Choose a mailing list**, select the intended list again and save once. Check the default mappings below.
 
 | Preset | Email position | Consent position | Initial state |
 | --- | --- | --- | --- |
 | Newsletter Subscription · Aanmelden voor de nieuwsbrief | 1 | 2 | Unchecked, required |
 | Contact + Newsletter · Contact en nieuwsbrief | 2 | 4 | Unchecked, optional |
 
-4. Publish the page only on isolated staging. The WordPress page itself must be published without a page password. Under WordPress **Settings → Newsletter forms** (*Instellingen → Nieuwsbriefformulieren*), enter the page ID. Choose **Review published forms** (*Gepubliceerde formulieren controleren*). Review the notice, list and mappings. Authorize just the standalone form with **Authorize form** (*Formulier goedkeuren*). The combined form is for visual inspection because submitting it can notify a contact recipient.
-5. Clear the staging page cache. In a private window, check the published standalone form on desktop and mobile. Verify the notice, keyboard focus and unchecked consent box. A saved page edit requires another review. The editor preview cannot submit a live request.
+4. Check that a signed-out visitor sees the current consent notice, the email field and an unchecked consent box. Check on desktop and mobile, including keyboard focus. Change an unrelated paragraph and move the form section on the same page. Save and verify that the same signup form still works. The editor preview cannot submit a live request.
+5. Inspect **Contact + Newsletter** separately. This combined form can send email to a contact recipient. It retains its separate review under **Settings → Newsletter forms** (*Instellingen → Nieuwsbriefformulieren*). Leave it disabled in this staging session.
 
 **Stop here without a separately approved inbox test.** If the expected controls are missing, record the screen and visible error with addresses, private links and login details hidden.
 
@@ -47,6 +47,10 @@ Keep the test confined to the agreed site, route, sender, mailbox and time windo
 Report which steps passed, failed or were skipped. Do not share the confirmation email, private links or codes.
 
 ## Evidence against the approved integration plan
+
+The [Forms RC2 run](https://github.com/hankimuye/YT-News/actions/runs/51948109834) tested the [candidate](https://github.com/hankimuye/Forms4YT/commit/2495f2eb4b5251cb53a81691d772abf9482f1540) against unchanged News Alpha 125. On WordPress 7.0 the paired suite passed 381 checks on a fresh install and 379 on the News upgrade path. The independent WordPress lifecycle suite passed 60. The tests exercised signed-out homepage rendering, a saved list choice, preserving the connection across unrelated edits, reconnecting after a field edit, changing lists and notices, invalid selections, duplicate instances and explicit revocation. A 1,000-recipient dispatch used a local recorder. No external delivery was enabled.
+
+The runner used a minimal theme substitute. Separately, ten local scenarios exercised the YOOtheme Pro 5.0.59 JavaScript components using synthetic element definitions and simulated HTTP. A session with the complete theme and plugins on staging still needs confirmation. The 45-file Forms installer has SHA-256 `a254eeb040a1d1fc5b99fdf9d5a06e165437b39f5653e795aa2d6cb8ed1f0654`.
 
 The [Alpha 122 run](https://github.com/hankimuye/YT-News/actions/runs/51913779066) passed all 529 WordPress checks, including the fresh setup wizard and the upgrade from Alpha 121. See [wizard verification](M05-alpha.122-first-newsletter.md#verification) for the browser checks and limitations.
 

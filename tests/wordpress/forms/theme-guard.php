@@ -13,9 +13,10 @@ namespace YOOtheme {
         }
     }
     final class Config {
-        function get(string $key): string {
+        function get(string $key): string|bool {
             return match ($key) {
                 'theme.version'=>'5.0.59', 'theme.template'=>get_template(),
+                'app.isCustomizer'=>false,
                 default=>throw new \RuntimeException('Unexpected theme service'),
             };
         }

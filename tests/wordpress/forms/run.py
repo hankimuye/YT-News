@@ -22,7 +22,7 @@ def need(value, msg):
         raise SystemExit(msg)
 
 need(env.get('YT_NEWS_DISPOSABLE') == 'yes', 'Disposable run only')
-need(len(sys.argv) in (3, 4), 'Usage: run.py news125.zip forms-rc1.zip [news124.zip]')
+need(len(sys.argv) in (3, 4), 'Usage: run.py news125.zip forms-rc2.zip [news124.zip]')
 core = Path(env['YT_NEWS_WP_CORE']).resolve(strict=True)
 scratch = Path(env['YT_NEWS_WP_SCRATCH']).resolve(strict=True)
 runtime = Path(env['YT_NEWS_TEST_RUNTIME']).resolve(strict=True)
@@ -80,7 +80,7 @@ def run(phase):
             debug.write_bytes(result.stdout+b'\n'+result.stderr)
             print('Private diagnostic file',debug,file=sys.stderr)
         print(*[line for line in lines if line.startswith('PASS ') or
-                ((phase in ('cleanup','cleanup_disabled','reset','reset_release','setup') or phase.startswith(('journey_','wizard_')))
+                ((phase in ('cleanup','cleanup_disabled','reset','reset_release','setup','forms_activation','forms_activation_render') or phase.startswith(('journey_','wizard_')))
                  and line.startswith('FAIL '))],sep='\n')
         if phase.startswith(('journey_','wizard_','reset')):
             for name, line in re.findall(rb'/(confirmation|guard|fixture|wizard|class-wizard|class-setup-wizard|class-wizard-draft|reset|class-alpha-reset|class-alpha-reset-admin)\.php(?: on line |:)(\d+)',result.stderr)[:3]:
@@ -157,13 +157,15 @@ try:
              'Expected the unchanged 1.0.0 release')
         total += sum(run(p) for p in ['mix_bind','mix_render','mix_unchecked','mix_failed',
                                       'mix_suspend','mix_cached','mix_restart','mix_resume','mix_solo'])
-        (plugins/'yt-forms').rename(work/'saved-rc1')
+        (plugins/'yt-forms').rename(work/'saved-rc2')
         install(old,'yt-forms')
         total += run('mix_old')
         (plugins/'yt-forms').rename(work/'old-forms')
-        (work/'saved-rc1').rename(plugins/'yt-forms')
+        (work/'saved-rc2').rename(plugins/'yt-forms')
         total += run('mix_restored')
     total += run('list_setup')
+    total += run('forms_activation')
+    total += run('forms_activation_render')
     if env.get('RC_LIST_BROWSER') == 'yes':
         subprocess.run(['node',str(HERE/'list-creation.cjs')], cwd=work, env=env, check=True, timeout=50)
     total += run('cleanup')

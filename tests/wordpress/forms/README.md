@@ -1,4 +1,4 @@
-# YT News alpha.125 and YT Forms 1.1.0-rc.1 on WordPress
+# YT News alpha.125 and YT Forms 1.1.0-rc.2 on WordPress
 
 Use only on a private, disposable runner with no access to live websites or outbound delivery. Use a fresh loopback MySQL 8.0+ or MariaDB 10.11+ database named `yt_news`. Give the test DB user access only to that database. The runner installs isolated single sites using WordPress core directly. The default run also starts a temporary PHP server on a random port on 127.0.0.1 for the editor requests.
 
@@ -12,8 +12,8 @@ export YT_NEWS_WP_SCRATCH=/absolute/scratch
 export YT_NEWS_PHP=/absolute/php
 export YT_NEWS_DB_PORT=3306
 export YT_NEWS_DB_USER=rc_fixture
-python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.125.zip /absolute/YT_Forms_1.1.0-rc.1.zip
-python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.125.zip /absolute/YT_Forms_1.1.0-rc.1.zip /absolute/YT_News_0.1.0-alpha.124.zip
+python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.125.zip /absolute/YT_Forms_1.1.0-rc.2.zip
+python3 tests/wordpress/forms/run.py /absolute/YT_News_0.1.0-alpha.125.zip /absolute/YT_Forms_1.1.0-rc.2.zip /absolute/YT_News_0.1.0-alpha.124.zip
 ```
 
 Each run uses a separate random table prefix and private content directory. Discard the whole database service afterwards. The runner deletes its temporary plugin, theme, site and token files in a finally block. Never upload or publish the DB or diagnostics. For isolated debugging only, `RC_PRIVATE_DEBUG=yes` retains private failure output in a random subdirectory of the scratch directory.
@@ -28,9 +28,15 @@ The fresh run opens Mailing lists after initializing the foundation. It checks t
 
 For optional offline browser coverage set `RC_LIST_BROWSER=yes`, point `CHROMIUM_PATH` at Chrome, and make Playwright available to Node.js. The test reads the rendered WordPress admin markup in the disposable directory, applies the core and plugin styles, and checks the notice suggestions, preservation of custom text and list layout at 320, 402, 768 and 1024 pixels. No form is submitted to a remote site.
 
+## Activating a subscription from the editor
+
+After setting up the lists, the runner posts a saved standalone form's list choice to the authenticated WordPress action. It verifies that an unchanged form keeps its connection after other page edits or a move. A refresh can reconnect a label edit only on an approved form with the same list and notice. The tests cover changed fields, outdated notices, copied forms, dynamic sources, missing permissions, revocation and combined contact forms.
+
+A separate signed-out request renders the installed Forms subscription template with a minimal outer tag helper. It checks the required email and consent checkbox, current notice and usable token on a static homepage. It also checks that a posts index cannot borrow the form and that a disabled form stays off. The test simulates the builder's save notification after a WordPress update. It does not load the builder interface.
+
 ## Optional combined form and rollback checks
 
-Set `YT_FORMS_100_ZIP` to the absolute path of the original `downloads/YT_Forms_1.0.0.zip` from the Forms4YT repository. The fixture verifies its digest before swapping a private copy of the plugin. The extended run exercises both plugin load orders, unchecked consent, notification failure with an independent pending subscription, disabling each plugin, a cached request with News disabled, temporary replacement by 1.0.0 and the return to RC1. The only allowed contact notifications are intercepted by the must-use plugin before transport. The three combined submissions expect one attempt each to the reserved example address. Any other mail attempt fails the test.
+Set `YT_FORMS_100_ZIP` to the absolute path of the original `downloads/YT_Forms_1.0.0.zip` from the Forms4YT repository. The fixture verifies its digest before swapping a private copy of the plugin. The extended run exercises both plugin load orders, unchecked consent, notification failure with an independent pending subscription, disabling each plugin, a cached request with News disabled, temporary replacement by 1.0.0 and the return to RC2. The only allowed contact notifications are intercepted by the must-use plugin before transport. The three combined submissions expect one attempt each to the reserved example address. Any other mail attempt fails the test.
 
 ## Alpha cleanup checks
 
