@@ -28,8 +28,8 @@ if ($restore) {
 }
 $journey=str_starts_with($phase,'journey_');
 $guest=str_starts_with($phase,'journey_confirm_') || str_starts_with($phase,'journey_withdraw_');
-if ($phase==='cleanup_disabled') define('YT_NEWS_ALPHA_CLEANUP',false);
-if ($phase==='reset_release') define('YT_NEWS_ALPHA_CLEANUP',true);
+if ($phase==='prior_controls') define('YT_NEWS_ALPHA_CLEANUP',false);
+if ($phase==='release_override') define('YT_NEWS_ALPHA_CLEANUP',true);
 $install=$phase==='install';
 $auto=str_starts_with($phase,'auto_');
 $priorSignup=in_array($phase,['prior_reader','prior_recovery'],true);
@@ -147,26 +147,21 @@ if ($wizard) {
     rc_done();
 }
 if ($phase==='setup') {
-    $version=$upgrade?'0.1.0-alpha.130':'0.1.0-alpha.131';
+    $version=$upgrade?'0.1.0-alpha.131':'1.0.0-rc.1';
     rc_check("News $version with Forms 1.1.0-rc.2",get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']===$version
         && YTForms\VERSION==='1.1.0-rc.2' && Access::can(Access::SETUP) && Access::can(Access::AUDIENCE));
     if ($upgrade) {
-        rc_check('Skip setup before upgrading Alpha 130', (get_option(F::WIZARD,[])['step']??'')==='welcome'
+        rc_check('Skip setup before upgrading Alpha 131', (get_option(F::WIZARD,[])['step']??'')==='welcome'
             && update_option(F::WIZARD,['step'=>'skipped','resume'=>'welcome','revision'=>wp_generate_uuid4()],false));
     }
-    foreach ([[$f,'initialize'],[$s,'initialize'],[$p,'initialize'],[new ConsentTest($wpdb,$s,$p),'initialize'],
+    foreach ([[$f,'initialize'],[$s,'initialize'],[$p,'initialize'],...($upgrade?[[new ConsentTest($wpdb,$s,$p),'initialize']]:[]),
         [$consent,'initialize'],[$consent,'initialize_legacy'],[$consent,'initialize_budget'],[new PrivacyRequests($wpdb,$s),'initialize']] as [$obj,$method]) {
         $ret=$obj->$method();
         rc_check(get_class($obj).' '.$method,$ret===true);
         if ($obj===$f && !$upgrade) {
-            rc_check('Seed only a list without a privacy journal or optional stores',
-                $f->create_list('Only a test','',wp_generate_uuid4())===true && AuditTrail::status($wpdb)==='uninitialized');
-            $minimal=YTNews\AlphaReset::preview();
-            rc_check('Lists-only review counts the list before subscriber setup',
-                is_array($minimal) && $minimal['counts']['lists']===1 && array_sum($minimal['counts'])===1);
-            rc_check('Full reset works on a lists-only site and leaves it ready',
-                is_array(YTNews\AlphaReset::apply($minimal['stamp'],true,'RESET YT NEWS'))
-                && $f->lists()===[] && AuditTrail::status($wpdb)==='uninitialized');
+            rc_check('No alpha-only stores or reset handlers on first installation',
+                ConsentTest::privacy_table($wpdb)===null && !class_exists(YTNews\AlphaReset::class,false)
+                && !has_action('admin_post_yt_news_alpha_reset') && !has_action('admin_post_yt_news_alpha_cleanup'));
             require __DIR__.'/list-creation.php';
         }
     }
@@ -198,8 +193,8 @@ if ($phase==='bind') {
     if (!$stub && !$upgrade) require __DIR__.'/subscription-native.php';
     if (!$upgrade) require __DIR__.'/subscription-markup.php';
     $blocked=$s->create('BLOCKED@example.org');
-    rc_check(($upgrade?'Before upgrade from alpha.130':'Fresh alpha.131').' preserves audience and suppression',
-        get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']===($upgrade?'0.1.0-alpha.130':'0.1.0-alpha.131')
+    rc_check(($upgrade?'Before upgrade from alpha.131':'Fresh RC1').' preserves audience and suppression',
+        get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']===($upgrade?'0.1.0-alpha.131':'1.0.0-rc.1')
         &&is_wp_error($blocked)&&$blocked->get_error_code()==='subscriber_suppressed'&&$f->list_detail($list)['title']==='Één nieuwsbrief');
     rc_check($stub?'Theme version guard STUB only':'Installed theme 5.0.59',YTForms\supports_theme()&&NewsletterEditor::version()==='5.0.59');
     rc_check('Opt-in services ready',(new OptIn($wpdb))->readiness()==='ready');
@@ -275,8 +270,8 @@ function rc_signup_states(string $address,array $expected): bool {
 $queued=['intent:queued','dispatch:queued'];
 $accepted=['intent:handed_off','dispatch:released','intent:pending','dispatch:accepted'];
 if ($phase==='upgraded') {
-    rc_check('Upgrade to Alpha 131 sends no backlog and preserves both unverified requests',
-        $upgrade && get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']==='0.1.0-alpha.131'
+    rc_check('Upgrade to RC1 sends no backlog and preserves both unverified requests',
+        $upgrade && get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']==='1.0.0-rc.1'
         && rc_counts()===rc_expected_counts(false) && rc_signup_states('reader@example.org',$queued)
         && rc_signup_states('recovery@example.org',$queued)
         && !file_exists($work.'/confirmation.eml'));
@@ -294,15 +289,11 @@ if ($phase==='list_setup') {
     require __DIR__.'/list-creation.php';
     rc_done();
 }
-if ($phase==='reset') {
-    require __DIR__.'/reset.php';
+if (in_array($phase,['mailing_save','mailing_check','mailing_approval'],true)) {
+    require __DIR__.'/candidate-mailing.php';
     rc_done();
 }
-if ($phase==='cleanup') {
-    require __DIR__.'/cleanup.php';
-    rc_done();
-}
-if ($phase==='cleanup_disabled' || $phase==='reset_release') {
+if (in_array($phase,['prior_controls','release_default','release_override'],true)) {
     rc_check('Disabling alpha cleanup removes both admin routes',
         !YTNews\AlphaCleanup::enabled() && !has_action('admin_post_yt_news_alpha_cleanup')
         && !has_action('admin_post_nopriv_yt_news_alpha_cleanup'));
@@ -387,7 +378,7 @@ if ($ajax) {
             $repeat ? ($before===rc_signup_rows($address) && $GLOBALS['rc_mail_hooks']===0)
             : ($before===[] && $GLOBALS['rc_mail_hooks']===1 && $GLOBALS['rc_envelopes']===($blocked?0:1)));
     } elseif ($priorSignup) {
-        rc_check($phase.' records a real Alpha 130 queue entry without an email',
+        rc_check($phase.' records a real Alpha 131 queue entry without an email',
             $upgrade && $json===['success'=>true,'data'=>['code'=>'newsletter','subscription'=>'received','contact'=>'none']]
             && rc_signup_states($address,$queued) && $GLOBALS['rc_mail_hooks']===0);
     } elseif ($phase==='collision') {

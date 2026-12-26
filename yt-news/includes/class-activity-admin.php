@@ -151,8 +151,9 @@ final class ActivityAdmin
         }finally{$this->db->suppress_errors($p);}
     }
     private function section(string $type,string $title,string $description): void {
-        echo '<section style="background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin:16px 0"><h2 style="margin-top:0">'.esc_html($title).'</h2><p>'.esc_html($description).'</p>';
         $rows=$this->rows($type);
+        if ($type==='test' && $rows===null && !Foundation::alpha()) { return; }
+        echo '<section style="background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px;margin:16px 0"><h2 style="margin-top:0">'.esc_html($title).'</h2><p>'.esc_html($description).'</p>';
         if($rows===false){echo '<p>'.esc_html__('Activity unavailable. Check storage readiness.','yt-news').'</p></section>';return;}
         if($rows===null||!$rows){echo '<p>'.esc_html__('No activity recorded yet.','yt-news').'</p></section>';return;}
         echo '<table class="widefat striped"><thead><tr><th scope="col">'.esc_html__('Reports','yt-news').'</th><th scope="col">'.esc_html__('Recorded (UTC)','yt-news').'</th><th scope="col">'.esc_html__('Current status','yt-news').'</th></tr></thead><tbody>';

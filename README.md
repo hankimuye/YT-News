@@ -2,9 +2,9 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and check delivery before a real send.
 
-**0.1.0-alpha.131** keeps the feature set frozen for release preparation. Install over Alpha 130 without resetting any data. Reopen group delivery confirmations after updating. Read the [operator guide](docs/M06-operator-guide.md) for setup, testing and recovery. The [evidence ledger](docs/M06-evidence.md) records test coverage and open release decisions. See the [recovery checks](docs/M06-recovery.md) for the exact installer and database results.
+**1.0.0-rc.1** is the first release candidate for private testing. The feature set is frozen. Back up the site, replace Alpha 131 in place and reopen any group delivery confirmation pages. Keep existing lists, forms and drafts. See the [RC1 results](docs/M06-RC1.md), [operator guide](docs/M06-operator-guide.md) and [evidence ledger](docs/M06-evidence.md).
 
-The cleanup and reset tools remain available in this alpha. Leave them untouched when upgrading. See [release controls](docs/M05-alpha.130-release-review.md) and [article review](docs/M05-alpha.129-article-review.md).
+RC1 disables the alpha cleanup and full reset tools. Existing consent and test history remain available. You can still run ordinary rehearsals and [recover from a hold](docs/M06-operator-guide.md#back-up-and-restore).
 
 The optional [YT Forms 1.1.0-rc.2 candidate](https://github.com/hankimuye/Forms4YT/tree/yt-news-subscriptions) supports subscription requests. A connected form can automatically send a confirmation to an eligible visitor. Only an explicit confirmation grants consent. Installing YT News does not itself send an email. The existing Contact Form and Blank Form presets never enroll visitors.
 
@@ -40,11 +40,11 @@ On a new installation open **Tools → Maintenance → Installation details**. O
 2. Open **Subscribers → All subscribers**. Add an address you have permission to store. The subscriber opens at **Overview**. Pick a list and choose **Add to list (pending consent)**. Use **Address type** to find real or test addresses.
 3. For a CSV, use **Subscribers → Consent & Import**. Check the list, notice, addresses and labels before confirming. Importing creates only new unverified records. The **Privacy** tab provides verified requests for export, correction and erasure.
 
-Use your own inboxes for this alpha. Only `.invalid` addresses qualify for consent simulations and rehearsals. Adding or importing a record sends nothing. See [saved sender details and subscriber records](docs/M04-alpha.91-sender-subscribers.md).
+Use only approved inboxes for connected testing. Only `.invalid` addresses qualify for consent simulations and rehearsals. Adding or importing a record sends nothing. See [saved sender details and subscriber records](docs/M04-alpha.91-sender-subscribers.md).
 
 ## Confirm one requested subscription
 
-1. Save a notice under **Subscribers → Consent & Import** and check **Settings → Contact**. Keep the usual mail plugin enabled. The site needs HTTPS and a published contact page.
+1. Check the notice saved with your list and review **Settings → Contact**. Keep the usual mail plugin enabled. The site needs HTTPS and a published contact page.
 2. Open **Subscribers → All subscribers → Manage subscriber**. Add the requested list if necessary. Under **Confirm a subscription**, choose **Set up confirmations** if prompted.
 3. Enter the sender name and email address. Choose **Review confirmation email**. Check the recipient, effective sender, delivery method and notice. You can cancel here without sending.
 4. Only for a person who requested that subscription, check the approval box and choose **Send confirmation email**. This sends a real message. The mail service accepting it leaves the subscription pending.
@@ -254,11 +254,9 @@ In **YT News → Subscribers**, choose **Consent** for a test address. Select th
 
 Choose **Simulate confirmation now** on the same screen, or let automatic rehearsals process it. Each automatic pass checks up to five queued confirmations before mailings. A simulation leaves the request pending. Only the visitor can confirm it through the original link. See the [walkthrough and test results](docs/M03-alpha.63-confirmation-queue.md).
 
-## Rehearse an interruption
+## Review an interrupted rehearsal
 
-On an isolated site, open **YT News → Newsletters → Saved mailings → Rehearsal queue** for an ordinary mailing that is ready to run. An administrator can expand **Optional interruption drill** and interrupt one test recipient before or after the attempt starts. This holds new attempts and test downloads across the entire site.
-
-After two minutes select **Refresh status**, review the interruption, tick the confirmation box and choose **Release site hold**. A recipient whose attempt never started can return to pending. A started attempt without a result stays uncertain permanently. Use **Resume rehearsal** separately to continue any remaining work. See the [recovery guide](docs/M03-alpha.58-interruption-recovery.md) before testing or changing builds.
+If an earlier rehearsal left the site on hold, open **YT News → Newsletters → Saved mailings → Rehearsal queue**. Choose **Refresh status** when the waiting period ends and review the affected attempt. After verifying the history, tick the confirmation box and choose **Release site hold**. A recipient whose attempt never started can return to pending. A started attempt without a result stays uncertain. Use **Resume rehearsal** separately for remaining work. See the [recovery guide](docs/M03-alpha.58-interruption-recovery.md) for background on interrupted attempts.
 
 ## Check a confirmation email
 
@@ -290,11 +288,9 @@ Readers see the email subject. To edit it on a newsletter, use **Preview email �
 
 After queue setup, users with mailing control see the queue status and remaining count under **YT News → Newsletters → Saved mailings**. Use **Older mailings** to reach earlier work. **Rehearsal queue** opens that mailing’s totals and controls. **Back to saved mailings** takes you to the original row, including after a rename, audience review or queue action. The automatic section reports site-wide totals for the last check, including any exclusions.
 
-### Automatically rehearse or test failures
+### Automatic rehearsals
 
 After queue setup, **Turn on automatic rehearsals** enables one recurring WP-Cron event for the site. Each check scans up to 20 mailing histories and shares up to 20 recipient checks among due mailings. For example, two large due mailings can each use ten places in the same minute. Only explicitly queued mailings participate. Manual operation stays available and shares the site's limits. Deactivation disarms automatic processing.
-
-For a newly approved rehearsal, **Optional failure drill** lets an operator rehearse failures. Use five eligible test recipients to see the full pattern. Safe temporary failures wait five minutes, then another 30 minutes before a final attempt. An uncertain result is held and cannot be retried. Ordinary queues retain their original behavior.
 
 ## Project records
 
@@ -334,4 +330,4 @@ For a newly approved rehearsal, **Optional failure drill** lets an operator rehe
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 
-Testing the paired plugins on a staging site, live scheduling checks and external SMTP qualification remain open. Do not use the older M01 reset and recovery tools on campaign tables.
+Connected testing of RC1, live scheduling checks and external SMTP qualification remain open. Follow the [staging guide](docs/M05-staging-acceptance.md) for a controlled test.

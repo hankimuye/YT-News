@@ -98,7 +98,7 @@ if ($phase==='journey_prepare') {
         is_array($review) && $campaigns->prepare($campaign,$draft['id'],1,$review['artifact']->digest,'wordpress')===true);
     file_put_contents($work.'/campaign',$campaign);
     file_put_contents($work.'/others',rc_others());
-    rc_check('The pending reader remains ineligible after form revocation, reactivation and cleanup',
+    rc_check('The pending reader remains ineligible after form revocation, reactivation and release checks',
         rc_events()===($upgrade?$queued:$sent) && rc_audience('pending')
         && (OptInAdmin::states($id)[$list]??'')===($upgrade?'queued':'awaiting'));
     rc_check('An intercepting mail plugin blocks native delivery review',

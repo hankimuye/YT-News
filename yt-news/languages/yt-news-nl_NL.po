@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 0.1.0-alpha.131\n"
+"Project-Id-Version: YT News 1.0.0-rc.1\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-26 00:00+0000\n"
@@ -57,7 +57,7 @@ msgid "Layout"
 msgstr "Indeling"
 
 #: includes/class-activity-admin.php:18 includes/class-activity-admin.php:25
-#: includes/class-activity-admin.php:173 includes/class-admin.php:43
+#: includes/class-activity-admin.php:174 includes/class-admin.php:43
 #: includes/class-admin.php:228 includes/class-admin.php:295
 #: includes/class-admin.php:374 includes/class-alpha-cleanup-admin.php:70
 #: includes/class-alpha-reset-admin.php:51 includes/class-campaign-admin.php:97
@@ -75,7 +75,7 @@ msgstr "Indeling"
 #: includes/class-delivery-settings.php:194
 #: includes/class-delivery-settings.php:224
 #: includes/class-delivery-test.php:253
-#: includes/class-diagnostics-admin.php:126
+#: includes/class-diagnostics-admin.php:127
 #: includes/class-expiry-maintenance.php:58 includes/class-foundation.php:233
 #: includes/class-help-admin.php:76 includes/class-interface-mode.php:44
 #: includes/class-interface-mode.php:56
@@ -306,7 +306,7 @@ msgstr "Voltooide actie"
 msgid "Count"
 msgstr "Aantal"
 
-#: includes/class-activity-admin.php:80 includes/class-activity-admin.php:158
+#: includes/class-activity-admin.php:80 includes/class-activity-admin.php:159
 msgid "Recorded (UTC)"
 msgstr "Geregistreerd (UTC)"
 
@@ -314,8 +314,8 @@ msgstr "Geregistreerd (UTC)"
 msgid "Unrecognized operation"
 msgstr "Onbekende actie"
 
-#: includes/class-activity-admin.php:90 includes/class-activity-admin.php:158
-#: includes/class-activity-admin.php:174 includes/class-admin-tabs.php:104
+#: includes/class-activity-admin.php:90 includes/class-activity-admin.php:159
+#: includes/class-activity-admin.php:175 includes/class-admin-tabs.php:104
 #: includes/class-help-admin.php:31 includes/class-help-admin.php:86
 msgid "Reports"
 msgstr "Rapporten"
@@ -459,67 +459,67 @@ msgstr "Verwijderverzoek"
 msgid "Unrecognized request"
 msgstr "Onbekend verzoek"
 
-#: includes/class-activity-admin.php:156
+#: includes/class-activity-admin.php:157
 msgid "Activity unavailable. Check storage readiness."
 msgstr "Activiteit is niet beschikbaar. Controleer of de opslag gereed is."
 
-#: includes/class-activity-admin.php:157
+#: includes/class-activity-admin.php:158
 msgid "No activity recorded yet."
 msgstr "Er is nog geen activiteit geregistreerd."
 
-#: includes/class-activity-admin.php:158
+#: includes/class-activity-admin.php:159
 msgid "Current status"
 msgstr "Huidige status"
 
-#: includes/class-activity-admin.php:166
+#: includes/class-activity-admin.php:167
 msgid "Double opt-in test"
 msgstr "Test met dubbele bevestiging"
 
-#: includes/class-activity-admin.php:168 includes/class-privacy-admin.php:180
+#: includes/class-activity-admin.php:169 includes/class-privacy-admin.php:180
 msgid "Correction completed"
 msgstr "Correctie voltooid"
 
-#: includes/class-activity-admin.php:168 includes/class-privacy-admin.php:182
+#: includes/class-activity-admin.php:169 includes/class-privacy-admin.php:182
 msgid "Erasure completed"
 msgstr "Wissen voltooid"
 
-#: includes/class-activity-admin.php:180 includes/class-admin-tabs.php:99
+#: includes/class-activity-admin.php:181 includes/class-admin-tabs.php:99
 #: includes/class-admin.php:29 includes/class-admin.php:234
 #: includes/class-admin.php:341 includes/class-help-admin.php:24
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: includes/class-activity-admin.php:180
+#: includes/class-activity-admin.php:181
 msgid "Subscriber storage is not ready."
 msgstr "De opslag voor abonnees is nog niet gereed."
 
-#: includes/class-activity-admin.php:187
+#: includes/class-activity-admin.php:188
 msgid "Recent test activity and completed privacy operations, without subscriber identities."
 msgstr "Recente testactiviteiten en voltooide privacyacties zonder identificerende gegevens van abonnees."
 
-#: includes/class-activity-admin.php:189
+#: includes/class-activity-admin.php:190
 msgid "Consent lifecycle"
 msgstr "Verloop van toestemming"
 
-#: includes/class-activity-admin.php:189
+#: includes/class-activity-admin.php:190
 msgid "Latest 50 fixture events by creation order; statuses can change after the recorded time."
 msgstr "De laatste 50 testgebeurtenissen op volgorde van aanmaak. De status kan na registratie veranderen."
 
-#: includes/class-activity-admin.php:190 includes/class-admin-tabs.php:114
+#: includes/class-activity-admin.php:191 includes/class-admin-tabs.php:114
 #: includes/class-help-admin.php:30 includes/class-privacy-admin.php:134
 #: includes/class-subscriber-admin.php:409
 msgid "Privacy requests"
 msgstr "Privacyverzoeken"
 
-#: includes/class-activity-admin.php:190
+#: includes/class-activity-admin.php:191
 msgid "Up to 50 requests, most recently updated first."
 msgstr "Maximaal 50 verzoeken, met de laatst bijgewerkte bovenaan."
 
-#: includes/class-activity-admin.php:191
+#: includes/class-activity-admin.php:192
 msgid "Consent tests"
 msgstr "Toestemmingstests"
 
-#: includes/class-activity-admin.php:191
+#: includes/class-activity-admin.php:192
 msgid "Latest 50 test records by issue or confirmation time."
 msgstr "De laatste 50 tests, gesorteerd op het tijdstip van uitgifte of bevestiging."
 
@@ -593,7 +593,7 @@ msgid "Maintenance"
 msgstr "Onderhoud"
 
 #: includes/class-admin-tabs.php:116 includes/class-diagnostics-admin.php:14
-#: includes/class-diagnostics-admin.php:130 includes/class-help-admin.php:33
+#: includes/class-diagnostics-admin.php:131 includes/class-help-admin.php:33
 msgid "Diagnostics"
 msgstr "Diagnose"
 
@@ -2673,8 +2673,8 @@ msgid "Double opt-in test records"
 msgstr "Testgegevens van dubbele aanmeldingen"
 
 #: includes/class-diagnostics-admin.php:96
-msgid "Local consent test events"
-msgstr "Gebeurtenissen bij lokale toestemmingstests"
+msgid "Consent records and withdrawals (including tests)"
+msgstr "Toestemmingen en intrekkingen (inclusief tests)"
 
 #: includes/class-diagnostics-admin.php:97
 msgid "Reviewed consent test records"
@@ -2709,145 +2709,145 @@ msgstr "Gegevens"
 msgid "Records"
 msgstr "Records"
 
-#: includes/class-diagnostics-admin.php:109
-#: includes/class-diagnostics-admin.php:128
+#: includes/class-diagnostics-admin.php:110
+#: includes/class-diagnostics-admin.php:129
 #: includes/class-newsletter-readiness-admin.php:46
 #: includes/class-privacy-admin.php:290
 msgid "Not checked"
 msgstr "Niet gecontroleerd"
 
-#: includes/class-diagnostics-admin.php:120
+#: includes/class-diagnostics-admin.php:121
 msgid "Other data to preserve"
 msgstr "Andere gegevens om te bewaren"
 
-#: includes/class-diagnostics-admin.php:121
+#: includes/class-diagnostics-admin.php:122
 msgid "Temporary import previews, backups and any exported files, where present."
 msgstr "Eventuele tijdelijke importvoorbeelden, back-ups en geëxporteerde bestanden."
 
-#: includes/class-diagnostics-admin.php:121
+#: includes/class-diagnostics-admin.php:122
 msgid "The private suppression key, if configured, stored separately from the database."
 msgstr "De privésleutel voor blokkeringen, als je die hebt ingesteld. Deze wordt buiten de database bewaard."
 
-#: includes/class-diagnostics-admin.php:121
+#: includes/class-diagnostics-admin.php:122
 msgid "YT News configuration and schema readiness options."
 msgstr "De instellingen van YT News en de opties die aangeven of het databaseschema klaar is voor gebruik."
 
-#: includes/class-diagnostics-admin.php:122
+#: includes/class-diagnostics-admin.php:123
 msgid "Deactivating or removing the plugin does not erase stored records. Never remove the suppression key or restore an older database without reconciling blocked and removed subscribers. A complete site-data purge requires a separate authorized operation; none is performed here."
 msgstr "Als je de plugin deactiveert of verwijdert, blijven de opgeslagen gegevens bewaard. Controleer altijd welke abonnees zijn geblokkeerd of verwijderd voordat je een oudere database terugzet. Verwijder de blokkeringssleutel nooit. Het volledig wissen van de sitegegevens vereist aparte toestemming en gebeurt hier niet."
 
-#: includes/class-diagnostics-admin.php:128
+#: includes/class-diagnostics-admin.php:129
 msgid "Needs attention"
 msgstr "Aandacht nodig"
 
-#: includes/class-diagnostics-admin.php:128
+#: includes/class-diagnostics-admin.php:129
 msgid "Not initialized"
 msgstr "Nog niet ingesteld"
 
-#: includes/class-diagnostics-admin.php:128
+#: includes/class-diagnostics-admin.php:129
 msgid "OK"
 msgstr "OK"
 
-#: includes/class-diagnostics-admin.php:130
+#: includes/class-diagnostics-admin.php:131
 msgid "Read-only checks of this installation. No data is changed and no email is sent."
 msgstr "Deze controles lezen alleen de gegevens van deze installatie. Er worden geen gegevens gewijzigd en er wordt geen e-mail verzonden."
 
-#: includes/class-diagnostics-admin.php:133
+#: includes/class-diagnostics-admin.php:134
 msgid "Copy diagnostic report"
 msgstr "Diagnoserapport kopiëren"
 
-#: includes/class-diagnostics-admin.php:134
+#: includes/class-diagnostics-admin.php:135
 msgid "Report copied. You can paste it into the chat."
 msgstr "Rapport gekopieerd. Je kunt het nu in de chat plakken."
 
-#: includes/class-diagnostics-admin.php:134
+#: includes/class-diagnostics-admin.php:135
 msgid "Select and copy the report below."
 msgstr "Selecteer en kopieer het rapport hieronder."
 
-#: includes/class-diagnostics-admin.php:135
+#: includes/class-diagnostics-admin.php:136
 msgid "Diagnostic report"
 msgstr "Diagnoserapport"
 
-#: includes/class-diagnostics-admin.php:135
+#: includes/class-diagnostics-admin.php:136
 msgid "Only the build, time and check results are included. No addresses, paths, passwords or keys."
 msgstr "Het rapport bevat alleen de versie, het tijdstip en de controleresultaten. Adressen, paden, wachtwoorden en sleutels ontbreken."
 
-#: includes/class-diagnostics-admin.php:135
+#: includes/class-diagnostics-admin.php:136
 msgid "View diagnostic report"
 msgstr "Diagnoserapport bekijken"
 
-#: includes/class-diagnostics-admin.php:158
+#: includes/class-diagnostics-admin.php:159
 msgid "Installation checks"
 msgstr "Installatiecontroles"
 
-#: includes/class-diagnostics-admin.php:159
+#: includes/class-diagnostics-admin.php:160
 msgid "Check"
 msgstr "Controle"
 
-#: includes/class-diagnostics-admin.php:159
+#: includes/class-diagnostics-admin.php:160
 #: includes/class-email-test-reports.php:92
 msgid "Result"
 msgstr "Resultaat"
 
-#: includes/class-diagnostics-admin.php:161
+#: includes/class-diagnostics-admin.php:164
 msgid "Not initialized means a feature has not been set up yet. A warning does not automatically repair or delete anything."
 msgstr "‘Nog niet ingesteld’ betekent dat je een functie nog moet instellen. Bij een waarschuwing wordt niets automatisch hersteld of verwijderd."
 
-#: includes/class-diagnostics-admin.php:163
+#: includes/class-diagnostics-admin.php:166
 #: includes/class-privacy-admin.php:142
 msgid "Open Reports"
 msgstr "Rapporten openen"
 
-#: includes/class-diagnostics-admin.php:163
+#: includes/class-diagnostics-admin.php:166
 msgid "Privacy journal is not enabled. Open Reports and select Enable privacy journal."
 msgstr "Het privacylogboek staat uit. Open Rapporten en kies Privacylogboek inschakelen."
 
-#: includes/class-diagnostics-admin.php:166
+#: includes/class-diagnostics-admin.php:169
 msgid "A real address has test consent history. Check the subscriber records before sending."
 msgstr "Bij een echt adres is testtoestemming geregistreerd. Controleer de abonneegegevens voordat je iets verstuurt."
 
-#: includes/class-diagnostics-admin.php:168
+#: includes/class-diagnostics-admin.php:171
 msgid "Refresh checks"
 msgstr "Controles opnieuw uitvoeren"
 
-#: includes/class-diagnostics-admin.php:173
+#: includes/class-diagnostics-admin.php:176
 msgid "Review stored data inventory"
 msgstr "Opgeslagen gegevens bekijken"
 
-#: includes/class-diagnostics-admin.php:177
+#: includes/class-diagnostics-admin.php:180
 msgid "Disable automatic expiry housekeeping in Settings before backing up, then generate and save a private checkpoint. After restoring to isolated staging with the same site identity and salts, generate it again and compare. A matching checkpoint is not a backup or proof of recovery completeness. Keep the database, private key and configuration backed up separately."
 msgstr "Schakel in Instellingen eerst het automatisch opschonen van verlopen gegevens uit. Genereer een controlewaarde en bewaar die op een veilige plek. Maak daarna een back-up. Zet de back-up terug in een geïsoleerde testomgeving met dezelfde site-identiteit en dezelfde salts. Genereer opnieuw een controlewaarde en vergelijk de twee waarden. Ook als ze overeenkomen, is dat geen bewijs dat alles is hersteld. Een controlewaarde vervangt geen back-up. Maak aparte back-ups van de database, de privésleutel en de configuratie."
 
-#: includes/class-diagnostics-admin.php:177
-#: includes/class-diagnostics-admin.php:185
+#: includes/class-diagnostics-admin.php:180
+#: includes/class-diagnostics-admin.php:188
 msgid "Recovery checkpoint"
 msgstr "Controlewaarde voor herstel"
 
-#: includes/class-diagnostics-admin.php:179
+#: includes/class-diagnostics-admin.php:182
 msgid "Storage for mailings has been set up or partially set up. The earlier recovery and removal tools cannot handle saved mailings. Keep a full database backup."
 msgstr "De opslag voor mailings is geheel of gedeeltelijk ingesteld. De eerdere hulpmiddelen voor herstel en verwijdering ondersteunen opgeslagen mailings nog niet. Bewaar een volledige databaseback-up."
 
-#: includes/class-diagnostics-admin.php:182
+#: includes/class-diagnostics-admin.php:185
 msgid "Checkpoint unavailable. Check storage, protection key and hold status; a table may exceed the development limit."
 msgstr "Controlewaarde niet beschikbaar. Controleer de opslag, de beveiligingssleutel en de bewaarblokkades. Een tabel kan groter zijn dan deze ontwikkelversie toestaat."
 
-#: includes/class-diagnostics-admin.php:182
+#: includes/class-diagnostics-admin.php:185
 msgid "Disable expiry housekeeping in YT News → Settings before generating a checkpoint."
 msgstr "Ga naar YT News → Instellingen en schakel het opschonen van verlopen gegevens uit voordat je een controlewaarde genereert."
 
-#: includes/class-diagnostics-admin.php:187
+#: includes/class-diagnostics-admin.php:190
 msgid "Fixture reset blocked by subscriber state or retention hold. No removal performed."
 msgstr "De testgegevens kunnen niet worden teruggezet naar de beginstand vanwege een abonneestatus of een bewaarblokkade. Er is niets verwijderd."
 
-#: includes/class-diagnostics-admin.php:187
+#: includes/class-diagnostics-admin.php:190
 msgid "Synthetic fixture reset eligibility: no protected or non-test subscriber records or active holds found. Offline developer reset only; no removal performed."
 msgstr "Er zijn alleen onbeschermde testgegevens gevonden en er zijn geen actieve bewaarblokkades. Een ontwikkelaar kan de testgegevens offline terugzetten naar de beginstand. Er is niets verwijderd."
 
-#: includes/class-diagnostics-admin.php:190
+#: includes/class-diagnostics-admin.php:193
 msgid "Generate recovery checkpoint"
 msgstr "Controlewaarde voor herstel genereren"
 
-#: includes/class-diagnostics-admin.php:193
+#: includes/class-diagnostics-admin.php:196
 msgid "These checks do not prove full runtime, security, backup or delivery readiness."
 msgstr "Deze controles geven geen uitsluitsel over de volledige werking, de beveiliging, de back-ups of de gereedheid voor verzending."
 
