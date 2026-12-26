@@ -68,6 +68,7 @@ final class CampaignApprovalAdmin
         $cursor=self::authorize(self::APPROVE,$fields);
         $ack=self::post('ack')==='yes';
         if(!$ack){self::fail(__('Confirm the rehearsal before approving it.','yt-news'),422);}
+        $articleIssue = null;
         if(!$this->approvals->approve($fields,$ack,$articleIssue)){
             if ($articleIssue) { self::fail($articleIssue->get_error_message(),409); }
             self::fail(__('Approval could not be confirmed. Reopen the mailing to check its status, recipients, images and time before trying again.','yt-news'),409);

@@ -263,6 +263,7 @@ final class NewsletterGuided
         }
         if ($next && !hash_equals($fields['generation'],$auto['generation'])) { self::stop($changed,$fields,$cursor); }
         if (!$receipt) {
+            $articleIssue = null;
             if (($this->approvals->needsSetup() && !$this->approvals->initialize($id,$selection))
                 || !$this->approvals->approve($id,$selection,$fields['request_id'],$digest,true,$articleIssue)
                 || !is_array($receipt=$this->approvals->history($id)) || $receipt['request_id']!==$fields['request_id']
