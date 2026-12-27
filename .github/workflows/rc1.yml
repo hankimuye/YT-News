@@ -119,8 +119,8 @@ jobs:
         if: "!cancelled() && steps.db.outcome == 'success'"
         run: |
           set -euo pipefail
-          python3 -B tests/editor/newsletter-mime.py "$YT_NEWS_WP_CORE"
-          python3 -B tests/editor/package-rc4.py "$RUNNER_TEMP/zips/news.zip" yt-news
+          python3 -IB tests/editor/newsletter-mime.py "$YT_NEWS_WP_CORE"
+          python3 -IB tests/editor/package-rc4.py "$RUNNER_TEMP/zips/news.zip" yt-news
       - name: Fresh WordPress pair and overlapping form submissions
         if: "!cancelled() && steps.db.outcome == 'success'"
         run: python3 tests/wordpress/forms/run.py "$RUNNER_TEMP/zips/news.zip" "$RUNNER_TEMP/zips/forms.zip"

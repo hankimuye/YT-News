@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """Decode the real download, WP capture and SMTP preSend bytes outside PHP. No service or inbox."""
+import sys
+from pathlib import Path
+
+# The sibling email.py is a separate CLI test. Keep it out of the standard library import path.
+sys.path[:] = [entry for entry in sys.path if Path(entry).resolve() != Path(__file__).resolve().parent]
+
 from base64 import b64decode
 from email import policy
 from email.parser import BytesParser
 from html.parser import HTMLParser
 import json
 import os
-from pathlib import Path
 import subprocess
-import sys
 
 class Markup(HTMLParser):
     def __init__(self, source):
