@@ -1,12 +1,12 @@
 # YT News · Operator guide for release testing
 
-Use this guide for a controlled test of **YT News 1.0.0-rc.2**. Start with a private draft and a test list. **Publishing a connected signup form allows real confirmation emails. Sending a test email contacts the mail service. Queuing a newsletter authorizes later delivery.** Keep outbound mail blocked on a disposable site. Use only approved inboxes for a connected test.
+Use this guide for a controlled test of **YT News 1.0.0-rc.3**. Start with a private draft and a test list. **Publishing a connected signup form allows real confirmation emails. Sending a test email contacts the mail service. Queuing a newsletter authorizes later delivery.** Keep outbound mail blocked on a disposable site. Use only approved inboxes for a connected test.
 
 ## Install or upgrade
 
-Use HTTPS and a single WordPress installation. Minimum versions are WordPress 7.0, PHP 8.3 with mysqli and sodium, MySQL 8.0 or MariaDB 10.11, and YOOtheme Pro 5.0.59. See the [RC2 test record](M06-RC2.md) for the environments actually checked. The minimum versions describe installation checks. The supported release combinations still require approval.
+Use HTTPS and a single WordPress installation. Minimum versions are WordPress 7.0, PHP 8.3 with mysqli and sodium, MySQL 8.0 or MariaDB 10.11, and YOOtheme Pro 5.0.59. See the [RC3 test record](M06-RC3.md) for the environments actually checked. The minimum versions describe installation checks. The supported release combinations still require approval.
 
-1. For an upgrade, [back up the site](#back-up-and-restore) and resolve any outstanding delivery uncertainty first. Use **Plugins → Add New → Upload Plugin** to install the YT News ZIP or replace the existing copy in place. Activate it if needed. Keep YT Forms 1.1.0-rc.2 for connected signups. RC2 disables the alpha cleanup and reset tools. Leave existing lists, forms and drafts intact.
+1. For an upgrade, [back up the site](#back-up-and-restore) and resolve any outstanding delivery uncertainty first. Use **Plugins → Add New → Upload Plugin** to install the YT News ZIP or replace the existing copy in place. Activate it if needed. Keep YT Forms 1.1.0-rc.2 for connected signups. The alpha cleanup and reset tools remain disabled. Leave existing lists, forms and drafts intact.
 2. Open **YT News → Dashboard**. Check the build and **Tools → Diagnostics**. Close any delivery confirmation page left open across the upgrade and reopen the saved mailing. Installation alone sends nothing.
 3. These instructions use **Settings → Interface → Easy**. In Advanced mode, find saved mailings under **Campaigns**. Check **Your YT News access** on the dashboard or, for administrators, under **Tools → Maintenance**. A missing tab can mean your account lacks access. Editing requires theme editing permission. Subscriber, consent and privacy permissions are separate. Use an authorized administrator for email settings and actual delivery.
 
@@ -19,6 +19,23 @@ Choose **Get started** or, on an existing site, **Start newsletter setup** when 
 3. Choose a layout and **Create and open draft**. Put the introduction and footer in separate sections. In the introduction section, choose **Insert an article**, find a public post and choose **Insert below this section**. Save the draft.
 4. To reuse the design, choose **Library → My Layouts → Save Layout → Save template**. Save the draft separately. Under **Newsletters → My templates → Edit template**, choose **Add article group** and select **Recent posts** or **Handpicked articles**. Choose **Use template** to start a new issue.
 5. Close the builder and open **Newsletters → Drafts → Preview email**. Check desktop, mobile, plain text and links as a signed-out reader. For linked articles, **Refresh articles** compares the saved and proposed sections. **Apply article changes** replaces entire changed sections, including manual edits inside them. Existing saved mailings keep their earlier content.
+
+## Design a newsletter
+
+Open a draft in YOOtheme and add elements in a column. Headline, Text, Image, Button and Divider still work in existing layouts. To make a weekly issue, start with a Panel for the lead story, add a Grid for two related stories and finish with a short List of links. **Insert an article** still adds a linked article section. Adding an ordinary Panel or Grid creates static content you can edit independently.
+
+| Choose | What the reader sees |
+| --- | --- |
+| Panel | An optional image, title, metadata, body and link. Enter link text for a button. |
+| Grid or Gallery | Up to two items per row. A three-item group ends with a full-width item. Items stack in a split column and on narrow screens. Gallery captions remain readable without hovering. |
+| Quotation | A quotation with optional author, source and author link. |
+| List or Description List | Bullets or titled entries with descriptions. A linked list item can use a single formatted line. |
+| Alert | A highlighted notice. |
+| Accordion | All questions and answers in order, with every answer visible. |
+
+Use **Preview email** to check mobile, desktop and plain text before sending. The YOOtheme canvas can display browser effects that email cannot reproduce. The newsletter editor omits custom code, embeds and dynamic sources. Save the design under **Library → My Layouts** to reuse it.
+
+If a save fails, keep the editor open and follow the displayed correction. For **Image Alt**, enter the description in the element or use an existing description from the WordPress Media Library by leaving the field blank. YT News checks the actual attachment first. It needs a full-size, public JPEG, PNG or static GIF from this site. For a size warning, clear the display width and try again. A browser or connectivity failure can leave the save unconfirmed. A version conflict means another edit may have been saved. Copy your changes before reopening.
 
 ## Choose the sender and test method
 

@@ -6452,7 +6452,7 @@ msgid "Add one or two buttons with a label and a link."
 msgstr "Voeg één of twee knoppen toe met een label en een link."
 
 #: includes/class-newsletter-layout.php:194
-#: includes/class-newsletter-layout.php:259
+#: includes/class-newsletter-layout.php:263
 msgid "Add content here or remove this empty part of the layout."
 msgstr "Voeg hier inhoud toe of verwijder dit lege onderdeel uit de indeling."
 
@@ -6476,40 +6476,45 @@ msgstr "Voer een volledige HTTPS-link in, bijvoorbeeld https://example.org/."
 msgid "Keep titles, captions and link labels short and use plain text."
 msgstr "Houd titels, bijschriften en linkteksten kort en gebruik tekst zonder opmaak."
 
-#: includes/class-newsletter-layout.php:242
-msgid "Use basic formatting and a single paragraph for a linked list item."
-msgstr "Gebruik eenvoudige opmaak en één alinea voor een lijstitem met een link."
-
-#: includes/class-newsletter-layout.php:247
-#: includes/class-newsletter-layout.php:280
-msgid "Enter a description in Image Alt or add alt text to this image in the WordPress Media Library."
-msgstr "Vul een beschrijving in bij Image Alt of voeg alternatieve tekst toe aan deze afbeelding in de WordPress-mediabibliotheek."
-
-#: includes/class-newsletter-layout.php:250
-msgid "Choose a Media Library image for this gallery item."
-msgstr "Kies een afbeelding uit de mediabibliotheek voor dit galerij-item."
-
-#: includes/class-newsletter-layout.php:253
-msgid "Add an author for the quotation link or remove the link."
-msgstr "Voeg een auteur toe voor de link bij het citaat of verwijder de link."
-
-#: includes/class-newsletter-layout.php:256
-msgid "Give this item a title."
-msgstr "Geef dit item een titel."
-
-#: includes/class-newsletter-layout.php:268
+#: includes/class-newsletter-layout.php:240
+#: includes/class-newsletter-layout.php:272
 msgid "Enter text with basic formatting. Remove embeds, custom styles and nested links."
 msgstr "Voer tekst met eenvoudige opmaak in. Verwijder ingesloten inhoud, aangepaste stijlen en geneste links."
 
-#: includes/class-newsletter-layout.php:272
+#: includes/class-newsletter-layout.php:243
+msgid "Use basic formatting and a single paragraph for a linked list item."
+msgstr "Gebruik eenvoudige opmaak en één alinea voor een lijstitem met een link."
+
+#: includes/class-newsletter-layout.php:248
+#: includes/class-newsletter-layout.php:284
+msgid "Enter a description in Image Alt or add alt text to this image in the WordPress Media Library."
+msgstr "Vul een beschrijving in bij Image Alt of voeg alternatieve tekst toe aan deze afbeelding in de WordPress-mediabibliotheek."
+
+#: includes/class-newsletter-layout.php:251
+msgid "Choose a Media Library image for this gallery item."
+msgstr "Kies een afbeelding uit de mediabibliotheek voor dit galerij-item."
+
+#: includes/class-newsletter-layout.php:254
+msgid "Add an author for the quotation link or remove the link."
+msgstr "Voeg een auteur toe voor de link bij het citaat of verwijder de link."
+
+#: includes/class-newsletter-layout.php:257
+msgid "Give this item a title."
+msgstr "Geef dit item een titel."
+
+#: includes/class-newsletter-layout.php:260
+msgid "Add an answer, an image or a link to this accordion item."
+msgstr "Voeg een antwoord, een afbeelding of een link toe aan dit accordeonitem."
+
+#: includes/class-newsletter-layout.php:276
 msgid "Enter a short, plain text label for this button."
 msgstr "Voer een kort label in als platte tekst voor deze knop."
 
-#: includes/class-newsletter-layout.php:276
+#: includes/class-newsletter-layout.php:280
 msgid "Select a public JPEG, PNG or GIF from the site media library."
 msgstr "Kies een openbare JPEG, PNG of GIF uit de mediabibliotheek van deze site."
 
-#: includes/class-newsletter-layout.php:287
+#: includes/class-newsletter-layout.php:291
 msgid "Use whole pixel dimensions from 16 to 8192 or leave them blank."
 msgstr "Gebruik hele getallen van 16 tot en met 8192 pixels of laat de velden leeg."
 

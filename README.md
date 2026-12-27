@@ -2,9 +2,11 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and check delivery before a real send.
 
-**1.0.0-rc.2** simplifies sending in Easy mode. Choose your lists directly in the email preview and select **Review and send**. The mailing and its recipient selection are saved together. The test email is optional. Approval and final delivery confirmation remain separate decisions.
+**1.0.0-rc.3** adds eight elements to the newsletter builder. Use Panel for a lead story, Grid for related articles and Gallery for pictures. You can also insert Quotation, List, Description List, Alert and Accordion. The [editor guide](docs/M06-operator-guide.md#design-a-newsletter) explains how they appear in email and what to do when an image needs a description.
 
-Back up the site, replace RC1 in place and reopen any group delivery confirmation screens. Keep existing lists, forms and drafts. Alpha cleanup and full reset stay disabled. See the [RC2 results](docs/M06-RC2.md), [operator guide](docs/M06-operator-guide.md) and [evidence ledger](docs/M06-evidence.md).
+Easy mode keeps the shorter sending path from RC2. Choose your lists directly in the email preview and select **Review and send**. The mailing and its recipient selection are saved together. The test email is optional. Approval and final delivery confirmation remain separate decisions.
+
+Back up the site, replace RC2 in place and reopen any group delivery confirmation screens. Keep existing lists, forms and drafts. Alpha cleanup and full reset stay disabled. See the [RC3 results](docs/M06-RC3.md), [operator guide](docs/M06-operator-guide.md) and [evidence ledger](docs/M06-evidence.md).
 
 The optional [YT Forms 1.1.0-rc.2 candidate](https://github.com/hankimuye/Forms4YT/tree/yt-news-subscriptions) supports subscription requests. A connected form can automatically send a confirmation to an eligible visitor. Only an explicit confirmation grants consent. Installing YT News does not itself send an email. The existing Contact Form and Blank Form presets never enroll visitors.
 
@@ -325,4 +327,4 @@ After queue setup, **Turn on automatic rehearsals** enables one recurring WP-Cro
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 
-Connected testing of RC2, live scheduling checks and external SMTP qualification remain open. Follow the [staging guide](docs/M05-staging-acceptance.md) for a controlled test.
+Connected testing of RC3, live scheduling checks and external SMTP qualification remain open. Follow the [staging guide](docs/M05-staging-acceptance.md) for a controlled test.

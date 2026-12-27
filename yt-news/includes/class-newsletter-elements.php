@@ -154,6 +154,10 @@ final class NewsletterElements
             return;
         }
         $button = $p->link_text ?? '';
+        $default = $language === 'nl' ? 'Lees verder' : 'Read more';
+        if ($link !== '' && $button === '' && in_array($type, ['grid_item','gallery_item','accordion_item'], true)) {
+            $button = $default;
+        }
         $picture = ($p->image ?? '') !== '';
         if ($picture) {
             yield self::node('image', ['image'=>$p->image,'image_alt'=>$p->image_alt,'link'=>$link]);
@@ -166,7 +170,7 @@ final class NewsletterElements
         }
         if ($copy !== '') { yield self::node('text', ['content'=>$copy]); }
         if ($link !== '' && ($button !== '' || (!$picture && $title === ''))) {
-            $label = $button !== '' ? $button : ($language === 'nl' ? 'Lees verder' : 'Read more');
+            $label = $button !== '' ? $button : $default;
             yield (object)['type'=>'button','children'=>[self::node('button_item',['content'=>$label,'link'=>$link])]];
         }
     }

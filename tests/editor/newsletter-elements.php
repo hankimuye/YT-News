@@ -35,12 +35,12 @@ $blocks = [
         node('grid_item', $pictures[1]+['title'=>'First card','link'=>$url]),
         node('grid_item', ['title'=>'Second card']), node('grid_item', ['content'=>'Odd last card']),
     ]),
-    node('gallery', [], [node('gallery_item', $pictures[2]+['title'=>'First photo']),node('gallery_item', $pictures[3])]),
+    node('gallery', [], [node('gallery_item', $pictures[2]+['title'=>'First photo','link'=>$url]),node('gallery_item', $pictures[3])]),
     node('quotation', ['content'=>'<p>Quoted words</p>','author'=>'Author','footer'=>'Source','link'=>$url]),
     node('list', [], [node('list_item', ['content'=>'<p>List one</p>','link'=>$url]),node('list_item',['content'=>'List two'])]),
     node('description_list', [], [node('description_list_item', ['title'=>'Term','content'=>'Definition','meta'=>'Extra','link'=>$url])]),
     node('alert', ['title'=>'Notice','content'=>'Please read','link'=>$url]),
-    node('accordion', [], [node('accordion_item',['title'=>'Question','content'=>'Expanded answer']),
+    node('accordion', [], [node('accordion_item',['title'=>'Question','content'=>'Expanded answer','link'=>$url]),
         node('accordion_item', ['title'=>'Question two','content'=>'Another answer','link'=>$url,'link_text'=>'Learn more'])]),
     node('text',['content'=>'After the cards']),
 ];
@@ -65,6 +65,12 @@ check(str_contains($mail->html,'<blockquote') && str_contains($mail->html,'<ul')
     && substr_count($mail->html,'<img')===4 && str_contains($mail->html,'?a=1&amp;b=2')
     && !preg_match('/<script|<details|data-uk-|uk-accordion|onclick/i',$mail->html)
     && str_contains($mail->text,'- List one ('.$url.')'), 'Responsive pairs, real bullets, plain links and no interactive widgets');
+$dutch = $r;
+$dutch['profile']['lang'] = 'nl';
+$translated = R::render($dutch, $images)['artifact'];
+check(substr_count($mail->html,'Read more')===3 && substr_count($mail->text,'Read more')===3
+    && substr_count($translated->html,'Lees verder')===3 && substr_count($translated->text,'Lees verder')===3
+    && str_contains($translated->text,'Learn more'), 'Grid, Gallery and Accordion keep default buttons and explicit link labels');
 check(!R::render($r,array_reverse($images))['artifact'], 'Reordered picture manifest refused');
 $split = record([node('headline',['content'=>'Intro'])]);
 $splitRow = $split['layout']->children[0]->children[0];
@@ -78,6 +84,7 @@ $bad = [
     node('accordion',[],[]),node('quotation',['author'=>'Missing quote']),node('alert',['title'=>'Check','link'=>'javascript:void(0)']),
     node('list',[],[node('list_item',['content'=>'<a href="https://example.org/">Nested</a>','link'=>$url])]),
     node('description_list',[],[node('description_list_item',['title'=>'Entry','meta'=>['context']])]),
+    node('accordion',[],[node('accordion_item',['title'=>'Missing answer'])]),
     node('grid',['show_content'=>false],[node('grid_item',['title'=>'Hidden'])]),
     node('panel',['title'=>'Unsafe','image_alt'=>false,'image'=>$pictures[0]['image']]),
 ];

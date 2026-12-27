@@ -236,9 +236,10 @@ final class NewsletterLayout
             }
             $copy = $content ?? '';
             $inlineLink = $type === 'list_item' && $link !== '';
-            if ($copy !== '' && (!NewsletterContent::rich($copy, false, !$inlineLink)
-                || !self::visible(strip_tags($copy))
-                || ($inlineLink && !NewsletterContent::rich(NewsletterElements::inline($copy), true, false)))) {
+            if ($copy !== '' && (!NewsletterContent::rich($copy, false, !$inlineLink) || !self::visible(strip_tags($copy)))) {
+                return __('Enter text with basic formatting. Remove embeds, custom styles and nested links.', 'yt-news');
+            }
+            if ($inlineLink && !NewsletterContent::rich(NewsletterElements::inline($copy), true, false)) {
                 return __('Use basic formatting and a single paragraph for a linked list item.', 'yt-news');
             }
             $title = ($props['title'] ?? '') !== '';
@@ -255,7 +256,10 @@ final class NewsletterLayout
             if (($type === 'description_list_item' || $type === 'accordion_item') && !$title) {
                 return __('Give this item a title.', 'yt-news');
             }
-            if (!$title && !$picture && $copy === '') {
+            if ($type === 'accordion_item' && !$picture && $copy === '' && $link === '') {
+                return __('Add an answer, an image or a link to this accordion item.', 'yt-news');
+            }
+            if ((!$title && !$picture && $copy === '') || ($type === 'quotation' && $copy === '0')) {
                 return __('Add content here or remove this empty part of the layout.', 'yt-news');
             }
             if ($picture) {
