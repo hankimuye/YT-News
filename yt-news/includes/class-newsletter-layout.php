@@ -3,10 +3,13 @@ namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
 
+require_once __DIR__ . '/class-newsletter-elements.php';
+
 /** Newsletter manifest. Only the validated native tree may reach the installed builder. */
 final class NewsletterLayout
 {
-    const TYPES = ['layout', 'section', 'row', 'column', 'headline', 'text', 'image', 'button', 'button_item', 'divider'];
+    const CORE = ['layout', 'section', 'row', 'column', 'headline', 'text', 'image', 'button', 'button_item', 'divider'];
+    const TYPES = [...self::CORE, ...NewsletterElements::BLOCKS, 'grid_item','gallery_item','list_item','description_list_item','accordion_item'];
     const MAX_BYTES = 524288;
     const MAX_NODES = 250;
 
@@ -50,7 +53,7 @@ final class NewsletterLayout
     ];
     private const CHILDREN = [
         'layout'=>['section'], 'section'=>['row'], 'row'=>['column'],
-        'column'=>['headline','text','image','button','divider'], 'button'=>['button_item'],
+        'column'=>['headline','text','image','button','divider',...NewsletterElements::BLOCKS], 'button'=>['button_item'],
     ];
 
     public static function starter(string $version): object
@@ -114,13 +117,19 @@ final class NewsletterLayout
         return self::validate($layout, $version, false);
     }
 
+    /** Editor precheck only. The Media Library can supply a missing description before strict validation. */
+    public static function draftIssue($layout, string $version): string
+    {
+        return self::validate($layout, $version, false, true);
+    }
+
     /** Earlier drafts allowed present but blank text. Open these for correction, never save a blank field. */
     public static function storedIssue(object $layout, string $version): string
     {
         return self::validate($layout, $version, true);
     }
 
-    private static function validate($layout, string $version, bool $allowBlank): string
+    private static function validate($layout, string $version, bool $allowBlank, bool $fillAlt = false): string
     {
         $json = json_encode($layout, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES, 24);
         if (!is_string($json) || strlen($json) > self::MAX_BYTES) {
@@ -131,7 +140,7 @@ final class NewsletterLayout
             return __('Reopen this draft with the builder version that saved it.', 'yt-news');
         }
         $count = 0;
-        return self::part($layout, '', $count, $allowBlank);
+        return self::part($layout, '', $count, $allowBlank, $fillAlt);
     }
 
     private static function label(string $type): string
@@ -141,11 +150,15 @@ final class NewsletterLayout
             'column'=>__('Column', 'yt-news'), 'headline'=>__('Headline', 'yt-news'),
             'text'=>__('Text', 'yt-news'), 'image'=>__('Image', 'yt-news'),
             'button'=>__('Button', 'yt-news'), 'button_item'=>__('Button item', 'yt-news'),
-            'divider'=>__('Divider', 'yt-news'), default=>__('Item', 'yt-news'),
+            'divider'=>__('Divider', 'yt-news'), 'panel'=>__('Panel', 'yt-news'),
+            'grid'=>__('Grid', 'yt-news'), 'gallery'=>__('Gallery', 'yt-news'),
+            'description_list'=>__('Description List', 'yt-news'), 'list'=>__('List', 'yt-news'),
+            'quotation'=>__('Quotation', 'yt-news'), 'alert'=>__('Alert', 'yt-news'),
+            'accordion'=>__('Accordion', 'yt-news'), default=>__('Item', 'yt-news'),
         };
     }
 
-    private static function part(object $node, string $path, int &$count, bool $allowBlank, string $width = ''): string
+    private static function part(object $node, string $path, int &$count, bool $allowBlank, bool $fillAlt, string $width = ''): string
     {
         if (++$count > self::MAX_NODES) {
             return __('Keep the layout within 250 items, including sections, rows, columns and individual buttons.', 'yt-news');
@@ -163,10 +176,11 @@ final class NewsletterLayout
             return $prefix . __('Use the built-in newsletter elements without custom data or dynamic sources.', 'yt-news');
         }
         $props = (array) $props;
-        $issue = self::properties($type, $props, $allowBlank);
+        $issue = self::properties($type, $props, $allowBlank, $fillAlt);
         if ($issue !== '') { return $prefix . $issue; }
 
-        $allowed = self::CHILDREN[$type] ?? [];
+        $allowed = isset(NewsletterElements::ITEMS[$type])
+            ? [NewsletterElements::ITEMS[$type]] : (self::CHILDREN[$type] ?? []);
         // The native row control writes its comma-separated layout to the medium column widths.
         $widths = $type === 'row' ? explode(',', $props['layout'] ?? '') : [];
         if (($type === 'row' && count($children) !== count($widths))
@@ -186,14 +200,15 @@ final class NewsletterLayout
             if (!$known) {
                 return $location . ' — ' . __('Remove this unsupported item or move it to a compatible position.', 'yt-news');
             }
-            $error = self::part($child, $location, $count, $allowBlank, $widths[$index] ?? '');
+            $error = self::part($child, $location, $count, $allowBlank, $fillAlt, $widths[$index] ?? '');
             if ($error !== '') { return $error; }
         }
         return '';
     }
 
-    private static function properties(string $type, array $props, bool $allowBlank): string
+    private static function properties(string $type, array $props, bool $allowBlank, bool $fillAlt): string
     {
+        $extra = NewsletterElements::controls($type) !== null;
         foreach ($props as $key=>$value) {
             if ($type === 'section' && $key === 'yt_news_articles') {
                 if (!NewsletterArticles::source($value)) {
@@ -202,6 +217,7 @@ final class NewsletterLayout
                 continue;
             }
             if ($key === 'status' && $type !== 'layout' && $value === '') { continue; }
+            if ($extra && NewsletterElements::accepts($type, (string)$key, $value)) { continue; }
             $rule = self::FIELDS[$type][$key] ?? null;
             if ($rule !== true && (!$rule || !in_array($value, $rule, true))) {
                 return __('Undo the unsupported setting or replace this item with a default newsletter element.', 'yt-news');
@@ -212,6 +228,40 @@ final class NewsletterLayout
             return __('Enter a full HTTPS link, such as https://example.org/.', 'yt-news');
         }
         $content = $props['content'] ?? null;
+        if ($extra && !isset(NewsletterElements::ITEMS[$type])) {
+            foreach (['title','meta','author','footer','link_text'] as $field) {
+                if (($props[$field] ?? '') !== '' && !self::label_ok($props[$field])) {
+                    return __('Keep titles, captions and link labels short and use plain text.', 'yt-news');
+                }
+            }
+            $copy = $content ?? '';
+            $inlineLink = $type === 'list_item' && $link !== '';
+            if ($copy !== '' && (!NewsletterContent::rich($copy, false, !$inlineLink)
+                || !self::visible(strip_tags($copy))
+                || ($inlineLink && !NewsletterContent::rich(NewsletterElements::inline($copy), true, false)))) {
+                return __('Use basic formatting and a single paragraph for a linked list item.', 'yt-news');
+            }
+            $title = ($props['title'] ?? '') !== '';
+            $picture = ($props['image'] ?? '') !== '';
+            if (!$picture && ($props['image_alt'] ?? '') !== '' && !self::label_ok($props['image_alt'])) {
+                return __('Enter a description in Image Alt or add alt text to this image in the WordPress Media Library.', 'yt-news');
+            }
+            if ($type === 'gallery_item' && !$picture) {
+                return __('Choose a Media Library image for this gallery item.', 'yt-news');
+            }
+            if ($type === 'quotation' && $link !== '' && ($props['author'] ?? '') === '') {
+                return __('Add an author for the quotation link or remove the link.', 'yt-news');
+            }
+            if (($type === 'description_list_item' || $type === 'accordion_item') && !$title) {
+                return __('Give this item a title.', 'yt-news');
+            }
+            if (!$title && !$picture && $copy === '') {
+                return __('Add content here or remove this empty part of the layout.', 'yt-news');
+            }
+            if ($picture) {
+                return self::properties('image', array_intersect_key($props, ['image'=>1,'image_alt'=>1]), false, $fillAlt);
+            }
+        }
         if ($type === 'headline' || $type === 'text') {
             if (!is_string($content) || !NewsletterContent::rich($content, false, $link === '')
                 || (!$allowBlank && !self::visible(strip_tags($content)))) {
@@ -225,8 +275,9 @@ final class NewsletterLayout
             if (!is_string($props['image'] ?? null) || !NewsletterContent::imagePath($props['image'])) {
                 return __('Select a public JPEG, PNG or GIF from the site media library.', 'yt-news');
             }
-            if (!self::label_ok($props['image_alt'] ?? null)) {
-                return __('Describe the image in the Image Alt field.', 'yt-news');
+            $missing = !array_key_exists('image_alt', $props) || $props['image_alt'] === '';
+            if (!($fillAlt && $missing) && !self::label_ok($props['image_alt'] ?? null)) {
+                return __('Enter a description in Image Alt or add alt text to this image in the WordPress Media Library.', 'yt-news');
             }
             foreach (['image_width','image_height'] as $key) {
                 if (!array_key_exists($key, $props) || $props[$key] === '') { continue; }

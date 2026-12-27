@@ -93,11 +93,20 @@ def editor_roundtrip(php, work, env, run):
                 status, raw, mime = request(verb, '/wp-admin/admin-ajax.php?' + urlencode(params), headers, body)
                 if status != code:
                     raise SystemExit(f'FAIL editor {verb} {endpoint} expected {code} got {status}')
-                if code >= 400:
+                if code >= 400 and not (endpoint == 'page' and code == 422):
                     return
                 if not mime.startswith('application/json'):
                     raise SystemExit('FAIL editor JSON response type')
+                if code == 422 and len(raw) > 4096:
+                    raise SystemExit('FAIL oversized editor validation response')
                 return json.loads(raw)
+
+            def photo(tree):
+                children = tree['children'][-1]['children'][0]['children'][0]['children']
+                return next(item['props'] for item in children if item['type'] == 'image')
+
+            def page_post(page):
+                return {'page': base64.b64encode(_encode(page)).decode('ascii'), 'overwrite': False}
 
             library, articles, create = 'builder/library', 'yt-news/articles', 'yt-news/template'
             before = ajax(library)
@@ -107,10 +116,20 @@ def editor_roundtrip(php, work, env, run):
             chosen = ajax(articles, query={'id': items[0]['id'], 'image': 1, 'date': 1, 'excerpt': 1, 'button': 1})
             layout = deepcopy(before[seed])
             del layout['name']
+            # Use real builder node names inside a normal column, separate from the linked articles.
+            intro = layout['children'][0]['children'][0]['children'][0]['children']
+            intro.extend([
+                {'type': 'panel', 'props': {'title': 'Field notes', 'content': '<p>Follow the trail.</p>'}},
+                {'type': 'list', 'props': {'list_element': 'ul'}, 'children': [
+                    {'type': 'list_item', 'props': {'content': 'Bring water'}},
+                    {'type': 'list_item', 'props': {'content': 'Pack lunch'}},
+                ]},
+            ])
             layout['children'].append(chosen['section'])
             check(not chosen['missingImage'] and len(layout['children']) == 3,
                   'Insert the native article section after the template selection')
-            payload = {'name': 'Morning archive', 'layout': layout}
+            payload = {'name': 'Morning archive', 'layout': deepcopy(layout)}
+            photo(payload['layout'])['image_alt'] = ''
             ajax(create, b'{', code=400)
             ajax(create, dict(payload, id=seed), code=400)
             ajax(create, dict(payload, layout={'type': 'layout'}), code=422)
@@ -123,7 +142,7 @@ def editor_roundtrip(php, work, env, run):
             key = created['key']
             check(re.fullmatch('yt-news-template-[a-f0-9]{32}', key) and key != seed
                   and created['element'] == dict(layout, name=payload['name']),
-                  'Template POST returns one new named native layout')
+                  'Template POST returns the new layout with the verified attachment description restored')
             snapshot = {**before, key: created['element']}
             ajax(create, dict(payload, layout=layout | {'children': layout['children'][:1]}), code=409)
             check(ajax(library) == snapshot, 'Duplicate template names do not overwrite the saved design')
@@ -139,16 +158,32 @@ def editor_roundtrip(php, work, env, run):
                   and ajax(library, who=second) == snapshot,
                   'Another WordPress session opens the new static template in My Layouts')
             page = {'id': initial['id'], 'collision': initial['collision'], 'content': layout}
-            data = {'page': base64.b64encode(_encode(page)).decode('ascii'), 'overwrite': False}
+            # Both failures must preserve the first collision value for the corrected POST.
+            for prop, value, hint in [
+                ('image', '/wp-content/uploads/unpublished-fixture.png', r'media library'),
+                ('image_width', 'broken-width', r'pixel|width'),
+            ]:
+                invalid = deepcopy(page)
+                photo(invalid['content'])[prop] = value
+                error = ajax('page', page_post(invalid), code=422)
+                message = error.get('message') if isinstance(error, dict) else None
+                check(isinstance(message, str) and 0 < len(message.strip()) <= 600
+                      and set(error) == {'code', 'message'} and error['code'] == 'yt_news_draft_invalid'
+                      and re.search(r'image\s+\d+', message, re.I) and re.search(hint, message, re.I)
+                      and not re.search(r'[<>\x00-\x1f\x7f]|https?://|wp-content|unpublished-fixture|broken-width', message, re.I)
+                      and not any(secret in message for secret in (initial['ticket'], initial['nonce'], initial['guard'])),
+                      'Editor returns a private, actionable 422 response for invalid ' + prop)
+            data = page_post(page)
             saved = ajax('page', data)
             check(saved['id'] == initial['id'] and saved['collision']['contentHash'] != initial['collision']['contentHash'],
                   'A real editor page POST returns the same draft and a new collision value')
             # A quick second edit must not need a preview request to learn the new token.
-            page.update(collision=saved['collision'], content=draft)
-            data = {'page': base64.b64encode(_encode(page)).decode('ascii'), 'overwrite': False}
+            page.update(collision=saved['collision'], content=deepcopy(draft))
+            del photo(page['content'])['image_alt']
+            data = page_post(page)
             again = ajax('page', data)
             check(again['id'] == saved['id'] and again['collision']['contentHash'] != saved['collision']['contentHash'],
-                  'Two consecutive saves succeed with the returned token and no preview reload')
+                  'The second save accepts an omitted image description with no preview reload')
             ajax('page', data, code=409)
             ajax('page', data, who=second, code=409)
             ajax(create, dict(payload, name='Stale copy'), who=second, code=409)

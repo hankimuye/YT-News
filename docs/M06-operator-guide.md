@@ -1,12 +1,12 @@
 # YT News · Operator guide for release testing
 
-Use this guide for a controlled test of **YT News 1.0.0-rc.1**. Start with a private draft and a test list. **Publishing a connected signup form allows real confirmation emails. Sending a test email contacts the mail service. Queuing a newsletter authorizes later delivery.** Keep outbound mail blocked on a disposable site. Use only approved inboxes for a connected test.
+Use this guide for a controlled test of **YT News 1.0.0-rc.2**. Start with a private draft and a test list. **Publishing a connected signup form allows real confirmation emails. Sending a test email contacts the mail service. Queuing a newsletter authorizes later delivery.** Keep outbound mail blocked on a disposable site. Use only approved inboxes for a connected test.
 
 ## Install or upgrade
 
-Use HTTPS and a single WordPress installation. Minimum versions are WordPress 7.0, PHP 8.3 with mysqli and sodium, MySQL 8.0 or MariaDB 10.11, and YOOtheme Pro 5.0.59. See the [RC1 test record](M06-RC1.md) for the environments actually checked. The minimum versions describe installation checks. The supported release combinations still require approval.
+Use HTTPS and a single WordPress installation. Minimum versions are WordPress 7.0, PHP 8.3 with mysqli and sodium, MySQL 8.0 or MariaDB 10.11, and YOOtheme Pro 5.0.59. See the [RC2 test record](M06-RC2.md) for the environments actually checked. The minimum versions describe installation checks. The supported release combinations still require approval.
 
-1. For an upgrade, [back up the site](#back-up-and-restore) and resolve any outstanding delivery uncertainty first. Use **Plugins → Add New → Upload Plugin** to install the YT News ZIP or replace the existing copy in place. Activate it if needed. Keep YT Forms 1.1.0-rc.2 for connected signups. RC1 disables the alpha cleanup and reset tools. Leave existing lists, forms and drafts intact.
+1. For an upgrade, [back up the site](#back-up-and-restore) and resolve any outstanding delivery uncertainty first. Use **Plugins → Add New → Upload Plugin** to install the YT News ZIP or replace the existing copy in place. Activate it if needed. Keep YT Forms 1.1.0-rc.2 for connected signups. RC2 disables the alpha cleanup and reset tools. Leave existing lists, forms and drafts intact.
 2. Open **YT News → Dashboard**. Check the build and **Tools → Diagnostics**. Close any delivery confirmation page left open across the upgrade and reopen the saved mailing. Installation alone sends nothing.
 3. These instructions use **Settings → Interface → Easy**. In Advanced mode, find saved mailings under **Campaigns**. Check **Your YT News access** on the dashboard or, for administrators, under **Tools → Maintenance**. A missing tab can mean your account lacks access. Editing requires theme editing permission. Subscriber, consent and privacy permissions are separate. Use an authorized administrator for email settings and actual delivery.
 
@@ -29,7 +29,7 @@ In **Preview email → Email settings**, save the subject, sender name, authoriz
 | To check | Choose | Mail sent |
 | --- | --- | --- |
 | Layout in a mail app | **Preview email → Test in a mail app (.eml)** with an address ending in `.invalid` | None. Opening the file may load images. |
-| Queue behavior | **Select recipients → Review test recipients** with confirmed synthetic addresses, then approve and queue a rehearsal | None |
+| Queue behavior | **Other recipient options → Select recipients → Review test recipients** with confirmed synthetic addresses, then approve and queue a rehearsal | None |
 | Inbox appearance | **Review test email** and, only after checking the recipient, **Send one test email** | One real test attempt |
 | Actual publication | Final send button with the recipient count or **Queue newsletter** | Authorizes real delivery |
 
@@ -43,8 +43,8 @@ To customize the result, use **YOOtheme → Templates → New Template** and ass
 
 ## Review recipients and delivery
 
-1. In **Preview email → Select recipients**, choose up to ten active lists. Choose **Review subscribers**, check exclusions and **Save selection**. Overlapping memberships count once. The site limit is 5,000 subscriber records, including blocked and unverified addresses. The mailing limit is 1,000 eligible people.
-2. Open **Review and send → Review saved selection**. Check the version, effective sender and every recipient. If prompted, approve the version and let checks finish. **Back without sending** ends the review. For a first connected test, select only one confirmed address you control. **Send newsletter to one subscriber** sends the actual newsletter with personal unsubscribe links.
+1. In Easy mode, open **Preview email**. Under **Recipients**, choose up to ten active lists and select **Review and send**. YT News saves the mailing and the eligible selection automatically. A subscriber on several lists counts once. The site limit is 5,000 subscriber records, including blocked and unverified addresses. The mailing limit is 1,000 eligible people.
+2. Verify the subject, effective sender and counts. **View subscribers** shows eligibility and exclusions. Choose **Back to review** and **Approve and continue**. In Advanced mode, use **Select recipients → Review subscribers → Save selection**, then **Review and send → Review saved selection**. Keep the page open while the checks run. Check the exact addresses and confirm only the intended recipients. **Back without sending** cancels delivery. For a first connected test, use only a confirmed address you control. **Send newsletter to one subscriber** sends a real message with personal unsubscribe links.
 3. For an authorized group, confirm the recipient count and keep the page open through on-page delivery. For background delivery, choose **Send in the background or schedule for later**, verify the site time zone and confirm **Queue newsletter**. Wait for **Queued** before closing. WP-Cron can run late on quiet sites. Default site limits are 20 attempts per minute and 1,000 per hour.
 4. Check **Reports → Newsletter deliveries**. **Accepted by mail service** confirms handoff only. For an uncertain result, pause remaining work and reconcile provider logs. Never repeat an uncertain attempt. A batch already in progress can finish after a pause.
 

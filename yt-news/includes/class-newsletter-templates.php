@@ -98,7 +98,11 @@ final class NewsletterTemplates
         if (!self::validName($name)) {
             return new \WP_Error('template_name', __('Enter a plain template name of 1 to 160 characters.', 'yt-news'));
         }
-        $issue = NewsletterLayout::issue($layout, $theme) ?: NewsletterMedia::issue($layout);
+        // The private builder submits a new layout directly. Resolve its image
+        // descriptions before storing the same layout that My Layouts will show.
+        $issue = $requireNewName
+            ? NewsletterMedia::editorInspection($layout, $theme)['issue']
+            : (NewsletterLayout::issue($layout, $theme) ?: NewsletterMedia::issue($layout));
         if ($issue !== '') { return new \WP_Error('template_layout', $issue); }
         if (!self::validRules($rules, count($layout->children))) {
             return new \WP_Error('template_rules', __('Check the article sections in this template.', 'yt-news'));

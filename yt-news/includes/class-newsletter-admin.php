@@ -128,7 +128,7 @@ final class NewsletterAdmin
     {
         echo '<div class="card" style="max-width:680px;margin-bottom:24px;padding:18px 22px 22px">';
         echo '<h2 style="margin-top:0">' . esc_html__('New newsletter', 'yt-news') . '</h2>';
-        echo '<p>' . esc_html__('Choose a layout, then edit the example in YOOtheme. You can add headlines, text, images, buttons and dividers.', 'yt-news') . '</p>';
+        echo '<p>' . esc_html__('Choose a layout and edit it in YOOtheme. Try a Grid for articles, a Gallery for images or a Panel for a featured story.', 'yt-news') . '</p>';
         if (!current_user_can('upload_files')) {
             echo '<p class="notice notice-info inline">' . esc_html__('Your WordPress account needs Media Library access to choose an image. You can still edit the text and layout.', 'yt-news') . '</p>';
         }

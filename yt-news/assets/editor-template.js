@@ -51,6 +51,26 @@
         return Boolean(entries[key]);
     }
 
+    // YOOtheme 5.0.59 puts a clone of the failed response body in the HTTP error message.
+    // Never forward raw errors, redirects, login pages or unrelated JSON to the notification.
+    function draftError(error, url, labels) {
+        if (error?.status === 409) return labels.conflict;
+        if (error?.status !== 422) return labels.unconfirmed;
+        const response = error.response;
+        if (response?.status !== 422 || response.redirected || (response.url && response.url !== url)
+            || !/^application\/json(?:\s*;|$)/i.test(response.headers?.get?.('Content-Type') || '')
+            || typeof error.message !== 'string' || error.message.length > 4096) return labels.invalid;
+        try {
+            const data = JSON.parse(error.message);
+            if (data?.code === 'yt_news_draft_invalid' && Object.keys(data).length === 2
+                && typeof data.message === 'string' && data.message.trim() && data.message.length <= 600
+                && !/[<>\x00-\x1f\x7f]/.test(data.message)) {
+                return labels.unsaved + ' ' + data.message;
+            }
+        } catch { /* A malformed error response still leaves the draft unsaved. */ }
+        return labels.invalid;
+    }
+
     // The native page saver leaves edits in place after an error but can hide the reason.
     // Match this draft's exact POST route only. Preserve the theme's rejected promise.
     function saveFeedback(url, labels) {
@@ -69,10 +89,18 @@
                     target.searchParams.set('yootheme', 'page');
                     if (target.href !== signed.href) return request;
                 }
-                return request.catcher([409, 422], error => {
-                    ui.uikit?.notify?.(error.status === 409 ? labels.conflict : labels.invalid, 'danger');
-                    throw error;
-                });
+                const report = error => {
+                    try {
+                        // UIkit accepts HTML. Render the translated message as text.
+                        const message = draftError(error, signed.href, labels);
+                        ui.uikit?.notify?.(message.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'), 'danger');
+                    } finally {
+                        throw error;
+                    }
+                };
+                const checked = request.catcher([409, 422], report);
+                // Keep status-specific handlers, including YOOtheme's session recovery.
+                return typeof checked.catcherFallback === 'function' ? checked.catcherFallback(report) : checked;
             },
         });
     }

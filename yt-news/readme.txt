@@ -1,5 +1,5 @@
 === YT News ===
-Version: 1.0.0-rc.2
+Version: 1.0.0-rc.3
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
@@ -12,7 +12,7 @@ with outbound mail blocked. Installing the plugin sends nothing. Connected
 signup forms, test emails and authorized mailings can send real email.
 For connected tests, use only addresses you control and have approval to use.
 
-== Install or upgrade from RC1 ==
+== Install or upgrade from RC2 ==
 
 Use HTTPS, a single WordPress site, PHP with mysqli and sodium, and InnoDB
 on MySQL 8.0 or MariaDB 10.11 or later. Editing requires active YOOtheme
@@ -40,10 +40,16 @@ keeps completed steps. Choose Resume setup when you return.
 2. Choose a published contact page and Set up confirmations and continue.
    To write first, choose Continue without signups. Finish setup later
    under Settings > Contact and Subscribers.
-3. Choose a layout and Create and open draft. Use sections with one or two
-   columns, Headline, Text, Image, Button and Divider. Use HTTPS links
-   and public, local Media Library images in JPEG, PNG or static GIF format.
-   Add alternative text. Website widgets and scripts cannot run in email.
+3. Choose a layout and Create and open draft. In a column, add a Headline,
+   Text, Image, Button, Divider, Panel, Grid, Gallery, Quotation, List,
+   Description List, Alert or Accordion. Try a Panel for the lead story
+   and a Grid for other articles. Use HTTPS links and full-size public
+   JPEG, PNG or static GIF files from this site's Media Library. Enter
+   Image Alt or leave it blank to use the attachment's existing alt text.
+   If neither has a description, add one before saving.
+   In email, Grid and Gallery show up to two items per row and stack
+   inside a split column. Captions stay visible and every Accordion
+   answer is expanded. Use Preview email to check the final appearance.
 4. Choose Insert an article in a section, select a public post and choose
    Insert below this section. Save the draft and close the builder.
 5. Open Newsletters > Drafts > Preview email. Check desktop, mobile, plain

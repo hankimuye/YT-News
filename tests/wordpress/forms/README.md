@@ -1,4 +1,4 @@
-# YT News 1.0.0-rc.2 and YT Forms 1.1.0-rc.2 on WordPress
+# YT News 1.0.0-rc.3 and YT Forms 1.1.0-rc.2 on WordPress
 
 Use only on a private, disposable runner with no access to live websites or outbound delivery. Use a fresh loopback MySQL 8.0+ or MariaDB 10.11+ database named `yt_news`. Give the test DB user access only to that database. The runner installs isolated single sites using WordPress core directly. The default run also starts a temporary PHP server on a random port on 127.0.0.1 for the editor requests.
 
@@ -12,13 +12,13 @@ export YT_NEWS_WP_SCRATCH=/absolute/scratch
 export YT_NEWS_PHP=/absolute/php
 export YT_NEWS_DB_PORT=3306
 export YT_NEWS_DB_USER=rc_fixture
-python3 tests/wordpress/forms/run.py /absolute/YT_News_1.0.0-rc.2.zip /absolute/YT_Forms_1.1.0-rc.2.zip
-python3 tests/wordpress/forms/run.py /absolute/YT_News_1.0.0-rc.2.zip /absolute/YT_Forms_1.1.0-rc.2.zip /absolute/YT_News_1.0.0-rc.1.zip
+python3 tests/wordpress/forms/run.py /absolute/YT_News_1.0.0-rc.3.zip /absolute/YT_Forms_1.1.0-rc.2.zip
+python3 tests/wordpress/forms/run.py /absolute/YT_News_1.0.0-rc.3.zip /absolute/YT_Forms_1.1.0-rc.2.zip /absolute/YT_News_1.0.0-rc.2.zip
 ```
 
 Each run uses a separate random table prefix and private content directory. Discard the whole database service afterwards. The runner deletes its temporary plugin, theme, site and token files in a finally block. Never upload or publish the DB or diagnostics. For isolated debugging only, `RC_PRIVATE_DEBUG=yes` retains private failure output in a random subdirectory of the scratch directory.
 
-The default run uses a dummy theme header and simulated services. For the fresh signed-out subscription journey, a test double also supplies template layouts and rendered placeholders. To exercise an authorized local installation instead, supply `YT_NEWS_THEME` pointing at the extracted 5.0.59 theme directory. The runner copies it into the private directory. Avoid distributing proprietary files. The checks use published layout JSON, a WordPress singular query, internal review and approval functions, a real stored binding, and the anonymous AJAX hook. They do not exercise interactive page building, the login screen, network HTTPS, SMTP or external delivery. The optional upgrade swaps only the News plugin files between bootstraps after seeding the list, notice, suppression and two queued requests while the mail route is unavailable on RC1. The synthetic site uses the reserved host `rc1.example.org` to exercise the built-in WordPress sender. HTTP and external delivery are blocked.
+The default run uses a dummy theme header and simulated services. For the fresh signed-out subscription journey, a test double also supplies template layouts and rendered placeholders. To exercise an authorized local installation instead, supply `YT_NEWS_THEME` pointing at the extracted 5.0.59 theme directory. The runner copies it into the private directory. Avoid distributing proprietary files. The checks use published layout JSON, a WordPress singular query, internal review and approval functions, a real stored binding, and the anonymous AJAX hook. They do not exercise interactive page building, the login screen, network HTTPS, SMTP or external delivery. The optional upgrade swaps only the News plugin files between bootstraps after seeding the list, notice, suppression and two queued requests while the mail route is unavailable on RC2. The synthetic site uses the reserved host `rc1.example.org` to exercise the built-in WordPress sender. HTTP and external delivery are blocked.
 
 One request waits after acquiring the plugin's own MySQL site lock. Another PHP process must observe that same lock owner on a different SQL connection, attempt the same signup, report it unavailable, and observe no partial rows while the original still holds the lock. Only then can the original proceed. Sequential runs fail this check. Further checks verify a single automatic confirmation for the winning request, the linked admission and dispatch records, replay, suppression, revocation and reactivation. Mail is disabled in PHP, unexpected WordPress mail attempts fail, and the WordPress HTTP API is blocked. Core's install notice is suppressed.
 
@@ -36,11 +36,11 @@ A separate signed-out request renders the installed Forms subscription template 
 
 ## Optional combined form and rollback checks
 
-Set `YT_FORMS_100_ZIP` to the absolute path of the original `downloads/YT_Forms_1.0.0.zip` from the Forms4YT repository. The fixture verifies its digest before swapping a private copy of the plugin. The extended run exercises both plugin load orders, unchecked consent, notification failure with an independent pending subscription, disabling each plugin, a cached request with News disabled, temporary replacement by 1.0.0 and the return to RC2. The only allowed contact notifications are intercepted by the must-use plugin before transport. The three combined submissions expect one contact attempt each. Only the checked request with a compatible News service can send its separate confirmation to the mapped newsletter email address. A simulated contact notification failure leaves that confirmation intact.
+Set `YT_FORMS_100_ZIP` to the absolute path of the original `downloads/YT_Forms_1.0.0.zip` from the Forms4YT repository. The fixture verifies its digest before swapping a private copy of the plugin. The extended run exercises both plugin load orders, unchecked consent, notification failure with an independent pending subscription, disabling each plugin, a cached request with News disabled, temporary replacement by 1.0.0 and the return to Forms RC2. The only allowed contact notifications are intercepted by the must-use plugin before transport. The three combined submissions expect one contact attempt each. Only the checked request with a compatible News service can send its separate confirmation to the mapped newsletter email address. A simulated contact notification failure leaves that confirmation intact.
 
 ## Saved mailing and article on upgrade
 
-The `mailing_save` phase creates a published WordPress post and a private draft, prepares a mailing with that article and records its digest and references. It runs on RC1 for the upgrade path and on RC2 for a fresh installation. On RC2, `mailing_check` reopens the draft and compares the frozen mailing digest, article references and dispatch restriction. It initializes the empty approval and queue stores required by the signup checks.
+The `mailing_save` phase creates a published WordPress post and a private draft, prepares a mailing with that article and records its digest and references. It runs on RC2 for the upgrade path and on RC3 for a fresh installation. On RC3, `mailing_check` reopens the draft and compares the frozen mailing digest, article references and dispatch restriction. It initializes the empty approval and queue stores required by the signup checks.
 
 After the withdrawal checks, `mailing_approval` uses a separate test list. Making the post private must prevent rehearsal approval. Restoring publication permits approval. The approval record must remain readable after deleting the source post. No handoff may occur.
 
@@ -50,19 +50,25 @@ Run `php tests/editor/subscription-templates.php` to check assignment registrati
 
 The fresh run also includes ten checks in `subscription-markup.php` for editor guidance, consecutive picture sources, local section images, thumbnail paths and rejection of unsuitable assets. With a private theme directory, `subscription-native.php` adds seven checks for the native page menu, component resolution and signed-out rendering of the five in-memory layouts. It restores the original template collection and user after the checks. The public runner never includes the commercial theme.
 
+## Easy sending from the preview
+
+In the isolated eligibility phase, `easy-send.php` prepares a draft and reads the signed controls for the real list picker. A valid POST must land on the private final review with the effective sender and one eligible reader. Retrying the POST must reuse the same copy. A bad nonce, changed selection ID, missing list, duplicate list, excessive lists or unknown choice must stop before saving. The clicked approval button must supply the required acknowledgement. No approval, queue work or handoff can result from the list choice. The withdrawal phase must reject reopening or approving the stale review.
+
+The separate `tests/editor/saved_selection.py` suite exercises both approval interfaces through final confirmation using a local recorder. It checks a partial batch when automatic checks have already used some of the shared minute allowance.
+
 ## Confirmation and list withdrawal
 
-The fresh-install run follows an anonymous signup through the automatic confirmation email, explicit recipient decision and list withdrawal. The upgrade run verifies that installing RC2 sends no backlog. A fresh public submission claims just one of the two RC1 requests. The other remains available for the legacy administrator review tests. Both paths verify that signup and opening a link alone leave the reader ineligible. A private mailing checks that explicit confirmation enables the selected list, withdrawal ends eligibility, and missing automatic delivery evidence fails closed.
+The fresh-install run follows an anonymous signup through the automatic confirmation email, explicit recipient decision and list withdrawal. The upgrade run verifies that installing RC3 sends no backlog. A fresh public submission claims just one of the two RC2 requests. The other remains available for the legacy administrator review tests. Both paths verify that signup and opening a link alone leave the reader ineligible. A private mailing checks that explicit confirmation enables the selected list, withdrawal ends eligibility, and missing automatic delivery evidence fails closed.
 
 Native PHP mail stays disabled and the sendmail path stays set to `/bin/false`. A separate check verifies that a `pre_wp_mail` interceptor prevents native confirmation review. In selected processes the disposable must-use plugin defines an inert PHP function in place of the disabled transport. WordPress and PHPMailer build the message. The recorder enforces a single allowed envelope and rejects unexpected addresses, headers, attachments and more than one attempt. The runner parses the actual MIME alternatives, extracts matching links and removes the message. The codes and rendered pages stay inside that directory until the runner removes it.
 
-Two further anonymous submissions use a token extracted from the rendered RC2 static homepage. One mail filter substitutes a recipient, which must block the envelope. Another recorder reports an uncertain result. Neither submission can cause an automatic retry or a grant.
+Two further anonymous submissions use a token extracted from the rendered Forms RC2 static homepage. One mail filter substitutes a recipient, which must block the envelope. Another recorder reports an uncertain result. Neither submission can cause an automatic retry or a grant.
 
 Each visitor request boots WordPress again with user ID zero. The test reads the review values from the actual response forms. With `RC_LIST_BROWSER=yes`, Chrome also exercises the captured pages offline at widths of 320, 402 and 1024 pixels. It uses a dummy URL fragment for the automatic preview, intercepts form submission and checks keyboard operation. This leaves real theme editing, network delivery and inbox rendering for staging.
 
 ## Alpha 122 first newsletter wizard
 
-Each run also creates two isolated installations under separate database prefixes. The first follows the activation redirect, skips and reactivates, resumes through consent and confirmations, then opens a private draft through the local theme route stub. The second checks bulk activation, signup deferral and leaving setup without an editor. The upgrade path checks that skipping setup under RC1 persists through upgrade and reactivation.
+Each run also creates two isolated installations under separate database prefixes. The first follows the activation redirect, skips and reactivates, resumes through consent and confirmations, then opens a private draft through the local theme route stub. The second checks bulk activation, signup deferral and leaving setup without an editor. The upgrade path checks that skipping setup under RC2 persists through upgrade and reactivation.
 
 With `RC_LIST_BROWSER=yes`, the offline browser renders all four steps from the WordPress fixture at 320, 402, 768 and 1200 pixels. It checks keyboard skip with blank required fields and the editable Dutch notice suggestion. The stub only checks handoff parameters. The licensed editor still needs a separate visual check.
 
@@ -80,7 +86,9 @@ After the template checks, `wizard_library` boots the disposable wizard site in 
 
 With the default stub, the runner starts PHP’s built-in server with an empty document root and a per-run access guard. It passes real session cookies for the disposable WordPress administrator, signed editor tickets and nonces. Local HTTP requests carry the actual JSON bodies through the PHP input stream. The fixture sets the WordPress HTTPS environment flags locally. It discards server logs, removes temporary credentials and stops the listener on exit. This phase is skipped when an installed theme is supplied.
 
-The test selects a newsletter template and inserts an archived article with its featured image. It saves a new independent template and opens it in a second WordPress session. It then saves the draft twice in succession, changing the headline between saves and using the new revision token without a preview round trip. A fresh WordPress process compares the stored sections, media, HTML and plain text against the reviewed design. The test also rejects invalid template writes, duplicate names, stale saves and attempts to change the website library. Test the visual controls separately in the installed builder.
+The test selects a newsletter template, inserts a native Panel, a two-item List and an archived article with its featured image. It saves a new independent template and opens it in a second WordPress session. It then saves the draft twice in succession, changing the headline between saves and using the new revision token without a preview round trip. A fresh WordPress process compares the stored sections, media, HTML and plain text against the reviewed design. The test also rejects invalid template writes, duplicate names, stale saves and attempts to change the website library. Test the visual controls separately in the installed builder.
+
+For the image checks, the template POST leaves the description blank and the second draft POST omits it. Both saved copies must contain the original Media Library description from the verified attachment. Separate requests for a missing upload and a malformed image width must return HTTP 422 with actionable JSON, identifying the affected image without exposing input values, paths or editor credentials. The corrected POST must still succeed with the same revision token.
 
 With `RC_LIST_BROWSER=yes`, the runner also calls `editor-state.cjs` on the installed editor script. It uses isolated JavaScript doubles for late preview responses, library startup, duplicate names, rejected saves and independent designs. Run it independently with `node tests/wordpress/forms/editor-state.cjs`.
 
@@ -92,12 +100,12 @@ Run `php tests/editor/campaign-articles.php` for the offline envelope, visibilit
 
 ## Release controls
 
-The upgrade path checks RC1 with cleanup explicitly disabled in `prior_controls`. Both paths use the actual candidate archive with the default configuration in `release_default` and with `YT_NEWS_ALPHA_CLEANUP` forced on in `release_override`. The version header stays unchanged. Check the absence of cleanup, reset, drill and development controls, ordinary rehearsal actions, privacy links, existing hold recovery and the readiness message. Diagnostic JSON retains the optional test status. Verify neither the RC1 baseline nor RC2 creates the legacy storage or displays empty test sections. The alpha cleanup and reset fixtures remain historical and do not run on these release candidates.
+The upgrade path checks RC2 with cleanup explicitly disabled in `prior_controls`. Both paths use the actual candidate archive with the default configuration in `release_default` and with `YT_NEWS_ALPHA_CLEANUP` forced on in `release_override`. The version header stays unchanged. Check the absence of cleanup, reset, drill and development controls, ordinary rehearsal actions, privacy links, existing hold recovery and the readiness message. Diagnostic JSON retains the optional test status. Verify neither the RC2 baseline nor RC3 creates the legacy storage or displays empty test sections. The alpha cleanup and reset fixtures remain historical and do not run on these release candidates.
 
 For the separate offline tests, use one process per version. The test stubs WordPress header reads and WP-CLI command registration. No database, filesystem mutation or email delivery is involved.
 
 ```sh
-for version in 0.1.0-alpha.131 1.0.0-beta.1 1.0.0-rc.1 1.0.0-rc.2 1.0.0 invalid 1.0.0-alpha.131-extra ''; do
+for version in 0.1.0-alpha.131 1.0.0-beta.1 1.0.0-rc.1 1.0.0-rc.2 1.0.0-rc.3 1.0.0 invalid 1.0.0-alpha.131-extra ''; do
     php -d disable_functions=mail -d allow_url_fopen=0 tests/editor/release-controls.php "$version" || exit 1
 done
 ```

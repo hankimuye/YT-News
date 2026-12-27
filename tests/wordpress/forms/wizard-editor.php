@@ -36,6 +36,53 @@ if ($phase==='wizard_editor_prepare') {
     rc_check('Editor starts with a disposable private draft and two distinct public stories',
         $draft && get_post_status($draft['id'])==='private' && NewsletterTemplates::all()===[]
         && $recent && $archive && $recent!==$archive && get_post_status($recent)==='publish' && get_post_status($archive)==='publish');
+    $photo=(int)get_post_thumbnail_id($archive);
+    $full=wp_get_attachment_url($photo);
+    $path=wp_parse_url($full,PHP_URL_PATH);
+    $image=static fn(array $props): object => (object)['type'=>'image','props'=>(object)$props];
+    $layout=NewsletterLayout::starter($draft['theme']);
+    $column=$layout->children[0]->children[0]->children[0];
+    $column->children=[
+        $image(['image'=>ltrim($path,'/')]),
+        $image(['image'=>$path,'image_alt'=>'Own words','image_width'=>'48']),
+        $image(['image'=>$full,'image_alt'=>'']),
+    ];
+    rc_check('Opening stored layouts never fills missing image text from mutable attachment metadata',
+        NewsletterLayout::storedIssue($layout,$draft['theme'])!=='' && !isset($column->children[0]->props->image_alt));
+    $checked=NewsletterMedia::editorInspection($layout,$draft['theme']);
+    rc_check('Editor resolves native and absolute media paths and preserves an authored description',
+        $checked['issue']==='' && array_column($checked['images'],'attachment_id')===[$photo,$photo,$photo]
+        && array_map(static fn($node)=>$node->props->image_alt,$column->children)===['Harbour at sunrise','Own words','Harbour at sunrise']
+        && NewsletterLayout::valid($layout,$draft['theme']));
+    $cards=[];
+    $paths=[$full,$path,ltrim($path,'/'),$full];
+    $column->children=[(object)['type'=>'panel','props'=>(object)['title'=>'Text only','image'=>'']]];
+    foreach (['panel','grid','gallery','accordion'] as $i=>$type) {
+        $cards[$i]=(object)['type'=>$type==='panel'?$type:$type.'_item','props'=>(object)['title'=>'Photo','image'=>$paths[$i]]];
+        $column->children[]=$type==='panel'?$cards[$i]:(object)['type'=>$type,'children'=>[$cards[$i]]];
+    }
+    $checked=NewsletterMedia::editorInspection($layout,$draft['theme']);
+    rc_check('Card and collection images follow reading order and skip a panel without a picture',
+        $checked['issue']==='' && array_column($checked['images'],'src')===$paths
+        && array_map(static fn($node)=>$node->props->image_alt,$cards)===array_fill(0,4,'Harbour at sunrise')
+        && !isset($column->children[0]->props->image_alt) && NewsletterLayout::valid($layout,$draft['theme']));
+    $column->children=[$image(['image'=>$full,'image_alt'=>['invalid']])];
+    rc_check('Invalid supplied alt data cannot be replaced by attachment metadata',
+        NewsletterMedia::editorInspection($layout,$draft['theme'])['issue']!=='');
+    $column->children=[$image(['image'=>'https://example.invalid'.$path])];
+    rc_check('An unverified image cannot inherit a local description',
+        NewsletterMedia::editorInspection($layout,$draft['theme'])['issue']!=='' && !isset($column->children[0]->props->image_alt));
+    try {
+        foreach (['','<em>formatted</em>'] as $metadata) {
+            update_post_meta($photo,'_wp_attachment_image_alt',$metadata);
+            $column->children=[$image(['image'=>$full])];
+            $blocked=NewsletterMedia::editorInspection($layout,$draft['theme']);
+            rc_check('Missing or unsafe attachment text prompts for Image Alt without inventing a label',
+                str_contains($blocked['issue'],'Image Alt') && !$blocked['images'] && !isset($column->children[0]->props->image_alt));
+        }
+    } finally {
+        update_post_meta($photo,'_wp_attachment_image_alt','Harbour at sunrise');
+    }
     $rule=['mode'=>'manual','ids'=>[$recent],'position'=>1,'columns'=>1,'heading'=>'Editor selection',
         'image'=>false,'excerpt'=>true,'date'=>true,'button'=>true,'label'=>'Read more'];
     $seed=NewsletterTemplates::save('Editor base',NewsletterLayout::sample($draft['theme']),$draft['theme'],[$rule]);
@@ -95,9 +142,10 @@ $reloaded=NewsletterMedia::inspect($draft['layout']);
 rc_check('Reopening independently resolves the same full-size media and digest',
     $reloaded['issue']==='' && $reloaded['images']===$state['images'] && NewsletterMedia::unchanged($state['images']));
 $artifact=NewsletterRenderer::render($draft,$reloaded['images'])['artifact'];
-rc_check('Saved HTML and plain text match the reviewed versions including both articles and the new headline',
+rc_check('Saved HTML and plain text preserve the panel, list items, both articles and the new headline',
     $artifact && $artifact->digest===$state['digest']
-    && array_reduce(['Recent story','Summary 2','Edited harbour edition','Harbour at sunrise',$state['recent'],$state['archive']],
+    && array_reduce(['Field notes','Follow the trail.','Bring water','Pack lunch',
+        'Recent story','Summary 2','Edited harbour edition','Harbour at sunrise',$state['recent'],$state['archive']],
         static fn(bool $ok,string $piece): bool => $ok && str_contains($artifact->text,$piece)
         && str_contains(html_entity_decode($artifact->html,ENT_QUOTES|ENT_HTML5,'UTF-8'),$piece),true)
     && !str_contains($artifact->text,'Archive choice') && !str_contains($artifact->html,'Archive choice'));

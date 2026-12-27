@@ -40,7 +40,8 @@ final class EmailText
         $index = 0;
         return match ($block['type']) {
             'headline' => self::link(self::rich($block['tokens'], $index), $block['link']),
-            'text' => self::rich($block['tokens'], $index),
+            'quotation' => '“' . self::rich($block['tokens'], $index) . '”',
+            'alert', 'text' => self::rich($block['tokens'], $index),
             'image' => self::link(self::label($block['alt']), $block['link']),
             'button' => implode("\n", array_map(
                 static fn(array $item): string => self::link(self::label($item['label']), $item['link']),

@@ -10,16 +10,17 @@ foreach (["sodium","openssl","sqlite3","fileinfo","mysqli","intl","mbstring"] as
     if(!extension_loaded($ext)) throw new RuntimeException("Missing ".$ext);
 echo "PHP ",PHP_VERSION," 64-bit, ",OPENSSL_VERSION_TEXT,", Sodium ",SODIUM_LIBRARY_VERSION,PHP_EOL;'
 find yt-news "$forms/yt-forms" -name '*.php' -print0 | xargs -0 -n1 php -l > "$temp/syntax"
-test "$(grep -c 'No syntax errors' "$temp/syntax")" = 161
-echo "PASS 161 PHP files parsed"
-for header in 0.1.0-alpha.131 1.0.0-beta.1 1.0.0-rc.1 1.0.0-rc.2 1.0.0 invalid 1.0.0-alpha.131-extra '' ; do
+test "$(grep -c 'No syntax errors' "$temp/syntax")" = 162
+echo "PASS 162 PHP files parsed"
+for header in 0.1.0-alpha.131 1.0.0-beta.1 1.0.0-rc.1 1.0.0-rc.2 1.0.0-rc.3 1.0.0 invalid 1.0.0-alpha.131-extra '' ; do
     run_php tests/editor/release-controls.php "$header"
 done
-for t in campaign-articles subscription-templates forms-signup forms-confirmation newsletter-token paired-tokens group-messages dispatch-services group-history; do
+for t in campaign-articles newsletter-elements subscription-templates forms-signup forms-confirmation newsletter-token paired-tokens group-messages dispatch-services group-history; do
     run_php "tests/editor/$t.php" > "$temp/$t"
     if [[ $t == forms-confirmation || $t == group-messages ]]; then
         grep -qx 'Using the plugin token implementation' "$temp/$t"
     fi
+    if [[ "$t" == newsletter-elements ]]; then grep -q '^PASS ' "$temp/$t"; fi
     echo "$t $(grep -c '^PASS ' "$temp/$t") passed"
 done
 run_php tests/editor/forms-signup.php "$forms/yt-forms" > "$temp/pair"

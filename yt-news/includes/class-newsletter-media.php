@@ -15,6 +15,31 @@ final class NewsletterMedia
         return self::inspect($layout)['issue'];
     }
 
+    /**
+     * Only for a submitted editor tree. Fill absent descriptions from the exact
+     * verified attachments, then validate the resulting source before preview or save.
+     * Stored revisions and frozen messages never read mutable alt metadata.
+     */
+    public static function editorInspection(mixed $layout, string $theme): array
+    {
+        $issue = NewsletterLayout::draftIssue($layout, $theme);
+        if ($issue !== '') { return ['images'=>[], 'issue'=>$issue]; }
+        $inspection = self::inspect($layout);
+        if ($inspection['issue'] !== '') { return $inspection; }
+
+        $position = 0;
+        foreach (self::images($layout) as $node) {
+            $asset = $inspection['images'][$position++];
+            if (($node->props->image_alt ?? '') !== '') { continue; }
+            $alt = get_post_meta($asset['attachment_id'], '_wp_attachment_image_alt', true);
+            if (is_string($alt) && strlen($alt) <= 1024 && trim($alt) !== '' && NewsletterContent::plain($alt)) {
+                $node->props->image_alt = trim($alt);
+            }
+        }
+        $issue = NewsletterLayout::issue($layout, $theme);
+        return $issue === '' ? $inspection : ['images'=>[], 'issue'=>$issue];
+    }
+
     /** Input has already passed the native layout manifest. Keep file paths out of the result. */
     public static function inspect(object $layout): array
     {
@@ -65,7 +90,9 @@ final class NewsletterMedia
 
     private static function images(object $node): \Generator
     {
-        if (($node->type ?? '') === 'image') { yield $node; }
+        $type = $node->type ?? '';
+        if ($type === 'image' || (($node->props->image ?? '') !== ''
+            && in_array($type, NewsletterElements::PICTURES, true))) { yield $node; }
         foreach ($node->children ?? [] as $child) { yield from self::images($child); }
     }
 
