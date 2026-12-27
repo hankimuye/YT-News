@@ -135,7 +135,7 @@ final class NewsletterPage
             if ((!$story && !in_array($name, ['#parent','date','site'], true)) || isset($node->source->query->field)) { return false; }
             foreach ((array)($node->source->props ?? []) as $key=>$field) {
                 if (!is_string($field->name ?? null) || $key === '_yt_news_post_id'
-                    || !preg_match('/\A(?:title|content|teaser|excerpt|date|modified|featuredImage|link|commentCount|post_name|id|sticky|categoryString|post_tagString|post_formatString|author\.(?:name|link)|name|description|url|#index|#first|#last)\z/', $field->name)) {
+                    || !preg_match('/\A(?:title|content|teaser|excerpt|date|modified|featuredImage\.(?:url|alt|caption)|link|commentCount|post_name|id|sticky|categoryString|post_tagString|post_formatString|author\.(?:name|link|url)|name|description|url|#index|#first|#last)\z/', $field->name)) {
                     return false;
                 }
             }

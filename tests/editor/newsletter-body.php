@@ -202,6 +202,13 @@ namespace {
     }
     check(Builder::$loads===$loads,'Private, protected, unavailable and malformed selections stop before builder lookup');
 
+    $picture = mapped('posts.customPosts');
+    foreach (['image'=>'featuredImage.url','image_alt'=>'featuredImage.alt','meta'=>'featuredImage.caption'] as $key=>$name) {
+        $picture->source->props->$key = (object)compact('name');
+    }
+    check(!is_wp_error(Page::prepare(design($picture),THEME))
+        && is_wp_error(Page::prepare(design(mapped('posts.customPosts','featuredImage.private')),THEME)),
+        'Native featured image URL, alt text and caption are public mappings');
     $field = mapped('posts.customPosts');
     $field->source->query->field = 'secret';
     $inline = mapped('pages.customPages');

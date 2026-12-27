@@ -15,8 +15,8 @@ import re
 from stat import S_ISREG
 from zipfile import ZipFile
 
-ARCHIVE = '68fc35516fcc5e120e1a7a1e29bb38da758b9b8fe2303f695e589f4d6d2bbcf6'
-MANIFEST = '1e4957c16ff2467bf6a045c51abeb8d6fa9ac4d0ccfdf193ce64bcb5dbe041b4'
+ARCHIVE = '53fc08ba2352b0f6c216ce9c92f98f7908b1903b27586b516d859aafc87699a6'
+MANIFEST = 'b474a94c97b51e7bc295ea4f6b1db380d7bd07c89f1aa07ba842ea6e7379f31d'
 # Full GPLv3 text, compared with /usr/share/common-licenses/GPL-3 after trimming trailing whitespace.
 LICENSE = '8b1ba204bb69a0ade2bfcf65ef294a920f6bb361b317dba43c7ef29d96332b9b'
 VERSION = '1.0.0-rc.6'
