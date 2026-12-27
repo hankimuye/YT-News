@@ -1,10 +1,10 @@
 # YT News · Operator guide for release testing
 
-Use this guide for a controlled test of **YT News 1.0.0-rc.4**. Start with a private draft and a test list. **Publishing a connected signup form allows real confirmation emails. Sending a test email contacts the mail service. Queuing a newsletter authorizes later delivery.** Keep outbound mail blocked on a disposable site. Use only approved inboxes for a connected test.
+Use this guide for a controlled test of **YT News 1.0.0-rc.5**. Start with a private draft and a test list. **Publishing a connected signup form allows real confirmation emails. Sending a test email contacts the mail service. Queuing a newsletter authorizes later delivery.** Keep outbound mail blocked on a disposable site. Use only approved inboxes for a connected test.
 
 ## Install or upgrade
 
-Use HTTPS and a single WordPress installation. Minimum versions are WordPress 7.0, PHP 8.3 with mysqli and sodium, MySQL 8.0 or MariaDB 10.11, and YOOtheme Pro 5.0.59. See the [RC4 test record](M06-RC4.md) for the environments actually checked. The minimum versions describe installation checks. The supported release combinations still require approval.
+Use HTTPS and a single WordPress installation. Minimum versions are WordPress 7.0, PHP 8.3 with mysqli and sodium, MySQL 8.0 or MariaDB 10.11, and YOOtheme Pro 5.0.59. See the [RC5 test record](M06-RC5.md) for the environments actually checked. The minimum versions describe installation checks. The supported release combinations still require approval.
 
 1. For an upgrade, [back up the site](#back-up-and-restore) and resolve any outstanding delivery uncertainty first. Use **Plugins → Add New → Upload Plugin** to install the YT News ZIP or replace the existing copy in place. Activate it if needed. Keep YT Forms 1.1.0-rc.2 for connected signups. The alpha cleanup and reset tools remain disabled. Leave existing lists, forms and drafts intact.
 2. Open **YT News → Dashboard**. Check the build and **Tools → Diagnostics**. Close any delivery confirmation page left open across the upgrade and reopen the saved mailing. Installation alone sends nothing.
@@ -33,9 +33,18 @@ Open a draft in YOOtheme and add elements in a column. Headline, Text, Image, Bu
 | Alert | A highlighted notice. |
 | Accordion | All questions and answers in order, with every answer visible. |
 
-Use **Preview email** to check mobile, desktop and plain text before sending. After upgrading from RC3, reopen any preview that failed with a long List or Alert. Individual text fields keep their own size and formatting limits. The assembled HTML still has a 100 KiB limit including space for the unsubscribe links. The YOOtheme canvas can display browser effects that email cannot reproduce. The newsletter editor omits custom code, embeds and dynamic sources. Save the design under **Library → My Layouts** to reuse it.
+Use **Preview email** to check mobile, desktop and plain text before sending. The preview shrinks to fit your window. Mobile limits it to 375 pixels. Leave image width blank for automatic sizing or specify a smaller display width. Individual text fields keep their own size and formatting limits. The assembled HTML still has a 100 KiB limit including space for the unsubscribe links. The YOOtheme canvas can display browser effects that email cannot reproduce. The newsletter editor omits custom code, embeds and dynamic sources. Save the design under **Library → My Layouts** to reuse it.
 
 If a save fails, keep the editor open and follow the displayed correction. For **Image Alt**, enter the description in the element or use an existing description from the WordPress Media Library by leaving the field blank. YT News checks the actual attachment first. It needs a full-size, public JPEG, PNG or static GIF from this site. For a size warning, clear the display width and try again. A browser or connectivity failure can leave the save unconfirmed. A version conflict means another edit may have been saved. Copy your changes before reopening.
+
+### Fill a Grid or List with published posts
+
+1. Open the element. Under **Dynamic Content**, select **WordPress posts**. For a weekly summary, pick a category and choose **Newest first**. You can combine the category with a tag. For older stories, try **Oldest first** or choose a later starting position.
+2. Enter **Start** and **Quantity**. For example, start a Grid at 1 with a quantity of 2, then start a List at 3 with a quantity of 5. Keep the same filters and order to show seven different articles. Each element accepts 1 to 10 posts and a starting position from 1 to 101.
+3. Each item gets its post title. Choose dates, excerpts and links as needed. Grid can include featured images. A story with an unsuitable picture still appears with its text. Choose **Apply posts**. If the element already has items, **Replace manual items with posts** replaces them. Save the draft after checking the canvas.
+4. Reuse a newsletter template for a new issue to pick up the current selection. For an existing draft, use **Preview email → Refresh articles** to compare and apply changes. A prepared mailing keeps its approved copy. To edit the generated items individually, select **Manual items → Keep current items as manual items** and save.
+
+The source is limited to public WordPress posts with titles and valid HTTPS links on this site. Private, password-protected and unpublished stories are excluded. This newsletter field does not expose the website’s full source catalog or custom fields.
 
 ## Choose the sender and test method
 

@@ -4,6 +4,8 @@ namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
 
+require_once __DIR__ . '/class-newsletter-collections.php';
+
 /** Resolve WordPress content during draft editing. Verify public links before approval. The email receives normal, static elements. */
 final class NewsletterArticles
 {
@@ -108,8 +110,16 @@ final class NewsletterArticles
                 if (!is_int($term) || $term < 0) { return $invalid; }
                 if ($term > 0) { $filters[$key] = [$term]; }
             }
+            $offset = $rule['offset'] ?? 0;
+            $order = $rule['order'] ?? 'newest';
+            if (!is_int($offset) || $offset < 0 || $offset > 100 || !in_array($order, ['newest','oldest','title'], true)) {
+                return $invalid;
+            }
+            if ($order !== 'newest') { $filters['orderby'] = [$order === 'oldest' ? 'date' : 'title'=>'ASC','ID'=>'ASC']; }
+            // Apply the starting position after checking visibility, so hidden posts never take a slot.
+            if ($offset) { $filters['posts_per_page'] = 30 + $offset; }
             $matches = self::candidates($filters);
-            $ids = array_slice(array_keys($matches), 0, $count);
+            $ids = array_slice(array_keys($matches), $offset, $count);
             if (!$ids) {
                 return new \WP_Error('articles_empty', __('No public articles match this selection. Change the filters or choose articles yourself.', 'yt-news'));
             }
@@ -225,17 +235,23 @@ final class NewsletterArticles
         return $data;
     }
 
-    private static function validReference(mixed $ref): bool
+    public static function validReference(mixed $ref): bool
     {
         return is_array($ref) && array_keys($ref) === ['id','url'] && is_int($ref['id']) && $ref['id'] > 0
             && is_string($ref['url']) && NewsletterContent::url($ref['url']);
     }
 
+    /** Private article sections and dynamic blocks may be mixed in the same column or template. */
+    public static function sources(object $node): iterable
+    {
+        if (isset($node->props->yt_news_articles)) { yield self::source($node->props->yt_news_articles); }
+        if (isset($node->props->yt_news_posts)) { yield NewsletterCollections::source($node); }
+        foreach ($node->children ?? [] as $child) { yield from self::sources($child); }
+    }
+
     public static function hasArticles(object $layout): bool
     {
-        foreach ($layout->children ?? [] as $section) {
-            if (isset($section->props->yt_news_articles)) { return true; }
-        }
+        foreach (self::sources($layout) as $source) { return true; }
         return false;
     }
 
@@ -243,9 +259,7 @@ final class NewsletterArticles
     public static function references(object $layout): array
     {
         $items = [];
-        foreach ($layout->children ?? [] as $section) {
-            if (!isset($section->props->yt_news_articles)) { continue; }
-            $data = self::source($section->props->yt_news_articles);
+        foreach (self::sources($layout) as $data) {
             if (!$data) { return [['id'=>0,'url'=>'']]; } // Fail closed even if invoked before layout validation.
             foreach ($data['refs'] as $ref) { $items[$ref['id'] . ':' . $ref['url']] = $ref; }
         }
@@ -283,6 +297,9 @@ final class NewsletterArticles
         $lines = [];
         $visit = static function (object $node) use (&$visit, &$lines): void {
             $p = $node->props ?? null;
+            foreach (['title','meta'] as $field) {
+                if (isset($p->$field)) { $lines[] = html_entity_decode($p->$field, ENT_QUOTES | ENT_HTML5, 'UTF-8'); }
+            }
             if (isset($p->content)) {
                 $lines[] = html_entity_decode(wp_strip_all_tags($p->content), ENT_QUOTES | ENT_HTML5, 'UTF-8');
                 if (preg_match_all('~<a\s+href=["\x27]([^"\x27]+)~i', $p->content, $matches)) {
@@ -295,6 +312,31 @@ final class NewsletterArticles
         };
         $visit($section);
         return implode("\n", $lines);
+    }
+
+    /** Resolve only live Grid/List rules when starting a new issue. Keep saved sections and manual siblings intact. */
+    public static function refreshCollections(object $node, array &$changes = []): object
+    {
+        $copy = clone $node;
+        if (isset($node->props->yt_news_posts)) {
+            $data = NewsletterCollections::source($node);
+            if (!$data) { return new \WP_Error('posts_source', __('Reapply the post selection in Grid or List.', 'yt-news')); }
+            $new = NewsletterCollections::build($node->type, $data['rule']);
+            if (is_wp_error($new)) { return $new; }
+            if ($node->props->yt_news_posts !== $new->props->yt_news_posts) {
+                $copy->props = clone $node->props;
+                $copy->props->yt_news_posts = $new->props->yt_news_posts;
+                $copy->children = $new->children;
+                $changes[] = ['before'=>self::summary($node), 'after'=>self::summary($copy)];
+            }
+        } else {
+            foreach ($node->children ?? [] as $i=>$child) {
+                $replacement = self::refreshCollections($child, $changes);
+                if (is_wp_error($replacement)) { return $replacement; }
+                $copy->children[$i] = $replacement;
+            }
+        }
+        return $copy;
     }
 
     /** Build a proposal from a validated draft. Opening, reviewing or cancelling it never saves any data. */
@@ -328,6 +370,8 @@ final class NewsletterArticles
             $proposal->children[$index] = $new;
             $changes[] = ['before'=>self::summary($section), 'after'=>self::summary($new)];
         }
+        $proposal = self::refreshCollections($proposal, $changes);
+        if (is_wp_error($proposal)) { return $proposal; }
         $issue = NewsletterLayout::issue($proposal, $theme);
         if ($issue !== '') { return new \WP_Error('layout', $issue); }
         $media = NewsletterMedia::inspect($proposal);

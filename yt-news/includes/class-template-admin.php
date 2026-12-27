@@ -95,7 +95,8 @@ final class TemplateAdmin
             || count($rules) > NewsletterTemplates::MAX_RULES) {
             return new \WP_Error('version', __('Reopen this draft with the builder version that saved it.', 'yt-news'));
         }
-        $layout = clone $template['layout'];
+        $layout = NewsletterArticles::refreshCollections($template['layout']);
+        if (is_wp_error($layout)) { return $layout; }
         $base = $layout->children;
         $groups = $at = $seen = [];
         foreach ($rules as $i=>$rule) {

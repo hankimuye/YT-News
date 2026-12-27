@@ -65,6 +65,18 @@ check(str_contains($mail->html,'<blockquote') && str_contains($mail->html,'<ul')
     && substr_count($mail->html,'<img')===4 && str_contains($mail->html,'?a=1&amp;b=2')
     && !preg_match('/<script|<details|data-uk-|uk-accordion|onclick/i',$mail->html)
     && str_contains($mail->text,'- List one ('.$url.')'), 'Responsive pairs, real bullets, plain links and no interactive widgets');
+$solo = R::render(record([node('image',$pictures[0] + ['image_width'=>'200'])]),[$images[0]])['artifact'];
+preg_match_all('/<img [^>]+>/', $mail->html . $solo->html, $tags);
+// The 600px profile leaves 552px after padding, or 268px in each half after the gap.
+foreach ([552,268,268,268,200] as $index=>$width) {
+    $tag = $tags[0][$index] ?? '';
+    $height = (int)round($width * 420 / 800);
+    if (!str_contains($tag, 'width="'.$width.'" height="'.$height.'"')
+        || !str_contains($tag, 'width:100%;max-width:'.$width.'px;height:auto')) {
+        throw new RuntimeException('Incorrect responsive sizing for image '.$index);
+    }
+}
+check(count($tags[0])===5, 'Panel, Grid, Gallery and Image scale to fit with proportional heights and respect a smaller chosen width');
 $dutch = $r;
 $dutch['profile']['lang'] = 'nl';
 $translated = R::render($dutch, $images)['artifact'];

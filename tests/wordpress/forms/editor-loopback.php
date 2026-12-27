@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD']==='GET' && $_SERVER['REQUEST_URI']==='/ready') {
 }
 if (parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH)!=='/wp-admin/admin-ajax.php'
     || ($_GET['action']??'')!=='yt_news_builder' || !isset($_GET['yt_news_editor'],$_GET['yt_news_guard'])
-    || !in_array($_GET['yootheme']??'',['builder/library','yt-news/articles','yt-news/template','page'],true)
+    || !in_array($_GET['yootheme']??'',['builder/library','yt-news/articles','yt-news/posts','yt-news/template','page'],true)
     || !in_array($_SERVER['REQUEST_METHOD'],['GET','POST','DELETE'],true)
     || (int)($_SERVER['CONTENT_LENGTH']??0)>1153434) {
     http_response_code(400);

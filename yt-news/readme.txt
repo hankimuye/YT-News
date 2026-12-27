@@ -1,5 +1,5 @@
 === YT News ===
-Version: 1.0.0-rc.4
+Version: 1.0.0-rc.5
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
@@ -12,7 +12,7 @@ with outbound mail blocked. Installing the plugin sends nothing. Connected
 signup forms, test emails and authorized mailings can send real email.
 For connected tests, use only addresses you control and have approval to use.
 
-== Install or upgrade from RC3 ==
+== Install or upgrade from RC4 ==
 
 Use HTTPS, a single WordPress site, PHP with mysqli and sodium, and InnoDB
 on MySQL 8.0 or MariaDB 10.11 or later. Editing requires active YOOtheme
@@ -29,9 +29,31 @@ supplied separately. Check compatibility on your own host and theme version.
    saved mailing to review it again. Check Your YT News access if a tab
    is missing. This guide uses Settings > Interface > Easy.
 
-RC4 corrects email previews of long Lists and Alerts. Each entry keeps
-its own formatting limit. The complete email still has a 100 KiB HTML
-limit. Reopen Preview email on an affected draft without rebuilding it.
+RC5 fits the email preview to the width of your screen. Images keep their
+proportions. Leave display width blank for automatic sizing. You can
+still choose a smaller width or check the narrow Mobile view.
+
+== Dynamic Content in Grid and List ==
+
+1. In the newsletter builder open a Grid or List. Choose Dynamic Content
+   > WordPress posts. Set a category or tag if needed and choose the
+   order, starting position and quantity (1 to 10 posts per element).
+   For a lead Grid with two posts and a List below, use Start 1 and
+   Quantity 2 in Grid, then Start 3 in List with the same filters.
+2. Titles are included. Choose whether to show dates, excerpts, links
+   and, in Grid, featured images. Choose Apply posts. If you already
+   have items the button explains that it will replace them. Save the
+   draft. To stop automatic selection, choose Manual items and keep
+   the current items. You can then edit each item separately.
+3. Reusing a newsletter template updates these selections. Saved drafts
+   keep the reviewed posts until you apply a new selection in the builder
+   or use Preview email > Refresh articles and approve the changes.
+   Saved mailings keep their original content.
+
+Only publicly available WordPress posts with usable HTTPS links are
+eligible. A post can appear without a picture if its featured image is
+unavailable. The newsletter editor does not run arbitrary site queries,
+shortcodes, custom fields or scripts in the email.
 
 == First newsletter ==
 
@@ -58,7 +80,7 @@ keeps completed steps. Choose Resume setup when you return.
    Insert below this section. Save the draft and close the builder.
 5. Open Newsletters > Drafts > Preview email. Check desktop, mobile, plain
    text, links and images. Refresh articles shows proposed updates for
-   linked sections. Apply article changes replaces each changed section,
+   linked sections, Grids and Lists. Applying changes replaces these blocks,
    including manual edits inside it. Saved mailings keep their original
    content. Check older static links separately.
 
