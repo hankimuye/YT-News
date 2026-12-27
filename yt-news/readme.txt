@@ -1,5 +1,5 @@
 === YT News ===
-Version: 1.0.0-rc.7
+Version: 1.0.0
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
@@ -7,12 +7,11 @@ License: GPL-3.0-only
 Create newsletters in YOOtheme Pro, preview HTML and plain text, collect
 confirmed subscriptions and review recipients before sending.
 
-This release candidate is for private testing. Begin on an isolated site
-with outbound mail blocked. Installing the plugin sends nothing. Connected
-signup forms, test emails and authorized mailings can send real email.
-For connected tests, use only addresses you control and have approval to use.
+Installing the plugin sends nothing. Connected signup forms, test emails
+and authorized mailings can send real email. Check the first issue with a
+confirmed inbox you control before sending it to your readers.
 
-== Install or upgrade from RC6 ==
+== Install or upgrade ==
 
 Use HTTPS, a single WordPress site, PHP with mysqli and sodium, and InnoDB
 on MySQL 8.0 or MariaDB 10.11 or later. Editing requires active YOOtheme
@@ -20,14 +19,19 @@ Pro 5.0.59 or later and permission to edit theme options. YOOtheme Pro is
 supplied separately. Check compatibility on your own host and theme version.
 
 1. Before upgrading, resolve outstanding delivery attempts and back up the
-   installation as described below. Leave existing lists, forms and drafts
-   in place. The alpha cleanup and reset tools are disabled in this build.
-2. In Plugins > Add New > Upload Plugin, upload the ZIP. For an upgrade,
-   replace the existing copy in place. Activate YT News if needed.
+   installation as described below. Keep existing lists, forms and drafts
+   in place.
+2. In Plugins > Add New Plugin > Upload Plugin, upload YT_News_1.0.0.zip.
+   For an upgrade, replace the installed copy. Activate YT News if needed.
+   To collect signups with YOOtheme forms, install YT_Forms_1.1.0.zip
+   separately. Both installer links are available on the project page.
+   https://github.com/hankimuye/YT-News
 3. Check the version on the YT News dashboard and open Tools > Diagnostics.
    Close any previously open delivery confirmation pages and reopen the
    saved mailing to review it again. Check Your YT News access if a tab
    is missing. This guide uses Settings > Interface > Easy.
+4. For your first issue, choose Get started or Start newsletter setup
+   on the dashboard. See First newsletter below for the steps.
 
 == Languages ==
 
@@ -69,7 +73,8 @@ you can still save the design. Resolve the message before sending.
 
 The email preview fits the width of your screen. Images keep their
 proportions. Leave display width blank for automatic sizing. You can
-still choose a smaller width or check the narrow Mobile view.
+still choose a smaller width or check the narrow Mobile view. The HTML
+limit is 100 KiB, including space for both unsubscribe links.
 
 == Dynamic Content in Grid and List ==
 
@@ -122,7 +127,7 @@ keeps completed steps. Choose Resume setup when you return.
 5. Open Newsletters > Drafts > Preview email. Check desktop, mobile, plain
    text, links and images. Refresh articles shows proposed updates for
    linked sections, Grids and Lists. Applying changes replaces these blocks,
-   including manual edits inside it. Saved mailings keep their original
+   including manual edits inside them. Saved mailings keep their original
    content. Check older static links separately.
 
 To reuse a layout, choose Library > My Layouts > Save Layout > Save template
@@ -130,14 +135,16 @@ in the builder. Save the draft separately. In Newsletters > My templates >
 Edit template, choose Add article group and select Recent posts or Handpicked
 articles. Choose Use template to start a new issue and review its selection.
 
-== Optional signups with YT Forms 1.1.0-rc.2 ==
+== Optional signups with YT Forms 1.1.0 ==
 
-Keep YT Forms RC2 installed for connected signups. On a published page or
-post with its own saved YOOtheme layout, add Newsletter Subscription.
-Choose the YT News mailing list. Map a required email field and a separate,
-initially unchecked, required consent checkbox. Save the layout and verify
-that the form is connected. If the list is missing, check its active status,
-notice, public contact page and confirmation settings. Reopen the builder.
+With YT Forms active, open a published page or post with its own saved
+YOOtheme layout. Add Newsletter Subscription and choose the YT News
+mailing list. Check the required email field and the separate, initially
+unchecked, required consent checkbox. Save the layout and look for
+Newsletter form connected. If the list is missing, check its active
+status, notice, public contact page and confirmation settings. Reopen
+the builder. If you change the list or consent notice, select the list
+again and save the layout.
 
 For Contact + Newsletter the checkbox is optional. Review the connection
 under WordPress Settings > Newsletter forms. A contact request alone never
@@ -148,7 +155,13 @@ chooses Review subscription and then Confirm my subscription within 48
 hours. Opening the link alone leaves the request pending. Check the list
 under Subscribers > All subscribers > Manage subscriber. If mail is missing,
 check the record, Diagnostics, spam folder and mail service logs. An issued
-link is not automatically resent. Imports also start unverified.
+link is not automatically resent.
+
+For manual signups, use Subscribers > All subscribers. A CSV import
+under Subscribers > Consent & Import adds only new unverified records.
+Neither action sends an email. For someone who asked to subscribe,
+open Manage subscriber > Confirm a subscription, review the recipient
+and notice, then choose Send confirmation email.
 
 To design a result page, open YOOtheme > Templates > New Template and choose
 Page > YT News > Subscription confirmed or another subscription state. Place

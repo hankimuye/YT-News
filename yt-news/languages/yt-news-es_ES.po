@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 1.0.0-rc.7\n"
+"Project-Id-Version: YT News 1.0.0\n"
 "Language: es_ES\n"
 "Language-Team: Español\n"
 "PO-Revision-Date: 2026-12-27 00:00+0000\n"
@@ -3066,8 +3066,8 @@ msgid "Disable housekeeping"
 msgstr "Desactivar limpieza"
 
 #: includes/class-foundation.php:54
-msgid "YT News M01a supports single-site installations only."
-msgstr "YT News M01a admite instalaciones de un solo sitio."
+msgid "YT News supports single-site installations only."
+msgstr "YT News solo admite instalaciones de WordPress de un solo sitio."
 
 #: includes/class-foundation.php:117
 msgid "WordPress"

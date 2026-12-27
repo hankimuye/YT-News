@@ -1,12 +1,12 @@
-# YT News · Operator guide for release testing
+# YT News 1.0.0 · Setup and user guide
 
-Use this guide for a controlled test of **YT News 1.0.0-rc.7**. Start with a private draft and a test list. **Publishing a connected signup form allows real confirmation emails. Sending a test email contacts the mail service. Queuing a newsletter authorizes later delivery.** Keep outbound mail blocked on a disposable site. Use only approved inboxes for a connected test.
+Start with a private draft and a test list containing only addresses you control. **Publishing a connected signup form allows real confirmation emails. Sending a test email contacts the mail service. Queuing a newsletter authorizes later delivery.**
 
 ## Install or upgrade
 
-Use HTTPS and a single WordPress installation. Minimum versions are WordPress 7.0, PHP 8.3 with mysqli and sodium, MySQL 8.0 or MariaDB 10.11, and YOOtheme Pro 5.0.59. See the [RC7 test record](M06-RC7.md) for the environments actually checked. The minimum versions describe installation checks. The supported release combinations still require approval.
+Use HTTPS and a single WordPress installation. Minimum versions are WordPress 7.0, PHP 8.3 with mysqli and sodium, MySQL 8.0 or MariaDB 10.11, and YOOtheme Pro 5.0.59. See the [RC7 test record](M06-RC7.md) for the environments actually checked. Check that your mail service permits the intended batch size.
 
-1. For an upgrade, [back up the site](#back-up-and-restore) and resolve any outstanding delivery uncertainty first. Use **Plugins → Add New → Upload Plugin** to install the YT News ZIP or replace the existing copy in place. Activate it if needed. Keep YT Forms 1.1.0-rc.2 for connected signups. The alpha cleanup and reset tools remain disabled. Leave existing lists, forms and drafts intact.
+1. For an upgrade, [back up the site](#back-up-and-restore) and resolve any outstanding delivery uncertainty first. Use **Plugins → Add New → Upload Plugin** to install [YT News 1.0.0](https://github.com/hankimuye/YT-News/raw/main/downloads/YT_News_1.0.0.zip) or replace the existing copy in place. Activate it if needed. For connected signups, install or update [YT Forms 1.1.0](https://github.com/hankimuye/Forms4YT/raw/main/downloads/YT_Forms_1.1.0.zip) separately. Leave existing lists, forms and drafts intact.
 2. Open **YT News → Dashboard**. Check the build and **Tools → Diagnostics**. Close any delivery confirmation page left open across the upgrade and reopen the saved mailing. Installation alone sends nothing.
 3. These instructions use **Settings → Interface → Easy**. In Advanced mode, find saved mailings under **Campaigns**. Check **Your YT News access** on the dashboard or, for administrators, under **Tools → Maintenance**. A missing tab can mean your account lacks access. Editing requires theme editing permission. Subscriber, consent and privacy permissions are separate. Use an authorized administrator for email settings and actual delivery.
 

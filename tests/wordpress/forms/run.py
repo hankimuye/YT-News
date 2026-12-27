@@ -22,7 +22,7 @@ def need(value, msg):
         raise SystemExit(msg)
 
 need(env.get('YT_NEWS_DISPOSABLE') == 'yes', 'Disposable run only')
-need(len(sys.argv) in (3, 4), 'Usage: run.py news-rc7.zip forms-rc2.zip [news-rc6.zip]')
+need(len(sys.argv) in (3, 4), 'Usage: run.py YT_News_1.0.0.zip YT_Forms_1.1.0.zip [YT_News_1.0.0-rc.7.zip]')
 core = Path(env['YT_NEWS_WP_CORE']).resolve(strict=True)
 scratch = Path(env['YT_NEWS_WP_SCRATCH']).resolve(strict=True)
 runtime = Path(env['YT_NEWS_TEST_RUNTIME']).resolve(strict=True)
@@ -31,7 +31,7 @@ theme = env.get('YT_NEWS_THEME')
 news, forms, *prior = [Path(p).resolve(strict=True) for p in sys.argv[1:]]
 if prior:
     need(hashlib.sha256(prior[0].read_bytes()).hexdigest() ==
-         '53fc08ba2352b0f6c216ce9c92f98f7908b1903b27586b516d859aafc87699a6', 'Expected the original RC6 installer')
+         '7184c962e4dc85bf693324caf2959fa1d25dd341351d5ec81ec15781acfae831', 'Expected the original RC7 installer')
 need((core/'wp-settings.php').is_file() and not (core/'wp-config.php').exists() and
      not (core.parent/'wp-config.php').exists(), 'Use an unconfigured copy of WordPress')
 if (core/'.git').exists():
@@ -148,7 +148,7 @@ try:
     total += run('mailing_save')
     if prior:
         total += run('prior_controls')
-        # Seed both through the real RC6 public endpoint before swapping files.
+        # Seed both through the real RC7 public endpoint before swapping files.
         total += sum(run(p) for p in ['prior_reader','prior_recovery'])
         (plugins/'yt-news').rename(work/'previous-news')
         install(news, 'yt-news')
@@ -169,11 +169,11 @@ try:
              'Expected the unchanged 1.0.0 release')
         total += sum(run(p) for p in ['mix_bind','mix_render','mix_unchecked','mix_failed',
                                       'mix_suspend','mix_cached','mix_restart','mix_resume','mix_solo'])
-        (plugins/'yt-forms').rename(work/'saved-rc2')
+        (plugins/'yt-forms').rename(work/'saved-forms')
         install(old,'yt-forms')
         total += run('mix_old')
         (plugins/'yt-forms').rename(work/'old-forms')
-        (work/'saved-rc2').rename(plugins/'yt-forms')
+        (work/'saved-forms').rename(plugins/'yt-forms')
         total += run('mix_restored')
     total += run('list_setup')
     total += run('forms_activation')
@@ -220,7 +220,7 @@ try:
                                     'restore_mismatch','restore_pair','restore_review','restore_final'))
         del env['RC_RESTORE']
         env['YT_NEWS_WP_CORE']=str(core)
-    # Every assertion used the original RC installer. No version header simulation.
+    # Every assertion used the original installer. No version header simulation.
     with ZipFile(news) as z:
         need(all((plugins/name).read_bytes()==z.read(name) for name in z.namelist()),
              'Installed files changed during qualification')

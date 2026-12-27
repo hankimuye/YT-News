@@ -1,0 +1,46 @@
+name: Publish YT News 1.0.0
+on:
+  push:
+    branches: [main]
+    paths: ['downloads/YT_News_1.0.0.zip']
+
+permissions: {}
+
+jobs:
+  publish:
+    # Only the initial release push from the previous main tip may publish this version.
+    if: github.repository == 'hankimuye/YT-News' && github.event.before == '473dad14114d13854f14eb3c82188ca8d70b23f8' && github.event.head_commit.message == 'Release YT News 1.0.0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Verify and publish the WordPress installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          file='YT_News_1.0.0.zip'
+          for asset in "$file" "$file.sha256"; do
+            gh api "repos/$GH_REPO/contents/downloads/$asset?ref=$GITHUB_SHA" \
+              -H 'Accept: application/vnd.github.raw+json' > "$asset"
+          done
+          printf '%s  %s\n' '2014bcd33aad378417c7ea99b4b6508ed13f636398bfa0dfd63a27174eaa1d3f' "$file" | cmp - "$file.sha256"
+          sha256sum -c "$file.sha256"
+          unzip -tq "$file"
+          cat > release-notes.md <<'NOTES'
+          **Download `YT_News_1.0.0.zip` under Assets.** In WordPress, choose **Plugins → Add New Plugin → Upload Plugin**. Back up your site before replacing an installed copy. The automatically generated source archives contain the development repository.
+
+          Build newsletters in YOOtheme Pro, preview responsive HTML and plain text, and deliver to up to 1,000 confirmed recipients per mailing. Includes the setup wizard, reusable layouts, public article feeds, email confirmation, personal unsubscribe links and delivery reports.
+
+          Requires a single WordPress 7.0+ site using HTTPS, PHP 8.3+ with mysqli and Sodium, MySQL 8.0+ or MariaDB 10.11+ with InnoDB, and YOOtheme Pro 5.0.59+ for editing. For signup forms, install [YT Forms 1.1.0](https://github.com/hankimuye/Forms4YT/raw/main/downloads/YT_Forms_1.1.0.zip) separately.
+
+          [Read the setup and upgrade guide](https://github.com/hankimuye/YT-News/blob/main/docs/M06-operator-guide.md). Reopen pending delivery confirmations after upgrading. Check your first email with an inbox you control.
+
+          SHA-256 `2014bcd33aad378417c7ea99b4b6508ed13f636398bfa0dfd63a27174eaa1d3f`
+          NOTES
+          gh release create 'v1.0.0' "$file" "$file.sha256" --target "$GITHUB_SHA" \
+            --title 'YT News 1.0.0' --notes-file release-notes.md

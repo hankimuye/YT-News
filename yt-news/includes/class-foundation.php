@@ -51,7 +51,7 @@ final class Foundation
     public static function activate($network_wide = false): void
     {
         if ($network_wide || is_multisite()) {
-            wp_die(esc_html__('YT News M01a supports single-site installations only.', 'yt-news'));
+            wp_die(esc_html__('YT News supports single-site installations only.', 'yt-news'));
         }
         if (self::retired()) { return; }
         // Preserve existing schema and readiness across deactivation/reactivation.

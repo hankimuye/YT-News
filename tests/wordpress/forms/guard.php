@@ -3,6 +3,9 @@
 if (!defined('RC_ISOLATED') || !RC_ISOLATED || (PHP_SAPI!=='cli'
     && !(PHP_SAPI==='cli-server' && defined('RC_EDITOR_LOOPBACK') && RC_EDITOR_LOOPBACK))) { exit(2); }
 add_filter('pre_http_request', static fn()=>new WP_Error('blocked','Offline fixture'), PHP_INT_MAX);
+// The installed theme can ask core for its language pack index on first load.
+// Keep WordPress.org offline without changing any bundled plugin translations.
+add_filter('translations_api', static fn($result,$type)=>$type==='core'?['translations'=>[]]:$result,10,2);
 add_filter('automatic_updater_disabled','__return_true');
 remove_action('do_pings','do_all_pings',10);
 
@@ -16,7 +19,7 @@ if (in_array($GLOBALS['phase'],['journey_review','journey_deny','journey_send','
         || WP_HOME!=='https://rc1.example.org' || getenv('YT_NEWS_DISPOSABLE')!=='yes'
         || getcwd()!==getenv('YT_NEWS_WP_WORK')) exit(2);
     $GLOBALS['rc_mail_hooks']=$GLOBALS['rc_envelopes']=0;
-    // Keep the recorder and counters active, but make the RC6 route
+    // Keep the recorder and counters active, but make the RC7 route
     // unavailable so that the upgrade must preserve genuine unsent receipts.
     if (in_array($GLOBALS['phase'],['prior_reader','prior_recovery'],true)) {
         add_filter('pre_wp_mail',static function () {

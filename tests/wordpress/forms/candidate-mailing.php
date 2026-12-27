@@ -11,7 +11,7 @@ $campaigns=new Campaigns($wpdb,$f);
 $evidence=$work.'/mailing.json';
 if ($phase==='mailing_save') {
     rc_check('Save the mailing on the expected source build',
-        Foundation::build()===($upgrade?'1.0.0-rc.6':'1.0.0-rc.7') && $campaigns->initialize()===true);
+        Foundation::build()===($upgrade?'1.0.0-rc.7':'1.0.0') && $campaigns->initialize()===true);
     $storyId=wp_insert_post(['post_type'=>'post','post_status'=>'publish','post_title'=>'Practice post']);
     $storyRule=['mode'=>'manual','ids'=>[$storyId],'columns'=>1];
     $storyPosts=YTNews\NewsletterArticles::resolve($storyRule);
@@ -35,8 +35,8 @@ if ($phase==='mailing_save') {
 }
 [$storyId,$copy,$draftId,$digest,$refs]=json_decode(file_get_contents($evidence),true,flags:JSON_THROW_ON_ERROR);
 $current=$campaigns->find($copy);
-rc_check('RC7 retains the private draft, mailing digest, linked articles and original dispatch gate',
-    Foundation::build()==='1.0.0-rc.7' && is_array(NewsletterDrafts::find($draftId))
+rc_check('1.0.0 retains the private draft, mailing digest, linked articles and original dispatch gate',
+    Foundation::build()==='1.0.0' && is_array(NewsletterDrafts::find($draftId))
     && !empty($current['articles']) && $current['articles']===$refs && Campaigns::checkArticles($current)===true
     && $current['artifact']->digest===$digest && get_option(Foundation::STATE)['dispatch_inhibited']===true);
 $audience=new YTNews\CampaignAudience($wpdb,$f,$campaigns);
