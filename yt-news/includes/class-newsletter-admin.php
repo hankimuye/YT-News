@@ -289,7 +289,8 @@ final class NewsletterAdmin
             wp_die(esc_html($record->get_error_message()), '', ['response'=>400, 'back_link'=>true]);
         }
         if (!$record || $version !== $record['theme']) { NewsletterEditor::deny(); }
-        $issue = NewsletterLayout::storedIssue($record['layout'], $version) ?: NewsletterMedia::issue($record['layout']);
+        $issue = NewsletterLayout::storedIssue($record['layout'], $version);
+        if ($issue === '' && !NewsletterPage::available()) { $issue = NewsletterMedia::issue($record['layout']); }
         if ($issue !== '') {
             wp_die(esc_html($issue . ' ' . __('The saved draft is intact. Restore the original media or layout before reopening it.', 'yt-news')),
                 '', ['response'=>422, 'back_link'=>true]);

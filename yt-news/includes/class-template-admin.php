@@ -95,7 +95,9 @@ final class TemplateAdmin
             || count($rules) > NewsletterTemplates::MAX_RULES) {
             return new \WP_Error('version', __('Reopen this draft with the builder version that saved it.', 'yt-news'));
         }
-        $layout = NewsletterArticles::refreshCollections($template['layout']);
+        $native = isset($template['layout']->yt_news_body);
+        if ($native && !NewsletterPage::available()) { return new \WP_Error('access', __('Permission denied.', 'yt-news')); }
+        $layout = NewsletterArticles::refreshCollections(NewsletterPage::body($template['layout']));
         if (is_wp_error($layout)) { return $layout; }
         $base = $layout->children;
         $groups = $at = $seen = [];
@@ -122,6 +124,10 @@ final class TemplateAdmin
                 $groups[$index] = $posts;
             }
             if (isset($base[$pos])) { $layout->children[] = $base[$pos]; }
+        }
+        if ($native) {
+            $layout = NewsletterPage::prepare($layout, $template['theme']);
+            if (is_wp_error($layout)) { return $layout; }
         }
         $issue = NewsletterLayout::issue($layout,$template['theme']);
         if ($issue !== '') { return new \WP_Error('layout', $issue); }

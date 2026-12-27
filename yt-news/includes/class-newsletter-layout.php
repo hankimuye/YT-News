@@ -4,6 +4,7 @@ namespace YTNews;
 if (!defined('ABSPATH')) { exit; }
 
 require_once __DIR__ . '/class-newsletter-elements.php';
+require_once __DIR__ . '/class-newsletter-page.php';
 
 /** Newsletter manifest. Only the validated native tree may reach the installed builder. */
 final class NewsletterLayout
@@ -23,10 +24,11 @@ final class NewsletterLayout
             'title_position'=>['top-left'], 'title_rotation'=>['left'], 'title_breakpoint'=>['xl'],
             'image_position'=>['center-center'],
         ],
-        'row' => ['layout'=>['', '1-2,1-2', '1-3,2-3', '2-3,1-3']],
+        'row' => ['layout'=>['', '1-2,1-2', '1-3,2-3', '2-3,1-3','1-3,1-3,1-3','1-4,1-4,1-4,1-4',
+            '1-5,1-5,1-5,1-5,1-5','1-6,1-6,1-6,1-6,1-6,1-6']],
         'column' => [
             'position_sticky_breakpoint'=>['m'], 'image_position'=>['center-center'],
-            'width_medium'=>['', '1-2', '1-3', '2-3'],
+            'width_medium'=>['', '1-2', '1-3', '2-3','1-4','1-5','1-6'],
         ],
         'headline' => [
             'content'=>true, 'link'=>true, 'title_element'=>['h1','h2','h3','h4','h5','h6'],
@@ -139,6 +141,14 @@ final class NewsletterLayout
             || ($layout->version ?? null) !== $version || !preg_match('/\A[0-9]+\.[0-9]+\.[0-9]+\z/', $version)) {
             return __('Reopen this draft with the builder version that saved it.', 'yt-news');
         }
+        if (property_exists($layout, 'yt_news_body')) {
+            $page = NewsletterPage::data($layout);
+            if (!$page) { return __('The editable page body is damaged. Restore a saved copy.', 'yt-news'); }
+            if ($page->issue !== '') {
+                if ($allowBlank && ($layout->children ?? null) === []) { return ''; }
+                return $page->issue;
+            }
+        }
         $count = 0;
         return self::part($layout, '', $count, $allowBlank, $fillAlt);
     }
@@ -166,7 +176,7 @@ final class NewsletterLayout
         $type = $node->type;
         $prefix = $path === '' ? '' : $path . ' — ';
         $keys = ['type','props','children','name'];
-        if ($type === 'layout') { $keys[] = 'version'; }
+        if ($type === 'layout') { $keys[] = 'version'; $keys[] = 'yt_news_body'; }
         $props = property_exists($node, 'props') ? $node->props : [];
         $children = property_exists($node, 'children') ? $node->children : [];
         if (array_diff(array_keys((array) $node), $keys)
@@ -185,7 +195,7 @@ final class NewsletterLayout
         $widths = $type === 'row' ? explode(',', $props['layout'] ?? '') : [];
         if (($type === 'row' && count($children) !== count($widths))
             || ($type === 'column' && ($props['width_medium'] ?? '') !== $width)) {
-            return $prefix . __('Choose a whole row, equal halves or a one-third and two-thirds split.', 'yt-news');
+            return $prefix . __('Choose a full row, up to six equal columns or a one-third and two-thirds split.', 'yt-news');
         }
         if ($type === 'button' && (count($children) < 1 || count($children) > 2)) {
             return $prefix . __('Add one or two buttons with a label and a link.', 'yt-news');
@@ -213,6 +223,16 @@ final class NewsletterLayout
     {
         $extra = NewsletterElements::controls($type) !== null;
         foreach ($props as $key=>$value) {
+            if (in_array($type, ['section','column'], true)) {
+                if ($key === 'style' && in_array($value, ['default','muted','primary','secondary'], true)) { continue; }
+                if ($key === 'background_color' && is_string($value) && preg_match('/\A#[0-9A-Fa-f]{6}\z/', $value)) { continue; }
+            }
+            if (in_array($type, ['text','headline'], true)) {
+                if ($key === 'text_color' && is_string($value)
+                    && (in_array($value, ['muted','primary','secondary','success','warning','danger','emphasis'], true)
+                        || preg_match('/\A#[0-9A-Fa-f]{6}\z/', $value))) { continue; }
+                if ($key === 'text_size' && in_array($value, ['small','default','large','lead','meta'], true)) { continue; }
+            }
             if (($type === 'grid' || $type === 'list') && $key === 'yt_news_posts') { continue; }
             if ($type === 'section' && $key === 'yt_news_articles') {
                 if (!NewsletterArticles::source($value)) {

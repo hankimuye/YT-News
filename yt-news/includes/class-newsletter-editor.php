@@ -90,7 +90,8 @@ final class NewsletterEditor
 
     public static function url(array $record): string
     {
-        if (!self::allowed() || $record['theme'] !== self::version()) { return ''; }
+        if (!self::allowed() || $record['theme'] !== self::version()
+            || (isset($record['layout']->yt_news_body) && !NewsletterPage::available())) { return ''; }
         $ticket = $record['id'] . '.' . $record['revision'] . '.' . bin2hex(random_bytes(16));
         $url = Url::route('customizer', [
             'site'=>self::site($ticket), 'return'=>NewsletterAdmin::url(), 'section'=>'builder',
@@ -114,7 +115,9 @@ final class NewsletterEditor
     {
         [$id, $base] = explode('.', $ticket);
         $record = NewsletterDrafts::find((int) $id);
-        if (!$record || $record['theme'] !== self::version() || NewsletterLayout::storedIssue($record['layout'], $record['theme']) !== '') {
+        if (!$record || $record['theme'] !== self::version()
+            || (isset($record['layout']->yt_news_body) && !NewsletterPage::available())
+            || NewsletterLayout::storedIssue($record['layout'], $record['theme']) !== '') {
             self::deny();
         }
         // A preview reload may refresh the builder's collision value. A stale launch is still stale.
@@ -217,6 +220,12 @@ final class NewsletterEditor
         Event::on(StylerConfig::class, static function ($config): void {
             $config->set('update', false);
         }, -100);
+        if (NewsletterPage::available()) {
+            // Use the site's builder registry, default fieldsets, custom elements and native source mappings.
+            Event::on('builder.type', static fn(array $type): array => self::newsletterFields($type), -100);
+            if (Url::route() !== $route) { self::deny(); }
+            return;
+        }
         Event::on('builder.type', static fn(array $type): array => self::fields($type), -100);
         Event::on(BuilderConfig::class, static function ($config): void {
             $elements = array_intersect_key($config->get('elements'), array_flip(NewsletterLayout::TYPES));
@@ -227,6 +236,24 @@ final class NewsletterEditor
             $config->set('elements', $elements);
         }, -100);
         if (Url::route() !== $route) { self::deny(); }
+    }
+
+    /** Keep existing newsletter shortcuts alongside the native Content, Settings and Advanced tabs. */
+    private static function newsletterFields(array $type): array
+    {
+        $name = $type['name'] ?? '';
+        if (!in_array($name, ['section','grid','list'], true)
+            || !is_array($type['fieldset']['default']['fields'][0]['fields'] ?? null)) { return $type; }
+        $panel = &$type['fieldset']['default']['fields'][0]['fields'];
+        if ($name === 'section') {
+            $type['fields']['yt_news_article'] = ['type'=>'yt-news-article', 'label'=>__('Insert an article', 'yt-news')];
+            $panel[] = 'yt_news_article';
+        } else {
+            $type['fields']['yt_news_posts'] = ['type'=>'yt-news-posts', 'label'=>__('Newsletter posts', 'yt-news')];
+            $type['fields']['content']['show'] = '!yt_news_posts';
+            array_unshift($panel, 'yt_news_posts');
+        }
+        return $type;
     }
 
     /** Restrict the installed controls only while serializing this private customizer. */
@@ -346,11 +373,13 @@ final class NewsletterEditor
         };
         $filters = $GLOBALS['wp_filter']['builder_content'] ?? null;
         unset($GLOBALS['wp_filter']['builder_content']);
-        Event::on('html.image', $image, PHP_INT_MAX);
+        $native = NewsletterPage::available();
+        if (!$native) { Event::on('html.image', $image, PHP_INT_MAX); }
         try {
-            $html = $builder->render($source, ['prefix'=>'page', 'post'=>get_post($id)]);
+            $render = static fn()=>$builder->render($source, ['prefix'=>'page', 'post'=>get_post($id)]);
+            $html = $native ? NewsletterPage::visible($render) : $render();
         } finally {
-            Event::off('html.image', $image);
+            if (!$native) { Event::off('html.image', $image); }
             if ($filters !== null) { $GLOBALS['wp_filter']['builder_content'] = $filters; }
         }
 
@@ -371,8 +400,13 @@ final class NewsletterEditor
         $record = self::record($ticket, true);
         $editing = $page !== null && (array)$page !== [];
         if ($editing && ($page->id ?? 0) !== $record['id']) { self::deny(); }
-        $layout = $editing ? ($page->content ?? null) : $record['layout'];
-        if ($editing) {
+        $native = NewsletterPage::available();
+        $saved = NewsletterPage::body($record['layout']);
+        $layout = $editing ? ($page->content ?? null) : $saved;
+        if ($native) {
+            $inspection = ['images'=>[]];
+            $issue = NewsletterPage::node($layout, true) ? '' : __('Check the newsletter body and reopen the saved version if needed.', 'yt-news');
+        } elseif ($editing) {
             $inspection = NewsletterMedia::editorInspection($layout, $record['theme']);
             $issue = $inspection['issue'];
         } else {
@@ -384,8 +418,8 @@ final class NewsletterEditor
         }
         // Never pass rejected input to the native renderer or expose it in the page metadata.
         if ($issue !== '') {
-            $layout = $record['layout'];
-            $inspection = NewsletterMedia::inspect($layout);
+            $layout = $saved;
+            $inspection = $native ? ['images'=>[], 'issue'=>''] : NewsletterMedia::inspect($layout);
             if ($inspection['issue'] !== '') {
                 wp_die(esc_html($inspection['issue']), '', ['response'=>422]);
             }
@@ -405,15 +439,32 @@ final class NewsletterEditor
         (new LoadCustomizerData($config, $metadata))->handle();
         $script = $metadata->get('script:customizer-data');
         if (!$script) { self::deny(); }
-        $body = self::canvas($builder, $source, $record['id'], $inspection['images']);
+        try {
+            if ($native && !NewsletterPage::selections($layout)) { throw new \UnexpectedValueException(); }
+            $body = self::canvas($builder, $source, $record['id'], $inspection['images']);
+        } catch (\Throwable) {
+            // Preserve the model in the sidebar so an unfinished element can still be removed.
+            $body = '<div class="uk-alert-warning uk-padding-small">' . esc_html__('Check the elements and their content sources. The builder could not display this design.', 'yt-news') . '</div>';
+        }
         self::privacy_headers();
         status_header(200);
         header('Content-Type: text/html; charset=UTF-8');
         $assets = get_template_directory_uri();
+        $nonce = bin2hex(random_bytes(16));
+        if ($native) {
+            header("Content-Security-Policy: default-src 'self'; script-src 'nonce-$nonce'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; frame-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'");
+            $script = preg_replace('/<script\\b/i', '<script nonce="' . $nonce . '"', (string)$script, 1);
+        }
         echo '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">';
         echo '<title>' . esc_html__('Private newsletter draft','yt-news') . '</title>';
         foreach (['/css/theme.css','/assets/site/css/customizer.css'] as $css) {
             echo '<link rel="stylesheet" href="' . esc_url($assets . $css) . '">';
+        }
+        if ($native) {
+            echo '<style>#tm-main img{max-width:100%;height:auto}#tm-main form{pointer-events:none}</style>';
+            foreach (['uikit.min.js','uikit-icons.min.js'] as $file) {
+                echo '<script nonce="' . $nonce . '" src="' . esc_url($assets . '/vendor/assets/uikit/dist/js/' . $file) . '"></script>';
+            }
         }
         echo '</head><body>';
         echo '<div class="uk-padding-small uk-text-center uk-text-small">'
@@ -421,6 +472,12 @@ final class NewsletterEditor
             . esc_html__('Preview saved email in a new tab', 'yt-news') . '</a><br>'
             . esc_html__('Edit a section to insert an article. Use Library → My Layouts → Save Layout for a new newsletter template. Choose Insert to keep your sections when loading a design.', 'yt-news')
             . '</div>';
+        if ($native && !$editing && !empty($record['layout']->yt_news_body)) {
+            $reason = NewsletterPage::data($record['layout'])->issue;
+            if ($reason !== '') {
+                echo '<div class="uk-alert-warning uk-padding-small" role="alert">' . esc_html__('Design saved. Email preview needs attention.', 'yt-news') . ' ' . esc_html($reason) . '</div>';
+            }
+        }
         if ($issue !== '') {
             echo '<div class="uk-alert-warning uk-padding-small" role="alert">' . esc_html($issue) . '<br>'
                 . esc_html__('Showing the last saved draft until you finish or undo this change.', 'yt-news') . '</div>';
@@ -438,6 +495,9 @@ final class NewsletterEditor
         $method = $_SERVER['REQUEST_METHOD'] ?? '';
         $csrf = $_SERVER['HTTP_X_XSRF_TOKEN'] ?? '';
         if (!is_string($csrf) || !wp_verify_nonce($csrf)) { self::deny(); }
+        if (NewsletterPage::available() && is_string($endpoint)) {
+            NewsletterPageLibrary::route($method, $endpoint, $record['theme']);
+        }
         if ($method === 'GET' && $endpoint === 'builder/library') {
             wp_send_json(NewsletterEditorLibrary::layouts($record['theme']));
         }
@@ -462,12 +522,16 @@ final class NewsletterEditor
         if (!$page || ($page->id ?? null) !== $record['id'] || ($request->overwrite ?? false) !== false) { self::deny(); }
         $expected = self::collision($record);
         if (($page->collision->contentHash ?? null) !== $expected['contentHash']) { self::deny(409); }
-        $issue = NewsletterMedia::editorInspection($page->content ?? null, $record['theme'])['issue'];
+        $layout = NewsletterPage::prepare($page->content ?? null, $record['theme'], true);
+        $issue = is_wp_error($layout) ? $layout->get_error_message() : '';
         // Only the layout/media validators produce this envelope. They describe the
         // offending element without echoing draft content, file paths or submitted URLs.
         if ($issue !== '') { wp_send_json(['code'=>'yt_news_draft_invalid', 'message'=>$issue], 422); }
-        $saved = NewsletterDrafts::save($record['id'], $record['revision'], $page->content, $record['theme'], hash('sha256', $ticket));
+        $saved = NewsletterDrafts::save($record['id'], $record['revision'], $layout, $record['theme'], hash('sha256', $ticket));
         if (is_wp_error($saved)) { wp_send_json($saved->get_error_message(), 409); }
-        wp_send_json(['id'=>$saved['id'], 'collision'=>self::collision($saved)]);
+        $reply = ['id'=>$saved['id'], 'collision'=>self::collision($saved)];
+        $reason = NewsletterPage::data($layout)->issue ?? '';
+        if ($reason !== '') { $reply['emailIssue'] = $reason; }
+        wp_send_json($reply);
     }
 }

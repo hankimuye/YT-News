@@ -2,15 +2,15 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and check delivery before a real send.
 
-**1.0.0-rc.5** fits the whole newsletter to the preview window. Leave image width blank for automatic sizing. On a phone, open **Preview email** again to see the image and footer together.
+**1.0.0-rc.6** opens the installed YOOtheme Pro builder for the newsletter body. Design the content as you would design a page. Website navigation, header and footer stay out. The newsletter retains its own sender information and unsubscribe links.
 
-Open **Grid** or **List → Dynamic Content → WordPress posts** to select published articles directly in the newsletter builder. Choose category, tag, order, start and quantity. Reusing the template updates these blocks. In an existing draft choose **Refresh articles** to review changes.
+Use native elements, settings, presets and public dynamic post or page fields. In a Grid or List, open an item to map its fields. For a quick feed use **Newsletter posts → WordPress posts** on the parent element. Save your design to use it again, or insert a copy from the library.
 
-The newsletter builder supports thirteen content elements. Use Panel for a lead story, Grid for related articles and Gallery for pictures. You can also insert Quotation, List, Description List, Alert and Accordion. The [editor guide](docs/M06-operator-guide.md#design-a-newsletter) explains how they appear in email and what to do when an image needs a description.
+**Preview email** shows the static version. Sliders become cards and videos become links. If a widget or source requires a website, the draft remains editable and the preview explains what to change. Check the [editor guide](docs/M06-operator-guide.md#design-a-newsletter) for access, media and email limits.
 
 Easy mode keeps the shorter sending path from RC2. Choose your lists directly in the email preview and select **Review and send**. The mailing and its recipient selection are saved together. The test email is optional. Approval and final delivery confirmation remain separate decisions.
 
-Back up the site, replace RC4 in place and reopen any group delivery confirmation screens. Keep existing lists, forms and drafts. Alpha cleanup and full reset stay disabled. See the [RC5 results](docs/M06-RC5.md), [operator guide](docs/M06-operator-guide.md) and [evidence ledger](docs/M06-evidence.md).
+Back up the site, replace RC5 in place and reopen any group delivery confirmation screens. Keep existing lists, forms and drafts. Alpha cleanup and full reset stay disabled. See the [RC6 results](docs/M06-RC6.md), [operator guide](docs/M06-operator-guide.md) and [evidence ledger](docs/M06-evidence.md).
 
 The optional [YT Forms 1.1.0-rc.2 candidate](https://github.com/hankimuye/Forms4YT/tree/yt-news-subscriptions) supports subscription requests. A connected form can automatically send a confirmation to an eligible visitor. Only an explicit confirmation grants consent. Installing YT News does not itself send an email. The existing Contact Form and Blank Form presets never enroll visitors.
 
@@ -331,4 +331,4 @@ After queue setup, **Turn on automatic rehearsals** enables one recurring WP-Cro
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 
-Connected testing of RC5, live scheduling checks and external SMTP qualification remain open. Follow the [staging guide](docs/M05-staging-acceptance.md) for a controlled test.
+Connected testing of RC6, live scheduling checks and external SMTP qualification remain open. Follow the [staging guide](docs/M05-staging-acceptance.md) for a controlled test.

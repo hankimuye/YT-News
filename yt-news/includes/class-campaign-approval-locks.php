@@ -15,9 +15,9 @@ final class CampaignApprovalLocks
         if (!$ids || count($ids) > NewsletterLayout::MAX_NODES) { return null; }
         sort($ids, SORT_NUMERIC);
         $slots = implode(',', array_fill(0, count($ids), '%d'));
-        $sql = "SELECT ID,post_name,post_author,post_date,post_parent,post_modified_gmt
+        $sql = "SELECT ID,post_type,post_name,post_author,post_date,post_parent,post_modified_gmt
                 FROM %i FORCE INDEX (PRIMARY) WHERE ID IN ($slots)
-                AND post_type='post' AND post_status='publish' AND post_password='' ORDER BY ID";
+                AND post_type IN ('post','page') AND post_status='publish' AND post_password='' ORDER BY ID";
         $rows = $db->get_results($db->prepare($sql . ($lock ? ' FOR UPDATE' : ''), $db->posts, ...$ids), ARRAY_A);
         return $db->last_error === '' && is_array($rows) && array_map('intval', array_column($rows, 'ID')) === $ids
             ? $rows : null;

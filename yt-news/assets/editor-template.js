@@ -5,7 +5,7 @@
     // 5.0.59 serializes the preview's revision token on Save. The iframe can still be
     // showing a previous revision when the user saves again. Only advance a token that
     // this window has seen superseded. A different editor must still trigger a conflict.
-    function syncDraft(events) {
+    function syncDraft(events, labels) {
         const current = () => window.yootheme?.store?.usePreviewStore?.()?.data?.page;
         const previous = new Set();
         let latest;
@@ -14,6 +14,11 @@
             if (!page || page.id !== reply?.id || !reply.collision?.contentHash) return;
             if (latest?.id !== page.id) previous.clear();
             if (page.collision?.contentHash) previous.add(page.collision.contentHash);
+            if (typeof reply.emailIssue === 'string' && reply.emailIssue) {
+                const message = document.createElement('span');
+                message.textContent = labels.attention + ' ' + reply.emailIssue;
+                window.yootheme?.uikit?.notify?.(message.innerHTML, 'warning');
+            }
             latest = reply;
             page.collision = reply.collision;
         });
@@ -110,7 +115,7 @@
         const Vue = window.Vue;
         if (!config || !Vue?.events?.on) return;
         const {templateUrl, nonce, template: labels} = JSON.parse(config.textContent);
-        syncDraft(Vue.events);
+        syncDraft(Vue.events, labels);
         saveFeedback(templateUrl, labels);
         let open = false;
         let pending = false;

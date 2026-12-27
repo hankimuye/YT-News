@@ -291,6 +291,9 @@ final class NewsletterPreview
                 . esc_html__('Review changes before updating this draft.', 'yt-news') . '</p>';
         }
         echo '</div>';
+        if (isset($record['layout']->yt_news_body)) {
+            echo '<p class="description">' . esc_html__('The saved YOOtheme design stays editable. This preview shows the email version. Check the order, formatting and links, especially for interactive elements.', 'yt-news') . '</p>';
+        }
         $easy = !InterfaceMode::advanced() && NewsletterSingle::allowed();
         if (!$easy || $result['issue'] !== '') { DeliverySettings::draftTrial($record['id'], $result['artifact']); }
         if ($result['issue'] !== '') {

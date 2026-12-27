@@ -145,3 +145,98 @@ check(R::render(record([$fullList]),[])['artifact'] !== null
     'List structure and adjacent elements share the full newsletter token budget');
 $tooLarge = node('list',[],array_fill(0,4,node('list_item',['content'=>$maxCopy])));
 check(str_contains(R::render(record([$tooLarge]),[])['issue'],'100 KiB'), 'A valid large List still respects the total email size limit');
+
+// The delivery and trial readers use exact historical profile/footer boundaries.
+check($mail->digest === '4cb8a42c51b200237f17e792d7c27fd938a70a07abb2b6e3d1fed259b276588e'
+    && $solo->digest === '289d16315d86d418952bb079cb864ec67ac3a9b76d2fde00d75733f7caf06f90'
+    && $translated->digest === 'c2ccec2567f94a1a0168de12b1a0a737b6f93d814ee344a8c482fa7643a3b70d'
+    && $splitMail->digest === 'f04fb603a1b5e768f91f7637a6485ba6188b2062f3310e2b5321afec63362840',
+    'RC5 cards, solo image, Dutch copy and split columns retain their exact historical digests');
+
+$styled = record([
+    node('headline',['content'=>'Chapter','text_size'=>'lead','text_color'=>'#FADE33','link'=>$url]),
+    node('text',['content'=>'<a href="'.$url.'">Forward</a>','text_color'=>'secondary','text_size'=>'large']),
+    node('image',$pictures[0]+['link'=>$url]),
+]);
+$chapter = $styled['layout']->children[0];
+$chapter->props->style = 'primary';
+$design = R::render($styled, [$images[0]])['artifact'];
+check($design && str_contains($design->html,'bgcolor="#135E96" style="padding:24px;background-color:#135E96"')
+    && str_contains($design->html,'font-size:24px;line-height:1.24;font-weight:700;color:#FADE33')
+    && str_contains($design->html,'color:#FADE33;text-decoration:underline">Chapter')
+    && str_contains($design->html,'font-size:20px;line-height:1.5;color:#FFFFFF')
+    && str_contains($design->html,'color:#FFFFFF;text-decoration:underline">Forward')
+    && str_contains($design->html,'color:#FFFFFF;text-decoration:underline"><img')
+    && str_contains($design->text,'Chapter ('.$url.')') && str_contains($design->text,'Forward ('.$url.')'),
+    'Section palette, custom heading ink, size and low-contrast link corrections affect HTML only');
+$trial = R::campaignTrial($design, 'Trial sender', 'sender@example.org');
+check($trial && str_contains($trial->html,'color:#FADE33;text-decoration:underline">Chapter')
+    && str_contains($trial->html, 'Trial sender') && str_contains($trial->text, 'Trial sender')
+    && substr_count($trial->html,'#yt-news-unsubscribe-')===2 && substr_count($trial->text,'#yt-news-unsubscribe-')===2,
+    'Personalizing the trial preserves the styled body and both unsubscribe choices');
+
+$styled = record([$blocks[1],node('text',['content'=>'Small print','text_size'=>'meta','text_color'=>'#881233'])]);
+$chapter = $styled['layout']->children[0];
+$chapter->props->background_color = '#111222';
+$chapter->children[0]->children[0]->props->style = 'muted';
+$cards = R::render($styled,[$images[1]])['artifact'];
+check($cards && str_contains($cards->html,'background-color:#111222')
+    && substr_count($cards->html,'bgcolor="#F2F5F8"')===4
+    && str_contains($cards->html,'font-size:14px;line-height:1.5;color:#881233')
+    && substr_count($cards->html,'Small print')===1,
+    'The column style survives full-width Grid expansion and the next item keeps its own text style');
+
+foreach ([['text_color','red;position:absolute'],['text_color','#000000" onload="unsafe'],['text_size','12px']] as [$field,$value]) {
+    if (R::render(record([node('text',['content'=>'Example',$field=>$value])]),[])['artifact']) {
+        throw new RuntimeException('Unexpected style accepted');
+    }
+}
+$chapter->props->background_color = 'url(https://example.org/bg.jpg)';
+check(!R::render($styled,[$images[1]])['artifact'], 'Arbitrary CSS, attributes and background resource URLs cannot enter the email');
+
+function equalColumns(int $n, int $chars = 1): array {
+    $data = record([]);
+    $row = $data['layout']->children[0]->children[0];
+    $row->props->layout = implode(',',array_fill(0,$n,'1-'.$n));
+    $row->children = [];
+    for ($i=0; $i<$n; ++$i) {
+        $row->children[] = node('column',['width_medium'=>'1-'.$n,'style'=>$i%2 ? 'muted' : 'primary'],
+            [node('text',['content'=>'Story '.($i+1).' '.str_repeat('x',$chars)])]);
+    }
+    return $data;
+}
+
+foreach ([3,4,5,6] as $n) {
+    $many = equalColumns($n);
+    foreach (['ltr','rtl'] as $dir) {
+        foreach ([[480,48,48],[601,17,19],[640,0,0]] as [$w,$pad,$gap]) {
+            $many['profile'] = ['width'=>$w,'padding'=>$pad,'gap'=>$gap,'dir'=>$dir]+$many['profile'];
+            $out = R::render($many,[])['artifact'];
+            if (!$out) { throw new RuntimeException('Valid equal columns failed to render'); }
+            preg_match_all('~<div class="yt-col[^"]*" style="[^"]*max-width:(\d+)px"~',$out->html,$cells);
+            preg_match_all('~<td width="(\d+)" valign="top">~',$out->html,$outlook);
+            if (count($cells[1])!==$n || $cells[1]!==$outlook[1] || array_sum($cells[1])!==($w-2*$pad)
+                || min($cells[1])<60 || substr_count($out->html,'class="yt-col yt-next"')!==$n-1
+                || !str_contains($out->html,'.yt-col{max-width:100%!important}')
+                || !str_contains($out->html,'.yt-gutter{padding:0!important}')) {
+                throw new RuntimeException('Incorrect multi-column sizing');
+            }
+            foreach ([$out->html,$out->text] as $body) {
+                preg_match_all('~Story (\d+) x~',$body,$read);
+                if (array_map('intval',$read[1])!==range(1,$n)) { throw new RuntimeException('Column reading order'); }
+            }
+        }
+    }
+}
+check(true,'Three through six columns fit exactly, support RTL, stack on small screens and retain text order');
+$many = equalColumns(3);
+$many['layout']->children[0]->children[0]->children[1]->children = [node('image',$pictures[0])];
+$photo = R::render($many,[$images[0]])['artifact'];
+check($photo && str_contains($photo->html,'width="173" height="91"')
+    && str_contains($photo->html,'width:100%;max-width:173px;height:auto'),
+    'Multi-column pictures use the content width after padding and both internal gutters');
+$many['layout']->children[0]->children[0]->children[2]->props->width_medium = '1-4';
+check(!R::render($many,[$images[0]])['artifact'],'Column widths that differ from the selected layout fail validation');
+$warn = R::render(equalColumns(6,14000),[])['artifact'];
+check($warn && count($warn->warnings)===1 && str_contains(R::render(equalColumns(6,16500),[])['issue'],'100 KiB'),
+    'Multi-column design, generated wrappers and reserved footer URLs count toward warning and rejection thresholds');

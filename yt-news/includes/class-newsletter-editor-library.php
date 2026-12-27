@@ -4,7 +4,7 @@ namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
 
-/** The signed private builder never reads or writes the website layout library. */
+/** Newsletter templates live separately. The native picker can additionally show read-only website designs. */
 final class NewsletterEditorLibrary
 {
     /** Register the local section field before the customizer mounts. No post data is embedded. */
@@ -50,6 +50,7 @@ final class NewsletterEditorLibrary
                 'reload'=>__('Template saved. Reopen the editor to see it in My Layouts.', 'yt-news'),
                 'failed'=>__('Could not confirm the save. Check My templates in YT News before trying again.', 'yt-news'),
                 'conflict'=>__('Draft not saved. Copy your edits before reopening the latest revision from YT News.', 'yt-news'),
+                'attention'=>__('Design saved. Email preview needs attention.', 'yt-news'),
                 'unsaved'=>__('Draft not saved.', 'yt-news'),
                 'unconfirmed'=>__('Could not confirm the save. Check your connection and keep this editor open.', 'yt-news'),
                 'invalid'=>__('Draft not saved. Check the layout and images in the preview, then save again.', 'yt-news'),
@@ -94,7 +95,8 @@ final class NewsletterEditorLibrary
             || !is_string($request->name ?? null) || !($request->layout ?? null) instanceof \stdClass) {
             wp_send_json(null, 400);
         }
-        $layout = $request->layout;
+        $layout = NewsletterPage::prepare($request->layout, $theme);
+        if (is_wp_error($layout)) { wp_send_json(['message'=>$layout->get_error_message()], 422); }
         $saved = NewsletterTemplates::save($request->name, $layout, $theme, [], requireNewName: true);
         if (is_wp_error($saved)) {
             $status = match ($saved->get_error_code()) {
@@ -104,7 +106,7 @@ final class NewsletterEditorLibrary
             };
             wp_send_json(['message'=>$saved->get_error_message()], $status);
         }
-        $element = clone $saved['layout'];
+        $element = clone NewsletterPage::body($saved['layout']);
         $element->name = $saved['name'];
         wp_send_json(['key'=>'yt-news-template-' . $saved['id'], 'element'=>$element], 201);
     }
@@ -120,6 +122,20 @@ final class NewsletterEditorLibrary
         $stories = 64;
         foreach (NewsletterTemplates::all() as $template) {
             if ($template['theme'] !== $theme) { continue; }
+            // The editor can load the original design directly. Do not query all native sources at library startup.
+            if (isset($template['layout']->yt_news_body)) {
+                if (!NewsletterPage::available()) { continue; }
+                if (!$template['rules']) {
+                    $node = NewsletterPage::body($template['layout']);
+                    $node->name = $template['name'];
+                    $size = strlen(wp_json_encode($node));
+                    if ($size <= $remaining) {
+                        $remaining -= $size;
+                        $entries['yt-news-template-' . $template['id']] = $node;
+                    }
+                    continue;
+                }
+            }
             $cost = 0;
             foreach ($template['rules'] as $rule) {
                 $cost += ($rule['mode'] ?? '') === 'manual' && is_array($rule['ids'] ?? null)
@@ -133,7 +149,7 @@ final class NewsletterEditorLibrary
             // compose rechecks public access, duplicates, the layout manifest and local media.
             $copy = TemplateAdmin::compose($template, $template['rules']);
             if (is_wp_error($copy)) { continue; }
-            $node = $copy['layout'];
+            $node = clone NewsletterPage::body($copy['layout']);
             // This display name belongs to the library entry and is removed by the layout importer.
             $node->name = $template['name'];
             $size = strlen(wp_json_encode($node));
