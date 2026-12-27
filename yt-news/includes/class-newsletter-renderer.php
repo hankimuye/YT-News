@@ -223,11 +223,17 @@ final class NewsletterRenderer
             case 'headline':
             case 'quotation':
             case 'alert':
+            case 'list':
             case 'text':
-                $tokens = NewsletterContent::tokens($props->content, false, $link === '');
+                $tokens = match ($node->type) {
+                    'list' => NewsletterElements::listTokens($node, $tokensLeft),
+                    'alert' => NewsletterElements::alertTokens($props),
+                    default => NewsletterContent::tokens($props->content, false, $link === ''),
+                };
                 if (!$tokens || ($tokensLeft -= count($tokens)) < 0) {
                     return __('Simplify the text formatting in this newsletter.', 'yt-news');
                 }
+                if ($node->type === 'list') { $block['type'] = 'text'; }
                 if ($node->type === 'headline') {
                     foreach ($tokens as $token) {
                         if (($token['tag'] ?? '') === 'li' || in_array($token['tag'] ?? '', ['ul','ol'], true)) {

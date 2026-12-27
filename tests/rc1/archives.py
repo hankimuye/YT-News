@@ -13,11 +13,11 @@ if __name__=="__main__":
     out = Path(sys.argv[-1])
     pinned = {
         "forms": "a254eeb040a1d1fc5b99fdf9d5a06e165437b39f5653e795aa2d6cb8ed1f0654",
-        "previous": "bd77851cf3decfc95f38d979d33f2ab2136ba6e034e692b9d888d45811823194",
+        "previous": "0ccc8123de4173ba2296dd5c8594eff04d1bd7d1a036e6f7bfca0cd1962e76ee",
     }
     for root, slug, label, n, digest in zip(sys.argv[1:-1],["yt-news","yt-forms","yt-news"],
-            ["news","forms","previous"], [147,45,146],
-            ["192fcfb6920cde8aa5a79ad8d2355fa3f23e61c3a0e30ccf9c0c72da143551b8","325bca7735add5c6b7fdad65d389f7eedd136d0dcf1136970a68e722328d0916","b3ec1a28b50e5febe273489055bea797b4333ef0b2edb5d0dd39e2d701734f51"]):
+            ["news","forms","previous"], [147,45,147],
+            ["2e65bcc1a3c3e499344882376815e37193eb505cbfb06a22c2e7a115a118e888","325bca7735add5c6b7fdad65d389f7eedd136d0dcf1136970a68e722328d0916","192fcfb6920cde8aa5a79ad8d2355fa3f23e61c3a0e30ccf9c0c72da143551b8"]):
         path=Path(root)
         paths=sorted(p for p in (path/slug).rglob('*') if p.is_file())
         if len(paths)!=n or any(p.is_symlink() for p in paths): raise SystemExit('Unexpected source tree '+label)

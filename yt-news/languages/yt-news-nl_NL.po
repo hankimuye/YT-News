@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 1.0.0-rc.3\n"
+"Project-Id-Version: YT News 1.0.0-rc.4\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-27 00:00+0000\n"
@@ -6972,19 +6972,19 @@ msgstr "De HTML nadert de limiet. Sommige e-mailapps tonen dan mogelijk maar een
 msgid "Remove the reserved unsubscribe codes from your content. YT News adds both links in the footer."
 msgstr "Verwijder de gereserveerde afmeldcodes uit je inhoud. YT News voegt beide links toe in de voettekst."
 
-#: includes/class-newsletter-renderer.php:229
+#: includes/class-newsletter-renderer.php:234
 msgid "Simplify the text formatting in this newsletter."
 msgstr "Vereenvoudig de tekstopmaak in deze nieuwsbrief."
 
-#: includes/class-newsletter-renderer.php:234
+#: includes/class-newsletter-renderer.php:240
 msgid "Move lists out of the headline and into a Text element."
 msgstr "Verplaats lijsten uit de kop naar een tekstelement."
 
-#: includes/class-newsletter-renderer.php:253
+#: includes/class-newsletter-renderer.php:259
 msgid "Reselect this image from the Media Library and check its dimensions."
 msgstr "Kies deze afbeelding opnieuw in de mediabibliotheek en controleer de afmetingen."
 
-#: includes/class-newsletter-renderer.php:259
+#: includes/class-newsletter-renderer.php:265
 msgid "Replace this element with a supported newsletter element."
 msgstr "Vervang dit element door een ondersteund nieuwsbriefonderdeel."
 

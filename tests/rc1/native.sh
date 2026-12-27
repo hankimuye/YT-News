@@ -12,7 +12,7 @@ echo "PHP ",PHP_VERSION," 64-bit, ",OPENSSL_VERSION_TEXT,", Sodium ",SODIUM_LIBR
 find yt-news "$forms/yt-forms" -name '*.php' -print0 | xargs -0 -n1 php -l > "$temp/syntax"
 test "$(grep -c 'No syntax errors' "$temp/syntax")" = 162
 echo "PASS 162 PHP files parsed"
-for header in 0.1.0-alpha.131 1.0.0-beta.1 1.0.0-rc.1 1.0.0-rc.2 1.0.0-rc.3 1.0.0 invalid 1.0.0-alpha.131-extra '' ; do
+for header in 0.1.0-alpha.131 1.0.0-beta.1 1.0.0-rc.1 1.0.0-rc.2 1.0.0-rc.3 1.0.0-rc.4 1.0.0 invalid 1.0.0-alpha.131-extra '' ; do
     run_php tests/editor/release-controls.php "$header"
 done
 for t in campaign-articles newsletter-elements subscription-templates forms-signup forms-confirmation newsletter-token paired-tokens group-messages dispatch-services group-history; do

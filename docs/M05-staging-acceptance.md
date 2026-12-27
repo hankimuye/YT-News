@@ -59,6 +59,10 @@ If no email arrives, check the status beside the list. **Awaiting confirmation**
 
 ## Evidence against the approved integration plan
 
+### RC3
+
+See the [RC3 report](M06-RC3.md) and [isolated run](https://github.com/hankimuye/YT-News/actions/runs/52032271835) for the editor and image checks. RC2 is the upgrade source. The new controls apply to newsletter drafts and reusable newsletter layouts. Subscription pages have their own controls.
+
 ### RC2
 
 See the [RC2 report](M06-RC2.md) for the shorter sending path and the [isolated run](https://github.com/hankimuye/YT-News/actions/runs/52030205464). Test the upgrade from RC1 without changing YT Forms. Verify the address list and delivery count before authorizing any message.

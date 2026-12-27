@@ -1,5 +1,5 @@
 === YT News ===
-Version: 1.0.0-rc.3
+Version: 1.0.0-rc.4
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
@@ -12,7 +12,7 @@ with outbound mail blocked. Installing the plugin sends nothing. Connected
 signup forms, test emails and authorized mailings can send real email.
 For connected tests, use only addresses you control and have approval to use.
 
-== Install or upgrade from RC2 ==
+== Install or upgrade from RC3 ==
 
 Use HTTPS, a single WordPress site, PHP with mysqli and sodium, and InnoDB
 on MySQL 8.0 or MariaDB 10.11 or later. Editing requires active YOOtheme
@@ -28,6 +28,10 @@ supplied separately. Check compatibility on your own host and theme version.
    Close any previously open delivery confirmation pages and reopen the
    saved mailing to review it again. Check Your YT News access if a tab
    is missing. This guide uses Settings > Interface > Easy.
+
+RC4 corrects email previews of long Lists and Alerts. Each entry keeps
+its own formatting limit. The complete email still has a 100 KiB HTML
+limit. Reopen Preview email on an affected draft without rebuilding it.
 
 == First newsletter ==
 
