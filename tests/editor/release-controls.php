@@ -35,7 +35,7 @@ foreach (['foundation','admin-tabs','alpha-cleanup','recovery','rehearsal-budget
 
 $reads=0;
 $alpha=$argv[1]==='0.1.0-alpha.131';
-$build=in_array($argv[1],['1.0.0-beta.1','1.0.0-rc.1','1.0.0-rc.2','1.0.0-rc.3','1.0.0-rc.4','1.0.0'],true) || $alpha ? $argv[1] : '';
+$build=in_array($argv[1],['1.0.0-beta.1','1.0.0-rc.1','1.0.0-rc.2','1.0.0-rc.3','1.0.0-rc.4','1.0.0-rc.5','1.0.0'],true) || $alpha ? $argv[1] : '';
 $recovery=(new ReflectionClass(Recovery::class))->newInstanceWithoutConstructor();
 $recovery->register_cli();
 $wanted=['yt-news checkpoint'];

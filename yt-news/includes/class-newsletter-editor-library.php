@@ -12,12 +12,37 @@ final class NewsletterEditorLibrary
     {
         $config = [
             'url'=>add_query_arg('yootheme', 'yt-news/articles', $route),
+            'postsUrl'=>add_query_arg('yootheme', 'yt-news/posts', $route),
+            'posts'=>[
+                'manual'=>__('Manual items', 'yt-news'),
+                'source'=>__('WordPress posts', 'yt-news'),
+                'category'=>__('Category', 'yt-news'),
+                'tag'=>__('Tag', 'yt-news'),
+                'all'=>__('All', 'yt-news'),
+                'order'=>__('Order', 'yt-news'),
+                'newest'=>__('Newest first', 'yt-news'),
+                'oldest'=>__('Oldest first', 'yt-news'),
+                'title'=>__('Title (A–Z)', 'yt-news'),
+                'start'=>__('Start', 'yt-news'),
+                'count'=>__('Quantity', 'yt-news'),
+                'link'=>__('Link to article', 'yt-news'),
+                'include'=>__('Show with the post title', 'yt-news'),
+                'apply'=>__('Apply posts', 'yt-news'),
+                'replace'=>__('Replace manual items with posts', 'yt-news'),
+                'disconnect'=>__('Keep current items as manual items', 'yt-news'),
+                'hint'=>__('New issues use the latest matching posts. To update a saved draft, choose Refresh articles in Preview email.', 'yt-news'),
+                'applied'=>__('Posts applied. Save the draft to keep these changes.', 'yt-news'),
+                'missing'=>__('Some posts have no suitable featured image.', 'yt-news'),
+                'invalid'=>__('Choose a starting position from 1 to 101 and a quantity from 1 to 10.', 'yt-news'),
+                'failed'=>__('Could not load posts. Check your selection and try again.', 'yt-news'),
+                'pending'=>__('Choose Apply posts to update this element.', 'yt-news'),
+            ],
             'templateUrl'=>add_query_arg('yootheme', 'yt-news/template', $route),
             'nonce'=>wp_create_nonce(),
             'template'=>[
                 'title'=>__('Save as newsletter template', 'yt-news'),
                 'name'=>__('Template name', 'yt-news'),
-                'hint'=>__('Save the entire layout as a new design, including your current edits. Articles stay fixed. Add groups of recent posts in YT News.', 'yt-news'),
+                'hint'=>__('Save the entire layout as a new design, including your current edits. Grid and List post selections update when you reuse the template. Other items stay fixed.', 'yt-news'),
                 'save'=>__('Save template', 'yt-news'),
                 'saving'=>__('Saving…', 'yt-news'),
                 'cancel'=>__('Cancel', 'yt-news'),
@@ -52,6 +77,8 @@ final class NewsletterEditorLibrary
             . wp_json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)
             . '</script>';
         echo '<script src="' . esc_url(add_query_arg('ver', Foundation::build(), $src)) . '"></script>';
+        $posts = plugins_url('assets/editor-posts.js', dirname(__DIR__) . '/yt-news.php');
+        echo '<script src="' . esc_url(add_query_arg('ver', Foundation::build(), $posts)) . '"></script>';
         $template = plugins_url('assets/editor-template.js', dirname(__DIR__) . '/yt-news.php');
         echo '<script src="' . esc_url(add_query_arg('ver', Foundation::build(), $template)) . '"></script>';
     }
@@ -97,6 +124,9 @@ final class NewsletterEditorLibrary
             foreach ($template['rules'] as $rule) {
                 $cost += ($rule['mode'] ?? '') === 'manual' && is_array($rule['ids'] ?? null)
                     ? count($rule['ids']) : min(10, max(1, (int)($rule['count'] ?? 10)));
+            }
+            foreach (NewsletterArticles::sources($template['layout']) as $data) {
+                if (isset($data['type'])) { $cost += $data['rule']['count']; }
             }
             if ($cost > $stories) { continue; }
             $stories -= $cost;

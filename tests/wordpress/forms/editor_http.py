@@ -81,7 +81,8 @@ def editor_roundtrip(php, work, env, run):
 
     try:
         initial = json.loads(session.read_bytes())
-        seed = 'yt-news-template-' + json.loads(state.read_bytes())['seed']
+        fixture = json.loads(state.read_bytes())
+        seed = 'yt-news-template-' + fixture['seed']
         with _server(php, work, env) as request:
             def ajax(endpoint, data=None, *, method=None, who=initial, query=None, code=200, token=None):
                 params = {'action': 'yt_news_builder', 'yt_news_editor': who['ticket'],
@@ -128,6 +129,50 @@ def editor_roundtrip(php, work, env, run):
             layout['children'].append(chosen['section'])
             check(not chosen['missingImage'] and len(layout['children']) == 3,
                   'Insert the native article section after the template selection')
+
+            posts = 'yt-news/posts'
+            terms = ajax(posts)
+            check(set(terms) == {'category', 'tag'} and all(
+                set(term) == {'id', 'title'} and isinstance(term['id'], int) and term['id'] > 0
+                for options in terms.values() for term in options),
+                'Signed post picker supplies category and tag choices without loading post bodies')
+            category = next(t['id'] for t in terms['category'] if t['title'] == 'Weekly selection')
+            tag = next(t['id'] for t in terms['tag'] if t['title'] == 'Editor choice')
+            rule = dict(type='grid', count=2, offset=0, order='newest', category=category, tag=0,
+                        image=1, excerpt=1, date=1, link=1)
+            ajax(posts, query=rule, token='invalid', code=403)
+            ajax(posts, query=rule, who=dict(initial, cookie=''), code=403)
+            ajax(posts, query=rule, method='POST', code=403)
+            for bad in [dict(type='gallery'), dict(count=0), dict(count=11), dict(offset=-1),
+                        dict(offset=101), dict(order='random'), dict(type='list'), dict(date=2),
+                        dict(category='1e2'), dict(tag=-1)]:
+                ajax(posts, query=rule | bad, code=400)
+            ajax(posts, query={k: v for k, v in rule.items() if k != 'link'}, code=400)
+            ajax(posts, query=dict(rule, offset=100), code=422)
+            check(ajax(library) == before, 'Unsigned, malformed and empty post queries leave the library unchanged')
+            full = ajax(posts, query=rule)
+            cards = full['element']['children']
+            check(full['missingImage'] is True and [c['props']['title'] for c in cards]
+                  == ['Newly published story', 'Archive choice']
+                  and cards[1]['props']['image_alt'] == 'Harbour at sunrise'
+                  and cards[1]['props']['link'] == fixture['archive']
+                  and cards[0]['props']['meta'] and 'image' not in cards[0]['props'],
+                  'Grid keeps the eligible featured image, reports the missing one and excludes restricted posts')
+            grid = ajax(posts, query=dict(rule, tag=tag, count=1, image=0))
+            listing = ajax(posts, query=dict(rule, type='list', tag=tag, count=1, offset=1, image=0))
+            line = listing['element']['children'][0]
+            check(grid['missingImage'] is False and listing['missingImage'] is False
+                  and grid['element']['props']['grid_medium'] == '2'
+                  and grid['element']['children'][0]['props']['title'] == 'Newly published story'
+                  and line['type'] == 'list_item' and 'Recent story' in line['props']['content']
+                  and 'Summary 2' in line['props']['content'] and line['props']['link'] == fixture['recent']
+                  and all(item['element']['props']['yt_news_posts'] for item in (grid, listing)),
+                  'The same tag supplies distinct Grid and List items by offset and preserves original article links')
+            # Save the dynamic template and first revision, then restore the original article selection
+            # for the second revision so the independent manual headline and refresh checks still apply.
+            draft = deepcopy(layout)
+            del layout['children'][1]
+            intro.extend([grid['element'], listing['element']])
             payload = {'name': 'Morning archive', 'layout': deepcopy(layout)}
             photo(payload['layout'])['image_alt'] = ''
             ajax(create, b'{', code=400)
@@ -147,7 +192,6 @@ def editor_roundtrip(php, work, env, run):
             ajax(create, dict(payload, layout=layout | {'children': layout['children'][:1]}), code=409)
             check(ajax(library) == snapshot, 'Duplicate template names do not overwrite the saved design')
 
-            draft = deepcopy(layout)
             nodes = draft['children'][-1]['children'][0]['children'][0]['children']
             headline = next(item for item in nodes if item['type'] == 'headline')
             headline['props']['content'] = 'Edited harbour edition'
@@ -156,9 +200,14 @@ def editor_roundtrip(php, work, env, run):
             second = json.loads(session.read_bytes())
             check(second['cookie'] != initial['cookie'] and second['ticket'] != initial['ticket']
                   and ajax(library, who=second) == snapshot,
-                  'Another WordPress session opens the new static template in My Layouts')
+                  'Another WordPress session reopens the saved Grid and List in My Layouts')
             page = {'id': initial['id'], 'collision': initial['collision'], 'content': layout}
-            # Both failures must preserve the first collision value for the corrected POST.
+            damaged = deepcopy(page)
+            damaged['content']['children'][0]['children'][0]['children'][0]['children'][-1]['props']['yt_news_posts'] = 'invalid!'
+            refused = ajax('page', page_post(damaged), code=422)
+            check(refused['code'] == 'yt_news_draft_invalid' and 'invalid!' not in refused['message'],
+                  'The editor rejects a damaged List source without echoing the submitted value')
+            # Validation failures must preserve the first collision value for the corrected POST.
             for prop, value, hint in [
                 ('image', '/wp-content/uploads/unpublished-fixture.png', r'media library'),
                 ('image_width', 'broken-width', r'pixel|width'),
@@ -176,7 +225,7 @@ def editor_roundtrip(php, work, env, run):
             data = page_post(page)
             saved = ajax('page', data)
             check(saved['id'] == initial['id'] and saved['collision']['contentHash'] != initial['collision']['contentHash'],
-                  'A real editor page POST returns the same draft and a new collision value')
+                  'Saving Grid and List via the editor returns the same draft and a new collision value')
             # A quick second edit must not need a preview request to learn the new token.
             page.update(collision=saved['collision'], content=deepcopy(draft))
             del photo(page['content'])['image_alt']

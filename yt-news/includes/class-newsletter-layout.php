@@ -173,7 +173,7 @@ final class NewsletterLayout
             || (property_exists($node,'name') && (!is_string($node->name) || strlen($node->name)>180
                 || !NewsletterContent::plain($node->name)))
             || (!$props instanceof \stdClass && $props !== []) || !is_array($children) || !array_is_list($children)) {
-            return $prefix . __('Use the built-in newsletter elements without custom data or dynamic sources.', 'yt-news');
+            return $prefix . __('Use the newsletter controls for dynamic posts and remove custom data or other sources.', 'yt-news');
         }
         $props = (array) $props;
         $issue = self::properties($type, $props, $allowBlank, $fillAlt);
@@ -203,6 +203,9 @@ final class NewsletterLayout
             $error = self::part($child, $location, $count, $allowBlank, $fillAlt, $widths[$index] ?? '');
             if ($error !== '') { return $error; }
         }
+        if (array_key_exists('yt_news_posts', $props) && !NewsletterCollections::source($node)) {
+            return $prefix . __('Reapply the post selection in Grid or List.', 'yt-news');
+        }
         return '';
     }
 
@@ -210,6 +213,7 @@ final class NewsletterLayout
     {
         $extra = NewsletterElements::controls($type) !== null;
         foreach ($props as $key=>$value) {
+            if (($type === 'grid' || $type === 'list') && $key === 'yt_news_posts') { continue; }
             if ($type === 'section' && $key === 'yt_news_articles') {
                 if (!NewsletterArticles::source($value)) {
                     return __('Remove this damaged article section and insert the articles again.', 'yt-news');

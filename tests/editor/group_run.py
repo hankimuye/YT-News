@@ -233,6 +233,7 @@ def run():
         versions['1.0.0-rc.1'] = 'RC1'
         versions['1.0.0-rc.2'] = 'RC2'
         versions['1.0.0-rc.3'] = 'RC3'
+        versions['1.0.0-rc.4'] = 'RC4'
         if not version or version[1] not in versions:
             raise SystemExit('Unexpected source for the group upgrade test')
         label = versions[version[1]]

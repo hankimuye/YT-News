@@ -308,8 +308,9 @@ final class NewsletterPreview
             echo '<input class="screen-reader-text" type="radio" name="yt-view" id="yt-view-' . $key . '"'
                 . ($key === 'desktop' ? ' checked' : '') . '><label for="yt-view-' . $key . '">' . esc_html($label) . '</label>';
         }
+        // Let the email's own max-width and responsive columns follow the available viewport.
         echo '<div class="yt-stage"><iframe sandbox="" referrerpolicy="no-referrer" title="'
-            . esc_attr__('HTML email preview', 'yt-news') . '" style="min-width:' . ($p['width'] + 24) . 'px" srcdoc="'
+            . esc_attr__('HTML email preview', 'yt-news') . '" srcdoc="'
             . self::literal(self::sandbox($mail)) . '"></iframe></div>';
         echo '<pre id="yt-news-plain" lang="' . esc_attr($p['lang']) . '" dir="' . esc_attr($p['dir']) . '">'
             . self::literal($mail->text) . '</pre></fieldset>';
@@ -387,8 +388,8 @@ final class NewsletterPreview
         .yt-proof .yt-views input:checked+label{background:#135e96;border-color:#135e96;color:white}
         .yt-proof .yt-views input:focus-visible+label{outline:2px solid #135e96;outline-offset:2px}
         .yt-proof .yt-stage{background:#e2e7ed;border:1px solid #c3c4c7;overflow:auto}
-        .yt-proof iframe{display:block;width:100%;height:64vh;min-height:360px;margin:auto;border:0}
-        .yt-proof #yt-view-mobile:checked~.yt-stage iframe{width:375px;max-width:100%;min-width:0!important}
+        .yt-proof .yt-stage iframe{display:block;width:100%;height:64vh;min-height:360px;margin:auto;border:0}
+        .yt-proof #yt-view-mobile:checked~.yt-stage iframe{max-width:375px}
         .yt-proof #yt-news-plain{display:none;background:white;padding:20px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;border:1px solid #c3c4c7;margin:0}
         .yt-proof #yt-view-text:checked~.yt-stage{display:none}
         .yt-proof #yt-view-text:checked~#yt-news-plain{display:block}

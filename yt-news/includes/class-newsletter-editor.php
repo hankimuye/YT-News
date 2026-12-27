@@ -302,6 +302,11 @@ final class NewsletterEditor
             $fields['yt_news_article'] = ['type'=>'yt-news-article', 'label'=>__('Insert an article', 'yt-news')];
             $names[] = 'yt_news_article';
         }
+        if ($name === 'grid' || $name === 'list') {
+            $fields['yt_news_posts'] = ['type'=>'yt-news-posts', 'label'=>__('Dynamic Content', 'yt-news')];
+            $fields['content']['show'] = '!yt_news_posts';
+            array_unshift($names, 'yt_news_posts');
+        }
         unset($type['panels']);
         $type['fields'] = $fields;
         $type['fieldset'] = ['default'=>['fields'=>$names]];
@@ -336,6 +341,7 @@ final class NewsletterEditor
             return \YOOtheme\Html\Html::img([
                 'src'=>$file['url'], 'alt'=>(string)$element->attr('alt'), 'width'=>$width,
                 'height'=>$height, 'class'=>'el-image', 'referrerpolicy'=>'no-referrer',
+                'style'=>'max-width:100%;height:auto',
             ]);
         };
         $filters = $GLOBALS['wp_filter']['builder_content'] ?? null;
@@ -434,6 +440,9 @@ final class NewsletterEditor
         if (!is_string($csrf) || !wp_verify_nonce($csrf)) { self::deny(); }
         if ($method === 'GET' && $endpoint === 'builder/library') {
             wp_send_json(NewsletterEditorLibrary::layouts($record['theme']));
+        }
+        if ($method === 'GET' && $endpoint === 'yt-news/posts') {
+            NewsletterCollections::editor($record['theme']);
         }
         if ($method === 'GET' && $endpoint === 'yt-news/articles') {
             NewsletterEditorLibrary::articles($record['theme']);

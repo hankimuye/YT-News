@@ -1,10 +1,10 @@
 # YT News · Operator guide for release testing
 
-Use this guide for a controlled test of **YT News 1.0.0-rc.3**. Start with a private draft and a test list. **Publishing a connected signup form allows real confirmation emails. Sending a test email contacts the mail service. Queuing a newsletter authorizes later delivery.** Keep outbound mail blocked on a disposable site. Use only approved inboxes for a connected test.
+Use this guide for a controlled test of **YT News 1.0.0-rc.4**. Start with a private draft and a test list. **Publishing a connected signup form allows real confirmation emails. Sending a test email contacts the mail service. Queuing a newsletter authorizes later delivery.** Keep outbound mail blocked on a disposable site. Use only approved inboxes for a connected test.
 
 ## Install or upgrade
 
-Use HTTPS and a single WordPress installation. Minimum versions are WordPress 7.0, PHP 8.3 with mysqli and sodium, MySQL 8.0 or MariaDB 10.11, and YOOtheme Pro 5.0.59. See the [RC3 test record](M06-RC3.md) for the environments actually checked. The minimum versions describe installation checks. The supported release combinations still require approval.
+Use HTTPS and a single WordPress installation. Minimum versions are WordPress 7.0, PHP 8.3 with mysqli and sodium, MySQL 8.0 or MariaDB 10.11, and YOOtheme Pro 5.0.59. See the [RC4 test record](M06-RC4.md) for the environments actually checked. The minimum versions describe installation checks. The supported release combinations still require approval.
 
 1. For an upgrade, [back up the site](#back-up-and-restore) and resolve any outstanding delivery uncertainty first. Use **Plugins → Add New → Upload Plugin** to install the YT News ZIP or replace the existing copy in place. Activate it if needed. Keep YT Forms 1.1.0-rc.2 for connected signups. The alpha cleanup and reset tools remain disabled. Leave existing lists, forms and drafts intact.
 2. Open **YT News → Dashboard**. Check the build and **Tools → Diagnostics**. Close any delivery confirmation page left open across the upgrade and reopen the saved mailing. Installation alone sends nothing.
@@ -33,7 +33,7 @@ Open a draft in YOOtheme and add elements in a column. Headline, Text, Image, Bu
 | Alert | A highlighted notice. |
 | Accordion | All questions and answers in order, with every answer visible. |
 
-Use **Preview email** to check mobile, desktop and plain text before sending. The YOOtheme canvas can display browser effects that email cannot reproduce. The newsletter editor omits custom code, embeds and dynamic sources. Save the design under **Library → My Layouts** to reuse it.
+Use **Preview email** to check mobile, desktop and plain text before sending. After upgrading from RC3, reopen any preview that failed with a long List or Alert. Individual text fields keep their own size and formatting limits. The assembled HTML still has a 100 KiB limit including space for the unsubscribe links. The YOOtheme canvas can display browser effects that email cannot reproduce. The newsletter editor omits custom code, embeds and dynamic sources. Save the design under **Library → My Layouts** to reuse it.
 
 If a save fails, keep the editor open and follow the displayed correction. For **Image Alt**, enter the description in the element or use an existing description from the WordPress Media Library by leaving the field blank. YT News checks the actual attachment first. It needs a full-size, public JPEG, PNG or static GIF from this site. For a size warning, clear the display width and try again. A browser or connectivity failure can leave the save unconfirmed. A version conflict means another edit may have been saved. Copy your changes before reopening.
 

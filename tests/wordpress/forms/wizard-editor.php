@@ -99,7 +99,7 @@ $draft=NewsletterDrafts::find($state['id']);
 $expected=json_decode(file_get_contents($work.'/editor-expected.json'),false,32,JSON_THROW_ON_ERROR);
 $seed=NewsletterTemplates::find($state['seed']);
 $template=NewsletterTemplates::find($expected->id);
-rc_check('Only the original template and one new rule-free static layout are stored',
+rc_check('Only the original template and one design with post selections inside Grid and List are stored',
     count(NewsletterTemplates::all())===2 && $seed && $seed['revision']===$state['seedRevision']
     && $template && $template['name']==='Morning archive' && $template['rules']===[]
     && $template['layout']==$expected->template && $template['theme']===$draft['theme']);
