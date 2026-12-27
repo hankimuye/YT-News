@@ -2,14 +2,14 @@ name: Publish YT News 1.0.0
 on:
   push:
     branches: [main]
-    paths: ['downloads/YT_News_1.0.0.zip']
+    paths: ['.github/workflows/publish-v1.0.0.yml']
 
 permissions: {}
 
 jobs:
   publish:
-    # Only the initial release push from the previous main tip may publish this version.
-    if: github.repository == 'hankimuye/YT-News' && github.event.before == '473dad14114d13854f14eb3c82188ca8d70b23f8' && github.event.head_commit.message == 'Release YT News 1.0.0'
+    # Only the push from the verified installer commit may publish this version.
+    if: github.repository == 'hankimuye/YT-News' && github.event.before == '97cfaa13e1880b3c05314d0c0d695223d2d09421' && github.event.head_commit.message == 'Publish verified YT News 1.0.0 installer'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -25,8 +25,8 @@ jobs:
           cd "$RUNNER_TEMP"
           file='YT_News_1.0.0.zip'
           for asset in "$file" "$file.sha256"; do
-            gh api "repos/$GH_REPO/contents/downloads/$asset?ref=$GITHUB_SHA" \
-              -H 'Accept: application/vnd.github.raw+json' > "$asset"
+            curl --fail --silent --show-error --retry 3 --retry-all-errors \
+              --output "$asset" "https://raw.githubusercontent.com/$GH_REPO/$GITHUB_SHA/downloads/$asset"
           done
           printf '%s  %s\n' '2014bcd33aad378417c7ea99b4b6508ed13f636398bfa0dfd63a27174eaa1d3f' "$file" | cmp - "$file.sha256"
           sha256sum -c "$file.sha256"
