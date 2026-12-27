@@ -22,7 +22,7 @@ def need(value, msg):
         raise SystemExit(msg)
 
 need(env.get('YT_NEWS_DISPOSABLE') == 'yes', 'Disposable run only')
-need(len(sys.argv) in (3, 4), 'Usage: run.py news-rc6.zip forms-rc2.zip [news-rc5.zip]')
+need(len(sys.argv) in (3, 4), 'Usage: run.py news-rc7.zip forms-rc2.zip [news-rc6.zip]')
 core = Path(env['YT_NEWS_WP_CORE']).resolve(strict=True)
 scratch = Path(env['YT_NEWS_WP_SCRATCH']).resolve(strict=True)
 runtime = Path(env['YT_NEWS_TEST_RUNTIME']).resolve(strict=True)
@@ -31,7 +31,7 @@ theme = env.get('YT_NEWS_THEME')
 news, forms, *prior = [Path(p).resolve(strict=True) for p in sys.argv[1:]]
 if prior:
     need(hashlib.sha256(prior[0].read_bytes()).hexdigest() ==
-         '7f176dcce3cc4780942aff20cab30e966f2bf6915d586eb801985507d0d1e6b8', 'Expected the original RC5 installer')
+         '53fc08ba2352b0f6c216ce9c92f98f7908b1903b27586b516d859aafc87699a6', 'Expected the original RC6 installer')
 need((core/'wp-settings.php').is_file() and not (core/'wp-config.php').exists() and
      not (core.parent/'wp-config.php').exists(), 'Use an unconfigured copy of WordPress')
 if (core/'.git').exists():
@@ -148,7 +148,7 @@ try:
     total += run('mailing_save')
     if prior:
         total += run('prior_controls')
-        # Seed both through the real RC5 public endpoint before swapping files.
+        # Seed both through the real RC6 public endpoint before swapping files.
         total += sum(run(p) for p in ['prior_reader','prior_recovery'])
         (plugins/'yt-news').rename(work/'previous-news')
         install(news, 'yt-news')

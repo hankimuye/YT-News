@@ -4,6 +4,8 @@ namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
 
+require_once __DIR__ . '/class-newsletter-languages.php';
+
 /**
  * Explicit single-address confirmations. Only this source can issue or consume
  * live proofs. The rehearsal queue and its grants always use source "fixture".
@@ -116,7 +118,7 @@ final class OptIn
              WHERE l.id=%d AND l.purpose_version=%d AND l.status='active' AND m.status='pending'".$suffix,
             $db->prefix.'yt_news_lists', $db->prefix.'yt_news_purposes', $db->prefix.'yt_news_memberships', $id,$list,$version
         ), ARRAY_A);
-        if (!is_array($notice) || $db->last_error !== '' || !in_array($notice['locale'], ['en','nl'], true)) { return null; }
+        if (!is_array($notice) || $db->last_error !== '' || !NewsletterLanguages::valid($notice['locale'])) { return null; }
         foreach (['title','controller','notice'] as $name) {
             if (trim($notice[$name]) === '' || !preg_match('//u',$notice[$name])) { return null; }
         }

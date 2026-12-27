@@ -7,7 +7,7 @@ if (!defined('RC_ISOLATED') || !RC_ISOLATED || PHP_SAPI!=='cli' || function_exis
     || getenv('YT_NEWS_DISPOSABLE')!=='yes' || !in_array($phase??'', ['prior_controls','release_default','release_override'],true)
     || WP_HOME!=='https://rc1.example.org' || get_current_user_id()!==1) exit(2);
 
-$build=$phase==='prior_controls'?'1.0.0-rc.5':'1.0.0-rc.6';
+$build=$phase==='prior_controls'?'1.0.0-rc.6':'1.0.0-rc.7';
 $override=defined('YT_NEWS_ALPHA_CLEANUP')?YT_NEWS_ALPHA_CLEANUP:null;
 rc_check("$build identifies the original package independently of the cleanup override",
     Foundation::build()===$build && !Foundation::alpha()

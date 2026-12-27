@@ -2,6 +2,8 @@
 namespace YTNews;
 if (!defined('ABSPATH')) { exit; }
 
+require_once __DIR__ . '/class-newsletter-languages.php';
+
 /** Local consent domain exercised only with explicitly synthetic records; no delivery authority. */
 final class LocalConsent {
     const STATE='yt_news_local_consent_schema';
@@ -408,7 +410,7 @@ final class LocalConsent {
     private function review_notice(int $list,int $version,int $intent,string $digest) {
         $sql='SELECT l.title,p.controller,p.notice,p.locale FROM `'.$this->lists.'` l JOIN `'.$this->purposes.'` p ON p.list_id=l.id AND p.version=l.purpose_version WHERE l.id=%d AND l.purpose_version=%d AND l.status=%s FOR UPDATE';
         $row=$this->db->get_row($this->db->prepare($sql,$list,$version,'active'),ARRAY_A);
-        if(!is_array($row)||$this->db->last_error!==''||!in_array($row['locale']??null,['en','nl'],true)){return $this->error('local_scope');}
+        if(!is_array($row)||$this->db->last_error!==''||!NewsletterLanguages::valid($row['locale']??null)){return $this->error('local_scope');}
         foreach(['title','controller','notice'] as $field){
             if(!is_string($row[$field]??null)||trim($row[$field])===''||preg_match('//u',$row[$field])!==1){return $this->error('local_scope');}
         }

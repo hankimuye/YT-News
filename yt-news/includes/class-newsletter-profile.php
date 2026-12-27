@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
+require_once __DIR__ . '/class-newsletter-languages.php';
 
 /** Frozen email metadata and style values for a single private draft revision. */
 final class NewsletterProfile
@@ -23,7 +24,7 @@ final class NewsletterProfile
     {
         $profile = self::DEFAULTS;
         if (self::label($title, 160)) { $profile['subject'] = $title; }
-        if (preg_match('/\Anl(?:[_-]|\z)/i', $locale)) { $profile['lang'] = 'nl'; }
+        $profile['lang'] = NewsletterLanguages::fromLocale($locale);
         return $profile;
     }
 
@@ -102,8 +103,8 @@ final class NewsletterProfile
         if ($placeholders !== 0 && $placeholders !== 3) {
             return __('Use your own addresses for sender, replies and footer contact, or use .invalid addresses for all three.', 'yt-news');
         }
-        if (!in_array($p['lang'], ['en', 'nl'], true) || !in_array($p['dir'], ['ltr', 'rtl'], true)) {
-            return __('Select English or Dutch and a reading direction.', 'yt-news');
+        if (!NewsletterLanguages::valid($p['lang']) || !in_array($p['dir'], ['ltr', 'rtl'], true)) {
+            return __('Choose a language and a reading direction.', 'yt-news');
         }
         if (!is_int($p['width']) || $p['width'] < 480 || $p['width'] > 640) {
             return __('Set the email width to a whole number from 480 to 640 pixels.', 'yt-news');

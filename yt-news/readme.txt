@@ -1,5 +1,5 @@
 === YT News ===
-Version: 1.0.0-rc.6
+Version: 1.0.0-rc.7
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
@@ -12,7 +12,7 @@ with outbound mail blocked. Installing the plugin sends nothing. Connected
 signup forms, test emails and authorized mailings can send real email.
 For connected tests, use only addresses you control and have approval to use.
 
-== Install or upgrade from RC5 ==
+== Install or upgrade from RC6 ==
 
 Use HTTPS, a single WordPress site, PHP with mysqli and sodium, and InnoDB
 on MySQL 8.0 or MariaDB 10.11 or later. Editing requires active YOOtheme
@@ -29,9 +29,27 @@ supplied separately. Check compatibility on your own host and theme version.
    saved mailing to review it again. Check Your YT News access if a tab
    is missing. This guide uses Settings > Interface > Easy.
 
+== Languages ==
+
+YT News follows your WordPress account language in the dashboard and
+the WordPress site locale on public pages. It includes English, Dutch,
+German, French, Spanish, Portuguese (Portugal) and Portuguese (Brazil).
+If you use a regional variant, YT News looks for a matching language
+pack first and otherwise uses its bundled translation where available.
+
+When creating a mailing list, select the language of the consent notice.
+The suggested wording and confirmation email use that language. Review
+the suggestion before saving. Changing the selection leaves custom text
+intact. Existing notices and subscriptions keep their saved settings.
+
+For a newsletter, open Preview email > Email settings > Footer language.
+This controls the standard footer and unsubscribe links in HTML and
+plain text. It does not translate articles or text you wrote. YOOtheme Pro
+and YT Forms have their own translations.
+
 == Design the newsletter body ==
 
-RC6 opens your installed YOOtheme Pro page builder for the newsletter
+YT News opens your installed YOOtheme Pro page builder for the newsletter
 body. The site header and footer stay out. The newsletter keeps its
 sender details and unsubscribe links. Administrators with theme editing
 and unfiltered HTML permissions get the native elements, settings,

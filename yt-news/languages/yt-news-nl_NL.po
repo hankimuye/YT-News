@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 msgid ""
 msgstr ""
-"Project-Id-Version: YT News 1.0.0-rc.6\n"
+"Project-Id-Version: YT News 1.0.0-rc.7\n"
 "Language: nl_NL\n"
 "Language-Team: Nederlands\n"
 "PO-Revision-Date: 2026-12-27 00:00+0000\n"
@@ -57,9 +57,9 @@ msgid "Layout"
 msgstr "Indeling"
 
 #: includes/class-activity-admin.php:18 includes/class-activity-admin.php:25
-#: includes/class-activity-admin.php:174 includes/class-admin.php:43
-#: includes/class-admin.php:228 includes/class-admin.php:295
-#: includes/class-admin.php:374 includes/class-alpha-cleanup-admin.php:70
+#: includes/class-activity-admin.php:174 includes/class-admin.php:45
+#: includes/class-admin.php:231 includes/class-admin.php:298
+#: includes/class-admin.php:377 includes/class-alpha-cleanup-admin.php:70
 #: includes/class-alpha-reset-admin.php:51 includes/class-campaign-admin.php:99
 #: includes/class-campaign-approval-admin.php:42
 #: includes/class-campaign-approval-admin.php:50
@@ -103,8 +103,8 @@ msgstr "Indeling"
 #: includes/class-privacy-admin.php:21 includes/class-privacy-admin.php:24
 #: includes/class-privacy-admin.php:32 includes/class-privacy-admin.php:40
 #: includes/class-privacy-admin.php:133
-#: includes/class-purpose-import-admin.php:20
-#: includes/class-purpose-import-admin.php:78
+#: includes/class-purpose-import-admin.php:22
+#: includes/class-purpose-import-admin.php:80
 #: includes/class-record-name-admin.php:106
 #: includes/class-record-name-admin.php:109
 #: includes/class-record-name-admin.php:117
@@ -120,7 +120,7 @@ msgstr "Indeling"
 #: includes/class-subscriber-admin.php:93
 #: includes/class-subscriber-admin.php:159 includes/class-template-admin.php:99
 #: includes/class-visitor-contact.php:78 includes/class-visitor-contact.php:90
-#: includes/class-wordpress-trial.php:548
+#: includes/class-wordpress-trial.php:550
 msgid "Permission denied."
 msgstr "Geen toegang."
 
@@ -485,8 +485,8 @@ msgid "Erasure completed"
 msgstr "Wissen voltooid"
 
 #: includes/class-activity-admin.php:181 includes/class-admin-tabs.php:99
-#: includes/class-admin.php:29 includes/class-admin.php:234
-#: includes/class-admin.php:341 includes/class-help-admin.php:24
+#: includes/class-admin.php:31 includes/class-admin.php:237
+#: includes/class-admin.php:344 includes/class-help-admin.php:24
 msgid "Dashboard"
 msgstr "Dashboard"
 
@@ -559,12 +559,12 @@ msgstr "Mailinglijsten"
 msgid "Settings"
 msgstr "Instellingen"
 
-#: includes/class-admin-tabs.php:106 includes/class-admin.php:31
+#: includes/class-admin-tabs.php:106 includes/class-admin.php:33
 #: includes/class-help-admin.php:88
 msgid "Tools"
 msgstr "Gereedschap"
 
-#: includes/class-admin-tabs.php:107 includes/class-admin.php:32
+#: includes/class-admin-tabs.php:107 includes/class-admin.php:34
 #: includes/class-help-admin.php:107
 msgid "Help"
 msgstr "Help"
@@ -584,12 +584,12 @@ msgid "All subscribers"
 msgstr "Alle abonnees"
 
 #: includes/class-admin-tabs.php:113 includes/class-help-admin.php:29
-#: includes/class-purpose-import-admin.php:14
-#: includes/class-purpose-import-admin.php:80
+#: includes/class-purpose-import-admin.php:16
+#: includes/class-purpose-import-admin.php:82
 msgid "Consent & Import"
 msgstr "Toestemming en import"
 
-#: includes/class-admin-tabs.php:115 includes/class-admin.php:298
+#: includes/class-admin-tabs.php:115 includes/class-admin.php:301
 #: includes/class-help-admin.php:32
 msgid "Maintenance"
 msgstr "Onderhoud"
@@ -611,7 +611,7 @@ msgid "Local Consent"
 msgstr "Lokale toestemming"
 
 #: includes/class-admin-tabs.php:121 includes/class-admin-tabs.php:128
-#: includes/class-admin.php:28
+#: includes/class-admin.php:30
 msgid "YT News"
 msgstr "YT News"
 
@@ -623,7 +623,7 @@ msgstr "Geavanceerde modus"
 msgid "Easy mode"
 msgstr "Eenvoudige modus"
 
-#: includes/class-admin-tabs.php:136 includes/class-admin.php:272
+#: includes/class-admin-tabs.php:136 includes/class-admin.php:275
 #: includes/class-help-admin.php:39 includes/class-newsletter-admin.php:130
 #: includes/class-newsletter-admin.php:180 includes/class-template-view.php:38
 msgid "New newsletter"
@@ -634,489 +634,489 @@ msgstr "Nieuwe nieuwsbrief"
 msgid "My templates"
 msgstr "Mijn sjablonen"
 
-#: includes/class-admin.php:30 includes/class-admin.php:376
-#: includes/class-purpose-import-admin.php:112
+#: includes/class-admin.php:32 includes/class-admin.php:379
+#: includes/class-purpose-import-admin.php:114
 #: includes/class-subscriber-admin.php:346
 msgid "Mailing Lists"
 msgstr "Mailinglijsten"
 
-#: includes/class-admin.php:76
+#: includes/class-admin.php:78
 msgid "Subscriber or notice storage is unavailable. Ask a site administrator to check the YT News dashboard."
 msgstr "De opslag van abonneegegevens of toestemmingsteksten is niet beschikbaar. Vraag een sitebeheerder om het dashboard van YT News te controleren."
 
-#: includes/class-admin.php:89
+#: includes/class-admin.php:92
 msgid "Consent notice"
 msgstr "Toestemmingstekst"
 
-#: includes/class-admin.php:90
+#: includes/class-admin.php:93
 msgid "Readers see this wording when they sign up. Check who sends the newsletter, what readers will receive and how often."
 msgstr "Lezers zien deze tekst als ze zich aanmelden. Controleer of duidelijk is wie de nieuwsbrief verstuurt, wat lezers ontvangen en hoe vaak."
 
-#: includes/class-admin.php:91 includes/class-purpose-import-admin.php:126
+#: includes/class-admin.php:94 includes/class-purpose-import-admin.php:138
 msgid "Controller name"
 msgstr "Naam van de verwerkingsverantwoordelijke"
 
-#: includes/class-admin.php:93
+#: includes/class-admin.php:96
 msgid "The person or organization responsible for this list."
 msgstr "De persoon of organisatie die verantwoordelijk is voor deze lijst."
 
-#: includes/class-admin.php:94 includes/class-purpose-import-admin.php:128
+#: includes/class-admin.php:97 includes/class-purpose-import-admin.php:140
 msgid "Language"
 msgstr "Taal"
 
-#: includes/class-admin.php:99 includes/class-purpose-import-admin.php:127
+#: includes/class-admin.php:102 includes/class-purpose-import-admin.php:139
 msgid "Purpose and consent notice (plain text)"
 msgstr "Doel en toestemmingstekst (platte tekst)"
 
-#: includes/class-admin.php:101
+#: includes/class-admin.php:104
 msgid "Saving this notice does not subscribe anyone or send email."
 msgstr "Als je deze tekst opslaat, wordt niemand aangemeld en wordt er geen e-mail verstuurd."
 
-#: includes/class-admin.php:103
+#: includes/class-admin.php:106
 msgid "Saving this list will also set up storage for subscribers and consent notices."
 msgstr "Als je deze lijst opslaat, wordt ook de opslag van abonneegegevens en toestemmingsteksten ingesteld."
 
-#: includes/class-admin.php:119 includes/class-admin.php:130
-#: includes/class-admin.php:381
+#: includes/class-admin.php:122 includes/class-admin.php:133
+#: includes/class-admin.php:384
 msgid "Invalid list."
 msgstr "Ongeldige lijst."
 
-#: includes/class-admin.php:146
+#: includes/class-admin.php:149
 msgid "Back to mailing lists"
 msgstr "Terug naar mailinglijsten"
 
-#: includes/class-admin.php:148 includes/class-admin.php:196
+#: includes/class-admin.php:151 includes/class-admin.php:199
 #: includes/class-foundation.php:412
 msgid "Active mailing list unavailable."
 msgstr "De actieve mailinglijst is niet beschikbaar."
 
-#: includes/class-admin.php:149
+#: includes/class-admin.php:152
 msgid "Edit mailing list"
 msgstr "Mailinglijst bewerken"
 
-#: includes/class-admin.php:152 includes/class-admin.php:393
-#: includes/class-admin.php:402 includes/class-newsletter-admin.php:189
+#: includes/class-admin.php:155 includes/class-admin.php:396
+#: includes/class-admin.php:405 includes/class-newsletter-admin.php:189
 msgid "Title"
 msgstr "Titel"
 
-#: includes/class-admin.php:153 includes/class-admin.php:394
-#: includes/class-admin.php:402
+#: includes/class-admin.php:156 includes/class-admin.php:397
+#: includes/class-admin.php:405
 msgid "Description"
 msgstr "Beschrijving"
 
-#: includes/class-admin.php:158
+#: includes/class-admin.php:161
 msgid "Existing subscriber associations and consent notice versions are preserved. To change the subscription purpose, update the consent notice separately."
 msgstr "Bestaande koppelingen met abonnees en versies van de toestemmingstekst blijven bewaard. Wil je het doel van de inschrijving wijzigen, pas dan ook de toestemmingstekst apart aan."
 
-#: includes/class-admin.php:159
+#: includes/class-admin.php:162
 msgid "View notice history and versions"
 msgstr "Geschiedenis en versies van de toestemmingstekst bekijken"
 
-#: includes/class-admin.php:160
+#: includes/class-admin.php:163
 msgid "This edit does not change the subscription purpose."
 msgstr "Deze wijziging heeft geen invloed op het doel van de inschrijving."
 
-#: includes/class-admin.php:162 includes/class-interface-mode.php:89
+#: includes/class-admin.php:165 includes/class-interface-mode.php:89
 msgid "Save changes"
 msgstr "Wijzigingen opslaan"
 
-#: includes/class-admin.php:169
+#: includes/class-admin.php:172
 msgid "Mailing list and consent notice saved."
 msgstr "De mailinglijst en de toestemmingstekst zijn opgeslagen."
 
-#: includes/class-admin.php:175
+#: includes/class-admin.php:178
 msgid "For YT Forms, select a published page under Settings → Contact."
 msgstr "Selecteer voor YT Forms een gepubliceerde pagina bij Instellingen → Contact."
 
-#: includes/class-admin.php:179
+#: includes/class-admin.php:182
 msgid "YT Forms also needs confirmations set up for this site under Subscribers."
 msgstr "Stel voor YT Forms ook de bevestigingen voor deze site in bij Abonnees."
 
-#: includes/class-admin.php:181
+#: includes/class-admin.php:184
 msgid "Confirmations need HTTPS, sodium, working consent storage and no restore hold. Check Tools → Diagnostics."
 msgstr "Voor bevestigingen zijn HTTPS, sodium en werkende toestemmingsopslag nodig. Tijdens een herstelblokkade worden geen bevestigingen verzonden. Kijk bij Gereedschap → Diagnose."
 
-#: includes/class-admin.php:183
+#: includes/class-admin.php:186
 msgid "Reopen the YOOtheme builder to refresh the mailing lists."
 msgstr "Open de YOOtheme-builder opnieuw om de mailinglijsten te vernieuwen."
 
-#: includes/class-admin.php:190
+#: includes/class-admin.php:193
 msgid "Database initialized and transaction rollback verified."
 msgstr "De database is geïnitialiseerd. Het terugdraaien van een transactie is getest en werkt."
 
-#: includes/class-admin.php:191
+#: includes/class-admin.php:194
 msgid "Mailing list saved. Subscriber associations and consent notice are unchanged."
 msgstr "De mailinglijst is opgeslagen. De koppelingen met abonnees en de toestemmingstekst zijn ongewijzigd."
 
-#: includes/class-admin.php:192
+#: includes/class-admin.php:195
 msgid "Confirm this is an administrative edit before saving."
 msgstr "Bevestig voor het opslaan dat dit een administratieve wijziging is."
 
-#: includes/class-admin.php:193
+#: includes/class-admin.php:196
 msgid "The list changed since the editor was opened. Review the current values before saving."
 msgstr "De lijst is gewijzigd sinds je de editor opende. Controleer de huidige waarden voordat je opslaat."
 
-#: includes/class-admin.php:194
+#: includes/class-admin.php:197
 msgid "List edit could not be completed. Review the current values before retrying."
 msgstr "Het bewerken van de lijst is mislukt. Controleer de huidige waarden en probeer het opnieuw."
 
-#: includes/class-admin.php:195
+#: includes/class-admin.php:198
 msgid "List edit outcome uncertain. Review the current values before retrying."
 msgstr "Het is onduidelijk of de lijst is gewijzigd. Controleer de huidige waarden voordat je het opnieuw probeert."
 
-#: includes/class-admin.php:197 includes/class-purpose-import-admin.php:41
+#: includes/class-admin.php:200 includes/class-purpose-import-admin.php:43
 msgid "Enter a plain-text notice, controller name and supported language."
 msgstr "Voer de toestemmingstekst als platte tekst in, vul de naam van de verwerkingsverantwoordelijke in en kies een ondersteunde taal."
 
-#: includes/class-admin.php:198 includes/class-admin.php:199
+#: includes/class-admin.php:201 includes/class-admin.php:202
 msgid "The list and notice could not be saved together. Check the database connection."
 msgstr "Het is niet gelukt om de lijst en de toestemmingstekst samen op te slaan. Controleer de verbinding met de database."
 
-#: includes/class-admin.php:200
+#: includes/class-admin.php:203
 msgid "Save could not be confirmed. Check the list and its notice before retrying."
 msgstr "Het is niet zeker of de wijzigingen zijn opgeslagen. Controleer de lijst en de toestemmingstekst voordat je het opnieuw probeert."
 
-#: includes/class-admin.php:201
+#: includes/class-admin.php:204
 msgid "List archived."
 msgstr "De lijst is gearchiveerd."
 
-#: includes/class-admin.php:202
+#: includes/class-admin.php:205
 msgid "The action was not completed. Check readiness and the entered values; no automatic retry."
 msgstr "De actie is niet voltooid. Controleer of de opslag gereed is en of de ingevoerde waarden kloppen. De actie wordt niet automatisch herhaald."
 
-#: includes/class-admin.php:203
+#: includes/class-admin.php:206
 msgid "Audience storage is not ready or permission is denied. Check the Dashboard."
 msgstr "De opslag van abonnees is nog niet gereed of je hebt geen toegang. Kijk op het dashboard."
 
-#: includes/class-admin.php:204
+#: includes/class-admin.php:207
 msgid "Please enter a mailing-list title."
 msgstr "Voer een titel voor de mailinglijst in."
 
-#: includes/class-admin.php:205
+#: includes/class-admin.php:208
 msgid "Title or description exceeds the allowed length in bytes."
 msgstr "De titel of beschrijving is langer dan het toegestane aantal bytes."
 
-#: includes/class-admin.php:206
+#: includes/class-admin.php:209
 msgid "Enter valid plain text without markup or control characters."
 msgstr "Voer geldige platte tekst in zonder opmaak of stuurtekens."
 
-#: includes/class-admin.php:207
+#: includes/class-admin.php:210
 msgid "The request identifier is invalid. Reload this page and try again."
 msgstr "Het verzoek-ID is ongeldig. Laad de pagina opnieuw en probeer het nog eens."
 
-#: includes/class-admin.php:208
+#: includes/class-admin.php:211
 msgid "This request identifier was used with different values. Reload this page."
 msgstr "Dit verzoek-ID is eerder met andere waarden gebruikt. Laad de pagina opnieuw."
 
-#: includes/class-admin.php:209
+#: includes/class-admin.php:212
 msgid "The database write was not confirmed. No automatic retry."
 msgstr "De database heeft het opslaan niet bevestigd. De actie wordt niet automatisch herhaald."
 
-#: includes/class-admin.php:210
+#: includes/class-admin.php:213
 msgid "The database rejected the write due to permissions."
 msgstr "De database heeft het opslaan geweigerd vanwege onvoldoende rechten."
 
-#: includes/class-admin.php:211
+#: includes/class-admin.php:214
 msgid "The database rejected the write due to a schema mismatch."
 msgstr "De database heeft het opslaan geweigerd omdat het schema niet overeenkomt."
 
-#: includes/class-admin.php:212
+#: includes/class-admin.php:215
 msgid "The database rejected the text or data encoding."
 msgstr "De database heeft de tekst of de tekencodering geweigerd."
 
-#: includes/class-admin.php:213
+#: includes/class-admin.php:216
 msgid "The database rejected a uniqueness or other constraint."
 msgstr "De gegevens voldoen niet aan een databasevoorwaarde, zoals een vereiste unieke waarde."
 
-#: includes/class-admin.php:214
+#: includes/class-admin.php:217
 msgid "The list could not be archived."
 msgstr "De lijst kon niet worden gearchiveerd."
 
-#: includes/class-admin.php:240
+#: includes/class-admin.php:243
 msgid "Review the installation before creating a newsletter."
 msgstr "Controleer de installatie voordat je een nieuwsbrief maakt."
 
-#: includes/class-admin.php:241 includes/class-admin.php:307
+#: includes/class-admin.php:244 includes/class-admin.php:310
 msgid "Installation details"
 msgstr "Installatiegegevens"
 
-#: includes/class-admin.php:243
+#: includes/class-admin.php:246
 msgid "Mailing-list storage is not ready. Contact your site administrator."
 msgstr "De opslag voor mailinglijsten is nog niet gereed. Neem contact op met je sitebeheerder."
 
-#: includes/class-admin.php:249
+#: includes/class-admin.php:252
 msgid "An administrator can send a test email or confirm delivery to a group of up to 1,000 subscribers."
 msgstr "Een beheerder kan een testmail sturen of de verzending naar een groep van maximaal 1.000 abonnees bevestigen."
 
-#: includes/class-admin.php:252 includes/class-alpha-cleanup-admin.php:175
+#: includes/class-admin.php:255 includes/class-alpha-cleanup-admin.php:175
 #: includes/class-alpha-reset-admin.php:102
 msgid "Newsletter drafts"
 msgstr "Conceptnieuwsbrieven"
 
-#: includes/class-admin.php:257 includes/class-subscriber-admin.php:199
+#: includes/class-admin.php:260 includes/class-subscriber-admin.php:199
 msgid "Subscriber records"
 msgstr "Abonneegegevens"
 
-#: includes/class-admin.php:258
+#: includes/class-admin.php:261
 msgid "Active mailing lists"
 msgstr "Actieve mailinglijsten"
 
-#: includes/class-admin.php:280 includes/class-delivery-settings.php:398
+#: includes/class-admin.php:283 includes/class-delivery-settings.php:398
 #: includes/class-delivery-test.php:62 includes/class-help-admin.php:82
 #: includes/class-visitor-contact.php:64
 msgid "Email delivery"
 msgstr "E-mailverzending"
 
-#: includes/class-admin.php:287 includes/class-restore-admin.php:72
+#: includes/class-admin.php:290 includes/class-restore-admin.php:72
 msgid "Backup and restore"
 msgstr "Back-up en herstel"
 
-#: includes/class-admin.php:308
+#: includes/class-admin.php:311
 msgid "Platform readiness"
 msgstr "Platformcontrole"
 
-#: includes/class-admin.php:309
+#: includes/class-admin.php:312
 msgid "Component"
 msgstr "Onderdeel"
 
-#: includes/class-admin.php:309
+#: includes/class-admin.php:312
 msgid "Detected"
 msgstr "Gedetecteerd"
 
-#: includes/class-admin.php:309 includes/class-admin.php:402
+#: includes/class-admin.php:312 includes/class-admin.php:405
 #: includes/class-privacy-admin.php:173 includes/class-subscriber-admin.php:207
 #: includes/class-subscriber-admin.php:214
 msgid "Status"
 msgstr "Status"
 
-#: includes/class-admin.php:314 includes/class-subscriber-admin.php:208
+#: includes/class-admin.php:317 includes/class-subscriber-admin.php:208
 #: includes/class-subscriber-admin.php:383
 msgid "Blocked"
 msgstr "Geblokkeerd"
 
-#: includes/class-admin.php:314
+#: includes/class-admin.php:317
 msgid "Pass"
 msgstr "Geslaagd"
 
-#: includes/class-admin.php:316
+#: includes/class-admin.php:319
 msgid "Active parent theme"
 msgstr "Actief hoofdthema"
 
-#: includes/class-admin.php:316
+#: includes/class-admin.php:319
 msgid "Check editor availability under Newsletters."
 msgstr "Kijk bij Nieuwsbrieven of de editor beschikbaar is."
 
-#: includes/class-admin.php:317
+#: includes/class-admin.php:320
 msgid "Audience storage"
 msgstr "Opslag voor abonnees en lijsten"
 
-#: includes/class-admin.php:318
+#: includes/class-admin.php:321
 msgid "Not ready"
 msgstr "Nog niet gereed"
 
-#: includes/class-admin.php:318
+#: includes/class-admin.php:321
 msgid "Readiness"
 msgstr "Gereedheid"
 
-#: includes/class-admin.php:318 includes/class-rehearsal-admin.php:351
+#: includes/class-admin.php:321 includes/class-rehearsal-admin.php:351
 msgid "Ready"
 msgstr "Gereed"
 
-#: includes/class-admin.php:318
+#: includes/class-admin.php:321
 msgid "Schema"
 msgstr "Schema"
 
-#: includes/class-admin.php:320
+#: includes/class-admin.php:323
 msgid "Diagnostic"
 msgstr "Diagnosemelding"
 
-#: includes/class-admin.php:321
+#: includes/class-admin.php:324
 msgid "Setup creates the mailing list table and checks that the database can undo a test change."
 msgstr "Bij het instellen maakt YT News de tabel voor mailinglijsten en controleert het of de database een testwijziging ongedaan kan maken."
 
-#: includes/class-admin.php:324
+#: includes/class-admin.php:327
 msgid "Initialize and verify database"
 msgstr "Database initialiseren en controleren"
 
-#: includes/class-admin.php:327
+#: includes/class-admin.php:330
 msgid "InnoDB schema verified and rollback test recorded. Mailing lists are available; no list authorizes newsletter delivery."
 msgstr "Het InnoDB-schema is gecontroleerd en de terugdraaitest is vastgelegd. Je kunt mailinglijsten gebruiken. Een lijst geeft op zichzelf geen toestemming om nieuwsbrieven te verzenden."
 
-#: includes/class-admin.php:329
+#: includes/class-admin.php:332
 msgid "Manage mailing lists"
 msgstr "Mailinglijsten beheren"
 
-#: includes/class-admin.php:339
+#: includes/class-admin.php:342
 msgid "Area"
 msgstr "Onderdeel"
 
-#: includes/class-admin.php:339
+#: includes/class-admin.php:342
 msgid "Permission"
 msgstr "Bevoegdheid"
 
-#: includes/class-admin.php:339
+#: includes/class-admin.php:342
 msgid "Your YT News access"
 msgstr "Je toegang tot YT News"
 
-#: includes/class-admin.php:342 includes/class-admin.php:358
+#: includes/class-admin.php:345 includes/class-admin.php:361
 #: includes/class-campaign-admin.php:198 includes/class-campaign-admin.php:488
 #: includes/class-campaign-audience-admin.php:80
 #: includes/class-newsletter-admin.php:112
 msgid "Select recipients"
 msgstr "Ontvangers selecteren"
 
-#: includes/class-admin.php:343
+#: includes/class-admin.php:346
 msgid "Approve and manage rehearsals"
 msgstr "Proefverzendingen goedkeuren en beheren"
 
-#: includes/class-admin.php:344
+#: includes/class-admin.php:347
 msgid "Run simulated batches"
 msgstr "Batches simuleren"
 
-#: includes/class-admin.php:345
+#: includes/class-admin.php:348
 msgid "Mailing lists and subscribers"
 msgstr "Mailinglijsten en abonnees"
 
-#: includes/class-admin.php:346
+#: includes/class-admin.php:349
 msgid "Consent review"
 msgstr "Toestemming beoordelen"
 
-#: includes/class-admin.php:347
+#: includes/class-admin.php:350
 msgid "Privacy requests and removal"
 msgstr "Privacyverzoeken en verwijdering"
 
-#: includes/class-admin.php:348
+#: includes/class-admin.php:351
 msgid "Activity overview"
 msgstr "Activiteitenoverzicht"
 
-#: includes/class-admin.php:349
+#: includes/class-admin.php:352
 msgid "Site setup"
 msgstr "Site instellen"
 
-#: includes/class-admin.php:351
+#: includes/class-admin.php:354
 msgid "Allowed"
 msgstr "Toegestaan"
 
-#: includes/class-admin.php:351
+#: includes/class-admin.php:354
 msgid "Not allowed"
 msgstr "Niet toegestaan"
 
-#: includes/class-admin.php:353
+#: includes/class-admin.php:356
 msgid "These permissions reflect your current account. This update does not assign new roles or permissions."
 msgstr "Dit zijn de huidige rechten van je account. Deze update kent geen nieuwe rollen of rechten toe."
 
-#: includes/class-admin.php:355
+#: includes/class-admin.php:358
 msgid "Access"
 msgstr "Toegang"
 
-#: includes/class-admin.php:355
+#: includes/class-admin.php:358
 msgid "Capability"
 msgstr "Recht"
 
-#: includes/class-admin.php:355
+#: includes/class-admin.php:358
 msgid "Delegating access (advanced)"
 msgstr "Toegang delegeren (geavanceerd)"
 
-#: includes/class-admin.php:355
+#: includes/class-admin.php:358
 msgid "Use your existing WordPress capability management to assign only the permissions needed. All delegated accounts require the ordinary read capability. YT News does not assign roles or provide a role editor."
 msgstr "Gebruik het bestaande rechtenbeheer in WordPress om alleen de benodigde rechten toe te kennen. Elk gedelegeerd account heeft het standaardrecht voor lezen nodig. YT News kent zelf geen rollen toe en bevat geen roleditor."
 
-#: includes/class-admin.php:357
+#: includes/class-admin.php:360
 msgid "Minimal dashboard"
 msgstr "Basisdashboard"
 
-#: includes/class-admin.php:359
+#: includes/class-admin.php:362
 msgid "Approve and manage rehearsals (requires permission to select recipients)"
 msgstr "Proefverzendingen goedkeuren en beheren (vereist het recht om ontvangers te selecteren)"
 
-#: includes/class-admin.php:360
+#: includes/class-admin.php:363
 msgid "Run simulated batches (requires permission to select recipients and manage rehearsals)"
 msgstr "Batches simuleren (vereist het recht om ontvangers te selecteren en proefverzendingen te beheren)"
 
-#: includes/class-admin.php:361
+#: includes/class-admin.php:364
 msgid "Mailing lists, subscribers and import"
 msgstr "Mailinglijsten, abonnees en import"
 
-#: includes/class-admin.php:362
+#: includes/class-admin.php:365
 msgid "Consent review (also requires audience)"
 msgstr "Toestemming beoordelen (vereist ook toegang tot abonnees en lijsten)"
 
-#: includes/class-admin.php:363
+#: includes/class-admin.php:366
 msgid "Privacy requests (also requires audience)"
 msgstr "Privacyverzoeken (vereist ook toegang tot abonnees en lijsten)"
 
-#: includes/class-admin.php:364
+#: includes/class-admin.php:367
 msgid "Redacted activity"
 msgstr "Activiteit zonder persoonsgegevens"
 
-#: includes/class-admin.php:366
+#: includes/class-admin.php:369
 msgid "Site setup, installation diagnostics and private key setup remain restricted to authorized site administrators."
 msgstr "Alleen bevoegde sitebeheerders kunnen de site instellen, de installatie controleren en de privésleutel instellen."
 
-#: includes/class-admin.php:389
+#: includes/class-admin.php:392
 msgid "Go to your lists"
 msgstr "Ga naar je lijsten"
 
-#: includes/class-admin.php:390
+#: includes/class-admin.php:393
 msgid "Create mailing list"
 msgstr "Mailinglijst aanmaken"
 
-#: includes/class-admin.php:395
+#: includes/class-admin.php:398
 msgid "Create list"
 msgstr "Lijst aanmaken"
 
-#: includes/class-admin.php:396
+#: includes/class-admin.php:399
 msgid "Your lists"
 msgstr "Je lijsten"
 
-#: includes/class-admin.php:398
+#: includes/class-admin.php:401
 msgid "No mailing lists yet."
 msgstr "Er zijn nog geen mailinglijsten."
 
-#: includes/class-admin.php:401
+#: includes/class-admin.php:404
 msgid "Showing the latest 100 lists. For an older list without a notice, choose Add consent notice."
 msgstr "Je ziet de 100 nieuwste lijsten. Kies bij een oudere lijst zonder toestemmingstekst voor Toestemmingstekst toevoegen."
 
-#: includes/class-admin.php:402 includes/class-campaign-admin.php:527
+#: includes/class-admin.php:405 includes/class-campaign-admin.php:527
 #: includes/class-newsletter-admin.php:191 includes/class-privacy-admin.php:173
 #: includes/class-subscriber-admin.php:214
 #: includes/class-subscriber-admin.php:376
 msgid "Action"
 msgstr "Actie"
 
-#: includes/class-admin.php:402
+#: includes/class-admin.php:405
 msgid "ID"
 msgstr "ID"
 
-#: includes/class-admin.php:411 includes/class-subscriber-admin.php:210
+#: includes/class-admin.php:414 includes/class-subscriber-admin.php:210
 #: includes/class-subscriber-admin.php:389
 msgid "Archived"
 msgstr "Gearchiveerd"
 
-#: includes/class-admin.php:412
+#: includes/class-admin.php:415
 #, php-format
 msgid "Active — notice v%d"
 msgstr "Actief — toestemmingstekst v%d"
 
-#: includes/class-admin.php:412
+#: includes/class-admin.php:415
 msgid "Needs a consent notice"
 msgstr "Toestemmingstekst ontbreekt"
 
-#: includes/class-admin.php:418
+#: includes/class-admin.php:421
 #: includes/class-newsletter-approval-admin.php:160
-#: includes/class-purpose-import-admin.php:107
+#: includes/class-purpose-import-admin.php:109
 msgid "View subscribers"
 msgstr "Abonnees bekijken"
 
-#: includes/class-admin.php:420
+#: includes/class-admin.php:423
 msgid "Add consent notice"
 msgstr "Toestemmingstekst toevoegen"
 
-#: includes/class-admin.php:420
+#: includes/class-admin.php:423
 msgid "Edit"
 msgstr "Bewerken"
 
-#: includes/class-admin.php:423
+#: includes/class-admin.php:426
 msgid "Archive"
 msgstr "Archiveren"
 
@@ -1321,8 +1321,8 @@ msgstr "Campagne maken"
 #: includes/class-campaign-admin.php:154
 #: includes/class-delivery-settings.php:417 includes/class-delivery-test.php:24
 #: includes/class-newsletter-delivery-reports.php:87
-#: includes/class-wordpress-trial.php:159
-#: includes/class-wordpress-trial.php:305
+#: includes/class-wordpress-trial.php:161
+#: includes/class-wordpress-trial.php:307
 msgid "Dedicated SMTP"
 msgstr "Eigen SMTP-server"
 
@@ -1337,8 +1337,8 @@ msgstr "Niet beschikbaar"
 #: includes/class-delivery-settings.php:416 includes/class-delivery-test.php:24
 #: includes/class-newsletter-delivery-reports.php:87
 #: includes/class-wordpress-trial-mailer.php:53
-#: includes/class-wordpress-trial.php:169
-#: includes/class-wordpress-trial.php:305
+#: includes/class-wordpress-trial.php:171
+#: includes/class-wordpress-trial.php:307
 msgid "WordPress mail"
 msgstr "WordPress-mail"
 
@@ -1461,19 +1461,19 @@ msgstr "Mailing niet beschikbaar."
 #: includes/class-campaign-admin.php:578
 #: includes/class-newsletter-group-admin.php:240
 #: includes/class-newsletter-group-delivery.php:239
-#: includes/class-newsletter-preview.php:341
+#: includes/class-newsletter-preview.php:342
 #: includes/class-newsletter-single-admin.php:165
-#: includes/class-wordpress-trial.php:511
+#: includes/class-wordpress-trial.php:513
 msgid "Subject"
 msgstr "Onderwerp"
 
 #: includes/class-campaign-admin.php:411 includes/class-campaign-admin.php:503
 #: includes/class-campaign-admin.php:580
 #: includes/class-newsletter-delivery-reports.php:88
-#: includes/class-newsletter-preview.php:236
-#: includes/class-newsletter-preview.php:283
+#: includes/class-newsletter-preview.php:237
+#: includes/class-newsletter-preview.php:284
 #: includes/class-rehearsal-reports.php:135
-#: includes/class-wordpress-trial.php:500
+#: includes/class-wordpress-trial.php:502
 #, php-format
 msgid "Revision %d"
 msgstr "Revisie %d"
@@ -1490,7 +1490,7 @@ msgstr "Deze selectie is niet goedgekeurd. Open de gecontroleerde selectie hierb
 #: includes/class-newsletter-approval-admin.php:141
 #: includes/class-newsletter-group-delivery.php:242
 #: includes/class-newsletter-single-admin.php:168
-#: includes/class-opt-in-admin.php:202 includes/class-wordpress-trial.php:519
+#: includes/class-opt-in-admin.php:204 includes/class-wordpress-trial.php:521
 msgid "Delivery method"
 msgstr "Verzendmethode"
 
@@ -1510,7 +1510,7 @@ msgstr "Deze kopie behoudt de gekozen verzendmethode voor testmails. Bij het sel
 msgid "Choose a newsletter and mail method"
 msgstr "Nieuwsbrief en verzendmethode kiezen"
 
-#: includes/class-campaign-admin.php:501 includes/class-wordpress-trial.php:496
+#: includes/class-campaign-admin.php:501 includes/class-wordpress-trial.php:498
 msgid "Saved newsletter"
 msgstr "Opgeslagen nieuwsbrief"
 
@@ -1542,7 +1542,7 @@ msgstr "Versie"
 
 #: includes/class-campaign-admin.php:526
 #: includes/class-newsletter-admin.php:186
-#: includes/class-purpose-import-admin.php:135
+#: includes/class-purpose-import-admin.php:152
 msgid "Saved (UTC)"
 msgstr "Opgeslagen (UTC)"
 
@@ -1591,7 +1591,7 @@ msgstr "Opgeslagen e-mail bekijken"
 #: includes/class-campaign-admin.php:578
 #: includes/class-newsletter-approval-admin.php:138
 #: includes/class-newsletter-group-delivery.php:240
-#: includes/class-newsletter-preview.php:285
+#: includes/class-newsletter-preview.php:286
 #: includes/class-newsletter-single-admin.php:166
 msgid "From"
 msgstr "Van"
@@ -1603,15 +1603,15 @@ msgstr "In opgeslagen voorbeelden zie je afbeeldingsbeschrijvingen omdat de oors
 
 #: includes/class-campaign-admin.php:583
 #: includes/class-newsletter-approval-admin.php:168
-#: includes/class-newsletter-preview.php:316
-#: includes/class-wordpress-trial.php:472
+#: includes/class-newsletter-preview.php:317
+#: includes/class-wordpress-trial.php:474
 msgid "HTML email preview"
 msgstr "Voorbeeld van de HTML-mail"
 
 #: includes/class-campaign-admin.php:585
 #: includes/class-newsletter-approval-admin.php:170
-#: includes/class-newsletter-preview.php:310
-#: includes/class-wordpress-trial.php:462
+#: includes/class-newsletter-preview.php:311
+#: includes/class-wordpress-trial.php:464
 msgid "Plain text"
 msgstr "Platte tekst"
 
@@ -1808,7 +1808,7 @@ msgstr "Je kunt nu geen ontvangers selecteren. Vraag een beheerder om de instell
 
 #: includes/class-campaign-audience-admin.php:142
 #: includes/class-campaign-audience-admin.php:389
-#: includes/class-opt-in-page.php:153
+#: includes/class-opt-in-page.php:155
 #: includes/class-subscription-element.php:70
 #, php-format
 msgid "Consent notice version %d"
@@ -1995,7 +1995,7 @@ msgstr "Volgende"
 #: includes/class-campaign-audience-admin.php:348
 #: includes/class-consent-test-admin.php:102
 #: includes/class-newsletter-delivery-reports.php:89
-#: includes/class-opt-in-admin.php:28
+#: includes/class-opt-in-admin.php:30
 msgid "Confirmed"
 msgstr "Bevestigd"
 
@@ -2021,7 +2021,7 @@ msgid "Address under review"
 msgstr "Adres wordt beoordeeld"
 
 #: includes/class-campaign-audience-admin.php:354
-#: includes/class-opt-in-admin.php:31
+#: includes/class-opt-in-admin.php:33
 msgid "Awaiting confirmation"
 msgstr "Wacht op bevestiging"
 
@@ -2151,42 +2151,42 @@ msgstr "De limiet voor tests of simulaties is bereikt. Wacht even voordat je een
 msgid "The test file is unavailable. Retry later or ask an administrator to check rehearsal storage."
 msgstr "Het testbestand is niet beschikbaar. Probeer het later opnieuw of vraag een beheerder de opslag van simulaties te controleren."
 
-#: includes/class-confirmation-page.php:37
+#: includes/class-confirmation-page.php:39
 msgid "Confirm subscription — YT News test"
 msgstr "Inschrijving bevestigen — YT News-test"
 
-#: includes/class-confirmation-page.php:38 includes/class-opt-in-page.php:62
+#: includes/class-confirmation-page.php:40 includes/class-opt-in-page.php:64
 #: includes/class-subscription-element.php:13
 msgid "Confirm subscription"
 msgstr "Inschrijving bevestigen"
 
-#: includes/class-confirmation-page.php:38
+#: includes/class-confirmation-page.php:40
 #: includes/class-unsubscribe-page.php:33
 msgid "Development test only. No actual subscription or email delivery is affected."
 msgstr "Alleen voor testdoeleinden. Deze test heeft geen invloed op echte inschrijvingen of e-mailverzending."
 
-#: includes/class-confirmation-page.php:40
+#: includes/class-confirmation-page.php:42
 msgid "Unable to confirm. Reopen the original link to check the latest notice. If it has expired or was already used, request a new link."
 msgstr "Bevestigen is niet gelukt. Open de oorspronkelijke link opnieuw om de nieuwste toestemmingstekst te bekijken. Vraag een nieuwe link aan als de oude is verlopen of al is gebruikt."
 
-#: includes/class-confirmation-page.php:42
+#: includes/class-confirmation-page.php:44
 msgid "Your test subscription has been confirmed. No email will be sent."
 msgstr "Je testinschrijving is bevestigd. Je ontvangt geen e-mail."
 
-#: includes/class-confirmation-page.php:46 includes/class-opt-in-page.php:127
+#: includes/class-confirmation-page.php:48 includes/class-opt-in-page.php:129
 msgid "Confirmation code"
 msgstr "Bevestigingscode"
 
-#: includes/class-confirmation-page.php:46 includes/class-opt-in-page.php:60
-#: includes/class-opt-in-page.php:130
+#: includes/class-confirmation-page.php:48 includes/class-opt-in-page.php:62
+#: includes/class-opt-in-page.php:132
 msgid "Review subscription"
 msgstr "Inschrijving bekijken"
 
-#: includes/class-confirmation-page.php:55 includes/class-opt-in-admin.php:205
+#: includes/class-confirmation-page.php:57 includes/class-opt-in-admin.php:207
 msgid "Consent notice version"
 msgstr "Versie van de toestemmingstekst"
 
-#: includes/class-confirmation-page.php:56
+#: includes/class-confirmation-page.php:58
 msgid "Confirm test subscription"
 msgstr "Testinschrijving bevestigen"
 
@@ -2517,7 +2517,7 @@ msgid "The saved login still uses the previous key. Update its protection below.
 msgstr "De opgeslagen inloggegevens zijn nog met de vorige sleutel versleuteld. Werk de beveiliging hieronder bij."
 
 #: includes/class-delivery-settings.php:447
-#: includes/class-wordpress-trial.php:283
+#: includes/class-wordpress-trial.php:285
 msgid "The saved login cannot be opened. Restore its key, replace the login or remove it."
 msgstr "De opgeslagen inloggegevens kunnen niet worden ontsleuteld. Herstel de sleutel of vervang of verwijder de inloggegevens."
 
@@ -2555,22 +2555,22 @@ msgid "Open a sample in your mail app. You can use your own addresses here. The 
 msgstr "Open een voorbeeld in je e-mailapp. Je kunt hier je eigen adressen gebruiken. Het e-mailadres van de afzender is ook het antwoordadres. Er wordt niets verzonden en je instellingen en abonneelijsten blijven ongewijzigd."
 
 #: includes/class-delivery-test.php:38
-#: includes/class-newsletter-preview.php:342
-#: includes/class-opt-in-admin.php:130 includes/class-wordpress-trial.php:398
-#: includes/class-wordpress-trial.php:513
+#: includes/class-newsletter-preview.php:343
+#: includes/class-opt-in-admin.php:132 includes/class-wordpress-trial.php:400
+#: includes/class-wordpress-trial.php:515
 msgid "Sender name"
 msgstr "Naam van de afzender"
 
 #: includes/class-delivery-test.php:39
-#: includes/class-newsletter-preview.php:343
-#: includes/class-opt-in-admin.php:131 includes/class-wordpress-trial.php:399
-#: includes/class-wordpress-trial.php:514
+#: includes/class-newsletter-preview.php:344
+#: includes/class-opt-in-admin.php:133 includes/class-wordpress-trial.php:401
+#: includes/class-wordpress-trial.php:516
 msgid "Sender email"
 msgstr "E-mailadres van de afzender"
 
 #: includes/class-delivery-test.php:40 includes/class-delivery-test.php:93
-#: includes/class-test-capture.php:38 includes/class-wordpress-trial.php:400
-#: includes/class-wordpress-trial.php:512
+#: includes/class-test-capture.php:38 includes/class-wordpress-trial.php:402
+#: includes/class-wordpress-trial.php:514
 msgid "Test recipient"
 msgstr "Testontvanger"
 
@@ -2583,7 +2583,7 @@ msgid "Keep the file private. Reload Settings to change the sender or recipient 
 msgstr "Houd het bestand privé. Laad de pagina Instellingen opnieuw als je na het downloaden de afzender of ontvanger wilt wijzigen."
 
 #: includes/class-delivery-test.php:50 includes/class-test-capture.php:46
-#: includes/class-wordpress-trial.php:411
+#: includes/class-wordpress-trial.php:413
 msgid "The test form is valid for 15 minutes. Each new test uses one rehearsal slot. The site allows up to 5 tests per minute and 50 per hour."
 msgstr "Het testformulier is 15 minuten geldig. Elke nieuwe test gebruikt één plek voor een simulatie. Op deze site zijn maximaal 5 tests per minuut en 50 per uur toegestaan."
 
@@ -2604,7 +2604,7 @@ msgid "Use one fictional address ending in @example.invalid. The site allows 5 t
 msgstr "Gebruik één fictief adres dat eindigt op @example.invalid. De website staat 5 tests per minuut en 50 per uur toe."
 
 #: includes/class-delivery-test.php:100 includes/class-test-capture.php:44
-#: includes/class-wordpress-trial.php:533
+#: includes/class-wordpress-trial.php:535
 msgid "Download test email (.eml)"
 msgstr "Testmail downloaden (.eml)"
 
@@ -2894,7 +2894,7 @@ msgid "Recent email tests"
 msgstr "Recente e-mailtests"
 
 #: includes/class-email-test-reports.php:34
-#: includes/class-wordpress-trial.php:367
+#: includes/class-wordpress-trial.php:369
 msgid "Email delivery settings"
 msgstr "Instellingen voor e-mailverzending"
 
@@ -3586,8 +3586,8 @@ msgid "Open Mailing lists. The consent notice is part of the new list form. For 
 msgstr "Open Mailinglijsten. Bij het aanmaken van een lijst vul je ook de toestemmingstekst in. Kies bij een bestaande lijst zonder toestemmingstekst voor Toestemmingstekst toevoegen."
 
 #: includes/class-help-topics.php:207
-msgid "Check the name of the responsible person or organization. Choose English or Dutch and explain what readers will receive, how often and how to unsubscribe."
-msgstr "Controleer de naam van de verantwoordelijke persoon of organisatie. Kies Engels of Nederlands en leg uit wat lezers ontvangen, hoe vaak en hoe ze zich kunnen afmelden."
+msgid "Check the name of the responsible person or organization. Choose the notice language and explain what readers will receive, how often and how to unsubscribe."
+msgstr "Controleer de naam van de verantwoordelijke persoon of organisatie. Kies de taal van de toestemmingsverklaring en leg uit wat lezers ontvangen, hoe vaak en hoe ze zich kunnen afmelden."
 
 #: includes/class-help-topics.php:208
 msgid "Choose Create list or Save changes. To revise a published notice later, open Subscribers → Consent & Import and save a new version."
@@ -4442,7 +4442,7 @@ msgid "Write outcome uncertain. Inspect history before retrying."
 msgstr "Het is onzeker of de gegevens zijn opgeslagen. Controleer de geschiedenis voordat je het opnieuw probeert."
 
 #: includes/class-local-consent-admin.php:68
-#: includes/class-local-consent.php:19
+#: includes/class-local-consent.php:21
 msgid "Local consent operation not completed."
 msgstr "De actie voor lokale toestemming is niet voltooid."
 
@@ -5023,16 +5023,16 @@ msgstr "De nieuwsbrief kan niet worden goedgekeurd. Controleer je rechten en de 
 
 #: includes/class-newsletter-approval-admin.php:139
 #: includes/class-newsletter-group-delivery.php:241
-#: includes/class-newsletter-preview.php:286
-#: includes/class-newsletter-preview.php:344
+#: includes/class-newsletter-preview.php:287
+#: includes/class-newsletter-preview.php:345
 #: includes/class-newsletter-single-admin.php:167
-#: includes/class-wordpress-trial.php:516
+#: includes/class-wordpress-trial.php:518
 msgid "Reply to"
 msgstr "Antwoord aan"
 
 #: includes/class-newsletter-approval-admin.php:140
-#: includes/class-newsletter-preview.php:345
-#: includes/class-wordpress-trial.php:517
+#: includes/class-newsletter-preview.php:346
+#: includes/class-wordpress-trial.php:519
 msgid "Footer contact"
 msgstr "Contactadres in de voettekst"
 
@@ -5845,9 +5845,9 @@ msgid "Saving…"
 msgstr "Opslaan…"
 
 #: includes/class-newsletter-editor-library.php:48
-#: includes/class-newsletter-preview.php:257
-#: includes/class-opt-in-admin.php:213 includes/class-record-name-admin.php:65
-#: includes/class-wordpress-trial.php:542
+#: includes/class-newsletter-preview.php:258
+#: includes/class-opt-in-admin.php:215 includes/class-record-name-admin.php:65
+#: includes/class-wordpress-trial.php:544
 msgid "Cancel"
 msgstr "Annuleren"
 
@@ -6451,7 +6451,7 @@ msgid "Replace this paragraph with your own text."
 msgstr "Vervang deze alinea door je eigen tekst."
 
 #: includes/class-newsletter-layout.php:88
-#: includes/class-newsletter-renderer.php:56
+#: includes/class-newsletter-renderer.php:57
 msgid "This week in the garden"
 msgstr "Deze week in de tuin"
 
@@ -6484,7 +6484,7 @@ msgid "Use a simpler layout of up to 512 KiB with valid text."
 msgstr "Gebruik een eenvoudigere indeling van maximaal 512 KiB met geldige tekst."
 
 #: includes/class-newsletter-layout.php:142
-#: includes/class-newsletter-preview.php:123
+#: includes/class-newsletter-preview.php:124
 #: includes/class-template-admin.php:96 includes/class-template-view.php:52
 msgid "Reopen this draft with the builder version that saved it."
 msgstr "Open dit concept opnieuw met de versie van de editor waarin je het hebt opgeslagen."
@@ -6510,7 +6510,7 @@ msgid "Headline"
 msgstr "Kop"
 
 #: includes/class-newsletter-layout.php:161
-#: includes/class-newsletter-preview.php:204
+#: includes/class-newsletter-preview.php:205
 msgid "Image"
 msgstr "Afbeelding"
 
@@ -6683,220 +6683,212 @@ msgstr "Voeg je eigen inhoud toe aan %s of verwijder het lege element vóór ver
 msgid "Check that the design has visible content and the selected sources return public items."
 msgstr "Controleer of het ontwerp zichtbare inhoud heeft en of de gekozen bronnen openbare items opleveren."
 
-#: includes/class-newsletter-preview.php:90
+#: includes/class-newsletter-preview.php:91
 msgid "The saved newsletter or one of its images changed. Open Preview email again to see the latest version."
 msgstr "De opgeslagen nieuwsbrief of een van de afbeeldingen is gewijzigd. Open E-mailvoorbeeld opnieuw om de nieuwste versie te bekijken."
 
-#: includes/class-newsletter-preview.php:98
-#: includes/class-newsletter-profile.php:80
+#: includes/class-newsletter-preview.php:99
+#: includes/class-newsletter-profile.php:81
 msgid "The email settings are incomplete or contain unknown fields. Reopen the draft."
 msgstr "De e-mailinstellingen zijn onvolledig of bevatten onbekende velden. Open het concept opnieuw."
 
-#: includes/class-newsletter-preview.php:147
+#: includes/class-newsletter-preview.php:148
 msgid "The articles changed since your review. Open Preview email and choose Refresh articles again."
 msgstr "De artikelen zijn sinds je controle gewijzigd. Open het e-mailvoorbeeld en kies opnieuw Artikelen vernieuwen."
 
-#: includes/class-newsletter-preview.php:234
+#: includes/class-newsletter-preview.php:235
 msgid "Back to email preview"
 msgstr "Terug naar het e-mailvoorbeeld"
 
-#: includes/class-newsletter-preview.php:235
-#: includes/class-newsletter-preview.php:290
+#: includes/class-newsletter-preview.php:236
+#: includes/class-newsletter-preview.php:291
 msgid "Refresh articles"
 msgstr "Artikelen vernieuwen"
 
-#: includes/class-newsletter-preview.php:241
+#: includes/class-newsletter-preview.php:242
 msgid "There are no article changes to apply."
 msgstr "Er zijn geen wijzigingen in de artikelen."
 
-#: includes/class-newsletter-preview.php:243
+#: includes/class-newsletter-preview.php:244
 msgid "Compare the saved draft with the proposed updates. Applying changes replaces the article blocks shown below, including your edits to them. The rest of the draft stays as it is."
 msgstr "Vergelijk het opgeslagen concept met de voorgestelde wijzigingen. Als je ze toepast, worden de onderstaande artikelblokken vervangen, inclusief je eigen bewerkingen. De rest van het concept blijft ongewijzigd."
 
-#: includes/class-newsletter-preview.php:245
+#: includes/class-newsletter-preview.php:246
 #, php-format
 msgid "Change %d"
 msgstr "Wijziging %d"
 
-#: includes/class-newsletter-preview.php:247
+#: includes/class-newsletter-preview.php:248
 msgid "Proposed update"
 msgstr "Voorgestelde wijziging"
 
-#: includes/class-newsletter-preview.php:247
+#: includes/class-newsletter-preview.php:248
 msgid "Saved draft"
 msgstr "Opgeslagen concept"
 
-#: includes/class-newsletter-preview.php:255
+#: includes/class-newsletter-preview.php:256
 msgid "Close the builder first. This saves a new draft revision without changing any saved mailings or sending email."
 msgstr "Sluit eerst de builder. Je slaat een nieuwe versie van het concept op. Opgeslagen mailings blijven ongewijzigd en er wordt geen e-mail verzonden."
 
-#: includes/class-newsletter-preview.php:256
+#: includes/class-newsletter-preview.php:257
 msgid "Apply article changes"
 msgstr "Artikelwijzigingen toepassen"
 
-#: includes/class-newsletter-preview.php:273
+#: includes/class-newsletter-preview.php:274
 msgid "Back to newsletters"
 msgstr "Terug naar nieuwsbrieven"
 
-#: includes/class-newsletter-preview.php:274
+#: includes/class-newsletter-preview.php:275
 msgid "Email preview"
 msgstr "E-mailvoorbeeld"
 
-#: includes/class-newsletter-preview.php:277
+#: includes/class-newsletter-preview.php:278
 msgid "Email settings saved."
 msgstr "E-mailinstellingen opgeslagen."
 
-#: includes/class-newsletter-preview.php:280
+#: includes/class-newsletter-preview.php:281
 msgid "Articles updated. Check the new draft preview below."
 msgstr "Artikelen bijgewerkt. Controleer hieronder het nieuwe voorbeeld."
 
-#: includes/class-newsletter-preview.php:291
+#: includes/class-newsletter-preview.php:292
 msgid "Review changes before updating this draft."
 msgstr "Bekijk de wijzigingen voordat je dit concept bijwerkt."
 
-#: includes/class-newsletter-preview.php:295
+#: includes/class-newsletter-preview.php:296
 msgid "The saved YOOtheme design stays editable. This preview shows the email version. Check the order, formatting and links, especially for interactive elements."
 msgstr "Je kunt het opgeslagen YOOtheme-ontwerp blijven bewerken. Dit voorbeeld toont de e-mailversie. Controleer de volgorde, opmaak en links, vooral bij interactieve elementen."
 
-#: includes/class-newsletter-preview.php:300
+#: includes/class-newsletter-preview.php:301
 msgid "Preview unavailable"
 msgstr "Voorbeeld niet beschikbaar"
 
-#: includes/class-newsletter-preview.php:308
+#: includes/class-newsletter-preview.php:309
 msgid "This preview shows your last save. Links are inactive here. Opening the preview sends nothing."
 msgstr "Je ziet hier de laatst opgeslagen versie. De links in het voorbeeld zijn inactief. Als je het voorbeeld opent, wordt er niets verstuurd."
 
-#: includes/class-newsletter-preview.php:309
-#: includes/class-wordpress-trial.php:461
+#: includes/class-newsletter-preview.php:310
+#: includes/class-wordpress-trial.php:463
 msgid "Preview format"
 msgstr "Voorbeeldweergave"
 
-#: includes/class-newsletter-preview.php:310
+#: includes/class-newsletter-preview.php:311
 msgid "Desktop"
 msgstr "Desktop"
 
-#: includes/class-newsletter-preview.php:310
+#: includes/class-newsletter-preview.php:311
 msgid "Mobile"
 msgstr "Mobiel"
 
-#: includes/class-newsletter-preview.php:322
+#: includes/class-newsletter-preview.php:323
 msgid "Download HTML"
 msgstr "HTML downloaden"
 
-#: includes/class-newsletter-preview.php:323
+#: includes/class-newsletter-preview.php:324
 msgid "Download plain text"
 msgstr "Platte tekst downloaden"
 
-#: includes/class-newsletter-preview.php:324
+#: includes/class-newsletter-preview.php:325
 #, php-format
 msgid "HTML size %s KiB"
 msgstr "HTML-grootte %s KiB"
 
-#: includes/class-newsletter-preview.php:325
+#: includes/class-newsletter-preview.php:326
 msgid "Downloads keep your article links. The unsubscribe links are placeholders. Keep these files private and do not send them."
 msgstr "De links in je artikelen blijven werken in de downloads. De afmeldlinks zijn tijdelijke aanduidingen. Houd deze bestanden privé en verstuur ze niet."
 
-#: includes/class-newsletter-preview.php:334
+#: includes/class-newsletter-preview.php:335
 msgid "Email settings"
 msgstr "E-mailinstellingen"
 
-#: includes/class-newsletter-preview.php:337
+#: includes/class-newsletter-preview.php:338
 msgid "Use addresses you control for the sender, replies and footer contact. You can use the same address for all three. For a practice draft, keep all three addresses ending in .invalid."
 msgstr "Vul bij de afzender, het antwoordadres en het contactadres in de voettekst adressen in die je zelf beheert. Je mag drie keer hetzelfde adres gebruiken. Laat bij een oefenversie alle drie de adressen eindigen op .invalid."
 
-#: includes/class-newsletter-preview.php:338
+#: includes/class-newsletter-preview.php:339
 msgid "Close the builder before saving. This saves a new revision without sending email. Your mail plugin may override the sender when you test."
 msgstr "Sluit de bouwer voordat je de nieuwe revisie opslaat. Bij het opslaan wordt geen e-mail verzonden. Je mailplugin kan de afzender van een testmail wijzigen."
 
-#: includes/class-newsletter-preview.php:346
-msgid "Dutch"
-msgstr "Nederlands"
-
-#: includes/class-newsletter-preview.php:346
-msgid "English"
-msgstr "Engels"
-
-#: includes/class-newsletter-preview.php:346
+#: includes/class-newsletter-preview.php:347
 msgid "Footer language"
 msgstr "Taal van de voettekst"
 
-#: includes/class-newsletter-preview.php:347
+#: includes/class-newsletter-preview.php:348
 msgid "Left to right"
 msgstr "Van links naar rechts"
 
-#: includes/class-newsletter-preview.php:347
+#: includes/class-newsletter-preview.php:348
 msgid "Reading direction"
 msgstr "Leesrichting"
 
-#: includes/class-newsletter-preview.php:347
+#: includes/class-newsletter-preview.php:348
 msgid "Right to left"
 msgstr "Van rechts naar links"
 
-#: includes/class-newsletter-preview.php:348
+#: includes/class-newsletter-preview.php:349
 msgid "Font"
 msgstr "Lettertype"
 
-#: includes/class-newsletter-preview.php:349
+#: includes/class-newsletter-preview.php:350
 msgid "Email width in pixels"
 msgstr "Breedte van de e-mail in pixels"
 
-#: includes/class-newsletter-preview.php:350
+#: includes/class-newsletter-preview.php:351
 msgid "Section padding in pixels"
 msgstr "Binnenruimte van secties in pixels"
 
-#: includes/class-newsletter-preview.php:351
+#: includes/class-newsletter-preview.php:352
 msgid "Column gap in pixels"
 msgstr "Ruimte tussen kolommen in pixels"
 
-#: includes/class-newsletter-preview.php:352
+#: includes/class-newsletter-preview.php:353
 msgid "Link and button color"
 msgstr "Kleur van links en knoppen"
 
-#: includes/class-newsletter-preview.php:375
+#: includes/class-newsletter-preview.php:376
 msgid "Save email settings"
 msgstr "E-mailinstellingen opslaan"
 
-#: includes/class-newsletter-profile.php:83
+#: includes/class-newsletter-profile.php:84
 msgid "Enter a plain subject of 1 to 160 characters on one line."
 msgstr "Voer een onderwerp van 1 tot 160 tekens in op één regel, zonder opmaak."
 
-#: includes/class-newsletter-profile.php:86
+#: includes/class-newsletter-profile.php:87
 msgid "Enter a plain sender name of 1 to 100 characters on one line."
 msgstr "Voer een afzendernaam van 1 tot 100 tekens in op één regel, zonder opmaak."
 
-#: includes/class-newsletter-profile.php:97
+#: includes/class-newsletter-profile.php:98
 msgid "Enter one valid sender email address."
 msgstr "Vul één geldig e-mailadres voor de afzender in."
 
-#: includes/class-newsletter-profile.php:98
+#: includes/class-newsletter-profile.php:99
 msgid "Enter one valid reply address."
 msgstr "Vul één geldig antwoordadres in."
 
-#: includes/class-newsletter-profile.php:99
+#: includes/class-newsletter-profile.php:100
 msgid "Enter one valid footer contact address."
 msgstr "Vul één geldig contactadres voor de voettekst in."
 
-#: includes/class-newsletter-profile.php:103
+#: includes/class-newsletter-profile.php:104
 msgid "Use your own addresses for sender, replies and footer contact, or use .invalid addresses for all three."
 msgstr "Gebruik voor de afzender, het antwoordadres en het contactadres in de voettekst je eigen adressen of laat alle drie de adressen eindigen op .invalid."
 
-#: includes/class-newsletter-profile.php:106
-msgid "Select English or Dutch and a reading direction."
-msgstr "Kies Engels of Nederlands en een leesrichting."
+#: includes/class-newsletter-profile.php:107
+msgid "Choose a language and a reading direction."
+msgstr "Kies een taal en een leesrichting."
 
-#: includes/class-newsletter-profile.php:109
+#: includes/class-newsletter-profile.php:110
 msgid "Set the email width to a whole number from 480 to 640 pixels."
 msgstr "Stel de breedte van de e-mail in op een geheel getal van 480 tot 640 pixels."
 
-#: includes/class-newsletter-profile.php:113
+#: includes/class-newsletter-profile.php:114
 msgid "Set the padding and column gap to whole numbers from 0 to 48 pixels."
 msgstr "Stel de binnenruimte en de afstand tussen kolommen in op gehele getallen van 0 tot 48 pixels."
 
-#: includes/class-newsletter-profile.php:117
+#: includes/class-newsletter-profile.php:118
 msgid "Choose a darker six-digit hex color such as #135E96. It needs at least 4.5 to 1 contrast against white."
 msgstr "Kies een donkerdere kleur met een zescijferige hexcode, zoals #135E96. Het contrast met wit moet minstens 4,5 op 1 zijn."
 
-#: includes/class-newsletter-profile.php:120
+#: includes/class-newsletter-profile.php:121
 msgid "Choose Arial, Georgia or Verdana."
 msgstr "Kies Arial, Georgia of Verdana."
 
@@ -6917,7 +6909,7 @@ msgid "Use an HTTPS destination or a site path. Page anchors alone do not open a
 msgstr "Gebruik een HTTPS-adres of een pad op de site. Met alleen een pagina-anker kun je vanuit een e-mail geen website openen."
 
 #: includes/class-newsletter-projection.php:242
-#: includes/class-newsletter-renderer.php:245
+#: includes/class-newsletter-renderer.php:239
 msgid "Simplify the text formatting in this newsletter."
 msgstr "Vereenvoudig de tekstopmaak in deze nieuwsbrief."
 
@@ -7136,44 +7128,44 @@ msgstr "Vraag een beheerder om de verzendlimieten van de site te controleren."
 msgid "The approval could not be verified. Reopen the mailing and check the site setup."
 msgstr "De goedkeuring kon niet worden geverifieerd. Open de mailing opnieuw en controleer de site-instellingen."
 
-#: includes/class-newsletter-renderer.php:93
+#: includes/class-newsletter-renderer.php:94
 msgid "Reopen a saved newsletter with compatible email settings."
 msgstr "Open een opgeslagen nieuwsbrief met geschikte e-mailinstellingen opnieuw."
 
-#: includes/class-newsletter-renderer.php:117
+#: includes/class-newsletter-renderer.php:118
 #, php-format
 msgid "Section %1$d, row %2$d, column %3$d, item %4$d."
 msgstr "Sectie %1$d, rij %2$d, kolom %3$d, element %4$d."
 
-#: includes/class-newsletter-renderer.php:136
+#: includes/class-newsletter-renderer.php:137
 msgid "The saved images changed. Reopen this draft and review its pictures."
 msgstr "De opgeslagen afbeeldingen zijn gewijzigd. Open dit concept opnieuw en controleer de afbeeldingen."
 
-#: includes/class-newsletter-renderer.php:144
+#: includes/class-newsletter-renderer.php:145
 msgid "Review the links and formatting before previewing this draft."
 msgstr "Controleer de links en de opmaak voordat je het voorbeeld van dit concept bekijkt."
 
-#: includes/class-newsletter-renderer.php:184
+#: includes/class-newsletter-renderer.php:185
 msgid "Shorten the newsletter. The HTML exceeds 100 KiB including space for both unsubscribe links."
 msgstr "Kort de nieuwsbrief in. De HTML is groter dan 100 KiB inclusief de ruimte voor beide afmeldlinks."
 
-#: includes/class-newsletter-renderer.php:187
+#: includes/class-newsletter-renderer.php:188
 msgid "The HTML is close to the size limit. Some email apps may cut the message short."
 msgstr "De HTML nadert de limiet. Sommige e-mailapps tonen dan mogelijk maar een deel van het bericht."
 
-#: includes/class-newsletter-renderer.php:195
+#: includes/class-newsletter-renderer.php:196
 msgid "Remove the reserved unsubscribe codes from your content. YT News adds both links in the footer."
 msgstr "Verwijder de gereserveerde afmeldcodes uit je inhoud. YT News voegt beide links toe in de voettekst."
 
-#: includes/class-newsletter-renderer.php:251
+#: includes/class-newsletter-renderer.php:245
 msgid "Move lists out of the headline and into a Text element."
 msgstr "Verplaats lijsten uit de kop naar een tekstelement."
 
-#: includes/class-newsletter-renderer.php:270
+#: includes/class-newsletter-renderer.php:264
 msgid "Reselect this image from the Media Library and check its dimensions."
 msgstr "Kies deze afbeelding opnieuw in de mediabibliotheek en controleer de afmetingen."
 
-#: includes/class-newsletter-renderer.php:276
+#: includes/class-newsletter-renderer.php:270
 msgid "Replace this element with a supported newsletter element."
 msgstr "Vervang dit element door een ondersteund nieuwsbriefonderdeel."
 
@@ -7231,7 +7223,7 @@ msgid "This sends the approved newsletter with personal unsubscribe links. You c
 msgstr "Je verstuurt de goedgekeurde nieuwsbrief met persoonlijke afmeldlinks. Zodra de maildienst een e-mail accepteert, kun je die niet meer terughalen."
 
 #: includes/class-newsletter-single-admin.php:164
-#: includes/class-opt-in-admin.php:200
+#: includes/class-opt-in-admin.php:202
 msgid "Recipient"
 msgstr "Ontvanger"
 
@@ -7276,166 +7268,166 @@ msgstr "Dit sjabloon is gewijzigd. Open het opnieuw om het te bewerken."
 msgid "YT News automatic simulation every minute"
 msgstr "Automatische simulatie van YT News elke minuut"
 
-#: includes/class-opt-in-admin.php:29
+#: includes/class-opt-in-admin.php:31
 msgid "Form request awaiting review"
 msgstr "Aanmelding via formulier wacht op controle"
 
-#: includes/class-opt-in-admin.php:30
+#: includes/class-opt-in-admin.php:32
 msgid "New signup required"
 msgstr "Opnieuw aanmelden nodig"
 
-#: includes/class-opt-in-admin.php:32
+#: includes/class-opt-in-admin.php:34
 msgid "Link expired"
 msgstr "Link verlopen"
 
-#: includes/class-opt-in-admin.php:33
+#: includes/class-opt-in-admin.php:35
 msgid "Confirmation failed"
 msgstr "Bevestiging mislukt"
 
-#: includes/class-opt-in-admin.php:34
+#: includes/class-opt-in-admin.php:36
 msgid "Delivery uncertain"
 msgstr "Bezorging onzeker"
 
-#: includes/class-opt-in-admin.php:69
+#: includes/class-opt-in-admin.php:71
 msgid "Confirmation storage is ready. No email was sent."
 msgstr "De opslag voor bevestigingen is gereed. Er is geen e-mail verstuurd."
 
-#: includes/class-opt-in-admin.php:70
+#: includes/class-opt-in-admin.php:72
 msgid "The mail service accepted one confirmation email. The recipient still needs to confirm."
 msgstr "De maildienst heeft één bevestigingsmail geaccepteerd. De ontvanger moet de inschrijving nog bevestigen."
 
-#: includes/class-opt-in-admin.php:71
+#: includes/class-opt-in-admin.php:73
 msgid "Delivery is uncertain. Check the inbox and mail logs before requesting another link."
 msgstr "De bezorging is onzeker. Controleer de inbox en de e-maillogboeken voordat je een nieuwe link aanvraagt."
 
-#: includes/class-opt-in-admin.php:72
+#: includes/class-opt-in-admin.php:74
 msgid "This approval was already used. No second email was sent."
 msgstr "Deze goedkeuring is al gebruikt. Er is geen tweede e-mail verstuurd."
 
-#: includes/class-opt-in-admin.php:73
+#: includes/class-opt-in-admin.php:75
 msgid "Wait 15 minutes between requests for one list. Each address can receive up to three requests in 24 hours across all lists. Site limits also apply."
 msgstr "Wacht 15 minuten tussen verzoeken voor dezelfde lijst. Voor alle lijsten samen zijn maximaal drie verzoeken per adres per 24 uur mogelijk. Ook de limieten voor de hele website gelden."
 
-#: includes/class-opt-in-admin.php:75
+#: includes/class-opt-in-admin.php:77
 msgid "The review expired. Start a new review."
 msgstr "De controle is verlopen. Controleer de gegevens opnieuw."
 
-#: includes/class-opt-in-admin.php:76
+#: includes/class-opt-in-admin.php:78
 msgid "The recipient, list, consent notice or mail settings changed. Review the current details."
 msgstr "De ontvanger, de lijst, de toestemmingsverklaring of de e-mailinstellingen zijn gewijzigd. Controleer de huidige gegevens."
 
-#: includes/class-opt-in-admin.php:77
+#: includes/class-opt-in-admin.php:79
 msgid "Check the sender and delivery settings. A confirmation needs a valid address, a current notice and a supported mail method."
 msgstr "Controleer de afzender en de verzendinstellingen. Voor een bevestiging zijn een geldig adres, een actuele verklaring en een ondersteunde verzendmethode nodig."
 
-#: includes/class-opt-in-admin.php:78
+#: includes/class-opt-in-admin.php:80
 msgid "The confirmation could not be sent. Check the subscriber and mail settings before trying again."
 msgstr "De bevestigingsmail kon niet worden verstuurd. Controleer de abonnee en de e-mailinstellingen voordat je het opnieuw probeert."
 
-#: includes/class-opt-in-admin.php:95
+#: includes/class-opt-in-admin.php:97
 msgid "Confirm a subscription"
 msgstr "Inschrijving bevestigen"
 
-#: includes/class-opt-in-admin.php:98
+#: includes/class-opt-in-admin.php:100
 msgid "Set up consent records and request limits once for this site. This sends no mail."
 msgstr "Stel eenmalig de opslag van toestemming en de verzoeklimieten voor deze website in. Er wordt geen e-mail verstuurd."
 
-#: includes/class-opt-in-admin.php:100
+#: includes/class-opt-in-admin.php:102
 msgid "Set up confirmations"
 msgstr "Bevestigingen instellen"
 
-#: includes/class-opt-in-admin.php:103
+#: includes/class-opt-in-admin.php:105
 msgid "Confirmations need HTTPS, sodium, working consent storage and no restore hold. Check Tools and Diagnostics."
 msgstr "Voor bevestigingen zijn HTTPS, sodium en werkende toestemmingsopslag nodig. Bevestigingen zijn tijdens een herstelpauze geblokkeerd. Controleer Gereedschap en Diagnostiek."
 
-#: includes/class-opt-in-admin.php:106
+#: includes/class-opt-in-admin.php:108
 msgid "Choose a published contact page before requesting confirmation."
 msgstr "Kies een gepubliceerde contactpagina voordat je om bevestiging vraagt."
 
-#: includes/class-opt-in-admin.php:108
+#: includes/class-opt-in-admin.php:110
 msgid "Only send a link when the person asked to join that list. First review the sender, recipient and consent notice."
 msgstr "Stuur alleen een link als de persoon zelf heeft gevraagd om inschrijving op deze lijst. Controleer eerst de afzender, ontvanger en toestemmingsverklaring."
 
-#: includes/class-opt-in-admin.php:115
+#: includes/class-opt-in-admin.php:117
 msgid "Add a consent notice to this list."
 msgstr "Voeg een toestemmingstekst toe aan deze lijst."
 
-#: includes/class-opt-in-admin.php:119
+#: includes/class-opt-in-admin.php:121
 msgid "The form request expired or the consent notice changed. Ask the visitor to submit the current form again."
 msgstr "De aanmelding is verlopen of de toestemmingstekst is gewijzigd. Vraag de bezoeker om het huidige formulier opnieuw in te vullen."
 
-#: includes/class-opt-in-admin.php:123
+#: includes/class-opt-in-admin.php:125
 msgid "No confirmation has been sent for this request. Check the email settings. The visitor can submit the form again, or you can send one confirmation below."
 msgstr "Voor deze aanmelding is nog geen bevestigingsmail verstuurd. Controleer de e-mailinstellingen. De bezoeker kan het formulier opnieuw invullen of je kunt hieronder één bevestigingsmail versturen."
 
-#: includes/class-opt-in-admin.php:126
+#: includes/class-opt-in-admin.php:128
 msgid "A new request replaces the previous link. Wait at least 15 minutes and check the inbox first."
 msgstr "Een nieuw verzoek vervangt de vorige link. Wacht minstens 15 minuten en controleer eerst de inbox."
 
-#: includes/class-opt-in-admin.php:133 includes/class-opt-in-admin.php:195
+#: includes/class-opt-in-admin.php:135 includes/class-opt-in-admin.php:197
 msgid "Review confirmation email"
 msgstr "Bevestigingsmail controleren"
 
-#: includes/class-opt-in-admin.php:141
+#: includes/class-opt-in-admin.php:143
 msgid "The confirmation request is invalid. Reopen the subscriber and try again."
 msgstr "Het bevestigingsverzoek is ongeldig. Open de abonnee opnieuw en probeer het nog eens."
 
-#: includes/class-opt-in-admin.php:201
+#: includes/class-opt-in-admin.php:203
 msgid "Sender and reply address"
 msgstr "Afzender en antwoordadres"
 
-#: includes/class-opt-in-admin.php:203
-#: includes/class-purpose-import-admin.php:115
+#: includes/class-opt-in-admin.php:205
+#: includes/class-purpose-import-admin.php:117
 #: includes/class-setup-wizard.php:192 includes/class-subscriber-admin.php:209
 msgid "Mailing list"
 msgstr "Mailinglijst"
 
-#: includes/class-opt-in-admin.php:204
+#: includes/class-opt-in-admin.php:206
 msgid "Organization"
 msgstr "Organisatie"
 
-#: includes/class-opt-in-admin.php:208
+#: includes/class-opt-in-admin.php:210
 msgid "One email will contain a private link valid for 48 hours. The recipient must confirm on the website. Mail plugins may log the message."
 msgstr "Er wordt één e-mail verstuurd met een persoonlijke link die 48 uur geldig is. De ontvanger moet de inschrijving op de website bevestigen. Mailplugins kunnen het bericht opslaan."
 
-#: includes/class-opt-in-admin.php:211
+#: includes/class-opt-in-admin.php:213
 msgid "This person asked to join this list and I approve sending one confirmation email."
 msgstr "Deze persoon heeft gevraagd om inschrijving op deze lijst en ik geef toestemming om één bevestigingsmail te versturen."
 
-#: includes/class-opt-in-admin.php:212
+#: includes/class-opt-in-admin.php:214
 msgid "Send confirmation email"
 msgstr "Bevestigingsmail versturen"
 
-#: includes/class-opt-in-page.php:61 includes/class-subscription-element.php:14
+#: includes/class-opt-in-page.php:63 includes/class-subscription-element.php:14
 msgid "Subscription confirmed"
 msgstr "Inschrijving bevestigd"
 
-#: includes/class-opt-in-page.php:63
+#: includes/class-opt-in-page.php:65
 msgid "Unable to confirm subscription"
 msgstr "Inschrijving niet bevestigd"
 
-#: includes/class-opt-in-page.php:71 includes/class-subscription-element.php:74
+#: includes/class-opt-in-page.php:73 includes/class-subscription-element.php:74
 msgid "You are subscribed to this newsletter. You can close this page."
 msgstr "Je bent ingeschreven voor deze nieuwsbrief. Je kunt deze pagina sluiten."
 
-#: includes/class-opt-in-page.php:75 includes/class-subscription-element.php:75
+#: includes/class-opt-in-page.php:77 includes/class-subscription-element.php:75
 msgid "Unsubscribe from this list or all newsletters"
 msgstr "Afmelden voor deze of alle nieuwsbrieven"
 
-#: includes/class-opt-in-page.php:80 includes/class-subscription-element.php:86
+#: includes/class-opt-in-page.php:82 includes/class-subscription-element.php:86
 msgid "Open the link in your most recent confirmation email. If you still need help, contact the website owner."
 msgstr "Open de link in de laatste bevestigingsmail. Lukt het nog steeds niet? Neem dan contact op met de eigenaar van de website."
 
-#: includes/class-opt-in-page.php:129
+#: includes/class-opt-in-page.php:131
 msgid "Paste the part of your email link after the # sign. You can review the details before you confirm."
 msgstr "Plak het deel van de link uit de e-mail dat na het #-teken staat. Je kunt de gegevens bekijken voordat je de inschrijving bevestigt."
 
-#: includes/class-opt-in-page.php:158
+#: includes/class-opt-in-page.php:160
 #: includes/class-subscription-element.php:71
 msgid "Confirm my subscription"
 msgstr "Mijn inschrijving bevestigen"
 
-#: includes/class-opt-in-page.php:159
+#: includes/class-opt-in-page.php:161
 #: includes/class-subscription-element.php:72
 msgid "If you did not request this newsletter, close this page without confirming."
 msgstr "Heb je deze nieuwsbrief niet aangevraagd? Sluit deze pagina dan zonder de inschrijving te bevestigen."
@@ -8079,247 +8071,238 @@ msgstr "Voorbeeld van ongebruikte testgegevens bekijken"
 msgid "Privacy request operation not completed."
 msgstr "De actie voor het privacyverzoek is niet voltooid."
 
-#: includes/class-purpose-import-admin.php:32
+#: includes/class-purpose-import-admin.php:34
 msgid "Invalid list or version."
 msgstr "Ongeldige lijst of versie."
 
-#: includes/class-purpose-import-admin.php:38
+#: includes/class-purpose-import-admin.php:40
 msgid "Consent-purpose storage initialized."
 msgstr "Opslag voor toestemmingsdoeleinden ingesteld."
 
-#: includes/class-purpose-import-admin.php:39
+#: includes/class-purpose-import-admin.php:41
 msgid "Notice version saved. No subscriber consent was granted."
 msgstr "Versie van de toestemmingstekst opgeslagen. Geen enkele abonnee heeft hiermee toestemming gegeven."
 
-#: includes/class-purpose-import-admin.php:40
+#: includes/class-purpose-import-admin.php:42
 msgid "Notice changed since this page was opened. Review the current version."
 msgstr "De toestemmingstekst is gewijzigd sinds je deze pagina opende. Bekijk de huidige versie."
 
-#: includes/class-purpose-import-admin.php:42
+#: includes/class-purpose-import-admin.php:44
 msgid "CSV must have one column headed email."
 msgstr "Het CSV-bestand moet één kolom hebben met de kolomnaam email."
 
-#: includes/class-purpose-import-admin.php:43
+#: includes/class-purpose-import-admin.php:45
 msgid "Upload a CSV file no larger than 64 KiB."
 msgstr "Upload een CSV-bestand van maximaal 64 KiB."
 
-#: includes/class-purpose-import-admin.php:44
+#: includes/class-purpose-import-admin.php:46
 msgid "CSV exceeds 100 data rows. Nothing imported."
 msgstr "Het CSV-bestand bevat meer dan 100 gegevensrijen. Er is niets geïmporteerd."
 
-#: includes/class-purpose-import-admin.php:45
+#: includes/class-purpose-import-admin.php:47
 msgid "These new addresses would exceed the site limit of 5,000 subscribers. Nothing was imported. Upload a smaller file."
 msgstr "Met deze nieuwe adressen komt de site boven de limiet van 5.000 abonnees. Er is niets geïmporteerd. Upload een kleiner bestand."
 
-#: includes/class-purpose-import-admin.php:46
+#: includes/class-purpose-import-admin.php:48
 #: includes/class-subscriber-admin.php:10
 #: includes/class-subscriber-admin.php:145
 msgid "Subscriber data could not be read."
 msgstr "De abonneegegevens konden niet worden gelezen."
 
-#: includes/class-purpose-import-admin.php:47
+#: includes/class-purpose-import-admin.php:49
 #: includes/class-subscriber-admin.php:123
 msgid "Another subscriber protection operation is running. Inspect the result before retrying."
 msgstr "Er loopt al een andere bewerking voor de bescherming van abonnees. Controleer het resultaat voordat je het opnieuw probeert."
 
-#: includes/class-purpose-import-admin.php:48
+#: includes/class-purpose-import-admin.php:50
 msgid "CSV contains no data rows."
 msgstr "Het CSV-bestand bevat geen gegevensrijen."
 
-#: includes/class-purpose-import-admin.php:49
+#: includes/class-purpose-import-admin.php:51
 msgid "Preview invalid or expired. Upload again."
 msgstr "Het voorbeeld is ongeldig of verlopen. Upload het bestand opnieuw."
 
-#: includes/class-purpose-import-admin.php:50
+#: includes/class-purpose-import-admin.php:52
 msgid "List archived or notice version changed. Nothing further imported."
 msgstr "De lijst is gearchiveerd of de versie van de toestemmingstekst is gewijzigd. Er zijn geen verdere gegevens geïmporteerd."
 
-#: includes/class-purpose-import-admin.php:53
+#: includes/class-purpose-import-admin.php:55
 msgid "Operation not confirmed. Inspect current state before retrying."
 msgstr "De actie is niet bevestigd. Controleer de huidige status voordat je het opnieuw probeert."
 
-#: includes/class-purpose-import-admin.php:62
+#: includes/class-purpose-import-admin.php:64
 msgid "Already exists — unchanged"
 msgstr "Bestaat al — ongewijzigd"
 
-#: includes/class-purpose-import-admin.php:62
+#: includes/class-purpose-import-admin.php:64
 msgid "Blocked — unchanged"
 msgstr "Geblokkeerd — ongewijzigd"
 
-#: includes/class-purpose-import-admin.php:62
+#: includes/class-purpose-import-admin.php:64
 msgid "Case conflict — skipped"
 msgstr "Verschil in hoofdletters — overgeslagen"
 
-#: includes/class-purpose-import-admin.php:62
+#: includes/class-purpose-import-admin.php:64
 msgid "Duplicate in file"
 msgstr "Dubbel in bestand"
 
-#: includes/class-purpose-import-admin.php:62
+#: includes/class-purpose-import-admin.php:64
 msgid "Globally suppressed — unchanged"
 msgstr "Geblokkeerd voor alle lijsten — ongewijzigd"
 
-#: includes/class-purpose-import-admin.php:62
+#: includes/class-purpose-import-admin.php:64
 msgid "Imported — unverified"
 msgstr "Geïmporteerd — nog niet geverifieerd"
 
-#: includes/class-purpose-import-admin.php:62
+#: includes/class-purpose-import-admin.php:64
 msgid "Invalid address or row"
 msgstr "Ongeldig adres of ongeldige rij"
 
-#: includes/class-purpose-import-admin.php:62
+#: includes/class-purpose-import-admin.php:64
 msgid "Not processed after a blocked or uncertain write"
 msgstr "Niet verwerkt omdat het opslaan is geblokkeerd of het resultaat onzeker is"
 
-#: includes/class-purpose-import-admin.php:62
+#: includes/class-purpose-import-admin.php:64
 msgid "Outcome uncertain — inspect records"
 msgstr "Resultaat onzeker — controleer de gegevens"
 
-#: includes/class-purpose-import-admin.php:62
+#: includes/class-purpose-import-admin.php:64
 msgid "Ready to import"
 msgstr "Klaar om te importeren"
 
-#: includes/class-purpose-import-admin.php:62
+#: includes/class-purpose-import-admin.php:64
 msgid "Write/read failed"
 msgstr "Schrijven of lezen mislukt"
 
-#: includes/class-purpose-import-admin.php:66
+#: includes/class-purpose-import-admin.php:68
 msgid "CSV row"
 msgstr "CSV-rij"
 
-#: includes/class-purpose-import-admin.php:66
+#: includes/class-purpose-import-admin.php:68
 msgid "New address"
 msgstr "Nieuw adres"
 
-#: includes/class-purpose-import-admin.php:66
+#: includes/class-purpose-import-admin.php:68
 msgid "Outcome"
 msgstr "Resultaat"
 
-#: includes/class-purpose-import-admin.php:80
+#: includes/class-purpose-import-admin.php:82
 msgid "Only import addresses you have permission to store. New addresses remain unverified. Importing sends no email."
 msgstr "Importeer alleen adressen die je mag bewaren. Nieuwe adressen blijven ongeverifieerd. Bij import wordt geen e-mail verstuurd."
 
-#: includes/class-purpose-import-admin.php:84
+#: includes/class-purpose-import-admin.php:86
 msgid "Consent-purpose storage is not ready."
 msgstr "De opslag voor toestemmingsdoeleinden is nog niet klaar."
 
-#: includes/class-purpose-import-admin.php:85
+#: includes/class-purpose-import-admin.php:87
 msgid "Initialize consent-purpose storage"
 msgstr "Opslag voor toestemmingsdoeleinden instellen"
 
-#: includes/class-purpose-import-admin.php:86
+#: includes/class-purpose-import-admin.php:88
 msgid "Check Subscribers and the Dashboard. Report the diagnostic and keep existing records intact."
 msgstr "Controleer Abonnees en het dashboard. Meld de foutcode en laat bestaande gegevens intact."
 
-#: includes/class-purpose-import-admin.php:97
+#: includes/class-purpose-import-admin.php:99
 msgid "Import preview — list"
 msgstr "Importvoorbeeld — lijst"
 
-#: includes/class-purpose-import-admin.php:98
+#: includes/class-purpose-import-admin.php:100
 msgid "Check the list and address types before importing. Only new rows will be saved. This preview expires in 30 minutes."
 msgstr "Controleer de lijst en de adrestypen voordat je importeert. Alleen nieuwe rijen worden opgeslagen. Dit voorbeeld verloopt na 30 minuten."
 
-#: includes/class-purpose-import-admin.php:100
+#: includes/class-purpose-import-admin.php:102
 msgid "Confirm import of new unverified subscribers"
 msgstr "Import van nieuwe, ongeverifieerde abonnees bevestigen"
 
-#: includes/class-purpose-import-admin.php:102
+#: includes/class-purpose-import-admin.php:104
 msgid "Cancel / return"
 msgstr "Annuleren en teruggaan"
 
-#: includes/class-purpose-import-admin.php:107
+#: includes/class-purpose-import-admin.php:109
 msgid "Import results"
 msgstr "Importresultaten"
 
-#: includes/class-purpose-import-admin.php:107
+#: includes/class-purpose-import-admin.php:109
 msgid "New records are pending. Existing records stayed unchanged. No consent was granted and no email was sent."
 msgstr "Nieuwe profielen wachten op toestemming. Bestaande profielen zijn ongewijzigd. Er is geen toestemming verleend en geen e-mail verstuurd."
 
-#: includes/class-purpose-import-admin.php:108
+#: includes/class-purpose-import-admin.php:110
 msgid "Invalid operation."
 msgstr "Ongeldige bewerking."
 
-#: includes/class-purpose-import-admin.php:112
+#: includes/class-purpose-import-admin.php:114
 msgid "Create an active mailing list first."
 msgstr "Maak eerst een actieve mailinglijst aan."
 
-#: includes/class-purpose-import-admin.php:117
+#: includes/class-purpose-import-admin.php:119
 msgid "Open list"
 msgstr "Lijst openen"
 
-#: includes/class-purpose-import-admin.php:118
+#: includes/class-purpose-import-admin.php:120
 msgid "Select an available active list."
 msgstr "Selecteer een beschikbare actieve lijst."
 
-#: includes/class-purpose-import-admin.php:120
+#: includes/class-purpose-import-admin.php:122
 msgid "Consent purpose notice"
 msgstr "Toestemmingstekst voor dit doel"
 
-#: includes/class-purpose-import-admin.php:120
+#: includes/class-purpose-import-admin.php:122
 msgid "Current version:"
 msgstr "Huidige versie:"
 
-#: includes/class-purpose-import-admin.php:120
+#: includes/class-purpose-import-admin.php:122
 msgid "No notice yet."
 msgstr "Er is nog geen toestemmingstekst."
 
-#: includes/class-purpose-import-admin.php:123
-#, php-format
-msgid "I agree to receive the %s newsletter by email. I can unsubscribe at any time using the link included in each newsletter."
-msgstr "Ik ga ermee akkoord dat ik de nieuwsbrief van %s per e-mail ontvang. Ik kan me op elk moment afmelden via de link in elke nieuwsbrief."
-
-#: includes/class-purpose-import-admin.php:123
-msgid "I agree to receive the newsletter by email. I can unsubscribe at any time using the link included in each newsletter."
-msgstr "Ik ga ermee akkoord dat ik de nieuwsbrief per e-mail ontvang. Ik kan me op elk moment afmelden via de link in elke nieuwsbrief."
-
-#: includes/class-purpose-import-admin.php:124
+#: includes/class-purpose-import-admin.php:136
 msgid "Suggested starting text; adapt it to this list before saving."
 msgstr "Dit is een voorbeeldtekst. Pas de tekst aan deze lijst aan voordat je hem opslaat."
 
-#: includes/class-purpose-import-admin.php:129
+#: includes/class-purpose-import-admin.php:146
 msgid "Save notice version"
 msgstr "Versie van de toestemmingstekst opslaan"
 
-#: includes/class-purpose-import-admin.php:131
+#: includes/class-purpose-import-admin.php:148
 msgid "Published notice history"
 msgstr "Gepubliceerde versies van de toestemmingstekst"
 
-#: includes/class-purpose-import-admin.php:131
+#: includes/class-purpose-import-admin.php:148
 msgid "Read-only, latest 100 versions. These are notice texts, not proof of subscriber consent."
 msgstr "Je kunt de laatste 100 versies hier bekijken. Deze teksten bewijzen niet dat een abonnee toestemming heeft gegeven."
 
-#: includes/class-purpose-import-admin.php:135
+#: includes/class-purpose-import-admin.php:152
 msgid "Controller / language"
 msgstr "Verwerkingsverantwoordelijke / taal"
 
-#: includes/class-purpose-import-admin.php:135
+#: includes/class-purpose-import-admin.php:152
 msgid "Notice"
 msgstr "Toestemmingstekst"
 
-#: includes/class-purpose-import-admin.php:135
+#: includes/class-purpose-import-admin.php:152
 msgid "Version"
 msgstr "Versie"
 
-#: includes/class-purpose-import-admin.php:140
+#: includes/class-purpose-import-admin.php:157
 msgid "Import subscribers from CSV"
 msgstr "Abonnees uit CSV importeren"
 
-#: includes/class-purpose-import-admin.php:142
+#: includes/class-purpose-import-admin.php:159
 msgid "Save a notice before importing to this list."
 msgstr "Sla een toestemmingstekst op voordat je abonnees in deze lijst importeert."
 
-#: includes/class-purpose-import-admin.php:143
+#: includes/class-purpose-import-admin.php:160
 msgid "Use one column named email, up to 100 addresses and 64 KiB. Existing addresses are skipped. Only .invalid addresses can join rehearsals."
 msgstr "Gebruik één kolom met de naam email, maximaal 100 adressen en 64 KiB. Bestaande adressen worden overgeslagen. Alleen .invalid-adressen doen mee aan proefverzendingen."
 
-#: includes/class-purpose-import-admin.php:145
+#: includes/class-purpose-import-admin.php:162
 msgid "CSV file"
 msgstr "CSV-bestand"
 
-#: includes/class-purpose-import-admin.php:146
+#: includes/class-purpose-import-admin.php:163
 msgid "Preview CSV"
 msgstr "CSV-voorbeeld bekijken"
 
-#: includes/class-purpose-import.php:17
+#: includes/class-purpose-import.php:19
 msgid "Audience operation not completed."
 msgstr "De bewerking voor het abonneebestand is niet voltooid."
 
@@ -10142,292 +10125,292 @@ msgstr "Gebruik HTTPS en activeer YOOtheme Pro 5.0.59 of hoger om een concept te
 msgid "Save your draft in YOOtheme, then choose Preview email to review the subject and sender before selecting recipients. Setup sends no email."
 msgstr "Sla je concept op in YOOtheme. Kies vervolgens E-mailvoorbeeld om het onderwerp en de afzender te controleren voordat je ontvangers kiest. Tijdens het instellen wordt geen e-mail verzonden."
 
-#: includes/class-wordpress-trial.php:93
+#: includes/class-wordpress-trial.php:95
 msgid "Must-use plugin"
 msgstr "Verplichte plugin"
 
-#: includes/class-wordpress-trial.php:93
+#: includes/class-wordpress-trial.php:95
 msgid "Plugin"
 msgstr "Plugin"
 
-#: includes/class-wordpress-trial.php:94
+#: includes/class-wordpress-trial.php:96
 msgid "Theme"
 msgstr "Thema"
 
-#: includes/class-wordpress-trial.php:101
+#: includes/class-wordpress-trial.php:103
 msgid "WordPress core"
 msgstr "WordPress-kern"
 
-#: includes/class-wordpress-trial.php:115
+#: includes/class-wordpress-trial.php:117
 msgid "A plugin can take over delivery before YT News verifies the recipient (pre_wp_mail). Only the preview is available."
 msgstr "Een plugin kan de verzending overnemen voordat YT News de ontvanger controleert (pre_wp_mail). Alleen het voorbeeld is beschikbaar."
 
-#: includes/class-wordpress-trial.php:116
+#: includes/class-wordpress-trial.php:118
 #, php-format
 msgid "YT News pauses this test when the %s hook is in use."
 msgstr "YT News blokkeert deze test als de hook %s in gebruik is."
 
-#: includes/class-wordpress-trial.php:129
+#: includes/class-wordpress-trial.php:131
 msgid "A custom function replaces WordPress wp_mail()."
 msgstr "Een aangepaste functie vervangt de WordPress-functie wp_mail()."
 
-#: includes/class-wordpress-trial.php:132
+#: includes/class-wordpress-trial.php:134
 msgid "A plugin has replaced the WordPress mailer. YT News cannot verify delivery or override a mail hold."
 msgstr "Een plugin heeft het e-mailprogramma van WordPress vervangen. YT News kan de verzending niet controleren of een verzendstop opheffen."
 
-#: includes/class-wordpress-trial.php:133
+#: includes/class-wordpress-trial.php:135
 msgid "WP Mail SMTP has paused outgoing email. YT News respects that setting."
 msgstr "WP Mail SMTP heeft uitgaande e-mail gepauzeerd. YT News houdt rekening met die instelling."
 
-#: includes/class-wordpress-trial.php:134
+#: includes/class-wordpress-trial.php:136
 msgid "WP Mail SMTP queues messages. This one-time test requires immediate sending."
 msgstr "WP Mail SMTP plaatst berichten in een wachtrij. Deze eenmalige test vereist directe verzending."
 
-#: includes/class-wordpress-trial.php:135
+#: includes/class-wordpress-trial.php:137
 msgid "This test supports the Other SMTP mailer in WP Mail SMTP. The selected mailer is unsupported."
 msgstr "Deze test werkt met de verzendmethode Andere SMTP van WP Mail SMTP. De gekozen methode wordt niet ondersteund."
 
-#: includes/class-wordpress-trial.php:136
+#: includes/class-wordpress-trial.php:138
 msgid "This test requires a single SMTP host and TLS or SSL in WP Mail SMTP."
 msgstr "Voor deze test heeft WP Mail SMTP één SMTP-server met TLS of SSL nodig."
 
-#: includes/class-wordpress-trial.php:137
+#: includes/class-wordpress-trial.php:139
 msgid "Check the sender details enforced by WP Mail SMTP."
 msgstr "Controleer de afzendergegevens die WP Mail SMTP afdwingt."
 
-#: includes/class-wordpress-trial.php:138
+#: includes/class-wordpress-trial.php:140
 msgid "YT News could not verify the WP Mail SMTP integration."
 msgstr "YT News kon de koppeling met WP Mail SMTP niet controleren."
 
-#: includes/class-wordpress-trial.php:139
+#: includes/class-wordpress-trial.php:141
 #, php-format
 msgid "An additional callback on %s prevented the WP Mail SMTP test."
 msgstr "Een extra functie op %s verhindert de test via WP Mail SMTP."
 
-#: includes/class-wordpress-trial.php:140
+#: includes/class-wordpress-trial.php:142
 msgid "Save the dedicated SMTP server and login first. An offline test login cannot send email."
 msgstr "Sla eerst de eigen SMTP-server en inloggegevens op. Een offline testaccount kan geen e-mail verzenden."
 
-#: includes/class-wordpress-trial.php:141
+#: includes/class-wordpress-trial.php:143
 msgid "Check the SMTP key, WordPress mail libraries, DNS and secure socket support on this server."
 msgstr "Controleer de SMTP-sleutel, de e-mailbibliotheken van WordPress, DNS en de ondersteuning voor beveiligde verbindingen op deze server."
 
-#: includes/class-wordpress-trial.php:142
+#: includes/class-wordpress-trial.php:144
 msgid "PHP mail() is unavailable on this server."
 msgstr "De PHP-functie mail() is op deze server niet beschikbaar."
 
-#: includes/class-wordpress-trial.php:143
+#: includes/class-wordpress-trial.php:145
 msgid "WordPress wp_mail() is unavailable."
 msgstr "De WordPress-functie wp_mail() is niet beschikbaar."
 
-#: includes/class-wordpress-trial.php:144
+#: includes/class-wordpress-trial.php:146
 #, php-format
 msgid "WordPress cannot read %s."
 msgstr "WordPress kan %s niet lezen."
 
-#: includes/class-wordpress-trial.php:145
+#: includes/class-wordpress-trial.php:147
 #, php-format
 msgid "A different copy of the mail class in %s is loaded."
 msgstr "Er is een andere versie van de e-mailklasse uit %s geladen."
 
-#: includes/class-wordpress-trial.php:146
+#: includes/class-wordpress-trial.php:148
 #, php-format
 msgid "YT News could not verify %s."
 msgstr "YT News kon %s niet controleren."
 
-#: includes/class-wordpress-trial.php:147
+#: includes/class-wordpress-trial.php:149
 msgid "YT News could not verify the WordPress mail configuration."
 msgstr "YT News kon de e-mailconfiguratie van WordPress niet controleren."
 
-#: includes/class-wordpress-trial.php:278
+#: includes/class-wordpress-trial.php:280
 msgid "No separate login saved. You can leave this empty if WordPress handles your email."
 msgstr "Er zijn geen aparte inloggegevens opgeslagen. Gebruikt je site WordPress-mail? Dan kun je deze velden leeg laten."
 
-#: includes/class-wordpress-trial.php:279
+#: includes/class-wordpress-trial.php:281
 msgid "A separate login requires a server key. WordPress mail works without this key."
 msgstr "Voor een apart account is een sleutel op de server nodig. Voor WordPress-mail is die sleutel niet nodig."
 
-#: includes/class-wordpress-trial.php:282
+#: includes/class-wordpress-trial.php:284
 msgid "Choose Protect login with new key before testing this account."
 msgstr "Kies ‘Inloggegevens met de nieuwe sleutel versleutelen’ voordat je dit account test."
 
-#: includes/class-wordpress-trial.php:288
+#: includes/class-wordpress-trial.php:290
 msgid "The test uses the separate login saved in YT News."
 msgstr "De test gebruikt de aparte inloggegevens die je in YT News hebt opgeslagen."
 
-#: includes/class-wordpress-trial.php:292
+#: includes/class-wordpress-trial.php:294
 msgid "WP Mail SMTP sets the sender name and address."
 msgstr "WP Mail SMTP bepaalt de naam en het e-mailadres van de afzender."
 
-#: includes/class-wordpress-trial.php:293
+#: includes/class-wordpress-trial.php:295
 msgid "WP Mail SMTP sets the sender name."
 msgstr "WP Mail SMTP bepaalt de naam van de afzender."
 
-#: includes/class-wordpress-trial.php:294
+#: includes/class-wordpress-trial.php:296
 msgid "WP Mail SMTP sets the sender address."
 msgstr "WP Mail SMTP bepaalt het e-mailadres van de afzender."
 
-#: includes/class-wordpress-trial.php:295
+#: includes/class-wordpress-trial.php:297
 msgid "WP Mail SMTP lets you choose the sender name and address."
 msgstr "Bij WP Mail SMTP kun je zelf de naam en het e-mailadres van de afzender kiezen."
 
-#: includes/class-wordpress-trial.php:299
+#: includes/class-wordpress-trial.php:301
 msgid "Mail plugins can change the sender or method. Check both during review."
 msgstr "Mailplugins kunnen de afzender of de verzendmethode wijzigen. Controleer beide voordat je de test goedkeurt."
 
-#: includes/class-wordpress-trial.php:300
+#: includes/class-wordpress-trial.php:302
 msgid "The test uses your site’s WordPress mail settings."
 msgstr "De test gebruikt de instellingen voor WordPress-mail op je site."
 
-#: includes/class-wordpress-trial.php:308
+#: includes/class-wordpress-trial.php:310
 msgid "Saved default"
 msgstr "Opgeslagen standaard"
 
-#: includes/class-wordpress-trial.php:310
+#: includes/class-wordpress-trial.php:312
 msgid "Test form available"
 msgstr "Testformulier beschikbaar"
 
-#: includes/class-wordpress-trial.php:310
+#: includes/class-wordpress-trial.php:312
 msgid "Test unavailable"
 msgstr "Test niet beschikbaar"
 
-#: includes/class-wordpress-trial.php:319
+#: includes/class-wordpress-trial.php:321
 msgid "Save a default delivery method before testing."
 msgstr "Sla een standaardverzendmethode op voordat je gaat testen."
 
-#: includes/class-wordpress-trial.php:327
+#: includes/class-wordpress-trial.php:329
 msgid "Dedicated SMTP status"
 msgstr "Status van de eigen SMTP-server"
 
-#: includes/class-wordpress-trial.php:327
+#: includes/class-wordpress-trial.php:329
 msgid "WordPress mail status"
 msgstr "Status van WordPress-mail"
 
-#: includes/class-wordpress-trial.php:331
+#: includes/class-wordpress-trial.php:333
 msgid "This check makes no connection and sends no email."
 msgstr "Deze controle maakt geen verbinding en verstuurt geen e-mail."
 
-#: includes/class-wordpress-trial.php:339
+#: includes/class-wordpress-trial.php:341
 msgid "One-time SMTP email test"
 msgstr "Eenmalige SMTP-testmail"
 
-#: includes/class-wordpress-trial.php:339
+#: includes/class-wordpress-trial.php:341
 msgid "One-time WordPress email test"
 msgstr "Eenmalige WordPress-testmail"
 
-#: includes/class-wordpress-trial.php:347
+#: includes/class-wordpress-trial.php:349
 msgid "Send a test of this mailing"
 msgstr "Testmail van deze mailing versturen"
 
-#: includes/class-wordpress-trial.php:348
+#: includes/class-wordpress-trial.php:350
 msgid "Use one inbox you control. The test uses the saved copy and its mail method. Later edits, recipient selections and the queue are unaffected."
 msgstr "Gebruik één postvak dat je zelf beheert. Deze test gebruikt de opgeslagen kopie en verzendmethode. Latere wijzigingen, ontvangers en de wachtrij blijven ongemoeid."
 
-#: includes/class-wordpress-trial.php:352
+#: includes/class-wordpress-trial.php:354
 msgid "Send a test of this draft"
 msgstr "Testmail van dit concept versturen"
 
-#: includes/class-wordpress-trial.php:353
+#: includes/class-wordpress-trial.php:355
 msgid "Use one inbox you control. Your draft stays unchanged."
 msgstr "Gebruik één postvak dat je zelf beheert. Je concept blijft ongewijzigd."
 
-#: includes/class-wordpress-trial.php:359
+#: includes/class-wordpress-trial.php:361
 msgid "This test uses the garden sample. To test your own newsletter, open Preview email in Drafts."
 msgstr "Deze test gebruikt de voorbeeldmail over tuinieren. Wil je je eigen nieuwsbrief testen? Open dan E-mailvoorbeeld bij Concepten."
 
-#: includes/class-wordpress-trial.php:363
+#: includes/class-wordpress-trial.php:365
 msgid "The test keeps the saved reply address and footer contact even if the sender changes."
 msgstr "De testmail behoudt het opgeslagen antwoordadres en het contactadres in de voettekst, ook als de afzender verandert."
 
-#: includes/class-wordpress-trial.php:364
+#: includes/class-wordpress-trial.php:366
 msgid "For this test, the sender also receives replies and replaces the .invalid footer contact."
 msgstr "Antwoorden op deze testmail gaan naar de afzender. Het adres van de afzender vervangt het .invalid-adres in de voettekst."
 
-#: includes/class-wordpress-trial.php:370
+#: includes/class-wordpress-trial.php:372
 msgid "Mail check"
 msgstr "E-mailcontrole"
 
-#: includes/class-wordpress-trial.php:373
+#: includes/class-wordpress-trial.php:375
 msgid "You can still download a preview. Leave your mail settings unchanged while troubleshooting."
 msgstr "Je kunt nog steeds een voorbeeld downloaden. Laat je e-mailinstellingen tijdens het onderzoek ongewijzigd."
 
-#: includes/class-wordpress-trial.php:382
+#: includes/class-wordpress-trial.php:384
 msgid "WP Mail SMTP uses its saved connection. Sender fields enforced by that plugin are read-only here."
 msgstr "WP Mail SMTP gebruikt de opgeslagen verbinding. Afzendergegevens die deze plugin afdwingt, kun je hier alleen bekijken."
 
-#: includes/class-wordpress-trial.php:385
+#: includes/class-wordpress-trial.php:387
 msgid "Review shows the delivery method and sender your mail plugins select. Check both before you approve."
 msgstr "Bij het controleren zie je welke verzendmethode en afzender je e-mailplugins kiezen. Controleer beide voordat je toestemming geeft."
 
-#: includes/class-wordpress-trial.php:388
+#: includes/class-wordpress-trial.php:390
 msgid "Mail logging plugins may store the recipient and a copy of the test message."
 msgstr "Plugins voor e-maillogging kunnen de ontvanger en een kopie van het testbericht opslaan."
 
-#: includes/class-wordpress-trial.php:391
+#: includes/class-wordpress-trial.php:393
 msgid "Use an authorized sender and one inbox you control. Review the details before sending. No one is subscribed and delivery to lists stays disabled."
 msgstr "Gebruik een bevoegde afzender en één postvak dat je zelf beheert. Controleer de gegevens vóór verzending. Niemand wordt aangemeld en verzending naar lijsten blijft uitgeschakeld."
 
-#: includes/class-wordpress-trial.php:409
-#: includes/class-wordpress-trial.php:484
+#: includes/class-wordpress-trial.php:411
+#: includes/class-wordpress-trial.php:486
 msgid "Review test email"
 msgstr "Testmail controleren"
 
-#: includes/class-wordpress-trial.php:462
+#: includes/class-wordpress-trial.php:464
 msgid "HTML"
 msgstr "HTML"
 
-#: includes/class-wordpress-trial.php:469
+#: includes/class-wordpress-trial.php:471
 msgid "Links are inactive in this preview. Images are shown as descriptions."
 msgstr "In dit voorbeeld werken de links niet. Bij afbeeldingen zie je de beschrijving."
 
-#: includes/class-wordpress-trial.php:470
+#: includes/class-wordpress-trial.php:472
 msgid "Links are inactive in this preview."
 msgstr "In dit voorbeeld werken de links niet."
 
-#: includes/class-wordpress-trial.php:493
+#: includes/class-wordpress-trial.php:495
 msgid "Saved mailing"
 msgstr "Opgeslagen mailing"
 
-#: includes/class-wordpress-trial.php:504
+#: includes/class-wordpress-trial.php:506
 msgid "This test goes to one address. Check the sender, reply address and footer contact before approving."
 msgstr "Deze testmail gaat naar één adres. Controleer de afzender, het antwoordadres en het contactadres in de voettekst voordat je toestemming geeft."
 
-#: includes/class-wordpress-trial.php:505
+#: includes/class-wordpress-trial.php:507
 msgid "This test goes to one address. Replies go to the sender shown in the footer."
 msgstr "Deze testmail gaat naar één adres. Antwoorden gaan naar de afzender in de voettekst."
 
-#: includes/class-wordpress-trial.php:507
+#: includes/class-wordpress-trial.php:509
 msgid "Your WordPress mail settings changed the sender. Check the name and address below before approving."
 msgstr "Je e-mailinstellingen in WordPress hebben de afzender gewijzigd. Controleer de onderstaande naam en het e-mailadres voordat je toestemming geeft."
 
-#: includes/class-wordpress-trial.php:520
+#: includes/class-wordpress-trial.php:522
 msgid "Site"
 msgstr "Website"
 
-#: includes/class-wordpress-trial.php:521
+#: includes/class-wordpress-trial.php:523
 msgid "Confirm before"
 msgstr "Bevestig vóór"
 
-#: includes/class-wordpress-trial.php:530
+#: includes/class-wordpress-trial.php:532
 msgid "In the file and the test email, article links work and your mail app may load images. Unsubscribe links stay inactive."
 msgstr "In het bestand en de testmail werken de links naar artikelen en kan je mailapp afbeeldingen laden. De afmeldlinks blijven inactief."
 
-#: includes/class-wordpress-trial.php:535
+#: includes/class-wordpress-trial.php:537
 msgid "Downloading sends nothing. Keep the file private because it contains email addresses. The first download uses one test slot. Sending uses another."
 msgstr "Bij het downloaden wordt niets verstuurd. Bewaar het bestand privé, want het bevat e-mailadressen. De eerste download telt als één test. Versturen telt als een tweede test."
 
-#: includes/class-wordpress-trial.php:539
+#: includes/class-wordpress-trial.php:541
 msgid "I am authorized to use this sender and recipient. I approve one test email now."
 msgstr "Ik mag deze afzender en ontvanger gebruiken en geef toestemming om nu één testmail te verzenden."
 
-#: includes/class-wordpress-trial.php:540
+#: includes/class-wordpress-trial.php:542
 msgid "Send one test email"
 msgstr "Eén testmail verzenden"
 
-#: includes/class-wordpress-trial.php:659
+#: includes/class-wordpress-trial.php:661
 msgid "This copy is no longer available. Reopen the test form and review the email again to download a new copy."
 msgstr "Deze kopie is niet meer beschikbaar. Open het testformulier opnieuw en controleer de testmail om een nieuwe kopie te downloaden."
 
-#: yt-news.php:150
+#: yt-news.php:152
 msgid "YT News is retired. Subscriber management and delivery are disabled. The retirement record and any protected key are retained."
 msgstr "YT News is buiten gebruik gesteld. Abonneebeheer en e-mailverzending zijn uitgeschakeld. De registratie van de buitengebruikstelling en de eventueel beveiligde sleutel blijven bewaard."

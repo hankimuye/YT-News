@@ -2,6 +2,8 @@
 namespace YTNews;
 if (!defined('ABSPATH')) { exit; }
 
+require_once __DIR__ . '/class-newsletter-languages.php';
+
 /** Public test-only confirmation: GET never changes anything; an intentional POST consumes a scoped test intent. */
 final class ConfirmationPage {
     public function __construct(private LocalConsent $service){}
@@ -51,7 +53,7 @@ final class ConfirmationPage {
         echo '</main></body></html>';exit;
     }
     private static function review_form(array $view,string $token,string $action): string {
-        return '<section lang="'.esc_attr($view['locale']).'"><h2>'.esc_html($view['title']).'</h2><p>'.esc_html($view['controller']).'</p><blockquote>'.esc_html($view['notice']).'</blockquote></section>'
+        return '<section lang="'.esc_attr(NewsletterLanguages::tag($view['locale'])).'"><h2>'.esc_html($view['title']).'</h2><p>'.esc_html($view['controller']).'</p><blockquote>'.esc_html($view['notice']).'</blockquote></section>'
             .'<p class="note">'.esc_html__('Consent notice version','yt-news').' '.(int)$view['version'].'</p>'
             .'<form method="post" action="'.$action.'"><input type="hidden" name="step" value="confirm"><input type="hidden" name="token" value="'.esc_attr($token).'"><input type="hidden" name="review" value="'.esc_attr($view['review']).'"><button name="confirm" value="yes">'.esc_html__('Confirm test subscription','yt-news').'</button></form>';
     }

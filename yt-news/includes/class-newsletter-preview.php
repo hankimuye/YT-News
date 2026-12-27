@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
+require_once __DIR__ . '/class-newsletter-languages.php';
 
 /** Private, current-revision previews and attachment downloads. No public URL or recipient context. */
 final class NewsletterPreview
@@ -315,7 +316,7 @@ final class NewsletterPreview
         echo '<div class="yt-stage"><iframe sandbox="" referrerpolicy="no-referrer" title="'
             . esc_attr__('HTML email preview', 'yt-news') . '" srcdoc="'
             . self::literal(self::sandbox($mail)) . '"></iframe></div>';
-        echo '<pre id="yt-news-plain" lang="' . esc_attr($p['lang']) . '" dir="' . esc_attr($p['dir']) . '">'
+        echo '<pre id="yt-news-plain" lang="' . esc_attr(NewsletterLanguages::tag($p['lang'])) . '" dir="' . esc_attr($p['dir']) . '">'
             . self::literal($mail->text) . '</pre></fieldset>';
         echo '<form id="yt-news-download" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         self::hidden(self::GET_FILE, $mail->draft, $mail->revision, $mail->digest);
@@ -343,7 +344,7 @@ final class NewsletterPreview
             'from'=>[__('Sender email','yt-news'),'email',254],
             'reply'=>[__('Reply to','yt-news'),'email',254],
             'contact'=>[__('Footer contact','yt-news'),'email',254],
-            'lang'=>[__('Footer language','yt-news'),['en'=>__('English','yt-news'), 'nl'=>__('Dutch','yt-news')]],
+            'lang'=>[__('Footer language','yt-news'),NewsletterLanguages::options()],
             'dir'=>[__('Reading direction','yt-news'),['ltr'=>__('Left to right','yt-news'), 'rtl'=>__('Right to left','yt-news')]],
             'font'=>[__('Font','yt-news'),['Arial'=>'Arial','Georgia'=>'Georgia','Verdana'=>'Verdana']],
             'width'=>[__('Email width in pixels','yt-news'),'number',480,640],

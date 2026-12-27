@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
+require_once __DIR__ . '/class-newsletter-languages.php';
 
 /** Created once by Withdrawal after checking the site's private recipient endpoint. */
 final readonly class NewsletterLinks
@@ -87,14 +88,12 @@ final readonly class NewsletterMessage implements \JsonSerializable
         // The approved sender override applies to the envelope. Retain the frozen footer identity and contact.
         $original=NewsletterRenderer::footer($profile['lang']);
         $replacement=$original;
-        $nl=$profile['lang']==='nl';
+        $language = $profile['lang'];
         if (count($titles)>1) {
-            $replacement['list']=$nl?'Afmelden voor deze lijsten':'Unsubscribe from these lists';
-            $replacement['notice']=$nl?'De eerste optie geldt alleen voor de lijsten van deze nieuwsbrief.'
-                :'The first option covers only the lists used for this newsletter.';
+            $replacement['list'] = NewsletterLanguages::text($language, 'Unsubscribe from these lists');
+            $replacement['notice'] = NewsletterLanguages::text($language, 'The first option covers only the lists used for this newsletter.');
         } else {
-            $replacement['notice']=$nl?'De eerste optie geldt alleen voor de lijst van deze nieuwsbrief.'
-                :'The first option covers only the list used for this newsletter.';
+            $replacement['notice'] = NewsletterLanguages::text($language, 'The first option covers only the list used for this newsletter.');
         }
         $items=[
             ['label'=>$replacement['list'],'url'=>$links['list']],

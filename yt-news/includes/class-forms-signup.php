@@ -4,6 +4,8 @@ namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
 
+require_once __DIR__ . '/class-newsletter-languages.php';
+
 /**
  * Server-side subscription contract. No WordPress action, REST route or generic
  * submission hook can enroll an address. The companion owns the validated
@@ -72,7 +74,7 @@ final class FormsSignup
             if (!is_string($text) || trim($text)==='' || strlen($text)>$limit || !preg_match('//u',$text)
                 || preg_match('/[<>\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/',$text)) { return null; }
         }
-        if (!in_array($row['locale']??null,['en','nl'],true)) { return null; }
+        if (!NewsletterLanguages::valid($row['locale']??null)) { return null; }
         $notice=['title'=>$row['title'],'controller'=>$row['controller'],'notice'=>$row['notice'],
             'locale'=>$row['locale'],'list'=>(int)$row['id'],'version'=>(int)$row['purpose_version']];
         return $notice+['notice_id'=>self::fingerprint(['notice',$notice])];
@@ -138,7 +140,7 @@ final class FormsSignup
         if (count($data)!==count(self::FIELDS) || array_diff(self::FIELDS,array_keys($data))
             || $data['site']!==get_current_blog_id() || !is_int($data['list']) || $data['list']<1
             || !is_int($data['version']) || $data['version']<1 || $data['consent']!==true
-            || !in_array($data['locale'],['en','nl'],true) || !in_array($data['mode'],['subscribe','mixed'],true)
+            || !NewsletterLanguages::valid($data['locale']) || !in_array($data['mode'],['subscribe','mixed'],true)
             || !is_string($data['email']) || strlen($data['email'])>254) { return false; }
         foreach (['notice_id','binding','revision','request'] as $name) {
             if (!self::hex($data[$name])) { return false; }

@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
+require_once __DIR__ . '/class-newsletter-languages.php';
 
 /** Email-only markup from a validated, decoded layout. Never render website templates here. */
 final class EmailHtml
@@ -111,7 +112,7 @@ final class EmailHtml
     {
         $width = (int)$profile['width'];
         $dir = $this->rtl ? 'rtl' : 'ltr';
-        return '<!doctype html><html lang="' . self::escape($profile['lang']) . '" dir="' . $dir . '">'
+        return '<!doctype html><html lang="' . self::escape(NewsletterLanguages::tag($profile['lang'])) . '" dir="' . $dir . '">'
             . '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             . '<title>' . self::escape($profile['subject']) . '</title>'
             . '<style>@media only screen and (max-width:' . ($width - 1) . 'px){'

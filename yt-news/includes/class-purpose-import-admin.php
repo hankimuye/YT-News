@@ -2,6 +2,8 @@
 namespace YTNews;
 if (!defined('ABSPATH')) { exit; }
 
+require_once __DIR__ . '/class-newsletter-languages.php';
+
 final class PurposeImportAdmin {
     private PurposeImport $service;
     public function __construct(PurposeImport $service) { $this->service=$service; }
@@ -120,12 +122,27 @@ final class PurposeImportAdmin {
         echo '<h2>'.esc_html__('Consent purpose notice','yt-news').'</h2><p>'.esc_html($version?__('Current version:','yt-news'):__('No notice yet.','yt-news')).($version?' '.esc_html((string)$version):'').'</p>';
         $site=trim(wp_strip_all_tags(html_entity_decode((string)get_bloginfo('name'),ENT_QUOTES,'UTF-8')));
         $site=preg_replace('/^the\s+/i','',$site)??$site;
-        $default_notice=$site!==''?sprintf(__('I agree to receive the %s newsletter by email. I can unsubscribe at any time using the link included in each newsletter.','yt-news'),$site):__('I agree to receive the newsletter by email. I can unsubscribe at any time using the link included in each newsletter.','yt-news');
+        $locale = $list['locale'] ?? NewsletterLanguages::fromLocale(get_locale());
+        $options = NewsletterLanguages::options();
+        $defaults = [];
+        if ($version === 0) {
+            foreach ($options as $code=>$label) {
+                $defaults[$code] = $site !== ''
+                    ? sprintf(NewsletterLanguages::text($code, 'I agree to receive the %s newsletter by email. I can unsubscribe at any time using the link included in each newsletter.'), $site)
+                    : NewsletterLanguages::text($code, 'I agree to receive the newsletter by email. I can unsubscribe at any time using the link included in each newsletter.');
+            }
+        }
+        wp_enqueue_script('yt-news-list-notice', plugins_url('assets/list-notice.js', dirname(__DIR__) . '/yt-news.php'), [], Foundation::build(), true);
         if($version===0){echo '<p>'.esc_html__('Suggested starting text; adapt it to this list before saving.','yt-news').'</p>';}
         $this->action_form('yt_news_publish_purpose');wp_nonce_field('yt_news_publish_purpose_'.$id);$this->hidden('list_id',(string)$id);$this->hidden('version',(string)$version);
         echo '<p><label for="yt-controller">'.esc_html__('Controller name','yt-news').'</label><br><input class="regular-text" id="yt-controller" name="controller" required maxlength="191" value="'.esc_attr($list['controller']??'').'"></p>';
-        echo '<p><label for="yt-notice">'.esc_html__('Purpose and consent notice (plain text)','yt-news').'</label><br><textarea id="yt-notice" class="large-text" name="notice" rows="5" maxlength="4000" required>'.esc_textarea($version===0?$default_notice:($list['notice']??'')).'</textarea></p>';
-        echo '<p><label for="yt-locale">'.esc_html__('Language','yt-news').'</label> <select id="yt-locale" name="locale"><option value="en" '.selected($list['locale']??'en','en',false).'>English</option><option value="nl" '.selected($list['locale']??'en','nl',false).'>Nederlands</option></select></p>';
+        echo '<p><label for="yt-notice">'.esc_html__('Purpose and consent notice (plain text)','yt-news').'</label><br><textarea id="yt-notice" class="large-text" name="notice" rows="5" maxlength="4000" required lang="'.esc_attr(NewsletterLanguages::tag($locale)).'">'.esc_textarea($version===0?$defaults[$locale]:($list['notice']??'')).'</textarea></p>';
+        echo '<p><label for="yt-locale">'.esc_html__('Language','yt-news').'</label> <select id="yt-locale" name="locale">';
+        foreach ($options as $code=>$label) {
+            $hint = isset($defaults[$code]) ? ' data-suggestion="' . esc_attr($defaults[$code]) . '"' : '';
+            echo '<option value="' . esc_attr($code) . '"' . $hint . selected($locale, $code, false) . '>' . esc_html($label) . '</option>';
+        }
+        echo '</select></p>';
         submit_button(__('Save notice version','yt-news'));echo '</form>';
         if($version>0){
             echo '<h3>'.esc_html__('Published notice history','yt-news').'</h3><p>'.esc_html__('Read-only, latest 100 versions. These are notice texts, not proof of subscriber consent.','yt-news').'</p>';

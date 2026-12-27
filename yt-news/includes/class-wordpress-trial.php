@@ -4,6 +4,8 @@ namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
 
+require_once __DIR__ . '/class-newsletter-languages.php';
+
 /** Adapt the exact personalised copy to the existing mailers without creating a test artifact. */
 final readonly class NewsletterEnvelope implements \JsonSerializable
 {
@@ -472,7 +474,7 @@ CSS;
             . esc_attr__('HTML email preview', 'yt-news') . '" srcdoc="'
             . NewsletterPreview::literal(NewsletterPreview::sandbox($mail, false)) . '"></iframe>'
             . '<div id="yt-news-review-text" role="region" aria-labelledby="yt-news-review-format-text" tabindex="0" lang="'
-            . esc_attr($mail->profile['lang']) . '" dir="' . esc_attr($mail->profile['dir']) . '">'
+            . esc_attr(NewsletterLanguages::tag($mail->profile['lang'])) . '" dir="' . esc_attr($mail->profile['dir']) . '">'
             . NewsletterPreview::literal($mail->text) . '</div></fieldset>';
     }
 
