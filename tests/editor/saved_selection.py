@@ -35,6 +35,11 @@ class Forms(HTMLParser):
             assert self.current is None and a['method'].lower() == 'post'
             assert a['action'] == 'https://example.invalid/wp-admin/admin-post.php'
             self.current = {}
+        elif tag == 'button' and a.get('name') == 'ack':
+            assert a['type'] == 'submit' and a['value'] == 'yes'
+            assert self.current['action'] == START and self.current['approval'] == 'new'
+            assert 'ack' not in self.current
+            self.current['ack'] = a['value']
         elif tag in ('input', 'textarea') and self.current is not None:
             if a['name'] == 'ack':
                 assert a['type'] == 'checkbox' and 'required' in a and 'checked' not in a
@@ -53,7 +58,8 @@ def start(size, new=False, **options):
     r = request(saved=True, size=size, new=new, **options)
     assert '@' not in r['body'] and not r['state']['record'] and not r['state']['times']
     forms = Forms(r).forms
-    assert ONE in forms and (GROUP in forms) == (size > 1)
+    assert (ONE in forms) == (size != 1 or not options.get('easy'))
+    assert (GROUP in forms) == (size > 1)
     if size > 1000:
         assert START not in forms
         return forms, r['state']
@@ -106,8 +112,8 @@ def confirmation(response, expected):
     return review.automatic() if len(expected) > 5 else review.fields
 
 
-def deliver(size, new):
-    forms, state = start(size, new)
+def deliver(size, new, easy=False):
+    forms, state = start(size, new, easy=easy)
     begin = forms[START]
     expected = sorted(readers(0, size), key=str.casefold)
     now = NOW
@@ -143,8 +149,13 @@ def deliver(size, new):
         assert int(final['issued']) == now
         fields, calls = final, []
         while len(calls) < size:
+            # Preflight may have used part of this minute (one slot for a new 21-reader issue).
+            available = 20 - sum(t > now - 60 for t in state['times'])
+            assert available > 0
             data, state, batch = step(fields, state, size=size, saved=True, time=now)
-            assert batch == expected[len(calls):len(calls)+5]
+            assert batch == expected[len(calls):len(calls)+min(available, 5)]
+            if easy and size == 21 and len(calls) == 15:
+                assert len(batch) == 4 and data['wait'] == 57
             calls.extend(batch)
             if len(calls) == size:
                 assert data['status'] == 'complete'
@@ -209,6 +220,10 @@ def run():
     for size, new in ((1, True), (2, False), (6, False), (20, True), (21, False), (100, True)):
         deliver(size, new)
         check(f'{size} saved {"recipient" if size==1 else "recipients"}, {"new" if new else "existing"} approval, exact review order and no repeats')
+
+    for size in (1, 6, 21):
+        deliver(size, True, easy=True)
+        check(f'Easy review with {size} {"recipient" if size == 1 else "recipients"}, explicit approval, final confirmation and no repeats')
 
     start(1001)
     forms, state = start(1000, True)

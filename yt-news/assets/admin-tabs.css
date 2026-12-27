@@ -494,7 +494,7 @@
 .ytn-guided .ytn-guided-ack { display: flex; align-items: flex-start; gap: 8px; font-weight: 400; }
 .ytn-guided .ytn-guided-ack input[type=checkbox] { flex: none; margin: 2px 0 0; }
 #yt-news-saved-delivery .ytn-guided-ack { margin-bottom: 14px; }
-.ytn-guided .button { max-width: 100%; white-space: normal; line-height: 1.4; min-height: 42px; padding: 8px 14px; }
+.ytn-guided .button { max-width: 100%; white-space: normal; line-height: 1.4; min-height: 44px; padding: 8px 14px; }
 .ytn-advanced { margin: 20px 0; border-top: 1px solid #dcdcde; }
 .ytn-advanced > summary { padding: 14px 0; font-weight: 600; cursor: pointer; color: #1d2327; }
 .ytn-advanced > summary:focus-visible { outline: 2px solid var(--wp-admin-theme-color, #2271b1); }
@@ -627,7 +627,7 @@ td .ytn-delivery-status { display: block; width: fit-content; margin-top: 7px; }
 .ytn-list-choices input[type=checkbox] { flex: none; margin: 0; }
 .ytn-list-choices bdi { overflow-wrap: anywhere; min-width: 0; }
 .ytn-list-action { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; }
-.ytn-list-action .button { min-height: 42px; max-width: 100%; white-space: normal; line-height: 1.4; padding: 8px 16px; }
+.ytn-list-action .button { min-height: 44px; max-width: 100%; white-space: normal; line-height: 1.4; padding: 8px 16px; }
 .ytn-list-action span { color: #50575e; }
 .ytn-more-options summary { padding-block: 10px; }
 @media (max-width: 520px) {

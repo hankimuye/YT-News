@@ -481,7 +481,7 @@ if ($input['audit']??false) {
 }
 if (!$_POST && $saved) {
     $view=$approvals->recipientView(CAMPAIGN,SELECTION);
-    if (is_array($view)) { $guided->form($view,[],$approvals->history(CAMPAIGN)); }
+    if (is_array($view)) { $guided->form($view,[],$approvals->history(CAMPAIGN),($input['easy']??false)===true); }
     exit;
 }
 if (!$_POST) { $delivery->confirm($receipt,isset($state['record'])?null:$chosen,[]); }
