@@ -147,11 +147,11 @@ if ($wizard) {
     rc_done();
 }
 if ($phase==='setup') {
-    $version=$upgrade?'1.0.0-rc.4':'1.0.0-rc.5';
+    $version=$upgrade?'1.0.0-rc.5':'1.0.0-rc.6';
     rc_check("News $version with Forms 1.1.0-rc.2",get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']===$version
         && YTForms\VERSION==='1.1.0-rc.2' && Access::can(Access::SETUP) && Access::can(Access::AUDIENCE));
     if ($upgrade) {
-        rc_check('Skip setup before upgrading RC4', (get_option(F::WIZARD,[])['step']??'')==='welcome'
+        rc_check('Skip setup before upgrading RC5', (get_option(F::WIZARD,[])['step']??'')==='welcome'
             && update_option(F::WIZARD,['step'=>'skipped','resume'=>'welcome','revision'=>wp_generate_uuid4()],false));
     }
     foreach ([[$f,'initialize'],[$s,'initialize'],[$p,'initialize'],
@@ -193,8 +193,8 @@ if ($phase==='bind') {
     if (!$stub && !$upgrade) require __DIR__.'/subscription-native.php';
     if (!$upgrade) require __DIR__.'/subscription-markup.php';
     $blocked=$s->create('BLOCKED@example.org');
-    rc_check(($upgrade?'Before upgrade from RC4':'Fresh RC5').' preserves audience and suppression',
-        get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']===($upgrade?'1.0.0-rc.4':'1.0.0-rc.5')
+    rc_check(($upgrade?'Before upgrade from RC5':'Fresh RC6').' preserves audience and suppression',
+        get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']===($upgrade?'1.0.0-rc.5':'1.0.0-rc.6')
         &&is_wp_error($blocked)&&$blocked->get_error_code()==='subscriber_suppressed'&&$f->list_detail($list)['title']==='Één nieuwsbrief');
     rc_check($stub?'Theme version guard STUB only':'Installed theme 5.0.59',YTForms\supports_theme()&&NewsletterEditor::version()==='5.0.59');
     rc_check('Opt-in services ready',(new OptIn($wpdb))->readiness()==='ready');
@@ -270,8 +270,8 @@ function rc_signup_states(string $address,array $expected): bool {
 $queued=['intent:queued','dispatch:queued'];
 $accepted=['intent:handed_off','dispatch:released','intent:pending','dispatch:accepted'];
 if ($phase==='upgraded') {
-    rc_check('Upgrade to RC5 sends no backlog and preserves both unverified requests',
-        $upgrade && get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']==='1.0.0-rc.5'
+    rc_check('Upgrade to RC6 sends no backlog and preserves both unverified requests',
+        $upgrade && get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']==='1.0.0-rc.6'
         && rc_counts()===rc_expected_counts(false) && rc_signup_states('reader@example.org',$queued)
         && rc_signup_states('recovery@example.org',$queued)
         && !file_exists($work.'/confirmation.eml'));
@@ -378,7 +378,7 @@ if ($ajax) {
             $repeat ? ($before===rc_signup_rows($address) && $GLOBALS['rc_mail_hooks']===0)
             : ($before===[] && $GLOBALS['rc_mail_hooks']===1 && $GLOBALS['rc_envelopes']===($blocked?0:1)));
     } elseif ($priorSignup) {
-        rc_check($phase.' records a real RC4 queue entry without an email',
+        rc_check($phase.' records a real RC5 queue entry without an email',
             $upgrade && $json===['success'=>true,'data'=>['code'=>'newsletter','subscription'=>'received','contact'=>'none']]
             && rc_signup_states($address,$queued) && $GLOBALS['rc_mail_hooks']===0);
     } elseif ($phase==='collision') {

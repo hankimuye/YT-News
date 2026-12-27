@@ -122,12 +122,15 @@ final class NewsletterRenderer
                             }
                         }
                         $width = ($column->props->width_medium ?? '') ?: '1-1';
-                        $columns[] = compact('width', 'blocks');
+                        // Splitting a full-width Grid creates synthetic columns. They still
+                        // belong to the same original column, including its background.
+                        $owner = count($row->children) === 1 ? $row->children[0] : $column;
+                        $columns[] = compact('width', 'blocks') + ['background'=>self::background($owner)];
                     }
                     $rows[] = compact('columns');
                 }
             }
-            $sections[] = compact('rows');
+            $sections[] = compact('rows') + ['background'=>self::background($section)];
         }
         if ($index !== count($images)) {
             return self::failed(__('The saved images changed. Reopen this draft and review its pictures.', 'yt-news'));
@@ -213,12 +216,20 @@ final class NewsletterRenderer
         return $footer;
     }
 
+    private static function background(object $node): string
+    {
+        return ($node->props->background_color ?? '') ?: ($node->props->style ?? '');
+    }
+
     private static function project(object $node, string $start, array $images, int &$index, int &$remaining, int &$tokensLeft): array|string
     {
         $props = $node->props ?? null;
         $link = $props->link ?? '';
         $align = ($props->text_align ?? $props->divider_align ?? '') ?: $start;
         $block = ['type'=>$node->type, 'align'=>$align];
+        if ($node->type === 'text' || $node->type === 'headline') {
+            $block += ['color'=>$props->text_color ?? '', 'size'=>$props->text_size ?? ''];
+        }
         switch ($node->type) {
             case 'headline':
             case 'quotation':

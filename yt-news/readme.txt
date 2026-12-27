@@ -1,5 +1,5 @@
 === YT News ===
-Version: 1.0.0-rc.5
+Version: 1.0.0-rc.6
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
@@ -12,7 +12,7 @@ with outbound mail blocked. Installing the plugin sends nothing. Connected
 signup forms, test emails and authorized mailings can send real email.
 For connected tests, use only addresses you control and have approval to use.
 
-== Install or upgrade from RC4 ==
+== Install or upgrade from RC5 ==
 
 Use HTTPS, a single WordPress site, PHP with mysqli and sodium, and InnoDB
 on MySQL 8.0 or MariaDB 10.11 or later. Editing requires active YOOtheme
@@ -29,13 +29,38 @@ supplied separately. Check compatibility on your own host and theme version.
    saved mailing to review it again. Check Your YT News access if a tab
    is missing. This guide uses Settings > Interface > Easy.
 
-RC5 fits the email preview to the width of your screen. Images keep their
+== Design the newsletter body ==
+
+RC6 opens your installed YOOtheme Pro page builder for the newsletter
+body. The site header and footer stay out. The newsletter keeps its
+sender details and unsubscribe links. Administrators with theme editing
+and unfiltered HTML permissions get the native elements, settings,
+presets and dynamic fields. Restricted editors retain the simpler tools
+for compatible drafts. Your website layouts remain unchanged.
+
+Use the Library to reuse designs. Save a newsletter template with
+Library > My Layouts > Save Layout. When importing a design with remote
+media, choose Remove Media Files and add images from your Media Library.
+Access to online presets depends on your YOOtheme installation.
+
+Save Layout keeps the original editable design. Preview email shows the
+result subscribers will see. Sliders become cards, accordion items open,
+video becomes a link and animations are left out. Website forms, search
+and widgets need a link to the page instead. If an element needs work,
+you can still save the design. Resolve the message before sending.
+
+The email preview fits the width of your screen. Images keep their
 proportions. Leave display width blank for automatic sizing. You can
 still choose a smaller width or check the narrow Mobile view.
 
 == Dynamic Content in Grid and List ==
 
-1. In the newsletter builder open a Grid or List. Choose Dynamic Content
+Use the native dynamic settings on an item to map public WordPress posts
+or pages to fields like title, excerpt, image and link. For a quick
+article feed, use the built-in newsletter shortcut below.
+
+1. In the newsletter builder open a Grid or List. Choose Newsletter posts
+   (Dynamic Content in the simpler editor)
    > WordPress posts. Set a category or tag if needed and choose the
    order, starting position and quantity (1 to 10 posts per element).
    For a lead Grid with two posts and a List below, use Start 1 and
@@ -50,10 +75,10 @@ still choose a smaller width or check the narrow Mobile view.
    or use Preview email > Refresh articles and approve the changes.
    Saved mailings keep their original content.
 
-Only publicly available WordPress posts with usable HTTPS links are
+Only publicly available WordPress articles with usable HTTPS links are
 eligible. A post can appear without a picture if its featured image is
-unavailable. The newsletter editor does not run arbitrary site queries,
-shortcodes, custom fields or scripts in the email.
+unavailable. The saved email contains static content. Sending does not
+run the theme, repeat content queries or execute scripts in the email.
 
 == First newsletter ==
 
@@ -66,9 +91,7 @@ keeps completed steps. Choose Resume setup when you return.
 2. Choose a published contact page and Set up confirmations and continue.
    To write first, choose Continue without signups. Finish setup later
    under Settings > Contact and Subscribers.
-3. Choose a layout and Create and open draft. In a column, add a Headline,
-   Text, Image, Button, Divider, Panel, Grid, Gallery, Quotation, List,
-   Description List, Alert or Accordion. Try a Panel for the lead story
+3. Choose a layout and Create and open draft. Try a Panel for the lead story
    and a Grid for other articles. Use HTTPS links and full-size public
    JPEG, PNG or static GIF files from this site's Media Library. Enter
    Image Alt or leave it blank to use the attachment's existing alt text.

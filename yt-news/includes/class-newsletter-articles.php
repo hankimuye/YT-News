@@ -19,7 +19,7 @@ final class NewsletterArticles
         ]);
         $out = [];
         foreach ($posts as $post) {
-            if (!$post instanceof \WP_Post || $post->post_type !== 'post' || $post->post_status !== 'publish'
+            if (!$post instanceof \WP_Post || !in_array($post->post_type, (array)($args['post_type'] ?? 'post'), true) || $post->post_status !== 'publish'
                 || $post->post_password !== '' || !is_post_publicly_viewable($post) || post_password_required($post)
                 || !current_user_can('read_post', $post->ID)
                 || apply_filters('yt_news_article_public', true, (int)$post->ID) !== true) { continue; }
@@ -244,6 +244,11 @@ final class NewsletterArticles
     /** Private article sections and dynamic blocks may be mixed in the same column or template. */
     public static function sources(object $node): iterable
     {
+        if (isset($node->yt_news_body)) {
+            $page = NewsletterPage::data($node);
+            if (!$page) { yield null; return; }
+            if ($page->dynamic) { yield ['refs'=>$page->refs]; }
+        }
         if (isset($node->props->yt_news_articles)) { yield self::source($node->props->yt_news_articles); }
         if (isset($node->props->yt_news_posts)) { yield NewsletterCollections::source($node); }
         foreach ($node->children ?? [] as $child) { yield from self::sources($child); }
@@ -274,7 +279,7 @@ final class NewsletterArticles
         if (!array_is_list($refs) || count($refs) > NewsletterLayout::MAX_NODES) { return $bad; }
         foreach ($refs as $ref) { if (!self::validReference($ref)) { return $bad; } }
         $ids = array_values(array_unique(array_column($refs, 'id')));
-        $posts = self::candidates(['post__in'=>$ids, 'posts_per_page'=>count($ids), 'orderby'=>'post__in']);
+        $posts = self::candidates(['post_type'=>['post','page'], 'post__in'=>$ids, 'posts_per_page'=>count($ids), 'orderby'=>'post__in']);
         foreach ($refs as $ref) {
             $post = $posts[$ref['id']] ?? null;
             if (!$post) {
@@ -339,6 +344,26 @@ final class NewsletterArticles
         return $copy;
     }
 
+    /** Keep native styling and mappings when refreshing the article shortcut. Never guess which custom block to overwrite. */
+    private static function styledArticle(object $source, object $fresh): ?object
+    {
+        if ($source->type !== $fresh->type || count($source->children ?? []) !== count($fresh->children ?? [])) {
+            return null;
+        }
+        $copy = clone $source;
+        $props = (array)($source->props ?? []);
+        foreach (['content','link','image','image_alt','yt_news_articles'] as $name) {
+            if (isset($fresh->props->$name)) { $props[$name] = $fresh->props->$name; }
+        }
+        $copy->props = (object)($props + (array)($fresh->props ?? []));
+        foreach ($fresh->children ?? [] as $i=>$child) {
+            $item = self::styledArticle($source->children[$i], $child);
+            if (!$item) { return null; }
+            $copy->children[$i] = $item;
+        }
+        return $copy;
+    }
+
     /** Build a proposal from a validated draft. Opening, reviewing or cancelling it never saves any data. */
     public static function refresh(object $layout): array|\WP_Error
     {
@@ -349,6 +374,11 @@ final class NewsletterArticles
         // Never replace a hidden story with a different one. Public URL changes can be reviewed explicitly.
         $check = self::checkReferences(self::references($layout), false);
         if (is_wp_error($check)) { return $check; }
+        $page = isset($layout->yt_news_body) ? $layout : null;
+        if ($page) {
+            if (!NewsletterPage::available()) { return new \WP_Error('access', __('Permission denied.', 'yt-news')); }
+            $layout = NewsletterPage::body($layout);
+        }
         $proposal = clone $layout;
         $changes = $seen = [];
         foreach ($layout->children as $index=>$section) {
@@ -367,11 +397,24 @@ final class NewsletterArticles
             $new = self::section($posts, $rule);
             // Builder defaults and manual edits cannot turn an unchanged source into a proposed overwrite.
             if ($section->props->yt_news_articles === $new->props->yt_news_articles) { continue; }
+            if ($page) {
+                $new = self::styledArticle($section, $new);
+                if (!$new) {
+                    return new \WP_Error('article_design', __('The article section has a custom structure. Update it in the builder to keep your design.', 'yt-news'));
+                }
+            }
             $proposal->children[$index] = $new;
             $changes[] = ['before'=>self::summary($section), 'after'=>self::summary($new)];
         }
         $proposal = self::refreshCollections($proposal, $changes);
         if (is_wp_error($proposal)) { return $proposal; }
+        if ($page) {
+            $proposal = NewsletterPage::prepare($proposal, $theme);
+            if (is_wp_error($proposal)) { return $proposal; }
+            if ($proposal != $page) {
+                $changes = [['before'=>self::summary($page), 'after'=>self::summary($proposal)]];
+            }
+        }
         $issue = NewsletterLayout::issue($proposal, $theme);
         if ($issue !== '') { return new \WP_Error('layout', $issue); }
         $media = NewsletterMedia::inspect($proposal);

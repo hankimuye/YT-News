@@ -28,7 +28,7 @@ function verify_m01(string $id,bool $ok):void{if(!$ok){throw new RuntimeExceptio
 /** Check real registrations after a complete bootstrap, including after reinstall. */
 function m01_build_controls(bool $prior): bool {
     global $wpdb;
-    $expected=$prior?'1.0.0-rc.4':'1.0.0-rc.5';
+    $expected=$prior?'1.0.0-rc.5':'1.0.0-rc.6';
     $header=get_file_data(WP_PLUGIN_DIR.'/yt-news/yt-news.php',['version'=>'Version']);
     if ($header['version']!==$expected || F::build()!==$expected || F::alpha() || ConsentTest::privacy_table($wpdb)!==null) return false;
     foreach (['alpha_cleanup','alpha_reset','test_init','sub_export'] as $action) {
@@ -112,12 +112,12 @@ if($phase==='setup'){
 [$who,$list,$token,$withdraw]=json_decode(file_get_contents($isolated.'/state'),true,512,JSON_THROW_ON_ERROR);
 if($phase==='before_upgrade' || $phase==='after_upgrade'){
     $prior=$phase==='before_upgrade';
-    verify_m01('P10 verified '.($prior?'RC4 source':'RC5 replacement').', development controls and dispatch gate',
+    verify_m01('P10 verified '.($prior?'RC5 source':'RC6 replacement').', development controls and dispatch gate',
         m01_build_controls($prior)&&get_option(F::STATE)['dispatch_inhibited']===true);
     if($prior){
         $s->create('blocked@example.invalid');
         $blocked=$wpdb->get_var($wpdb->prepare("SELECT id FROM `{$wpdb->prefix}yt_news_subscribers` WHERE email=%s",'blocked@example.invalid'));
-        verify_m01('P10 blocked record and pending membership seeded on RC4',$blocked&&$s->suppress($blocked)===true&&count($s->detail($who)['members'])===1);
+        verify_m01('P10 blocked record and pending membership seeded on RC5',$blocked&&$s->suppress($blocked)===true&&count($s->detail($who)['members'])===1);
     }else{
         $replay=$s->create('BLOCKED@example.invalid');
         verify_m01('P10 pending association, notice and suppression survive upgrade',
@@ -131,8 +131,8 @@ if($phase==='nl'){
     verify_m01('S25 Dutch News strings load via WordPress gettext',get_locale()==='nl_NL'&&str_contains($html,'<h1>Diagnose</h1>')&&__('Subscribers','yt-news')==='Abonnees');
     $report=preg_match('~<textarea id="yt-news-report"[^>]*>(.*?)</textarea>~s',$html,$parts)
         ? json_decode(html_entity_decode($parts[1],ENT_QUOTES,'UTF-8'),true,512,JSON_THROW_ON_ERROR) : [];
-    verify_m01('P15 S20 RC5 diagnostic report excludes test subjects, links and secrets',
-        m01_build_controls(false)&&($report['format']??null)==='yt-news-diagnostics-v1'&&($report['build']??null)==='1.0.0-rc.5'
+    verify_m01('P15 S20 RC6 diagnostic report excludes test subjects, links and secrets',
+        m01_build_controls(false)&&($report['format']??null)==='yt-news-diagnostics-v1'&&($report['build']??null)==='1.0.0-rc.6'
         &&($report['checks']['consent_test']??null)==='not_initialized'
         &&!str_contains($html,'test@example.invalid')&&!str_contains($html,$token)&&!str_contains($html,$who)
         &&!str_contains($html,$withdraw)&&!str_contains($html,AUTH_SALT));
