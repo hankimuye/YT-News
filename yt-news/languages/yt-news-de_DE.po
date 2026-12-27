@@ -3623,7 +3623,7 @@ msgstr "Wie importiere ich eine CSV-Datei?"
 
 #: includes/class-help-topics.php:228
 msgid "Create one column headed email. Use one address per row, up to 100 data rows and 64 KiB. Check the Real address and Test address labels in the preview."
-msgstr "Erstellen Sie eine Spalte mit der Überschrift E-Mail. Verwenden Sie eine Adresse pro Zeile, bis zu 100 Datenzeilen und 64 KiB. Überprüfen Sie die Real-Adresse und Test-Adressetiketten in der Vorschau."
+msgstr "Erstellen Sie eine einzige Spalte mit der Überschrift email. Verwenden Sie eine Adresse pro Zeile, höchstens 100 Datenzeilen und maximal 64 KiB. Prüfen Sie in der Vorschau, welche Adressen als echte Adressen und welche als Testadressen markiert sind."
 
 #: includes/class-help-topics.php:229
 msgid "Choose a list with a consent notice. Under Subscribers → Consent & Import, select the list and choose Open list."
@@ -4395,7 +4395,7 @@ msgstr "Test-Abmeldelink erstellt. Öffnen Sie den Link, um die Besucherseite au
 
 #: includes/class-local-consent-admin.php:55
 msgid "Test unsubscribe requires available protection (PHP sodium). Nothing changed."
-msgstr "Test Abmelden erfordert verfügbaren Schutz (PHP sodium). Nichts hat sich geändert."
+msgstr "Für den Abmeldetest muss die PHP-Erweiterung sodium verfügbar sein. Es wurde nichts geändert."
 
 #: includes/class-local-consent-admin.php:56
 msgid "Request protection is not ready. Existing consent and withdrawals are unaffected."
@@ -4593,7 +4593,7 @@ msgstr "Verbinden Sie zunächst eine oder mehrere aktive Testlisten mit veröffe
 
 #: includes/class-local-consent-admin.php:202
 msgid "Visitor unsubscribe links require HTTPS and PHP sodium. Administrative withdrawal remains available."
-msgstr "Besucher Abmelden Links erfordern HTTPS und PHP sodium. Die administrative Rücknahme ist weiterhin möglich."
+msgstr "Abmeldelinks für Besucher erfordern HTTPS und die PHP-Erweiterung sodium. Sie können Abonnenten weiterhin im Verwaltungsbereich abmelden."
 
 #: includes/class-local-consent-admin.php:205
 msgid "Consent request protection"
@@ -6598,7 +6598,7 @@ msgstr "Schalten Sie die nicht unterstützte Einstellung zurück oder ersetzen S
 
 #: includes/class-newsletter-layout.php:252
 msgid "Enter a full HTTPS link, such as https://example.org/."
-msgstr "Geben Sie einen vollständigen Link HTTPS ein, z. B. https://example.org/."
+msgstr "Geben Sie einen vollständigen HTTPS-Link ein, zum Beispiel https://example.org/."
 
 #: includes/class-newsletter-layout.php:258
 msgid "Keep titles, captions and link labels short and use plain text."
@@ -7338,7 +7338,7 @@ msgstr "Bestätigungen einrichten"
 
 #: includes/class-opt-in-admin.php:105
 msgid "Confirmations need HTTPS, sodium, working consent storage and no restore hold. Check Tools and Diagnostics."
-msgstr "Bestätigungen benötigen HTTPS, sodium, Arbeitsgenehmigung Lagerung und keine Wiederherstellung halten. Überprüfen Sie Tools und Diagnosen."
+msgstr "Bestätigungen setzen HTTPS, die PHP-Erweiterung sodium und eine funktionierende Speicherung der Einwilligungen voraus. Es darf keine Wiederherstellungssperre bestehen. Prüfen Sie „Werkzeuge → Diagnose“."
 
 #: includes/class-opt-in-admin.php:108
 msgid "Choose a published contact page before requesting confirmation."
@@ -10143,7 +10143,7 @@ msgstr "WordPress-Kern"
 
 #: includes/class-wordpress-trial.php:117
 msgid "A plugin can take over delivery before YT News verifies the recipient (pre_wp_mail). Only the preview is available."
-msgstr "Ein Plugin kann die Zustellung übernehmen, bevor YT News den Empfänger verifiziert (pre_wp_mail). Nur die Preview ist verfügbar."
+msgstr "Ein Plugin kann den Versand übernehmen, bevor YT News den Empfänger prüft (pre_wp_mail). Nur die Vorschau ist verfügbar."
 
 #: includes/class-wordpress-trial.php:118
 #, php-format
@@ -10152,7 +10152,7 @@ msgstr "YT News pausiert diesen Test, wenn der %s Haken in Gebrauch ist."
 
 #: includes/class-wordpress-trial.php:131
 msgid "A custom function replaces WordPress wp_mail()."
-msgstr "Eine benutzerdefinierte Funktion ersetzt WordPress wp_mail()."
+msgstr "Eine benutzerdefinierte Funktion ersetzt die WordPress-Funktion wp_mail()."
 
 #: includes/class-wordpress-trial.php:134
 msgid "A plugin has replaced the WordPress mailer. YT News cannot verify delivery or override a mail hold."
@@ -10201,7 +10201,7 @@ msgstr "PHP mail() ist auf diesem Server nicht verfügbar."
 
 #: includes/class-wordpress-trial.php:145
 msgid "WordPress wp_mail() is unavailable."
-msgstr "WordPress wp_mail() ist nicht verfügbar."
+msgstr "Die WordPress-Funktion wp_mail() ist nicht verfügbar."
 
 #: includes/class-wordpress-trial.php:146
 #, php-format

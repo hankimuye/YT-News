@@ -16,8 +16,8 @@ import re
 from stat import S_ISREG
 from zipfile import ZipFile
 
-ARCHIVE = '645bec1e8cfa722dc613b3beb8e783dddfaf264916a45506afe087ef4584d4e0'
-MANIFEST = '0e37ff2bfdd6ce6b4a63a23ec912730353c2da1099299a71f3caf741f025801a'
+ARCHIVE = '7184c962e4dc85bf693324caf2959fa1d25dd341351d5ec81ec15781acfae831'
+MANIFEST = '1a3a27ef1644a66f104b12f371d627d95487e271df24ad47e8f2701a1cda7def'
 # Full GPLv3 text, compared with /usr/share/common-licenses/GPL-3 after trimming trailing whitespace.
 LICENSE = '8b1ba204bb69a0ade2bfcf65ef294a920f6bb361b317dba43c7ef29d96332b9b'
 VERSION = '1.0.0-rc.7'
@@ -71,6 +71,11 @@ def catalog(po, binary, locale):
             value = record[f'msgstr[{index}]' if plural else 'msgstr']
             if not value.strip() or Counter(re.findall(r'%(?:[1-9]\d*\$)?[sdf]', source)) != Counter(re.findall(r'%(?:[1-9]\d*\$)?[sdf]', value)):
                 raise SystemExit('FAIL missing translation or format argument in ' + locale + ' ' + repr(source))
+            literals = r'https?://[A-Za-z0-9._/-]+|[\w.+-]+@[\w.-]+\.invalid|\.invalid\b|\b(?:pre_wp_mail|wp_mail\(\)|sodium|WP-Cron)'
+            if Counter(re.findall(literals, source)) != Counter(re.findall(literals, value)):
+                raise SystemExit('FAIL changed technical literals in ' + locale + ' ' + repr(source))
+            if re.search(r'column (?:named|headed) email\b', source) and not re.search(r'\bemail\b', value):
+                raise SystemExit('FAIL changed CSV column name in ' + locale)
             translations[(key, index) if plural else key] = value
     check(translations == mo._catalog and catalog_keys, f'{locale} PO and MO agree on {len(catalog_keys)} messages')
     return catalog_keys

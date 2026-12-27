@@ -734,7 +734,7 @@ msgstr "Pour utiliser YT Forms, configurez aussi les confirmations de ce site da
 
 #: includes/class-admin.php:184
 msgid "Confirmations need HTTPS, sodium, working consent storage and no restore hold. Check Tools → Diagnostics."
-msgstr "Les confirmations nécessitent HTTPS, sodium et un stockage des consentements opérationnel. Aucun blocage après restauration ne doit être actif. Consultez Outils → Diagnostics."
+msgstr "Les confirmations nécessitent HTTPS, l’extension sodium et un stockage opérationnel des consentements. Aucun blocage après restauration ne doit être actif. Consultez Outils → Diagnostics."
 
 #: includes/class-admin.php:186
 msgid "Reopen the YOOtheme builder to refresh the mailing lists."
@@ -3623,7 +3623,7 @@ msgstr "Comment puis-je importer un fichier CSV ?"
 
 #: includes/class-help-topics.php:228
 msgid "Create one column headed email. Use one address per row, up to 100 data rows and 64 KiB. Check the Real address and Test address labels in the preview."
-msgstr "Créez un e-mail en tête de colonne. Utilisez une adresse par ligne, jusqu’à 100 lignes de données et 64 KiB. Vérifiez les étiquettes Real address et Test address dans l’aperçu."
+msgstr "Créez une seule colonne intitulée email. Saisissez une adresse par ligne, dans la limite de 100 lignes de données et de 64 KiB. Vérifiez dans l’aperçu les mentions « Adresse réelle » et « Adresse de test »."
 
 #: includes/class-help-topics.php:229
 msgid "Choose a list with a consent notice. Under Subscribers → Consent & Import, select the list and choose Open list."
@@ -4395,7 +4395,7 @@ msgstr "Tester le lien de désabonnement créé. Ouvrez-le pour essayer la page 
 
 #: includes/class-local-consent-admin.php:55
 msgid "Test unsubscribe requires available protection (PHP sodium). Nothing changed."
-msgstr "Le désabonnement au test nécessite une protection disponible (PHP sodium). Rien ne change."
+msgstr "Le test de désabonnement nécessite l’extension PHP sodium. Aucune modification n’a été effectuée."
 
 #: includes/class-local-consent-admin.php:56
 msgid "Request protection is not ready. Existing consent and withdrawals are unaffected."
@@ -4593,7 +4593,7 @@ msgstr "D’abord, associez une ou plusieurs listes de tests actifs à des avis 
 
 #: includes/class-local-consent-admin.php:202
 msgid "Visitor unsubscribe links require HTTPS and PHP sodium. Administrative withdrawal remains available."
-msgstr "Les liens de désabonnement des visiteurs nécessitent HTTPS et PHP sodium. Le retrait administratif reste disponible."
+msgstr "Les liens de désabonnement des visiteurs nécessitent HTTPS et l’extension PHP sodium. Le désabonnement reste possible depuis l’administration."
 
 #: includes/class-local-consent-admin.php:205
 msgid "Consent request protection"
@@ -6598,7 +6598,7 @@ msgstr "Annuler le réglage non pris en charge ou remplacer cet élément par un
 
 #: includes/class-newsletter-layout.php:252
 msgid "Enter a full HTTPS link, such as https://example.org/."
-msgstr "Entrez un lien complet HTTPS, tel que https://exemple.org/."
+msgstr "Saisissez un lien HTTPS complet, par exemple https://example.org/."
 
 #: includes/class-newsletter-layout.php:258
 msgid "Keep titles, captions and link labels short and use plain text."
@@ -7338,7 +7338,7 @@ msgstr "Configurer les confirmations"
 
 #: includes/class-opt-in-admin.php:105
 msgid "Confirmations need HTTPS, sodium, working consent storage and no restore hold. Check Tools and Diagnostics."
-msgstr "Les confirmations nécessitent HTTPS, sodium et un stockage des consentements opérationnel. Aucun blocage après restauration ne doit être actif. Consultez Outils et Diagnostics."
+msgstr "Les confirmations nécessitent HTTPS, l’extension sodium et un stockage opérationnel des consentements. Aucun blocage après restauration ne doit être actif. Consultez Outils → Diagnostics."
 
 #: includes/class-opt-in-admin.php:108
 msgid "Choose a published contact page before requesting confirmation."
@@ -10143,7 +10143,7 @@ msgstr "Cœur de WordPress"
 
 #: includes/class-wordpress-trial.php:117
 msgid "A plugin can take over delivery before YT News verifies the recipient (pre_wp_mail). Only the preview is available."
-msgstr "Un extension peut reprendre l’envoi avant que YT News ne vérifie le destinataire (pre_wp_mail). Seul l’aperçu est disponible."
+msgstr "Une extension peut prendre en charge l’envoi avant que YT News ne vérifie le destinataire (pre_wp_mail). Seul l’aperçu est disponible."
 
 #: includes/class-wordpress-trial.php:118
 #, php-format
@@ -10152,7 +10152,7 @@ msgstr "YT News suspend ce test lorsque le crochet %s est utilisé."
 
 #: includes/class-wordpress-trial.php:131
 msgid "A custom function replaces WordPress wp_mail()."
-msgstr "Une fonction personnalisée remplace WordPress wp_mail()."
+msgstr "Une fonction personnalisée remplace la fonction wp_mail() de WordPress."
 
 #: includes/class-wordpress-trial.php:134
 msgid "A plugin has replaced the WordPress mailer. YT News cannot verify delivery or override a mail hold."
@@ -10201,7 +10201,7 @@ msgstr "La fonction PHP mail() est indisponible sur ce serveur."
 
 #: includes/class-wordpress-trial.php:145
 msgid "WordPress wp_mail() is unavailable."
-msgstr "WordPress wp_mail() est indisponible."
+msgstr "La fonction wp_mail() de WordPress est indisponible."
 
 #: includes/class-wordpress-trial.php:146
 #, php-format

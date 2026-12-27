@@ -1,14 +1,24 @@
 # YT News · Operator guide for release testing
 
-Use this guide for a controlled test of **YT News 1.0.0-rc.6**. Start with a private draft and a test list. **Publishing a connected signup form allows real confirmation emails. Sending a test email contacts the mail service. Queuing a newsletter authorizes later delivery.** Keep outbound mail blocked on a disposable site. Use only approved inboxes for a connected test.
+Use this guide for a controlled test of **YT News 1.0.0-rc.7**. Start with a private draft and a test list. **Publishing a connected signup form allows real confirmation emails. Sending a test email contacts the mail service. Queuing a newsletter authorizes later delivery.** Keep outbound mail blocked on a disposable site. Use only approved inboxes for a connected test.
 
 ## Install or upgrade
 
-Use HTTPS and a single WordPress installation. Minimum versions are WordPress 7.0, PHP 8.3 with mysqli and sodium, MySQL 8.0 or MariaDB 10.11, and YOOtheme Pro 5.0.59. See the [RC6 test record](M06-RC6.md) for the environments actually checked. The minimum versions describe installation checks. The supported release combinations still require approval.
+Use HTTPS and a single WordPress installation. Minimum versions are WordPress 7.0, PHP 8.3 with mysqli and sodium, MySQL 8.0 or MariaDB 10.11, and YOOtheme Pro 5.0.59. See the [RC7 test record](M06-RC7.md) for the environments actually checked. The minimum versions describe installation checks. The supported release combinations still require approval.
 
 1. For an upgrade, [back up the site](#back-up-and-restore) and resolve any outstanding delivery uncertainty first. Use **Plugins → Add New → Upload Plugin** to install the YT News ZIP or replace the existing copy in place. Activate it if needed. Keep YT Forms 1.1.0-rc.2 for connected signups. The alpha cleanup and reset tools remain disabled. Leave existing lists, forms and drafts intact.
 2. Open **YT News → Dashboard**. Check the build and **Tools → Diagnostics**. Close any delivery confirmation page left open across the upgrade and reopen the saved mailing. Installation alone sends nothing.
 3. These instructions use **Settings → Interface → Easy**. In Advanced mode, find saved mailings under **Campaigns**. Check **Your YT News access** on the dashboard or, for administrators, under **Tools → Maintenance**. A missing tab can mean your account lacks access. Editing requires theme editing permission. Subscriber, consent and privacy permissions are separate. Use an authorized administrator for email settings and actual delivery.
+
+## Choose a language
+
+YT News includes English, Dutch, German, French, Spanish, Portuguese (Portugal) and Portuguese (Brazil). Use **Users → Profile → Language** to set your WordPress dashboard language. The public interface uses the WordPress site locale. The labels below use English.
+
+- **Mailing Lists → Create mailing list → Language** sets the suggested consent notice and confirmation email. Start with the list title so the suggestion includes its name. Switching languages preserves wording you have edited. Review the final text before saving.
+- **Preview email → Email settings → Footer language** controls the built-in footer and unsubscribe wording in HTML and plain text. Check the preview after saving. New drafts start from the site language. A saved newsletter keeps its own language when another administrator opens or sends it.
+- Write your article content, titles, custom templates and form labels in the intended language. YT News leaves existing content and published notices intact. The YOOtheme builder and YT Forms have separate language settings and translations.
+
+To check the interface without sending mail, open a new list, switch the language of the suggested notice and leave the page without saving. For translations of longer guidance and consent wording, arrange a fluent review before publication.
 
 ## Create the first issue
 
