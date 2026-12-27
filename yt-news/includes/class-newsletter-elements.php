@@ -116,22 +116,44 @@ final class NewsletterElements
         return '<a href="' . htmlspecialchars($link, ENT_QUOTES | ENT_HTML5, 'UTF-8') . '">' . $label . '</a>';
     }
 
-    /** Only called after full tree validation. Generated text goes through the same parser and budget as authored text. */
+    /** Parse each authored field independently. Count the generated structure in the newsletter token budget. */
+    public static function listTokens(object $node, int $remaining): ?array
+    {
+        $tokens = [['type'=>'open','tag'=>'ul']];
+        foreach ($node->children as $child) {
+            $p = $child->props;
+            $link = $p->link ?? '';
+            $item = $link === '' ? NewsletterContent::tokens($p->content)
+                : NewsletterContent::tokens(self::inline($p->content), true, false);
+            if (!$item) { return null; }
+            $tokens[] = ['type'=>'open','tag'=>'li'];
+            if ($link !== '') { $tokens[] = ['type'=>'open','tag'=>'a','href'=>$link]; }
+            array_push($tokens, ...$item);
+            if ($link !== '') { $tokens[] = ['type'=>'close','tag'=>'a']; }
+            $tokens[] = ['type'=>'close','tag'=>'li'];
+            if (count($tokens) >= $remaining) { return null; } // Reserve the closing ul.
+        }
+        $tokens[] = ['type'=>'close','tag'=>'ul'];
+        return $tokens;
+    }
+
+    public static function alertTokens(object $p): ?array
+    {
+        $body = NewsletterContent::tokens($p->content ?? '');
+        $link = $p->link ?? '';
+        $title = $p->title ?? '';
+        if ($body === null || ($title === '' && $link === '')) { return $body; }
+        $extra = NewsletterContent::tokens($title === '' ? '<p>' . self::linked($link, $link) . '</p>'
+            : '<p><strong>' . self::linked($title, $link) . '</strong></p>');
+        if ($extra === null) { return null; }
+        return $title === '' ? [...$body, ...$extra] : [...$extra, ...$body];
+    }
+
+    /** Only called after full tree validation. Lists and alerts retain separate fields until projection. */
     public static function expand(object $node, string $language): iterable
     {
         $type = $node->type;
-        if (self::controls($type) === null) { yield $node; return; }
-        if ($type === 'list') {
-            $copy = '<ul>';
-            foreach ($node->children as $child) {
-                $p = $child->props;
-                $item = $p->content;
-                if (($p->link ?? '') !== '') { $item = self::linked(self::inline($item), $p->link); }
-                $copy .= '<li>' . $item . '</li>';
-            }
-            yield self::node('text', ['content'=>$copy . '</ul>']);
-            return;
-        }
+        if (self::controls($type) === null || $type === 'list' || $type === 'alert') { yield $node; return; }
         if (isset(self::ITEMS[$type])) {
             foreach ($node->children as $item) { yield from self::expand($item, $language); }
             return;
@@ -145,12 +167,6 @@ final class NewsletterElements
             $author = self::linked($p->author ?? '', $link);
             $credit = implode(' · ', array_filter([$author, $p->footer ?? ''], static fn($s)=>$s !== ''));
             if ($credit !== '') { yield self::node('text', ['content'=>'— ' . $credit]); }
-            return;
-        }
-        if ($type === 'alert') {
-            $heading = $title === '' ? '' : '<p><strong>' . self::linked($title, $link) . '</strong></p>';
-            if ($title === '' && $link !== '') { $copy .= '<p>' . self::linked($link, $link) . '</p>'; }
-            yield self::node('alert', ['content'=>$heading . $copy]);
             return;
         }
         $button = $p->link_text ?? '';

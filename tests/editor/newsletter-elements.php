@@ -95,3 +95,41 @@ check(true, 'Hidden settings, invalid nesting, embeds, malformed labels and unsa
 $draft = record([node('panel',['image'=>$pictures[0]['image']])])['layout'];
 check(!L::draftIssue($draft,'5.0.59') && str_contains(L::issue($draft,'5.0.59'),'Panel 1') && !L::valid($draft,'5.0.59'),
     'Only the preliminary media lookup tolerates an absent description');
+
+// Generated wrappers must not spend an individual field's byte or token allowance.
+$maxCopy = str_repeat('x',32768);
+$largeList = node('list',[],[
+    node('list_item',['content'=>$maxCopy,'link'=>$url]),
+    node('list_item',['content'=>'<b>Second item</b>']),
+]);
+$largeMail = R::render(record([$largeList]),[])['artifact'];
+check($largeMail && str_contains($largeMail->html,'?a=1&amp;b=2') && str_contains($largeMail->html,$maxCopy.'</a></li><li><b>Second item</b>')
+    && str_contains($largeMail->text,"- $maxCopy ($url)\n- Second item"), 'A full-size linked item and the following bullet survive both alternatives');
+$largeAlerts = R::render(record([
+    node('alert',['content'=>$maxCopy,'title'=>'Details','link'=>$url]),
+    node('alert',['content'=>$maxCopy,'link'=>$url]),
+]),[])['artifact'];
+check($largeAlerts && substr_count($largeAlerts->html,$maxCopy)===2 && substr_count($largeAlerts->text,$maxCopy)===2
+    && str_contains($largeAlerts->text,"Details ($url)\n\n$maxCopy") && str_contains($largeAlerts->text,"$maxCopy\n\n$url"),
+    'A maximum-size Alert retains a linked title or trailing URL');
+$dense = str_repeat('<br>',2047).'x';
+check(R::render(record([node('alert',['title'=>'Announcement','content'=>$dense])]),[])['artifact'] !== null,
+    'The Alert title does not consume authored formatting tokens');
+foreach ([$maxCopy.'x', $dense.'<br>', str_repeat('<i>',17).'x'.str_repeat('</i>',17)] as $invalid) {
+    foreach ([node('alert',['content'=>$invalid]),node('list',[],[node('list_item',['content'=>$invalid])])] as $block) {
+        if (L::valid(record([$block])['layout'],'5.0.59')) { throw new RuntimeException('Accepted oversized field'); }
+    }
+}
+check(true, 'Each Alert body and List item still enforces byte, token and nesting limits independently');
+
+// 15 × 2046 + 2044 authored tokens, 32 li tags and two ul tags total exactly 32,768.
+$items = array_fill(0,15,node('list_item',['content'=>str_repeat('<i>x</i>',682)]));
+$items[] = node('list_item',['content'=>str_repeat('<i>x</i>',681).'z']);
+$fullList = node('list',[],$items);
+$next = node('text',['content'=>'One more token']);
+check(R::render(record([$fullList]),[])['artifact'] !== null
+    && str_contains(R::render(record([$next,$fullList]),[])['issue'],'Simplify the text formatting')
+    && str_contains(R::render(record([$fullList,$next]),[])['issue'],'Simplify the text formatting'),
+    'List structure and adjacent elements share the full newsletter token budget');
+$tooLarge = node('list',[],array_fill(0,4,node('list_item',['content'=>$maxCopy])));
+check(str_contains(R::render(record([$tooLarge]),[])['issue'],'100 KiB'), 'A valid large List still respects the total email size limit');
