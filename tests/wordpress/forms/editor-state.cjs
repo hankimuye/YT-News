@@ -9,7 +9,8 @@ async function main() {
     const origin = 'https://rc1.example.org';
     const route = origin + '/wp-admin/admin-ajax.php?action=yt_news_builder&yt_news_editor=test&yt_news_guard=test';
     const config = {templateUrl: route + '&yootheme=yt-news/template', nonce: 'synthetic',
-        template: {saved: 'ok', failed: 'failed', conflict: 'stale', invalid: 'invalid'}};
+        template: {saved: 'ok', failed: 'failed', conflict: 'stale', invalid: 'invalid',
+            unsaved: 'Concept niet opgeslagen.', unconfirmed: 'connection'}};
     const events = {};
     const notices = [];
     const requests = [];
@@ -62,21 +63,53 @@ async function main() {
     console.log('PASS Consecutive saves, late previews, unknown revisions and reopened drafts');
 
     const {beforeRequest} = ui.http.addons[0];
-    let report;
-    const request = {_url: 'page', catcher: (_, fn) => { report = fn; return request; }};
+    const pageUrl = route + '&yootheme=page';
+    let report, fallback;
+    const request = {
+        _url: 'page',
+        catcher(statuses, fn) {
+            assert.deepEqual(Array.from(statuses), [409, 422]);
+            report = fn;
+            return this;
+        },
+        catcherFallback(fn) { fallback = fn; return this; },
+    };
     beforeRequest(request, {method: 'GET'});
     beforeRequest({...request, _url: 'builder/library'}, {method: 'POST'});
+    beforeRequest({...request, _url: pageUrl + '&extra=1'}, {method: 'POST'});
     ui.config.route = route + '&different=1';
     beforeRequest(request, {method: 'POST'});
     assert.equal(report, undefined);
     ui.config.route = route;
     assert.equal(beforeRequest(request, {method: 'POST'}), request);
-    for (const status of [409, 422]) {
-        const failure = {status};
-        assert.throws(() => report(failure), error => error === failure);
+    // Model the native HTTP error, including the JSON text read from the cloned response.
+    const response = {url: pageUrl, status: 422, redirected: false,
+        headers: {get: () => 'application/json; charset=UTF-8'}};
+    const issue = {code: 'yt_news_draft_invalid', message: 'Sectie 1 → Rij 2 → Afbeelding 3 — Kies een afbeelding.'};
+    const failure = {status: 422, response, message: JSON.stringify(issue)};
+    function expectNotice(handler, error, expected) {
+        const previous = notices.length;
+        assert.throws(() => handler(error), caught => caught === error);
+        assert.deepEqual(notices.slice(previous), [[expected, 'danger']]);
+        assert.equal(hash(), 'first');
     }
-    assert.deepEqual(notices, [['stale', 'danger'], ['invalid', 'danger']]);
-    console.log('PASS Draft errors are explained only on this page request and remain rejected');
+    expectNotice(report, failure, config.template.unsaved + ' ' + issue.message);
+    expectNotice(report, {...failure, message: JSON.stringify({...issue, message: 'Text & links'})},
+        config.template.unsaved + ' Text &amp; links');
+    for (const message of ['invalid JSON', JSON.stringify('private'), JSON.stringify({message: 'private'}),
+        JSON.stringify({...issue, code: 'other'}), JSON.stringify({...issue, debug: 'private'}),
+        JSON.stringify({...issue, message: '<b>unexpected markup</b>'}), JSON.stringify({...issue, message: 'x'.repeat(601)})]) {
+        expectNotice(report, {...failure, message}, 'invalid');
+    }
+    for (const change of [{url: config.templateUrl}, {redirected: true}, {status: 500}, {headers: {get: () => 'text/html'}}]) {
+        expectNotice(report, {...failure, response: {...response, ...change}}, 'invalid');
+    }
+    expectNotice(report, {status: 422}, 'invalid');
+    expectNotice(report, {...failure, status: 409}, 'stale');
+    expectNotice(fallback, new TypeError('private network error'), 'connection');
+    expectNotice(fallback, {...failure, status: 503}, 'connection');
+    console.log('PASS Draft save errors preserve the revision and distinguish validation, conflict and connection failures');
+    console.log('PASS Only a signed page response can supply an item location, with no raw error or HTML disclosure');
 
     const node = {type: 'layout', version: '5.0.59', children: [{type: 'section', name: 'Original'}]};
     const builder = {node, prefix: 'page#', clone: value => JSON.parse(JSON.stringify(value))};

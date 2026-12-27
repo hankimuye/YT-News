@@ -25,6 +25,8 @@ final class NewsletterEditorLibrary
                 'reload'=>__('Template saved. Reopen the editor to see it in My Layouts.', 'yt-news'),
                 'failed'=>__('Could not confirm the save. Check My templates in YT News before trying again.', 'yt-news'),
                 'conflict'=>__('Draft not saved. Copy your edits before reopening the latest revision from YT News.', 'yt-news'),
+                'unsaved'=>__('Draft not saved.', 'yt-news'),
+                'unconfirmed'=>__('Could not confirm the save. Check your connection and keep this editor open.', 'yt-news'),
                 'invalid'=>__('Draft not saved. Check the layout and images in the preview, then save again.', 'yt-news'),
             ],
             'labels'=>[

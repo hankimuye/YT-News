@@ -129,6 +129,11 @@ final class EmailHtml
                 . ';font-size:16px;line-height:1.5;color:#2E4054;padding-top:' . ($i ? 14 : 0) . 'px;' . self::WRAP . '">';
             $html .= match ($b['type']) {
                 'headline' => $this->headline($b, $width),
+                'quotation' => '<blockquote style="margin:0;padding:4px 16px;font-style:italic;border-'
+                    . ($this->rtl ? 'right' : 'left') . ':4px solid ' . $this->accent . '">'
+                    . $this->rich($b['tokens']) . '</blockquote>',
+                'alert' => self::FLUID . '<tr><td style="background-color:#F2F5F8;padding:16px;color:'
+                    . self::INK . ';line-height:1.5">' . $this->rich($b['tokens']) . '</td></tr></table>',
                 'text' => $this->rich($b['tokens']),
                 'image' => $this->image($b, $width),
                 'button' => $this->buttons($b['items'], $align),

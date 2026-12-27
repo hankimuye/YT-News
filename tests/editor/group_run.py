@@ -231,6 +231,7 @@ def run():
         version = re.search(r'^\s*\*\s*Version:\s*(\S+)\s*$', header, re.M)
         versions = {f'0.1.0-alpha.{v}': f'Alpha {v}' for v in range(111, 132)}
         versions['1.0.0-rc.1'] = 'RC1'
+        versions['1.0.0-rc.2'] = 'RC2'
         if not version or version[1] not in versions:
             raise SystemExit('Unexpected source for the group upgrade test')
         label = versions[version[1]]

@@ -105,23 +105,27 @@ final class NewsletterRenderer
         foreach ($record['layout']->children as $s=>$section) {
             $rows = [];
             foreach ($section->children as $r=>$row) {
-                $columns = [];
-                foreach ($row->children as $c=>$column) {
-                    $blocks = [];
-                    foreach ($column->children as $b=>$node) {
-                        $block = self::project($node, $start, $images, $index, $remaining, $tokensLeft);
-                        if (is_string($block)) {
-                            return self::failed(sprintf(
-                                __('Section %1$d, row %2$d, column %3$d, item %4$d.', 'yt-news'),
-                                $s+1, $r+1, $c+1, $b+1
-                            ) . ' ' . $block);
+                foreach (NewsletterElements::rows($row) as $emailRow) {
+                    $columns = [];
+                    foreach ($emailRow->children as $c=>$column) {
+                        $blocks = [];
+                        foreach ($column->children as $b=>$node) {
+                            foreach (NewsletterElements::expand($node, $p['lang']) as $part) {
+                                $block = self::project($part, $start, $images, $index, $remaining, $tokensLeft);
+                                if (is_string($block)) {
+                                    return self::failed(sprintf(
+                                        __('Section %1$d, row %2$d, column %3$d, item %4$d.', 'yt-news'),
+                                        $s+1, $r+1, $c+1, $b+1
+                                    ) . ' ' . $block);
+                                }
+                                $blocks[] = $block;
+                            }
                         }
-                        $blocks[] = $block;
+                        $width = ($column->props->width_medium ?? '') ?: '1-1';
+                        $columns[] = compact('width', 'blocks');
                     }
-                    $width = ($column->props->width_medium ?? '') ?: '1-1';
-                    $columns[] = compact('width', 'blocks');
+                    $rows[] = compact('columns');
                 }
-                $rows[] = compact('columns');
             }
             $sections[] = compact('rows');
         }
@@ -217,6 +221,8 @@ final class NewsletterRenderer
         $block = ['type'=>$node->type, 'align'=>$align];
         switch ($node->type) {
             case 'headline':
+            case 'quotation':
+            case 'alert':
             case 'text':
                 $tokens = NewsletterContent::tokens($props->content, false, $link === '');
                 if (!$tokens || ($tokensLeft -= count($tokens)) < 0) {

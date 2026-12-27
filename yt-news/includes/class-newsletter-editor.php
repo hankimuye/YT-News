@@ -220,7 +220,10 @@ final class NewsletterEditor
         Event::on('builder.type', static fn(array $type): array => self::fields($type), -100);
         Event::on(BuilderConfig::class, static function ($config): void {
             $elements = array_intersect_key($config->get('elements'), array_flip(NewsletterLayout::TYPES));
-            if (count($elements) !== count(NewsletterLayout::TYPES)) { self::deny(); }
+            if (array_diff(NewsletterLayout::CORE, array_keys($elements))) { self::deny(); }
+            foreach (NewsletterElements::ITEMS as $parent=>$item) {
+                if (!isset($elements[$parent], $elements[$item])) { unset($elements[$parent], $elements[$item]); }
+            }
             $config->set('elements', $elements);
         }, -100);
         if (Url::route() !== $route) { self::deny(); }
@@ -238,9 +241,12 @@ final class NewsletterEditor
             'button' => ['content','text_align'],
             'button_item' => ['content','link','button_style'],
             'divider' => ['divider_style','divider_align'],
-            default => null,
+            default => NewsletterElements::controls($type['name'] ?? ''),
         };
         if ($names === null) { return $type; }
+        $name = $type['name'];
+        $items = NewsletterElements::ITEMS[$name] ?? null;
+        if (in_array($name, ['grid','gallery'], true)) { $type['defaults']['grid_medium'] = '2'; }
         $fields = [];
         foreach ($names as $key) {
             $field = $type['fields'][$key] ?? null;
@@ -262,6 +268,14 @@ final class NewsletterEditor
                 $field['options'] = array_intersect($field['options'] ?? [], $values);
                 if (count($field['options']) !== count($values)) { self::deny(); }
             }
+            if ($key === 'content' && $items !== null) {
+                if (($field['item'] ?? '') !== $items) { self::deny(); }
+                if ($name === 'accordion') {
+                    $field['description'] = __('In email all answers are shown expanded.', 'yt-news');
+                } elseif ($name === 'grid' || $name === 'gallery') {
+                    $field['description'] = __('Email shows up to two items per row. Inside a split column, items are stacked.', 'yt-news');
+                }
+            }
             if ($key === 'link') {
                 // A media/file link picker can turn absolute URLs into site-relative links.
                 $field = ['label'=>__('Link (HTTPS)', 'yt-news'), 'attrs'=>['placeholder'=>'https://example.org/']];
@@ -271,7 +285,7 @@ final class NewsletterEditor
                 $field['mediapicker'] = ['type'=>['image/jpeg','image/png','image/gif'], 'photos'=>false, 'multiple'=>false];
                 $field['description'] = __('Choose a public JPEG, PNG or static GIF from this site’s Media Library. Use the full-size file.', 'yt-news');
             } elseif ($key === 'image_alt') {
-                $field['description'] = __('Describe the image for readers who cannot see it. Required.', 'yt-news');
+                $field['description'] = __('Describe the image for readers who cannot see it. Leave blank to use the WordPress Media Library alt text.', 'yt-news');
             } elseif ($key === 'image_width') {
                 $field['label'] = __('Display width in pixels (optional)', 'yt-news');
                 $field['attrs'] = ['placeholder'=>'auto', 'min'=>16, 'max'=>8192];
@@ -352,10 +366,15 @@ final class NewsletterEditor
         $editing = $page !== null && (array)$page !== [];
         if ($editing && ($page->id ?? 0) !== $record['id']) { self::deny(); }
         $layout = $editing ? ($page->content ?? null) : $record['layout'];
-        $issue = NewsletterLayout::issue($layout, $record['theme']);
-        if ($issue === '') {
-            $inspection = NewsletterMedia::inspect($layout);
+        if ($editing) {
+            $inspection = NewsletterMedia::editorInspection($layout, $record['theme']);
             $issue = $inspection['issue'];
+        } else {
+            $issue = NewsletterLayout::issue($layout, $record['theme']);
+            if ($issue === '') {
+                $inspection = NewsletterMedia::inspect($layout);
+                $issue = $inspection['issue'];
+            }
         }
         // Never pass rejected input to the native renderer or expose it in the page metadata.
         if ($issue !== '') {
@@ -434,8 +453,10 @@ final class NewsletterEditor
         if (!$page || ($page->id ?? null) !== $record['id'] || ($request->overwrite ?? false) !== false) { self::deny(); }
         $expected = self::collision($record);
         if (($page->collision->contentHash ?? null) !== $expected['contentHash']) { self::deny(409); }
-        $issue = NewsletterLayout::issue($page->content ?? null, $record['theme']) ?: NewsletterMedia::issue($page->content);
-        if ($issue !== '') { wp_send_json($issue, 422); }
+        $issue = NewsletterMedia::editorInspection($page->content ?? null, $record['theme'])['issue'];
+        // Only the layout/media validators produce this envelope. They describe the
+        // offending element without echoing draft content, file paths or submitted URLs.
+        if ($issue !== '') { wp_send_json(['code'=>'yt_news_draft_invalid', 'message'=>$issue], 422); }
         $saved = NewsletterDrafts::save($record['id'], $record['revision'], $page->content, $record['theme'], hash('sha256', $ticket));
         if (is_wp_error($saved)) { wp_send_json($saved->get_error_message(), 409); }
         wp_send_json(['id'=>$saved['id'], 'collision'=>self::collision($saved)]);
