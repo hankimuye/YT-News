@@ -90,7 +90,7 @@ final class NewsletterAdmin
             self::starter();
         } else {
             echo '<p>' . (Access::can(Access::PREPARE)
-                ? esc_html__('Choose Preview email to check a newsletter, test it or select recipients. A real send requires separate confirmation.', 'yt-news')
+                ? esc_html__('Choose Preview email to check your newsletter and choose who will receive it.', 'yt-news')
                 : esc_html__('Choose Preview email to check a saved newsletter. Your drafts are private.', 'yt-news')) . '</p>';
             self::listing($version);
         }
@@ -101,12 +101,19 @@ final class NewsletterAdmin
     public static function steps(int $current, ?bool $newsletter=null): void
     {
         if (!Access::can(Access::NEWSLETTERS) || !Access::can(Access::PREPARE)) { return; }
-        echo '<ol class="ytn-steps" aria-label="' . esc_attr__('Newsletter steps', 'yt-news') . '">';
-        $steps = $newsletter !== false && NewsletterSingle::allowed()
-            ? [1=>__('Write', 'yt-news'), 2=>__('Select recipients', 'yt-news'),
-                3=>__('Test email (optional)', 'yt-news'), 4=>__('Review and send', 'yt-news')]
-            : [1=>__('Write', 'yt-news'), 2=>__('Preview & test', 'yt-news'),
-                3=>__('Recipients', 'yt-news'), 4=>($newsletter ? __('Final review','yt-news') : __('Rehearse', 'yt-news'))];
+        $guided=$newsletter !== false && NewsletterSingle::allowed();
+        $easy=$guided && !InterfaceMode::advanced();
+        echo '<ol class="ytn-steps'.($easy?' ytn-steps-easy':'').'" aria-label="' . esc_attr__('Newsletter steps', 'yt-news') . '">';
+        if ($easy) {
+            $current=$current===4 ? 3 : min(2,$current);
+            $steps=[1=>__('Write','yt-news'), 2=>__('Recipients','yt-news'), 3=>__('Review and send','yt-news')];
+        } else {
+            $steps=$guided
+                ? [1=>__('Write', 'yt-news'), 2=>__('Select recipients', 'yt-news'),
+                    3=>__('Test email (optional)', 'yt-news'), 4=>__('Review and send', 'yt-news')]
+                : [1=>__('Write', 'yt-news'), 2=>__('Preview & test', 'yt-news'),
+                    3=>__('Recipients', 'yt-news'), 4=>($newsletter ? __('Final review','yt-news') : __('Rehearse', 'yt-news'))];
+        }
         foreach ($steps as $step=>$label) {
             echo '<li' . ($current === $step ? ' aria-current="step"' : '') . '><span aria-hidden="true">'
                 . $step . '</span><div>' . esc_html($label)

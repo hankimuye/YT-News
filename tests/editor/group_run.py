@@ -2,6 +2,7 @@
 from html.parser import HTMLParser
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import sys
@@ -227,7 +228,12 @@ def run():
     if len(sys.argv) > 1:
         prior = Path(sys.argv[1]).resolve()
         header = (prior/'yt-news.php').read_text()
-        version = next(v for v in (111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131) if f'Version: 0.1.0-alpha.{v}' in header)
+        version = re.search(r'^\s*\*\s*Version:\s*(\S+)\s*$', header, re.M)
+        versions = {f'0.1.0-alpha.{v}': f'Alpha {v}' for v in range(111, 132)}
+        versions['1.0.0-rc.1'] = 'RC1'
+        if not version or version[1] not in versions:
+            raise SystemExit('Unexpected source for the group upgrade test')
+        label = versions[version[1]]
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             fixture = root/'tests/editor/group-run-fixture.php'
@@ -250,15 +256,15 @@ def run():
                     os.environ['PHP_FILES'] = mapped
         reject(previous)
         reject(stale, before)
-        if version >= 112:
+        if version[1] != '0.1.0-alpha.111':
             reject(prior_review.automatic())
             reject(left.automatic(), before)
-        check(True, f'Alpha {version} first and remaining confirmations are invalidated')
+        check(True, f'{label} first and remaining confirmations are invalidated')
         fresh = Review(request(state=before))
         data, saved, calls = step(fresh.automatic(), before)
         end, saved, remaining = step(follow(fresh.automatic(), data), saved)
         check(calls + remaining == readers(5, 12) and end['status'] == 'complete'
-              and len(saved['times']) == 12, f'Alpha {version} results survive upgrade with no duplicate handoffs')
+              and len(saved['times']) == 12, f'{label} results survive upgrade with no duplicate handoffs')
     print(f'{len(tested)} isolated cases passed')
 
 

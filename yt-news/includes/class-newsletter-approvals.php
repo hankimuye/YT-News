@@ -164,6 +164,8 @@ final class NewsletterApprovals
                 $parent['artifact_digest'],$settings['revision'],$route['method'],$route['path'],$route['transport'],
                 $route['sender'],$route['from'],$page,$help]);
             $view=compact('saved','parent','digest','route','page','help')+['settings_revision'=>$settings['revision']];
+            // Counts for display only. Saved plan counts refer to memberships, not people.
+            if (!$queue && !$forMessages && isset($check['counts'])) { $view['counts']=$check['counts']; }
             if ($forMessages) {
                 if (!isset($check['recipients'])) { return 'access'; }
                 $view['recipients']=$check['recipients'];

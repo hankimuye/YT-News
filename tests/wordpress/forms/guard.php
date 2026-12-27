@@ -8,14 +8,15 @@ remove_action('do_pings','do_all_pings',10);
 
 // Native confirmations refuse pre_wp_mail. PHP mail stays disabled. Only this in-process
 // recorder can see the final MIME bytes after the real WordPress hooks and PHPMailer.
-if (in_array($GLOBALS['phase'],['journey_review','journey_deny','journey_send','journey_repeat',
+// The two newsletter review phases inspect the real route but authorize no recipient.
+if (in_array($GLOBALS['phase'],['journey_review','journey_deny','journey_send','journey_repeat','journey_eligible','journey_excluded',
     'prior_reader','prior_recovery','upgraded','checked','collision','unchecked','replay','suppressed',
     'revoked','mix_failed','auto_blocked','auto_uncertain','auto_blocked_repeat','auto_uncertain_repeat'],true)) {
     if (function_exists('mail') || ini_get('sendmail_path')!=='/bin/false' || PHP_SAPI!=='cli'
         || WP_HOME!=='https://rc1.example.org' || getenv('YT_NEWS_DISPOSABLE')!=='yes'
         || getcwd()!==getenv('YT_NEWS_WP_WORK')) exit(2);
     $GLOBALS['rc_mail_hooks']=$GLOBALS['rc_envelopes']=0;
-    // Keep the recorder and counters active, but make the Alpha 131 route
+    // Keep the recorder and counters active, but make the RC1 route
     // unavailable so that the upgrade must preserve genuine unsent receipts.
     if (in_array($GLOBALS['phase'],['prior_reader','prior_recovery'],true)) {
         add_filter('pre_wp_mail',static function () {

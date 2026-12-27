@@ -100,7 +100,17 @@ final class CampaignAudience
     }
     /** Limited list choices; no subscriber or consent-event details. */
     public function choices(): array {
-        if(!$this->readiness()){return [];}
+        return $this->readiness() ? $this->activeLists() : [];
+    }
+
+    /** The first draft can show lists before any campaign or snapshot table exists. */
+    public function previewChoices(): array {
+        if (!SubscriberReview::allowed() || !NewsletterSingle::allowed() || !RestoreGuard::open($this->db)
+            || !$this->consent->readiness()['ready']) { return []; }
+        return $this->activeLists();
+    }
+
+    private function activeLists(): array {
         $old=$this->db->suppress_errors(true);
         try{
             $r=$this->db->get_results($this->db->prepare("SELECT l.id,l.title,l.purpose_version FROM %i l JOIN %i p ON p.list_id=l.id AND p.version=l.purpose_version WHERE l.status='active' AND l.purpose_version>0 ORDER BY l.id DESC LIMIT 100",
@@ -228,7 +238,7 @@ final class CampaignAudience
             if ((string)$db->get_var('SELECT CONNECTION_ID()')!==$session || $db->last_error!==''
                 || !SubscriberReview::allowed() || $actor!==get_current_user_id()) { return $this->error('subscriber_review'); }
             if ($check) {
-                $comparison=['saved'=>self::summary($request,$record)]
+                $comparison=['saved'=>self::summary($request,$record),'counts'=>$result['counts']]
                     + $review->compare($record['plan'],$lists,$result['counts']['unique']);
                 // The normal review and every admin page receive counts only. No generator
                 // is used until the approval service has verified the signed decision.

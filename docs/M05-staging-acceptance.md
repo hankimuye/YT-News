@@ -1,8 +1,8 @@
-# Testing YT Forms RC2 with YT News RC1
+# Testing YT Forms RC2 with YT News RC2
 
-**Status on 26 December 2026** · The owner reached the confirmation result on Alpha 126. All five template assignments passed local checks with YOOtheme Pro 5.0.59. A live phone and desktop check remains open. The build sends real confirmation emails for eligible form submissions. Campaign sending remains separate.
+**Status on 27 December 2026** · The owner reached the confirmation result on Alpha 126. All five template assignments passed local checks with YOOtheme Pro 5.0.59. A live phone and desktop check remains open. The build sends real confirmation emails for eligible form submissions. Campaign sending remains separate.
 
-Read the [operator guide](M06-operator-guide.md) and [RC1 results](M06-RC1.md) before testing. Reopen outstanding group delivery confirmations after the update.
+Read the [operator guide](M06-operator-guide.md) and [RC2 results](M06-RC2.md) before testing. Reopen outstanding group delivery confirmations after the update.
 
 ## Design the confirmation result
 
@@ -26,13 +26,13 @@ Follow the [article picker and library checks](M05-alpha.124-builder-articles.md
 
 ## Check the upgrade
 
-Keep a backup of Alpha 131. Compare a saved draft, a linked article, the list and its consent history before and after the update. Check that **Tools → Maintenance** offers neither alpha cleanup nor a full reset. Leave the data in place. Use a separate disposable site for a fresh install.
+Keep a backup of RC1. Compare a saved draft, a linked article, the list and its consent history before and after the update. Check that **Tools → Maintenance** offers neither alpha cleanup nor a full reset. Leave the data in place. Use a separate disposable site for a fresh install.
 
 ## Start with the editor
 
-1. On the isolated HTTPS site, check the backup and keep delivery blocked. Use **Plugins → Add New → Upload Plugin** to replace older versions in place. Check for **YT News 1.0.0-rc.1**, **YT Forms 1.1.0-rc.2** and **YOOtheme Pro 5.0.59**. Skip any version already installed.
+1. On the isolated HTTPS site, check the backup and keep delivery blocked. Use **Plugins → Add New → Upload Plugin** to replace older versions in place. Check for **YT News 1.0.0-rc.2**, **YT Forms 1.1.0-rc.2** and **YOOtheme Pro 5.0.59**. Skip any version already installed.
 2. Open **YT News → Mailing lists**. If you still need a test list, enter a name, choose the language, review the organization and notice, then choose **Create list**. For an older list without a notice, use **Add consent notice** (*Toestemmingstekst toevoegen*) and **Save changes**. Verify version 1 and the same list ID after editing. Check the list on a phone. The title and actions should be readable without horizontal scrolling. Check any site setup messages after saving. YT Forms requires a published contact page under **Settings → Contact** and initialized confirmations. Reopen the builder to refresh the choices.
-3. In YOOtheme, open a published staging page without a password. Insert **Newsletter Subscription** via **Elements** or **Forms** (*Formulieren*). Select your test list under **YT News mailing list** (*Mailinglijst van YT News*) and save the page. Wait for **Newsletter form connected.** On an existing RC1 form, select **Choose a mailing list**, select the intended list again and save once. Check the default mappings below.
+3. In YOOtheme, open a published staging page without a password. Insert **Newsletter Subscription** via **Elements** or **Forms** (*Formulieren*). Select your test list under **YT News mailing list** (*Mailinglijst van YT News*) and save the page. Wait for **Newsletter form connected.** On an existing RC2 form, select **Choose a mailing list**, select the intended list again and save once. Check the default mappings below.
 
 | Preset | Email position | Consent position | Initial state |
 | --- | --- | --- | --- |
@@ -44,7 +44,7 @@ Keep a backup of Alpha 131. Compare a saved draft, a linked article, the list an
 
 ## Live signup test
 
-For an already connected standalone form, leave YT Forms RC2 and the existing page in place. Replace YT News with RC1. Installing the plugin sends nothing. Once installed, all connected forms can send confirmations to eligible people who request them.
+For an already connected standalone form, leave YT Forms RC2 and the existing page in place. Replace YT News with RC2. Installing the plugin sends nothing. Once installed, all connected forms can send confirmations to eligible people who request them.
 
 1. Open the published page, enter an address you control, check the newsletter box and choose **Subscribe** once. If an earlier request is still waiting for review, use that same address. A valid unsent request can be used once. Already issued links are not resent automatically.
 2. Check for one confirmation email. The default sender is the site title and the standard WordPress address on the site domain. A configured mailer may enforce its own sender.
@@ -54,6 +54,10 @@ For an already connected standalone form, leave YT Forms RC2 and the existing pa
 If no email arrives, check the status beside the list. **Awaiting confirmation** means the mailer accepted the message. Check the inbox, spam folder and provider log. **Delivery uncertain** means the provider may have accepted it, so avoid repeating the request. **Confirmation failed** means the attempted handoff was refused. A queued request without an attempt can indicate an unavailable delivery route or a site limit. The earlier review action remains available for recovery. Never include a private link or a confirmation code in a test report.
 
 ## Evidence against the approved integration plan
+
+### RC2
+
+See the [RC2 report](M06-RC2.md) for the shorter sending path and the [isolated run](https://github.com/hankimuye/YT-News/actions/runs/52030205464). Test the upgrade from RC1 without changing YT Forms. Verify the address list and delivery count before authorizing any message.
 
 ### RC1
 

@@ -40,7 +40,7 @@ final class CampaignAudienceAdmin
     private static function redirect(string $campaign,array $extra=[]): never {
         if(!wp_safe_redirect(self::url($campaign,$extra),303)){self::deny();}exit;
     }
-    private static function selection(mixed $v): ?array {
+    public static function selection(mixed $v): ?array {
         if(!is_array($v)||!array_is_list($v)||count($v)>CampaignAudiencePlan::MAX_LISTS){return null;}
         $out=[];foreach($v as $id){if(!is_string($id)||(string)(int)$id!==$id||(int)$id<1){return null;}$out[]=(int)$id;}
         return CampaignAudiencePlan::ids($out);
@@ -65,7 +65,9 @@ final class CampaignAudienceAdmin
         $r=$real ? $this->audience->saveSubscribers($campaign,$ids,$id,$digest)
             : $this->audience->capture($campaign,$ids,$id,$digest);
         if(is_wp_error($r)){self::failure($r);}
-        self::redirect($campaign,[($real?'subscriber_selection':'snapshot')=>$id]+$cursor);
+        $extra=[($real?'subscriber_selection':'snapshot')=>$id];
+        if ($real && !InterfaceMode::advanced() && NewsletterSingle::allowed()) { $extra['newsletter_review']='1'; }
+        self::redirect($campaign,$extra+$cursor);
     }
     public function screen(string $campaign, array $cursor, ?array $selection, bool $approved): void
     {
@@ -269,6 +271,13 @@ final class CampaignAudienceAdmin
             return;
         }
         $query = $cursor + ['subscriber_review'=>'1','lists'=>$ids];
+        $return=$_GET['return_to_review']??null;
+        if (is_string($return) && Campaigns::validId($return) && NewsletterSingle::allowed()) {
+            $query['return_to_review']=$return;
+            echo '<p><a class="button button-primary" href="'.esc_url(self::url($campaign,
+                ['subscriber_selection'=>$return,'newsletter_review'=>'1']+$cursor)).'">'
+                .esc_html__('Back to review','yt-news').'</a></p>';
+        }
         $counts = $result['counts'];
         $total = $counts['unique']+$counts['excluded'];
         echo '<p class="ytn-scope"><strong>' . esc_html__('Selected lists','yt-news') . '</strong> · <bdi>'
@@ -288,7 +297,7 @@ final class CampaignAudienceAdmin
             echo '<p class="notice notice-info inline">' . ($total
                 ? esc_html__('No subscribers qualify. Check the reasons below.', 'yt-news')
                 : esc_html__('No subscribers were found on these lists. Use the test recipient review for .invalid addresses.', 'yt-news')) . '</p>';
-        } elseif ($result['digest']) {
+        } elseif ($result['digest'] && !isset($query['return_to_review'])) {
             $this->saveForm($campaign,$ids,$cursor,$result['digest']);
         }
         $filters = ['all'=>__('All','yt-news'), 'eligible'=>__('Eligible','yt-news'), 'excluded'=>__('Excluded','yt-news')];

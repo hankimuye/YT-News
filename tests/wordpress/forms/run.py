@@ -22,13 +22,16 @@ def need(value, msg):
         raise SystemExit(msg)
 
 need(env.get('YT_NEWS_DISPOSABLE') == 'yes', 'Disposable run only')
-need(len(sys.argv) in (3, 4), 'Usage: run.py news-rc1.zip forms-rc2.zip [news131.zip]')
+need(len(sys.argv) in (3, 4), 'Usage: run.py news-rc2.zip forms-rc2.zip [news-rc1.zip]')
 core = Path(env['YT_NEWS_WP_CORE']).resolve(strict=True)
 scratch = Path(env['YT_NEWS_WP_SCRATCH']).resolve(strict=True)
 runtime = Path(env['YT_NEWS_TEST_RUNTIME']).resolve(strict=True)
 php = Path(env['YT_NEWS_PHP']).resolve(strict=True)
 theme = env.get('YT_NEWS_THEME')
 news, forms, *prior = [Path(p).resolve(strict=True) for p in sys.argv[1:]]
+if prior:
+    need(hashlib.sha256(prior[0].read_bytes()).hexdigest() ==
+         '1335ceb8526f497c275694d37b5cfbb54488a66bf8bf4108792b1c3db7abb5d4', 'Expected the original RC1 installer')
 need((core/'wp-settings.php').is_file() and not (core/'wp-config.php').exists() and
      not (core.parent/'wp-config.php').exists(), 'Use an unconfigured copy of WordPress')
 if (core/'.git').exists():
@@ -82,7 +85,7 @@ def run(phase):
         print(*[line for line in lines if line.startswith('PASS ') or
                 line.startswith('FAIL ')],sep='\n')
         if phase.startswith(('journey_','wizard_','restore_','mailing_','release_','auto_','mix_','prior_')) or phase in ('checked','replay','review','upgraded','finish'):
-            for name, line in re.findall(rb'/(confirmation|restore-hold|class-restore-guard|subscription-theme|class-subscription-[a-z]+|guard|fixture|mixed|automatic|class-forms-signup|class-opt-in|class-opt-in-mail|wizard|class-wizard|class-setup-wizard|class-wizard-draft|candidate-mailing|release-controls|class-alpha-reset|class-alpha-reset-admin)\.php(?: on line |:)(\d+)',result.stderr)[:3]:
+            for name, line in re.findall(rb'/(confirmation|restore-hold|class-restore-guard|subscription-theme|class-subscription-[a-z]+|guard|fixture|mixed|automatic|class-forms-signup|class-opt-in|class-opt-in-mail|wizard|class-wizard|class-setup-wizard|class-wizard-draft|candidate-mailing|easy-send|release-controls|class-alpha-reset|class-alpha-reset-admin)\.php(?: on line |:)(\d+)',result.stderr)[:3]:
                 print('Fixture location',name.decode(),line.decode())
         raise SystemExit('FAIL '+phase)
     passed = [line for line in lines[:-1] if line.startswith('PASS ')]
@@ -145,7 +148,7 @@ try:
     total += run('mailing_save')
     if prior:
         total += run('prior_controls')
-        # Seed both through the real Alpha 131 public endpoint before swapping files.
+        # Seed both through the real RC1 public endpoint before swapping files.
         total += sum(run(p) for p in ['prior_reader','prior_recovery'])
         (plugins/'yt-news').rename(work/'previous-news')
         install(news, 'yt-news')

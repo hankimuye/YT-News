@@ -147,22 +147,22 @@ if ($wizard) {
     rc_done();
 }
 if ($phase==='setup') {
-    $version=$upgrade?'0.1.0-alpha.131':'1.0.0-rc.1';
+    $version=$upgrade?'1.0.0-rc.1':'1.0.0-rc.2';
     rc_check("News $version with Forms 1.1.0-rc.2",get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']===$version
         && YTForms\VERSION==='1.1.0-rc.2' && Access::can(Access::SETUP) && Access::can(Access::AUDIENCE));
     if ($upgrade) {
-        rc_check('Skip setup before upgrading Alpha 131', (get_option(F::WIZARD,[])['step']??'')==='welcome'
+        rc_check('Skip setup before upgrading RC1', (get_option(F::WIZARD,[])['step']??'')==='welcome'
             && update_option(F::WIZARD,['step'=>'skipped','resume'=>'welcome','revision'=>wp_generate_uuid4()],false));
     }
-    foreach ([[$f,'initialize'],[$s,'initialize'],[$p,'initialize'],...($upgrade?[[new ConsentTest($wpdb,$s,$p),'initialize']]:[]),
+    foreach ([[$f,'initialize'],[$s,'initialize'],[$p,'initialize'],
         [$consent,'initialize'],[$consent,'initialize_legacy'],[$consent,'initialize_budget'],[new PrivacyRequests($wpdb,$s),'initialize']] as [$obj,$method]) {
         $ret=$obj->$method();
         rc_check(get_class($obj).' '.$method,$ret===true);
-        if ($obj===$f && !$upgrade) {
-            rc_check('No alpha-only stores or reset handlers on first installation',
+        if ($obj===$f) {
+            rc_check("No alpha-only stores or reset handlers on first installation of $version",
                 ConsentTest::privacy_table($wpdb)===null && !class_exists(YTNews\AlphaReset::class,false)
                 && !has_action('admin_post_yt_news_alpha_reset') && !has_action('admin_post_yt_news_alpha_cleanup'));
-            require __DIR__.'/list-creation.php';
+            if (!$upgrade) require __DIR__.'/list-creation.php';
         }
     }
     rc_check('Real consent storage and audit',AuditTrail::initialize($wpdb)===true&&$s->readiness()['ready']);
@@ -193,8 +193,8 @@ if ($phase==='bind') {
     if (!$stub && !$upgrade) require __DIR__.'/subscription-native.php';
     if (!$upgrade) require __DIR__.'/subscription-markup.php';
     $blocked=$s->create('BLOCKED@example.org');
-    rc_check(($upgrade?'Before upgrade from alpha.131':'Fresh RC1').' preserves audience and suppression',
-        get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']===($upgrade?'0.1.0-alpha.131':'1.0.0-rc.1')
+    rc_check(($upgrade?'Before upgrade from RC1':'Fresh RC2').' preserves audience and suppression',
+        get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']===($upgrade?'1.0.0-rc.1':'1.0.0-rc.2')
         &&is_wp_error($blocked)&&$blocked->get_error_code()==='subscriber_suppressed'&&$f->list_detail($list)['title']==='Één nieuwsbrief');
     rc_check($stub?'Theme version guard STUB only':'Installed theme 5.0.59',YTForms\supports_theme()&&NewsletterEditor::version()==='5.0.59');
     rc_check('Opt-in services ready',(new OptIn($wpdb))->readiness()==='ready');
@@ -270,8 +270,8 @@ function rc_signup_states(string $address,array $expected): bool {
 $queued=['intent:queued','dispatch:queued'];
 $accepted=['intent:handed_off','dispatch:released','intent:pending','dispatch:accepted'];
 if ($phase==='upgraded') {
-    rc_check('Upgrade to RC1 sends no backlog and preserves both unverified requests',
-        $upgrade && get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']==='1.0.0-rc.1'
+    rc_check('Upgrade to RC2 sends no backlog and preserves both unverified requests',
+        $upgrade && get_file_data(WP_PLUGIN_DIR.'/'.$news,['v'=>'Version'])['v']==='1.0.0-rc.2'
         && rc_counts()===rc_expected_counts(false) && rc_signup_states('reader@example.org',$queued)
         && rc_signup_states('recovery@example.org',$queued)
         && !file_exists($work.'/confirmation.eml'));
@@ -378,7 +378,7 @@ if ($ajax) {
             $repeat ? ($before===rc_signup_rows($address) && $GLOBALS['rc_mail_hooks']===0)
             : ($before===[] && $GLOBALS['rc_mail_hooks']===1 && $GLOBALS['rc_envelopes']===($blocked?0:1)));
     } elseif ($priorSignup) {
-        rc_check($phase.' records a real Alpha 131 queue entry without an email',
+        rc_check($phase.' records a real RC1 queue entry without an email',
             $upgrade && $json===['success'=>true,'data'=>['code'=>'newsletter','subscription'=>'received','contact'=>'none']]
             && rc_signup_states($address,$queued) && $GLOBALS['rc_mail_hooks']===0);
     } elseif ($phase==='collision') {

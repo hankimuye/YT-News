@@ -27,11 +27,12 @@ if($newsite){
 function verify_m01(string $id,bool $ok):void{if(!$ok){throw new RuntimeException('FAIL '.$id);}echo 'PASS '.$id.PHP_EOL;}
 /** Check real registrations after a complete bootstrap, including after reinstall. */
 function m01_build_controls(bool $prior): bool {
-    $expected=$prior?'0.1.0-alpha.131':'1.0.0-rc.1';
+    global $wpdb;
+    $expected=$prior?'1.0.0-rc.1':'1.0.0-rc.2';
     $header=get_file_data(WP_PLUGIN_DIR.'/yt-news/yt-news.php',['version'=>'Version']);
-    if ($header['version']!==$expected || F::build()!==$expected || F::alpha()!==$prior) return false;
+    if ($header['version']!==$expected || F::build()!==$expected || F::alpha() || ConsentTest::privacy_table($wpdb)!==null) return false;
     foreach (['alpha_cleanup','alpha_reset','test_init','sub_export'] as $action) {
-        if ((bool)has_action('admin_post_yt_news_'.$action)!==$prior
+        if (has_action('admin_post_yt_news_'.$action)
             || has_action('admin_post_nopriv_yt_news_'.$action)) return false;
     }
     return has_action('admin_post_yt_news_local_init') && has_action('admin_post_yt_news_privacy_request');
@@ -57,7 +58,7 @@ $f=new F($wpdb); $s=new Subscribers($wpdb,$f); $p=new PurposeImport($wpdb,$s); $
 if($phase==='setup'){
     verify_m01('S01 WordPress administrator receives audience grant and mapped setup',get_role('administrator')->has_cap(F::CAP)&&Access::can(Access::SETUP)&&Access::can(Access::AUDIENCE));
     verify_m01('P04 no initial plugin schedule',!wp_next_scheduled(Expiry::HOOK));
-    foreach([[$f,'initialize'],[$s,'initialize'],[$p,'initialize'],[new ConsentTest($wpdb,$s,$p),'initialize'],[$consent,'initialize'],[$consent,'initialize_legacy'],[$consent,'initialize_budget'],[new PrivacyRequests($wpdb,$s),'initialize']] as [$obj,$method]){
+    foreach([[$f,'initialize'],[$s,'initialize'],[$p,'initialize'],[$consent,'initialize'],[$consent,'initialize_legacy'],[$consent,'initialize_budget'],[new PrivacyRequests($wpdb,$s),'initialize']] as [$obj,$method]){
         $ret=$obj->$method();if($ret!==true){throw new RuntimeException(get_class($obj).' '.$method.' '.(is_wp_error($ret)?$ret->get_error_code():'failed'));}
     }
     verify_m01('P04 initialize storage and journal with real core options',AuditTrail::initialize($wpdb)===true&&$s->readiness()['ready']);
@@ -111,12 +112,12 @@ if($phase==='setup'){
 [$who,$list,$token,$withdraw]=json_decode(file_get_contents($isolated.'/state'),true,512,JSON_THROW_ON_ERROR);
 if($phase==='before_upgrade' || $phase==='after_upgrade'){
     $prior=$phase==='before_upgrade';
-    verify_m01('P10 verified '.($prior?'Alpha 131 source':'RC1 replacement').', development controls and dispatch gate',
+    verify_m01('P10 verified '.($prior?'RC1 source':'RC2 replacement').', development controls and dispatch gate',
         m01_build_controls($prior)&&get_option(F::STATE)['dispatch_inhibited']===true);
     if($prior){
         $s->create('blocked@example.invalid');
         $blocked=$wpdb->get_var($wpdb->prepare("SELECT id FROM `{$wpdb->prefix}yt_news_subscribers` WHERE email=%s",'blocked@example.invalid'));
-        verify_m01('P10 blocked record and pending membership seeded on Alpha 131',$blocked&&$s->suppress($blocked)===true&&count($s->detail($who)['members'])===1);
+        verify_m01('P10 blocked record and pending membership seeded on RC1',$blocked&&$s->suppress($blocked)===true&&count($s->detail($who)['members'])===1);
     }else{
         $replay=$s->create('BLOCKED@example.invalid');
         verify_m01('P10 pending association, notice and suppression survive upgrade',
@@ -130,8 +131,9 @@ if($phase==='nl'){
     verify_m01('S25 Dutch News strings load via WordPress gettext',get_locale()==='nl_NL'&&str_contains($html,'<h1>Diagnose</h1>')&&__('Subscribers','yt-news')==='Abonnees');
     $report=preg_match('~<textarea id="yt-news-report"[^>]*>(.*?)</textarea>~s',$html,$parts)
         ? json_decode(html_entity_decode($parts[1],ENT_QUOTES,'UTF-8'),true,512,JSON_THROW_ON_ERROR) : [];
-    verify_m01('P15 S20 RC1 diagnostic report excludes test subjects, links and secrets',
-        m01_build_controls(false)&&($report['format']??null)==='yt-news-diagnostics-v1'&&($report['build']??null)==='1.0.0-rc.1'
+    verify_m01('P15 S20 RC2 diagnostic report excludes test subjects, links and secrets',
+        m01_build_controls(false)&&($report['format']??null)==='yt-news-diagnostics-v1'&&($report['build']??null)==='1.0.0-rc.2'
+        &&($report['checks']['consent_test']??null)==='not_initialized'
         &&!str_contains($html,'test@example.invalid')&&!str_contains($html,$token)&&!str_contains($html,$who)
         &&!str_contains($html,$withdraw)&&!str_contains($html,AUTH_SALT));
     if(!file_exists(__DIR__.'/diagnostics.html')&&!is_link(__DIR__.'/diagnostics.html')&&getenv('YT_NEWS_CAPTURE_PAGE')==='yes'&&!preg_match('/_wpnonce|name="token|name="password|nonce=|[0-9a-f]{48,}/i',$html)){file_put_contents(__DIR__.'/diagnostics.html',$html);}

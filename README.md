@@ -2,9 +2,9 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and check delivery before a real send.
 
-**1.0.0-rc.1** is the first release candidate for private testing. The feature set is frozen. Back up the site, replace Alpha 131 in place and reopen any group delivery confirmation pages. Keep existing lists, forms and drafts. See the [RC1 results](docs/M06-RC1.md), [operator guide](docs/M06-operator-guide.md) and [evidence ledger](docs/M06-evidence.md).
+**1.0.0-rc.2** simplifies sending in Easy mode. Choose your lists directly in the email preview and select **Review and send**. The mailing and its recipient selection are saved together. The test email is optional. Approval and final delivery confirmation remain separate decisions.
 
-RC1 disables the alpha cleanup and full reset tools. Existing consent and test history remain available. You can still run ordinary rehearsals and [recover from a hold](docs/M06-operator-guide.md#back-up-and-restore).
+Back up the site, replace RC1 in place and reopen any group delivery confirmation screens. Keep existing lists, forms and drafts. Alpha cleanup and full reset stay disabled. See the [RC2 results](docs/M06-RC2.md), [operator guide](docs/M06-operator-guide.md) and [evidence ledger](docs/M06-evidence.md).
 
 The optional [YT Forms 1.1.0-rc.2 candidate](https://github.com/hankimuye/Forms4YT/tree/yt-news-subscriptions) supports subscription requests. A connected form can automatically send a confirmation to an eligible visitor. Only an explicit confirmation grants consent. Installing YT News does not itself send an email. The existing Contact Form and Blank Form presets never enroll visitors.
 
@@ -16,7 +16,7 @@ Previous [newsletter delivery results](docs/M04-alpha.108-delivery-reports.md) r
 
 To change the [Easy or Advanced interface](docs/M04-alpha.107-interface-mode.md), open **Settings → Interface**. Select a mode and choose **Save changes**. The mode beside YT News links back to this setting. Each WordPress account starts in Easy. The interface and Help are available in English and Dutch.
 
-**Easy** keeps [Review and send](docs/M04-alpha.106-review-and-send.md) and the familiar **Newsletters → Saved mailings** path. In **Advanced**, use **Campaigns → Open campaign** to reach the same saved copy. Instructions below use Easy mode unless indicated.
+**Easy** offers [Review and send](#review-and-send) and the familiar **Newsletters → Saved mailings** path. In **Advanced**, use **Campaigns → Open campaign** to reach the same saved copy. Instructions below use Easy mode unless indicated.
 
 Both modes support the same delivery choices. Each saved mailing can go to one subscriber or one group of up to 1,000. You can send from the open page or confirm background delivery.
 
@@ -63,31 +63,15 @@ Neither action can be undone in this build. The unsubscribe link stays useful af
 
 If someone already confirmed in Alpha 92 or has lost the email, verify their request. As an administrator, open **Subscribers → All subscribers → Manage subscriber → Overview**. Choose **Unsubscribe options** beside the list, then select only the option requested. Reopen the profile to check the status. The [Alpha 93 walkthrough](docs/M04-alpha.93-unsubscribe.md) explains how to test both choices.
 
-## Review and save newsletter subscribers
-
-1. Open **Newsletters → Drafts → Preview email → Select recipients**. Choose up to ten active lists with published notices.
-2. Choose **Review subscribers**. The private page shows eligible and excluded subscribers. A person confirmed on two selected lists counts once. You can still see the reason for each list.
-3. Use **Eligible** or **Excluded** to filter the results. Choose **Change lists** to revise the selection. If more than 1,000 people qualify, choose fewer lists. Refresh the review to see current confirmations and withdrawals.
-4. Choose **Save selection** to keep everyone eligible across all pages. YT News checks again before saving. If someone joins or leaves before the save, review the new selection first.
-5. Open **Newsletters → Saved mailings → Open mailing**. Choose an entry under **Saved subscriber selections** to check current permissions. **Check again** refreshes this comparison. An unsubscribe affects eligibility immediately, and a later signup stays outside the saved selection.
-6. If anything changes, choose **Review current subscribers** and save a new selection. The original stays separate. Neither selection can enter the rehearsal queue.
-
-The review requires access to prepare mailings, manage subscribers and review consent. Saving stores subscriber references and evidence of consent. It saves no email address in the selection and sends nothing. Confirmations made in Alpha 92 or 93 can become unverifiable after a list rename. See the [walkthrough and compatibility notes](docs/M04-alpha.94-subscriber-review.md).
-
 ## Review and send
 
 **Use a confirmed subscription you control for your first run.** An administrator needs real sender, reply and footer contact addresses, a published page under **Settings → Contact**, and a working mail setup. Keep your usual WordPress mail plugin enabled.
 
-1. **Write** in YOOtheme, save your changes and open **Preview email**.
-2. **Select recipients** and choose the lists. Choose **Review subscribers** and **Save selection**.
-3. **Test email (optional)** lets you send yourself a sample via **Send a test of this mailing**. Return to the same subscriber selection or skip the test.
-4. **Review and send** shows the subject, effective sender, reply address, HTML and plain text. For a single saved subscriber choose **Review saved selection**. To reach one person from a larger selection, expand **Choose one subscriber**, enter their confirmed address, approve the version and choose **Continue to confirmation**. Leave the tab open for larger lists. YT News prepares the emails, checks consent and waits for available slots. These checks send no email.
+1. In **Newsletters → Drafts → Preview email**, check the subject and message. Under **Recipients**, choose up to ten lists and select **Review and send**. This saves a private copy and selects the eligible subscribers. Each reader counts once. You can still send yourself a sample from the preview.
+2. Check the sender, reply address, lists and count. **View subscribers** explains exclusions. Use **Back to review** to return. Check the message under **Preview email** if needed. Choose **Approve and continue**. YT News checks the content, consent and unsubscribe links. Keep the page open. Nothing has been sent yet.
+3. Review the exact addresses. Tick the confirmation box and choose the send button for that audience, or choose **Back without sending**. For an eligible group, you can also [queue or schedule delivery](#send-in-the-background-or-schedule-for-later). **Reports → Newsletter deliveries** records the outcome.
 
-On the last screen, choose **Back without sending** to cancel. To send the actual newsletter with personal unsubscribe links, tick the final box and choose **Send newsletter to one subscriber**. Only that subscriber receives a copy. Reopen the mailing to see the [delivery result](docs/M04-alpha.105-single-subscriber.md#delivery-results). A recorded attempt cannot be repeated. Check your mail log before acting on an uncertain result.
-
-### Use the saved selection
-
-In **Review and send**, check the newsletter, sender and saved subscriber count. For 1 to 1,000 subscribers, tick the approval box if prompted and choose **Review saved selection**. After the automatic checks, the private confirmation page shows all eligible addresses alphabetically. Review the recipients and the number on the button before you confirm. Choose **Back without sending** to cancel.
+To send to a single person from a larger selection, expand **Choose one subscriber**, enter the address, tick the approval box if prompted and select **Continue to confirmation**. Sending to that one subscriber closes this mailing. To send to the entire selection in Advanced mode, use **Review saved selection**.
 
 A mailing can include up to 1,000 distinct subscribers. YT News counts overlapping list memberships once and never truncates the selection. To choose a different order or a subset, follow the steps below.
 
@@ -108,6 +92,17 @@ Reopen the mailing to see results, pause or permanently cancel the remaining cop
 5. **Pause delivery** prevents the next batch from starting. Closing the tab has the same effect. The current batch can finish. Open the mailing to check the results. The original administrator can choose **Review remaining recipients** to confirm the unsent copies.
 
 The first attempt fixes the group for this mailing. You cannot add another subscriber or start a second group. See [delivery safeguards and recovery](docs/M04-alpha.112-group-progress.md#when-delivery-pauses).
+
+### Review and save newsletter subscribers manually
+
+1. Open **Newsletters → Drafts → Preview email**. In Easy mode expand **Other recipient options**. Choose **Select recipients**. Choose up to ten active lists with published notices.
+2. Choose **Review subscribers**. The private page shows eligible and excluded subscribers. A person confirmed on two selected lists counts once. You can still see the reason for each list.
+3. Use **Eligible** or **Excluded** to filter the results. Choose **Change lists** to revise the selection. If more than 1,000 people qualify, choose fewer lists. Refresh the review to see current confirmations and withdrawals.
+4. Choose **Save selection** to keep everyone eligible across all pages. YT News checks again before saving. If someone joins or leaves before the save, review the new selection first.
+5. Open **Newsletters → Saved mailings → Open mailing**. Choose an entry under **Saved subscriber selections** to check current permissions. **Check again** refreshes this comparison. An unsubscribe affects eligibility immediately, and a later signup stays outside the saved selection.
+6. If anything changes, choose **Review current subscribers** and save a new selection. The original stays separate. Neither selection can enter the rehearsal queue.
+
+The review requires access to prepare mailings, manage subscribers and review consent. Saving stores subscriber references and evidence of consent. It saves no email address in the selection and sends nothing. Confirmations made in Alpha 92 or 93 can become unverifiable after a list rename. See the [walkthrough and compatibility notes](docs/M04-alpha.94-subscriber-review.md).
 
 ## Check a newsletter delivery
 
@@ -176,7 +171,7 @@ Opening the report link again within ten minutes checks the current state. Once 
 ## From a draft to a rehearsal
 
 1. Open **YT News → Newsletters → Drafts** and choose **Preview email**. Check the last saved revision, subject and message. An administrator can send a one-time test to a personal inbox.
-2. Choose **Select recipients**. On first use, an administrator may see **Set up and select recipients**. This saves the reviewed version with the displayed mail method. Nothing is sent.
+2. In Easy mode, expand **Other recipient options**. Choose **Select recipients**. On first use, an administrator may see **Set up and select recipients**. This saves the reviewed version with the displayed mail method. Nothing is sent.
 3. Choose up to ten mailing lists and select **Review test recipients**. Check the unique count and exclusions, then choose **Save recipients**. Only eligible fictional test addresses can qualify.
 4. In [**Rehearse**](docs/M04-alpha.85-rehearse.md), choose **Set up and review rehearsal** on first use or **Review rehearsal** once configured. Check the saved content, recipient count, method and time. Approval and queuing are separate actions. See [Try a rehearsal](#try-a-rehearsal) for the steps.
 
@@ -280,7 +275,7 @@ Readers see the email subject. To edit it on a newsletter, use **Preview email �
 
 1. Back up the database, site files and private keys. Use a separate single-site WordPress 7.0 installation with HTTPS and YOOtheme Pro 5.0.59. The theme is supplied separately by its license holder.
 2. Install the plugin ZIP containing the `yt-news/` folder or replace the previous build in place. Keep existing records. See the [setup notes](yt-news/readme.txt).
-3. Save a newsletter and choose **Newsletters → Drafts → Preview email → Select recipients**.
+3. Open **Newsletters → Drafts → Preview email**. In Easy mode expand **Other recipient options**. Choose **Select recipients**.
 4. Choose a list with a published notice and at least one test subscriber with confirmed local consent or reviewed legacy evidence. Choose **Review test recipients**, check the totals and select **Save recipients**.
 5. On first use choose **Set up and review rehearsal** and use **Change rehearsal time** for a future rehearsal. On later runs leave the time blank for immediate approval or choose a future time and select **Review rehearsal**. Check the message, sender, warnings, recipients, mail method and time, tick the box and choose **Approve rehearsal**.
 6. Choose **Set up and queue rehearsal** the first time or **Queue rehearsal** once configured. At the approved time choose **Simulate next batch**. The number shown on the button is the maximum that click can check, even if you leave the page open. Refresh before using a run button from an earlier plugin version.
@@ -330,4 +325,4 @@ After queue setup, **Turn on automatic rehearsals** enables one recurring WP-Cro
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 
-Connected testing of RC1, live scheduling checks and external SMTP qualification remain open. Follow the [staging guide](docs/M05-staging-acceptance.md) for a controlled test.
+Connected testing of RC2, live scheduling checks and external SMTP qualification remain open. Follow the [staging guide](docs/M05-staging-acceptance.md) for a controlled test.

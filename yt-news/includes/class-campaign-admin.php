@@ -11,6 +11,7 @@ final class CampaignAdmin
     const INITIALIZE='yt_news_initialize_campaigns';
     const PREPARE='yt_news_prepare_campaign';
     private const SELECT='yt_news_select_recipients';
+    private const REVIEW_LISTS='yt_news_review_lists';
     private CampaignAudience $selections;
     private CampaignAudienceAdmin $audience;
     private CampaignApprovalAdmin $approval;
@@ -35,6 +36,7 @@ final class CampaignAdmin
         add_action('admin_post_'.self::INITIALIZE,[$this,'initialize']);
         add_action('admin_post_'.self::PREPARE,[$this,'prepare']);
         add_action('admin_post_'.self::SELECT,[$this,'selectRecipients']);
+        add_action('admin_post_'.self::REVIEW_LISTS,[$this,'reviewLists']);
         add_action('admin_post_'.DeliveryTest::CAMPAIGN,[$this,'downloadTest']);
         $this->audience->register();
         $this->approval->register();
@@ -174,6 +176,16 @@ final class CampaignAdmin
             'action'=>self::SELECT, 'request_id'=>wp_generate_uuid4(), 'draft'=>(string)$mail->draft,
             'revision'=>(string)$mail->revision, 'digest'=>$mail->digest, 'route'=>$route, 'setup'=>$setup ? '1' : '0',
         ];
+        $easy = !InterfaceMode::advanced() && NewsletterSingle::allowed();
+        if ($easy) {
+            $choices=(new CampaignAudience($wpdb,$foundation,$store))->previewChoices();
+            if ($choices) { self::listForm($fields,$choices); }
+            else {
+                echo '<p class="notice notice-warning inline">'.esc_html__('No lists are available yet. Create a mailing list with its consent notice or add a notice to an existing list.', 'yt-news')
+                    .' <a href="'.esc_url(admin_url('admin.php?page=yt-news-lists')).'">'.esc_html__('Mailing lists','yt-news').'</a></p>';
+            }
+            echo '<details class="ytn-more-options"><summary>'.esc_html__('Other recipient options','yt-news').'</summary>';
+        }
         echo '<form id="yt-news-select-recipients" class="ytn-next" method="post" action="'
             . esc_url(admin_url('admin-post.php')) . '">';
         foreach ($fields as $key=>$value) {
@@ -185,6 +197,7 @@ final class CampaignAdmin
             . '</p></div><button class="button button-primary" type="submit" aria-describedby="ytn-copy-note">'
             . ($setup ? esc_html__('Set up and select recipients', 'yt-news') : esc_html__('Select recipients', 'yt-news'))
             . '</button></form>';
+        if ($easy) { echo '</details>'; }
         if (InterfaceMode::advanced()) {
             echo '<p>'.esc_html__('To choose a different delivery method for this copy, use Create campaign.', 'yt-news').' ';
             self::draftLink($mail->draft);
@@ -192,18 +205,61 @@ final class CampaignAdmin
         }
     }
 
+    private static function listForm(array $fields,array $choices): void
+    {
+        $fields['action']=self::REVIEW_LISTS;
+        $fields['selection_id']=wp_generate_uuid4();
+        $fields['choices_digest']=hash('sha256',serialize($choices));
+        echo '<form id="yt-news-review-lists" class="ytn-list-picker" method="post" action="'
+            .esc_url(admin_url('admin-post.php')).'">';
+        foreach ($fields as $name=>$value) {
+            echo '<input type="hidden" name="'.esc_attr($name).'" value="'.esc_attr($value).'">';
+        }
+        wp_nonce_field(self::selectionNonce($fields),'_wpnonce',false);
+        echo '<fieldset><legend>'.esc_html__('Recipients','yt-news').'</legend>'
+            .'<p>'.esc_html__('Choose up to 10 mailing lists. Each person counts once, up to 1,000 recipients.', 'yt-news').'</p>'
+            .'<div class="ytn-list-choices">';
+        foreach ($choices as $list) {
+            echo '<label><input type="checkbox" name="lists[]" value="'.(int)$list['id'].'"'
+                .(count($choices)===1?' required':'').'><bdi>'.esc_html($list['title']).'</bdi></label>';
+        }
+        echo '</div></fieldset><div class="ytn-list-action"><button class="button button-primary" type="submit">'
+            .esc_html__('Review and send','yt-news').'</button><span>'
+            .esc_html__('You’ll see who qualifies before you confirm delivery.','yt-news').'</span></div></form>';
+    }
+
     private static function selectionNonce(array $fields): string
     {
-        return implode('|', [self::SELECT, $fields['request_id'], $fields['draft'], $fields['revision'],
-            $fields['digest'], $fields['route'], $fields['setup']]);
+        $parts=[$fields['action'], $fields['request_id'], $fields['draft'], $fields['revision'],
+            $fields['digest'], $fields['route'], $fields['setup']];
+        if ($fields['action']===self::REVIEW_LISTS) {
+            $parts[]=$fields['selection_id'];
+            $parts[]=$fields['choices_digest'];
+        }
+        return implode('|',$parts);
     }
 
     public function selectRecipients(): never
     {
+        $this->prepareSelection(false);
+    }
+
+    public function reviewLists(): never
+    {
+        $this->prepareSelection(true);
+    }
+
+    /** Both preview actions can freeze a copy. Neither can approve, queue or send one. */
+    private function prepareSelection(bool $easy): never
+    {
         global $wpdb;
         NewsletterPreview::headers();
         $keys = ['action','request_id','draft','revision','digest','route','setup','_wpnonce'];
-        if (array_diff(array_keys($_POST), $keys) || array_diff($keys, array_keys($_POST))
+        if ($easy) {
+            if (InterfaceMode::advanced() || !NewsletterSingle::allowed() || !SubscriberReview::allowed()) { self::deny(); }
+            array_push($keys,'selection_id','choices_digest');
+        }
+        if (array_diff(array_keys($_POST), $easy ? [...$keys,'lists'] : $keys) || array_diff($keys, array_keys($_POST))
             || !NewsletterEditor::allowed() || !Campaigns::canPrepare() || !RestoreGuard::open($wpdb)) { self::deny(); }
         $fields = [];
         foreach ($keys as $key) { $fields[$key] = self::field($key); }
@@ -214,7 +270,20 @@ final class CampaignAdmin
         if (!$draft || !$revision || !Campaigns::validId($id) || !CampaignAudiencePlan::hex($fields['digest'])
             || !in_array($fields['setup'], ['0','1'], true) || ($setup && !Access::can(Access::SETUP))
             || !in_array($fields['route'], ['wordpress','smtp'], true)) { self::deny(); }
-        self::post(self::SELECT, self::selectionNonce($fields));
+        self::post($easy ? self::REVIEW_LISTS : self::SELECT, self::selectionNonce($fields));
+        if ($easy) {
+            if (!Campaigns::validId($fields['selection_id']) || !CampaignAudiencePlan::hex($fields['choices_digest'])) { self::deny(); }
+            $ids=CampaignAudienceAdmin::selection($_POST['lists']??null);
+            if (!$ids) {
+                wp_die(esc_html__('Choose between 1 and 10 mailing lists.','yt-news'),'', ['response'=>422,'back_link'=>true]);
+            }
+            $choices=$this->selections->previewChoices();
+            if (!hash_equals($fields['choices_digest'],hash('sha256',serialize($choices)))
+                || array_diff($ids,array_column($choices,'id'))) {
+                wp_die(esc_html__('The mailing lists have changed. Reopen the preview and choose your lists again.','yt-news'),
+                    '', ['response'=>409,'back_link'=>true]);
+            }
+        }
         if ($fields['route'] !== DeliverySettings::campaignDefault()) {
             wp_die(esc_html__('The mail method changed. Reopen the preview to check it before selecting recipients.', 'yt-news'),
                 '', ['response'=>409,'back_link'=>true]);
@@ -240,6 +309,17 @@ final class CampaignAdmin
         }
         $result = $this->campaigns->prepare($id, $draft, $revision, $fields['digest'], $fields['route']);
         if (is_wp_error($result)) { self::fail($result); }
+        if ($easy) {
+            $review=$this->selections->subscribers($id,$ids);
+            if (is_wp_error($review)) { self::fail($review); }
+            if (!$review['digest'] || !$review['counts']['unique'] || $review['over_limit']) {
+                // Explain exclusions or the limit using the existing, private recipient view.
+                self::redirect(['campaign'=>$id,'subscriber_review'=>'1','lists'=>$ids]);
+            }
+            $saved=$this->selections->saveSubscribers($id,$ids,$fields['selection_id'],$review['digest']);
+            if (is_wp_error($saved)) { self::fail($saved); }
+            self::redirect(['campaign'=>$id,'subscriber_selection'=>$saved['id'],'newsletter_review'=>'1']);
+        }
         self::redirect(['campaign'=>$id]);
     }
     public function downloadTest(): never
@@ -320,16 +400,18 @@ final class CampaignAdmin
             $guided = !$rehearsal && NewsletterSingle::allowed();
             $step = ($closed || $final || $rehearse) ? 4 : ($guided && !$savedSubscribers ? 2 : 3);
             NewsletterAdmin::steps($step, $closed || $subscribers || $guided);
-            $name=RecordNames::read('campaign',$id,$r['subject']);
-            echo '<div class="ytn-mailing-heading"><h2><bdi>'.self::literal($name['name']).'</bdi></h2>';
-            if (!$subscribers && !$closed) { RecordNameAdmin::form('campaign',$id,$name['name'],$name['version'],true,$cursor); }
-            echo '</div><p>';
-            if ($name['name'] !== $r['subject']) {
-                echo esc_html__('Subject', 'yt-news') . ' — <bdi>' . self::literal($r['subject']) . '</bdi><br>';
+            if (!$final || $advanced || $closed || !$guided) {
+                $name=RecordNames::read('campaign',$id,$r['subject']);
+                echo '<div class="ytn-mailing-heading"><h2><bdi>'.self::literal($name['name']).'</bdi></h2>';
+                if (!$subscribers && !$closed) { RecordNameAdmin::form('campaign',$id,$name['name'],$name['version'],true,$cursor); }
+                echo '</div><p>';
+                if ($name['name'] !== $r['subject']) {
+                    echo esc_html__('Subject', 'yt-news') . ' — <bdi>' . self::literal($r['subject']) . '</bdi><br>';
+                }
+                echo sprintf(esc_html__('Revision %d', 'yt-news'), $r['artifact']->revision)
+                    . ' · ' . esc_html(self::route($r['route_intent'])) . ' · <bdi dir="ltr">#'
+                    . esc_html(substr($id,0,8)) . '</bdi></p>';
             }
-            echo sprintf(esc_html__('Revision %d', 'yt-news'), $r['artifact']->revision)
-                . ' · ' . esc_html(self::route($r['route_intent'])) . ' · <bdi dir="ltr">#'
-                . esc_html(substr($id,0,8)) . '</bdi></p>';
             if ($closed) {
                 $this->newsletter->receipt($id,$cursor);
                 self::back($cursor,$id);
