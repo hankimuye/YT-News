@@ -4,6 +4,8 @@ namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
 
+require_once __DIR__ . '/class-newsletter-languages.php';
+
 /** Offline confirmation for one existing test intent. The caller verifies the sealed link and its site. */
 final readonly class ConfirmationMessage
 {
@@ -58,7 +60,7 @@ final readonly class ConfirmationMessage
         $expires = $source['expires'] ?? null;
         if (!is_string($email) || !str_ends_with($email, '.invalid') || Subscribers::canonical($email) !== $email
             || !self::labelsAllowed($source, $email)
-            || !in_array($locale, ['en','nl'], true) || !is_int($issued) || $issued < 1 || $issued > 253402300799
+            || !NewsletterLanguages::valid($locale) || !is_int($issued) || $issued < 1 || $issued > 253402300799
             || !LocalConsent::intent_unexpired($expires, gmdate('Y-m-d H:i:s', $issued))
             || strtotime($expires . ' UTC') > $issued + LocalConsent::TTL || !self::reviewUrl($url)
             || !preg_match('/\A[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\z/', $request)) {
@@ -66,40 +68,28 @@ final readonly class ConfirmationMessage
         }
 
         // The notice determines the language, regardless of the current administrator's locale.
-        if ($locale === 'nl') {
-            $subject = '[Test] Controleer je aanmelding';
-            $intro = 'Dit is een test. Er is geen e-mail verstuurd.';
-            $list = 'Nieuwsbrief';
-            $owner = 'Organisatie';
-            $action = 'Aanmelding bekijken';
-            $review = 'Je bevestigt de testaanmelding pas als je daar op de volgende pagina voor kiest.';
-            $expiry = 'Deze persoonlijke link verloopt op ' . $expires . ' UTC.';
-            $ignore = 'Heb je deze test niet aangevraagd? Dan kun je dit bericht negeren.';
-        } else {
-            $subject = '[Test] Review your subscription';
-            $intro = 'This is a test. No email was sent.';
-            $list = 'Newsletter';
-            $owner = 'Organization';
-            $action = 'Review subscription';
-            $review = 'You decide whether to confirm the test subscription on the next page.';
-            $expiry = 'This private link expires on ' . $expires . ' UTC.';
-            $ignore = 'If you did not request this test, you can ignore this message.';
-        }
-
+        $subject = NewsletterLanguages::text($locale, '[Test] Review your subscription');
+        $intro = NewsletterLanguages::text($locale, 'This is a test. No email was sent.');
+        $list = NewsletterLanguages::text($locale, 'Newsletter');
+        $owner = NewsletterLanguages::text($locale, 'Organization');
+        $action = NewsletterLanguages::text($locale, 'Review subscription');
+        $review = NewsletterLanguages::text($locale, 'You decide whether to confirm the test subscription on the next page.');
+        $expiry = sprintf(NewsletterLanguages::text($locale, 'This private link expires on %s UTC.'), $expires);
+        $ignore = NewsletterLanguages::text($locale, 'If you did not request this test, you can ignore this message.');
         $text = implode("\r\n", [
             $intro, '', $list . ' — ' . $source['title'], $owner . ' — ' . $source['controller'],
             '', $review, '', $action, $url, '', $expiry, $ignore, '',
         ]);
         $esc = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        $html = '<!doctype html><html lang="' . $locale . '"><head><meta charset="utf-8">'
-            . '<meta name="viewport" content="width=device-width,initial-scale=1"><title>' . $subject . '</title></head>'
+        $html = '<!doctype html><html lang="' . NewsletterLanguages::tag($locale) . '"><head><meta charset="utf-8">'
+            . '<meta name="viewport" content="width=device-width,initial-scale=1"><title>' . $esc($subject) . '</title></head>'
             . '<body style="margin:0;color:#1d2327;background:#fff;font:16px/1.5 Arial,sans-serif">'
             . '<div style="max-width:540px;margin:0 auto;padding:24px;overflow-wrap:anywhere">'
-            . '<p style="color:#50575e">' . $intro . '</p><h1 style="font-size:22px">' . $esc($source['title']) . '</h1>'
-            . '<p>' . $owner . ' — ' . $esc($source['controller']) . '</p><p>' . $review . '</p>'
+            . '<p style="color:#50575e">' . $esc($intro) . '</p><h1 style="font-size:22px">' . $esc($source['title']) . '</h1>'
+            . '<p>' . $esc($owner) . ' — ' . $esc($source['controller']) . '</p><p>' . $esc($review) . '</p>'
             . '<p><a style="background:#135e96;color:#fff;display:inline-block;padding:12px 18px;border-radius:4px"'
-            . ' href="' . $esc($url) . '">' . $action . '</a></p><p>' . $expiry . '</p>'
-            . '<p style="color:#50575e">' . $ignore . '</p></div></body></html>';
+            . ' href="' . $esc($url) . '">' . $esc($action) . '</a></p><p>' . $esc($expiry) . '</p>'
+            . '<p style="color:#50575e">' . $esc($ignore) . '</p></div></body></html>';
 
         return new self($email, $request, $issued, $expires, [
             'sender'=>'YT News', 'from'=>'confirmation@example.invalid', 'reply'=>'', 'subject'=>$subject,
@@ -112,12 +102,16 @@ final readonly class ConfirmationMessage
         if (!$mail) { return ''; }
         $p = $mail->profile;
         $boundary = '=_yt_news_confirmation_' . $request;
+        $subject = $p['subject'];
+        if (preg_match('/[^\x20-\x7e]/', $subject)) {
+            $subject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
+        }
         $message = implode("\r\n", [
             'Date: ' . gmdate('D, d M Y H:i:s +0000', $mail->issued),
             'Message-ID: <' . $request . '@example.invalid>',
             'From: ' . $p['sender'] . ' <' . $p['from'] . '>',
             'To: ' . $mail->mailbox,
-            'Subject: ' . $p['subject'],
+            'Subject: ' . $subject,
             'X-YT-News-Test: capture-only',
             'X-YT-News-Purpose: confirmation',
             'MIME-Version: 1.0',

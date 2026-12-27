@@ -4,6 +4,8 @@ namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
 
+require_once __DIR__ . '/class-newsletter-languages.php';
+
 /** A link can show the notice. Only its separate confirmation form can record consent. */
 final class OptInPage
 {
@@ -147,7 +149,7 @@ JS;
 
     private static function review(string $action, string $token, array $view): void
     {
-        echo '<section lang="' . esc_attr($view['locale']) . '"><h2>' . NewsletterPreview::literal($view['title']) . '</h2>'
+        echo '<section lang="' . esc_attr(NewsletterLanguages::tag($view['locale'])) . '"><h2>' . NewsletterPreview::literal($view['title']) . '</h2>'
             . '<p>' . NewsletterPreview::literal($view['controller']) . '</p>'
             . '<blockquote>' . NewsletterPreview::literal($view['notice']) . '</blockquote></section>'
             . '<p class="note">' . esc_html(sprintf(__('Consent notice version %d', 'yt-news'), (int)$view['version'])) . '</p>'

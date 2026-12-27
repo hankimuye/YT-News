@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
+require_once __DIR__ . '/class-newsletter-languages.php';
 
 /** An on-demand template, bound to one revision. Contains no recipient or delivery state. */
 final readonly class EmailArtifact
@@ -198,22 +199,15 @@ final class NewsletterRenderer
     /** The language belongs to the saved email. Switching the admin language must never change its bytes. */
     public static function footer(string $language, bool $trial = false): array
     {
-        $footer = [
-            'contact'=>'Contact',
+        return [
+            'contact'=>NewsletterLanguages::text($language, 'Contact'),
             'list_url'=>EmailArtifact::MARKERS['list'], 'all_url'=>EmailArtifact::MARKERS['all'],
-        ] + ($language === 'nl' ? [
-            'list'=>'Afmelden voor deze lijst', 'all'=>'Afmelden voor alle lijsten',
-            'notice'=>'Alleen een voorbeeld. De afmeldlinks zijn inactief. Verstuur dit sjabloon niet.',
-        ] : [
-            'list'=>'Unsubscribe from this list', 'all'=>'Unsubscribe from all lists',
-            'notice'=>'Preview only. Unsubscribe links are inactive. Do not send this template.',
-        ]);
-        if ($trial) {
-            $footer['notice'] = $language === 'nl'
-                ? 'Eenmalige testmail. Je bent nergens voor aangemeld. De afmeldlinks zijn inactief.'
-                : 'One-time test email. You have not been subscribed. The unsubscribe links are inactive.';
-        }
-        return $footer;
+            'list'=>NewsletterLanguages::text($language, 'Unsubscribe from this list'),
+            'all'=>NewsletterLanguages::text($language, 'Unsubscribe from all lists'),
+            'notice'=>NewsletterLanguages::text($language, $trial
+                ? 'One-time test email. You have not been subscribed. The unsubscribe links are inactive.'
+                : 'Preview only. Unsubscribe links are inactive. Do not send this template.'),
+        ];
     }
 
     private static function background(object $node): string

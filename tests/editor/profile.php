@@ -27,7 +27,11 @@ verifyProfile(P::VERSION === 1 && $base === [
     'contact'=>'contact@example.invalid', 'lang'=>'en', 'dir'=>'ltr',
     'width'=>600, 'padding'=>24, 'gap'=>16, 'accent'=>'#135E96', 'font'=>'Arial',
 ] && P::issue($base) === '', 'R09 stable profile defaults');
-foreach (['nl'=>'nl','nl_NL'=>'nl','NL-be'=>'nl','nl_NL_formal'=>'nl','nlx'=>'en','fr_FR'=>'en',''=>'en'] as $locale=>$lang) {
+foreach ([
+    'en_US'=>'en','nl'=>'nl','nl_NL'=>'nl','NL-be'=>'nl','nl_NL_formal'=>'nl',
+    'fr_FR'=>'fr','de_DE'=>'de','es_ES'=>'es','pt_PT'=>'pt','pt_BR'=>'pt_BR',
+    'nlx'=>'en','it_IT'=>'en',''=>'en',
+] as $locale=>$lang) {
     $profile = P::defaults('Een brief 💌', $locale);
     verifyProfile($profile['lang'] === $lang && $profile['subject'] === 'Een brief 💌'
         && P::issue($profile) === '', 'R09 creation locale ' . $locale);
@@ -49,7 +53,7 @@ $valid = [
     'subject'=>["L’été & l’automne", 'Nieuws 50% korting! 🐝', str_repeat('💌',160)],
     'sender'=>['A & B', 'علي', 'A', str_repeat('ø',100)],
     'from'=>['news+test@studio.example.invalid'], 'reply'=>['REPLY@EXAMPLE.INVALID'],
-    'contact'=>['info123@news-room.invalid'], 'lang'=>['en', 'nl'], 'dir'=>['ltr', 'rtl'],
+    'contact'=>['info123@news-room.invalid'], 'lang'=>['en','nl','de','fr','es','pt','pt_BR'], 'dir'=>['ltr', 'rtl'],
     'width'=>[480,640], 'padding'=>[0,48], 'gap'=>[0,48],
     'accent'=>['#000000','#767676','#1a2B3c','#0000FF'], 'font'=>['Arial','Georgia','Verdana'],
 ];
@@ -74,7 +78,7 @@ $badAddresses = [
 $invalid = [
     'subject'=>[...$unsafe, str_repeat('ü',161)], 'sender'=>[...$unsafe, str_repeat('ü',101)],
     'from'=>$badAddresses, 'reply'=>$badAddresses, 'contact'=>$badAddresses,
-    'lang'=>['NL', 'fr', 'nl_NL'], 'dir'=>['LR', 'auto', 'rtl" onclick="'],
+    'lang'=>['NL', 'it', 'nl_NL', 'fr_FR', 'pt_PT', 'pt-BR', 'pt_br'], 'dir'=>['LR', 'auto', 'rtl" onclick="'],
     'width'=>[479,641,600.0,'600',true], 'padding'=>[-1,49,0.0,'24',null], 'gap'=>[-1,49,16.0,'16',false],
     'accent'=>['#777777', '#ff0000', '#FFFFFF', 'black', '#000', '#000000ff', '#000000;', "#000000\n"],
     'font'=>['arial','Times New Roman','Arial;color:red','url(https://example.invalid)'],

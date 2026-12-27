@@ -2,7 +2,9 @@
 
 YT News is a GPLv3 WordPress newsletter plugin for YOOtheme Pro. Write a private newsletter, preview HTML and plain text, prepare subscriber lists and check delivery before a real send.
 
-**1.0.0-rc.6** opens the installed YOOtheme Pro builder for the newsletter body. Design the content as you would design a page. Website navigation, header and footer stay out. The newsletter retains its own sender information and unsubscribe links.
+**1.0.0-rc.7** adds German, French, Spanish, European Portuguese and Brazilian Portuguese alongside English and Dutch. The dashboard follows your WordPress account. Choose the [reader language](docs/M06-operator-guide.md#choose-a-language) when you set up the list and the newsletter footer. Existing notices and drafts keep their saved text.
+
+YT News opens the installed YOOtheme Pro builder for the newsletter body. Design the content as you would design a page. Website navigation, header and footer stay out. The newsletter retains its own sender information and unsubscribe links.
 
 Use native elements, settings, presets and public dynamic post or page fields. In a Grid or List, open an item to map its fields. For a quick feed use **Newsletter posts → WordPress posts** on the parent element. Save your design to use it again, or insert a copy from the library.
 
@@ -10,7 +12,7 @@ Use native elements, settings, presets and public dynamic post or page fields. I
 
 Easy mode keeps the shorter sending path from RC2. Choose your lists directly in the email preview and select **Review and send**. The mailing and its recipient selection are saved together. The test email is optional. Approval and final delivery confirmation remain separate decisions.
 
-Back up the site, replace RC5 in place and reopen any group delivery confirmation screens. Keep existing lists, forms and drafts. Alpha cleanup and full reset stay disabled. See the [RC6 results](docs/M06-RC6.md), [operator guide](docs/M06-operator-guide.md) and [evidence ledger](docs/M06-evidence.md).
+Back up the site, replace RC6 in place and reopen any group delivery confirmation screens. Keep existing lists, forms and drafts. Alpha cleanup and full reset stay disabled. See the [RC7 results](docs/M06-RC7.md), [operator guide](docs/M06-operator-guide.md) and [evidence ledger](docs/M06-evidence.md).
 
 The optional [YT Forms 1.1.0-rc.2 candidate](https://github.com/hankimuye/Forms4YT/tree/yt-news-subscriptions) supports subscription requests. A connected form can automatically send a confirmation to an eligible visitor. Only an explicit confirmation grants consent. Installing YT News does not itself send an email. The existing Contact Form and Blank Form presets never enroll visitors.
 
@@ -331,4 +333,4 @@ After queue setup, **Turn on automatic rehearsals** enables one recurring WP-Cro
 - [Isolated test instructions](tests/editor/README.md)
 - [GPL v3 licence](LICENSE)
 
-Connected testing of RC6, live scheduling checks and external SMTP qualification remain open. Follow the [staging guide](docs/M05-staging-acceptance.md) for a controlled test.
+Connected testing of RC7, live scheduling checks and external SMTP qualification remain open. Follow the [staging guide](docs/M05-staging-acceptance.md) for a controlled test.

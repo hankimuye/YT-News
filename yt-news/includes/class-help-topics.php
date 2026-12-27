@@ -204,7 +204,7 @@ final class HelpTopics
                 'title' => __('How do I write the consent notice for a list?', 'yt-news'),
                 'steps' => [
                     __('Open Mailing lists. The consent notice is part of the new list form. For an existing list without one, choose Add consent notice.', 'yt-news'),
-                    __('Check the name of the responsible person or organization. Choose English or Dutch and explain what readers will receive, how often and how to unsubscribe.', 'yt-news'),
+                    __('Check the name of the responsible person or organization. Choose the notice language and explain what readers will receive, how often and how to unsubscribe.', 'yt-news'),
                     __('Choose Create list or Save changes. To revise a published notice later, open Subscribers → Consent & Import and save a new version.', 'yt-news'),
                     __('Saving records the wording. Each subscriber still needs to agree to that version for that list.', 'yt-news'),
                 ],

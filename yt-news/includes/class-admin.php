@@ -5,6 +5,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+require_once __DIR__ . '/class-newsletter-languages.php';
+
 final class Admin
 {
     private $foundation;
@@ -77,13 +79,14 @@ final class Admin
             return false;
         }
         $site = trim(wp_strip_all_tags(html_entity_decode((string)get_bloginfo('name'), ENT_QUOTES, 'UTF-8'), true));
-        $locale = str_starts_with(get_locale(),'nl') ? 'nl' : 'en';
-        // These templates are reader-facing content in the selected list language.
-        $patterns = [
-            'en' => 'I agree to receive %s by email. I can unsubscribe at any time using the link in each newsletter.',
-            'nl' => 'Ik ga ermee akkoord dat ik %s per e-mail ontvang. Ik kan me op elk moment afmelden via de link in elke nieuwsbrief.',
-        ];
-        $fallback = ['en'=>'this newsletter','nl'=>'deze nieuwsbrief'];
+        $locale = NewsletterLanguages::fromLocale(get_locale());
+        // The list language is a reader preference, independent of the admin interface.
+        $languages = NewsletterLanguages::options();
+        $patterns = $fallback = [];
+        foreach ($languages as $code=>$label) {
+            $patterns[$code] = NewsletterLanguages::text($code, 'I agree to receive %s by email. I can unsubscribe at any time using the link in each newsletter.');
+            $fallback[$code] = NewsletterLanguages::text($code, 'this newsletter');
+        }
         $draft = sprintf($patterns[$locale], $title !== '' ? $title : $fallback[$locale]);
         wp_enqueue_script('yt-news-list-notice', plugins_url('assets/list-notice.js', dirname(__DIR__) . '/yt-news.php'), [], Foundation::build(), true);
         echo '<h3>' . esc_html__('Consent notice', 'yt-news') . '</h3>';
@@ -92,12 +95,12 @@ final class Admin
         echo '<input class="regular-text" id="yt-controller" name="controller" required maxlength="191" value="' . esc_attr($site) . '" aria-describedby="yt-controller-help">';
         echo '<p class="description" id="yt-controller-help">' . esc_html__('The person or organization responsible for this list.', 'yt-news') . '</p></td></tr>';
         echo '<tr><th scope="row"><label for="yt-locale">' . esc_html__('Language','yt-news') . '</label></th><td><select id="yt-locale" name="locale">';
-        foreach (['en'=>'English','nl'=>'Nederlands'] as $code=>$label) {
+        foreach ($languages as $code=>$label) {
             printf('<option value="%s" data-pattern="%s" data-fallback="%s" %s>%s</option>',
                 esc_attr($code), esc_attr($patterns[$code]), esc_attr($fallback[$code]), selected($locale,$code,false), esc_html($label));
         }
         echo '</select></td></tr><tr><th scope="row"><label for="yt-notice">' . esc_html__('Purpose and consent notice (plain text)','yt-news') . '</label></th>';
-        echo '<td><textarea id="yt-notice" class="large-text" name="notice" rows="4" maxlength="4000" required lang="' . esc_attr($locale) . '">' . esc_textarea($draft) . '</textarea>';
+        echo '<td><textarea id="yt-notice" class="large-text" name="notice" rows="4" maxlength="4000" required lang="' . esc_attr(NewsletterLanguages::tag($locale)) . '">' . esc_textarea($draft) . '</textarea>';
         echo '<p class="description">' . esc_html__('Saving this notice does not subscribe anyone or send email.', 'yt-news') . '</p></td></tr></table>';
         if ($storage === 'initialize') {
             echo '<input type="hidden" name="yt_news_setup_storage" value="yes"><p>' . esc_html__('Saving this list will also set up storage for subscribers and consent notices.', 'yt-news') . '</p>';

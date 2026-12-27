@@ -216,12 +216,13 @@ if ($guest) {
                 'replay'=>$confirm?'invalid':'unsubscribed',
                 default=>'invalid',
             };
+            // A nonce can contain YTN. Only the complete slot marker from SubscriptionLayout is a leak.
             rc_check('Private visitor layout for '.$type.' '.$step.' selects '.$state,
                 str_contains($html,'Édition yt-news-'.$state.'</div>') && str_contains($html,'uk-h3')
                 && str_contains($html,'/css/theme.css?v=') && str_contains($html,'background-color:#f0f3ff')
                 && !str_contains($html,'offsite.example.org') && !str_contains($html,'unwanted')
                 && !str_contains($html,'display:none"') && !str_contains($html,'Sample newsletter')
-                && !str_contains($html,'YTN') && substr_count($html,'class="yt-news-subscription ')===1);
+                && preg_match('/YTN[0-9a-f]{48}/',$html)===0 && substr_count($html,'class="yt-news-subscription ')===1);
             if ($confirm && $step==='entry') rc_check('Thirteen invalid designs preserve the fallback and request state',true);
             if ($step==='preview') rc_check('Protected action receives only the configured button style',
                 str_contains($html,'uk-button-secondary') && substr_count($html,$code)===1);

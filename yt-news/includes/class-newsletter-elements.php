@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
+require_once __DIR__ . '/class-newsletter-languages.php';
 
 /** Native authoring controls. Each supported component has a static email equivalent. */
 final class NewsletterElements
@@ -170,7 +171,7 @@ final class NewsletterElements
             return;
         }
         $button = $p->link_text ?? '';
-        $default = $language === 'nl' ? 'Lees verder' : 'Read more';
+        $default = NewsletterLanguages::text($language, 'Read more');
         if ($link !== '' && $button === '' && in_array($type, ['grid_item','gallery_item','accordion_item'], true)) {
             $button = $default;
         }

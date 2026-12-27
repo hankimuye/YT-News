@@ -2,6 +2,8 @@
 namespace YTNews;
 if (!defined('ABSPATH')) { exit; }
 
+require_once __DIR__ . '/class-newsletter-languages.php';
+
 /** Versioned purpose notices and explicitly staged, unverified-only CSV import. */
 final class PurposeImport
 {
@@ -72,7 +74,7 @@ final class PurposeImport
         $notice = trim(str_replace(["\r\n","\r"], "\n", $notice));
         $controller = trim($controller);
         if (!$this->text_ok($notice,4000,true) || !$this->text_ok($controller,191,false)
-            || !in_array($locale,['en','nl'],true)) { return null; }
+            || !NewsletterLanguages::valid($locale)) { return null; }
         return [$notice,$controller,$locale];
     }
 

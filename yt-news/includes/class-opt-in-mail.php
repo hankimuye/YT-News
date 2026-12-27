@@ -4,6 +4,8 @@ namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
 
+require_once __DIR__ . '/class-newsletter-languages.php';
+
 /** A fixed transactional message for one approved request. The consent service owns the attempt and token. */
 final readonly class OptInMail
 {
@@ -43,7 +45,7 @@ final readonly class OptInMail
         if (Subscribers::canonical($email) !== $email || Subscribers::isTestAddress($email)
             || !filter_var($email, FILTER_VALIDATE_EMAIL) || !NewsletterProfile::senderName($sender)
             || !NewsletterProfile::mailAddress($from) || !ConfirmationMessage::labelsAllowed($notice, $email)
-            || !in_array($notice['locale'] ?? null, ['en', 'nl'], true)
+            || !NewsletterLanguages::valid($notice['locale'] ?? null)
             || !is_string($notice['notice'] ?? null) || trim($notice['notice']) === ''
             || !is_int($notice['list'] ?? null) || $notice['list'] < 1
             || !is_int($notice['version'] ?? null) || $notice['version'] < 1) { return null; }
@@ -112,39 +114,29 @@ final readonly class OptInMail
         #[\SensitiveParameter] string $url, string $request, #[\SensitiveParameter] string $unsubscribe): self
     {
         $lang = $notice['locale'];
-        if ($lang === 'nl') {
-            $subject = 'Bevestig je aanmelding voor de nieuwsbrief';
-            $intro = 'Iemand heeft dit e-mailadres opgegeven voor de volgende nieuwsbrief.';
-            $action = 'Aanmelding bekijken';
-            $instruction = 'Lees de informatie op de volgende pagina en kies daar of je je wilt aanmelden.';
-            $expiry = 'De bevestigingslink is 48 uur geldig.';
-            $ignore = 'Heb je dit niet aangevraagd? Negeer dan deze e-mail. Je wordt niet aangemeld.';
-            $leave = 'Afmelden voor deze of alle nieuwsbrieven';
-        } else {
-            $subject = 'Confirm your newsletter subscription';
-            $intro = 'Someone requested a subscription to this newsletter.';
-            $action = 'Review subscription';
-            $instruction = 'Read the details on the next page and choose whether to subscribe.';
-            $expiry = 'The confirmation link is valid for 48 hours.';
-            $ignore = 'If you did not request this, ignore this email. You will not be subscribed.';
-            $leave = 'Unsubscribe from this list or all newsletters';
-        }
+        $subject = NewsletterLanguages::text($lang, 'Confirm your newsletter subscription');
+        $intro = NewsletterLanguages::text($lang, 'Someone requested a subscription to this newsletter.');
+        $action = NewsletterLanguages::text($lang, 'Review subscription');
+        $instruction = NewsletterLanguages::text($lang, 'Read the details on the next page and choose whether to subscribe.');
+        $expiry = NewsletterLanguages::text($lang, 'The confirmation link is valid for 48 hours.');
+        $ignore = NewsletterLanguages::text($lang, 'If you did not request this, ignore this email. You will not be subscribed.');
+        $leave = NewsletterLanguages::text($lang, 'Unsubscribe from this list or all newsletters');
         $title = $notice['title'];
         $owner = $notice['controller'];
         $text = implode("\r\n", [$intro, '', $title, $owner, '', $instruction, '', $action, $url, '', $expiry, $ignore,
             '', $leave, $unsubscribe, '']);
         $esc = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        $html = '<!doctype html><html lang="' . $lang . '"><head><meta charset="utf-8">'
-            . '<meta name="viewport" content="width=device-width,initial-scale=1"><title>' . $subject . '</title></head>'
+        $html = '<!doctype html><html lang="' . NewsletterLanguages::tag($lang) . '"><head><meta charset="utf-8">'
+            . '<meta name="viewport" content="width=device-width,initial-scale=1"><title>' . $esc($subject) . '</title></head>'
             . '<body style="margin:0;color:#1d2327;background:#fff;font:16px/1.5 Arial,sans-serif">'
             . '<div style="max-width:540px;margin:0 auto;padding:24px;overflow-wrap:anywhere">'
-            . '<p>' . $intro . '</p><h1 style="font-size:22px;margin-bottom:0">' . $esc($title) . '</h1>'
-            . '<p style="color:#50575e;margin-top:4px">' . $esc($owner) . '</p><p>' . $instruction . '</p>'
+            . '<p>' . $esc($intro) . '</p><h1 style="font-size:22px;margin-bottom:0">' . $esc($title) . '</h1>'
+            . '<p style="color:#50575e;margin-top:4px">' . $esc($owner) . '</p><p>' . $esc($instruction) . '</p>'
             . '<p><a style="background:#135e96;color:white;display:inline-block;padding:12px 18px;border-radius:4px"'
-            . ' href="' . $esc($url) . '">' . $action . '</a></p><p>' . $expiry . '</p>'
-            . '<p style="color:#50575e">' . $ignore . '</p>'
+            . ' href="' . $esc($url) . '">' . $esc($action) . '</a></p><p>' . $esc($expiry) . '</p>'
+            . '<p style="color:#50575e">' . $esc($ignore) . '</p>'
             . '<p style="border-top:1px solid #dcdcde;margin-top:24px;padding-top:16px;font-size:15px">'
-            . '<a style="color:#135e96;text-decoration:underline" href="' . $esc($unsubscribe) . '">' . $leave
+            . '<a style="color:#135e96;text-decoration:underline" href="' . $esc($unsubscribe) . '">' . $esc($leave)
             . '</a></p></div></body></html>';
         $route = $plan['route'];
         return new self($email, $request, $plan['revision'], $route, [

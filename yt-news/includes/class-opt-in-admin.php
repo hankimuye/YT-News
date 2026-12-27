@@ -4,6 +4,8 @@ namespace YTNews;
 
 if (!defined('ABSPATH')) { exit; }
 
+require_once __DIR__ . '/class-newsletter-languages.php';
+
 /** Review and approve one requested confirmation. Never accept a recipient from the browser. */
 final class OptInAdmin
 {
@@ -204,7 +206,7 @@ final class OptInAdmin
             __('Organization','yt-news')=>$notice['controller'],
             __('Consent notice version','yt-news')=>(string)$notice['version'],
         ] as $key=>$value) { echo '<dt>'.esc_html($key).'</dt><dd>'.NewsletterPreview::literal($value).'</dd>'; }
-        echo '</dl><blockquote lang="'.esc_attr($notice['locale']).'">'.NewsletterPreview::literal($notice['notice']).'</blockquote><p>'
+        echo '</dl><blockquote lang="'.esc_attr(NewsletterLanguages::tag($notice['locale'])).'">'.NewsletterPreview::literal($notice['notice']).'</blockquote><p>'
             .esc_html__('One email will contain a private link valid for 48 hours. The recipient must confirm on the website. Mail plugins may log the message.','yt-news').'</p>';
         self::start('yt-news-opt-in-approve',$fields);
         echo '<label><input type="checkbox" name="approve" value="yes" required>'
