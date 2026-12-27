@@ -126,7 +126,7 @@ final class NewsletterApprovalAdmin
     }
 
     /** The message is the exact frozen copy. The From line here reflects any mail plugin override. */
-    private static function overview(array $view): void
+    private static function overview(array $view,?array $easyCursor=null): void
     {
         $mail=$view['parent']['artifact'];
         $profile=$mail->profile;
@@ -149,31 +149,48 @@ final class NewsletterApprovalAdmin
         echo '</div><div data-newsletter-recipients>'.esc_html__('Eligible subscribers','yt-news')
             .' <strong data-recipient-count>'.(int)$group['counts']['unique'].'</strong><ul>';
         foreach ($group['lists'] as $list) { echo '<li><bdi>'.NewsletterPreview::literal($list['title']).'</bdi></li>'; }
-        echo '</ul><p>'.esc_html__('Each subscriber counts once. The saved selection still matches current consent.','yt-news').'</p></div></div>';
+        echo '</ul>';
+        if ($easyCursor!==null) {
+            if (isset($view['counts'])) {
+                echo '<p>'.esc_html__('Excluded subscribers','yt-news').' <strong>'.(int)$view['counts']['excluded'].'</strong><br>'
+                    .esc_html__('Duplicate entries removed','yt-news').' <strong>'.(int)$view['counts']['duplicates'].'</strong></p>';
+            }
+            $query=['subscriber_review'=>'1','lists'=>array_column($group['lists'],'id'),'return_to_review'=>$group['id']]+$easyCursor;
+            echo '<a href="'.esc_url(CampaignAdmin::reviewUrl($view['parent']['id'],$query)).'">'
+                .esc_html__('View subscribers','yt-news').'</a>';
+        } else {
+            echo '<p>'.esc_html__('Each subscriber counts once. The saved selection still matches current consent.','yt-news').'</p>';
+        }
+        echo '</div></div>';
         foreach ($mail->warnings as $warning) { echo '<p>'.NewsletterPreview::literal($warning).'</p>'; }
+        if ($easyCursor!==null) { echo '<details><summary>'.esc_html__('Preview email','yt-news').'</summary>'; }
         if ($mail->images) { echo '<p>'.esc_html__('Saved previews show image descriptions because the original files can change.','yt-news').'</p>'; }
         echo '<iframe sandbox="" referrerpolicy="no-referrer" title="'.esc_attr__('HTML email preview','yt-news')
             .'" width="100%" height="420" srcdoc="'.NewsletterPreview::literal(NewsletterPreview::sandbox($mail,false)).'"></iframe>'
             .'<details><summary>'.esc_html__('Plain text','yt-news').'</summary><pre id="yt-news-plain" dir="'.esc_attr($profile['dir']).'">'
             .NewsletterPreview::literal($mail->text).'</pre></details>';
+        if ($easyCursor!==null) { echo '</details>'; }
     }
 
     public function review(string $campaign,string $id,array $cursor): void
     {
         $view=$this->approvals->review($campaign,$id);
+        $guided=NewsletterSingle::allowed();
+        $easy=$guided && !InterfaceMode::advanced();
+        $change=$easy && is_array($view);
+        $back=$change ? ['lists'=>array_column($view['saved']['lists'],'id')] : ['subscriber_selection'=>$id];
         echo '<section id="yt-news-final-review" class="ytn-review ytn-final" aria-labelledby="ytn-final-heading"><div class="ytn-review-head">'
             .'<h2 id="ytn-final-heading">'.esc_html__('Review and send','yt-news').'</h2>'
-            .'<a class="button" href="'.esc_url(CampaignAdmin::reviewUrl($campaign,['subscriber_selection'=>$id]+$cursor)).'">'
-            .esc_html__('Back to recipients','yt-news').'</a></div>';
+            .'<a class="button" href="'.esc_url(CampaignAdmin::reviewUrl($campaign,$back+$cursor)).'">'
+            .($change ? esc_html__('Change lists','yt-news') : esc_html__('Back to recipients','yt-news')).'</a></div>';
         if (is_string($view)) {
             echo '<p role="alert">'.esc_html(self::blocked($view)).'</p>';
         } elseif (($check = Campaigns::checkArticles($view['parent'])) !== true) {
             echo '<p role="alert">'.esc_html($check->get_error_message()).'</p>';
         } else {
-            self::overview($view);
-            $guided=NewsletterSingle::allowed();
+            self::overview($view,$easy ? $cursor : null);
             if ($guided) {
-                (new NewsletterGuided($this->approvals))->form($view,$cursor);
+                (new NewsletterGuided($this->approvals))->form($view,$cursor,null,$easy);
                 echo '<details class="ytn-advanced"'.(InterfaceMode::advanced()?' open':'').'><summary>'
                     .esc_html__('Advanced checks','yt-news').'</summary>';
             }

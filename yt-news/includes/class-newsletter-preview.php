@@ -291,7 +291,8 @@ final class NewsletterPreview
                 . esc_html__('Review changes before updating this draft.', 'yt-news') . '</p>';
         }
         echo '</div>';
-        DeliverySettings::draftTrial($record['id'], $result['artifact']);
+        $easy = !InterfaceMode::advanced() && NewsletterSingle::allowed();
+        if (!$easy || $result['issue'] !== '') { DeliverySettings::draftTrial($record['id'], $result['artifact']); }
         if ($result['issue'] !== '') {
             echo '<div class="notice notice-error inline"><p><strong>' . esc_html__('Preview unavailable', 'yt-news')
                 . '</strong></p><p>' . esc_html($result['issue']) . '</p></div></div>';
@@ -300,6 +301,7 @@ final class NewsletterPreview
         $mail = $result['artifact'];
         foreach ($mail->warnings as $warning) { echo '<div class="notice notice-warning inline"><p>' . esc_html($warning) . '</p></div>'; }
         CampaignAdmin::nextStep($mail);
+        if ($easy) { DeliverySettings::draftTrial($record['id'], $mail); }
         echo '<p>' . esc_html__('This preview shows your last save. Links are inactive here. Opening the preview sends nothing.', 'yt-news') . '</p>';
         echo '<fieldset class="yt-views"><legend class="screen-reader-text">' . esc_html__('Preview format', 'yt-news') . '</legend>';
         foreach (['desktop'=>__('Desktop','yt-news'), 'mobile'=>__('Mobile','yt-news'), 'text'=>__('Plain text','yt-news')] as $key=>$label) {

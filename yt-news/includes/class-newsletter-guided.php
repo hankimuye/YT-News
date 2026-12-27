@@ -48,7 +48,7 @@ final class NewsletterGuided
     }
 
     /** A GET never creates an approval, installs a table, starts work or reserves capacity. */
-    public function form(array $view,array $cursor,?array $receipt=null): void
+    public function form(array $view,array $cursor,?array $receipt=null,bool $easy=false): void
     {
         global $wpdb;
         if (!NewsletterSingle::allowed()) { return; }
@@ -61,20 +61,30 @@ final class NewsletterGuided
         $whole=$count>0 && $count<=NewsletterSingle::GROUP_LIMIT;
         if ($whole) {
             echo '<section class="ytn-guided" id="yt-news-saved-delivery" aria-labelledby="ytn-selection-title">'
-                .'<h3 id="ytn-selection-title">'.($count===1
+                .'<h3 id="ytn-selection-title">'.($easy ? esc_html__('Ready to continue?','yt-news') : ($count===1
                     ? esc_html__('Use the saved subscriber','yt-news')
-                    : sprintf(esc_html__('Use all %d saved subscribers','yt-news'),$count)).'</h3>'
-                .'<p>'.esc_html__('Check the saved addresses on the next screen. No email goes out until you confirm.','yt-news').'</p>';
+                    : sprintf(esc_html__('Use all %d saved subscribers','yt-news'),$count))).'</h3>'
+                .'<p>'.($easy && !$receipt
+                    ? esc_html__('Approve this newsletter, sender and audience. You’ll confirm the addresses on the next screen before anything is sent.','yt-news')
+                    : esc_html__('Check the saved addresses on the next screen. No email goes out until you confirm.','yt-news')).'</p>';
             if ($count>NewsletterSingle::SHORT_GROUP) {
                 echo '<p>'.esc_html__('Leave this page open. At the default limits, checking and sending to 1,000 subscribers takes about two hours. You confirm delivery after the checks.','yt-news').'</p>';
             }
             self::open(self::SAVED,$fields+['selection_count'=>(string)$count],$cursor);
-            self::approvalBox($receipt);
-            echo '<button type="submit" class="button button-primary">'.esc_html__('Review saved selection','yt-news').'</button></form></section>';
+            if ($easy && !$receipt) {
+                // Only an intentional button submission supplies the required explicit approval.
+                echo '<button type="submit" class="button button-primary" name="ack" value="yes">'
+                    .esc_html__('Approve and continue','yt-news').'</button>';
+            } else {
+                self::approvalBox($receipt);
+                echo '<button type="submit" class="button button-primary">'.esc_html__('Review saved selection','yt-news').'</button>';
+            }
+            echo '</form></section>';
             $fields['request_id']=wp_generate_uuid4();
         } elseif ($count>NewsletterSingle::GROUP_LIMIT) {
             echo '<p class="ytn-scope">'.sprintf(esc_html__('This selection has %d subscribers. Choose one subscriber or enter a group of up to 1,000 below.','yt-news'),$count).'</p>';
         }
+        if ($whole && $easy && $count===1) { return; }
         if ($whole) {
             echo '<details class="ytn-guided ytn-group-send" id="yt-news-guided"><summary>'
                 .($count===1 ? esc_html__('Enter the address manually','yt-news') : esc_html__('Choose one subscriber','yt-news')).'</summary>';

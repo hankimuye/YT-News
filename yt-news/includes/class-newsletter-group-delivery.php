@@ -187,6 +187,9 @@ final class NewsletterGroupDelivery
         NewsletterSingleAdmin::styles();
         echo '<style>ol{padding-inline-start:3.2rem}li{padding:8px 0;border-bottom:1px solid #dcdcde}'
             .'li small,li span{display:block;font-weight:600;color:#185938}main>a{display:inline-block}
+            #ytn-review ol{max-height:20rem;max-height:min(20rem,50vh);overflow:auto;padding-inline:3.75rem 4px;border:1px solid #c3c4c7}
+            #ytn-review li:focus{outline:2px solid #2271b1;outline-offset:-2px}
+            #ytn-review a[href="#ytn-first-waiting"]{display:inline-block;padding-inline:0}
             li[data-batch=now]{background:#eef6ff;border-inline-start:3px solid #2271b1;padding-inline:10px}
             li[data-batch=now] small{color:#135e96}li[data-batch=later] small{color:#50575e}
             [hidden]{display:none!important}progress{width:100%;height:18px;accent-color:#135e96}
@@ -240,7 +243,13 @@ final class NewsletterGroupDelivery
         ] as [$label,$value]) {
             echo '<dt>'.esc_html($label).'</dt><dd><bdi>'.NewsletterPreview::literal($value).'</bdi></dd>';
         }
-        echo '</dl><h2>'.esc_html__('Recipients','yt-news').'</h2>';
+        $total=count($review['addresses']);
+        $remaining=$count+$later;
+        echo '</dl><h2 id="ytn-recipients">'.esc_html__('Recipients','yt-news').' ('.$total.')</h2>';
+        if ($remaining<$total) {
+            echo '<a href="#ytn-first-waiting">'.esc_html__('Review remaining recipients','yt-news')
+                .' ('.$remaining.')</a>';
+        }
         if ($later>0) {
             echo '<p><strong id="ytn-scope">'.sprintf(esc_html__('This confirmation covers %1$d of the %2$d remaining recipients.','yt-news'),
                 $count,$count+$later).'</strong></p>';
@@ -248,7 +257,7 @@ final class NewsletterGroupDelivery
         if ($count+$later>DeliveryBudget::minuteLimit()) {
             echo '<p>'.esc_html__('This group exceeds the site’s per-minute limit. If you send from this page, keep it open until delivery finishes.','yt-news').'</p>';
         }
-        echo '<ol>';
+        echo '<ol tabindex="0" aria-labelledby="ytn-recipients">';
         foreach ($review['addresses'] as $index=>$address) {
             $state=$review['results'][$index]==='accepted' ? 'accepted'
                 : (in_array($index,$review['batch'],true) ? 'now' : 'later');
@@ -257,7 +266,8 @@ final class NewsletterGroupDelivery
                 'now'=>esc_html__('Selected for this send','yt-news'),
                 'later'=>esc_html__('Waiting for a later confirmation','yt-news'),
             };
-            echo '<li data-batch="'.$state.'"><bdi>'.NewsletterPreview::literal($address).'</bdi><small>'.$label.'</small></li>';
+            $target=$remaining<$total && $index===$review['batch'][0] ? ' id="ytn-first-waiting" tabindex="-1"' : '';
+            echo '<li data-batch="'.$state.'"'.$target.'><bdi>'.NewsletterPreview::literal($address).'</bdi><small>'.$label.'</small></li>';
         }
         echo '</ol><p>'.(count($review['addresses'])>NewsletterSingle::SHORT_GROUP && $later>0
             ? esc_html__('Confirm within ten minutes. Automatic delivery can run for up to two hours. After ten minutes without progress, reopen the mailing to review the remaining copies.','yt-news')

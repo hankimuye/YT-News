@@ -1,8 +1,8 @@
-# Testing YT Forms RC2 with YT News Alpha 131
+# Testing YT Forms RC2 with YT News RC1
 
 **Status on 26 December 2026** · The owner reached the confirmation result on Alpha 126. All five template assignments passed local checks with YOOtheme Pro 5.0.59. A live phone and desktop check remains open. The build sends real confirmation emails for eligible form submissions. Campaign sending remains separate.
 
-Read the [operator guide](M06-operator-guide.md) and [Alpha 131 recovery checks](M06-recovery.md) before testing. Reopen outstanding group delivery confirmations after the update.
+Read the [operator guide](M06-operator-guide.md) and [RC1 results](M06-RC1.md) before testing. Reopen outstanding group delivery confirmations after the update.
 
 ## Design the confirmation result
 
@@ -18,19 +18,19 @@ The [Alpha 129 walkthrough](M05-alpha.129-article-review.md) records the version
 
 ## Reusable templates
 
-Follow the [weekly newsletter walkthrough](M05-alpha.123-newsletter-templates.md) and check two independent issues in YOOtheme. Keep delivery blocked. The full alpha reset now also clears newsletter templates.
+Follow the [weekly newsletter walkthrough](M05-alpha.123-newsletter-templates.md) and check two independent issues in YOOtheme. Keep delivery blocked.
 
 ## Private YOOtheme builder
 
 Follow the [article picker and library checks](M05-alpha.124-builder-articles.md) in a disposable draft. Verify that a section inserted between the header and footer survives saving, reopening and both email previews. Follow the [Save Layout walkthrough](M05-alpha.125-save-layout.md). Save a new design directly from **Library → My Layouts** and check that it remains independent after two quick draft saves. Manage the original in YT News.
 
-## Optional test cleanup
+## Check the upgrade
 
-Only on an installation containing exclusively test data, see [Start with a clean slate](M05-alpha.121-full-reset.md) to clear the entire audience, saved work and history. Complete any tests that need those records first. The [selective cleanup](M05-alpha.120-test-cleanup.md) remains available for removing individual test records. Installing the update leaves the data in place.
+Keep a backup of Alpha 131. Compare a saved draft, a linked article, the list and its consent history before and after the update. Check that **Tools → Maintenance** offers neither alpha cleanup nor a full reset. Leave the data in place. Use a separate disposable site for a fresh install.
 
 ## Start with the editor
 
-1. On the isolated HTTPS site, check the backup and keep delivery blocked. Use **Plugins → Add New → Upload Plugin** to replace older versions in place. Check for **YT News 0.1.0-alpha.131**, **YT Forms 1.1.0-rc.2** and **YOOtheme Pro 5.0.59**. Skip any version already installed.
+1. On the isolated HTTPS site, check the backup and keep delivery blocked. Use **Plugins → Add New → Upload Plugin** to replace older versions in place. Check for **YT News 1.0.0-rc.1**, **YT Forms 1.1.0-rc.2** and **YOOtheme Pro 5.0.59**. Skip any version already installed.
 2. Open **YT News → Mailing lists**. If you still need a test list, enter a name, choose the language, review the organization and notice, then choose **Create list**. For an older list without a notice, use **Add consent notice** (*Toestemmingstekst toevoegen*) and **Save changes**. Verify version 1 and the same list ID after editing. Check the list on a phone. The title and actions should be readable without horizontal scrolling. Check any site setup messages after saving. YT Forms requires a published contact page under **Settings → Contact** and initialized confirmations. Reopen the builder to refresh the choices.
 3. In YOOtheme, open a published staging page without a password. Insert **Newsletter Subscription** via **Elements** or **Forms** (*Formulieren*). Select your test list under **YT News mailing list** (*Mailinglijst van YT News*) and save the page. Wait for **Newsletter form connected.** On an existing RC1 form, select **Choose a mailing list**, select the intended list again and save once. Check the default mappings below.
 
@@ -44,7 +44,7 @@ Only on an installation containing exclusively test data, see [Start with a clea
 
 ## Live signup test
 
-For an already connected standalone form, leave YT Forms RC2 and the existing page in place. Replace YT News with Alpha 131. Installing the plugin sends nothing. Once installed, all connected forms can send confirmations to eligible people who request them.
+For an already connected standalone form, leave YT Forms RC2 and the existing page in place. Replace YT News with RC1. Installing the plugin sends nothing. Once installed, all connected forms can send confirmations to eligible people who request them.
 
 1. Open the published page, enter an address you control, check the newsletter box and choose **Subscribe** once. If an earlier request is still waiting for review, use that same address. A valid unsent request can be used once. Already issued links are not resent automatically.
 2. Check for one confirmation email. The default sender is the site title and the standard WordPress address on the site domain. A configured mailer may enforce its own sender.
@@ -54,6 +54,10 @@ For an already connected standalone form, leave YT Forms RC2 and the existing pa
 If no email arrives, check the status beside the list. **Awaiting confirmation** means the mailer accepted the message. Check the inbox, spam folder and provider log. **Delivery uncertain** means the provider may have accepted it, so avoid repeating the request. **Confirmation failed** means the attempted handoff was refused. A queued request without an attempt can indicate an unavailable delivery route or a site limit. The earlier review action remains available for recovery. Never include a private link or a confirmation code in a test report.
 
 ## Evidence against the approved integration plan
+
+### RC1
+
+The [isolated RC1 run](https://github.com/hankimuye/YT-News/actions/runs/51977410056) passed 449 fresh-install checks, 450 upgrade checks from Alpha 131 and 60 WordPress lifecycle checks on each of three databases. See the [RC1 test record](M06-RC1.md) for installer checksums, private YOOtheme coverage and the remaining connected tests. Earlier results below describe their original builds.
 
 ### Alpha 131
 

@@ -1,5 +1,5 @@
 === YT News ===
-Version: 1.0.0-rc.1
+Version: 1.0.0-rc.2
 Requires WordPress: 7.0
 Requires PHP: 8.3
 License: GPL-3.0-only
@@ -12,7 +12,7 @@ with outbound mail blocked. Installing the plugin sends nothing. Connected
 signup forms, test emails and authorized mailings can send real email.
 For connected tests, use only addresses you control and have approval to use.
 
-== Install or upgrade from Alpha 131 ==
+== Install or upgrade from RC1 ==
 
 Use HTTPS, a single WordPress site, PHP with mysqli and sodium, and InnoDB
 on MySQL 8.0 or MariaDB 10.11 or later. Editing requires active YOOtheme
@@ -101,21 +101,22 @@ effective sender during review. A mail plugin may override it.
 
 - Test in a mail app (.eml) with an address ending in .invalid downloads a
   preview. Opening it in a mail app may load remote images.
-- Review test recipients and rehearse a mailing with confirmed synthetic
-  addresses to check the queue without sending.
+- Under Other recipient options, use Select recipients and Review test
+  recipients to rehearse with confirmed synthetic addresses.
 - Review test email followed by Send one test email makes a real attempt.
   Verify the recipient before confirming.
 
 == Review and send ==
 
-1. Under Select recipients choose up to 10 active lists. Choose Review
-   subscribers, check exclusions and Save selection. Overlapping addresses
-   count once. The site limit is 5,000 subscriber records, including
-   blocked and unverified addresses. A mailing can reach up to 1,000 people.
-2. Choose Review and send > Review saved selection. Verify the content,
-   sender and recipients. Checks alone send nothing. An administrator
-   must authorize delivery. For a first connected test, select one confirmed
-   address you control. Send newsletter to one subscriber sends a real copy.
+1. In Easy mode, open Preview email. Choose up to 10 lists under Recipients
+   and select Review and send. YT News saves the copy and selection together.
+   Each subscriber counts once. The limits are 1,000 eligible recipients
+   per mailing and 5,000 subscriber records per site, including blocked
+   and unverified addresses.
+2. Check the subject, effective sender and recipient count. View subscribers
+   shows who qualifies and why others are excluded. Choose Approve and
+   continue. Keep the page open while YT News prepares the emails. Nothing
+   is sent until you check the addresses, tick the box and confirm delivery.
 3. Keep the page open for on-page delivery. To send in the background,
    check the site time zone and authorize Queue newsletter. Wait for Queued
    before closing. WP-Cron can run late on quiet sites. The default shared

@@ -283,9 +283,12 @@ if ($phase==='journey_eligible' || $phase==='journey_excluded') {
         }
         rc_check('Intact automatic and visitor records restore eligibility',rc_audience('confirmed'));
     }
-    rc_check('No audience approval, queue or changes to protected records',
+    require __DIR__.'/easy-send.php';
+    rc_check('No snapshot for the eligibility probe, no approval, queue or changes to protected records',
         get_option(Foundation::STATE)['dispatch_inhibited']===true
-        && $wpdb->get_var("SELECT COUNT(*) FROM {$prefix}audience_snapshots")==='0'
+        && $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$prefix}audience_snapshots WHERE campaign_id=%s",
+            file_get_contents($work.'/campaign')))==='0'
+        && $wpdb->get_var("SELECT COUNT(*) FROM {$prefix}newsletter_approvals")==='0'
         && $wpdb->get_var("SELECT COUNT(*) FROM {$prefix}rehearsal_approvals")==='0'
         && $wpdb->get_var("SELECT COUNT(*) FROM {$prefix}newsletter_queue")==='0'
         && hash_equals(file_get_contents($work.'/others'),rc_others()));

@@ -615,3 +615,23 @@ td .ytn-delivery-status { display: block; width: fit-content; margin-top: 7px; }
 
 .ytn-batch-progress > summary { cursor: pointer; color: #135e96; font-weight: 600; padding-block: 12px; }
 .ytn-batch-progress > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* Easy mode keeps the list choice next to the draft and the send action separate. */
+.wrap .ytn-steps.ytn-steps-easy { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.yt-proof .ytn-list-picker { background: white; border: 1px solid #c3c4c7; border-radius: 5px; margin: 16px 0 8px; padding: clamp(14px,3vw,22px); }
+.ytn-list-picker fieldset { min-width: 0; margin: 0; }
+.ytn-list-picker legend { font-size: 17px; font-weight: 600; color: #1d2327; }
+.ytn-list-picker p { margin: 4px 0 10px; }
+.ytn-list-choices { max-height: 240px; overflow-y: auto; }
+.ytn-list-choices label { min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 6px; font-weight: 500; border-top: 1px solid #dcdcde; }
+.ytn-list-choices input[type=checkbox] { flex: none; margin: 0; }
+.ytn-list-choices bdi { overflow-wrap: anywhere; min-width: 0; }
+.ytn-list-action { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; }
+.ytn-list-action .button { min-height: 42px; max-width: 100%; white-space: normal; line-height: 1.4; padding: 8px 16px; }
+.ytn-list-action span { color: #50575e; }
+.ytn-more-options summary { padding-block: 10px; }
+@media (max-width: 520px) {
+    .wrap .ytn-steps.ytn-steps-easy { gap: 6px; }
+    .ytn-steps-easy li { flex-direction: column; align-items: start; gap: 4px; }
+    .ytn-list-action .button { width: 100%; }
+}
